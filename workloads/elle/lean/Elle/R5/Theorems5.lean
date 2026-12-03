@@ -1,5 +1,7 @@
 import Elle.R5.Search
 import Elle.R5.Reported
+import Elle.R5.NoThrow
+import Elle.R5.Analyze
 
 /-!
 # Round 5: the headline theorems, and their axioms
@@ -28,6 +30,20 @@ example := @ofRank_orderOK
 example := @cyclesE_ok
 /-- Theorem 1 for every cycle Elle reports, list-append. -/
 example := @reported_cycle_clean
+/-- `pair-index` pairs both ways; the process and real-time graphs go forward and explain. -/
+example := @pairIndex_symm
+example := @processGraph_edge
+example := @realtimeGraph_edge
+/-- Every edge explains; unexplained-by-list-append steps go forward; a cycle always classifies. -/
+example := @combined_explained
+example := @combined_forward
+example := @classify_some
+/-- Theorem 1 for every cycle list-append's check reports. -/
+example := @analyze_cycles_ok
+example := @analyze_cycle_clean
+/-- List-append's cycle analysis throws no exception. -/
+example := @cycleInSccOfType_noThrow
+example := @la_cycles_noThrow
 
 end Elle.R5.Theorems5
 
@@ -39,3 +55,8 @@ end Elle.R5.Theorems5
 #print axioms Elle.R5.ofRank_orderOK
 #print axioms Elle.R5.cyclesE_ok
 #print axioms Elle.R5.reported_cycle_clean
+#print axioms Elle.R5.pairIndex_symm
+#print axioms Elle.R5.combined_explained
+#print axioms Elle.R5.classify_some
+#print axioms Elle.R5.la_cycles_noThrow
+#print axioms Elle.R5.analyze_cycle_clean

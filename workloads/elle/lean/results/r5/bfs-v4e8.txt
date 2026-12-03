@@ -1,0 +1,1 @@
+bfs: seeds 200000..399999, 19200000 searches, 2974314 cycles found, 0 disagreements

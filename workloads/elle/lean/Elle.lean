@@ -47,4 +47,6 @@ import Elle.R4.Lattice
 import Elle.R4.Theorems4
 import Elle.R5.Search
 import Elle.R5.Reported
+import Elle.R5.NoThrow
+import Elle.R5.Analyze
 import Elle.R5.Theorems5

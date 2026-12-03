@@ -32,6 +32,13 @@ How rounds are run, findings confirmed and fixes verified: [METHODOLOGY.md](../.
   D7 and D8 (no interpretation). D12's refinement (`fixD12b`) checked safe and proved to rename
   with the values. No new disagreement. Left: the cycle search's completeness, rw-register's and
   closed predicate's proofs, no-exception. [REPORT-4.md](REPORT-4.md).
+- **Round 5**, proofs: the cycle search (`bfsSearch`, bfs.clj) as total functions, proved to
+  return cycles of the graph it searched and to terminate (each nested search has fewer edges).
+  So Theorem 1 holds for every cycle list-append's check reports when no search times out
+  (`analyze_cycle_clean`), with no assumption about the search left, and list-append's cycle
+  analysis throws no exception (`la_cycles_noThrow`). Checked against round 1's `partial def`s on
+  33.6 million searches. Left: the search's completeness, a timeout's fallback cycle,
+  `preprocess`'s and `dirty-update-cases`' exceptions. [REPORT-5.md](REPORT-5.md).
 
 ## What the real Elle said
 
@@ -69,7 +76,7 @@ With [elan](https://github.com/leanprover/elan) installed (it takes the Lean ver
 `lean-toolchain`; Lake fetches determinismo's Lean library at the commit `lakefile.toml` pins):
 
 ```sh
-lake build Elle elle-search
+lake build Elle elle-search elle-r6
 lake exe elle-search explore la read=cuts txns=5 mops=3 keys=2 threads=3 seeds=5000
 runner/batch.sh runner/batch1.txt   # round 1's searches, one per line, into results/
 ```

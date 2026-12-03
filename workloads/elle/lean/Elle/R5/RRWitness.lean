@@ -119,6 +119,6 @@ interpretation, and the version-graph sources sound in it. -/
 theorem rr_hypotheses_satisfiable :
     ∃ h I, WFR h ∧ RInterp.Clean h I ∧ ∀ src ∈ sources {} h, VGSound h I src.2 :=
   ⟨skew, skewI, skew_wfr, skew_clean,
-    sources_sound skew_wfr skew_clean rfl rfl rfl rfl (fun h => by cases h)⟩
+    sources_sound skew_wfr skew_clean rfl rfl rfl (fun h => by cases h)⟩
 
 end Elle.R5.RR.Witness

@@ -83,8 +83,8 @@ theorem vgSound_of_sources {opts : Opts} (hs : ∀ src ∈ sources opts h, VGSou
 
 /-! ## The initial state (rw_register.clj:184) -/
 
-theorem initialState_edge {hl : List Op} {k : Nat} {x y : Val}
-    (he : VGEdge (initialStateVersionGraphs hl false) k x y) : x = .nil ∧ y ≠ .nil := by
+theorem initialState_edge {hl : List Op} {d6 : Bool} {k : Nat} {x y : Val}
+    (he : VGEdge (initialStateVersionGraphs hl d6) k x y) : x = .nil ∧ y ≠ .nil := by
   unfold initialStateVersionGraphs at he
   let P : VGraphs → Prop := fun vgs => ∀ k x y, VGEdge vgs k x y → x = .nil ∧ y ≠ .nil
   refine foldl_inv hl _ [] P (fun k x y h => by obtain ⟨es, hes, _⟩ := h; cases hes) ?_ k x y he
@@ -103,7 +103,8 @@ theorem initialState_edge {hl : List Op} {k : Nat} {x y : Val}
       · exact ⟨rfl, fun e => hv (by rw [e]; rfl)⟩
 
 /-- **The initial state's version graph is sound**: `nil` is version 0, before every written one. -/
-theorem initialState_sound (hw : WFR h) (hI : I.Clean h) : VGSound h I (initialStateVersionGraphs h.toList false) := by
+theorem initialState_sound (hw : WFR h) (hI : I.Clean h) (d6 : Bool) :
+    VGSound h I (initialStateVersionGraphs h.toList d6) := by
   intro k x y he
   obtain ⟨rfl, hy⟩ := initialState_edge he
   refine ⟨hy, fun i j hi hj hvi hvj => ?_⟩
@@ -142,7 +143,7 @@ theorem wfr_sound (hw : WFR h) (hI : I.Clean h) (hW : WfrKeys h I) : VGSound h I
   obtain ⟨hoat, hokt⟩ := idx_op hw.idx ho hok
   have hfw : fw h o.index k = some y := by unfold fw; rw [hoat]; exact hl
   refine ⟨fw_ne_nil hw hfw, fun i j hi hj hvi hvj => ?_⟩
-  obtain ⟨i0, hi0, hext, hv0, -⟩ := extRead_of hI hoat hokt hr
+  obtain ⟨i0, hi0, hext, hv0, -⟩ := extRead_of hI hoat hokt (extReads_first hr).extReadAt
   have := ver_inj hw hI hi hi0 (hvi.trans hv0.symm); subst this
   obtain ⟨p, hp, hvp⟩ := ord_pos hI (hI.okCom _ _ hoat hokt) hfw
   have hp' : p < (I.ord k).length := (List.getElem?_eq_some_iff.mp hp).1
@@ -152,15 +153,15 @@ theorem wfr_sound (hw : WFR h) (hI : I.Clean h) (hW : WfrKeys h I) : VGSound h I
 
 /-- The sources this round covers are sound: the initial state, and writes-follow-reads where the
 database keeps it. -/
-theorem sources_sound (hw : WFR h) (hI : I.Clean h) {opts : Opts} (h6 : opts.fixD6 = false)
+theorem sources_sound (hw : WFR h) (hI : I.Clean h) {opts : Opts}
     (hord : opts.txnOrder = none) (hseq : opts.sequentialKeys = false) (hlin : opts.linearizableKeys = false)
     (hwfr : opts.wfrKeys = true → WfrKeys h I) : ∀ src ∈ sources opts h, VGSound h I src.2 := by
   intro src hsrc
   unfold sources at hsrc
-  simp only [h6, hord, hseq, hlin, Bool.false_eq_true, ↓reduceIte, List.append_nil, List.cons_append,
+  simp only [hord, hseq, hlin, Bool.false_eq_true, ↓reduceIte, List.append_nil, List.cons_append,
     List.nil_append, List.mem_cons] at hsrc
   rcases hsrc with rfl | hsrc
-  · exact initialState_sound hw hI
+  · exact initialState_sound hw hI _
   · split at hsrc
     · rename_i hk
       simp only [List.mem_singleton] at hsrc; subst hsrc

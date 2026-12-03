@@ -138,6 +138,84 @@ theorem extReads_first {txn : List Mop} {k : Nat} {v : Val} (hx : (k, v) ∈ ext
   obtain ⟨j, m, -, rest⟩ := key.1 _ hx
   exact ⟨j, m, rest⟩
 
+/-- An external read of `k` returning `v`: a read micro-op with no write of `k` before it. What
+`ext-reads` lists (`FirstRead`, the first micro-op of its key) and, with D6's fix, what
+`all-ext-reads` lists. -/
+def ExtReadAt (txn : List Mop) (k : Nat) (v : Val) : Prop :=
+  ∃ (j : Nat) (m : Mop), txn[j]? = some m ∧ m.f = .r ∧ m.k = k ∧ m.v = v ∧
+    ∀ (j' : Nat) (m' : Mop), j' < j → txn[j']? = some m' → m'.f = .w → m'.k ≠ k
+
+theorem FirstRead.extReadAt {txn : List Mop} {k : Nat} {v : Val} (h : FirstRead txn k v) : ExtReadAt txn k v :=
+  let ⟨j, m, a, b, c, d, e⟩ := h
+  ⟨j, m, a, b, c, d, fun j' m' hj hm _ => e j' m' hj hm⟩
+
+/-- `all-ext-reads` (D6's fix) lists external reads: each a read with no write of its key before. -/
+theorem allExtReads_ext {txn : List Mop} {k : Nat} {v : Val} (hx : (k, v) ∈ allExtReads txn) :
+    ExtReadAt txn k v := by
+  unfold allExtReads at hx
+  simp only [Id.run, bind, pure] at hx
+  let P : Nat → List Nat × List (Nat × Val) → Prop := fun n st =>
+    (∀ x ∈ st.2, ∃ (j : Nat) (m : Mop), j < n ∧ txn[j]? = some m ∧ m.f = .r ∧ m.k = x.1 ∧ m.v = x.2 ∧
+      ∀ (j' : Nat) (m' : Mop), j' < j → txn[j']? = some m' → m'.f = .w → m'.k ≠ x.1) ∧
+    (∀ (j : Nat) (m : Mop), j < n → txn[j]? = some m → m.f = .w → m.k ∈ st.1)
+  generalize hS : forIn (m := Id) txn _ _ = S at hx
+  have key : P txn.length S := by
+    rw [← hS]
+    refine forIn_list_idx_inv txn ([], []) _ P ⟨fun x hx => (by cases hx), fun j m hj => by omega⟩ ?_
+    intro n hn st ⟨h1, h2⟩
+    have hm : txn[n]? = some txn[n] := List.getElem?_eq_getElem hn
+    have old1 : ∀ x ∈ st.2, ∃ (j : Nat) (m : Mop), j < n + 1 ∧ txn[j]? = some m ∧ m.f = .r ∧ m.k = x.1 ∧
+        m.v = x.2 ∧ ∀ (j' : Nat) (m' : Mop), j' < j → txn[j']? = some m' → m'.f = .w → m'.k ≠ x.1 := by
+      intro x hx; obtain ⟨j, m, hj, rest⟩ := h1 x hx; exact ⟨j, m, by omega, rest⟩
+    have old2 : ∀ (j : Nat) (m : Mop), j < n + 1 → txn[j]? = some m → m.f = .w → j ≠ n → m.k ∈ st.1 := by
+      intro j m hj hjm hf hne; exact h2 j m (by omega) hjm hf
+    split
+    · next hf =>
+      split
+      · refine ⟨_, rfl, old1, fun j m hj hjm hfw => ?_⟩
+        by_cases hjn : j = n
+        · subst hjn; rw [hm] at hjm; cases hjm; exact List.mem_append_right _ (List.mem_singleton_self _)
+        · exact List.mem_append_left _ (old2 j m hj hjm hfw hjn)
+      · next hc =>
+        refine ⟨_, rfl, old1, fun j m hj hjm hfw => ?_⟩
+        by_cases hjn : j = n
+        · subst hjn; rw [hm] at hjm; cases hjm
+          simpa using hc
+        · exact old2 j m hj hjm hfw hjn
+    · next hf =>
+      have hnw : ∀ (j : Nat) (m : Mop), j < n + 1 → txn[j]? = some m → m.f = .w → m.k ∈ st.1 := by
+        intro j m hj hjm hfw
+        by_cases hjn : j = n
+        · subst hjn; rw [hm] at hjm; cases hjm; rw [hf] at hfw; cases hfw
+        · exact old2 j m hj hjm hfw hjn
+      split
+      · next hc =>
+        refine ⟨_, rfl, fun x hx => ?_, hnw⟩
+        rcases List.mem_append.mp hx with hx | hx
+        · exact old1 x hx
+        · simp only [List.mem_singleton] at hx; subst hx
+          refine ⟨n, txn[n], by omega, hm, hf, rfl, rfl, fun j' m' hj' hm' hfw' hk => ?_⟩
+          have := h2 j' m' hj' hm' hfw'
+          rw [hk] at this
+          simp [this] at hc
+      · exact ⟨_, rfl, old1, hnw⟩
+    · next hf1 hf2 =>
+      refine ⟨_, rfl, old1, fun j m hj hjm hfw => ?_⟩
+      by_cases hjn : j = n
+      · subst hjn; rw [hm] at hjm; cases hjm; exact absurd hfw hf1
+      · exact old2 j m hj hjm hfw hjn
+  obtain ⟨j, m, -, rest⟩ := key.1 _ hx
+  exact ⟨j, m, rest⟩
+
+/-- The external reads rw-register uses: `ext-reads`, or with D6's fix `all-ext-reads`. -/
+def rdOf (d6 : Bool) : List Mop → List (Nat × Val) := if d6 then allExtReads else extReads
+
+theorem rdOf_ext {d6 : Bool} {txn : List Mop} {k : Nat} {v : Val} (hx : (k, v) ∈ rdOf d6 txn) :
+    ExtReadAt txn k v := by
+  cases d6
+  · exact (extReads_first hx).extReadAt
+  · exact allExtReads_ext hx
+
 /-- An external write: a write micro-op of the key with that value. -/
 def SomeWrite (txn : List Mop) (k : Nat) (v : Val) : Prop :=
   ∃ (j : Nat) (m : Mop), txn[j]? = some m ∧ m.f ≠ .r ∧ m.k = k ∧ m.v = v
@@ -164,12 +242,12 @@ theorem extWrites_write {txn : List Mop} {k : Nat} {v : Val} (hx : (k, v) ∈ ex
   obtain ⟨j, m, -, rest⟩ := key _ hx
   exact ⟨j, m, rest⟩
 
-theorem amPut_keys_nodup (m : List (Nat × Val)) (k : Nat) (v : Val) (hm : (m.map (·.1)).Nodup) :
-    ((amPut m k v).map (·.1)).Nodup := by
+theorem amPut_keys {α β : Type} [BEq α] [LawfulBEq α] (m : List (α × β)) (k : α) (v : β)
+    (hm : (m.map (·.1)).Nodup) : ((amPut m k v).map (·.1)).Nodup := by
   unfold amPut
   split
   · rw [List.map_map]
-    have : ((fun x : Nat × Val => x.1) ∘ fun (x : Nat × Val) => if (x.1 == k) = true then (x.1, v) else (x.1, x.2)) =
+    have : ((fun x : α × β => x.1) ∘ fun (x : α × β) => if (x.1 == k) = true then (x.1, v) else (x.1, x.2)) =
         (·.1) := by funext x; simp only [Function.comp]; split <;> rfl
     rw [this]; exact hm
   · next hn =>
@@ -190,16 +268,16 @@ theorem extWrites_keys (txn : List Mop) : ((extWrites txn).map (·.1)).Nodup := 
   refine forIn_list_inv txn [] _ (fun (st : List (Nat × Val)) => (st.map (·.1)).Nodup) (by simp) ?_
   intro m _ st hst
   by_cases hc : (m.f != F.r) = true
-  · rw [if_pos hc]; exact amPut_keys_nodup _ _ _ hst
+  · rw [if_pos hc]; exact amPut_keys _ _ _ hst
   · rw [if_neg hc]; exact hst
 
-theorem lookup_of_mem_nodup {l : List (Nat × Val)} (hn : (l.map (·.1)).Nodup) {k : Nat} {v : Val}
-    (hm : (k, v) ∈ l) : l.lookup k = some v := by
+theorem lookup_nodup {α β : Type} [BEq α] [LawfulBEq α] {l : List (α × β)} (hn : (l.map (·.1)).Nodup)
+    {k : α} {v : β} (hm : (k, v) ∈ l) : l.lookup k = some v := by
   induction l with
   | nil => cases hm
   | cons x xs ih =>
     obtain ⟨a, b⟩ := x
-    simp only [List.map_cons, List.nodup_cons] at hn
+    rw [List.map_cons, List.nodup_cons] at hn
     rcases List.mem_cons.mp hm with he | hm'
     · simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl⟩ := he; simp [List.lookup]
     · have hka : k ≠ a := by
@@ -214,7 +292,7 @@ def fw (h : History) (w k : Nat) : Option Val := (h[w]?).bind fun o => (extWrite
 
 theorem fw_of_mem {h : History} {w k : Nat} {o : Op} {v : Val} (ho : h[w]? = some o)
     (hm : (k, v) ∈ extWrites o.value) : fw h w k = some v := by
-  unfold fw; rw [ho]; exact lookup_of_mem_nodup (extWrites_keys _) hm
+  unfold fw; rw [ho]; exact lookup_nodup (extWrites_keys _) hm
 
 theorem mem_of_fw {h : History} {w k : Nat} {v : Val} (hf : fw h w k = some v) :
     ∃ o, h[w]? = some o ∧ (k, v) ∈ extWrites o.value := by
@@ -357,12 +435,12 @@ theorem ver_inj (hw : WFR h) (hI : I.Clean h) {k i j : Nat} (hi : i ≤ (I.ord k
   have := fw_unique hw hI hc hc' hv hv'; subst this
   rw [nodup_idx (hI.ordNodup k) hiw hjw]
 
-/-- An external read (the first micro-op of its key, a read) of an `:ok` transaction: a version
-of the order, not one the reader installed itself. -/
+/-- An external read (a read with no write of its key before it) of an `:ok` transaction: a
+version of the order, not one the reader installed itself. -/
 theorem extRead_of (hI : I.Clean h) {t k : Nat} {o : Op} {v : Val} (ho : h[t]? = some o) (hok : o.type = .ok)
-    (hr : (k, v) ∈ extReads o.value) :
+    (hr : ExtReadAt o.value k v) :
     ∃ i ≤ (I.ord k).length, ExtRead h I t k i ∧ ver h I k i = v ∧ (i = 0 ∨ (I.ord k)[i - 1]? ≠ some t) := by
-  obtain ⟨j, m, hj, hfr, hk, hv, hbefore⟩ := extReads_first hr
+  obtain ⟨j, m, hj, hfr, hk, hv, hbefore⟩ := hr
   have hwb : RR.writesBefore o j k = [] := by
     unfold RR.writesBefore
     apply List.filterMap_eq_nil_iff.mpr
@@ -373,7 +451,9 @@ theorem extRead_of (hI : I.Clean h) {t k : Nat} {o : Op} {v : Val} (ho : h[t]? =
     have hlt : j' < o.value.length := by simp at hj'; omega
     have := hbefore j' o.value[j'] hj'j (List.getElem?_eq_getElem hlt)
     rw [hx'] at this
-    simp [this]
+    by_cases hfw : x.f = .w
+    · simp [hfw, this hfw]
+    · simp [hfw]
   obtain ⟨i, hi, hvi, hne⟩ := hI.extRead t o ho hok j m hj hfr (hk ▸ hwb)
   rw [hk] at hi hvi hne
   exact ⟨i, hi, ⟨o, j, m, ho, hok, hj, hfr, hk, hwb, hvi⟩, by rw [← hvi, hv], hne⟩

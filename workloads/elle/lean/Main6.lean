@@ -94,7 +94,8 @@ def rrWitness : IO UInt32 := do
   let configs : List (String × Opts × Extra) := [
     ("defaults", {}, .none), ("wfr-keys", { wfrKeys := true }, .none),
     ("process", {}, .process), ("realtime", {}, .realtime),
-    ("wfr-keys, realtime", { wfrKeys := true }, .realtime)]
+    ("wfr-keys, realtime", { wfrKeys := true }, .realtime), ("D6's fix", { fixD6 := true }, .none),
+    ("D6's fix, wfr-keys, process", { fixD6 := true, wfrKeys := true }, .process)]
   for (name, opts, extra) in configs do
     match RwRegister.analyze opts Elle.R5.RR.Witness.skew extra with
     | .ok m =>

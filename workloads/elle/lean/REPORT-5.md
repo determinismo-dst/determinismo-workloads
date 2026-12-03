@@ -71,14 +71,14 @@ Round 4 said the loop trimming "may not terminate in general". It does, for ever
 
 ### Theorem 1 for rw-register (`Elle/R5/RRModel.lean`, `RRGraph.lean`, `RRVersions.lean`, `RRCycle.lean`, `RRWitness.lean`)
 
-Round 4 left rw-register's edges unproved. This round proves Theorem 1 for every cycle its check reports, with upstream Elle's defaults (no D13, D6 or D1 fix).
+Round 4 left rw-register's edges unproved. This round proves Theorem 1 for every cycle its check reports, with upstream Elle's defaults (no D13 or D1 fix) and with D6's fix too.
 
 The model (`RRModel.lean`), as round 4's `Interp` is for list-append:
 - `WFR`: round 4's `RR.WF` (ops at their index, written values integers, each written once per key), every micro-op a read or a write, and the reads of ops that aren't `:ok` are `nil` (list-append's `WF` has the same).
 - `RInterp`: which transactions committed (`com`), and each key's version order (`ord k`, its committed writers). Version 0 of `k` is `nil`; version `i + 1` is what the order's `i`-th writer writes last to `k` (`ver`, `fw`).
 - `RInterp.Clean`: `:ok` ops commit; committed ops are `:ok` or `:info`; each order lists exactly the committed writers of its key, once each; and an `:ok` transaction's external read returns a version of the order, one it didn't install itself.
 - `RInterp.dsg`: `ww` between successive writers of a key, `wr` from the writer of the version read to its reader, `rw` from the reader to the next writer. The session and real-time orders are list-append's.
-- `ver_inj`: versions are distinct, since each value is written once and each writer appears once in the order. `extRead_of`: each entry of `ext-reads` is such a read (the key's first micro-op in the transaction, with no write before it).
+- `ver_inj`: versions are distinct, since each value is written once and each writer appears once in the order. `extRead_of`: an external read (`ExtReadAt`: a read with no write of its key before it) returns such a version. `ext-reads` lists external reads (the first micro-op of each key), and so does D6's `all-ext-reads` (`allExtReads_ext`, a loop invariant over the keys written so far). `rdOf` is whichever the options pick.
 
 What the graphs and explainers hold (`RRGraph.lean`):
 - `extIndex_inv`: `ext-index` (rw_register.clj:164) lists, under a key and a value, `:ok` ops whose external reads (or writes) have that pair.
@@ -101,14 +101,14 @@ The lift (`RRCycle.lean`):
   - `rw`: the version read, `i`, comes before the target's. The anti-dependency goes to the order's `i`-th writer, then `ww` edges reach the target. When that writer is the reader itself (it installed the next version), the `ww` edges alone do. When it is also the target, the step would be a loop, and no edge of the analysis is one.
   - `process`, `realtime`: as list-append's.
   - No step is one of D1's unread steps.
-- **`rr_cycle_clean`**, **`rr_analyze_cycle_clean`**: **Theorem 1 for every cycle rw-register's check reports.** Take a well-formed register history, no D13, D6 or D1 fix, and no extra graph, the process graph or the real-time graph. Every cycle case `analyze` reports, whether or not a search times out, shows what `classify` names it (`Claim`), in every clean interpretation that agrees with each version-graph source. There are no unread steps, so there is no G-single alternative.
+- **`rr_cycle_clean`**, **`rr_analyze_cycle_clean`**: **Theorem 1 for every cycle rw-register's check reports.** Take a well-formed register history, no D13 or D1 fix (D6's either way), and no extra graph, the process graph or the real-time graph. Every cycle case `analyze` reports, whether or not a search times out, shows what `classify` names it (`Claim`), in every clean interpretation that agrees with each version-graph source. There are no unread steps, so there is no G-single alternative.
 - **`rr_analyze_cycle_clean_wfr`**: the same, with the sources discharged: the initial state always, and `:wfr-keys?` where the database keeps writes after reads.
 
 The hypotheses hold together (`RRWitness.lean`). `rr_hypotheses_satisfiable` gives a read skew that is well formed: `T1` writes `x = 1, y = 1`, and `T3` reads `x = nil, y = 1`. It has a clean interpretation, which agrees with every source. `skew_gsingle`: that interpretation's DSG has the G-single. `elle-r6 rr-witness` shows Elle reports that cycle (`G-single-item [3, 1, 3]`, `rw` then `wr`) under each configuration covered (`results/r5/rr-witness.txt`).
 
 ### rw-register's check throws no exception (`Elle/R5/RRNoThrow.lean`)
 
-rw-register's `analyze` throws from two places: `wr-graph`, when a value has two writers ("value written by more than one op"), and the cycle analysis. Neither fires on a well-formed register history, with no D13, D6 or D1 fix and no search timing out:
+rw-register's `analyze` throws from two places: `wr-graph`, when a value has two writers ("value written by more than one op"), and the cycle analysis. Neither fires on a well-formed register history, with no D13 or D1 fix (D6's either way) and no search timing out:
 
 - `extIndex_sorted`: each list of `ext-index` is increasing. Ops are added in history order, and each op adds itself once per key (`ext-writes` has one entry per key). `ok_writer_unique`: two `:ok` ops writing a value to a key are the same op. So a writer list has at most one entry, and **`wrGraph_some`**.
 - `versionGraphs_keys`: the merged version graphs have one entry per key, so `explain-op-deps`'s lookup finds the edge an op pair came from.
@@ -131,7 +131,7 @@ rw-register's `analyze` throws from two places: `wr-graph`, when a value has two
 - **The search's completeness**: that the search finds a cycle of a spec whenever the graph has one. Not proved. D23's "caught" depends on it.
 - **Tarjan's SCCs** aren't proved to be the components. Soundness doesn't need it: any set of vertices gives a subgraph with only edges of the graph. No exception with a timeout would need it: `fallback-cycle` finds a cycle in a strongly connected subgraph, but returns nothing in another, and an empty cycle doesn't classify.
 - **No exception without D8's fix.** `dirty-update-cases` asserts on a garbage read without it, as D8 says.
-- **rw-register past upstream's defaults** (for both Theorem 1 and no exception): D13's fix (`:info` writers indexed, versions only `:info` ops wrote stepped over), D6's (every external read), D1's unread pairs, and the transaction-order, sequential-keys and linearizable-keys sources. Each source is an assumption about the database, to be stated as `WfrKeys` is. The per-key real-time graph too.
+- **rw-register past upstream's defaults** (for both Theorem 1 and no exception): D13's fix (`:info` writers indexed, versions only `:info` ops wrote stepped over), D1's unread pairs, and the transaction-order, sequential-keys and linearizable-keys sources. Each source is an assumption about the database, to be stated as `WfrKeys` is. The per-key real-time graph too.
 - **Closed predicate, the non-cycle anomalies, D12's refinement past the version order, the model link by evaluation, and the declarative model against round 1's specification**: as round 4 left them.
 
 ## Assumptions

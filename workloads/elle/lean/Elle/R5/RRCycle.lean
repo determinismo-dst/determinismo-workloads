@@ -15,7 +15,7 @@ For a register history as the service hands it to Elle (`WFR`), every clean inte
   itself), `process` and `realtime` to the session and real-time orders.
 - `rr_cycle_clean`: so every cycle Elle reports for the analysis shows what `classify` names it.
 - `rr_analyze_cycle_clean`: every cycle case rw-register's check reports, whether or not a search
-  times out, without D13's, D6's and D1's fixes.
+  times out, without D13's and D1's fixes, with or without D6's.
 - `rr_analyze_cycle_clean_wfr`: the same, with the version graphs from the initial state and, where
   the database keeps writes after reads, `:wfr-keys?`.
 -/
@@ -39,19 +39,20 @@ theorem fw_of_lookup {b k : Nat} {v : Val} (hl : (extWrites (mopsAt h b)).lookup
 
 /-- A committed op of an interpretation is `:ok` or `:info`; one whose external read returned a
 written value is `:ok` (`:info` reads are `nil`). -/
-theorem com_ok_of_read (hw : WFR h) (hI : I.Clean h) {b k : Nat} {v : Val} (hb : I.com b)
-    (hr : (k, v) ∈ extReads (mopsAt h b)) (hv : v ≠ .nil) : ∃ ob, h[b]? = some ob ∧ ob.type = .ok := by
+theorem com_ok_of_read (hw : WFR h) (hI : I.Clean h) {d6 : Bool} {b k : Nat} {v : Val} (hb : I.com b)
+    (hr : (k, v) ∈ rdOf d6 (mopsAt h b)) (hv : v ≠ .nil) : ∃ ob, h[b]? = some ob ∧ ob.type = .ok := by
   obtain ⟨ob, hob, ht⟩ := hI.comPoss b hb
   refine ⟨ob, hob, ht.resolve_right fun hinfo => ?_⟩
   rw [mopsAt_of hob] at hr
-  obtain ⟨j, m, hj, hfr, -, hmv, -⟩ := extReads_first hr
+  obtain ⟨j, m, hj, hfr, -, hmv, -⟩ := rdOf_ext hr
   exact hv (hmv ▸ hw.nilReads ob (op_mem h hob) (by rw [hinfo]; decide) m (List.mem_of_getElem? hj) hfr)
 
 /-- An op does not read externally a value it writes, in a clean interpretation. -/
-theorem no_self_read (hw : WFR h) (hI : I.Clean h) {x k : Nat} {o : Op} {v : Val} (ho : h[x]? = some o)
-    (hok : o.type = .ok) (hwr : (k, v) ∈ extWrites o.value) (hr : (k, v) ∈ extReads o.value) : False := by
+theorem no_self_read (hw : WFR h) (hI : I.Clean h) {d6 : Bool} {x k : Nat} {o : Op} {v : Val}
+    (ho : h[x]? = some o) (hok : o.type = .ok) (hwr : (k, v) ∈ extWrites o.value) (hr : (k, v) ∈ rdOf d6 o.value) :
+    False := by
   have hfw := fw_of_mem ho hwr
-  obtain ⟨i, hi, -, hvi, hne⟩ := extRead_of hI ho hok hr
+  obtain ⟨i, hi, -, hvi, hne⟩ := extRead_of hI ho hok (rdOf_ext hr)
   obtain ⟨p, hp, hvp⟩ := ord_pos hI (hI.okCom _ _ ho hok) hfw
   have hp' : p < (I.ord k).length := (List.getElem?_eq_some_iff.mp hp).1
   have := ver_inj hw hI hi (show p + 1 ≤ (I.ord k).length by omega) (hvi.trans hvp.symm); subst this
@@ -61,7 +62,7 @@ theorem no_self_read (hw : WFR h) (hI : I.Clean h) {x k : Nat} {o : Op} {v : Val
 
 /-- **Every edge of the analysis leaves an `:ok` op and joins two different ops.** -/
 theorem rr_pair (hw : WFR h) (hI : I.Clean h) (he : ExtraOK extra) {gwr : Graph}
-    (hg : wrGraph h.toList false false = some gwr) {x y : Nat}
+    (hg : wrGraph h.toList false opts.fixD6 = some gwr) {x y : Nat}
     (hxy : (rrAnalysis opts extra h gwr).graph.HasPair x y) :
     (∃ ox, h[x]? = some ox ∧ ox.type = .ok) ∧ x ≠ y := by
   obtain ⟨an, han, hpair⟩ := combine_pair hxy
@@ -106,7 +107,7 @@ theorem realtimeGraph_unread {noInfo : Bool} {a b : Nat} {s : Step}
 /-- **Each explained step lifts** into every clean interpretation whose version orders agree with
 the version graphs, when its target committed (as every vertex of a cycle did). -/
 theorem rr_step_lift (hw : WFR h) (hI : I.Clean h) (he : ExtraOK extra) (hS : VGSound h I (versionGraphs opts h).1)
-    {gwr : Graph} (hg : wrGraph h.toList false false = some gwr) {a b : Nat} {s : Step}
+    {gwr : Graph} (hg : wrGraph h.toList false opts.fixD6 = some gwr) {a b : Nat} {s : Step}
     (hab : (rrAnalysis opts extra h gwr).graph.HasPair a b) (hb : I.com b)
     (hs : (rrAnalysis opts extra h gwr).explain a b = some s) :
     StepLift (dsg h I) s a b ∧ s.unread = false := by
@@ -115,7 +116,7 @@ theorem rr_step_lift (hw : WFR h) (hI : I.Clean h) (he : ExtraOK extra) (hS : VG
   unfold rrAnalysis at hs
   rw [combine_explain, List.findSome?_append] at hs
   simp only [List.findSome?_cons, List.findSome?_nil] at hs
-  cases hwr : explainWr h a b with
+  cases hwr : explainWr h opts.fixD6 a b with
   | some s' =>
     rw [hwr] at hs; simp only [Option.some_or] at hs; cases hs
     obtain ⟨ht, hu, k, v, hmw, hmr⟩ := explainWr_some hwr
@@ -124,14 +125,14 @@ theorem rr_step_lift (hw : WFR h) (hI : I.Clean h) (he : ExtraOK extra) (hS : VG
     have hv := fw_ne_nil hw hfa
     obtain ⟨ob, hob, hokb⟩ := com_ok_of_read hw hI hb hmr hv
     rw [mopsAt_of hob] at hmr
-    obtain ⟨i, hi, hext, hvi, -⟩ := extRead_of hI hob hokb hmr
+    obtain ⟨i, hi, hext, hvi, -⟩ := extRead_of hI hob hokb (rdOf_ext hmr)
     obtain ⟨p, hp, hvp⟩ := ord_pos hI hca hfa
     have hp' : p < (I.ord k).length := (List.getElem?_eq_some_iff.mp hp).1
     have := ver_inj hw hI hi (show p + 1 ≤ (I.ord k).length by omega) (hvi.trans hvp.symm); subst this
     exact ⟨Or.inr (Or.inl ⟨ht, k, p, hext, hp, hne⟩), hu⟩
   | none =>
     rw [hwr] at hs; simp only [Option.none_or] at hs
-    cases hwwrw : explainWwRw (versionGraphs opts h).1 h a b with
+    cases hwwrw : explainWwRw (versionGraphs opts h).1 h opts.fixD6 a b with
     | some s' =>
       rw [hwwrw] at hs; simp only [Option.some_or] at hs; cases hs
       obtain ⟨hu, ⟨ht, k, av, bv, hmw, hl, hedge⟩ | ⟨ht, k, av, bv, hmr, hl, hedge⟩⟩ := explainWwRw_some hwwrw
@@ -145,7 +146,7 @@ theorem rr_step_lift (hw : WFR h) (hI : I.Clean h) (he : ExtraOK extra) (hS : VG
         have := (hS k av bv hedge).2 (pa + 1) (pb + 1) (by omega) (by omega) hvpa hvpb
         exact ⟨Or.inl ⟨ht, Or.inl (ord_plus (by omega) hpa hpb)⟩, hu⟩
       · rw [mopsAt_of hoa] at hmr
-        obtain ⟨i, hi, hext, hvi, -⟩ := extRead_of hI hoa hoka hmr
+        obtain ⟨i, hi, hext, hvi, -⟩ := extRead_of hI hoa hoka (rdOf_ext hmr)
         have hfb := fw_of_lookup hl
         obtain ⟨pb, hpb, hvpb⟩ := ord_pos hI hb hfb
         have hpb' : pb < (I.ord k).length := (List.getElem?_eq_some_iff.mp hpb).1
@@ -201,7 +202,7 @@ theorem rr_step_lift (hw : WFR h) (hI : I.Clean h) (he : ExtraOK extra) (hS : VG
 (a closed walk of its edges, explained to `steps`) shows, in every clean interpretation whose
 version orders agree with the version graphs, what `classify` names it. -/
 theorem rr_cycle_clean (hw : WFR h) (hI : I.Clean h) (he : ExtraOK extra) (hS : VGSound h I (versionGraphs opts h).1)
-    {gwr : Graph} (hg : wrGraph h.toList false false = some gwr) {ops : List Nat} {steps : List Step}
+    {gwr : Graph} (hg : wrGraph h.toList false opts.fixD6 = some gwr) {ops : List Nat} {steps : List Step}
     (hrep : Reported (rrAnalysis opts extra h gwr).graph (rrAnalysis opts extra h gwr) ops steps) :
     Claim (dsg h I) steps := by
   obtain ⟨⟨hlen2, hclosed, hpairs⟩, hexp⟩ := hrep
@@ -235,42 +236,44 @@ theorem rr_cycle_clean (hw : WFR h) (hI : I.Clean h) (he : ExtraOK extra) (hS : 
   · exact hc
 
 /-- **Theorem 1 for every cycle rw-register's check reports.** For a register history as the
-service hands it to Elle, without D13's, D6's and D1's fixes, and the process or real-time graph:
+service hands it to Elle, without D13's and D1's fixes, with or without D6's, and the process or
+real-time graph:
 every cycle case `analyze` reports, whether or not a search times out, shows what `classify`
 names it in every clean interpretation whose version orders agree with each version-graph source. -/
 theorem rr_analyze_cycle_clean (hw : WFR h) (he : ExtraOK extra) {o : Order} (hO : OrderOK o)
-    (h13 : opts.fixD13 = false) (h6 : opts.fixD6 = false) (h1 : opts.fixD1 = false) (hI : I.Clean h)
+    (h13 : opts.fixD13 = false) (h1 : opts.fixD1 = false) (hI : I.Clean h)
     (hsrc : ∀ src ∈ sources opts h, VGSound h I src.2) {m : Anomalies}
     (ha : analyze opts h extra o = .ok m) {k : String} {cs : List Case} (hk : (k, cs) ∈ m) {c : List Nat}
     {steps : List Step} (hcs : Case.cycle c steps ∈ cs) : Claim (dsg h I) steps := by
   unfold analyze at ha
   simp only [bind, pure, h1, Bool.not_false, ↓reduceIte] at ha
   obtain ⟨an, han, ha⟩ := except_bind_ok ha
-  obtain ⟨gwr, hg, rfl⟩ := graphWith_ok h13 h6 han
+  obtain ⟨gwr, hg, rfl⟩ := graphWith_ok h13 han
   obtain ⟨cyc, hcyc, ha⟩ := except_bind_ok ha
   have hok := cyclesE_ok hO hcyc
   have hall : CyclesOK (fun _ steps => Claim (dsg h I) steps) m := by
-    simp only [h6, Bool.false_eq_true, ↓reduceIte, Except.pure] at ha
+    simp only [Except.pure] at ha
     obtain ⟨m', hm', ha⟩ := except_bind_ok ha
     cases hm'
     simp only [Except.ok.injEq] at ha
     have base : CyclesOK (fun _ steps => Claim (dsg h I) steps) cyc :=
       cyclesOK_mono (fun c steps hr => rr_cycle_clean hw hI he (vgSound_of_sources hsrc) hg hr) hok
-    split at ha <;> subst ha <;>
-      repeat' first
-        | exact base
-        | apply addCases_other
+    rw [← ha]
+    repeat' first
+      | exact base
+      | apply addCases_other
+      | split
   exact hall k cs hk c steps hcs
 
 /-- **Theorem 1 for rw-register, the sources covered.** With the version graphs from the initial
 state and, where the database keeps writes after reads, `:wfr-keys?`: every cycle case the check
 reports shows what `classify` names it in every clean interpretation. -/
 theorem rr_analyze_cycle_clean_wfr (hw : WFR h) (he : ExtraOK extra) {o : Order} (hO : OrderOK o)
-    (h13 : opts.fixD13 = false) (h6 : opts.fixD6 = false) (h1 : opts.fixD1 = false)
+    (h13 : opts.fixD13 = false) (h1 : opts.fixD1 = false)
     (hord : opts.txnOrder = none) (hseq : opts.sequentialKeys = false) (hlin : opts.linearizableKeys = false)
     (hI : I.Clean h) (hwfr : opts.wfrKeys = true → WfrKeys h I) {m : Anomalies}
     (ha : analyze opts h extra o = .ok m) {k : String} {cs : List Case} (hk : (k, cs) ∈ m) {c : List Nat}
     {steps : List Step} (hcs : Case.cycle c steps ∈ cs) : Claim (dsg h I) steps :=
-  rr_analyze_cycle_clean hw he hO h13 h6 h1 hI (sources_sound hw hI h6 hord hseq hlin hwfr) ha hk hcs
+  rr_analyze_cycle_clean hw he hO h13 h1 hI (sources_sound hw hI hord hseq hlin hwfr) ha hk hcs
 
 end Elle.R5.RR

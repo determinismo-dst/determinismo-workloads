@@ -77,8 +77,12 @@ example := @RR.sources_sound
 cycle shows what `classify` names it. -/
 example := @RR.rr_pair
 example := @RR.rr_step_lift
+example := @RR.un_lift
+example := @RR.unreadPairsRR_ok
+example := @RR.rr_cycle_cleanU
 example := @RR.rr_cycle_clean
 example := @RR.rr_analyze_cycle_clean
+example := @RR.rr_analyze_claim
 example := @RR.rr_analyze_cycle_clean_wfr
 /-- Its hypotheses hold together (a read skew, its clean interpretation, its G-single). -/
 example := @RR.Witness.rr_hypotheses_satisfiable
@@ -87,6 +91,7 @@ example := @RR.Witness.skew_gsingle
 cycle classifies. -/
 example := @RR.extIndex_sorted
 example := @RR.wrGraph_some
+example := @RR.rr_explainsU
 example := @RR.rr_explains
 example := @RR.cycles_noThrow_of
 example := @RR.rr_analyze_noThrow
@@ -115,6 +120,7 @@ end Elle.R5.Theorems5
 #print axioms Elle.R5.RR.wfr_sound
 #print axioms Elle.R5.RR.rr_step_lift
 #print axioms Elle.R5.RR.rr_analyze_cycle_clean
+#print axioms Elle.R5.RR.rr_analyze_claim
 #print axioms Elle.R5.RR.rr_analyze_cycle_clean_wfr
 #print axioms Elle.R5.RR.Witness.rr_hypotheses_satisfiable
 #print axioms Elle.R5.RR.rr_check_noThrow

@@ -71,7 +71,7 @@ Round 4 said the loop trimming "may not terminate in general". It does, for ever
 
 ### Theorem 1 for rw-register (`Elle/R5/RRModel.lean`, `RRGraph.lean`, `RRVersions.lean`, `RRCycle.lean`, `RRWitness.lean`)
 
-Round 4 left rw-register's edges unproved. This round proves Theorem 1 for every cycle its check reports, with upstream Elle's defaults (no D13 or D1 fix) and with D6's fix too.
+Round 4 left rw-register's edges unproved. This round proves Theorem 1 for every cycle its check reports, with upstream Elle's defaults (no D13 or D1 fix), and with D6's and D1's fixes too.
 
 The model (`RRModel.lean`), as round 4's `Interp` is for list-append:
 - `WFR`: round 4's `RR.WF` (ops at their index, written values integers, each written once per key), every micro-op a read or a write, and the reads of ops that aren't `:ok` are `nil` (list-append's `WF` has the same).
@@ -100,19 +100,20 @@ The lift (`RRCycle.lean`):
   - `ww`: both writers are in the order, the source's version before the target's, so successive `ww` edges join them.
   - `rw`: the version read, `i`, comes before the target's. The anti-dependency goes to the order's `i`-th writer, then `ww` edges reach the target. When that writer is the reader itself (it installed the next version), the `ww` edges alone do. When it is also the target, the step would be a loop, and no edge of the analysis is one.
   - `process`, `realtime`: as list-append's.
-  - No step is one of D1's unread steps.
-- **`rr_cycle_clean`**, **`rr_analyze_cycle_clean`**: **Theorem 1 for every cycle rw-register's check reports.** Take a well-formed register history, no D13 or D1 fix (D6's either way), and no extra graph, the process graph or the real-time graph. Every cycle case `analyze` reports, whether or not a search times out, shows what `classify` names it (`Claim`), in every clean interpretation that agrees with each version-graph source. There are no unread steps, so there is no G-single alternative.
+  - **`un_lift`**: D1's fix (the register form) searches again with *unread pairs* `(r, w, k)`: `r` read `v1` of `k` and writes `k` too, `w ≠ r` writes `v2`, and the version graphs have `v1 -> v2` (`UnreadOK`, `unreadPairsRR_ok`). Their `rw` edges become unread `ww` steps. The read version `i` comes before `w`'s, at `p2`. If `r`'s own write (at `p3`) comes before `w`'s, `ww` edges join them. Otherwise `p3 > p2 ≥ i`: `r` anti-depends on the order's `i`-th writer (not `r` itself, which is at `p3`), whose `ww` edges lead back to `r`, a G-single. Either way the step is `StepLift`'s unread `ww` form. Only these steps are unread.
+- **`rr_cycle_cleanU`**: for any cycle reported on either pass's analysis, what `classify` names it, or (with unread pairs) a G-single through an unread step. `rr_cycle_clean`: on the first pass, what `classify` names it.
+- **`rr_analyze_cycle_clean`**: **Theorem 1 for every cycle rw-register's check reports.** Take a well-formed register history, no D13 fix (D6's and D1's either way), and no extra graph, the process graph or the real-time graph. Every cycle case `analyze` reports, whether or not a search times out, shows in every clean interpretation that agrees with each version-graph source what `classify` names it, or a G-single through one of D1's unread steps (`RRClean`, list-append's form). The second pass's retyped cycles are covered like the first's. **`rr_analyze_claim`**: without D1's fix, what `classify` names, outright.
 - **`rr_analyze_cycle_clean_wfr`**: the same, with the sources discharged: the initial state always, and `:wfr-keys?` where the database keeps writes after reads.
 
 The hypotheses hold together (`RRWitness.lean`). `rr_hypotheses_satisfiable` gives a read skew that is well formed: `T1` writes `x = 1, y = 1`, and `T3` reads `x = nil, y = 1`. It has a clean interpretation, which agrees with every source. `skew_gsingle`: that interpretation's DSG has the G-single. `elle-r6 rr-witness` shows Elle reports that cycle (`G-single-item [3, 1, 3]`, `rw` then `wr`) under each configuration covered (`results/r5/rr-witness.txt`).
 
 ### rw-register's check throws no exception (`Elle/R5/RRNoThrow.lean`)
 
-rw-register's `analyze` throws from two places: `wr-graph`, when a value has two writers ("value written by more than one op"), and the cycle analysis. Neither fires on a well-formed register history, with no D13 or D1 fix (D6's either way) and no search timing out:
+rw-register's `analyze` throws from two places: `wr-graph`, when a value has two writers ("value written by more than one op"), and the cycle analysis. Neither fires on a well-formed register history, with no D13 fix (D6's and D1's either way) and no search timing out:
 
 - `extIndex_sorted`: each list of `ext-index` is increasing. Ops are added in history order, and each op adds itself once per key (`ext-writes` has one entry per key). `ok_writer_unique`: two `:ok` ops writing a value to a key are the same op. So a writer list has at most one entry, and **`wrGraph_some`**.
 - `versionGraphs_keys`: the merged version graphs have one entry per key, so `explain-op-deps`'s lookup finds the edge an op pair came from.
-- **`rr_explains`**: every edge of the analysis has an explanation. The `wr` and `ww`/`rw` explainers are complete on their own graphs, and the process and real-time graphs' explainers on theirs. A step that is neither `ww`, `wr` nor `rw` is a process or real-time edge, so it goes forward.
+- **`rr_explainsU`**, `rr_explains`: every edge of either pass's analysis has an explanation. The `wr` and `ww`/`rw` explainers are complete on their own graphs (an `rw` edge D1 left in is not an unread pair, so its explainer does not skip it), the unread pairs' on theirs, and the process and real-time graphs' explainers on theirs. A step that is neither `ww`, `wr` nor `rw` is a process or real-time edge, so it goes forward.
 - `cycles_noThrow_of`: for any analysis with those two properties (`Explains`), `cycles` returns. This is the list-append argument (`classify_some`, `cycleInSccOfType_noThrow`) stated for any analysis.
 - **`rr_analyze_noThrow`**, **`rr_check_noThrow`**: so `analyze` returns, and `check` gives a result, never `.thrown`.
 
@@ -131,7 +132,7 @@ rw-register's `analyze` throws from two places: `wr-graph`, when a value has two
 - **The search's completeness**: that the search finds a cycle of a spec whenever the graph has one. Not proved. D23's "caught" depends on it.
 - **Tarjan's SCCs** aren't proved to be the components. Soundness doesn't need it: any set of vertices gives a subgraph with only edges of the graph. No exception with a timeout would need it: `fallback-cycle` finds a cycle in a strongly connected subgraph, but returns nothing in another, and an empty cycle doesn't classify.
 - **No exception without D8's fix.** `dirty-update-cases` asserts on a garbage read without it, as D8 says.
-- **rw-register past upstream's defaults** (for both Theorem 1 and no exception): D13's fix (`:info` writers indexed, versions only `:info` ops wrote stepped over), D1's unread pairs, and the transaction-order, sequential-keys and linearizable-keys sources. Each source is an assumption about the database, to be stated as `WfrKeys` is. The per-key real-time graph too.
+- **rw-register past upstream's defaults** (for both Theorem 1 and no exception): D13's fix (`:info` writers indexed, versions only `:info` ops wrote stepped over), and the transaction-order, sequential-keys and linearizable-keys sources. Each source is an assumption about the database, to be stated as `WfrKeys` is. The per-key real-time graph too.
 - **Closed predicate, the non-cycle anomalies, D12's refinement past the version order, the model link by evaluation, and the declarative model against round 1's specification**: as round 4 left them.
 
 ## Assumptions

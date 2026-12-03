@@ -39,11 +39,11 @@ How rounds are run, findings confirmed and fixes verified: [METHODOLOGY.md](../.
   the search left. And list-append's check throws no exception on well-formed histories with
   unique appends and D8's fix (`analyze_noThrow`). Checked against round 1's `partial def`s on 33.6
   million searches. Theorem 1 for every cycle rw-register's check reports, with upstream's
-  defaults and with D6's fix (`rr_analyze_cycle_clean`): in every clean interpretation that agrees with the version
+  defaults and with D6's and D1's fixes (`rr_analyze_cycle_clean`): in every clean interpretation that agrees with the version
   graphs, proved sound from the initial state and, where writes follow reads, `:wfr-keys?`; a
   read-skew witness shows the hypotheses hold together. And rw-register's check throws no
   exception (`rr_check_noThrow`). Left: the search's completeness,
-  rw-register's D13 and D1 fixes and its other sources, and closed predicate.
+  rw-register's D13 fix and its other sources, and closed predicate.
   [REPORT-5.md](REPORT-5.md).
 
 ## What the real Elle said

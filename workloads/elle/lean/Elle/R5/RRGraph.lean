@@ -189,19 +189,49 @@ theorem removeSelfEdges_pair {g : Graph} {ns : List Nat} {x y : Nat} (h : (g.rem
     · exact h2 e hm
 
 /-- What an edge of the `ww`/`rw` graph joins. -/
-def TgPair (h : History) (vgs : VGraphs) (d6 : Bool) (x y : Nat) : Prop :=
+def TgPair (h : History) (vgs : VGraphs) (d6 : Bool) (u : List (Nat × Nat × Nat)) (x y : Nat) : Prop :=
   x ≠ y ∧ ∃ k v1 v2, VGEdge vgs k v1 v2 ∧
     (∃ oy, h[y]? = some oy ∧ oy.type = .ok ∧ (k, v2) ∈ extWrites oy.value) ∧
-    ∃ ox, h[x]? = some ox ∧ ox.type = .ok ∧ ((k, v1) ∈ extWrites ox.value ∨ (k, v1) ∈ rdOf d6 ox.value)
+    ∃ ox, h[x]? = some ox ∧ ox.type = .ok ∧
+      ((k, v1) ∈ extWrites ox.value ∨ ((k, v1) ∈ rdOf d6 ox.value ∧ u.contains (x, y, k) = false))
 
 /-- **Each edge of `version-graphs->transaction-graph` joins two different `:ok` ops** along an
 edge `v1 -> v2` of a key's version graph: out of a writer or external reader of `v1`, into a
 writer of `v2` (`remove-self-edges` drops the loops). -/
-theorem txnGraph_pair (hix : IdxOK h) {vgs : VGraphs} {g1a d6 : Bool} {x y : Nat}
-    (hxy : (versionGraphsToTxnGraph h.toList vgs false g1a d6 []).HasPair x y) : TgPair h vgs d6 x y := by
+theorem condLink_pair {g : Graph} {rs ws : List Nat} {c : Nat → Nat → Bool} {x y : Nat}
+    (hxy : (rs.foldl (fun g r => ws.foldl (fun g w => if c r w then g else g.link r w Rels.RW) g) g).HasPair x y) :
+    g.HasPair x y ∨ (x ∈ rs ∧ y ∈ ws ∧ c x y = false) := by
+  induction rs generalizing g with
+  | nil => exact Or.inl hxy
+  | cons r rs ih =>
+    simp only [List.foldl_cons] at hxy
+    rcases ih hxy with h1 | ⟨hx, hy, hc⟩
+    · have : ∀ (ws' : List Nat) (g' : Graph), (ws'.foldl (fun g w => if c r w then g else g.link r w Rels.RW) g').HasPair x y →
+          g'.HasPair x y ∨ (x = r ∧ y ∈ ws' ∧ c x y = false) := by
+        intro ws'
+        induction ws' with
+        | nil => intro g' h; exact Or.inl h
+        | cons w ws' ih' =>
+          intro g' h
+          simp only [List.foldl_cons] at h
+          rcases ih' _ h with h2 | ⟨hx, hy, hc⟩
+          · split at h2
+            · exact Or.inl h2
+            · rename_i hcw
+              rcases link_pair h2 with ⟨rfl, rfl⟩ | h3
+              · exact Or.inr ⟨rfl, List.mem_cons_self, by simpa using hcw⟩
+              · exact Or.inl h3
+          · exact Or.inr ⟨hx, List.mem_cons_of_mem _ hy, hc⟩
+      rcases this ws g h1 with h2 | ⟨rfl, hy, hc⟩
+      · exact Or.inl h2
+      · exact Or.inr ⟨List.mem_cons_self, hy, hc⟩
+    · exact Or.inr ⟨List.mem_cons_of_mem _ hx, hy, hc⟩
+
+theorem txnGraph_pair (hix : IdxOK h) {vgs : VGraphs} {g1a d6 : Bool} {u : List (Nat × Nat × Nat)} {x y : Nat}
+    (hxy : (versionGraphsToTxnGraph h.toList vgs false g1a d6 u).HasPair x y) : TgPair h vgs d6 u x y := by
   unfold versionGraphsToTxnGraph at hxy
-  simp only [Id.run, bind, pure, Bool.false_eq_true, ↓reduceIte, List.isEmpty_nil] at hxy
-  let P : Graph → Prop := fun g => ∀ x y, g.HasPair x y → TgPair h vgs d6 x y
+  simp only [Id.run, bind, pure, Bool.false_eq_true, ↓reduceIte] at hxy
+  let P : Graph → Prop := fun g => ∀ x y, g.HasPair x y → TgPair h vgs d6 u x y
   generalize hS : forIn (m := Id) vgs _ _ = S at hxy
   have key : P S := by
     rw [← hS]
@@ -218,7 +248,23 @@ theorem txnGraph_pair (hix : IdxOK h) {vgs : VGraphs} {g1a d6 : Bool} {x y : Nat
       rw [mem_dedup]
       exact List.mem_append_right _ (e ▸ hy)
     have hedge : VGEdge vgs k v1 v2 := ⟨es, hkes, hv⟩
-    rcases linkAllToAll_pair hp with hp | ⟨hx, hy⟩
+    have hrw : ∀ {g : Graph}, (if u.isEmpty = true then g.linkAllToAll (idxGet (extIndex (rdOf d6) h.toList) k v1)
+        (idxGet (extIndex extWrites h.toList) k v2) Rels.RW else (idxGet (extIndex (rdOf d6) h.toList) k v1).foldl
+        (fun g r => (idxGet (extIndex extWrites h.toList) k v2).foldl
+          (fun g w => if u.contains (r, w, k) = true then g else g.link r w Rels.RW) g) g).HasPair x y →
+        g.HasPair x y ∨ (x ∈ idxGet (extIndex (rdOf d6) h.toList) k v1 ∧ y ∈ idxGet (extIndex extWrites h.toList) k v2 ∧
+          u.contains (x, y, k) = false) := by
+      intro g hg
+      split at hg
+      · rename_i he
+        rcases linkAllToAll_pair hg with h1 | ⟨h1, h2⟩
+        · exact Or.inl h1
+        · refine Or.inr ⟨h1, h2, ?_⟩
+          cases u with
+          | nil => rfl
+          | cons _ _ => simp at he
+      · exact condLink_pair (c := fun r w => u.contains (r, w, k)) hg
+    rcases hrw hp with hp | ⟨hx, hy, hnu⟩
     · rcases linkAllToAll_pair hp with hp | ⟨hx, hy⟩
       · exact hc x y hp
       · have hx' := (List.mem_filter.mp hx).1
@@ -227,7 +273,7 @@ theorem txnGraph_pair (hix : IdxOK h) {vgs : VGraphs} {g1a d6 : Bool} {x y : Nat
         exact ⟨hne (Or.inr hx') hy, k, v1, v2, hedge, ⟨oy, hoy, hoky, hmy⟩, ox, hox, hokx, Or.inl hmx⟩
     · obtain ⟨ox, hox, hokx, hmx⟩ := idxGet_op hix hx
       obtain ⟨oy, hoy, hoky, hmy⟩ := idxGet_op hix hy
-      exact ⟨hne (Or.inl hx) hy, k, v1, v2, hedge, ⟨oy, hoy, hoky, hmy⟩, ox, hox, hokx, Or.inr hmx⟩
+      exact ⟨hne (Or.inl hx) hy, k, v1, v2, hedge, ⟨oy, hoy, hoky, hmy⟩, ox, hox, hokx, Or.inr ⟨hmx, hnu⟩⟩
   exact key x y hxy
 
 /-! ## The explainers and the analysis (rw_register.clj:737-905) -/
@@ -244,12 +290,13 @@ def explainWr (h : History) (d6 : Bool) (a b : Nat) : Option Step :=
 
 /-- `ww+rw-explainer` (rw_register.clj:737), without D1's unread pairs: `ww` when a version graph
 orders `a`'s write before `b`'s, `rw` when it orders a version `a` read before `b`'s write. -/
-def explainWwRw (vgs : VGraphs) (h : History) (d6 : Bool) (a b : Nat) : Option Step :=
+def explainWwRw (vgs : VGraphs) (h : History) (d6 : Bool) (unread : List (Nat × Nat × Nat)) (a b : Nat) :
+    Option Step :=
   match explainOpDeps vgs (extWrites (mopsAt h a)) (extWrites (mopsAt h b)) with
   | some k => some { type := "ww", key := some k }
   | none =>
     ((rdOf d6 (mopsAt h a)).findSome? fun r => match explainOpDeps vgs [r] (extWrites (mopsAt h b)) with
-      | some k => if ([] : List (Nat × Nat × Nat)).contains (a, b, k) then none else some k
+      | some k => if unread.contains (a, b, k) then none else some k
       | none => none).map fun k => ({ type := "rw", key := some k } : Step)
 
 /-- The `ww`/`rw` graph `graph` builds. -/
@@ -260,7 +307,7 @@ def rrTxnGraph (opts : Opts) (h : History) : Graph :=
 /-- The analysis rw-register's `graph` returns: `wr`, then `ww`/`rw`, then the extra order. -/
 def rrAnalysis (opts : Opts) (extra : Extra) (h : History) (gwr : Graph) : Analysis :=
   combine ([{ graph := gwr, explain := explainWr h opts.fixD6 },
-            { graph := rrTxnGraph opts h, explain := explainWwRw (versionGraphs opts h).1 h opts.fixD6,
+            { graph := rrTxnGraph opts h, explain := explainWwRw (versionGraphs opts h).1 h opts.fixD6 [],
               anomalies := if (versionGraphs opts h).2 = true then [("cyclic-versions", [])] else [] }] ++
     extraAnalysesOf extra h)
 
@@ -312,7 +359,8 @@ theorem explainWr_some {d6 : Bool} {a b : Nat} {s : Step} (hs : explainWr h d6 a
 
 /-- A `ww` step: a version graph orders `a`'s write of a key before `b`'s; an `rw` step: before
 `b`'s write, the version `a` read. -/
-theorem explainWwRw_some {vgs : VGraphs} {d6 : Bool} {a b : Nat} {s : Step} (hs : explainWwRw vgs h d6 a b = some s) :
+theorem explainWwRw_some {vgs : VGraphs} {d6 : Bool} {u : List (Nat × Nat × Nat)} {a b : Nat} {s : Step}
+    (hs : explainWwRw vgs h d6 u a b = some s) :
     s.unread = false ∧
     ((s.type = "ww" ∧ ∃ k av bv, (k, av) ∈ extWrites (mopsAt h a) ∧
         (extWrites (mopsAt h b)).lookup k = some bv ∧ VGEdge vgs k av bv) ∨
@@ -328,12 +376,136 @@ theorem explainWwRw_some {vgs : VGraphs} {d6 : Bool} {a b : Nat} {s : Step} (hs 
     obtain ⟨r, hr, hf⟩ := Elle.R5.findSome_some hk
     split at hf
     · rename_i k' hk'
-      simp only [List.contains_nil, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hf
+      split at hf
+      · cases hf
+      simp only [Option.some.injEq] at hf
       subst hf
       obtain ⟨av, bv, hm, hl, he⟩ := explainOpDeps_some hk'
       simp only [List.mem_singleton] at hm
       subst hm
       exact ⟨rfl, Or.inr ⟨rfl, k', av, bv, hr, hl, he⟩⟩
     · cases hf
+
+/-! ## D1's second pass (the register form of D1's fix) -/
+
+/-- D1's unread pairs as `ww` edges (`graph`'s `gun`). -/
+def unGraph (u : List (Nat × Nat × Nat)) : Graph := u.foldl (fun g (r, w, _) => g.link r w Rels.WW) ({} : Graph)
+
+/-- The unread pairs' explainer: an unread `ww` step. -/
+def explainUn (u : List (Nat × Nat × Nat)) (a b : Nat) : Option Step :=
+  (u.find? fun (r, w, _) => r == a && w == b).map fun (_, _, k) =>
+    ({ type := "ww", key := some k, unread := true } : Step)
+
+/-- `graph`'s `wr` analysis. -/
+def rrWr (opts : Opts) (h : History) (gwr : Graph) : Analysis := { graph := gwr, explain := explainWr h opts.fixD6 }
+
+/-- `graph`'s `ww`/`rw` analysis, the unread pairs' `rw` edges left out. -/
+def rrWwRw (opts : Opts) (h : History) (u : List (Nat × Nat × Nat)) : Analysis :=
+  { graph := versionGraphsToTxnGraph h.toList (versionGraphs opts h).1 false
+      ((prohibitedAnomalyTypes opts).contains "G1a") opts.fixD6 u,
+    explain := explainWwRw (versionGraphs opts h).1 h opts.fixD6 u,
+    anomalies := if (versionGraphs opts h).2 = true then [("cyclic-versions", [])] else [] }
+
+/-- The analysis `graph` returns, for a list of unread pairs: as `rrAnalysis` when there are none;
+otherwise their `rw` edges left out of the `ww`/`rw` graph and explained as unread `ww` steps. -/
+def rrAnalysisU (opts : Opts) (extra : Extra) (h : History) (gwr : Graph) (u : List (Nat × Nat × Nat)) : Analysis :=
+  if u.isEmpty = true then combine ([rrWr opts h gwr, rrWwRw opts h u] ++ extraAnalysesOf extra h)
+  else combine ([rrWr opts h gwr, rrWwRw opts h u, { graph := unGraph u, explain := explainUn u }] ++
+    extraAnalysesOf extra h)
+
+theorem rrAnalysis_eq {opts : Opts} {extra : Extra} {gwr : Graph} :
+    rrAnalysis opts extra h gwr = rrAnalysisU opts extra h gwr [] := rfl
+
+/-- **What `graph` returns in D1's second pass**, without D13's fix. -/
+theorem graphWith_unread_ok {opts : Opts} {extra : Extra} {an : Analysis} (h13 : opts.fixD13 = false)
+    (hg : graphWith opts extra h true = .ok an) :
+    ∃ gwr, wrGraph h.toList false opts.fixD6 = some gwr ∧
+      an = rrAnalysisU opts extra h gwr (unreadPairsRR h.toList (versionGraphs opts h).1 false opts.fixD6) := by
+  unfold graphWith at hg
+  simp only [h13, bind, pure, Bool.false_eq_true, ↓reduceIte] at hg
+  split at hg
+  · rename_i gwr hgwr
+    refine ⟨gwr, hgwr, ?_⟩
+    unfold rrAnalysisU
+    split at hg
+    · rename_i hc
+      simp only [hc, ↓reduceIte]
+      simp only [Except.pure, Except.ok.injEq] at hg
+      exact hg.symm
+    · rename_i hc
+      simp only [hc, Bool.false_eq_true, ↓reduceIte]
+      simp only [Except.pure, Except.ok.injEq] at hg
+      exact hg.symm
+  · simp [throw, throwThe, MonadExceptOf.throw, Except.bind] at hg
+
+theorem unGraph_pair : ∀ (u : List (Nat × Nat × Nat)) (g : Graph) {x y : Nat},
+    (u.foldl (fun g (r, w, _) => g.link r w Rels.WW) g).HasPair x y → g.HasPair x y ∨ ∃ k, (x, y, k) ∈ u
+  | [], _, _, _, hxy => Or.inl hxy
+  | (r, w, k) :: u, g, x, y, hxy => by
+    simp only [List.foldl_cons] at hxy
+    rcases unGraph_pair u _ hxy with h1 | ⟨k', hk⟩
+    · rcases link_pair h1 with ⟨rfl, rfl⟩ | h2
+      · exact Or.inr ⟨k, List.mem_cons_self⟩
+      · exact Or.inl h2
+    · exact Or.inr ⟨k', List.mem_cons_of_mem _ hk⟩
+
+/-- An unread edge is an unread pair. -/
+theorem unGraph_pair' {u : List (Nat × Nat × Nat)} {x y : Nat} (hxy : (unGraph u).HasPair x y) :
+    ∃ k, (x, y, k) ∈ u := by
+  rcases unGraph_pair u {} hxy with h1 | h1
+  · obtain ⟨r, hr⟩ := h1; cases hr
+  · exact h1
+
+/-- An unread step: `ww`, unread, for an unread pair. -/
+theorem explainUn_some {u : List (Nat × Nat × Nat)} {a b : Nat} {s : Step} (hs : explainUn u a b = some s) :
+    s.type = "ww" ∧ s.unread = true ∧ ∃ k, (a, b, k) ∈ u := by
+  unfold explainUn at hs
+  obtain ⟨⟨r, w, k⟩, hf, rfl⟩ := Option.map_eq_some_iff.mp hs
+  have hp := List.find?_some hf
+  simp only [Bool.and_eq_true, beq_iff_eq] at hp
+  obtain ⟨rfl, rfl⟩ := hp
+  exact ⟨rfl, rfl, k, List.mem_of_find?_eq_some hf⟩
+
+theorem explainUn_ne_none {u : List (Nat × Nat × Nat)} {a b k : Nat} (hm : (a, b, k) ∈ u) : explainUn u a b ≠ none := by
+  unfold explainUn
+  intro hn
+  rw [Option.map_eq_none_iff, List.find?_eq_none] at hn
+  exact hn _ hm (by simp)
+
+/-- What D1's unread pairs `(r, w, k)` are: `r` (`:ok`) reads a value `v1` of `k` externally and
+writes `k` too; `w ≠ r` (`:ok`) writes `v2`; the version graphs have the edge `v1 -> v2`. -/
+def UnreadOK (h : History) (vgs : VGraphs) (d6 : Bool) (u : List (Nat × Nat × Nat)) : Prop :=
+  ∀ r w k, (r, w, k) ∈ u → r ≠ w ∧ ∃ v1 v2 or ow, h[r]? = some or ∧ or.type = .ok ∧ (k, v1) ∈ rdOf d6 or.value ∧
+    (fw h r k).isSome ∧ h[w]? = some ow ∧ ow.type = .ok ∧ (k, v2) ∈ extWrites ow.value ∧ VGEdge vgs k v1 v2
+
+theorem unreadPairsRR_ok (hix : IdxOK h) {vgs : VGraphs} {d6 : Bool} :
+    UnreadOK h vgs d6 (unreadPairsRR h.toList vgs false d6) := by
+  intro r w k hm
+  unfold unreadPairsRR at hm
+  rw [mem_dedup] at hm
+  obtain ⟨⟨k0, es⟩, hkes, hm⟩ := List.mem_flatMap.mp hm
+  obtain ⟨⟨v1, v2⟩, hv, hm⟩ := List.mem_flatMap.mp hm
+  obtain ⟨r0, hr0, hm⟩ := List.mem_flatMap.mp hm
+  obtain ⟨w0, hw0, hm⟩ := List.mem_filterMap.mp hm
+  simp only at hm
+  split at hm
+  · cases hm
+  · rename_i hne
+    split at hm
+    · rename_i v3 hv3
+      split at hm
+      · cases hm
+      · simp only [Option.some.injEq, Prod.mk.injEq] at hm
+        obtain ⟨e1, e2, e3⟩ := hm
+        subst r0; subst w0; subst k0
+        obtain ⟨or, hor, hokr, hmr⟩ := idxGet_op hix hr0
+        obtain ⟨ow, how, hokw, hmw⟩ := idxGet_op hix hw0
+        obtain ⟨o, ho, hv3'⟩ := Option.bind_eq_some_iff.mp hv3
+        have hoi := List.find?_some ho
+        simp only [beq_iff_eq] at hoi
+        have hat : h[r]? = some o := hoi ▸ op_at_ix hix (List.mem_of_find?_eq_some ho)
+        refine ⟨by simpa using hne, v1, v2, or, ow, hor, hokr, hmr, ?_, how, hokw, hmw, es, hkes, hv⟩
+        unfold fw; rw [hat]; simp [hv3']
+    · cases hm
 
 end Elle.R5.RR

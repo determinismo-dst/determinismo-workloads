@@ -99,3 +99,6 @@ import FlecsLean.TheoremsRanges
 #print axioms Flecs.EIndex.deleted_handle_stays_dead
 #print axioms Flecs.EIndex.generation_wraps
 #print axioms Flecs.EIndex.newId_asserts_in_use
+#print axioms Flecs.EIndex.rstep_rinv
+#print axioms Flecs.EIndex.rreachable
+#print axioms Flecs.EIndex.ecs_new_in_active_range

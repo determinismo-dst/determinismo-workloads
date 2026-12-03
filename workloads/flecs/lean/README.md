@@ -129,7 +129,17 @@ axioms (printed by Axioms.lean):
 
 Every proof went through, so there is no new finding in the entity index.
 
-Part 2, entity ranges (in progress), [FlecsLean/TheoremsRanges.lean](FlecsLean/TheoremsRanges.lean):
+Part 2, entity ranges, [FlecsLean/TheoremsRanges.lean](FlecsLean/TheoremsRanges.lean): the entity
+index with entity_ranges.c, for every program of `ensure`, `make_alive`, delete, `new_id`,
+`ecs_entity_range_new` and `ecs_entity_range_set` from an empty world:
+- `rstep_rinv`, `rreachable`: the invariant holds in every reachable state. It covers the
+  dense/sparse core, dead slots in the active range, and each range's recycled ids (in the range,
+  with no slot, each once). It also says ranges are disjoint. Each operation's proof is its own
+  theorem, `setRange`'s two loops included.
+- `ecs_new_in_active_range`: while a range is active, `ecs_new` issues ids in it, recycled ones
+  included, so a range's recycled ids never leak into another (EntitiesComponents.md "Ranges").
+- Excluded: F8 (`ensure` and `make_alive` require the id to be in no recycled list, the
+  invariant flecs breaks there) and F28 (instantiation is not one of these operations).
 - F63, from a proof attempt: `ecs_new` asserts "already in use" in a range that still has free
   ids, once an id was made alive before a range around it existed (a release build returns the
   alive entity as a new one). `newId_asserts_in_use` proves the assert for every index state;

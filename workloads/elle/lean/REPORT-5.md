@@ -106,6 +106,16 @@ The lift (`RRCycle.lean`):
 
 The hypotheses hold together (`RRWitness.lean`). `rr_hypotheses_satisfiable` gives a read skew that is well formed: `T1` writes `x = 1, y = 1`, and `T3` reads `x = nil, y = 1`. It has a clean interpretation, which agrees with every source. `skew_gsingle`: that interpretation's DSG has the G-single. `elle-r6 rr-witness` shows Elle reports that cycle (`G-single-item [3, 1, 3]`, `rw` then `wr`) under each configuration covered (`results/r5/rr-witness.txt`).
 
+### rw-register's check throws no exception (`Elle/R5/RRNoThrow.lean`)
+
+rw-register's `analyze` throws from two places: `wr-graph`, when a value has two writers ("value written by more than one op"), and the cycle analysis. Neither fires on a well-formed register history, with no D13, D6 or D1 fix and no search timing out:
+
+- `extIndex_sorted`: each list of `ext-index` is increasing. Ops are added in history order, and each op adds itself once per key (`ext-writes` has one entry per key). `ok_writer_unique`: two `:ok` ops writing a value to a key are the same op. So a writer list has at most one entry, and **`wrGraph_some`**.
+- `versionGraphs_keys`: the merged version graphs have one entry per key, so `explain-op-deps`'s lookup finds the edge an op pair came from.
+- **`rr_explains`**: every edge of the analysis has an explanation. The `wr` and `ww`/`rw` explainers are complete on their own graphs, and the process and real-time graphs' explainers on theirs. A step that is neither `ww`, `wr` nor `rw` is a process or real-time edge, so it goes forward.
+- `cycles_noThrow_of`: for any analysis with those two properties (`Explains`), `cycles` returns. This is the list-append argument (`classify_some`, `cycleInSccOfType_noThrow`) stated for any analysis.
+- **`rr_analyze_noThrow`**, **`rr_check_noThrow`**: so `analyze` returns, and `check` gives a result, never `.thrown`.
+
 ## Search runs this round
 
 `elle-r6 bfs`: the total search against round 1's `partial def`s on generated graphs. Every spec of `cycleSpecsFx` (both D20 settings) is run on the graph projected as `cycle-in-scc-of-type` projects it, under Bifurcan's order and under a generated rank order. Each cycle found is also checked to be a closed walk.
@@ -121,7 +131,7 @@ The hypotheses hold together (`RRWitness.lean`). `rr_hypotheses_satisfiable` giv
 - **The search's completeness**: that the search finds a cycle of a spec whenever the graph has one. Not proved. D23's "caught" depends on it.
 - **Tarjan's SCCs** aren't proved to be the components. Soundness doesn't need it: any set of vertices gives a subgraph with only edges of the graph. No exception with a timeout would need it: `fallback-cycle` finds a cycle in a strongly connected subgraph, but returns nothing in another, and an empty cycle doesn't classify.
 - **No exception without D8's fix.** `dirty-update-cases` asserts on a garbage read without it, as D8 says.
-- **rw-register past upstream's defaults**: D13's fix (`:info` writers indexed, versions only `:info` ops wrote stepped over), D6's (every external read), D1's unread pairs, and the transaction-order, sequential-keys and linearizable-keys sources. Each source is an assumption about the database, to be stated as `WfrKeys` is. The per-key real-time graph too.
+- **rw-register past upstream's defaults** (for both Theorem 1 and no exception): D13's fix (`:info` writers indexed, versions only `:info` ops wrote stepped over), D6's (every external read), D1's unread pairs, and the transaction-order, sequential-keys and linearizable-keys sources. Each source is an assumption about the database, to be stated as `WfrKeys` is. The per-key real-time graph too.
 - **Closed predicate, the non-cycle anomalies, D12's refinement past the version order, the model link by evaluation, and the declarative model against round 1's specification**: as round 4 left them.
 
 ## Assumptions

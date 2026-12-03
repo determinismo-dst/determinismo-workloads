@@ -6,6 +6,7 @@ import Elle.R5.NoThrowLA
 import Elle.R5.RRCycle
 import Elle.R5.RRWitness
 import Elle.R5.RRNoThrow
+import Elle.R5.RRKeys
 
 /-!
 # Round 5: the headline theorems, and their axioms
@@ -96,6 +97,14 @@ example := @RR.rr_explains
 example := @RR.cycles_noThrow_of
 example := @RR.rr_analyze_noThrow
 example := @RR.rr_check_noThrow
+/-- rw-register's sequential-keys and linearizable-keys sources, sound where each key's versions
+follow the process or real-time order. -/
+example := @RR.kgOf_inv
+example := @RR.vgOfEntry_edge
+example := @RR.entry_edge_sound
+example := @RR.txnGraphVG_sound
+example := @RR.sources_sound_keys
+example := @RR.rr_analyze_cycle_clean_keys
 
 end Elle.R5.Theorems5
 
@@ -124,3 +133,4 @@ end Elle.R5.Theorems5
 #print axioms Elle.R5.RR.rr_analyze_cycle_clean_wfr
 #print axioms Elle.R5.RR.Witness.rr_hypotheses_satisfiable
 #print axioms Elle.R5.RR.rr_check_noThrow
+#print axioms Elle.R5.RR.rr_analyze_cycle_clean_keys

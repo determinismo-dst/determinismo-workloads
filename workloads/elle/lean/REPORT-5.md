@@ -4,7 +4,7 @@ Round 4 proved Theorem 1 for any closed walk of the analysis's edges that its ex
 
 Versions:
 - Elle main is still 4e359e5. Lean v4.36.0, `sdk/lean` b8f9cc9, as in round 4.
-- `lake build Elle elle-r6` builds round 5. The proofs are in `Elle/R5/` (3,871 lines, 196 theorems); `Elle/R5/Theorems5.lean` prints their axioms.
+- `lake build Elle elle-r6` builds round 5. The proofs are in `Elle/R5/` (4,831 lines, 234 theorems); `Elle/R5/Theorems5.lean` prints their axioms.
 - The round's runner is `elle-r6` (`Main6.lean`). Results are in `results/r5/`.
 
 ## Replica changes this round
@@ -107,6 +107,18 @@ The lift (`RRCycle.lean`):
 
 The hypotheses hold together (`RRWitness.lean`). `rr_hypotheses_satisfiable` gives a read skew that is well formed: `T1` writes `x = 1, y = 1`, and `T3` reads `x = nil, y = 1`. It has a clean interpretation, which agrees with every source. `skew_gsingle`: that interpretation's DSG has the G-single. `elle-r6 rr-witness` shows Elle reports that cycle (`G-single-item [3, 1, 3]`, `rw` then `wr`) under each configuration covered (`results/r5/rr-witness.txt`).
 
+### rw-register's sequential-keys and linearizable-keys sources (`Elle/R5/RRKeys.lean`)
+
+With `:sequential-keys?` and `:linearizable-keys?`, Elle infers version orders from the process graph or the real-time graph. `transaction-graph->version-graphs` (rw_register.clj:464) builds the *external key graph* (rw_register.clj:278-462): for each op and key, the nearest ops downstream that touch the key. It then links the value the op left the key at (`lastVal`: an `:ok` op's external write, else its read, else `nil`; an `:info` op's write) to the value each downstream op first saw (`firstVal`).
+
+These edges hold only where the database keeps each key's versions in the order of the graph's paths. That is Elle's assumption for these options, stated as `KeysFollow h I g`: along a path of `g` from `a` to `b`, the version `a` left a key at (`LastVer`: the one it installed, else the one it read) is no later than any version `b` read or installed (`SomeVer`).
+
+- **`kgOf_inv`**: every downstream op of an entry of the external key graph is reachable from the entry's op and touches the key. This is all soundness needs of the graph search, so neither its shadowing nor its condensing has to be proved minimal. The proof is invariants for `ext-key-graph-search-op` (`searchOp_inv`), `ext-key-graph-condense` (`condense_inv`), the search's `while` loop with its fuel (`kgSearch_inv`, `loop_inv`) and the fold over vertices.
+- `vgOfEntry_edge`: an edge of one entry runs from `lastVal` of the entry's op to a different `firstVal` of a downstream op.
+- **`entry_edge_sound`**, **`txnGraphVG_sound`**: under `KeysFollow`, such an edge is sound. A written value names its writer's position (`pos_of_ver`). The value left is `nil` (version 0, before any other) or names `LastVer` (`lastVer_of`). The value first seen names `SomeVer`, or is a `nil` read, which `KeysFollow` makes impossible after a written version (`someVer_of`). Distinct values give distinct versions.
+- `VGSound` now asks only that an edge orders the versions it names. Edges into `nil` are harmless wherever no version precedes `nil`, and no lemma used the old clause (`target ≠ nil`).
+- **`sources_sound_keys`**, **`rr_analyze_cycle_clean_keys`**: Theorem 1 for rw-register with every source but the transaction order. It holds in every clean interpretation in which the database keeps writes after reads (`:wfr-keys?`) and each key's versions in process order (`:sequential-keys?`) or real-time order (`:linearizable-keys?`, per-key real time included), as the options assume.
+
 ### rw-register's check throws no exception (`Elle/R5/RRNoThrow.lean`)
 
 rw-register's `analyze` throws from two places: `wr-graph`, when a value has two writers ("value written by more than one op"), and the cycle analysis. Neither fires on a well-formed register history, with no D13 fix (D6's and D1's either way) and no search timing out:
@@ -132,7 +144,7 @@ rw-register's `analyze` throws from two places: `wr-graph`, when a value has two
 - **The search's completeness**: that the search finds a cycle of a spec whenever the graph has one. Not proved. D23's "caught" depends on it.
 - **Tarjan's SCCs** aren't proved to be the components. Soundness doesn't need it: any set of vertices gives a subgraph with only edges of the graph. No exception with a timeout would need it: `fallback-cycle` finds a cycle in a strongly connected subgraph, but returns nothing in another, and an empty cycle doesn't classify.
 - **No exception without D8's fix.** `dirty-update-cases` asserts on a garbage read without it, as D8 says.
-- **rw-register past upstream's defaults** (for both Theorem 1 and no exception): D13's fix (`:info` writers indexed, versions only `:info` ops wrote stepped over), and the transaction-order, sequential-keys and linearizable-keys sources. Each source is an assumption about the database, to be stated as `WfrKeys` is. The per-key real-time graph too.
+- **rw-register past upstream's defaults**: D13's fix (`:info` writers indexed, versions only `:info` ops wrote stepped over), for both Theorem 1 and no exception; the transaction-order source, whose sort is stable on ties, so its assumption must say how ties order; and no exception with the per-key real-time graph.
 - **Closed predicate, the non-cycle anomalies, D12's refinement past the version order, the model link by evaluation, and the declarative model against round 1's specification**: as round 4 left them.
 
 ## Assumptions

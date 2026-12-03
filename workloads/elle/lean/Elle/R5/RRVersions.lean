@@ -107,7 +107,7 @@ theorem initialState_sound (hw : WFR h) (hI : I.Clean h) (d6 : Bool) :
     VGSound h I (initialStateVersionGraphs h.toList d6) := by
   intro k x y he
   obtain ⟨rfl, hy⟩ := initialState_edge he
-  refine ⟨hy, fun i j hi hj hvi hvj => ?_⟩
+  intro i j hi hj hvi hvj
   have := ver_eq_nil hw hI hi hvi
   subst this
   rcases j with _ | j
@@ -142,7 +142,7 @@ theorem wfr_sound (hw : WFR h) (hI : I.Clean h) (hW : WfrKeys h I) : VGSound h I
   obtain ⟨o, ho, hok, hr, hl⟩ := wfr_edge he
   obtain ⟨hoat, hokt⟩ := idx_op hw.idx ho hok
   have hfw : fw h o.index k = some y := by unfold fw; rw [hoat]; exact hl
-  refine ⟨fw_ne_nil hw hfw, fun i j hi hj hvi hvj => ?_⟩
+  intro i j hi hj hvi hvj
   obtain ⟨i0, hi0, hext, hv0, -⟩ := extRead_of hI hoat hokt (extReads_first hr).extReadAt
   have := ver_inj hw hI hi hi0 (hvi.trans hv0.symm); subst this
   obtain ⟨p, hp, hvp⟩ := ord_pos hI (hI.okCom _ _ hoat hokt) hfw

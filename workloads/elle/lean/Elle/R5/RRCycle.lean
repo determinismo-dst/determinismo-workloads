@@ -164,14 +164,14 @@ theorem wwrw_lift (hw : WFR h) (hI : I.Clean h) {vgs : VGraphs} (hS : VGSound h 
     obtain ⟨pb, hpb, hvpb⟩ := ord_pos hI hb hfb
     have hpa' : pa < (I.ord k).length := (List.getElem?_eq_some_iff.mp hpa).1
     have hpb' : pb < (I.ord k).length := (List.getElem?_eq_some_iff.mp hpb).1
-    have := (hS k av bv hedge).2 (pa + 1) (pb + 1) (by omega) (by omega) hvpa hvpb
+    have := hS k av bv hedge (pa + 1) (pb + 1) (by omega) (by omega) hvpa hvpb
     exact ⟨Or.inl ⟨ht, Or.inl (ord_plus (by omega) hpa hpb)⟩, hu⟩
   · rw [mopsAt_of hoa] at hmr
     obtain ⟨i, hi, hext, hvi, -⟩ := extRead_of hI hoa hoka (rdOf_ext hmr)
     have hfb := fw_of_lookup hl
     obtain ⟨pb, hpb, hvpb⟩ := ord_pos hI hb hfb
     have hpb' : pb < (I.ord k).length := (List.getElem?_eq_some_iff.mp hpb).1
-    have hipb := (hS k av bv hedge).2 i (pb + 1) hi (by omega) hvi hvpb
+    have hipb := hS k av bv hedge i (pb + 1) hi (by omega) hvi hvpb
     have hic : (I.ord k)[i]? = some (I.ord k)[i] := List.getElem?_eq_getElem (by omega)
     refine ⟨Or.inr (Or.inr (Or.inl ⟨ht, ?_⟩)), hu⟩
     by_cases hca' : (I.ord k)[i] = a
@@ -199,7 +199,7 @@ theorem un_lift (hw : WFR h) (hI : I.Clean h) {vgs : VGraphs} (hS : VGSound h I 
   obtain ⟨p2, hp2, hvp2⟩ := ord_pos hI (hI.okCom _ _ how hokw) (fw_of_mem how hmw)
   have hp2' : p2 < (I.ord k).length := (List.getElem?_eq_some_iff.mp hp2).1
   have hp3' : p3 < (I.ord k).length := (List.getElem?_eq_some_iff.mp hp3).1
-  have hip := (hS k v1 v2 hedge).2 i (p2 + 1) hi (by omega) hvi hvp2
+  have hip := hS k v1 v2 hedge i (p2 + 1) hi (by omega) hvi hvp2
   refine Or.inl ⟨ht, ?_⟩
   rcases Nat.lt_trichotomy p3 p2 with hlt | heq | hgt
   · exact Or.inl (ord_plus hlt hp3 hp2)

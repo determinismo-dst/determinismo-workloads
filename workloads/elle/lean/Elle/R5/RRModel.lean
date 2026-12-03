@@ -484,10 +484,10 @@ theorem ord_star {k i j a b : Nat} (hij : i ≤ j) (ha : (I.ord k)[i]? = some a)
 /-- An edge `a -> b` of key `k`'s version graph. -/
 def VGEdge (vgs : VGraphs) (k : Nat) (a b : Val) : Prop := ∃ es, (k, es) ∈ vgs ∧ (a, b) ∈ es
 
-/-- Every edge of the version graphs orders the interpretation's versions: its target is a
-written version, after its source. -/
+/-- Every edge of the version graphs orders the interpretation's versions: where both its values
+are versions of the key, its source's comes first. -/
 def VGSound (h : History) (I : RInterp) (vgs : VGraphs) : Prop :=
-  ∀ k a b, VGEdge vgs k a b → b ≠ .nil ∧ ∀ i j, i ≤ (I.ord k).length → j ≤ (I.ord k).length →
+  ∀ k a b, VGEdge vgs k a b → ∀ i j, i ≤ (I.ord k).length → j ≤ (I.ord k).length →
     ver h I k i = a → ver h I k j = b → i < j
 
 /-- Writes follow reads (Elle's `:wfr-keys?`, an assumption about the database): a transaction's

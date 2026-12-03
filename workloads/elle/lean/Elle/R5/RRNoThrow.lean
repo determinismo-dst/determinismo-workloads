@@ -6,14 +6,15 @@ import Elle.R5.NoThrowLA
 
 rw-register's `analyze` (rw_register.clj:909) throws from two places: `wr-graph` when a value has
 two writers ("value written by more than one op"), and the cycle analysis, when a step has no
-explanation or a cycle doesn't classify. Neither fires on a well-formed register history, without
-D13's fix (with or without D6's and D1's) and with no search timing out:
+explanation or a cycle doesn't classify. Neither fires on a well-formed register history, with or
+without D13's, D6's and D1's fixes, and with no search timing out:
 
 - `extIndex_sorted`: each list of `ext-index` is increasing, because ops are indexed in history
-  order and an op adds itself once per key. With one writer per value (`ok_writer_unique`), a
-  writer list has at most one entry, so `wrGraph_some`.
+  order and an op adds itself once per key. With one writer per value (`writer_unique`: `:ok` or
+  `:info`, so with D13's fix too), a writer list has at most one entry, so `wrGraph_some`.
 - `rr_explains`: every edge of the analysis has an explanation (the `wr` and `ww`/`rw` explainers
-  are complete on their own graphs, which needs the version graphs' keys to be distinct), and a
+  are complete on their own graphs, which needs the version graphs' keys to be distinct, stepped
+  over or not: `vgsOf_keys`), and a
   step that is neither `ww`, `wr` nor `rw` goes forward.
 - `cycles_noThrow_of`: for any analysis with those two properties, `cycles` returns. Round 5's
   list-append argument, for any analysis.
@@ -81,53 +82,7 @@ theorem cycles_noThrow_of {a : Analysis} (ha : Explains a) {o : Order} (hO : Ord
   intro sp
   exact cycleInSccOfType_noThrow_of ha hO (fun x y hxy => (Elle.R5.select_pair hxy).1) sp d20
 
-/-! ## Version graphs with distinct keys -/
-
-theorem vgLink_keys {vgs : VGraphs} (hk : (vgs.map (·.1)).Nodup) (k : Nat) (a b : Val) :
-    ((vgLink vgs k a b).map (·.1)).Nodup := amPut_keys _ _ _ hk
-
-theorem mergeVG_keys {a : VGraphs} (hk : (a.map (·.1)).Nodup) (b : VGraphs) : ((mergeVG a b).map (·.1)).Nodup := by
-  unfold mergeVG
-  refine foldl_inv b _ a (fun acc => (acc.map (·.1)).Nodup) hk ?_
-  intro ⟨k, es⟩ _ acc hacc
-  refine foldl_inv es _ acc (fun acc => (acc.map (·.1)).Nodup) hacc ?_
-  intro ⟨x, y⟩ _ acc' hacc'
-  exact vgLink_keys hacc' k x y
-
-/-- The version graphs have one entry per key. -/
-theorem versionGraphs_keys : (((versionGraphs opts h).1).map (·.1)).Nodup := by
-  unfold versionGraphs versionGraphsFull
-  simp only [Id.run, bind, pure]
-  let P : VGraphs × List String × List (Nat × List String) → Prop := fun st => (st.1.map (·.1)).Nodup
-  generalize hS : forIn (m := Id) (sources opts h) _ _ = S
-  have key : P S := by
-    rw [← hS]
-    refine forIn_list_inv _ _ _ P List.nodup_nil ?_
-    intro ⟨name, a⟩ _ st hst
-    split
-    · exact mergeVG_keys hst a
-    · exact hst
-  exact key
-
 /-! ## Every edge explains -/
-
-theorem explainOpDeps_ne_none {vgs : VGraphs} (hk : (vgs.map (·.1)).Nodup) {aKvs bKvs : List (Nat × Val)}
-    {k : Nat} {av bv : Val} (ha : (k, av) ∈ aKvs) (hb : bKvs.lookup k = some bv) (he : VGEdge vgs k av bv) :
-    explainOpDeps vgs aKvs bKvs ≠ none := by
-  obtain ⟨es, hes, hxy⟩ := he
-  unfold explainOpDeps
-  refine Elle.R5.findSome_ne_none ha ?_
-  simp only [lookup_nodup hk hes, hb]
-  rw [if_pos (List.any_eq_true.mpr ⟨(av, bv), hxy, by simp⟩)]
-  simp
-
-theorem explainWr_ne_none {d6 : Bool} {a b k : Nat} {v : Val} (hw : (k, v) ∈ extWrites (mopsAt h a))
-    (hr : (k, v) ∈ rdOf d6 (mopsAt h b)) : explainWr h d6 a b ≠ none := by
-  unfold explainWr
-  refine Elle.R5.findSome_ne_none hw ?_
-  simp only
-  rw [if_pos (List.any_eq_true.mpr ⟨(k, v), hr, by simp⟩)]
-  simp
 
 theorem explainWwRw_ne_none {vgs : VGraphs} (hk : (vgs.map (·.1)).Nodup) {d6 : Bool} {u : List (Nat × Nat × Nat)}
     {a b k : Nat} {v1 v2 : Val} (hb : (k, v2) ∈ extWrites (mopsAt h b)) (he : VGEdge vgs k v1 v2)
@@ -154,16 +109,19 @@ theorem explainWwRw_ne_none {vgs : VGraphs} (hk : (vgs.map (·.1)).Nodup) {d6 : 
         have hnm : (a, b, k') ∉ u := by simpa using hnu
         simp [hnm]
 
-theorem wr_pair_explained (hw : WFR h) {d6 : Bool} {gwr : Graph} (hg : wrGraph h.toList false d6 = some gwr)
+theorem wr_pair_explained (hw : WFR h) {d13 d6 : Bool} {gwr : Graph} (hg : wrGraph h.toList d13 d6 = some gwr)
     {x y : Nat} (hxy : gwr.HasPair x y) : explainWr h d6 x y ≠ none := by
   obtain ⟨k, v, ox, oy, hox, -, hmx, hoy, -, hmy⟩ := wrGraph_pair hw.idx hg hxy
   exact explainWr_ne_none (by rw [mopsAt_of hox]; exact hmx) (by rw [mopsAt_of hoy]; exact hmy)
 
 theorem tg_pair_explained (hw : WFR h) {u : List (Nat × Nat × Nat)} {x y : Nat}
     (hxy : (rrWwRw opts h u).graph.HasPair x y) : (rrWwRw opts h u).explain x y ≠ none := by
-  obtain ⟨-, k, v1, v2, hedge, ⟨oy, hoy, -, hmy⟩, ox, hox, -, hmx⟩ := txnGraph_pair hw.idx hxy
-  exact explainWwRw_ne_none versionGraphs_keys (by rw [mopsAt_of hoy]; exact hmy) hedge
-    (by rw [mopsAt_of hox]; exact hmx)
+  obtain ⟨-, k, v1, v2, hedge, ⟨oy, hoy, -, hmy⟩, ox, hox, hx⟩ := txnGraph_pair hw.idx hxy
+  refine explainWwRw_ne_none vgsOf_keys (by rw [mopsAt_of hoy]; exact hmy) hedge ?_
+  rw [mopsAt_of hox]
+  rcases hx with ⟨-, hm⟩ | ⟨-, hm, hnu⟩
+  · exact Or.inl hm
+  · exact Or.inr ⟨hm, hnu⟩
 
 theorem extra_explained (hw : WFR h) (he : ExtraOK extra) {an : Analysis} (han : an ∈ extraAnalysesOf extra h)
     {x y : Nat} (hpair : an.graph.HasPair x y) : an.explain x y ≠ none := by
@@ -193,7 +151,7 @@ theorem un_explained {u : List (Nat × Nat × Nat)} {x y : Nat} (hpair : (unGrap
 /-- **rw-register's analysis explains**, in either pass: every edge has an explanation, and a step
 that is neither `ww`, `wr` nor `rw` is one of the process or real-time graph's, which go forward. -/
 theorem rr_explainsU (hw : WFR h) (he : ExtraOK extra) {gwr : Graph}
-    (hg : wrGraph h.toList false opts.fixD6 = some gwr) (u : List (Nat × Nat × Nat)) :
+    (hg : wrGraph h.toList opts.fixD13 opts.fixD6 = some gwr) (u : List (Nat × Nat × Nat)) :
     Explains (rrAnalysisU opts extra h gwr u) where
   expl x y hxy := by
     unfold rrAnalysisU at hxy ⊢
@@ -221,7 +179,7 @@ theorem rr_explainsU (hw : WFR h) (he : ExtraOK extra) {gwr : Graph}
       · exact extra_explained hw he han hpair
   fwd x y s hxy hs ht := by
     have hwr : explainWr h opts.fixD6 x y ≠ some s := fun hm => absurd (explainWr_some hm).1 ht.2.1
-    have hwwrw : explainWwRw (versionGraphs opts h).1 h opts.fixD6 u x y ≠ some s := by
+    have hwwrw : explainWwRw (vgsOf opts h) h opts.fixD6 u x y ≠ some s := by
       intro hm
       rcases (explainWwRw_some hm).2 with ⟨h1, -⟩ | ⟨h1, -⟩
       · exact absurd h1 ht.1
@@ -246,7 +204,7 @@ theorem rr_explainsU (hw : WFR h) (he : ExtraOK extra) {gwr : Graph}
         | some s' => rw [hm] at hs; simp only [Option.some_or, Option.some.injEq] at hs; subst hs; exact absurd hm hwr
         | none =>
           rw [hm] at hs; simp only at hs
-          cases hm2 : explainWwRw (versionGraphs opts h).1 h opts.fixD6 u x y with
+          cases hm2 : explainWwRw (vgsOf opts h) h opts.fixD6 u x y with
           | none => exact absurd hm2 this
           | some s' => rw [hm2] at hs; simp only [Option.some_or, Option.some.injEq] at hs; subst hs; exact absurd hm2 hwwrw
       · exact extra_forward hw he han hpair
@@ -267,7 +225,7 @@ theorem rr_explainsU (hw : WFR h) (he : ExtraOK extra) {gwr : Graph}
         | some s' => rw [hm] at hs; simp only [Option.some_or, Option.some.injEq] at hs; subst hs; exact absurd hm hwr
         | none =>
           rw [hm] at hs; simp only at hs
-          cases hm2 : explainWwRw (versionGraphs opts h).1 h opts.fixD6 u x y with
+          cases hm2 : explainWwRw (vgsOf opts h) h opts.fixD6 u x y with
           | none => exact absurd hm2 this
           | some s' => rw [hm2] at hs; simp only [Option.some_or, Option.some.injEq] at hs; subst hs; exact absurd hm2 hwwrw
       · have := un_explained (u := u) hpair
@@ -275,7 +233,7 @@ theorem rr_explainsU (hw : WFR h) (he : ExtraOK extra) {gwr : Graph}
         | some s' => rw [hm] at hs; simp only [Option.some_or, Option.some.injEq] at hs; subst hs; exact absurd hm hwr
         | none =>
           rw [hm] at hs; simp only at hs
-          cases hm2 : explainWwRw (versionGraphs opts h).1 h opts.fixD6 u x y with
+          cases hm2 : explainWwRw (vgsOf opts h) h opts.fixD6 u x y with
           | some s' => rw [hm2] at hs; simp only [Option.some_or, Option.some.injEq] at hs; subst hs; exact absurd hm2 hwwrw
           | none =>
             rw [hm2] at hs; simp only at hs
@@ -286,21 +244,17 @@ theorem rr_explainsU (hw : WFR h) (he : ExtraOK extra) {gwr : Graph}
 
 /-- The first pass's analysis explains. -/
 theorem rr_explains (hw : WFR h) (he : ExtraOK extra) {gwr : Graph}
-    (hg : wrGraph h.toList false opts.fixD6 = some gwr) : Explains (rrAnalysis opts extra h gwr) := by
+    (hg : wrGraph h.toList opts.fixD13 opts.fixD6 = some gwr) : Explains (rrAnalysis opts extra h gwr) := by
   rw [rrAnalysis_eq]; exact rr_explainsU hw he hg []
 
 /-! ## One writer per value: `wr-graph` returns -/
 
-/-- Two completed ops that write the same value to a key are the same op. -/
-theorem ok_writer_unique (hw : WFR h) {w w' k : Nat} {v : Val} {o o' : Op} (ho : h[w]? = some o)
-    (ho' : h[w']? = some o') (ht : o.type = .ok) (ht' : o'.type = .ok) (hm : (k, v) ∈ extWrites o.value)
+/-- Two completed (or `:info`) ops that write the same value to a key are the same op. -/
+theorem writer_unique (hw : WFR h) {w w' k : Nat} {v : Val} {o o' : Op} (ho : h[w]? = some o)
+    (ho' : h[w']? = some o') (ht : o.type ≠ .invoke) (ht' : o'.type ≠ .invoke) (hm : (k, v) ∈ extWrites o.value)
     (hm' : (k, v) ∈ extWrites o'.value) : w = w' := by
-  obtain ⟨j, m, hj, hfr, hk, hv⟩ := extWrites_write hm
-  obtain ⟨j', m', hj', hfr', hk', hv'⟩ := extWrites_write hm'
-  have hw1 : m.f = .w := (hw.rw o (op_mem h ho) m (List.mem_of_getElem? hj)).resolve_left hfr
-  have hw2 : m'.f = .w := (hw.rw o' (op_mem h ho') m' (List.mem_of_getElem? hj')).resolve_left hfr'
-  exact (hw.wf.uniqW w w' j j' o o' m m' ho ho' (by rw [ht]; decide) (by rw [ht']; decide)
-    hj hj' hw1 hw2 (hk.trans hk'.symm) (hv.trans hv'.symm)).1
+  obtain ⟨m', hm'', hf', hk', hv'⟩ := ext_write_mop hw ho' hm'
+  exact writer_eq hw ho ho' ht ht' hm hm'' hf' hk' hv'
 
 /-- Lists of an index: increasing, with their entries at most `n`; `n` only in lists of keys
 outside `L` (the pairs left to add `n` to). -/
@@ -387,12 +341,15 @@ theorem history_sorted (hix : IdxOK h) : h.toList.Pairwise (fun a b => a.index <
 
 /-- **Each list of `ext-index` is increasing**: ops are added in history order, each once per key. -/
 theorem extIndex_sorted (hix : IdxOK h) (ext : List Mop → List (Nat × Val))
-    (hkeys : ∀ txn, ((ext txn).map (·.1)).Nodup) {k : Nat} {v : Val} :
-    (idxGet (extIndex ext h.toList) k v).Pairwise (· < ·) := by
-  have key := outer_sorted ext hkeys (oks h.toList) ((history_sorted hix).filter _) [] (by
-    intro k vr hkvr; cases hkvr)
+    (hkeys : ∀ txn, ((ext txn).map (·.1)).Nodup) {wi : Bool} {k : Nat} {v : Val} :
+    (idxGet (extIndex ext h.toList wi) k v).Pairwise (· < ·) := by
+  have hs : (if wi = true then possible h.toList else oks h.toList).Pairwise (fun a b => a.index < b.index) := by
+    split
+    · exact (history_sorted hix).filter _
+    · exact (history_sorted hix).filter _
+  have key := outer_sorted ext hkeys _ hs [] (by intro k vr hkvr; cases hkvr)
   unfold idxGet
-  cases hl : (extIndex ext h.toList).lookup k with
+  cases hl : (extIndex ext h.toList wi).lookup k with
   | none => simp
   | some vr =>
     cases hl' : vr.lookup v with
@@ -411,10 +368,10 @@ theorem pairwise_lt_eq {l : List Nat} (hs : l.Pairwise (· < ·)) (he : ∀ a �
     have := he a List.mem_cons_self b (List.mem_cons_of_mem _ List.mem_cons_self)
     omega
 
-/-- **`wr-graph` returns**: no value has two writers. -/
-theorem wrGraph_some (hw : WFR h) (d6 : Bool) : ∃ g, wrGraph h.toList false d6 = some g := by
+/-- **`wr-graph` returns**: no value has two writers, `:ok` or (with D13's fix) `:info`. -/
+theorem wrGraph_some (hw : WFR h) (d13 d6 : Bool) : ∃ g, wrGraph h.toList d13 d6 = some g := by
   unfold wrGraph
-  simp only [bind, pure, Bool.false_eq_true, ↓reduceIte]
+  simp only [bind, pure]
   apply option_bind_exists _ (fun a => ⟨a, rfl⟩)
   apply forIn_option_some
   intro ⟨k, vr⟩ _ b
@@ -424,37 +381,42 @@ theorem wrGraph_some (hw : WFR h) (d6 : Bool) : ∃ g, wrGraph h.toList false d6
   simp only
   have hone := pairwise_lt_eq (extIndex_sorted (k := k) (v := v) hw.idx extWrites extWrites_keys)
     (fun a ha b hb => by
-      obtain ⟨oa, hoa, hta, hma⟩ := idxGet_op hw.idx ha
-      obtain ⟨ob, hob, htb, hmb⟩ := idxGet_op hw.idx hb
-      exact ok_writer_unique hw hoa hob hta htb hma hmb)
+      obtain ⟨oa, hoa, hta, hma⟩ := idxGet_op13 hw.idx ha
+      obtain ⟨ob, hob, htb, hmb⟩ := idxGet_op13 hw.idx hb
+      have ni : ∀ {o : Op}, (o.type = .ok ∨ (d13 = true ∧ o.type = .info)) → o.type ≠ .invoke := by
+        intro o ho; rcases ho with ho | ⟨-, ho⟩ <;> rw [ho] <;> decide
+      exact writer_unique hw hoa hob (ni hta) (ni htb) hma hmb)
   rcases hone with hone | ⟨w, hone⟩
   · rw [hone]; exact ⟨_, rfl⟩
   · rw [hone]; exact ⟨_, rfl⟩
 
 /-! ## The check -/
 
-/-- **rw-register's `analyze` throws no exception** on a well-formed register history, without
-D13's fix (with or without D6's and D1's), with no extra graph, the process graph or the real-time
-graph, and no search timing out. -/
+/-- **rw-register's `analyze` throws no exception** on a well-formed register history, with or
+without D13's, D6's and D1's fixes, with no extra graph, the process graph or the real-time graph,
+and no search timing out. -/
 theorem rr_analyze_noThrow (hw : WFR h) (he : ExtraOK extra) {o : Order} (hO : OrderOK o)
-    (h13 : opts.fixD13 = false) (hcuts : opts.cuts = []) :
+    (hcuts : opts.cuts = []) :
     ∃ m, analyze opts h extra o = .ok m := by
-  obtain ⟨gwr, hg⟩ := wrGraph_some hw opts.fixD6
+  obtain ⟨gwr, hg⟩ := wrGraph_some hw opts.fixD13 opts.fixD6
+  have hv : (if opts.fixD13 = true then stepOverInfo h.toList (versionGraphs opts h).fst
+      else (versionGraphs opts h).fst) = vgsOf opts h := rfl
   have hgw : graphWith opts extra h false = .ok (rrAnalysis opts extra h gwr) := by
     unfold graphWith
-    simp only [h13, bind, pure, Bool.false_eq_true, ↓reduceIte, List.isEmpty_nil, hg]
+    simp only [bind, pure, Bool.false_eq_true, ↓reduceIte, List.isEmpty_nil, hg]
     rfl
   have hgw2 : graphWith opts extra h true =
-      .ok (rrAnalysisU opts extra h gwr (unreadPairsRR h.toList (versionGraphs opts h).1 false opts.fixD6)) := by
+      .ok (rrAnalysisU opts extra h gwr (unreadPairsRR h.toList (vgsOf opts h) opts.fixD13 opts.fixD6)) := by
     unfold graphWith rrAnalysisU
-    simp only [h13, bind, pure, Bool.false_eq_true, ↓reduceIte, hg]
+    simp only [bind, pure, ↓reduceIte, hg]
+    rw [hv]
     split <;> rfl
   obtain ⟨cyc, hc⟩ := cycles_noThrow_of (rr_explains (opts := opts) hw he hg) hO opts.fixD20
   obtain ⟨cyc2, hc2⟩ := cycles_noThrow_of (rr_explainsU (opts := opts) hw he hg
-    (unreadPairsRR h.toList (versionGraphs opts h).1 false opts.fixD6)) hO opts.fixD20
+    (unreadPairsRR h.toList (vgsOf opts h) opts.fixD13 opts.fixD6)) hO opts.fixD20
   unfold analyze
-  simp only [bind, pure, h13, Bool.false_eq_true, ↓reduceIte]
-  rw [hgw]
+  simp only [bind, pure, ↓reduceIte]
+  rw [hv, hgw]
   simp only [Except.bind]
   rw [hcuts, hc]
   simp only
@@ -469,9 +431,9 @@ theorem rr_analyze_noThrow (hw : WFR h) (he : ExtraOK extra) {o : Order} (hO : O
 
 /-- **rw-register's `check` reports**, never `.thrown`, under the same conditions. -/
 theorem rr_check_noThrow (hw : WFR h) (he : ExtraOK (additionalGraphs opts)) {o : Order} (hO : OrderOK o)
-    (h13 : opts.fixD13 = false) (hcuts : opts.cuts = []) :
+    (hcuts : opts.cuts = []) :
     ∃ r, check opts h o = .result r := by
-  obtain ⟨m, hm⟩ := rr_analyze_noThrow hw he hO h13 hcuts
+  obtain ⟨m, hm⟩ := rr_analyze_noThrow hw he hO hcuts
   unfold check
   rw [hm]
   exact ⟨_, rfl⟩

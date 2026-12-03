@@ -490,6 +490,14 @@ def VGSound (h : History) (I : RInterp) (vgs : VGraphs) : Prop :=
   ∀ k a b, VGEdge vgs k a b → ∀ i j, i ≤ (I.ord k).length → j ≤ (I.ord k).length →
     ver h I k i = a → ver h I k j = b → i < j
 
+/-- No read sees a write that never committed (no aborted read, G1a), unless the reader wrote the
+value itself: what D13's fix assumes of the `:info` writers an `:ok` read observed, for models that
+prohibit G1a. -/
+def ReadsCommitted (h : History) (I : RInterp) : Prop :=
+  ∀ (t : Nat) (o : Op), h[t]? = some o → o.type = .ok → ∀ m ∈ o.value, m.f = .r →
+    m.v = .nil ∨ (∃ m' ∈ o.value, m'.f = .w ∧ m'.k = m.k ∧ m'.v = m.v) ∨
+    ∃ (w : Nat) (ow : Op) (m' : Mop), I.com w ∧ h[w]? = some ow ∧ m' ∈ ow.value ∧ m'.f = .w ∧ m'.k = m.k ∧ m'.v = m.v
+
 /-- Writes follow reads (Elle's `:wfr-keys?`, an assumption about the database): a transaction's
 write of a key installs a version after the one it read. -/
 def WfrKeys (h : History) (I : RInterp) : Prop :=

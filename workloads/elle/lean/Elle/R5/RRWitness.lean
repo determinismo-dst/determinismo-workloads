@@ -7,6 +7,7 @@ Theorem 1 for rw-register quantifies over clean interpretations of well-formed h
 file shows one, so the theorem is not vacuous. The history is a read skew: `T1` writes `x = 1`
 and `y = 1`; `T3` reads `x = nil` and `y = 1`. Its one clean interpretation commits both, each
 key's order holding `T1`, and its DSG has the G-single Elle reports (`T3 -rw-> T1 -wr-> T3`).
+Its reads see only committed writes, so it satisfies D13's assumption too.
 -/
 
 namespace Elle.R5.RR.Witness
@@ -120,5 +121,26 @@ theorem rr_hypotheses_satisfiable :
     ∃ h I, WFR h ∧ RInterp.Clean h I ∧ ∀ src ∈ sources {} h, VGSound h I src.2 :=
   ⟨skew, skewI, skew_wfr, skew_clean,
     sources_sound skew_wfr skew_clean rfl rfl rfl (fun h => by cases h)⟩
+
+/-- Its reads see only committed writes: `T3`'s `y = 1` is `T1`'s. -/
+theorem skew_readsCommitted : ReadsCommitted skew skewI := by
+  intro t o ht hok m hm hf
+  rcases skew_at ht with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · simp [skew] at hok
+  · simp [skew] at hm
+    rcases hm with rfl | rfl <;> simp [wx, wy] at hf
+  · simp [skew] at hok
+  · simp [skew] at hm
+    rcases hm with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inr ⟨1, skew[1], wy, Or.inl rfl, rfl, by simp [skew], rfl, rfl, rfl⟩)
+
+/-- **The hypotheses of Theorem 1 with D13's fix hold together too**: the version-graph sources
+sound for D13's fix, and reads that see only committed writes. -/
+theorem rr_hypotheses_satisfiable13 :
+    ∃ h I, WFR h ∧ RInterp.Clean h I ∧ ReadsCommitted h I ∧
+      ∀ src ∈ sources { fixD13 := true } h, VGSound13 h I src.2 :=
+  ⟨skew, skewI, skew_wfr, skew_clean, skew_readsCommitted,
+    sources_sound13 skew_wfr skew_clean rfl rfl rfl (fun h => by cases h)⟩
 
 end Elle.R5.RR.Witness

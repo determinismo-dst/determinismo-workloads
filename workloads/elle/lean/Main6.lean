@@ -13,7 +13,7 @@ generated order. Each found cycle is also checked to be a closed walk of the gra
 
 `rr-witness`: what rw-register's check reports for `RRWitness`'s read skew, the history whose
 clean interpretation shows rw-register's Theorem 1 is not vacuous, under the configurations the
-theorem covers.
+theorem covers, the deployed service's (D13's fix, one model each) among them.
 -/
 
 open Elle
@@ -95,8 +95,14 @@ def rrWitness : IO UInt32 := do
     ("defaults", {}, .none), ("wfr-keys", { wfrKeys := true }, .none),
     ("process", {}, .process), ("realtime", {}, .realtime),
     ("wfr-keys, realtime", { wfrKeys := true }, .realtime), ("D6's fix", { fixD6 := true }, .none),
-    ("D6's fix, wfr-keys, process", { fixD6 := true, wfrKeys := true }, .process)]
-  for (name, opts, extra) in configs do
+    ("D6's fix, wfr-keys, process", { fixD6 := true, wfrKeys := true }, .process),
+    ("D13's fix", { fixD13 := true }, .none), ("D13's fix, D1's fix", { fixD13 := true, fixD1 := true }, .none),
+    ("D13's fix, wfr-keys, realtime", { fixD13 := true, wfrKeys := true }, .realtime)]
+  let deployed : List (String × Opts × Extra) := ["serializable", "strict-serializable", "snapshot-isolation",
+    "repeatable-read", "read-committed"].map fun m =>
+      let o : Opts := { Service.deployedOpts with models := some [m] }
+      (s!"deployed {m} ({repr (additionalGraphs o)})", o, additionalGraphs o)
+  for (name, opts, extra) in configs ++ deployed do
     match RwRegister.analyze opts Elle.R5.RR.Witness.skew extra with
     | .ok m =>
       let cyc := m.flatMap fun (t, cs) => cs.filterMap fun c => match c with

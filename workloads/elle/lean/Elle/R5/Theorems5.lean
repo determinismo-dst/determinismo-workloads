@@ -7,6 +7,7 @@ import Elle.R5.RRCycle
 import Elle.R5.RRWitness
 import Elle.R5.RRNoThrow
 import Elle.R5.RRKeys
+import Elle.R5.RRDeployed
 
 /-!
 # Round 5: the headline theorems, and their axioms
@@ -105,6 +106,23 @@ example := @RR.entry_edge_sound
 example := @RR.txnGraphVG_sound
 example := @RR.sources_sound_keys
 example := @RR.rr_analyze_cycle_clean_keys
+/-- D13's fix for rw-register (the deployed service's): `:info` writers committed where an `:ok`
+read saw their write, stepping over versions only they wrote sound, Theorem 1 and no exception. -/
+example := @RR.idxGet_op13
+example := @RR.com_of_read
+example := @RR.com_of_observed
+example := @RR.tg_pair
+example := @RR.vq_step
+example := @RR.stepOverInfo_inv
+example := @RR.stepOverInfo_sound
+example := @RR.sources_sound13
+example := @RR.vgsOf_sound
+example := @RR.vgsOf_keys
+example := @RR.rr_analyze_clean
+example := @RR.rr_analyze_cycle_clean13
+example := @RR.Witness.rr_hypotheses_satisfiable13
+example := @RR.rr_deployed_claim
+example := @RR.rr_deployed_judge
 
 end Elle.R5.Theorems5
 
@@ -134,3 +152,9 @@ end Elle.R5.Theorems5
 #print axioms Elle.R5.RR.Witness.rr_hypotheses_satisfiable
 #print axioms Elle.R5.RR.rr_check_noThrow
 #print axioms Elle.R5.RR.rr_analyze_cycle_clean_keys
+#print axioms Elle.R5.RR.stepOverInfo_sound
+#print axioms Elle.R5.RR.rr_analyze_clean
+#print axioms Elle.R5.RR.rr_analyze_cycle_clean13
+#print axioms Elle.R5.RR.Witness.rr_hypotheses_satisfiable13
+#print axioms Elle.R5.RR.rr_deployed_claim
+#print axioms Elle.R5.RR.rr_deployed_judge

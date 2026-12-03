@@ -4,18 +4,20 @@ import Elle.R5.RRModel
 # Round 5: what rw-register's graphs and explainers hold
 
 The analysis `graph` (rw_register.clj:879) builds, for a history whose operations sit at their
-index, without D13's fix and without D1's second pass, with or without D6's (`rdOf`: `ext-reads`, or
-every external read):
+index, with or without D6's fix (`rdOf`: `ext-reads`, or every external read) and D13's (`:info`
+writers indexed too, versions only they wrote stepped over: `vgsOf`), in either of D1's passes:
 
-- `extIndex_inv`: `ext-index` lists, under a key and a value, `:ok` ops whose external reads (or
-  writes) have that pair.
-- `wrGraph_pair`: each `wr` edge runs from an `:ok` writer of a value to an `:ok` external reader
-  of it.
-- `txnGraph_pair`: each edge of `version-graphs->transaction-graph` joins two different `:ok`
-  ops, along an edge `v1 -> v2` of a key's version graph: out of a writer or external reader of
-  `v1`, into a writer of `v2`.
+- `extIndex_inv`, `idxGet_op13`: `ext-index` lists, under a key and a value, `:ok` ops (with D13's
+  fix, `:info` ones too) whose external reads (or writes) have that pair.
+- `wrGraph_pair`: each `wr` edge runs from a writer of a value (`:ok`, or with D13's fix `:info`)
+  to an `:ok` external reader of it.
+- `txnGraph_pair`: each edge of `version-graphs->transaction-graph` joins two different ops,
+  along an edge `v1 -> v2` of a key's version graph: out of an `:ok` writer or external reader of
+  `v1` (with D13's fix, or an `:info` writer an `:ok` read observed, for models prohibiting G1a),
+  into a writer of `v2`.
 - `explainWr_some`, `explainWwRw_some`: what the two explainers' steps say.
-- `graphWith_ok`: the analysis is those two, then the extra graph's.
+- `graphWith_ok`, `graphWith_unread_ok`: the analysis is those two, then D1's unread steps, then the
+  extra graph's.
 -/
 
 namespace Elle.R5.RR
@@ -98,6 +100,49 @@ theorem idxGet_inv {ext : List Mop → List (Nat × Val)} {hl : List Op} {idx : 
     obtain ⟨rs, hrs, hm⟩ := mem_lookup_getD hr
     exact hinv k vr (lookup_mem hk) v rs hrs r hm
 
+/-- With D13's fix, `ext-index` lists `:info` ops too. -/
+def IdxInvI (ext : List Mop → List (Nat × Val)) (hl : List Op) (idx : List (Nat × List (Val × List Nat))) : Prop :=
+  ∀ k vr, (k, vr) ∈ idx → ∀ v rs, (v, rs) ∈ vr → ∀ r ∈ rs,
+    ∃ o ∈ hl, (o.isOk = true ∨ o.isInfo = true) ∧ o.index = r ∧ (k, v) ∈ ext o.value
+
+theorem extIndex_inv_info (ext : List Mop → List (Nat × Val)) (hl : List Op) :
+    IdxInvI ext hl (extIndex ext hl true) := by
+  unfold extIndex
+  simp only [↓reduceIte]
+  refine foldl_inv _ _ _ _ (fun k vr h => by cases h) ?_
+  intro o ho idx hidx
+  have hok := (List.mem_filter.mp ho)
+  refine foldl_inv _ _ _ _ hidx ?_
+  intro ⟨k, v⟩ hkv idx hidx
+  intro k' vr' hkvr v' rs' hvrs r hr
+  rcases amUpdate_mem hkvr with hkvr | hkvr
+  · exact hidx k' vr' hkvr v' rs' hvrs r hr
+  · simp only [Prod.mk.injEq] at hkvr
+    obtain ⟨rfl, rfl⟩ := hkvr
+    rcases amUpdate_mem hvrs with hvrs | hvrs
+    · obtain ⟨vr, hvr, hm⟩ := mem_lookup_getD (m := idx) (k := k') (x := (v', rs')) hvrs
+      exact hidx k' vr hvr v' rs' hm r hr
+    · simp only [Prod.mk.injEq] at hvrs
+      obtain ⟨rfl, rfl⟩ := hvrs
+      rcases List.mem_append.mp hr with hr | hr
+      · obtain ⟨vr, hvr, hm⟩ := mem_lookup_getD hr
+        obtain ⟨vr0, hvr0, hm0⟩ := mem_lookup_getD (m := idx) (k := k') (x := (v', vr)) hvr
+        exact hidx k' vr0 hvr0 v' vr hm0 r hm
+      · simp only [List.mem_singleton] at hr; subst hr
+        exact ⟨o, hok.1, by simpa using hok.2, rfl, hkv⟩
+
+theorem idxGet_inv' {ext : List Mop → List (Nat × Val)} {hl : List Op} {idx : List (Nat × List (Val × List Nat))}
+    (hinv : IdxInvI ext hl idx) {k : Nat} {v : Val} {r : Nat} (hr : r ∈ idxGet idx k v) :
+    ∃ o ∈ hl, (o.isOk = true ∨ o.isInfo = true) ∧ o.index = r ∧ (k, v) ∈ ext o.value := by
+  unfold idxGet at hr
+  cases hk : idx.lookup k with
+  | none => rw [hk] at hr; cases hr
+  | some vr =>
+    rw [hk] at hr
+    simp only [Option.bind_some] at hr
+    obtain ⟨rs, hrs, hm⟩ := mem_lookup_getD hr
+    exact hinv k vr (lookup_mem hk) v rs hrs r hm
+
 /-- An op an index of the history lists: `:ok`, at its index, with the pair. -/
 theorem idx_op (hix : IdxOK h) {o : Op} (ho : o ∈ h.toList) (hok : o.isOk = true) :
     h[o.index]? = some o ∧ o.type = .ok :=
@@ -109,20 +154,33 @@ theorem idxGet_op (hix : IdxOK h) {ext : List Mop → List (Nat × Val)} {k : Na
   obtain ⟨o, ho, hok, rfl, hm⟩ := idxGet_inv (extIndex_inv ext h.toList) hr
   exact ⟨o, (idx_op hix ho hok).1, (idx_op hix ho hok).2, hm⟩
 
+/-- An op the index lists, with or without D13's fix: `:ok`, or with the fix `:info`. -/
+theorem idxGet_op13 (hix : IdxOK h) {ext : List Mop → List (Nat × Val)} {d13 : Bool} {k : Nat} {v : Val} {r : Nat}
+    (hr : r ∈ idxGet (extIndex ext h.toList d13) k v) :
+    ∃ o, h[r]? = some o ∧ (o.type = .ok ∨ (d13 = true ∧ o.type = .info)) ∧ (k, v) ∈ ext o.value := by
+  cases d13
+  · obtain ⟨o, ho, hok, hm⟩ := idxGet_op hix hr
+    exact ⟨o, ho, Or.inl hok, hm⟩
+  · obtain ⟨o, ho, hok, rfl, hm⟩ := idxGet_inv' (extIndex_inv_info ext h.toList) hr
+    refine ⟨o, op_at_ix hix ho, ?_, hm⟩
+    rcases hok with hok | hok
+    · exact Or.inl (by simpa [Op.isOk] using hok)
+    · exact Or.inr ⟨rfl, by simpa [Op.isInfo] using hok⟩
+
 /-! ## The `wr` graph (rw_register.clj:833) -/
 
 /-- **Each `wr` edge runs from an `:ok` writer of a value to an `:ok` external reader of it.** -/
-theorem wrGraph_pair (hix : IdxOK h) {d6 : Bool} {g : Graph} (hg : wrGraph h.toList false d6 = some g) {x y : Nat}
+theorem wrGraph_pair (hix : IdxOK h) {d13 d6 : Bool} {g : Graph} (hg : wrGraph h.toList d13 d6 = some g) {x y : Nat}
     (hxy : g.HasPair x y) :
-    ∃ k v ox oy, h[x]? = some ox ∧ ox.type = .ok ∧ (k, v) ∈ extWrites ox.value ∧
+    ∃ k v ox oy, h[x]? = some ox ∧ (ox.type = .ok ∨ (d13 = true ∧ ox.type = .info)) ∧ (k, v) ∈ extWrites ox.value ∧
       h[y]? = some oy ∧ oy.type = .ok ∧ (k, v) ∈ rdOf d6 oy.value := by
   unfold wrGraph at hg
-  simp only [bind, pure, Bool.false_eq_true, ↓reduceIte] at hg
+  simp only [bind, pure] at hg
   obtain ⟨g', hg', he⟩ := Option.bind_eq_some_iff.mp hg
   have he' : g' = g := Option.some.inj he
   subst he'
-  let Q : Nat → Nat → Prop := fun x y => ∃ k v ox oy, h[x]? = some ox ∧ ox.type = .ok ∧ (k, v) ∈ extWrites ox.value ∧
-      h[y]? = some oy ∧ oy.type = .ok ∧ (k, v) ∈ rdOf d6 oy.value
+  let Q : Nat → Nat → Prop := fun x y => ∃ k v ox oy, h[x]? = some ox ∧ (ox.type = .ok ∨ (d13 = true ∧ ox.type = .info)) ∧
+      (k, v) ∈ extWrites ox.value ∧ h[y]? = some oy ∧ oy.type = .ok ∧ (k, v) ∈ rdOf d6 oy.value
   let P : Graph → Prop := fun g => ∀ x y, g.HasPair x y → Q x y
   have key := forIn_option_inv (σ := Graph) _ P _ ?_ {} g' (fun x y hp => by obtain ⟨r, hr⟩ := hp; cases hr) hg'
   · exact key x y hxy
@@ -145,7 +203,7 @@ theorem wrGraph_pair (hix : IdxOK h) {d6 : Bool} {g : Graph} (hg : wrGraph h.toL
     intro x y hxy
     rcases foldl_link_pair readers c (fun _ => w) id (fun _ => Rels.WR) hxy with h1 | ⟨r, hr, rfl, rfl⟩
     · exact hc x y h1
-    · obtain ⟨ox, hox, hokx, hmx⟩ := idxGet_op hix (show w ∈ idxGet (extIndex extWrites h.toList) k v by
+    · obtain ⟨ox, hox, hokx, hmx⟩ := idxGet_op13 hix (show w ∈ idxGet (extIndex extWrites h.toList d13) k v by
         rw [hw]; exact List.mem_singleton_self _)
       obtain ⟨oy, hoy, hoky, rfl, hmy⟩ := extIndex_inv (rdOf d6) h.toList k vr hkvr v readers hvr r hr
       exact ⟨k, v, ox, oy, hox, hokx, hmx, (idx_op hix hoy hoky).1, (idx_op hix hoy hoky).2, hmy⟩
@@ -188,16 +246,6 @@ theorem removeSelfEdges_pair {g : Graph} {ns : List Nat} {x y : Nat} (h : (g.rem
     · exact h4 ⟨hm, e ▸ hm⟩
     · exact h2 e hm
 
-/-- What an edge of the `ww`/`rw` graph joins. -/
-def TgPair (h : History) (vgs : VGraphs) (d6 : Bool) (u : List (Nat × Nat × Nat)) (x y : Nat) : Prop :=
-  x ≠ y ∧ ∃ k v1 v2, VGEdge vgs k v1 v2 ∧
-    (∃ oy, h[y]? = some oy ∧ oy.type = .ok ∧ (k, v2) ∈ extWrites oy.value) ∧
-    ∃ ox, h[x]? = some ox ∧ ox.type = .ok ∧
-      ((k, v1) ∈ extWrites ox.value ∨ ((k, v1) ∈ rdOf d6 ox.value ∧ u.contains (x, y, k) = false))
-
-/-- **Each edge of `version-graphs->transaction-graph` joins two different `:ok` ops** along an
-edge `v1 -> v2` of a key's version graph: out of a writer or external reader of `v1`, into a
-writer of `v2` (`remove-self-edges` drops the loops). -/
 theorem condLink_pair {g : Graph} {rs ws : List Nat} {c : Nat → Nat → Bool} {x y : Nat}
     (hxy : (rs.foldl (fun g r => ws.foldl (fun g w => if c r w then g else g.link r w Rels.RW) g) g).HasPair x y) :
     g.HasPair x y ∨ (x ∈ rs ∧ y ∈ ws ∧ c x y = false) := by
@@ -227,11 +275,29 @@ theorem condLink_pair {g : Graph} {rs ws : List Nat} {c : Nat → Nat → Bool} 
       · exact Or.inr ⟨List.mem_cons_self, hy, hc⟩
     · exact Or.inr ⟨List.mem_cons_of_mem _ hx, hy, hc⟩
 
-theorem txnGraph_pair (hix : IdxOK h) {vgs : VGraphs} {g1a d6 : Bool} {u : List (Nat × Nat × Nat)} {x y : Nat}
-    (hxy : (versionGraphsToTxnGraph h.toList vgs false g1a d6 u).HasPair x y) : TgPair h vgs d6 u x y := by
+/-- D13's `observed`: an op some `:ok` op read a value of. -/
+def Observed (h : History) (o : Op) : Prop :=
+  ∃ k v, (k, v) ∈ extWrites o.value ∧ ∃ r ∈ oks h.toList, ∃ m ∈ r.value, m.f = .r ∧ m.k = k ∧ m.v = v
+
+/-- What an edge of the `ww`/`rw` graph joins. -/
+def TgPair (h : History) (vgs : VGraphs) (d13 g1a d6 : Bool) (u : List (Nat × Nat × Nat)) (x y : Nat) : Prop :=
+  x ≠ y ∧ ∃ k v1 v2, VGEdge vgs k v1 v2 ∧
+    (∃ oy, h[y]? = some oy ∧ (oy.type = .ok ∨ (d13 = true ∧ oy.type = .info)) ∧ (k, v2) ∈ extWrites oy.value) ∧
+    ∃ ox, h[x]? = some ox ∧
+      (((ox.type = .ok ∨ (d13 = true ∧ g1a = true ∧ ox.type = .info ∧ Observed h ox)) ∧
+          (k, v1) ∈ extWrites ox.value) ∨
+        (ox.type = .ok ∧ (k, v1) ∈ rdOf d6 ox.value ∧ u.contains (x, y, k) = false))
+
+/-- **Each edge of `version-graphs->transaction-graph` joins two different ops** along an edge
+`v1 -> v2` of a key's version graph: out of an `:ok` writer of `v1` (with D13's fix, or an `:info`
+one an `:ok` read observed, for models prohibiting G1a) or an `:ok` external reader of `v1` (then
+not an unread pair), into a writer of `v2` (`:ok`, or with D13's fix `:info`). `remove-self-edges`
+drops the loops. -/
+theorem txnGraph_pair (hix : IdxOK h) {vgs : VGraphs} {d13 g1a d6 : Bool} {u : List (Nat × Nat × Nat)} {x y : Nat}
+    (hxy : (versionGraphsToTxnGraph h.toList vgs d13 g1a d6 u).HasPair x y) : TgPair h vgs d13 g1a d6 u x y := by
   unfold versionGraphsToTxnGraph at hxy
-  simp only [Id.run, bind, pure, Bool.false_eq_true, ↓reduceIte] at hxy
-  let P : Graph → Prop := fun g => ∀ x y, g.HasPair x y → TgPair h vgs d6 u x y
+  simp only [Id.run, bind, pure] at hxy
+  let P : Graph → Prop := fun g => ∀ x y, g.HasPair x y → TgPair h vgs d13 g1a d6 u x y
   generalize hS : forIn (m := Id) vgs _ _ = S at hxy
   have key : P S := by
     rw [← hS]
@@ -241,19 +307,18 @@ theorem txnGraph_pair (hix : IdxOK h) {vgs : VGraphs} {g1a d6 : Bool} {u : List 
     intro ⟨v1, v2⟩ hv c hc
     intro x y hxy
     obtain ⟨hp, hns⟩ := removeSelfEdges_pair hxy
-    have hne : x ∈ idxGet (extIndex (rdOf d6) h.toList) k v1 ∨ x ∈ idxGet (extIndex extWrites h.toList) k v1 →
-        y ∈ idxGet (extIndex extWrites h.toList) k v2 → x ≠ y := by
-      intro hx hy e
+    have hne : y ∈ idxGet (extIndex extWrites h.toList d13) k v2 → x ≠ y := by
+      intro hy e
       apply hns e
       rw [mem_dedup]
       exact List.mem_append_right _ (e ▸ hy)
     have hedge : VGEdge vgs k v1 v2 := ⟨es, hkes, hv⟩
     have hrw : ∀ {g : Graph}, (if u.isEmpty = true then g.linkAllToAll (idxGet (extIndex (rdOf d6) h.toList) k v1)
-        (idxGet (extIndex extWrites h.toList) k v2) Rels.RW else (idxGet (extIndex (rdOf d6) h.toList) k v1).foldl
-        (fun g r => (idxGet (extIndex extWrites h.toList) k v2).foldl
+        (idxGet (extIndex extWrites h.toList d13) k v2) Rels.RW else (idxGet (extIndex (rdOf d6) h.toList) k v1).foldl
+        (fun g r => (idxGet (extIndex extWrites h.toList d13) k v2).foldl
           (fun g w => if u.contains (r, w, k) = true then g else g.link r w Rels.RW) g) g).HasPair x y →
-        g.HasPair x y ∨ (x ∈ idxGet (extIndex (rdOf d6) h.toList) k v1 ∧ y ∈ idxGet (extIndex extWrites h.toList) k v2 ∧
-          u.contains (x, y, k) = false) := by
+        g.HasPair x y ∨ (x ∈ idxGet (extIndex (rdOf d6) h.toList) k v1 ∧
+          y ∈ idxGet (extIndex extWrites h.toList d13) k v2 ∧ u.contains (x, y, k) = false) := by
       intro g hg
       split at hg
       · rename_i he
@@ -267,13 +332,37 @@ theorem txnGraph_pair (hix : IdxOK h) {vgs : VGraphs} {g1a d6 : Bool} {u : List 
     rcases hrw hp with hp | ⟨hx, hy, hnu⟩
     · rcases linkAllToAll_pair hp with hp | ⟨hx, hy⟩
       · exact hc x y hp
-      · have hx' := (List.mem_filter.mp hx).1
-        obtain ⟨ox, hox, hokx, hmx⟩ := idxGet_op hix hx'
-        obtain ⟨oy, hoy, hoky, hmy⟩ := idxGet_op hix hy
-        exact ⟨hne (Or.inr hx') hy, k, v1, v2, hedge, ⟨oy, hoy, hoky, hmy⟩, ox, hox, hokx, Or.inl hmx⟩
+      · obtain ⟨hx', hsel⟩ := List.mem_filter.mp hx
+        obtain ⟨ox, hox, hokx, hmx⟩ := idxGet_op13 hix hx'
+        obtain ⟨oy, hoy, hoky, hmy⟩ := idxGet_op13 hix hy
+        refine ⟨hne hy, k, v1, v2, hedge, ⟨oy, hoy, hoky, hmy⟩, ox, hox, Or.inl ⟨?_, hmx⟩⟩
+        rcases hokx with hokx | ⟨h13, hinfo⟩
+        · exact Or.inl hokx
+        · refine Or.inr ⟨h13, ?_⟩
+          obtain ⟨o, ho, hsel⟩ := List.any_eq_true.mp hsel
+          simp only [Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true] at hsel
+          obtain ⟨hoi, hsel⟩ := hsel
+          have : o = ox := by
+            have := op_at_ix hix ho
+            rw [hoi, hox] at this; cases this; rfl
+          subst this
+          rcases hsel with hok | ⟨hg1a, hobs⟩
+          · simp [Op.isOk, hinfo] at hok
+          · refine ⟨hg1a, hinfo, ?_⟩
+            obtain ⟨-, hobs⟩ := hobs
+            obtain ⟨⟨k', v'⟩, hkv, hany⟩ := List.any_eq_true.mp hobs
+            obtain ⟨⟨k'', v''⟩, hrv, he⟩ := List.any_eq_true.mp hany
+            simp only [Bool.and_eq_true, beq_iff_eq] at he
+            obtain ⟨rfl, rfl⟩ := he
+            obtain ⟨r, hr, hrv⟩ := List.mem_flatMap.mp hrv
+            obtain ⟨m, hm, hme⟩ := List.mem_map.mp hrv
+            obtain ⟨hm, hmf⟩ := List.mem_filter.mp hm
+            simp only [Prod.mk.injEq] at hme
+            obtain ⟨rfl, rfl⟩ := hme
+            exact ⟨m.k, m.v, hkv, r, hr, m, hm, by simpa using hmf, rfl, rfl⟩
     · obtain ⟨ox, hox, hokx, hmx⟩ := idxGet_op hix hx
-      obtain ⟨oy, hoy, hoky, hmy⟩ := idxGet_op hix hy
-      exact ⟨hne (Or.inl hx) hy, k, v1, v2, hedge, ⟨oy, hoy, hoky, hmy⟩, ox, hox, hokx, Or.inr ⟨hmx, hnu⟩⟩
+      obtain ⟨oy, hoy, hoky, hmy⟩ := idxGet_op13 hix hy
+      exact ⟨hne hy, k, v1, v2, hedge, ⟨oy, hoy, hoky, hmy⟩, ox, hox, Or.inr ⟨hokx, hmx, hnu⟩⟩
   exact key x y hxy
 
 /-! ## The explainers and the analysis (rw_register.clj:737-905) -/
@@ -299,24 +388,29 @@ def explainWwRw (vgs : VGraphs) (h : History) (d6 : Bool) (unread : List (Nat ×
       | some k => if unread.contains (a, b, k) then none else some k
       | none => none).map fun k => ({ type := "rw", key := some k } : Step)
 
+/-- The version graphs `graph` uses: `version-graphs`', with D13's fix with versions only `:info`
+ops wrote stepped over. -/
+def vgsOf (opts : Opts) (h : History) : VGraphs :=
+  if opts.fixD13 = true then stepOverInfo h.toList (versionGraphs opts h).1 else (versionGraphs opts h).1
+
 /-- The `ww`/`rw` graph `graph` builds. -/
 def rrTxnGraph (opts : Opts) (h : History) : Graph :=
-  versionGraphsToTxnGraph h.toList (versionGraphs opts h).1 false ((prohibitedAnomalyTypes opts).contains "G1a")
+  versionGraphsToTxnGraph h.toList (vgsOf opts h) opts.fixD13 ((prohibitedAnomalyTypes opts).contains "G1a")
     opts.fixD6 []
 
 /-- The analysis rw-register's `graph` returns: `wr`, then `ww`/`rw`, then the extra order. -/
 def rrAnalysis (opts : Opts) (extra : Extra) (h : History) (gwr : Graph) : Analysis :=
   combine ([{ graph := gwr, explain := explainWr h opts.fixD6 },
-            { graph := rrTxnGraph opts h, explain := explainWwRw (versionGraphs opts h).1 h opts.fixD6 [],
+            { graph := rrTxnGraph opts h, explain := explainWwRw (vgsOf opts h) h opts.fixD6 [],
               anomalies := if (versionGraphs opts h).2 = true then [("cyclic-versions", [])] else [] }] ++
     extraAnalysesOf extra h)
 
-/-- **What `graph` returns** without D13's fix, in D1's first pass. -/
-theorem graphWith_ok {opts : Opts} {extra : Extra} {an : Analysis} (h13 : opts.fixD13 = false)
+/-- **What `graph` returns** in D1's first pass. -/
+theorem graphWith_ok {opts : Opts} {extra : Extra} {an : Analysis}
     (hg : graphWith opts extra h false = .ok an) :
-    ∃ gwr, wrGraph h.toList false opts.fixD6 = some gwr ∧ an = rrAnalysis opts extra h gwr := by
+    ∃ gwr, wrGraph h.toList opts.fixD13 opts.fixD6 = some gwr ∧ an = rrAnalysis opts extra h gwr := by
   unfold graphWith at hg
-  simp only [h13, bind, pure, Bool.false_eq_true, ↓reduceIte, List.isEmpty_nil] at hg
+  simp only [bind, pure, Bool.false_eq_true, ↓reduceIte, List.isEmpty_nil] at hg
   split at hg
   · rename_i gwr hgwr
     simp only [Except.pure, Except.ok.injEq] at hg
@@ -401,9 +495,9 @@ def rrWr (opts : Opts) (h : History) (gwr : Graph) : Analysis := { graph := gwr,
 
 /-- `graph`'s `ww`/`rw` analysis, the unread pairs' `rw` edges left out. -/
 def rrWwRw (opts : Opts) (h : History) (u : List (Nat × Nat × Nat)) : Analysis :=
-  { graph := versionGraphsToTxnGraph h.toList (versionGraphs opts h).1 false
+  { graph := versionGraphsToTxnGraph h.toList (vgsOf opts h) opts.fixD13
       ((prohibitedAnomalyTypes opts).contains "G1a") opts.fixD6 u,
-    explain := explainWwRw (versionGraphs opts h).1 h opts.fixD6 u,
+    explain := explainWwRw (vgsOf opts h) h opts.fixD6 u,
     anomalies := if (versionGraphs opts h).2 = true then [("cyclic-versions", [])] else [] }
 
 /-- The analysis `graph` returns, for a list of unread pairs: as `rrAnalysis` when there are none;
@@ -416,13 +510,15 @@ def rrAnalysisU (opts : Opts) (extra : Extra) (h : History) (gwr : Graph) (u : L
 theorem rrAnalysis_eq {opts : Opts} {extra : Extra} {gwr : Graph} :
     rrAnalysis opts extra h gwr = rrAnalysisU opts extra h gwr [] := rfl
 
-/-- **What `graph` returns in D1's second pass**, without D13's fix. -/
-theorem graphWith_unread_ok {opts : Opts} {extra : Extra} {an : Analysis} (h13 : opts.fixD13 = false)
+/-- **What `graph` returns in D1's second pass.** -/
+theorem graphWith_unread_ok {opts : Opts} {extra : Extra} {an : Analysis}
     (hg : graphWith opts extra h true = .ok an) :
-    ∃ gwr, wrGraph h.toList false opts.fixD6 = some gwr ∧
-      an = rrAnalysisU opts extra h gwr (unreadPairsRR h.toList (versionGraphs opts h).1 false opts.fixD6) := by
+    ∃ gwr, wrGraph h.toList opts.fixD13 opts.fixD6 = some gwr ∧
+      an = rrAnalysisU opts extra h gwr (unreadPairsRR h.toList (vgsOf opts h) opts.fixD13 opts.fixD6) := by
   unfold graphWith at hg
-  simp only [h13, bind, pure, Bool.false_eq_true, ↓reduceIte] at hg
+  simp only [bind, pure, ↓reduceIte] at hg
+  rw [show (if opts.fixD13 = true then stepOverInfo h.toList (versionGraphs opts h).fst
+    else (versionGraphs opts h).fst) = vgsOf opts h from rfl] at hg
   split at hg
   · rename_i gwr hgwr
     refine ⟨gwr, hgwr, ?_⟩
@@ -473,13 +569,15 @@ theorem explainUn_ne_none {u : List (Nat × Nat × Nat)} {a b k : Nat} (hm : (a,
   exact hn _ hm (by simp)
 
 /-- What D1's unread pairs `(r, w, k)` are: `r` (`:ok`) reads a value `v1` of `k` externally and
-writes `k` too; `w ≠ r` (`:ok`) writes `v2`; the version graphs have the edge `v1 -> v2`. -/
-def UnreadOK (h : History) (vgs : VGraphs) (d6 : Bool) (u : List (Nat × Nat × Nat)) : Prop :=
+writes `k` too; `w ≠ r` (`:ok`, with D13's fix possibly `:info`) writes `v2`; the version graphs
+have the edge `v1 -> v2`. -/
+def UnreadOK (h : History) (vgs : VGraphs) (d13 d6 : Bool) (u : List (Nat × Nat × Nat)) : Prop :=
   ∀ r w k, (r, w, k) ∈ u → r ≠ w ∧ ∃ v1 v2 or ow, h[r]? = some or ∧ or.type = .ok ∧ (k, v1) ∈ rdOf d6 or.value ∧
-    (fw h r k).isSome ∧ h[w]? = some ow ∧ ow.type = .ok ∧ (k, v2) ∈ extWrites ow.value ∧ VGEdge vgs k v1 v2
+    (fw h r k).isSome ∧ h[w]? = some ow ∧ (ow.type = .ok ∨ (d13 = true ∧ ow.type = .info)) ∧
+    (k, v2) ∈ extWrites ow.value ∧ VGEdge vgs k v1 v2
 
-theorem unreadPairsRR_ok (hix : IdxOK h) {vgs : VGraphs} {d6 : Bool} :
-    UnreadOK h vgs d6 (unreadPairsRR h.toList vgs false d6) := by
+theorem unreadPairsRR_ok (hix : IdxOK h) {vgs : VGraphs} {d13 d6 : Bool} :
+    UnreadOK h vgs d13 d6 (unreadPairsRR h.toList vgs d13 d6) := by
   intro r w k hm
   unfold unreadPairsRR at hm
   rw [mem_dedup] at hm
@@ -499,7 +597,7 @@ theorem unreadPairsRR_ok (hix : IdxOK h) {vgs : VGraphs} {d6 : Bool} :
         obtain ⟨e1, e2, e3⟩ := hm
         subst r0; subst w0; subst k0
         obtain ⟨or, hor, hokr, hmr⟩ := idxGet_op hix hr0
-        obtain ⟨ow, how, hokw, hmw⟩ := idxGet_op hix hw0
+        obtain ⟨ow, how, hokw, hmw⟩ := idxGet_op13 hix hw0
         obtain ⟨o, ho, hv3'⟩ := Option.bind_eq_some_iff.mp hv3
         have hoi := List.find?_some ho
         simp only [beq_iff_eq] at hoi

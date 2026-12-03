@@ -130,10 +130,76 @@ def expandPaths (g : Graph) (o : Order) (paths : List BFSPath) : List BFSPath :=
     | none => []
     | some v => (g.out o v).flatMap fun v' => p.step (g.edge v v') v'
 
+/-- The loops of one shell of `search-from-op` (bfs.clj:130-145), in order: the first valid loop
+without a tail is the cycle; a valid loop with a tail is trimmed and searched again (`trim`), and
+the cycle that search finds, if any, ends the scan; other loops are dropped; the paths that are not
+loops are kept, in order, for the next shell.
+(Round 5: round 1's `for` loop with an early `return`, as a function on the list.) -/
+def scanShell (trim : BFSPath → Option (List Nat)) : List BFSPath → List Nat ⊕ List BFSPath
+  | [] => .inr []
+  | p :: ps =>
+    if p.isLoop then
+      if p.isValid then
+        if !p.tail then .inl p.ops
+        else match trim p with
+          | some c => .inl c
+          | none => scanShell trim ps
+      else scanShell trim ps
+    else match scanShell trim ps with
+      | .inl c => .inl c
+      | .inr kept => .inr (p :: kept)
+
+/-- The shells of `search-from-op` (bfs.clj:122): at most `n` of them, while paths remain, each
+scanned by `scanShell` and the kept paths expanded by one edge.
+(Round 5: round 1's `while` loop, with its counter as `n`.) -/
+def shells (g : Graph) (o : Order) (trim : BFSPath → Option (List Nat)) : Nat → List BFSPath → Option (List Nat)
+  | 0, _ => none
+  | n + 1, paths =>
+    if paths.isEmpty then none
+    else match scanShell trim paths with
+      | .inl c => some c
+      | .inr kept => shells g o trim n (expandPaths g o kept)
+
+/-- `trim-loop`'s loop (bfs.clj:96): the path from the first visit of its pin, its last vertex. -/
+def trimmedOf (p : BFSPath) : List Nat :=
+  let pin := p.ops.getLast?.getD 0
+  let pinIndex := (p.ops.findIdx? (· == pin)).getD 0
+  p.ops.drop pinIndex
+
+/-- `search-from-op` (bfs.clj:122) and `trim-loop` (bfs.clj:96), with `depth` bounding how deep
+`trim-loop`'s searches nest. Each nested search runs in the subgraph of a trimmed loop, which has
+fewer edges than the graph it came from (`R5.select_trimmed_lt`), so a depth of the edge count
+plus one never runs out (`R5.searchFromOpN_enough`).
+(Round 5: round 1's mutually recursive `partial def`s, which no proof can see into, as one
+function by structural recursion on `depth`; `R5` checks it against them on generated graphs.) -/
+def searchFromOpN : Nat → Graph → Order → BFSPath → Nat → Option (List Nat)
+  | 0, _, _, _, _ => none
+  | d + 1, g, o, init, op =>
+    shells g o (fun p => (trimmedOf p).findSome? fun v => searchFromOpN d (g.select (trimmedOf p)) o init v)
+      (g.verts.length + 2) [init.start op]
+
+/-- `search-from-op` (bfs.clj:122). -/
+def searchFromOp (g : Graph) (o : Order) (init : BFSPath) (op : Nat) : Option (List Nat) :=
+  searchFromOpN (g.edges.length + 1) g o init op
+
+/-- `trim-loop` (bfs.clj:96): the loop from the first visit of its pin, searched again in the
+subgraph of its vertices. -/
+def trimLoop (g : Graph) (o : Order) (init : BFSPath) (p : BFSPath) : Option (List Nat) :=
+  let trimmed := trimmedOf p
+  trimmed.findSome? fun v => searchFromOp (g.select trimmed) o init v
+
+/-- `bfs/search` (bfs.clj:157). -/
+def bfsSearch (g : Graph) (o : Order) (s : Spec) : Option (List Nat) :=
+  let init := specToPath s
+  (g.vertsIn o).findSome? fun v => searchFromOp g o init v
+
+/-! Round 1's form of `search-from-op` and `trim-loop`, as `partial def`s: kept to compare with
+`searchFromOp` (`elle-r6 bfs`). -/
+
 mutual
 /-- `search-from-op` (bfs.clj:122): shells of paths from `op`; at each shell's start, a valid loop
 without a tail is the cycle, a valid loop with a tail is trimmed, other loops are dropped. -/
-partial def searchFromOp (g : Graph) (o : Order) (init : BFSPath) (op : Nat) : Option (List Nat) := Id.run do
+partial def searchFromOpPartial (g : Graph) (o : Order) (init : BFSPath) (op : Nat) : Option (List Nat) := Id.run do
   let mut paths : List BFSPath := [init.start op]
   let mut fuel := g.verts.length + 2
   while !paths.isEmpty && fuel > 0 do
@@ -144,7 +210,7 @@ partial def searchFromOp (g : Graph) (o : Order) (init : BFSPath) (op : Nat) : O
         if p.isValid then
           if !p.tail then return some p.ops
           else
-            match trimLoop g o init p with
+            match trimLoopPartial g o init p with
             | some c => return some c
             | none => pure ()
       else kept := kept ++ [p]
@@ -153,17 +219,17 @@ partial def searchFromOp (g : Graph) (o : Order) (init : BFSPath) (op : Nat) : O
 
 /-- `trim-loop` (bfs.clj:96): the loop from the first visit of its pin, searched again in the
 subgraph of its vertices. -/
-partial def trimLoop (g : Graph) (o : Order) (init : BFSPath) (p : BFSPath) : Option (List Nat) :=
+partial def trimLoopPartial (g : Graph) (o : Order) (init : BFSPath) (p : BFSPath) : Option (List Nat) :=
   let pin := p.ops.getLast?.getD 0
   let pinIndex := (p.ops.findIdx? (· == pin)).getD 0
   let trimmed := p.ops.drop pinIndex
   let g' := g.select trimmed
-  trimmed.findSome? fun v => searchFromOp g' o init v
+  trimmed.findSome? fun v => searchFromOpPartial g' o init v
 end
 
-/-- `bfs/search` (bfs.clj:157). -/
-def bfsSearch (g : Graph) (o : Order) (s : Spec) : Option (List Nat) :=
+/-- `bfs/search` with round 1's `partial def`s. -/
+def bfsSearchPartial (g : Graph) (o : Order) (s : Spec) : Option (List Nat) :=
   let init := specToPath s
-  (g.vertsIn o).findSome? fun v => searchFromOp g o init v
+  (g.vertsIn o).findSome? fun v => searchFromOpPartial g o init v
 
 end Elle

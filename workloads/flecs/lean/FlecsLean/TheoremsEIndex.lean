@@ -1118,7 +1118,8 @@ theorem runAll_stored (s : EIndex) (hinv : Inv s) (k e : UInt64) (hk : (s.recOf 
 /-- **A deleted handle stays dead.** Delete an alive handle `e`, then run
     any program that does not `ensure` or `make_alive` a handle of `e`'s id
     and deletes that id fewer than 65,535 more times: `e` is not alive.
-    (flecs's docs: "an entity id that has been deleted is no longer alive".) -/
+    (EntitiesComponents.md "Deletion" and "Liveliness Checking": a deleted
+    entity is not alive, and a recycled id gets a new version.) -/
 theorem deleted_handle_stays_dead (ix : EIndex) (hinv : Inv ix) (e : UInt64) (he : ix.isAlive e = true)
     (prog : List Op) (hnr : ∀ op ∈ prog, op.revives e = false)
     (hfew : (prog.filter (·.removes e)).length < 65535) :

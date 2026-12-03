@@ -1,11 +1,12 @@
 import Elle.R5.Search
+import Elle.R5.Fallback
 import Elle.R4.LACycle
 
 /-!
 # Round 5: every cycle Elle reports is a cycle of its graph, so Theorem 1 covers it
 
 Round 4's `la_cycle_clean` holds for any closed walk of the analysis's edges that its explainers
-explain. Here, every `Case.cycle` that `cycles` (txn.clj:928) reports, when no search times out,
+explain. Here, every `Case.cycle` that `cycles` (txn.clj:928) reports, whether or not a search times out,
 is one:
 
 - `cycleInSccOfType_ok`: a cycle `cycle-in-scc-of-type` returns is a closed walk of the SCC's
@@ -214,15 +215,78 @@ theorem cycleCasesInSccE_ok {g : Graph} {o : Order} (hO : OrderOK o) {a : Analys
   · simp at hm
   · exact hs t c steps hm
 
-/-! ## `cycles` (txn.clj:928), with no timeout -/
+/-! ## `cycle-cases-in-scc` with a timeout -/
+
+theorem cutState_found {searches : List (String × Except String (Option (List Nat × List Step × String)))}
+    {c : Nat} {x : List Nat × List Step × String} (h : x ∈ (cutState searches c).2) :
+    ∃ nm, (nm, Except.ok (some x)) ∈ searches := by
+  unfold cutState at h
+  simp only at h
+  obtain ⟨⟨nm, r⟩, hm, hx⟩ := List.mem_filterMap.mp h
+  have hm' : (nm, r) ∈ searches := by
+    split at hm
+    · exact List.mem_of_mem_take hm
+    · exact List.mem_of_mem_take (List.mem_of_mem_take hm)
+  cases r with
+  | error e => simp at hx
+  | ok v =>
+    cases v with
+    | none => simp at hx
+    | some x' => simp only [Option.some.injEq] at hx; subst hx; exact ⟨nm, hm'⟩
+
+theorem classify_nil (d20 : Bool) : classify [] d20 = none := by cases d20 <;> rfl
+
+theorem explainCycle_nil (a : Analysis) : explainCycle a [] = some [] := rfl
+
+/-- **With a timeout too**: `cycle-cases-in-scc` reports the fallback cycle (a cycle of the SCC's
+subgraph, `fallbackCycle_walk`) and the cycles its searches found before the cut. -/
+theorem cycleCasesInSccE_ok_any {g : Graph} {o : Order} (hO : OrderOK o) {a : Analysis} {cut : Option Nat}
+    {d20 : Bool} {m : Anomalies} (h : cycleCasesInSccE g o a cut d20 = .ok m) : CyclesOK (Reported g a) m := by
+  cases cut with
+  | none => exact cycleCasesInSccE_ok hO h
+  | some c =>
+    unfold cycleCasesInSccE at h
+    simp only [bind, pure] at h
+    obtain ⟨u, -, h⟩ := except_bind_ok h
+    split at h
+    · next steps hsteps =>
+      split at h
+      · next ft hft =>
+        simp only [Except.pure, Except.ok.injEq] at h
+        subst h
+        refine foldl_addCases_ok (P := Reported g a) _ [] (fun k cs h => by cases h) ?_
+        intro t cy st hm
+        rcases List.mem_append.mp hm with hm | hm
+        · rcases List.mem_append.mp hm with hm | hm
+          · simp only [List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at hm
+            rcases hm with ⟨-, hm⟩ | ⟨-, hm⟩
+            · cases hm
+            · simp only [Case.cycle.injEq] at hm
+              obtain ⟨rfl, rfl⟩ := hm
+              refine ⟨?_, hsteps⟩
+              rcases fallbackCycle_walk (g := g) hO with he | hw
+              · rw [he, explainCycle_nil] at hsteps; cases hsteps; rw [classify_nil] at hft; cases hft
+              · exact hw
+          · simp at hm
+        · obtain ⟨x, hx, he⟩ := List.mem_map.mp hm
+          simp only [Prod.mk.injEq, Case.cycle.injEq] at he
+          obtain ⟨-, rfl, rfl⟩ := he
+          obtain ⟨nm, hnm⟩ := cutState_found hx
+          obtain ⟨sp, hsp⟩ := sccSearches_ok g o a d20 _ hnm
+          simp only [Prod.mk.injEq] at hsp
+          exact cycleInSccOfType_ok hO hsp.2.symm
+      · cases h
+    · cases h
+
+/-! ## `cycles` (txn.clj:928) -/
 
 /-- **Every cycle `cycles` reports is a closed walk of the analysis's graph, explained to the steps
-reported with it.** No search times out (`cuts = []`); the SCCs are whatever Tarjan's algorithm
-returns, since the subgraph of any set of vertices has only edges of the graph. -/
-theorem cyclesE_ok {a : Analysis} {o : Order} (hO : OrderOK o) {d20 : Bool} {m : Anomalies}
-    (h : cyclesE a o [] d20 = .ok m) : CyclesOK (Reported a.graph a) m := by
+reported with it**, whether or not a search times out (`cuts`). The SCCs are whatever Tarjan's
+algorithm returns, since the subgraph of any set of vertices has only edges of the graph. -/
+theorem cyclesE_ok {a : Analysis} {o : Order} (hO : OrderOK o) {cuts : List (Nat × Nat)} {d20 : Bool}
+    {m : Anomalies} (h : cyclesE a o cuts d20 = .ok m) : CyclesOK (Reported a.graph a) m := by
   unfold cyclesE at h
-  simp only [bind, pure, List.lookup] at h
+  simp only [bind, pure] at h
   have h0 : CyclesOK (Reported a.graph a) (List.map (fun x => (x.fst, [Case.flag])) a.anomalies) := by
     intro k cs hk c steps hc
     obtain ⟨_, _, he⟩ := List.mem_map.mp hk
@@ -231,52 +295,36 @@ theorem cyclesE_ok {a : Analysis} {o : Order} (hO : OrderOK o) {d20 : Bool} {m :
     simp at hc
   have hflag : ∀ c steps, Case.cycle c steps ∈ [Case.flag] → Reported a.graph a c steps := by
     intro c steps hc; simp at hc
-  have loop : ∀ (init s : Anomalies × Nat), CyclesOK (Reported a.graph a) init.1 →
-      (forIn (sccs a.graph o) init fun scc __s =>
-        (cycleCasesInSccE (a.graph.select scc) o a none d20).bind fun __do_lift =>
-          (forIn __do_lift __s.fst fun x __s => Except.pure (ForInStep.yield (addCases __s x.fst x.snd))).bind
-            fun __s_1 => Except.pure (ForInStep.yield (__s_1, __s.snd + 1))) = .ok s →
-      CyclesOK (Reported a.graph a) s.1 := by
-    intro init s hi hs
-    refine forIn_except_inv _ (fun st : Anomalies × Nat => CyclesOK (Reported a.graph a) st.1) _ ?_ init s hi hs
-    intro scc _ b hb b' hf
-    have key : ∀ r, cycleCasesInSccE (a.graph.select scc) o a none d20 = .ok r →
-        ∀ m', (forIn (m := Except String) r b.1 fun x __s =>
-          Except.pure (ForInStep.yield (addCases __s x.fst x.snd))) = .ok m' →
-        CyclesOK (Reported a.graph a) m' := by
-      intro r hr m' hm'
-      have hrok := cycleCasesInSccE_ok hO hr
-      refine forIn_except_inv _ (CyclesOK (Reported a.graph a)) _ ?_ b.1 m' hb hm'
-      intro x hx mm hmm mm' hf'
-      rcases hf' with hf' | hf' <;> simp only [Except.pure, Except.ok.injEq, reduceCtorEq, ForInStep.yield.injEq] at hf'
-      subst hf'
-      apply addCases_ok hmm
-      intro c steps hc
-      obtain ⟨hw, hx'⟩ := hrok x.1 x.2 hx c steps hc
-      exact ⟨closedWalk_select hw, hx'⟩
-    rcases hf with hf | hf
-    · obtain ⟨r, hr, hf⟩ := except_bind_ok hf
-      obtain ⟨m', hm', hf⟩ := except_bind_ok hf
-      simp only [Except.pure, Except.ok.injEq, ForInStep.yield.injEq] at hf
-      subst hf
-      exact key r hr m' hm'
-    · obtain ⟨r, hr, hf⟩ := except_bind_ok hf
-      obtain ⟨m', hm', hf⟩ := except_bind_ok hf
-      simp [Except.pure] at hf
   split at h
-  · obtain ⟨s, hs, hm⟩ := except_bind_ok h
+  all_goals
+    obtain ⟨s, hs, hm⟩ := except_bind_ok h
     simp only [Except.pure, Except.ok.injEq] at hm
     subst hm
-    exact loop _ s (amPut_ok h0 _ hflag) hs
-  · obtain ⟨s, hs, hm⟩ := except_bind_ok h
-    simp only [Except.pure, Except.ok.injEq] at hm
-    subst hm
-    exact loop _ s h0 hs
+    refine forIn_except_inv _ (fun st : Anomalies × Nat => CyclesOK (Reported a.graph a) st.1) _ ?_ _ s ?_ hs
+    · intro scc _ b hb b' hf
+      rcases hf with hf | hf
+      · obtain ⟨r, hr, hf⟩ := except_bind_ok hf
+        obtain ⟨m', hm', hf⟩ := except_bind_ok hf
+        simp only [Except.pure, Except.ok.injEq, ForInStep.yield.injEq] at hf
+        subst hf
+        have hrok := cycleCasesInSccE_ok_any hO hr
+        refine forIn_except_inv _ (CyclesOK (Reported a.graph a)) _ ?_ b.1 m' hb hm'
+        intro x hx mm hmm mm' hf'
+        rcases hf' with hf' | hf' <;> simp only [Except.pure, Except.ok.injEq, reduceCtorEq, ForInStep.yield.injEq] at hf'
+        subst hf'
+        apply addCases_ok hmm
+        intro c steps hc
+        obtain ⟨hw, hx'⟩ := hrok x.1 x.2 hx c steps hc
+        exact ⟨closedWalk_select hw, hx'⟩
+      · obtain ⟨r, hr, hf⟩ := except_bind_ok hf
+        obtain ⟨m', hm', hf⟩ := except_bind_ok hf
+        simp [Except.pure] at hf
+    · first | exact amPut_ok h0 _ hflag | exact h0
 
 open Elle.ListAppend in
 /-- **Theorem 1 for every cycle Elle reports, list-append.** For a well-formed history, models that
 prohibit G1a, the main search's graph or D1's second one, and the process or real-time graph:
-every cycle case `cycles` reports, when no search times out, shows in every clean interpretation
+every cycle case `cycles` reports, whether or not a search times out, shows in every clean interpretation
 what `classify`'s branch claims for its steps, or a G-single through one of D1's unread steps.
 Round 4's `la_cycle_clean` took the reported cycle to be a closed walk of the analysis's edges;
 `cyclesE_ok` proves it is. -/
@@ -284,8 +332,8 @@ theorem reported_cycle_clean {h : History} {flip : Bool} {fx : Fx} {p : Pre} {I 
     {o : Order} (hO : OrderOK o)
     (hwf : WF h) (hp : preprocess h flip fx = .ok p) (hu : unInfoOf fx = false)
     (hI : I.Clean h) {un : List (Nat × Nat × Nat)} (hun : un = [] ∨ un = unreadPairs p)
-    {extra : Extra} (he : ExtraOK extra) {d20 : Bool} {m : Anomalies}
-    (hc : cyclesE (combine ([graph p un] ++ extraAnalysesOf extra h)) o [] d20 = .ok m)
+    {extra : Extra} (he : ExtraOK extra) {cuts : List (Nat × Nat)} {d20 : Bool} {m : Anomalies}
+    (hc : cyclesE (combine ([graph p un] ++ extraAnalysesOf extra h)) o cuts d20 = .ok m)
     {k : String} {cs : List Case} (hk : (k, cs) ∈ m) {c : List Nat} {steps : List Step}
     (hcs : Case.cycle c steps ∈ cs) :
     ((∃ s ∈ steps, s.unread = true) ∧ (Interp.dsg h I).GSingle .none) ∨ Claim (Interp.dsg h I) steps := by

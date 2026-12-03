@@ -7,8 +7,9 @@ import Elle.R5.NoThrow
 the main analysis and, with D1's fix, from `unread-cycles` on the analysis with the unread pairs;
 every other case it adds names ops, not cycles. So, with round 4's `la_cycle_clean`:
 
-- `analyze_cycles_ok`: every cycle case `analyze` reports, when no search times out, is a closed
-  walk of one of those two analyses, explained to the steps reported with it.
+- `analyze_cycles_ok`: every cycle case `analyze` reports, whether or not a search times out
+  (a timed-out SCC reports its fallback cycle), is a closed walk of one of those two analyses,
+  explained to the steps reported with it.
 - `analyze_cycle_clean`: so it shows, in every clean interpretation, the phenomenon
   `classify`'s branch claims for its steps, or a G-single through one of D1's unread steps.
 -/
@@ -60,9 +61,9 @@ theorem unreadCycles_ok {h : History} {extra : Extra} {p : Pre} {o : Order} (hO 
     | flag => simp at he
 
 /-- **Every cycle case list-append's check reports is a cycle of its analysis**, explained to its
-steps, when no search times out. -/
+steps, whether or not a search times out. -/
 theorem analyze_cycles_ok {h : History} {extra : Extra} {o : Order} (hO : OrderOK o) {flip : Bool} {fx : Fx}
-    {m : Anomalies} (ha : analyze h extra o flip [] fx = .ok m) :
+    {cuts : List (Nat × Nat)} {m : Anomalies} (ha : analyze h extra o flip cuts fx = .ok m) :
     ∃ p, preprocess h flip fx = .ok p ∧ CyclesOK (LAReported h extra p) m := by
   unfold analyze at ha
   simp only [bind, pure] at ha
@@ -96,11 +97,11 @@ theorem analyze_cycles_ok {h : History} {extra : Extra} {o : Order} (hO : OrderO
 
 /-- **Theorem 1 for every cycle list-append's check reports.** For a well-formed history, models
 that prohibit G1a (`unInfoOf fx = false`), and the process or real-time graph: every cycle case
-`analyze` reports, when no search times out, shows in every clean interpretation the phenomenon
+`analyze` reports, whether or not a search times out, shows in every clean interpretation the phenomenon
 `classify`'s branch claims for its steps, or a G-single through one of D1's unread steps. -/
 theorem analyze_cycle_clean {h : History} {extra : Extra} (he : ExtraOK extra) {o : Order} (hO : OrderOK o)
     {flip : Bool} {fx : Fx} (hwf : WF h) (hu : unInfoOf fx = false) {I : Interp} (hI : I.Clean h)
-    {m : Anomalies} (ha : analyze h extra o flip [] fx = .ok m)
+    {cuts : List (Nat × Nat)} {m : Anomalies} (ha : analyze h extra o flip cuts fx = .ok m)
     {k : String} {cs : List Case} (hk : (k, cs) ∈ m) {c : List Nat} {steps : List Step}
     (hcs : Case.cycle c steps ∈ cs) :
     ((∃ s ∈ steps, s.unread = true) ∧ (Interp.dsg h I).GSingle .none) ∨ Claim (Interp.dsg h I) steps := by

@@ -129,6 +129,12 @@ axioms (printed by Axioms.lean):
 
 Every proof went through, so there is no new finding in the entity index.
 
+Part 2, entity ranges (in progress), [FlecsLean/TheoremsRanges.lean](FlecsLean/TheoremsRanges.lean):
+- F63, from a proof attempt: `ecs_new` asserts "already in use" in a range that still has free
+  ids, once an id was made alive before a range around it existed (a release build returns the
+  alive entity as a new one). `newId_asserts_in_use` proves the assert for every index state;
+  confirmed on flecs v4.2.0 and main (2026-12-02), with a fix ([fixes/F63.diff](fixes/F63.diff)).
+
 ## On the real flecs
 
 Round 1's 20 C tests on flecs v4.2.0 (the latest release), through determinismo-ci, flecs compiled

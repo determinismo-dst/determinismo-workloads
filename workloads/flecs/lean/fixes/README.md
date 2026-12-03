@@ -6,7 +6,7 @@ Not patched here, as asked: F10 (open issue #2363), F15 (fixed by PR #2417, afte
 
 ## Summary
 
-- **Fixed, one patch each:** F1 (also F2), F3, F4, F5, F6, F7, F8, F11, F12, F16, F17, F18 (also F19), F20, F21, F22, F23, F25 (also F27), F26, F27, F29 (also F34), F31, F32, F33, F36, F38, F39, F40, F41, F42, F43, F44, F45, F46, F47, F48, F49, F50, F51, F52, F53, F54, F55, F56, F57, F58.
+- **Fixed, one patch each:** F1 (also F2), F3, F4, F5, F6, F7, F8, F11, F12, F16, F17, F18 (also F19), F20, F21, F22, F23, F25 (also F27), F26, F27, F29 (also F34), F31, F32, F33, F36, F38, F39, F40, F41, F42, F43, F44, F45, F46, F47, F48, F49, F50, F51, F52, F53, F54, F55, F56, F57, F58, F63.
 - **Patches shared by two findings:**
   - `F1.diff` fixes F1 and F2;
   - `F18.diff` fixes F18 and F19;
@@ -759,6 +759,14 @@ What a fix would need, and why no small one is safe:
 - **Extra check** `fixes/checks/F58_depth_more.c`: instances at depths 6, 7 (twice) and 12, deleted, then the prefab deleted: the same tables left as with instances at depths 1, 2 (twice) and 3, and every instance child had the prefab child's component. v4.2.0 aborts; patched OK.
 - **Suites:** core, query, addons, collections and cpp with this patch: unchanged from v4.2.0 (core 3870 / 0, query 4798 / 6, addons 643 / 0, collections 97 / 0, cpp 1919 / 0; see "flecs's suites"). core includes NonFragmentingChildOf.
 - **Risk:** low. The keep now lasts for the call, during which the tables hold the new instance children; instantiating at a deep level transposes the tables again each time, as before.
+
+### F63. ecs_new asserts "already in use" in a range that still has free ids
+
+- **Change:** `flecs_entity_index_new_id` skips ids already in use past `max_id`, and `ecs_new_from_range` past the range's `cur`, instead of asserting; the range's out-of-range assert still fires when it runs out. Patch: `fixes/F63.diff` (src/storage/entity_index.c, src/addons/entity_ranges.c).
+- **Root cause:** `flecs_entity_ranges_on_ensure` (src/addons/entity_ranges.c 39-53) moves a range's cursor only for an id inside some range; `ecs_make_alive` of an id outside every range moves none. A range created later around the id starts its cursor at `min - 1` (entity_ranges.c 175-200), and `ecs_new` reaches the id (src/storage/entity_index.c 277-279).
+- **Test:** `range_new_id_made_alive_before_range.c`, debug and `-DNDEBUG`: red on v4.2.0 (debug: abort, `new entity 9001 id already in use (likely due to overlapping ranges) (INVALID_OPERATION)`; release: "FAIL: ecs_new returned the alive entity 9001", rc=1); green with the patch (rc=0 in both). Also red on main (4135429).
+- **Suites:** core and addons with this patch, built with flecs's CMake test setup (bake master's sources as the harness, Linux, gcc, Debug): unchanged from v4.2.0 built the same way (core 3885 / 0, addons 643 / 0).
+- **Risk:** low. Without ranges, `max_id` is past every id in use, so the loop never runs; with ranges it only skips ids that would otherwise abort.
 
 ## Findings without a fix
 

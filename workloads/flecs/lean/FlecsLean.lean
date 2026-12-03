@@ -9,6 +9,7 @@ import FlecsLean.Cases
 import FlecsLean.Threads
 import FlecsLean.Theorems
 import FlecsLean.TheoremsEIndex
+import FlecsLean.TheoremsRanges
 import FlecsLean.Axioms
 import FlecsLean.Search2
 import FlecsLean.Pipeline

@@ -8,6 +8,7 @@ import FlecsLean.TheoremsR7
 import FlecsLean.TheoremsR8
 import FlecsLean.TheoremsR9
 import FlecsLean.TheoremsEIndex
+import FlecsLean.TheoremsRanges
 
 /-! The axioms each theorem depends on (printed at build time). -/
 #print axioms Flecs.genInc_lo32
@@ -97,3 +98,4 @@ import FlecsLean.TheoremsEIndex
 #print axioms Flecs.EIndex.run_no_internal_error
 #print axioms Flecs.EIndex.deleted_handle_stays_dead
 #print axioms Flecs.EIndex.generation_wraps
+#print axioms Flecs.EIndex.newId_asserts_in_use

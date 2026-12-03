@@ -136,6 +136,17 @@ cc -std=gnu99 -O1 -g -I flecs/distr tests/flecs_lean/range_new_from_range_duplic
 # fatal: flecs.c: 9007: assert(r->table == NULL) (INTERNAL_ERROR), in ecs_new_from_range
 ```
 
+- [ ] **F63: Entity ranges: ecs_new asserts "already in use" in a range that still has free ids**: an id made alive while no range holds it is unknown to a range created later around it. The range's cursor starts below the id, so `ecs_new` reaches it and asserts (entity_index.c 277-279; `ecs_new_from_range` the same, entity_ranges.c 256-259). A release build returns the alive entity as a new one. Found by the proof track (FlecsLean/TheoremsRanges.lean, `newId_asserts_in_use`): `make_alive` moves no range's cursor for an id outside every range (entity_ranges.c 39-53), and nothing checks a new range against alive ids. Docs: EntitiesComponents.md "Manual Ids" (make_alive on an id not in use) and "Ranges" (entity creation asserts only once the active range runs out; entity_ranges.h 54-62).
+  Tracker: not found in SanderMertens/flecs's issues or PRs (searched 2026-12-02, by mechanism and error text; related: PR #1372, older overlap checks; #1879, a different new_id assert). Same on main (4135429, 2026-12-02).
+  Proposed fix: skip ids already in use when issuing a new one ([fixes/F63.diff](fixes/F63.diff); verified: its test passes with it on v4.2.0, debug and `-DNDEBUG`, and fails without; flecs's core and addons suites as on v4.2.0).
+
+```sh
+cc -std=gnu99 -O1 -g -I flecs/distr tests/flecs_lean/range_new_id_made_alive_before_range.c flecs/distr/flecs.c -lm -lpthread -o t && ./t
+# control ok
+# fatal: flecs.c: 40061: assert(!flecs_entity_index_exists(index, id)): new entity 9001 id already in use (likely due to overlapping ranges) (INVALID_OPERATION)
+# with -DNDEBUG: FAIL: ecs_new returned the alive entity 9001
+```
+
 - [ ] **F15: A system that annotates a write of a component and then reads it aborts the pipeline build**. Story, code path and the docs it breaks: REPORT-2.md, F15.
   Tracker: reported: #2408 (closed 2026-11-16), fixed by PR #2417 (merged 2026-11-16, after v4.2.0: in no release yet).
 

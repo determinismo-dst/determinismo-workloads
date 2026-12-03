@@ -112,6 +112,39 @@ its second form, the VM's select returning one twice, not reproduced); `ecs_iter
 order_by returns the group unsorted (F61); setting the parent an entity already has, or
 `ecs_modified` on it, delivers OnAdd again (F62). With fix sketches for F48-F62.
 
+## Proofs
+
+[FlecsLean/TheoremsEIndex.lean](FlecsLean/TheoremsEIndex.lean): the entity index (entity_index.c)
+proved for every program of `ensure`, `make_alive`, `remove` and `new_id`, with no entity range
+active (entity_ranges.c is not covered). No search and no bound; no `sorry`, only Lean's standard
+axioms (printed by Axioms.lean):
+- `step_inv`, `reachable_inv`: the dense array and the records always agree, so every state a
+  program reaches from the empty index has the invariant.
+- `run_no_internal_error`: no operation reaches an assert, except `new_id` once the 2^32 ids are
+  used (entity_index.c 269-271).
+- `deleted_handle_stays_dead`: a deleted handle is not alive again unless its id is ensured or
+  made alive, or deleted 65,535 more times.
+- `generation_wraps`: that bound is exact. In an index with no dead slot, 65,536 rounds of delete
+  and `ecs_new` bring the first handle back (F13, for every such index).
+
+Every proof went through, so there is no new finding in the entity index.
+
+Part 2, entity ranges, [FlecsLean/TheoremsRanges.lean](FlecsLean/TheoremsRanges.lean): the entity
+index with entity_ranges.c, for every program of `ensure`, `make_alive`, delete, `new_id`,
+`ecs_entity_range_new` and `ecs_entity_range_set` from an empty world:
+- `rstep_rinv`, `rreachable`: the invariant holds in every reachable state. It covers the
+  dense/sparse core, dead slots in the active range, and each range's recycled ids (in the range,
+  with no slot, each once). It also says ranges are disjoint. Each operation's proof is its own
+  theorem, `setRange`'s two loops included.
+- `ecs_new_in_active_range`: while a range is active, `ecs_new` issues ids in it, recycled ones
+  included, so a range's recycled ids never leak into another (EntitiesComponents.md "Ranges").
+- Excluded: F8 (`ensure` and `make_alive` require the id to be in no recycled list, the
+  invariant flecs breaks there) and F28 (instantiation is not one of these operations).
+- F63, from a proof attempt: `ecs_new` asserts "already in use" in a range that still has free
+  ids, once an id was made alive before a range around it existed (a release build returns the
+  alive entity as a new one). `newId_asserts_in_use` proves the assert for every index state;
+  confirmed on flecs v4.2.0 and main (2026-12-02), with a fix ([fixes/F63.diff](fixes/F63.diff)).
+
 ## On the real flecs
 
 Round 1's 20 C tests on flecs v4.2.0 (the latest release), through determinismo-ci, flecs compiled

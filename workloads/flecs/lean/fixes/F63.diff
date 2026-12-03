@@ -1,0 +1,47 @@
+diff --git a/src/addons/entity_ranges.c b/src/addons/entity_ranges.c
+index 7cf8697..291777b 100644
+--- a/src/addons/entity_ranges.c
++++ b/src/addons/entity_ranges.c
+@@ -251,12 +251,12 @@ ecs_entity_t ecs_new_from_range(
+         ecs_vec_remove_last(&r->recycled);
+         flecs_entity_index_ensure(index, e);
+     } else {
+-        ecs_assert(r->cur < (r->max ? r->max : UINT32_MAX),
+-            ECS_OUT_OF_RANGE, NULL);
+-        e = ++ r->cur;
+-        ecs_assert(!flecs_entity_index_exists(index, e), ECS_INVALID_OPERATION,
+-            "new entity %u id already in use (likely due to overlapping "
+-                "ranges)", (uint32_t)e);
++        /* Skip ids already in use (made alive before the range held them). */
++        do {
++            ecs_assert(r->cur < (r->max ? r->max : UINT32_MAX),
++                ECS_OUT_OF_RANGE, NULL);
++            e = ++ r->cur;
++        } while (flecs_entity_index_exists(index, e));
+         flecs_entity_index_ensure(index, e);
+     }
+ 
+diff --git a/src/storage/entity_index.c b/src/storage/entity_index.c
+index 53ecf72..69fb69d 100644
+--- a/src/storage/entity_index.c
++++ b/src/storage/entity_index.c
+@@ -273,10 +273,15 @@ static FLECS_ALWAYS_INLINE uint64_t flecs_entity_index_new_id_intern(
+     uint32_t id = ++ index->max_id;
+ 
+ #ifdef FLECS_ENTITY_RANGES
+-    /* Make sure id hasn't been issued before after switching ranges. */
+-    ecs_assert(!flecs_entity_index_exists(index, id), ECS_INVALID_OPERATION,
+-        "new entity %u id already in use (likely due to overlapping ranges)",
+-            id);
++    /* An id past the range's cursor can already be in use: made alive with
++     * ecs_make_alive while no range held it, before the range was created.
++     * Skip it, as the range still has free ids. */
++    while (flecs_entity_index_exists(index, id)) {
++        ecs_assert(index->max_id < UINT32_MAX, ECS_INVALID_OPERATION,
++            "entity id overflow after creating new entity (cannot exceed %u)",
++                UINT32_MAX);
++        id = ++ index->max_id;
++    }
+     ecs_assert(!index->active_range || !index->active_range->max ||
+         id <= index->active_range->max, ECS_OUT_OF_RANGE, NULL);
+ #endif

@@ -4,7 +4,7 @@ Round 4 proved Theorem 1 for any closed walk of the analysis's edges that its ex
 
 Versions:
 - Elle main is still 4e359e5. Lean v4.36.0, `sdk/lean` b8f9cc9, as in round 4.
-- `lake build Elle elle-r6` builds round 5. The proofs are in `Elle/R5/` (3,389 lines, 172 theorems); `Elle/R5/Theorems5.lean` prints their axioms.
+- `lake build Elle elle-r6` builds round 5. The proofs are in `Elle/R5/` (3,871 lines, 196 theorems); `Elle/R5/Theorems5.lean` prints their axioms.
 - The round's runner is `elle-r6` (`Main6.lean`). Results are in `results/r5/`.
 
 ## Replica changes this round

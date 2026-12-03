@@ -33,12 +33,13 @@ How rounds are run, findings confirmed and fixes verified: [METHODOLOGY.md](../.
   with the values. No new disagreement. Left: the cycle search's completeness, rw-register's and
   closed predicate's proofs, no-exception. [REPORT-4.md](REPORT-4.md).
 - **Round 5**, proofs: the cycle search (`bfsSearch`, bfs.clj) as total functions, proved to
-  return cycles of the graph it searched and to terminate (each nested search has fewer edges).
-  So Theorem 1 holds for every cycle list-append's check reports when no search times out
-  (`analyze_cycle_clean`), with no assumption about the search left, and list-append's cycle
-  analysis throws no exception (`la_cycles_noThrow`). Checked against round 1's `partial def`s on
-  33.6 million searches. Left: the search's completeness, a timeout's fallback cycle,
-  `preprocess`'s and `dirty-update-cases`' exceptions. [REPORT-5.md](REPORT-5.md).
+  return cycles of the graph it searched and to terminate (each nested search has fewer edges),
+  and a timed-out search's fallback cycle proved a cycle too. So Theorem 1 holds for every cycle
+  list-append's check reports (`analyze_cycle_clean`), timeouts included, with no assumption about
+  the search left. And list-append's check throws no exception on well-formed histories with
+  unique appends and D8's fix (`analyze_noThrow`). Checked against round 1's `partial def`s on 33.6
+  million searches. Left: the search's completeness, rw-register and closed predicate.
+  [REPORT-5.md](REPORT-5.md).
 
 ## What the real Elle said
 

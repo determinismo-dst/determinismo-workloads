@@ -3,6 +3,8 @@ import Elle.R5.Reported
 import Elle.R5.NoThrow
 import Elle.R5.Analyze
 import Elle.R5.NoThrowLA
+import Elle.R5.RRCycle
+import Elle.R5.RRWitness
 
 /-!
 # Round 5: the headline theorems, and their axioms
@@ -54,6 +56,32 @@ example := @verifyUniqueAppends_none
 example := @dirtyUpdateCases_some
 example := @preprocess_ok
 example := @analyze_noThrow
+/-- Rw-register's model: versions are distinct, and an external read is a version. -/
+example := @RR.ver_inj
+example := @RR.extRead_of
+/-- What rw-register's graphs and explainers hold. -/
+example := @RR.extIndex_inv
+example := @RR.wrGraph_pair
+example := @RR.txnGraph_pair
+example := @RR.graphWith_ok
+example := @RR.explainWr_some
+example := @RR.explainWwRw_some
+/-- Rw-register's version graphs: edges of the sources, sound from the initial state and, under
+writes-follow-reads, from `:wfr-keys?`. -/
+example := @RR.versionGraphs_edge
+example := @RR.initialState_sound
+example := @RR.wfr_sound
+example := @RR.sources_sound
+/-- Theorem 1 for rw-register: every edge leaves an `:ok` op, every step lifts, every reported
+cycle shows what `classify` names it. -/
+example := @RR.rr_pair
+example := @RR.rr_step_lift
+example := @RR.rr_cycle_clean
+example := @RR.rr_analyze_cycle_clean
+example := @RR.rr_analyze_cycle_clean_wfr
+/-- Its hypotheses hold together (a read skew, its clean interpretation, its G-single). -/
+example := @RR.Witness.rr_hypotheses_satisfiable
+example := @RR.Witness.skew_gsingle
 
 end Elle.R5.Theorems5
 
@@ -73,3 +101,10 @@ end Elle.R5.Theorems5
 #print axioms Elle.R5.fallbackCycle_walk
 #print axioms Elle.R5.verifyUniqueAppends_none
 #print axioms Elle.R5.analyze_noThrow
+#print axioms Elle.R5.RR.ver_inj
+#print axioms Elle.R5.RR.txnGraph_pair
+#print axioms Elle.R5.RR.wfr_sound
+#print axioms Elle.R5.RR.rr_step_lift
+#print axioms Elle.R5.RR.rr_analyze_cycle_clean
+#print axioms Elle.R5.RR.rr_analyze_cycle_clean_wfr
+#print axioms Elle.R5.RR.Witness.rr_hypotheses_satisfiable

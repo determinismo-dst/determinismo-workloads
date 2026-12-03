@@ -1,10 +1,10 @@
-# Elle 4e359e5 in Lean 4: round 5, the search and the exceptions
+# Elle 4e359e5 in Lean 4: round 5, the search, the exceptions and rw-register
 
-Round 4 proved Theorem 1 for any closed walk of the analysis's edges that its explainers explain, and left open whether the cycles Elle reports are such walks: `bfsSearch` was a `partial def`, so nothing could be said about what it returns. Round 5 makes the search total, proves what it returns and that it terminates, carries Theorem 1 to every cycle list-append's check reports (timeouts included), and proves that list-append's check throws no exception. Rounds 1 to 4 are in `REPORT.md` to `REPORT-4.md`.
+Round 4 proved Theorem 1 for any closed walk of the analysis's edges that its explainers explain, and left open whether the cycles Elle reports are such walks: `bfsSearch` was a `partial def`, so nothing could be said about what it returns. Round 5 makes the search total, proves what it returns and that it terminates, carries Theorem 1 to every cycle list-append's check reports (timeouts included), proves that list-append's check throws no exception, and proves Theorem 1 for every cycle rw-register's check reports. Rounds 1 to 4 are in `REPORT.md` to `REPORT-4.md`.
 
 Versions:
 - Elle main is still 4e359e5. Lean v4.36.0, `sdk/lean` b8f9cc9, as in round 4.
-- `lake build Elle elle-r6` builds round 5. The proofs are in `Elle/R5/` (1,527 lines, 70 theorems); `Elle/R5/Theorems5.lean` prints their axioms.
+- `lake build Elle elle-r6` builds round 5. The proofs are in `Elle/R5/` (3,389 lines, 172 theorems); `Elle/R5/Theorems5.lean` prints their axioms.
 - The round's runner is `elle-r6` (`Main6.lean`). Results are in `results/r5/`.
 
 ## Replica changes this round
@@ -14,9 +14,9 @@ Versions:
   - `shells` is the loop over shells (round 1's `while`, with its counter `verts + 2` as the bound).
   - `searchFromOpN depth` is the search, structural on how deep `trim-loop`'s searches nest. `searchFromOp` runs it at the edge count plus one, `trimLoop` and `bfsSearch` as before.
   - Round 1's `partial def`s stay, as `searchFromOpPartial`, `trimLoopPartial` and `bfsSearchPartial`, to compare against.
-- `Main6.lean` (`elle-r6`): `bfs`, the comparison below.
+- `Main6.lean` (`elle-r6`): `bfs`, the comparison below; `rr-witness`, what rw-register's check reports for the witness history below.
 
-Nothing else in the replica changed. `bfsSearch` is the only caller's entry point (`cycleInSccOfType`, Txn.lean).
+Nothing else in the replica changed. One proof change outside round 5's files: round 4's order lemmas (`pairIndex_ok`, `lt_invIdx_of_proc`, `lt_invIdx_of_realtime`, the graphs' `_src_ok`, in `Elle/R4/Orders.lean`) and round 5's (`pairIndex_symm`, `processGraph_edge`, `realtimeGraph_edge`, ...) used list-append's `WF` only for "each op sits at its index". They now take that alone (`IdxOK`, the `_ix` versions), so rw-register uses them; round 4's statements stay, as wrappers. `bfsSearch` is the only caller's entry point (`cycleInSccOfType`, Txn.lean).
 
 ## Theorems proved
 
@@ -69,6 +69,43 @@ Round 4 said the loop trimming "may not terminate in general". It does, for ever
 - `dirtyUpdateCases_some`: with D8's fix, `dirty-update-cases` (list_append.clj:434) passes over an element no op appended instead of asserting.
 - `preprocess_ok`, `unreadCycles_noThrow`, **`analyze_noThrow`**: so `analyze` returns, when no search times out.
 
+### Theorem 1 for rw-register (`Elle/R5/RRModel.lean`, `RRGraph.lean`, `RRVersions.lean`, `RRCycle.lean`, `RRWitness.lean`)
+
+Round 4 left rw-register's edges unproved. This round proves Theorem 1 for every cycle its check reports, with upstream Elle's defaults (no D13, D6 or D1 fix).
+
+The model (`RRModel.lean`), as round 4's `Interp` is for list-append:
+- `WFR`: round 4's `RR.WF` (ops at their index, written values integers, each written once per key), every micro-op a read or a write, and the reads of ops that aren't `:ok` are `nil` (list-append's `WF` has the same).
+- `RInterp`: which transactions committed (`com`), and each key's version order (`ord k`, its committed writers). Version 0 of `k` is `nil`; version `i + 1` is what the order's `i`-th writer writes last to `k` (`ver`, `fw`).
+- `RInterp.Clean`: `:ok` ops commit; committed ops are `:ok` or `:info`; each order lists exactly the committed writers of its key, once each; and an `:ok` transaction's external read returns a version of the order, one it didn't install itself.
+- `RInterp.dsg`: `ww` between successive writers of a key, `wr` from the writer of the version read to its reader, `rw` from the reader to the next writer. The session and real-time orders are list-append's.
+- `ver_inj`: versions are distinct, since each value is written once and each writer appears once in the order. `extRead_of`: each entry of `ext-reads` is such a read (the key's first micro-op in the transaction, with no write before it).
+
+What the graphs and explainers hold (`RRGraph.lean`):
+- `extIndex_inv`: `ext-index` (rw_register.clj:164) lists, under a key and a value, `:ok` ops whose external reads (or writes) have that pair.
+- `wrGraph_pair`: a `wr` edge goes from an `:ok` writer of a value to an `:ok` external reader of it.
+- `txnGraph_pair`: an edge of `version-graphs->transaction-graph` (rw_register.clj:704) joins two different `:ok` ops along a version-graph edge `v1 -> v2`, out of a writer or external reader of `v1` and into a writer of `v2`. `remove-self-edges` drops the loops.
+- `graphWith_ok`: `graph` (rw_register.clj:879) returns the `wr` analysis, then the `ww`/`rw` one, then the extra order's. `explainWr_some` and `explainWwRw_some` say what their steps claim.
+
+The version graphs (`RRVersions.lean`):
+- `VGSound`: an interpretation agrees with version graphs when each edge's target is a written version and comes after the edge's source.
+- `versionGraphs_edge`: every edge of `version-graphs` (rw_register.clj:647) is an edge of one of its sources. Merging only takes unions, and a source that would make a cycle is skipped.
+- `initialState_sound`: the initial state's graph (`nil` before every other version) is sound in every clean interpretation.
+- `wfr_sound`: `:wfr-keys?`'s graph is sound in every clean interpretation where writes follow reads (`WfrKeys`): a transaction's write of a key installs a version after the one it read. That is Elle's own assumption for the option, about the database. Without it the edge isn't sound.
+- `sources_sound`: with no transaction order, no sequential keys and no linearizable keys, every source is sound.
+
+The lift (`RRCycle.lean`):
+- `rr_pair`: every edge of the analysis leaves an `:ok` op and joins two different ops. The `wr` graph has a loop only where a transaction reads externally a value it writes itself, and no clean interpretation has such a transaction (`no_self_read`).
+- **`rr_step_lift`**: every explained step lifts into the DSG of every clean interpretation that agrees with the version graphs, when the step's target committed.
+  - `wr`: the reader is `:ok`, because an `:info` op reads `nil` and no written value is `nil`. Its read is version `p + 1` of the key (versions are distinct), and the writer is the order's `p`-th.
+  - `ww`: both writers are in the order, the source's version before the target's, so successive `ww` edges join them.
+  - `rw`: the version read, `i`, comes before the target's. The anti-dependency goes to the order's `i`-th writer, then `ww` edges reach the target. When that writer is the reader itself (it installed the next version), the `ww` edges alone do. When it is also the target, the step would be a loop, and no edge of the analysis is one.
+  - `process`, `realtime`: as list-append's.
+  - No step is one of D1's unread steps.
+- **`rr_cycle_clean`**, **`rr_analyze_cycle_clean`**: **Theorem 1 for every cycle rw-register's check reports.** Take a well-formed register history, no D13, D6 or D1 fix, and no extra graph, the process graph or the real-time graph. Every cycle case `analyze` reports, whether or not a search times out, shows what `classify` names it (`Claim`), in every clean interpretation that agrees with each version-graph source. There are no unread steps, so there is no G-single alternative.
+- **`rr_analyze_cycle_clean_wfr`**: the same, with the sources discharged: the initial state always, and `:wfr-keys?` where the database keeps writes after reads.
+
+The hypotheses hold together (`RRWitness.lean`). `rr_hypotheses_satisfiable` gives a read skew that is well formed: `T1` writes `x = 1, y = 1`, and `T3` reads `x = nil, y = 1`. It has a clean interpretation, which agrees with every source. `skew_gsingle`: that interpretation's DSG has the G-single. `elle-r6 rr-witness` shows Elle reports that cycle (`G-single-item [3, 1, 3]`, `rw` then `wr`) under each configuration covered (`results/r5/rr-witness.txt`).
+
 ## Search runs this round
 
 `elle-r6 bfs`: the total search against round 1's `partial def`s on generated graphs. Every spec of `cycleSpecsFx` (both D20 settings) is run on the graph projected as `cycle-in-scc-of-type` projects it, under Bifurcan's order and under a generated rank order. Each cycle found is also checked to be a closed walk.
@@ -84,13 +121,15 @@ Round 4 said the loop trimming "may not terminate in general". It does, for ever
 - **The search's completeness**: that the search finds a cycle of a spec whenever the graph has one. Not proved. D23's "caught" depends on it.
 - **Tarjan's SCCs** aren't proved to be the components. Soundness doesn't need it: any set of vertices gives a subgraph with only edges of the graph. No exception with a timeout would need it: `fallback-cycle` finds a cycle in a strongly connected subgraph, but returns nothing in another, and an empty cycle doesn't classify.
 - **No exception without D8's fix.** `dirty-update-cases` asserts on a garbage read without it, as D8 says.
-- **rw-register's edges and D6, closed predicate, per-key real time, the non-cycle anomalies, D12's refinement past the version order, the model link by evaluation, and the declarative model against round 1's specification**: as round 4 left them.
+- **rw-register past upstream's defaults**: D13's fix (`:info` writers indexed, versions only `:info` ops wrote stepped over), D6's (every external read), D1's unread pairs, and the transaction-order, sequential-keys and linearizable-keys sources. Each source is an assumption about the database, to be stated as `WfrKeys` is. The per-key real-time graph too.
+- **Closed predicate, the non-cycle anomalies, D12's refinement past the version order, the model link by evaluation, and the declarative model against round 1's specification**: as round 4 left them.
 
 ## Assumptions
 
 As round 4's, without "the search returns cycles of the graph it searched", which is now proved:
 - Histories are well-formed (`LA.WF`): what the service hands Elle, closed and deduplicated.
 - Models that prohibit G1a are judged on clean interpretations.
+- For rw-register: histories are well-formed (`WFR`), interpretations clean (`RInterp.Clean`), and their version orders agree with the version-graph sources the options turn on (`VGSound`). For `:wfr-keys?` that is the database keeping writes after reads (`WfrKeys`).
 - The iteration order lists only what it is given (`OrderOK`), proved for both orders the replica uses. `flip` is arbitrary.
 - The specification's DSG has every edge the declarative one has (checked by search).
 
@@ -106,3 +145,4 @@ As round 4's, without "the search returns cycles of the graph it searched", whic
     .lake/build/bin/elle-r6 bfs seeds=100000 verts=7 edges=14
     .lake/build/bin/elle-r6 bfs seeds=50000 first=100000 verts=10 edges=30
     .lake/build/bin/elle-r6 bfs seeds=200000 first=200000 verts=4 edges=8
+    .lake/build/bin/elle-r6 rr-witness

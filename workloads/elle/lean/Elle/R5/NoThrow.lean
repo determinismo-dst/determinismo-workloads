@@ -29,7 +29,7 @@ variable {h : History}
 
 /-- **`pair-index` is symmetric**: an invocation and its completion each map to the other, and
 exactly one of the two is an invocation. -/
-theorem pairIndex_symm (hwf : WF h) {c j : Nat} (hl : (pairIndex h).lookup c = some j) :
+theorem pairIndex_symm (hwf : IdxOK h) {c j : Nat} (hl : (pairIndex h).lookup c = some j) :
     (pairIndex h).lookup j = some c ∧
       ∃ oc oj, h[c]? = some oc ∧ h[j]? = some oj ∧ (oc.type = .invoke ↔ oj.type ≠ .invoke) := by
   unfold pairIndex at hl ⊢
@@ -42,7 +42,7 @@ theorem pairIndex_symm (hwf : WF h) {c j : Nat} (hl : (pairIndex h).lookup c = s
   refine (fun H => ⟨H.2.2.1, H.2.2.2⟩) ((forIn_array_idx_inv h ([], []) _ P
     ⟨fun pr i h => by simp at h, fun c j h => by simp at h⟩ ?_).2 c j hl)
   · intro n hn s ⟨hrun, hpairs⟩
-    have hidx : h[n].index = n := hwf.index n hn
+    have hidx : h[n].index = n := hwf n hn
     have hhn : h[n]? = some h[n] := Array.getElem?_eq_getElem hn
     split
     · rename_i hinv
@@ -105,7 +105,7 @@ theorem pairIndex_symm (hwf : WF h) {c j : Nat} (hl : (pairIndex h).lookup c = s
 
 /-- The completion `pair-index` gives an invocation: its invocation is that op, it comes after it,
 and it is not an invocation. -/
-theorem completion_pair (hwf : WF h) {o c : Op} (ho : h[o.index]? = some o) (hinv : o.type = .invoke)
+theorem completion_pair (hwf : IdxOK h) {o c : Op} (ho : h[o.index]? = some o) (hinv : o.type = .invoke)
     (hc : completion h (pairIndex h) o = some c) :
     invocation h (pairIndex h) c = some o ∧ o.index < c.index ∧ h[c.index]? = some c ∧ c.type ≠ .invoke := by
   unfold completion at hc
@@ -114,21 +114,21 @@ theorem completion_pair (hwf : WF h) {o c : Op} (ho : h[o.index]? = some o) (hin
   | some ci =>
     rw [hl] at hc
     simp only [Option.bind_some] at hc
-    have hci : c.index = ci := op_index hwf hc
+    have hci : c.index = ci := op_index_ix hwf hc
     obtain ⟨hback, oc, oj, hoc, hoj, hiff⟩ := pairIndex_symm hwf hl
     rw [ho] at hoc; cases hoc
     rw [hc] at hoj; cases hoj
     have hcn : c.type ≠ .invoke := hiff.mp hinv
     refine ⟨?_, ?_, hci ▸ hc, hcn⟩
     · unfold invocation; rw [hci, hback]; simpa using ho
-    · rcases pairIndex_ok hwf hback with ⟨oc', hoc', hti⟩ | ⟨hlt, -⟩
+    · rcases pairIndex_ok_ix hwf hback with ⟨oc', hoc', hti⟩ | ⟨hlt, -⟩
       · rw [hc] at hoc'; cases hoc'; exact absurd hti hcn
-      · rw [hci]; have := op_index hwf ho; omega
+      · rw [hci]; have := op_index_ix hwf ho; omega
 
 /-! ## The process and real-time graphs (core.clj:286, 371) -/
 
 /-- `process-graph`'s edges go forward, between ops of one process. -/
-theorem processGraph_edge (hwf : WF h) (intoInfo : Bool) {x y : Nat}
+theorem processGraph_edge (hwf : IdxOK h) (intoInfo : Bool) {x y : Nat}
     (hxy : (processGraph h intoInfo).graph.HasPair x y) :
     x < y ∧ ∃ ox oy, h[x]? = some ox ∧ h[y]? = some oy ∧ ox.process = oy.process := by
   unfold processGraph at hxy
@@ -139,7 +139,7 @@ theorem processGraph_edge (hwf : WF h) (intoInfo : Bool) {x y : Nat}
   refine (fun H => ⟨H.1, H.2.2⟩) ((forIn_array_idx_inv h (({} : Graph), ([] : List (Nat × Nat))) _ P
     ⟨fun x y h => by obtain ⟨r, hr⟩ := h; simp at hr, fun pr l h => by simp at h⟩ ?_).1 x y hxy)
   · intro n hn s ⟨hg, hl⟩
-    have hidx : h[n].index = n := hwf.index n hn
+    have hidx : h[n].index = n := hwf n hn
     have hhn : h[n]? = some h[n] := Array.getElem?_eq_getElem hn
     have hput : ∀ pr l, (amPut s.2 h[n].process h[n].index).lookup pr = some l →
         l < n + 1 ∧ ∃ ol, h[l]? = some ol ∧ ol.process = pr := by
@@ -189,15 +189,15 @@ theorem processGraph_explain (h : History) (intoInfo : Bool) (x y : Nat) :
         if oa.process == ob.process && oa.index < ob.index then some { type := "process" } else none
       | _, _ => none := rfl
 
-theorem processGraph_explained (hwf : WF h) (intoInfo : Bool) {x y : Nat}
+theorem processGraph_explained (hwf : IdxOK h) (intoInfo : Bool) {x y : Nat}
     (hxy : (processGraph h intoInfo).graph.HasPair x y) : (processGraph h intoInfo).explain x y ≠ none := by
   obtain ⟨hlt, ox, oy, hox, hoy, hp⟩ := processGraph_edge hwf intoInfo hxy
   rw [processGraph_explain, hox, hoy]
-  simp [hp, op_index hwf hox, op_index hwf hoy, hlt]
+  simp [hp, op_index_ix hwf hox, op_index_ix hwf hoy, hlt]
 
 /-- `realtime-graph`'s edges go forward, and each holds what its explainer checks: the source
 completed before the target's invocation. -/
-theorem realtimeGraph_edge (hwf : WF h) (noInfo : Bool) {x y : Nat}
+theorem realtimeGraph_edge (hwf : IdxOK h) (noInfo : Bool) {x y : Nat}
     (hxy : (realtimeGraph h noInfo).graph.HasPair x y) :
     x < y ∧ ∃ ox oy oi, h[x]? = some ox ∧ h[y]? = some oy ∧ invocation h (pairIndex h) oy = some oi ∧
       ox.index < oi.index := by
@@ -210,7 +210,7 @@ theorem realtimeGraph_edge (hwf : WF h) (noInfo : Bool) {x y : Nat}
   refine (forIn_array_idx_inv h (([] : List Nat), ({} : Graph)) _ P
     ⟨fun a ha => by simp at ha, fun x y h => by obtain ⟨r, hr⟩ := h; simp at hr⟩ ?_).2 x y hxy
   intro n hn s ⟨hb, hg⟩
-  have hidx : h[n].index = n := hwf.index n hn
+  have hidx : h[n].index = n := hwf n hn
   have hhn : h[n]? = some h[n] := Array.getElem?_eq_getElem hn
   have hoat : h[h[n].index]? = some h[n] := by rw [hidx]; exact hhn
   have hb1 : ∀ a ∈ s.1, a < n + 1 ∧ ∃ oa, h[a]? = some oa :=
@@ -226,7 +226,7 @@ theorem realtimeGraph_edge (hwf : WF h) (noInfo : Bool) {x y : Nat}
         · exact hg x y h1
         · obtain ⟨han, oa, hoa⟩ := hb a ha
           refine ⟨by simp only [id]; omega, oa, c, h[n], hoa, hcat, hic, ?_⟩
-          rw [op_index hwf hoa, hidx]; exact han
+          rw [op_index_ix hwf hoa, hidx]; exact han
       · refine ⟨_, rfl, hb1, fun x y hxy => ?_⟩
         obtain ⟨r, hr⟩ := hxy
         have key : ∀ (l : List Nat) (g : Graph), (l.foldl (fun g a => (g.addVertex a).addVertex c.index) g).edges = g.edges := by
@@ -252,7 +252,7 @@ theorem realtimeGraph_explain (h : History) (noInfo : Bool) (x y : Nat) :
         | none => none
       | _, _ => none := rfl
 
-theorem realtimeGraph_explained (hwf : WF h) (noInfo : Bool) {x y : Nat}
+theorem realtimeGraph_explained (hwf : IdxOK h) (noInfo : Bool) {x y : Nat}
     (hxy : (realtimeGraph h noInfo).graph.HasPair x y) : (realtimeGraph h noInfo).explain x y ≠ none := by
   obtain ⟨-, ox, oy, oi, hox, hoy, hi, hlt⟩ := realtimeGraph_edge hwf noInfo hxy
   rw [realtimeGraph_explain, hox, hoy]
@@ -288,10 +288,10 @@ theorem combined_explained {flip : Bool} {fx : Fx} {p : Pre} (hwf : WF h) (hp : 
   · rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
       List.not_mem_nil] at han
     all_goals subst han
-    · exact processGraph_explained hwf false hpair
-    · exact processGraph_explained hwf true hpair
-    · exact realtimeGraph_explained hwf false hpair
-    · exact realtimeGraph_explained hwf true hpair
+    · exact processGraph_explained hwf.index false hpair
+    · exact processGraph_explained hwf.index true hpair
+    · exact realtimeGraph_explained hwf.index false hpair
+    · exact realtimeGraph_explained hwf.index true hpair
 
 open Elle.ListAppend in
 /-- **A step the list-append explainers did not explain goes forward**: its pair is an edge of the
@@ -322,10 +322,10 @@ theorem combined_forward {flip : Bool} {fx : Fx} {p : Pre} (hwf : WF h) (hp : pr
   · rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
       List.not_mem_nil] at han
     all_goals subst han
-    · exact (processGraph_edge hwf false hpair).1
-    · exact (processGraph_edge hwf true hpair).1
-    · exact (realtimeGraph_edge hwf false hpair).1
-    · exact (realtimeGraph_edge hwf true hpair).1
+    · exact (processGraph_edge hwf.index false hpair).1
+    · exact (processGraph_edge hwf.index true hpair).1
+    · exact (realtimeGraph_edge hwf.index false hpair).1
+    · exact (realtimeGraph_edge hwf.index true hpair).1
 
 /-! ## Classifying and explaining a cycle -/
 

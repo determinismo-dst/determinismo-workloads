@@ -4,11 +4,16 @@ import Elle
 # Round 5's runner (`elle-r6`)
 
     elle-r6 bfs seeds=N [first=S] [verts=V] [edges=E]
+    elle-r6 rr-witness
 
 `bfs`: the cycle search as round 5 writes it (`bfsSearch`, total) against round 1's `partial def`s
 (`bfsSearchPartial`), on generated graphs: every spec of `cycleSpecsFx` (both D20 settings), each
 on the graph projected as `cycle-in-scc-of-type` projects it, under Bifurcan's order and under a
 generated order. Each found cycle is also checked to be a closed walk of the graph searched.
+
+`rr-witness`: what rw-register's check reports for `RRWitness`'s read skew, the history whose
+clean interpretation shows rw-register's Theorem 1 is not vacuous, under the configurations the
+theorem covers.
 -/
 
 open Elle
@@ -85,7 +90,23 @@ def bfsRun (args : List String) : IO UInt32 := do
   IO.println s!"bfs: seeds {first}..{first + seeds - 1}, {searches} searches, {found} cycles found, {bad} disagreements"
   return (if bad == 0 then 0 else 1)
 
+def rrWitness : IO UInt32 := do
+  let configs : List (String × Opts × Extra) := [
+    ("defaults", {}, .none), ("wfr-keys", { wfrKeys := true }, .none),
+    ("process", {}, .process), ("realtime", {}, .realtime),
+    ("wfr-keys, realtime", { wfrKeys := true }, .realtime)]
+  for (name, opts, extra) in configs do
+    match RwRegister.analyze opts Elle.R5.RR.Witness.skew extra with
+    | .ok m =>
+      let cyc := m.flatMap fun (t, cs) => cs.filterMap fun c => match c with
+        | .cycle ops steps => some s!"{t} {ops} {steps.map (·.type)}"
+        | _ => none
+      IO.println s!"{name}: {cyc}"
+    | .error e => IO.println s!"{name}: threw {e}"
+  return 0
+
 def main (argv : List String) : IO UInt32 := do
   match argv with
   | "bfs" :: args => bfsRun args
-  | _ => IO.println "usage: elle-r6 bfs seeds=N [first=S] [verts=V] [edges=E]"; return 2
+  | ["rr-witness"] => rrWitness
+  | _ => IO.println "usage: elle-r6 bfs seeds=N [first=S] [verts=V] [edges=E] | elle-r6 rr-witness"; return 2

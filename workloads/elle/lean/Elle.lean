@@ -50,4 +50,9 @@ import Elle.R5.Reported
 import Elle.R5.NoThrow
 import Elle.R5.Analyze
 import Elle.R5.NoThrowLA
+import Elle.R5.RRModel
+import Elle.R5.RRGraph
+import Elle.R5.RRVersions
+import Elle.R5.RRCycle
+import Elle.R5.RRWitness
 import Elle.R5.Theorems5

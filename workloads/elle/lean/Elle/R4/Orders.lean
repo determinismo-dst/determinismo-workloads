@@ -69,6 +69,21 @@ theorem lookup_filter_eq {l : List (Nat × Nat)} {q : Nat} : (l.filter (fun x =>
       simp only [List.filter, hb]
       rw [lookup_cons_ne (Ne.symm hap)]; exact ih
 
+/-- Operations at their index: all the order lemmas below need of a history (list-append's `WF`
+and rw-register's `RR.WF` both give it). -/
+def IdxOK (h : History) : Prop := ∀ i (hi : i < h.size), h[i].index = i
+
+theorem op_index_ix (hwf : IdxOK h) {i : Nat} {o : Op} (ho : h[i]? = some o) : o.index = i := by
+  obtain ⟨hi, rfl⟩ := Array.getElem?_eq_some_iff.mp ho
+  exact hwf i hi
+
+theorem op_at_ix (hwf : IdxOK h) {o : Op} (hm : o ∈ h.toList) : h[o.index]? = some o := by
+  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hm
+  simp only [Array.length_toList] at hi
+  have : h.toList[i] = h[i] := by simp
+  rw [this, hwf i hi]
+  simp [hi]
+
 /-- The process of op `i` (none past the end). -/
 def procAt (h : History) (i : Nat) : Option Nat := (h[i]?).map (·.process)
 
@@ -79,7 +94,7 @@ def PairOK (h : History) (c j : Nat) : Prop :=
   (j < c ∧ (∃ oj, h[j]? = some oj ∧ oj.type = .invoke) ∧ procAt h j = procAt h c ∧
     ∀ l, j < l → l < c → procAt h l ≠ procAt h c)
 
-theorem pairIndex_ok (hwf : WF h) {c j : Nat} (hl : (pairIndex h).lookup c = some j) : PairOK h c j := by
+theorem pairIndex_ok_ix (hwf : IdxOK h) {c j : Nat} (hl : (pairIndex h).lookup c = some j) : PairOK h c j := by
   unfold pairIndex at hl
   simp only [Id.run, bind, pure] at hl
   let P : Nat → List (Nat × Nat) × List (Nat × Nat) → Prop := fun n s =>
@@ -88,7 +103,7 @@ theorem pairIndex_ok (hwf : WF h) {c j : Nat} (hl : (pairIndex h).lookup c = som
     (∀ c j, s.2.lookup c = some j → PairOK h c j)
   refine (forIn_array_idx_inv h ([], []) _ P ⟨fun pr i h => by simp at h, fun c j h => by simp at h⟩ ?_).2 c j hl
   · intro n hn s ⟨hrun, hpairs⟩
-    have hidx : h[n].index = n := hwf.index n hn
+    have hidx : h[n].index = n := hwf n hn
     have hhn : h[n]? = some h[n] := Array.getElem?_eq_getElem hn
     have hproc : procAt h n = some h[n].process := by simp [procAt, hhn]
     split
@@ -150,7 +165,7 @@ theorem pairIndex_ok (hwf : WF h) {c j : Nat} (hl : (pairIndex h).lookup c = som
 
 /-- A session-order step out of a completion `a` of `b`'s process before `b`: `a` precedes `b`'s
 invocation. -/
-theorem lt_invIdx_of_proc (hwf : WF h) {a b : Nat} {oa ob : Op} (hoa : h[a]? = some oa) (hob : h[b]? = some ob)
+theorem lt_invIdx_of_proc_ix (hwf : IdxOK h) {a b : Nat} {oa ob : Op} (hoa : h[a]? = some oa) (hob : h[b]? = some ob)
     (hia : oa.type ≠ .invoke) (hib : ob.type ≠ .invoke) (hproc : oa.process = ob.process) (hab : a < b) :
     a < invIdx h b := by
   unfold invIdx
@@ -158,7 +173,7 @@ theorem lt_invIdx_of_proc (hwf : WF h) {a b : Nat} {oa ob : Op} (hoa : h[a]? = s
   | none => simpa using hab
   | some j =>
     simp only [Option.getD_some]
-    rcases pairIndex_ok hwf hl with ⟨oc, hoc, hti⟩ | ⟨hjb, ⟨oj, hoj, htj⟩, _, hbetween⟩
+    rcases pairIndex_ok_ix hwf hl with ⟨oc, hoc, hti⟩ | ⟨hjb, ⟨oj, hoj, htj⟩, _, hbetween⟩
     · rw [hob] at hoc; cases hoc; exact absurd hti hib
     · rcases Nat.lt_or_ge a j with hlt | hge
       · exact hlt
@@ -168,24 +183,24 @@ theorem lt_invIdx_of_proc (hwf : WF h) {a b : Nat} {oa ob : Op} (hoa : h[a]? = s
         · exact hbetween a hlt hab (by simp [procAt, hoa, hob, hproc])
 
 /-- A real-time explanation `a -> b` (`RealtimeExplainer`): `a` precedes `b`'s invocation. -/
-theorem lt_invIdx_of_realtime (hwf : WF h) {a b : Nat} {oa ob ib : Op} (hoa : h[a]? = some oa)
+theorem lt_invIdx_of_realtime_ix (hwf : IdxOK h) {a b : Nat} {oa ob ib : Op} (hoa : h[a]? = some oa)
     (hob : h[b]? = some ob) (hib : ob.type ≠ .invoke) (hinv : invocation h (pairIndex h) ob = some ib)
     (hlt : oa.index < ib.index) : a < invIdx h b ∧ a ≠ b := by
   unfold invocation at hinv
-  rw [op_index hwf hob] at hinv
+  rw [op_index_ix hwf hob] at hinv
   cases hl : (pairIndex h).lookup b with
   | none => rw [hl] at hinv; cases hinv
   | some j =>
     rw [hl] at hinv
     simp only [Option.bind_some] at hinv
-    rw [op_index hwf hoa, op_index hwf hinv] at hlt
+    rw [op_index_ix hwf hoa, op_index_ix hwf hinv] at hlt
     refine ⟨by simp [invIdx, hl, hlt], ?_⟩
-    rcases pairIndex_ok hwf hl with ⟨oc, hoc, hti⟩ | ⟨hjb, _, _, _⟩
+    rcases pairIndex_ok_ix hwf hl with ⟨oc, hoc, hti⟩ | ⟨hjb, _, _, _⟩
     · rw [hob] at hoc; cases hoc; exact absurd hti hib
     · omega
 
 /-- `process-graph` links only out of `:ok` ops. -/
-theorem processGraph_src_ok (hwf : WF h) (intoInfo : Bool) {x y : Nat}
+theorem processGraph_src_ok_ix (hwf : IdxOK h) (intoInfo : Bool) {x y : Nat}
     (hxy : (processGraph h intoInfo).graph.HasPair x y) : ∃ ox, h[x]? = some ox ∧ ox.type = .ok := by
   unfold processGraph at hxy
   simp only [Id.run, bind, pure] at hxy
@@ -195,7 +210,7 @@ theorem processGraph_src_ok (hwf : WF h) (intoInfo : Bool) {x y : Nat}
   refine (forIn_array_inv h _ _ P ⟨fun x y h => by obtain ⟨r, hr⟩ := h; simp at hr,
     fun pr l h => by simp at h⟩ ?_).1 x y hxy
   intro o ho s ⟨hg, hl⟩
-  have hoat : h[o.index]? = some o := op_at hwf ho
+  have hoat : h[o.index]? = some o := op_at_ix hwf ho
   have hput : o.isOk = true → ∀ pr l, (amPut s.2 o.process o.index).lookup pr = some l →
       ∃ ol, h[l]? = some ol ∧ ol.type = .ok := by
     intro hok pr l hpl
@@ -235,7 +250,7 @@ theorem processGraph_src_ok (hwf : WF h) (intoInfo : Bool) {x y : Nat}
     · exact ⟨hg, hl⟩
 
 /-- `realtime-graph` links only out of `:ok` ops. -/
-theorem realtimeGraph_src_ok (hwf : WF h) (noInfo : Bool) {x y : Nat}
+theorem realtimeGraph_src_ok_ix (hwf : IdxOK h) (noInfo : Bool) {x y : Nat}
     (hxy : (realtimeGraph h noInfo).graph.HasPair x y) : ∃ ox, h[x]? = some ox ∧ ox.type = .ok := by
   unfold realtimeGraph at hxy
   simp only [Id.run, bind, pure] at hxy
@@ -245,7 +260,7 @@ theorem realtimeGraph_src_ok (hwf : WF h) (noInfo : Bool) {x y : Nat}
   refine (forIn_array_inv h _ _ P ⟨fun a ha => by simp at ha,
     fun x y h => by obtain ⟨r, hr⟩ := h; simp at hr⟩ ?_).2 x y hxy
   intro o ho s ⟨hb, hg⟩
-  have hoat : h[o.index]? = some o := op_at hwf ho
+  have hoat : h[o.index]? = some o := op_at_ix hwf ho
   split
   · split
     · rename_i c hc
@@ -272,5 +287,24 @@ theorem realtimeGraph_src_ok (hwf : WF h) (noInfo : Bool) {x y : Nat}
       · simp at ha
       · simp only [List.mem_singleton] at ha; subst ha; exact ⟨o, hoat, hok⟩
   · exact ⟨hb, hg⟩
+
+theorem pairIndex_ok (hwf : WF h) {c j : Nat} (hl : (pairIndex h).lookup c = some j) : PairOK h c j :=
+  pairIndex_ok_ix hwf.index hl
+
+theorem lt_invIdx_of_proc (hwf : WF h) {a b : Nat} {oa ob : Op} (hoa : h[a]? = some oa) (hob : h[b]? = some ob)
+    (hia : oa.type ≠ .invoke) (hib : ob.type ≠ .invoke) (hproc : oa.process = ob.process) (hab : a < b) :
+    a < invIdx h b := lt_invIdx_of_proc_ix hwf.index hoa hob hia hib hproc hab
+
+theorem lt_invIdx_of_realtime (hwf : WF h) {a b : Nat} {oa ob ib : Op} (hoa : h[a]? = some oa)
+    (hob : h[b]? = some ob) (hib : ob.type ≠ .invoke) (hinv : invocation h (pairIndex h) ob = some ib)
+    (hlt : oa.index < ib.index) : a < invIdx h b ∧ a ≠ b := lt_invIdx_of_realtime_ix hwf.index hoa hob hib hinv hlt
+
+theorem processGraph_src_ok (hwf : WF h) (intoInfo : Bool) {x y : Nat}
+    (hxy : (processGraph h intoInfo).graph.HasPair x y) : ∃ ox, h[x]? = some ox ∧ ox.type = .ok :=
+  processGraph_src_ok_ix hwf.index intoInfo hxy
+
+theorem realtimeGraph_src_ok (hwf : WF h) (noInfo : Bool) {x y : Nat}
+    (hxy : (realtimeGraph h noInfo).graph.HasPair x y) : ∃ ox, h[x]? = some ox ∧ ox.type = .ok :=
+  realtimeGraph_src_ok_ix hwf.index noInfo hxy
 
 end Elle.R4.LA

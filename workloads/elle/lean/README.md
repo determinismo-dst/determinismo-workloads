@@ -38,7 +38,11 @@ How rounds are run, findings confirmed and fixes verified: [METHODOLOGY.md](../.
   list-append's check reports (`analyze_cycle_clean`), timeouts included, with no assumption about
   the search left. And list-append's check throws no exception on well-formed histories with
   unique appends and D8's fix (`analyze_noThrow`). Checked against round 1's `partial def`s on 33.6
-  million searches. Left: the search's completeness, rw-register and closed predicate.
+  million searches. Theorem 1 for every cycle rw-register's check reports, with upstream's
+  defaults (`rr_analyze_cycle_clean`): in every clean interpretation that agrees with the version
+  graphs, proved sound from the initial state and, where writes follow reads, `:wfr-keys?`; a
+  read-skew witness shows the hypotheses hold together. Left: the search's completeness,
+  rw-register's D13, D6 and D1 fixes and its other sources, and closed predicate.
   [REPORT-5.md](REPORT-5.md).
 
 ## What the real Elle said

@@ -2,6 +2,7 @@ import Elle.R5.Search
 import Elle.R5.Reported
 import Elle.R5.NoThrow
 import Elle.R5.Analyze
+import Elle.R5.NoThrowLA
 
 /-!
 # Round 5: the headline theorems, and their axioms
@@ -44,6 +45,15 @@ example := @analyze_cycle_clean
 /-- List-append's cycle analysis throws no exception. -/
 example := @cycleInSccOfType_noThrow
 example := @la_cycles_noThrow
+/-- A timed-out search's fallback cycle is a cycle of its graph. -/
+example := @fallbackCycle_walk
+example := @cycleCasesInSccE_ok_any
+/-- List-append's check throws no exception (D8's fix, unique appends). -/
+example := @verifyMopTypes_none
+example := @verifyUniqueAppends_none
+example := @dirtyUpdateCases_some
+example := @preprocess_ok
+example := @analyze_noThrow
 
 end Elle.R5.Theorems5
 
@@ -60,3 +70,6 @@ end Elle.R5.Theorems5
 #print axioms Elle.R5.classify_some
 #print axioms Elle.R5.la_cycles_noThrow
 #print axioms Elle.R5.analyze_cycle_clean
+#print axioms Elle.R5.fallbackCycle_walk
+#print axioms Elle.R5.verifyUniqueAppends_none
+#print axioms Elle.R5.analyze_noThrow

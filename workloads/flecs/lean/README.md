@@ -112,6 +112,23 @@ its second form, the VM's select returning one twice, not reproduced); `ecs_iter
 order_by returns the group unsorted (F61); setting the parent an entity already has, or
 `ecs_modified` on it, delivers OnAdd again (F62). With fix sketches for F48-F62.
 
+## Proofs
+
+[FlecsLean/TheoremsEIndex.lean](FlecsLean/TheoremsEIndex.lean): the entity index (entity_index.c)
+proved for every program of `ensure`, `make_alive`, `remove` and `new_id`, with no entity range
+active (entity_ranges.c is not covered). No search and no bound; no `sorry`, only Lean's standard
+axioms (printed by Axioms.lean):
+- `step_inv`, `reachable_inv`: the dense array and the records always agree, so every state a
+  program reaches from the empty index has the invariant.
+- `run_no_internal_error`: no operation reaches an assert, except `new_id` once the 2^32 ids are
+  used (entity_index.c 269-271).
+- `deleted_handle_stays_dead`: a deleted handle is not alive again unless its id is ensured or
+  made alive, or deleted 65,535 more times.
+- `generation_wraps`: that bound is exact. In an index with no dead slot, 65,536 rounds of delete
+  and `ecs_new` bring the first handle back (F13, for every such index).
+
+Every proof went through, so there is no new finding in the entity index.
+
 ## On the real flecs
 
 Round 1's 20 C tests on flecs v4.2.0 (the latest release), through determinismo-ci, flecs compiled

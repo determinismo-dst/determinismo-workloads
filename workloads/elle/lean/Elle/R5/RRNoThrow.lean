@@ -125,23 +125,27 @@ theorem tg_pair_explained (hw : WFR h) {u : List (Nat × Nat × Nat)} {x y : Nat
 
 theorem extra_explained (hw : WFR h) (he : ExtraOK extra) {an : Analysis} (han : an ∈ extraAnalysesOf extra h)
     {x y : Nat} (hpair : an.graph.HasPair x y) : an.explain x y ≠ none := by
-  rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
+  rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
     List.not_mem_nil] at han
   all_goals subst han
   · exact Elle.R5.processGraph_explained hw.idx false hpair
   · exact Elle.R5.processGraph_explained hw.idx true hpair
   · exact Elle.R5.realtimeGraph_explained hw.idx false hpair
   · exact Elle.R5.realtimeGraph_explained hw.idx true hpair
+  · exact Elle.R5.realtimePerKeyGraph_explained hw.idx false hpair
+  · exact Elle.R5.realtimePerKeyGraph_explained hw.idx true hpair
 
 theorem extra_forward (hw : WFR h) (he : ExtraOK extra) {an : Analysis} (han : an ∈ extraAnalysesOf extra h)
     {x y : Nat} (hpair : an.graph.HasPair x y) : x < y := by
-  rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
+  rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
     List.not_mem_nil] at han
   all_goals subst han
   · exact (Elle.R5.processGraph_edge hw.idx false hpair).1
   · exact (Elle.R5.processGraph_edge hw.idx true hpair).1
   · exact (Elle.R5.realtimeGraph_edge hw.idx false hpair).1
   · exact (Elle.R5.realtimeGraph_edge hw.idx true hpair).1
+  · exact (Elle.R5.realtimePerKeyGraph_edge hw.idx false hpair).1
+  · exact (Elle.R5.realtimePerKeyGraph_edge hw.idx true hpair).1
 
 theorem un_explained {u : List (Nat × Nat × Nat)} {x y : Nat} (hpair : (unGraph u).HasPair x y) :
     explainUn u x y ≠ none := by

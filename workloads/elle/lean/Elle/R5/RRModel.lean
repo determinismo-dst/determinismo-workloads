@@ -73,19 +73,6 @@ instance : LawfulBEq Val where
 
 /-! ## External reads and writes (txn.clj:51-73) -/
 
-theorem amPut_mem {α β : Type} [BEq α] [LawfulBEq α] {m : List (α × β)} {k : α} {v : β} {x : α × β}
-    (hx : x ∈ amPut m k v) : x ∈ m ∨ x = (k, v) := by
-  unfold amPut at hx
-  split at hx
-  · obtain ⟨⟨k', v'⟩, hm, he⟩ := List.mem_map.mp hx
-    simp only at he
-    by_cases hc : (k' == k) = true
-    · simp only [hc, ↓reduceIte] at he; subst he; simp only [beq_iff_eq] at hc; subst hc; exact Or.inr rfl
-    · simp only [hc, Bool.false_eq_true, ↓reduceIte] at he; subst he; exact Or.inl hm
-  · rcases List.mem_append.mp hx with hx | hx
-    · exact Or.inl hx
-    · simp at hx; exact Or.inr hx
-
 /-- An external read: the first micro-op of its key, a read. -/
 def FirstRead (txn : List Mop) (k : Nat) (v : Val) : Prop :=
   ∃ (j : Nat) (m : Mop), txn[j]? = some m ∧ m.f = .r ∧ m.k = k ∧ m.v = v ∧

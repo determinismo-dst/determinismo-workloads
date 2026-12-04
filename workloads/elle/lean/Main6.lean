@@ -100,10 +100,11 @@ def rrWitness : IO UInt32 := do
     ("D13's fix, wfr-keys, realtime", { fixD13 := true, wfrKeys := true }, .realtime),
     ("transaction order", { txnOrder := some [(1, 0), (3, 1)] }, .none),
     ("transaction order, wfr-keys, realtime", { txnOrder := some [(1, 0), (3, 1)], wfrKeys := true }, .realtime)]
-  let deployed : List (String × Opts × Extra) := ["serializable", "strict-serializable", "snapshot-isolation",
-    "repeatable-read", "read-committed"].map fun m =>
-      let o : Opts := { Service.deployedOpts with models := some [m] }
-      (s!"deployed {m} ({repr (additionalGraphs o)})", o, additionalGraphs o)
+  let deployed : List (String × Opts × Extra) := (["serializable", "strict-serializable", "snapshot-isolation",
+    "repeatable-read", "read-committed"].map fun m => (m, false)) ++ [("strict-serializable", true)] |>.map
+    fun (m, pk) =>
+      let o : Opts := { Service.deployedOpts with models := some [m], perKey := pk }
+      (s!"deployed {m}{if pk then " per-key" else ""} ({repr (additionalGraphs o)})", o, additionalGraphs o)
   for (name, opts, extra) in configs ++ deployed do
     match RwRegister.analyze opts Elle.R5.RR.Witness.skew extra with
     | .ok m =>

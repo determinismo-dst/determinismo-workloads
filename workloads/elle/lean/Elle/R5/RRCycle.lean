@@ -150,13 +150,15 @@ theorem srcOK_ok (hI : I.Clean h) {vgs : VGraphs} {d6 : Bool} {x y : Nat} {ox : 
 /-- The extra graph's edges leave `:ok` ops and go forward. -/
 theorem extra_pair (hw : WFR h) (he : ExtraOK extra) {an : Analysis} (han : an ∈ extraAnalysesOf extra h)
     {x y : Nat} (hpair : an.graph.HasPair x y) : (∃ ox, h[x]? = some ox ∧ ox.type = .ok) ∧ x ≠ y := by
-  rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
+  rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
     List.not_mem_nil] at han
   all_goals subst han
   · exact ⟨processGraph_src_ok_ix hw.idx _ hpair, Nat.ne_of_lt (Elle.R5.processGraph_edge hw.idx _ hpair).1⟩
   · exact ⟨processGraph_src_ok_ix hw.idx _ hpair, Nat.ne_of_lt (Elle.R5.processGraph_edge hw.idx _ hpair).1⟩
   · exact ⟨realtimeGraph_src_ok_ix hw.idx _ hpair, Nat.ne_of_lt (Elle.R5.realtimeGraph_edge hw.idx _ hpair).1⟩
   · exact ⟨realtimeGraph_src_ok_ix hw.idx _ hpair, Nat.ne_of_lt (Elle.R5.realtimeGraph_edge hw.idx _ hpair).1⟩
+  · exact ⟨realtimePerKeyGraph_src_ok_ix hw.idx _ hpair, Nat.ne_of_lt (Elle.R5.realtimePerKeyGraph_edge hw.idx _ hpair).1⟩
+  · exact ⟨realtimePerKeyGraph_src_ok_ix hw.idx _ hpair, Nat.ne_of_lt (Elle.R5.realtimePerKeyGraph_edge hw.idx _ hpair).1⟩
 
 /-- **The `wr` graph's edges leave committed ops and have no loop**, in a clean interpretation:
 each joins a writer of a value to an `:ok` reader of it (`com_of_read`), and a transaction never
@@ -231,6 +233,18 @@ theorem processGraph_unread {intoInfo : Bool} {a b : Nat} {s : Step}
 theorem realtimeGraph_unread {noInfo : Bool} {a b : Nat} {s : Step}
     (hs : (realtimeGraph h noInfo).explain a b = some s) : s.unread = false := by
   unfold realtimeGraph at hs
+  simp only [Id.run, bind, pure] at hs
+  split at hs
+  · split at hs
+    · split at hs
+      · cases hs; rfl
+      · cases hs
+    · cases hs
+  · cases hs
+
+theorem realtimePerKeyGraph_unread {fixed : Bool} {a b : Nat} {s : Step}
+    (hs : (realtimePerKeyGraph h fixed).explain a b = some s) : s.unread = false := by
+  unfold realtimePerKeyGraph at hs
   simp only [Id.run, bind, pure] at hs
   split at hs
   · split at hs
@@ -344,7 +358,7 @@ theorem extra_lift (hw : WFR h) (hI : I.Clean h) (he : ExtraOK extra) {a b : Nat
     StepLift (dsg h I) s a b ∧ s.unread = false := by
   obtain ⟨ob, hob, hobt⟩ := hI.comPoss b hb
   have hobi : ob.type ≠ .invoke := by rcases hobt with hobt | hobt <;> rw [hobt] <;> decide
-  rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.findSome?_cons,
+  rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.findSome?_cons,
       List.findSome?_nil] at hs
   · cases hs
   · have hs' : (processGraph h).explain a b = some s := by
@@ -375,6 +389,18 @@ theorem extra_lift (hw : WFR h) (hI : I.Clean h) (he : ExtraOK extra) {a b : Nat
     rw [hoa] at hoa'; cases hoa'; rw [hob] at hob'; cases hob'
     obtain ⟨hlt', hne'⟩ := lt_invIdx_of_realtime_ix hw.idx hoa hob hobi hinv hlt
     exact ⟨Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, hne', ⟨oa, hoa, hoka⟩, hb, hlt'⟩))), realtimeGraph_unread hs'⟩
+  · have hs' : (realtimePerKeyGraph h).explain a b = some s := by
+      cases hx : (realtimePerKeyGraph h).explain a b <;> rw [hx] at hs <;> simp_all
+    obtain ⟨ht, oa', ob', ib, hoa', hob', hinv, hlt⟩ := Elle.R4.LA.realtimePerKeyGraph_explain hs'
+    rw [hoa] at hoa'; cases hoa'; rw [hob] at hob'; cases hob'
+    obtain ⟨hlt', hne'⟩ := lt_invIdx_of_realtime_ix hw.idx hoa hob hobi hinv hlt
+    exact ⟨Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, hne', ⟨oa, hoa, hoka⟩, hb, hlt'⟩))), realtimePerKeyGraph_unread hs'⟩
+  · have hs' : (realtimePerKeyGraph h true).explain a b = some s := by
+      cases hx : (realtimePerKeyGraph h true).explain a b <;> rw [hx] at hs <;> simp_all
+    obtain ⟨ht, oa', ob', ib, hoa', hob', hinv, hlt⟩ := Elle.R4.LA.realtimePerKeyGraph_explain hs'
+    rw [hoa] at hoa'; cases hoa'; rw [hob] at hob'; cases hob'
+    obtain ⟨hlt', hne'⟩ := lt_invIdx_of_realtime_ix hw.idx hoa hob hobi hinv hlt
+    exact ⟨Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, hne', ⟨oa, hoa, hoka⟩, hb, hlt'⟩))), realtimePerKeyGraph_unread hs'⟩
 
 /-- **Each explained step lifts** into every clean interpretation whose version orders agree with
 the version graphs `graph` uses, when its target committed (as every vertex of a cycle did). Only

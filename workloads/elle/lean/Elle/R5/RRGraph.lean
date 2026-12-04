@@ -49,16 +49,6 @@ theorem forIn_option_inv {α σ : Type} (l : List α) (P : σ → Prop) (f : α 
 
 /-! ## `ext-index` (rw_register.clj:164) -/
 
-theorem amUpdate_mem {α β : Type} [BEq α] [LawfulBEq α] {m : List (α × β)} {k : α} {d : β} {f : β → β}
-    {x : α × β} (hx : x ∈ amUpdate m k d f) : x ∈ m ∨ x = (k, f ((m.lookup k).getD d)) :=
-  amPut_mem hx
-
-theorem mem_lookup_getD {α β : Type} [BEq α] [LawfulBEq α] {m : List (α × List β)} {k : α} {x : β}
-    (hx : x ∈ (m.lookup k).getD []) : ∃ l, (k, l) ∈ m ∧ x ∈ l := by
-  cases hl : m.lookup k with
-  | none => rw [hl] at hx; cases hx
-  | some l => rw [hl] at hx; exact ⟨l, lookup_mem hl, hx⟩
-
 /-- What an index holds: under each key and value, `:ok` ops whose `ext` lists that pair. -/
 def IdxInv (ext : List Mop → List (Nat × Val)) (hl : List Op) (idx : List (Nat × List (Val × List Nat))) : Prop :=
   ∀ k vr, (k, vr) ∈ idx → ∀ v rs, (v, rs) ∈ vr → ∀ r ∈ rs, ∃ o ∈ hl, o.isOk = true ∧ o.index = r ∧ (k, v) ∈ ext o.value

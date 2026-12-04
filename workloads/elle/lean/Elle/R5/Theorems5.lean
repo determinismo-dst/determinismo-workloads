@@ -122,8 +122,15 @@ example := @RR.vgsOf_keys
 example := @RR.rr_analyze_clean
 example := @RR.rr_analyze_cycle_clean13
 example := @RR.Witness.rr_hypotheses_satisfiable13
+example := @RR.additionalGraphs_ok
 example := @RR.rr_deployed_claim
 example := @RR.rr_deployed_judge
+example := @RR.la_deployed_claim
+/-- The service's per-key real-time graph (strict-serializable-per-key): its edges leave `:ok` ops,
+go forward from an op that completed before the target's invocation, and explain. -/
+example := @Elle.R4.LA.realtimePerKeyGraph_src_ok_ix
+example := @realtimePerKeyGraph_edge
+example := @realtimePerKeyGraph_explained
 /-- rw-register's transaction-order source, sound where each key's versions follow the places;
 so Theorem 1 with every version-graph source. -/
 example := @RR.kw_entry
@@ -170,3 +177,5 @@ end Elle.R5.Theorems5
 #print axioms Elle.R5.RR.txnOrder_sound
 #print axioms Elle.R5.RR.rr_analyze_cycle_clean_all
 #print axioms Elle.R5.RR.rr_hypotheses_satisfiable_txn
+#print axioms Elle.R5.RR.la_deployed_claim
+#print axioms Elle.R5.realtimePerKeyGraph_edge

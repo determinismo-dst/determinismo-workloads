@@ -307,4 +307,49 @@ theorem realtimeGraph_src_ok (hwf : WF h) (noInfo : Bool) {x y : Nat}
     (hxy : (realtimeGraph h noInfo).graph.HasPair x y) : ∃ ox, h[x]? = some ox ∧ ox.type = .ok :=
   realtimeGraph_src_ok_ix hwf.index noInfo hxy
 
+/-- **The per-key real-time graph's edges leave `:ok` ops** (the service's, for
+strict-serializable-per-key): its buffers hold only `:ok` ops, per key. -/
+theorem realtimePerKeyGraph_src_ok_ix (hwf : IdxOK h) (fixed : Bool) {x y : Nat}
+    (hxy : (realtimePerKeyGraph h fixed).graph.HasPair x y) : ∃ ox, h[x]? = some ox ∧ ox.type = .ok := by
+  unfold realtimePerKeyGraph at hxy
+  simp only [Id.run, bind, pure] at hxy
+  let B : List (String × List Nat) → Prop := fun pend =>
+    ∀ k ops, (k, ops) ∈ pend → ∀ a ∈ ops, ∃ oa, h[a]? = some oa ∧ oa.type = .ok
+  let G : Graph → Prop := fun g => ∀ x y, g.HasPair x y → ∃ ox, h[x]? = some ox ∧ ox.type = .ok
+  let P : List (String × List Nat) × Graph → Prop := fun s => B s.1 ∧ G s.2
+  refine (forIn_array_inv h _ _ P ⟨(fun k ops h => by cases h),
+    (fun x y h => by obtain ⟨r, hr⟩ := h; simp at hr)⟩ ?_).2 x y hxy
+  intro o ho s ⟨hb, hg⟩
+  have hoat : h[o.index]? = some o := op_at_ix hwf ho
+  split
+  · split
+    · rename_i c hc
+      refine ⟨hb, ?_⟩
+      refine forIn_list_inv _ s.2 _ G hg ?_
+      intro k _ g hg' x y hxy
+      simp only [Id.run, ForInStep.value] at hxy
+      rcases foldl_link_pair _ g id (fun _ => c.index) (fun _ => Rels.REALTIME) hxy with h1 | ⟨a, ha, rfl, _⟩
+      · exact hg' x y h1
+      · obtain ⟨l, hl, hal⟩ := mem_lookup_getD ha
+        exact hb k l hl a hal
+    · exact ⟨hb, hg⟩
+  · rename_i hok
+    refine ⟨?_, hg⟩
+    refine forIn_list_inv _ s.1 _ B hb ?_
+    intro k _ pend hp k' ops hm a ha
+    simp only [Id.run, ForInStep.value] at hm
+    rcases amUpdate_mem hm with hm | hm
+    · exact hp k' ops hm a ha
+    · simp only [Prod.mk.injEq] at hm
+      obtain ⟨rfl, rfl⟩ := hm
+      rcases List.mem_append.mp ha with ha | ha
+      · simp only [List.mem_singleton] at ha; subst ha; exact ⟨o, hoat, hok⟩
+      · obtain ⟨l, hl, hal⟩ := mem_lookup_getD (List.mem_filter.mp ha).1
+        exact hp k' l hl a hal
+  · exact ⟨hb, hg⟩
+
+theorem realtimePerKeyGraph_src_ok (hwf : WF h) (fixed : Bool) {x y : Nat}
+    (hxy : (realtimePerKeyGraph h fixed).graph.HasPair x y) : ∃ ox, h[x]? = some ox ∧ ox.type = .ok :=
+  realtimePerKeyGraph_src_ok_ix hwf.index fixed hxy
+
 end Elle.R4.LA

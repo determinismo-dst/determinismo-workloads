@@ -44,10 +44,12 @@ How rounds are run, findings confirmed and fixes verified: [METHODOLOGY.md](../.
   where the database keeps what the options assume, `:transaction-order`, `:wfr-keys?`,
   `:sequential-keys?` and `:linearizable-keys?` (`rr_analyze_cycle_clean_all`). With D13's fix, stepping over versions
   only `:info` ops wrote is proved sound, and reads are assumed to see only committed writes; so
-  Theorem 1 holds for the deployed service's register check (`rr_deployed_claim`). A read-skew
+  Theorem 1 holds for the deployed service's register and list-append checks, every
+  model, strict-serializable-per-key's per-key real-time graph included (`rr_deployed_claim`,
+  `la_deployed_claim`). A read-skew
   witness shows the hypotheses hold together. And rw-register's check throws no exception
   (`rr_check_noThrow`, `rr_deployed_judge`). Left: the search's completeness, D13's fix with
-  the transaction-order and keys sources, the per-key real-time graph, and closed predicate.
+  the transaction-order and keys sources, the per-key DSG, and closed predicate.
   [REPORT-5.md](REPORT-5.md).
 
 ## What the real Elle said

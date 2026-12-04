@@ -4,7 +4,7 @@ Round 4 proved Theorem 1 for any closed walk of the analysis's edges that its ex
 
 Versions:
 - Elle main is still 4e359e5. Lean v4.36.0, `sdk/lean` b8f9cc9, as in round 4.
-- `lake build Elle elle-r6` builds round 5. The proofs are in `Elle/R5/` (5,676 lines, 276 theorems); `Elle/R5/Theorems5.lean` prints their axioms.
+- `lake build Elle elle-r6` builds round 5. The proofs are in `Elle/R5/` (5,790 lines, 279 theorems); `Elle/R5/Theorems5.lean` prints their axioms.
 - The round's runner is `elle-r6` (`Main6.lean`). Results are in `results/r5/`.
 
 ## Replica changes this round
@@ -47,7 +47,7 @@ Round 4 said the loop trimming "may not terminate in general". It does, for ever
 - **`cyclesE_ok`**: every cycle case `cycles` (txn.clj:928) reports, whether or not a search times out, is a closed walk of the analysis's graph, explained to its steps. The SCCs are whatever Tarjan's algorithm returns: the subgraph of any set of vertices has only edges of the graph.
 - `reported_cycle_clean`: so round 4's `la_cycle_clean` applies to every cycle `cycles` reports on list-append's analysis.
 - `unreadCycles_ok`, **`analyze_cycles_ok`**: every cycle case `analyze` (list-append's check up to `result-map`) reports comes from `cycles` on the main analysis or, with D1's fix, on the analysis with the unread pairs. Retyping and the other cases it adds keep that.
-- **`analyze_cycle_clean`**: **Theorem 1 for every cycle list-append's check reports.** For a well-formed history, models that prohibit G1a, and the process or real-time graph (`ExtraOK`), every cycle case `analyze` reports, whether or not a search times out, shows in every clean interpretation the phenomenon `classify`'s branch claims for its steps, or a G-single through one of D1's unread steps. Round 4's assumption "the search returns cycles of the graph it searched" is no longer needed.
+- **`analyze_cycle_clean`**: **Theorem 1 for every cycle list-append's check reports.** For a well-formed history, models that prohibit G1a, and the process, real-time or per-key real-time graph (`ExtraOK`), every cycle case `analyze` reports, whether or not a search times out, shows in every clean interpretation the phenomenon `classify`'s branch claims for its steps, or a G-single through one of D1's unread steps. Round 4's assumption "the search returns cycles of the graph it searched" is no longer needed.
 
 ### List-append's cycle analysis throws no exception (`Elle/R5/NoThrow.lean`)
 
@@ -124,7 +124,7 @@ The lift (`RRCycle.lean`). An edge may now leave an `:info` op, and such an op c
 - `SrcOK`, `wr_pair`, `tg_pair`, **`rr_pair`**: every edge leaves a committed op, and it is `:ok` or the edge's step is `wr` or `ww`. A `wr` edge's explainer finds it (`explainWr_ne_none`); an observed writer's `ww` edge too (`explainOpDeps_ne_none`, keys distinct). So the explainers never fall through to `rw`, process or real time out of an `:info` op (`explainWwRw_ww`, `explainWwRw_of_deps`).
 - `wwrw_lift` takes the source committed instead of `:ok`, `un_lift` the target committed (with D1's fix an unread pair's writer may be `:info`). **`rr_step_lift`**, **`rr_cycle_cleanU`**, `rr_cycle_clean` take `VGSound` of `vgsOf` and `ReadsCommitted` when the fix is on.
 - **`rr_analyze_clean`**: **Theorem 1 for every cycle rw-register's check reports, with or without D13's, D6's and D1's fixes**, in every clean interpretation whose version orders agree with the version graphs `graph` uses (and with D13's fix, in which no read sees a write that never committed). `rr_analyze_cycle_clean` (D13's fix off, sources `VGSound`), `rr_analyze_cycle_clean13` (sources `VGSound13`), `rr_analyze_claim` (D1's fix off: what `classify` names) and **`rr_analyze_cycle_clean_wfr`** (initial state and `:wfr-keys?`, either way on D13) are corollaries.
-- **`rr_deployed_claim`** (`RRDeployed.lean`): **Theorem 1 for the deployed check.** With `deployedRR m` (the deployed options for one model, neither per-key nor with linearizable keys), for a model whose extra graph is none, the process or the real-time graph: every cycle case reports what `classify` names it, in every clean interpretation in which reads see only committed writes. `elle-r6 rr-witness` shows the extra graph is none or real time for `serializable`, `strict-serializable`, `snapshot-isolation`, `repeatable-read` and `read-committed`. That is computed, not proved: `decide` doesn't reduce `additionalGraphs`, and kernel reduction didn't finish in ten minutes.
+- **`rr_deployed_claim`** (`RRDeployed.lean`): **Theorem 1 for the deployed check**, every consistency model, per-key or not. `deployedOf m pk` is the deployed options for model `m` (strict-serializable with `pk` for strict-serializable-per-key), without linearizable keys, as the service's `check` builds them. Every cycle case reports what `classify` names it, in every clean interpretation in which reads see only committed writes. **`additionalGraphs_ok`**: without D2's fix (the deployed service has none), every model's extra graph is covered (none, process, real time or per-key real time), by case analysis on `additional-graphs`' branches rather than evaluating them. `la_deployed_claim`: the same for list-append.
 - `rr_hypotheses_satisfiable13`: the read skew's interpretation satisfies `ReadsCommitted` and sources sound for D13's fix, so the theorem isn't vacuous. Elle reports its G-single with D13's fix and under the deployed options for the five models (`results/r5/rr-witness.txt`).
 
 ### rw-register's sequential-keys and linearizable-keys sources (`Elle/R5/RRKeys.lean`)
@@ -153,6 +153,17 @@ The option's assumption, as round 2's specification put it, is that versions fol
 
 D13's fix with the transaction-order or keys sources is not covered. `VQ` fails for them: their edges can leave a written value into one nobody installed. A `step-over-info` edge through such a value would need an order on aborted writes too.
 
+### The per-key real-time graph (`Elle/R4/Orders.lean`, `Elle/R4/LACycle.lean`, `Elle/R5/NoThrow.lean`)
+
+For strict-serializable-per-key the service replaces Elle's real-time graph with its own (`realtimePerKeyGraph`, elle_service.clj:186-219; deployed with D19's `keys-of`): one buffer of completed `:ok` ops per key, each invocation linked from the buffers of its keys. Its explainer is Elle's `RealtimeExplainer`.
+
+- `realtimePerKeyGraph_src_ok_ix`: its edges leave `:ok` ops; every buffer holds only `:ok` ops.
+- **`realtimePerKeyGraph_edge`**: its edges go forward, from an op that completed before the target's invocation, as the real-time graph's do (the buffers hold earlier ops). `realtimePerKeyGraph_explained`, `realtimePerKeyGraph_explain` (round 4's form) and `realtimePerKeyGraph_unread` follow.
+- `ExtraOK` now includes both per-key variants, so Theorem 1 and no exception, for list-append and rw-register, cover them. Each case analysis on the extra graph gained two cases, the real-time graph's proofs with the per-key lemmas.
+- What Theorem 1 then says: each per-key step lifts to the DSG's real-time order (completed before invoked). Whether the cycle is also one of the per-key DSG (real time only between transactions sharing a key) is not proved; the graph links only through a shared key's buffer, but the theorems' DSG has the full real-time order.
+
+The association-list lemmas `amPut_mem`, `amUpdate_mem` and `mem_lookup_getD` moved to `Elle/R4/Prelude.lean`, so round 4's files can use them.
+
 ### rw-register's check throws no exception (`Elle/R5/RRNoThrow.lean`)
 
 rw-register's `analyze` throws from two places: `wr-graph`, when a value has two writers ("value written by more than one op"), and the cycle analysis. Neither fires on a well-formed register history, with or without D13's, D6's and D1's fixes, and no search timing out:
@@ -161,7 +172,7 @@ rw-register's `analyze` throws from two places: `wr-graph`, when a value has two
 - `versionGraphs_keys`, `vgsOf_keys`: the merged version graphs have one entry per key, stepped over or not, so `explain-op-deps`'s lookup finds the edge an op pair came from.
 - **`rr_explainsU`**, `rr_explains`: every edge of either pass's analysis has an explanation. The `wr` and `ww`/`rw` explainers are complete on their own graphs (an `rw` edge D1 left in is not an unread pair, so its explainer does not skip it), the unread pairs' on theirs, and the process and real-time graphs' explainers on theirs. A step that is neither `ww`, `wr` nor `rw` is a process or real-time edge, so it goes forward.
 - `cycles_noThrow_of`: for any analysis with those two properties (`Explains`), `cycles` returns. This is the list-append argument (`classify_some`, `cycleInSccOfType_noThrow`) stated for any analysis.
-- **`rr_analyze_noThrow`**, **`rr_check_noThrow`**: so `analyze` returns, and `check` gives a result, never `.thrown`. **`rr_deployed_judge`**: the deployed service's judgement of a register history is a result, for a model whose extra graph is none, the process or the real-time graph.
+- **`rr_analyze_noThrow`**, **`rr_check_noThrow`**: so `analyze` returns, and `check` gives a result, never `.thrown`. **`rr_deployed_judge`**: the deployed service's judgement of a register history is a result, for every model, per-key or not.
 
 ## Search runs this round
 
@@ -178,7 +189,7 @@ rw-register's `analyze` throws from two places: `wr-graph`, when a value has two
 - **The search's completeness**: that the search finds a cycle of a spec whenever the graph has one. Not proved. D23's "caught" depends on it.
 - **Tarjan's SCCs** aren't proved to be the components. Soundness doesn't need it: any set of vertices gives a subgraph with only edges of the graph. No exception with a timeout would need it: `fallback-cycle` finds a cycle in a strongly connected subgraph, but returns nothing in another, and an empty cycle doesn't classify.
 - **No exception without D8's fix.** `dirty-update-cases` asserts on a garbage read without it, as D8 says.
-- **rw-register past what's covered**: D13's fix together with the transaction-order, sequential-keys or linearizable-keys sources (`VGSound13` fails for them); and the per-key real-time graph (strict-serializable-per-key), for both Theorem 1 and no exception.
+- **rw-register past what's covered**: D13's fix together with the transaction-order, sequential-keys or linearizable-keys sources (`VGSound13` fails for them). For strict-serializable-per-key, the theorems' DSG has the full real-time order; that the reported cycle is one of the per-key DSG is not proved.
 - **Closed predicate, the non-cycle anomalies, D12's refinement past the version order, the model link by evaluation, and the declarative model against round 1's specification**: as round 4 left them.
 
 ## Assumptions

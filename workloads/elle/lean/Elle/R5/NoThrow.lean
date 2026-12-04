@@ -258,6 +258,71 @@ theorem realtimeGraph_explained (hwf : IdxOK h) (noInfo : Bool) {x y : Nat}
   rw [realtimeGraph_explain, hox, hoy]
   simp [hi, hlt]
 
+/-- **The per-key real-time graph's edges go forward**, from an op that completed before the
+target's invocation, as the real-time graph's do: its buffers hold earlier `:ok` ops, per key. -/
+theorem realtimePerKeyGraph_edge (hwf : IdxOK h) (fixed : Bool) {x y : Nat}
+    (hxy : (realtimePerKeyGraph h fixed).graph.HasPair x y) :
+    x < y ∧ ∃ ox oy oi, h[x]? = some ox ∧ h[y]? = some oy ∧ invocation h (pairIndex h) oy = some oi ∧
+      ox.index < oi.index := by
+  unfold realtimePerKeyGraph at hxy
+  simp only [Id.run, bind, pure] at hxy
+  let Q : Nat → Nat → Prop := fun x y => x < y ∧ ∃ ox oy oi, h[x]? = some ox ∧ h[y]? = some oy ∧
+    invocation h (pairIndex h) oy = some oi ∧ ox.index < oi.index
+  let B : Nat → List (String × List Nat) → Prop := fun n pend =>
+    ∀ k ops, (k, ops) ∈ pend → ∀ a ∈ ops, a < n ∧ ∃ oa, h[a]? = some oa
+  let P : Nat → List (String × List Nat) × Graph → Prop := fun n s =>
+    B n s.1 ∧ (∀ x y, s.2.HasPair x y → Q x y)
+  refine (forIn_array_idx_inv h (([] : List (String × List Nat)), ({} : Graph)) _ P
+    ⟨(fun k ops h => by cases h), (fun x y h => by obtain ⟨r, hr⟩ := h; simp at hr)⟩ ?_).2 x y hxy
+  intro n hn s ⟨hb, hg⟩
+  have hidx : h[n].index = n := hwf n hn
+  have hhn : h[n]? = some h[n] := Array.getElem?_eq_getElem hn
+  have hoat : h[h[n].index]? = some h[n] := by rw [hidx]; exact hhn
+  have hb1 : B (n + 1) s.1 := fun k ops hk a ha => by obtain ⟨p1, p2⟩ := hb k ops hk a ha; exact ⟨by omega, p2⟩
+  split
+  · rename_i hinv
+    split
+    · rename_i c hc
+      obtain ⟨hic, hlt, hcat, -⟩ := completion_pair hwf hoat hinv hc
+      refine ⟨_, rfl, hb1, ?_⟩
+      refine forIn_list_inv _ s.2 _ (fun g => ∀ x y, g.HasPair x y → Q x y) hg ?_
+      intro k _ g hg' x y hxy
+      simp only [Id.run, ForInStep.value] at hxy
+      rcases foldl_link_pair _ g id (fun _ => c.index) (fun _ => Rels.REALTIME) hxy with h1 | ⟨a, ha, rfl, rfl⟩
+      · exact hg' x y h1
+      · obtain ⟨l, hl, hal⟩ := mem_lookup_getD ha
+        obtain ⟨han, oa, hoa⟩ := hb k l hl a hal
+        refine ⟨by simp only [id]; omega, oa, c, h[n], hoa, hcat, hic, ?_⟩
+        rw [op_index_ix hwf hoa, hidx]; exact han
+    · exact ⟨_, rfl, hb1, hg⟩
+  · refine ⟨_, rfl, ?_, hg⟩
+    refine forIn_list_inv _ s.1 _ (B (n + 1)) hb1 ?_
+    intro k _ pend hp k' ops hm a ha
+    simp only [Id.run, ForInStep.value] at hm
+    rcases amUpdate_mem hm with hm | hm
+    · exact hp k' ops hm a ha
+    · simp only [Prod.mk.injEq] at hm
+      obtain ⟨rfl, rfl⟩ := hm
+      rcases List.mem_append.mp ha with ha | ha
+      · simp only [List.mem_singleton] at ha; subst ha; rw [hidx]; exact ⟨by omega, h[n], hhn⟩
+      · obtain ⟨l, hl, hal⟩ := mem_lookup_getD (List.mem_filter.mp ha).1
+        exact hp k' l hl a hal
+  · exact ⟨_, rfl, hb1, hg⟩
+
+theorem realtimePerKeyGraph_explain (h : History) (fixed : Bool) (x y : Nat) :
+    (realtimePerKeyGraph h fixed).explain x y = match h[x]?, h[y]? with
+      | some oa, some ob =>
+        match invocation h (pairIndex h) ob with
+        | some b => if oa.index < b.index then some { type := "realtime" } else none
+        | none => none
+      | _, _ => none := rfl
+
+theorem realtimePerKeyGraph_explained (hwf : IdxOK h) (fixed : Bool) {x y : Nat}
+    (hxy : (realtimePerKeyGraph h fixed).graph.HasPair x y) : (realtimePerKeyGraph h fixed).explain x y ≠ none := by
+  obtain ⟨-, ox, oy, oi, hox, hoy, hi, hlt⟩ := realtimePerKeyGraph_edge hwf fixed hxy
+  rw [realtimePerKeyGraph_explain, hox, hoy]
+  simp [hi, hlt]
+
 /-! ## The combined list-append analysis -/
 
 theorem findSome_ne_none {α β : Type} {l : List α} {f : α → Option β} {a : α} (ha : a ∈ l)
@@ -285,13 +350,15 @@ theorem combined_explained {flip : Bool} {fx : Fx} {p : Pre} (hwf : WF h) (hp : 
   refine findSome_ne_none han ?_
   rcases List.mem_append.mp han with han | han
   · simp only [List.mem_singleton] at han; subst han; exact graph_explain_complete hwf hp hpair
-  · rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
+  · rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
       List.not_mem_nil] at han
     all_goals subst han
     · exact processGraph_explained hwf.index false hpair
     · exact processGraph_explained hwf.index true hpair
     · exact realtimeGraph_explained hwf.index false hpair
     · exact realtimeGraph_explained hwf.index true hpair
+    · exact realtimePerKeyGraph_explained hwf.index false hpair
+    · exact realtimePerKeyGraph_explained hwf.index true hpair
 
 open Elle.ListAppend in
 /-- **A step the list-append explainers did not explain goes forward**: its pair is an edge of the
@@ -319,13 +386,15 @@ theorem combined_forward {flip : Bool} {fx : Fx} {p : Pre} (hwf : WF h) (hp : pr
   rcases List.mem_append.mp han with han | han
   · simp only [List.mem_singleton] at han; subst han
     exact absurd hnone (graph_explain_complete hwf hp hpair)
-  · rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
+  · rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
       List.not_mem_nil] at han
     all_goals subst han
     · exact (processGraph_edge hwf.index false hpair).1
     · exact (processGraph_edge hwf.index true hpair).1
     · exact (realtimeGraph_edge hwf.index false hpair).1
     · exact (realtimeGraph_edge hwf.index true hpair).1
+    · exact (realtimePerKeyGraph_edge hwf.index false hpair).1
+    · exact (realtimePerKeyGraph_edge hwf.index true hpair).1
 
 /-! ## Classifying and explaining a cycle -/
 

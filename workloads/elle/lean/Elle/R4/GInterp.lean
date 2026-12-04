@@ -273,12 +273,14 @@ theorem src_ok_d5 (hwf : WF h) (hp : preprocess h flip fx = .ok p) (hu : unInfoO
         obtain ⟨hra, _⟩ := rwMopDeps_mem hrw
         obtain ⟨oa, _, _, hoa, hoka, _⟩ := reader_read hwf hp hra
         exact ⟨oa, hoa, hoka⟩
-  · rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
+  · rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
       List.not_mem_nil] at han
     · subst han; exact processGraph_src_ok hwf _ hpair
     · subst han; exact processGraph_src_ok hwf _ hpair
     · subst han; exact realtimeGraph_src_ok hwf _ hpair
     · subst han; exact realtimeGraph_src_ok hwf _ hpair
+    · subst han; exact realtimePerKeyGraph_src_ok hwf _ hpair
+    · subst han; exact realtimePerKeyGraph_src_ok hwf _ hpair
 
 /-- A write-dependency or order step of the analysis lifts into every interpretation, under D5's
 fix, when its target is an `:ok` op (as every vertex of a cycle is). -/
@@ -312,7 +314,7 @@ theorem step_lift_d5 (hwf : WF h) (hp : preprocess h flip fx = .ok p) (hu : unIn
       · simp only [List.mem_singleton] at h1; subst h1
         exact absurd hg (graph_explain_complete hwf hp hpair)
       · exact h1
-    rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
+    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
         List.not_mem_nil, List.findSome?_cons, List.findSome?_nil] at hpx hs
     all_goals subst hpx
     · obtain ⟨oa, hoa, hok⟩ := processGraph_src_ok hwf _ hpair
@@ -342,6 +344,20 @@ theorem step_lift_d5 (hwf : WF h) (hp : preprocess h flip fx = .ok p) (hu : unIn
       have hs' : (realtimeGraph h true).explain a b = some s := by
         cases hx : (realtimeGraph h true).explain a b <;> rw [hx] at hs <;> simp_all
       obtain ⟨ht, oa', ob', ib, hoa', hob', hinv, hlt⟩ := realtimeGraph_explain hs'
+      rw [hoa] at hoa'; cases hoa'; rw [hob] at hob'; cases hob'
+      obtain ⟨hlt', hne⟩ := lt_invIdx_of_realtime hwf hoa hob hobt hinv hlt
+      exact Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, hne, ⟨oa, hoa, hok⟩, hbc, hlt'⟩)))
+    · obtain ⟨oa, hoa, hok⟩ := realtimePerKeyGraph_src_ok hwf _ hpair
+      have hs' : (realtimePerKeyGraph h).explain a b = some s := by
+        cases hx : (realtimePerKeyGraph h).explain a b <;> rw [hx] at hs <;> simp_all
+      obtain ⟨ht, oa', ob', ib, hoa', hob', hinv, hlt⟩ := realtimePerKeyGraph_explain hs'
+      rw [hoa] at hoa'; cases hoa'; rw [hob] at hob'; cases hob'
+      obtain ⟨hlt', hne⟩ := lt_invIdx_of_realtime hwf hoa hob hobt hinv hlt
+      exact Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, hne, ⟨oa, hoa, hok⟩, hbc, hlt'⟩)))
+    · obtain ⟨oa, hoa, hok⟩ := realtimePerKeyGraph_src_ok hwf _ hpair
+      have hs' : (realtimePerKeyGraph h true).explain a b = some s := by
+        cases hx : (realtimePerKeyGraph h true).explain a b <;> rw [hx] at hs <;> simp_all
+      obtain ⟨ht, oa', ob', ib, hoa', hob', hinv, hlt⟩ := realtimePerKeyGraph_explain hs'
       rw [hoa] at hoa'; cases hoa'; rw [hob] at hob'; cases hob'
       obtain ⟨hlt', hne⟩ := lt_invIdx_of_realtime hwf hoa hob hobt hinv hlt
       exact Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, hne, ⟨oa, hoa, hok⟩, hbc, hlt'⟩)))

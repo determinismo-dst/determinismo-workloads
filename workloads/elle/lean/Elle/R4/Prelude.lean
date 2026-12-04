@@ -245,4 +245,29 @@ theorem nodup_foldl_dedup {α : Type} [BEq α] [LawfulBEq α] (l acc : List α) 
 theorem nodup_dedup {α : Type} [BEq α] [LawfulBEq α] (l : List α) : (dedup l).Nodup :=
   nodup_foldl_dedup l [] List.nodup_nil
 
+/-! ## Association lists: what `amPut` and `amUpdate` hold, and `lookup`'s members -/
+
+theorem amPut_mem {α β : Type} [BEq α] [LawfulBEq α] {m : List (α × β)} {k : α} {v : β} {x : α × β}
+    (hx : x ∈ amPut m k v) : x ∈ m ∨ x = (k, v) := by
+  unfold amPut at hx
+  split at hx
+  · obtain ⟨⟨k', v'⟩, hm, he⟩ := List.mem_map.mp hx
+    simp only at he
+    by_cases hc : (k' == k) = true
+    · simp only [hc, ↓reduceIte] at he; subst he; simp only [beq_iff_eq] at hc; subst hc; exact Or.inr rfl
+    · simp only [hc, Bool.false_eq_true, ↓reduceIte] at he; subst he; exact Or.inl hm
+  · rcases List.mem_append.mp hx with hx | hx
+    · exact Or.inl hx
+    · simp at hx; exact Or.inr hx
+
+theorem amUpdate_mem {α β : Type} [BEq α] [LawfulBEq α] {m : List (α × β)} {k : α} {d : β} {f : β → β}
+    {x : α × β} (hx : x ∈ amUpdate m k d f) : x ∈ m ∨ x = (k, f ((m.lookup k).getD d)) :=
+  amPut_mem hx
+
+theorem mem_lookup_getD {α β : Type} [BEq α] [LawfulBEq α] {m : List (α × List β)} {k : α} {x : β}
+    (hx : x ∈ (m.lookup k).getD []) : ∃ l, (k, l) ∈ m ∧ x ∈ l := by
+  cases hl : m.lookup k with
+  | none => rw [hl] at hx; cases hx
+  | some l => rw [hl] at hx; exact ⟨l, lookup_mem hl, hx⟩
+
 end Elle.R4

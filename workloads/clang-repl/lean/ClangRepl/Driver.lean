@@ -117,8 +117,8 @@ theorem trim_spaces (s : Str) (h : ∀ c ∈ s, isTrimSpace c = true) : trim s =
 
 /-- **An empty line is an input** (ClangRepl.cpp 387-418). A line of whitespace, outside a
 continuation, is handed to `ParseAndExecute` as the empty string: it is not skipped, so the
-interpreter parses it, and it becomes a partial translation unit of its own (`Interp`'s
-`parseAndExecute_empty`). -/
+interpreter parses it, and it becomes a partial translation unit of its own
+(`Interp.empty_input_registers`). -/
 theorem step_blank (s : Str) (h : ∀ c ∈ s, isTrimSpace c = true) :
     step [] s = .act (.parseAndExecute []) := by
   unfold step

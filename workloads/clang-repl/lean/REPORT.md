@@ -276,7 +276,7 @@ replica was corrected to what clang-repl does; C12 is a library test, run under 
   alphabet (one decision `repl.line` per line), `refcount` on sequences of `Value` operations over
   two values (20 operations, decision `value.op`). Exhaustive, by length (up to 4 lines, 3
   operations). Every run is in `results-search.txt`, with its tape.
-- 84 theorems (`Theorems.lean`), no `sorry`, no `native_decide`; axioms `propext`,
+- 96 theorems (`Theorems.lean`, the `@[simp]` field lemmas included), no `sorry`, no `native_decide`; axioms `propext`,
   `Classical.choice`, `Quot.sound` at most.
 
 ## Model errors corrected

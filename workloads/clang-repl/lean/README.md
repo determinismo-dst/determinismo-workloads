@@ -20,8 +20,8 @@ the replica was corrected to it. The twelfth (a `Value` copy-assigned to itself)
 | Module | What it replicates | Theorems |
 |---|---|---|
 | `ClangRepl/Driver.lean` | ClangRepl.cpp 370-422: trimming, `\` continuation, `%` commands | 8 |
-| `ClangRepl/Interp.lean` | Interpreter.cpp, IncrementalParser.cpp, IncrementalAction.cpp, OrcIncrementalExecutor.cpp: parse, CleanUpPTU, RegisterPTU, Execute, Undo | 18 |
-| `ClangRepl/Value.lean` | Value.cpp: `ValueStorage` (canary, `Retain`, `Release`), `Value`'s copies, moves, `clear`, the storage `Value(In, Ty)` makes | 37 |
+| `ClangRepl/Interp.lean` | Interpreter.cpp, IncrementalParser.cpp, IncrementalAction.cpp, OrcIncrementalExecutor.cpp: parse, CleanUpPTU, RegisterPTU, Execute, Undo | 25 |
+| `ClangRepl/Value.lean` | Value.cpp: `ValueStorage` (canary, `Retain`, `Release`), `Value`'s copies, moves, `clear`, the storage `Value(In, Ty)` makes | 42 |
 | `ClangRepl/Print.lean` | InterpreterValuePrinter.cpp `ValueDataToString`, `formatFloating`, `CharPtrToString`; Value.cpp `print` | 14 |
 | `ClangRepl/Session.lean` | the three together, with an oracle for the searched inputs | 7 |
 | `ClangRepl/Props.lean` | four properties, each quoting its documentation, and the searches | |
@@ -42,7 +42,7 @@ The main ones:
 - `Session.undo_after_blank_line`, `stmt_before_error_runs_later`, `reject_fails_next`,
   `define_continuation`, beside `undo_documented` and `fail_documented` (the documented cases).
 
-`Theorems.lean` lists all 84 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 96 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Running it

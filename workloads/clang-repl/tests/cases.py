@@ -1,0 +1,140 @@
+"""The replica's predictions as tests for the real clang-repl.
+
+Each case pipes its lines to `clang-repl` (as clang/test/Interpreter's own tests do:
+`cat %s | clang-repl`) and asserts the documented result. A prediction holds when its case
+fails; its control, beside it, must pass.
+"""
+
+PRINTF = 'extern "C" int printf(const char *, ...);'
+
+CASES = [
+    {
+        "name": "undo-after-blank-line",
+        "theorem": "ClangRepl.Session.undo_after_blank_line",
+        "doc": 'ClangRepl.rst: "The ``%undo`` command undoes the previous input." Its example: '
+               "`int a = 1; a`, `%undo`, then `a` is an undeclared identifier.",
+        "lines": ["int a = 1; a", "", "%undo", "a"],
+        "control": ["int a = 1; a", "%undo", "a"],
+        # `a` must not print again after %undo.
+        "expect": lambda out, err, rc: out.count("(int) 1") == 1,
+        "expected": "`(int) 1` printed once: `a` undeclared after %undo",
+    },
+    {
+        "name": "statement-before-error-runs-later",
+        "theorem": "ClangRepl.Session.stmt_before_error_runs_later",
+        "doc": "clang/test/Interpreter/fail.cpp: after `1aap = 42; i = 5;` (an error), "
+               '`printf("i = %d\\n", i)` prints `i = 42`: an input with an error runs nothing.',
+        "lines": [PRINTF, "int i = 42;", "i = 5; 1aap = 42;", 'printf("i = %d\\n", i);'],
+        "control": [PRINTF, "int i = 42;", "1aap = 42; i = 5;", 'printf("i = %d\\n", i);'],
+        "expect": lambda out, err, rc: "i = 42" in out and "i = 5" not in out,
+        "expected": "`i = 42`",
+    },
+    {
+        "name": "rejected-value-fails-next-input",
+        "theorem": "ClangRepl.Session.reject_fails_next",
+        "doc": "fail.cpp: \"In interactive (REPL) mode, we can have errors but we should exit with "
+               "success because errors in the input code are part of the interactive use.\" "
+               "ClangRepl.rst: `int a = 1; a` prints `(int) 1`.",
+        "lines": ["struct NC { NC() = default; NC(NC &&) = delete; }; NC nc;",
+                  "static_cast<NC &&>(nc)", "int a = 1;", "a"],
+        "control": ["struct NC { NC() = default; NC(NC &&) = delete; }; NC nc;", "int a = 1;", "a"],
+        "expect": lambda out, err, rc: "(int) 1" in out,
+        "expected": "`(int) 1`: the input after the failed one works",
+    },
+    {
+        "name": "define-continued-on-next-line",
+        "theorem": "ClangRepl.Session.define_continuation",
+        "doc": "ClangRepl.rst: \"This '\\' can be used for continuation of the statements in the "
+               "next line\"; in C and C++ a backslash-newline joins a directive's lines.",
+        "lines": ["#define TWO \\", "2", "int y = TWO;", "y + 40"],
+        "control": ["#define TWO 2", "int y = TWO;", "y + 40"],
+        "expect": lambda out, err, rc: "(int) 42" in out,
+        "expected": "`(int) 42`",
+    },
+    {
+        "name": "long-double-integral",
+        "theorem": "ClangRepl.Print.longDouble_mismatched",
+        "doc": "pretty-print.c: `long double tau = 6.2831853; tau` prints `(long double) "
+               "6.28318530000L`; integral floating values print with `.0` (`1.0`, `2.0` in `darr`).",
+        "lines": ["long double one = 1; one"],
+        "control": ["long double tau = 6.2831853; tau"],
+        "expect": lambda out, err, rc: "(long double) 1.0L" in out,
+        "control_expect": lambda out, err, rc: "(long double) 6.28318530000L" in out,
+        "expected": "`(long double) 1.0L`",
+    },
+    {
+        "name": "char-pointer-not-a-string",
+        "theorem": "ClangRepl.Print.print_bad_charPtr",
+        "doc": "pretty-print.c: `int * ptr = (int*)0x123; ptr` prints `(int *) 0x123`; "
+               "`const char* c_null_str = 0;` prints `(const char *) 0`. A value prints; the "
+               "session goes on.",
+        "lines": ["const char *p = (const char *)1; p", "2"],
+        "control": ["int *q = (int *)1; q", "2"],
+        "expect": lambda out, err, rc: "(int) 2" in out and rc == 0,
+        "expected": "the session goes on: `(int) 2`, exit 0",
+    },
+    {
+        "name": "nullptr-prints-error",
+        "theorem": "ClangRepl.Print.print_nullptr",
+        "doc": "pretty-print.c: `const char* c_null_str = 0; c_null_str` prints `(const char *) 0`; "
+               "`int * null_ptr = (int*)0; null_ptr` prints `(int *) 0x0`: a null value prints as one. "
+               "InterpreterValuePrinter.cpp 324-325 means `nullptr` to print `nullptr`.",
+        "lines": ["nullptr", "1"],
+        "control": ["(int *)0", "1"],
+        "expect": lambda out, err, rc: out.splitlines()[:2] == ["(std::nullptr_t) nullptr", "(int) 1"],
+        "control_expect": lambda out, err, rc: out.splitlines()[:2] == ["(int *) 0x0", "(int) 1"],
+        "expected": "`(std::nullptr_t) nullptr`, then `(int) 1` on the next line",
+    },
+    {
+        "name": "empty-class-not-destroyed",
+        "theorem": "ClangRepl.Value.empty_class_not_destroyed",
+        "doc": "pretty-print.cpp: `S4{}` with a printing destructor, then `// TODO-CHECK-NEXT: "
+               "~S4()`. ClangRepl.rst: \"In case of objects, the ``Value`` class provides "
+               "reference-counted memory management.\"",
+        "lines": [PRINTF, 'struct S4 { ~S4() { printf("~S4()\\n"); } };', "S4{}", 'printf("--\\n");'],
+        "control": [PRINTF, 'struct S5 { int x = 1; ~S5() { printf("~S5()\\n"); } };', "S5{}",
+                    'printf("--\\n");'],
+        "expect": lambda out, err, rc: "~S4()" in out.split("--")[0],
+        "control_expect": lambda out, err, rc: "~S5()" in out.split("--")[0],
+        "expected": "`~S4()` after the value",
+    },
+    {
+        "name": "canary-valued-object-not-destroyed",
+        "theorem": "ClangRepl.Value.canary_object_not_destroyed",
+        "doc": "ClangRepl.rst: \"In case of objects, the ``Value`` class provides reference-counted "
+               "memory management.\" The object's destructor runs when its value goes.",
+        "lines": [PRINTF, 'struct K { unsigned long long v; ~K() { printf("~K\\n"); } };',
+                  "K{0x9195232d8fad374cULL}", 'printf("--\\n");'],
+        "control": [PRINTF, 'struct K { unsigned long long v; ~K() { printf("~K\\n"); } };',
+                    "K{1}", 'printf("--\\n");'],
+        "expect": lambda out, err, rc: "~K" in out.split("--")[0],
+        "expected": "`~K` after the value",
+    },
+    {
+        "name": "small-array-destroyed-at-wrong-addresses",
+        "theorem": "ClangRepl.Value.small_array_wrong_offsets",
+        "doc": "ClangRepl.rst: \"In case of objects, the ``Value`` class provides reference-counted "
+               "memory management.\" The copy's elements are destroyed: `~C 1`, `~C 2`.",
+        "lines": [PRINTF, 'struct C { char c; ~C() { printf("~C %d\\n", c); } };',
+                  "C arr[2] = {{1}, {2}};", "arr", 'printf("--\\n");'],
+        "control": [PRINTF, 'struct E { long long c; ~E() { printf("~E %lld\\n", c); } };',
+                    "E earr[2] = {{1}, {2}};", "earr", 'printf("--\\n");'],
+        "expect": lambda out, err, rc: sorted(l for l in out.split("--")[0].splitlines() if l.startswith("~C"))
+            == ["~C 1", "~C 2"],
+        "control_expect": lambda out, err, rc: sorted(l for l in out.split("--")[0].splitlines() if l.startswith("~E"))
+            == ["~E 1", "~E 2"],
+        "expected": "`~C 1` and `~C 2` after the value",
+    },
+    {
+        "name": "two-dimensional-array-not-destroyed",
+        "theorem": "ClangRepl.Value.storageOf_array2",
+        "doc": "ClangRepl.rst: \"In case of objects, the ``Value`` class provides reference-counted "
+               "memory management.\"",
+        "lines": [PRINTF, 'struct D { int x; ~D() { printf("~D %d\\n", x); } };',
+                  "D a2[1][1] = {{{7}}};", "a2", 'printf("--\\n");'],
+        "control": [PRINTF, 'struct D { int x; ~D() { printf("~D %d\\n", x); } };',
+                    "D a1[1] = {{7}};", "a1", 'printf("--\\n");'],
+        "expect": lambda out, err, rc: "~D 7" in out.split("--")[0],
+        "expected": "`~D 7` after the value",
+    },
+]

@@ -1,0 +1,5 @@
+create, destroy: agree
+copy, destroy both: agree
+small array: agree
+self copy-assignment: agree
+== the generated code and the hand replica agree on all 168420 sequences of up to 4 operations

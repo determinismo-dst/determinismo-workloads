@@ -1,0 +1,151 @@
+# clang-repl repros
+
+From the Lean replica of clang-repl (llvm-project `llvmorg-23.1.0`, ea7d852a70e8; round 1).
+Each was run on the release build, LLVM-23.1.0-Linux-X64, on Linux x86-64; the runs are in
+`../tests/results/`. llvm/llvm-project's issues and pull requests were searched on 2026-12-03 by
+mechanism and by error text; the related ones are named. A box is ticked once an upstream issue
+describes that finding itself.
+
+Each block is piped to `clang-repl` (`printf '...' | clang-repl`), as clang/test/Interpreter's
+tests are. `P` stands for `extern "C" int printf(const char *, ...);`.
+
+## Crashes
+
+- [ ] **C6: printing a `char *` that is not a C string kills the REPL** (InterpreterValuePrinter.cpp
+  328-330, `CharPtrToString` 163-170). `(int *)1` prints `(int *) 0x1`.
+
+```
+const char *p = (const char *)1; p
+2
+```
+Seen: SIGSEGV, stack dump; `(int) 2` never printed. Expected: a value, then `(int) 2`.
+
+## Memory errors
+
+- [ ] **C12: copy-assigning a `clang::Value` to itself frees its storage and keeps using it**
+  (Value.cpp 186-200: `Release` before `Retain`, no self check; the move assignment has one, 203).
+  `tests/self_assign.cpp`, built against the release's static libraries, run under valgrind.
+
+```cpp
+clang::Value V;
+Interp->ParseAndExecute("struct T { int x; ~T() { printf(\"~T %d\\n\", x); } };");
+Interp->ParseAndExecute("T{1}", &V);
+V = V;
+```
+Seen: `~T 1` at the assignment and again when `V` goes; invalid reads in `Value::operator=` and
+`Value::~Value` of the block `operator=` freed, and an invalid `delete[]`.
+
+- [ ] **C10: small arrays of objects are destroyed at the wrong addresses** (Value.cpp 34-35 raise
+  `AllocSize` to 8; `Release` steps by `AllocSize / Elements`, 65-67). An array of `n` objects
+  smaller than 8 bytes in all is destroyed at offsets `i * (8 / n)`, inside the canary.
+
+```
+P
+struct C { char c; ~C() { printf("~C %d\n", c); } };
+C arr[2] = {{1}, {2}};
+arr
+```
+Seen: `~C 1`, `~C 45` (45 is the canary's byte `0x2d` at offset 4). Expected: `~C 1`, `~C 2`.
+
+## Destructors that never run
+
+- [ ] **C8: an object whose construction writes no byte is never destroyed** (Value.cpp 76-78:
+  `IsAlive` is "the canary changed"). pretty-print.cpp has this case as a TODO (`~S4()`).
+
+```
+P
+struct S4 { ~S4() { printf("~S4()\n"); } };
+S4{}
+```
+Seen: no `~S4()`.
+
+- [ ] **C9: an object whose first eight bytes equal the canary is never destroyed** (same check).
+
+```
+P
+struct K { unsigned long long v; ~K() { printf("~K\n"); } };
+K{0x9195232d8fad374cULL}
+```
+Seen: no `~K`; `K{1}` prints it.
+
+- [ ] **C11: two-dimensional arrays of objects are never destroyed** (Value.cpp 139-141 take the
+  element type one level down, an array, so no destructor is compiled, 150).
+
+```
+P
+struct D { int x; ~D() { printf("~D %d\n", x); } };
+D a2[1][1] = {{{7}}};
+a2
+printf("--\n");
+```
+Seen: no `~D 7` before `--` (only the global's, at exit). `D a1[1]` prints it.
+
+## Wrong values
+
+- [ ] **C2: a statement before an error in a failed input runs with the next input**
+  (IncrementalAction.cpp 140-155 hand declarations to CodeGen until the error; the error path,
+  IncrementalParser.cpp 87-93, leaves CodeGen's module alone; the next `GenModule` releases it).
+  Related: #226252 (open), "A definition before an error in a failed input still reaches the
+  module", and PR #226285 (open), "Drop the IR of a failed input": the same mechanism.
+
+```
+P
+int i = 42;
+i = 5; 1aap = 42;
+printf("i = %d\n", i);
+```
+Seen: `i = 5`. Expected (fail.cpp, the statement after the error): `i = 42`.
+
+- [ ] **C1: `%undo` after a blank line undoes the blank line** (ClangRepl.cpp 387-418 sends the
+  empty input to `ParseAndExecute`, which registers an empty PTU).
+
+```
+int a = 1; a
+
+%undo
+a
+```
+Seen: `(int) 1` twice. Expected (ClangRepl.rst's `%undo` example): `a` undeclared.
+
+- [ ] **C5: `long double` values that are integral, below 1e-4, above 1e6, NaN or infinite print
+  garbage** (InterpreterValuePrinter.cpp 240-247: `%g`, `%.1f`, `%#.6g` without `L`, given a
+  `long double`).
+
+```
+long double one = 1; one
+```
+Seen: `(long double) 0.0L`. Expected: `(long double) 1.0L`.
+
+- [ ] **C7: `nullptr` prints an error in place of its value** (InterpreterValuePrinter.cpp 234 and
+  260-263 take every builtin type, `std::nullptr_t` included, before the `nullptr` branch,
+  324-325).
+
+```
+nullptr
+```
+Seen: `(std::nullptr_t) { error: unknown builtin type '505 '}`. Expected: `(std::nullptr_t) nullptr`.
+
+## Errors
+
+- [ ] **C3: after a value whose printing fails, the next input fails too** (IncrementalAction.cpp
+  145-151: the consumer rejects; IncrementalParser.cpp 80-83 return without `Diags.Reset`).
+
+```
+struct NC { NC() = default; NC(NC &&) = delete; }; NC nc;
+static_cast<NC &&>(nc)
+int a = 1;
+a
+```
+Seen: `int a = 1;` fails with `error: Parsing failed.` and no diagnostic; `a` is undeclared.
+Expected: `(int) 1`.
+
+- [ ] **C4: a `#define` continued with `\` ends at its first line** (ClangRepl.cpp 378-382 replace
+  a directive line's `\` with a newline).
+
+```
+#define TWO \
+2
+int y = TWO;
+y + 40
+```
+Seen: `(int) 2` after the second line, then `expected expression`. Expected: `(int) 42`.

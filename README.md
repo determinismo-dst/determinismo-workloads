@@ -26,6 +26,10 @@ rounds, the confirmations and the fixes are done, for each kind of project:
 - [flecs/lean](workloads/flecs/lean/README.md): flecs, the C entity component system (rounds 1-7):
   a C test per prediction, run on flecs v4.2.0 by the `flecs-lean` workflow; confirmed findings
   and proposed fixes in its REPROS.md and fixes/.
+- [clang-repl/lean](workloads/clang-repl/lean/README.md): clang-repl and clang's incremental
+  interpreter at llvmorg-23.1.0, the Clang jank pins (round 1): twelve findings, each a test run
+  on the 23.1.0 release; reference counting of `clang::Value` proved sound but for
+  self-assignment.
 - [determinismo/lean](workloads/determinismo/lean/README.md): determinismo itself (its composer,
   fault injector, verdicts and tapes; rounds 1-5): each counterexample fixed on the platform with
   a test that fails on the old code.

@@ -14,3 +14,16 @@ name = "ClangRepl"
 [[lean_exe]]
 name = "clang-repl-model"
 root = "Main"
+
+[[lean_lib]]
+name = "Cpp"
+
+[[lean_lib]]
+name = "Gen"
+
+[[lean_lib]]
+name = "Diff"
+
+[[lean_exe]]
+name = "value-diff"
+root = "DiffMain"

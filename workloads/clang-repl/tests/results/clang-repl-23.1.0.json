@@ -1,0 +1,112 @@
+[
+ {
+  "name": "undo-after-blank-line",
+  "verdict": "CONFIRMED",
+  "expected": "`(int) 1` printed once: `a` undeclared after %undo",
+  "stdout": "(int) 1\n(int) 1\n\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(int) 1\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "statement-before-error-runs-later",
+  "verdict": "CONFIRMED",
+  "expected": "`i = 42`",
+  "stdout": "i = 5\n\n",
+  "stderr": "In file included from <<< inputs >>>:1:\ninput_line_3:1:9: error: invalid digit 'a' in decimal constant\n    1 | i = 5; 1aap = 42;\n      |         ^\nerror: Parsing failed.\n",
+  "exit": 0,
+  "control_stdout": "i = 42\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "rejected-value-fails-next-input",
+  "verdict": "CONFIRMED",
+  "expected": "`(int) 1`: the input after the failed one works",
+  "stdout": "\n",
+  "stderr": "error: call to deleted constructor of 'NC'\ninput_line_1:1:29: note: 'NC' has been explicitly marked deleted here\n    1 | struct NC { NC() = default; NC(NC &&) = delete; }; NC nc;\n      |                             ^\nValue printing failed: Cannot build a call to placement new\nerror: Parsing failed. The consumer rejected a decl\nerror: Parsing failed.\ninput_line_4:1:1: error: use of undeclared identifier 'a'\n    1 | a\n      | ^\nerror: Parsing failed.\n",
+  "exit": 0,
+  "control_stdout": "(int) 1\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "define-continued-on-next-line",
+  "verdict": "CONFIRMED",
+  "expected": "`(int) 42`",
+  "stdout": "(int) 2\n\n",
+  "stderr": "In file included from <<< inputs >>>:1:\ninput_line_2:1:12: error: expected expression\n    1 | int y = TWO;\n      |            ^\nerror: Parsing failed.\ninput_line_3:1:1: error: use of undeclared identifier 'y'\n    1 | y + 40\n      | ^\nerror: Parsing failed.\n",
+  "exit": 0,
+  "control_stdout": "(int) 42\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "long-double-integral",
+  "verdict": "CONFIRMED",
+  "expected": "`(long double) 1.0L`",
+  "stdout": "(long double) 0.0L\n\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(long double) 6.28318530000L\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "char-pointer-not-a-string",
+  "verdict": "CONFIRMED",
+  "expected": "the session goes on: `(int) 2`, exit 0",
+  "stdout": "",
+  "stderr": " #0 0x000055b0ded719ca llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) (LLVM-23.1.0-Linux-X64/bin/clang-repl+0x8dcc9ca)\n #1 0x000055b0ded7222c SignalHandler(int, siginfo_t*, void*) Signals.cpp:0:0\n #2 0x00007fb0d7845330 (/lib/x86_64-linux-gnu/libc.so.6+0x45330)\n #3 0x00007fb0d799bc5c __strlen_evex ./string/../sysdeps/x86_64/multiarch/strlen-evex-base.S:81:0\n #4 0x000055b0df39f355 clang::Interpreter::ValueDataToString[abi:cxx11](clang::Value const&) const (LLVM-23.1.0-Linux-X64/bin/clang-repl+0x93fa355)\n #5 0x000055b0df3a5087 clang::Value::print(llvm::raw_ostream&) const (LLVM-23.1.0-Linux-X64/bin/clang-repl+0x9400087)\n #6 0x000055b0df398889 clang::Interpreter::ParseAndExecute(llvm::StringRef, clang::Value*) (LLVM-23.1.0-Linux-X64/bin/clang-repl+0x93f3889)\n #7 0x000055b0dd8e6422 main (LLVM-23.1.0-Linux-X64/bin/clang-repl+0x7941422)\n #8 0x00007fb0d782a1ca __libc_start_call_main ./csu/../sysdeps/nptl/libc_start_call_main.h:74:3\n #9 0x00007fb0d782a28b call_init ./csu/../csu/libc-start.c:128:20\n#10 0x00007fb0d782a28b __libc_start_main ./csu/../csu/libc-start.c:347:5\n#11 0x000055b0dd8358a5 _start (LLVM-23.1.0-Linux-X64/bin/clang-repl+0x78908a5)\n",
+  "exit": -11,
+  "control_stdout": "(int *) 0x1\n(int) 2\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "nullptr-prints-error",
+  "verdict": "CONFIRMED",
+  "expected": "`(std::nullptr_t) nullptr`, then `(int) 1` on the next line",
+  "stdout": "(std::nullptr_t) { error: unknown builtin type '505 '}\n(int) 1\n\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(int *) 0x0\n(int) 1\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "empty-class-not-destroyed",
+  "verdict": "CONFIRMED",
+  "expected": "`~S4()` after the value",
+  "stdout": "(S4) @0x560c16691100\n--\n\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(S5) @0x55e1d43c59d0\n~S5()\n--\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "canary-valued-object-not-destroyed",
+  "verdict": "CONFIRMED",
+  "expected": "`~K` after the value",
+  "stdout": "(K) @0x5573263b2310\n--\n\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(K) @0x557d27c17ca0\n~K\n--\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "small-array-destroyed-at-wrong-addresses",
+  "verdict": "CONFIRMED",
+  "expected": "`~C 1` and `~C 2` after the value",
+  "stdout": "(C[2]) { @0x5561467d79c0, @0x5561467d79c1 }\n~C 1\n~C 45\n--\n\n~C 2\n~C 1\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(E[2]) { @0x5609974f6770, @0x5609974f6778 }\n~E 1\n~E 2\n--\n\n~E 2\n~E 1\n",
+  "control_exit": 0
+ },
+ {
+  "name": "two-dimensional-array-not-destroyed",
+  "verdict": "CONFIRMED",
+  "expected": "`~D 7` after the value",
+  "stdout": "(D[1][1]) { { @0x55ec0e97f110 } }\n--\n\n~D 7\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(D[1]) { @0x55fbcdbca870 }\n~D 7\n--\n\n~D 7\n",
+  "control_exit": 0
+ }
+]

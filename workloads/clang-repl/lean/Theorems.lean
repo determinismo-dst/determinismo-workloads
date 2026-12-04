@@ -1,0 +1,99 @@
+import ClangRepl
+
+/-! Every theorem of the replica, with the axioms it rests on (`lake env lean Theorems.lean`).
+Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `sorryAx`, no
+`Lean.ofReduceBool` (no `native_decide`). -/
+
+-- Driver.lean
+#print axioms ClangRepl.trim_nil
+#print axioms ClangRepl.dropWhile_all
+#print axioms ClangRepl.trim_spaces
+#print axioms ClangRepl.step_blank
+#print axioms ClangRepl.run_blank
+#print axioms ClangRepl.trim_of_ends
+#print axioms ClangRepl.step_directive_cont
+#print axioms ClangRepl.run_define_two_lines
+
+-- Interp.lean
+#print axioms ClangRepl.Interp.cleanUpPTU_tus
+#print axioms ClangRepl.Interp.cleanUpPTU_lookup
+#print axioms ClangRepl.Interp.cleanUpPTU_ptus
+#print axioms ClangRepl.Interp.parseItems_frame
+#print axioms ClangRepl.Interp.parseItems_noReject
+#print axioms ClangRepl.Interp.parse_error_restores
+#print axioms ClangRepl.Interp.parse_ok
+#print axioms ClangRepl.Interp.execute_frame
+#print axioms ClangRepl.Interp.parseAndExecute_frame
+#print axioms ClangRepl.Interp.parseAndExecute_ok
+#print axioms ClangRepl.Interp.wf_parseAndExecute_ok
+#print axioms ClangRepl.Interp.undo_after_input
+#print axioms ClangRepl.Interp.empty_input_registers
+#print axioms ClangRepl.Interp.undo_after_blank
+#print axioms ClangRepl.Interp.parseItems_pending_of_error
+#print axioms ClangRepl.Interp.parseItems_append
+#print axioms ClangRepl.Interp.reject_poisons_next
+#print axioms ClangRepl.Interp.statement_before_error_runs_later
+
+-- Value.lean
+#print axioms ClangRepl.Value.dtorEvents_noUAF
+#print axioms ClangRepl.Value.slot_eq
+#print axioms ClangRepl.Value.slot_none_of_ge
+#print axioms ClangRepl.Value.owners_setSlot
+#print axioms ClangRepl.Value.slot_setSlot
+#print axioms ClangRepl.Value.retain_live
+#print axioms ClangRepl.Value.release_live
+#print axioms ClangRepl.Value.owners_release
+#print axioms ClangRepl.Value.owners_retain
+#print axioms ClangRepl.Value.slot_lt
+#print axioms ClangRepl.Value.owners_pos
+#print axioms ClangRepl.Value.owners_two
+#print axioms ClangRepl.Value.owned_live
+#print axioms ClangRepl.Value.getElem?_heap_set
+#print axioms ClangRepl.Value.inv_release_drop
+#print axioms ClangRepl.Value.inv_set_plain
+#print axioms ClangRepl.Value.inv_copy_into
+#print axioms ClangRepl.Value.inv_transfer
+#print axioms ClangRepl.Value.inv_create
+#print axioms ClangRepl.Value.inv_payload
+#print axioms ClangRepl.Value.own_none
+#print axioms ClangRepl.Value.own_reset
+#print axioms ClangRepl.Value.own_plain
+#print axioms ClangRepl.Value.setSlot_setSlot
+#print axioms ClangRepl.Value.setSlot_release
+#print axioms ClangRepl.Value.slot_release
+#print axioms ClangRepl.Value.inv_step
+#print axioms ClangRepl.Value.inv_empty
+#print axioms ClangRepl.Value.refcount_sound
+#print axioms ClangRepl.Value.self_copy_assign_uaf
+#print axioms ClangRepl.Value.storageOf_array2
+#print axioms ClangRepl.Value.empty_class_not_destroyed
+#print axioms ClangRepl.Value.object_destroyed
+#print axioms ClangRepl.Value.canary_object_not_destroyed
+#print axioms ClangRepl.Value.small_array_wrong_offsets
+#print axioms ClangRepl.Value.small_array_second_reads_canary
+#print axioms ClangRepl.Value.dtorEvents_small
+
+-- Print.lean
+#print axioms ClangRepl.Print.print_nullptr
+#print axioms ClangRepl.Print.print_int
+#print axioms ClangRepl.Print.longDouble_mismatched
+#print axioms ClangRepl.Print.longDouble_ok
+#print axioms ClangRepl.Print.double_ok
+#print axioms ClangRepl.Print.float_ok
+#print axioms ClangRepl.Print.print_longDouble_one
+#print axioms ClangRepl.Print.print_longDouble_half
+#print axioms ClangRepl.Print.print_bad_charPtr
+#print axioms ClangRepl.Print.print_charArray_hides
+#print axioms ClangRepl.Print.print_tau
+#print axioms ClangRepl.Print.print_float_inf
+#print axioms ClangRepl.Print.print_longDouble_inf
+#print axioms ClangRepl.Print.print_null_charPtr
+
+-- Session.lean
+#print axioms ClangRepl.Session.undo_documented
+#print axioms ClangRepl.Session.undo_after_blank_line
+#print axioms ClangRepl.Session.fail_documented
+#print axioms ClangRepl.Session.stmt_before_error_runs_later
+#print axioms ClangRepl.Session.reject_fails_next
+#print axioms ClangRepl.Session.reject_control
+#print axioms ClangRepl.Session.define_continuation

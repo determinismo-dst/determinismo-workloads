@@ -1,0 +1,16 @@
+name = "clangrepl"
+version = "0.1.0"
+defaultTargets = ["ClangRepl", "clang-repl-model"]
+
+[[require]]
+name = "determinismo"
+git = "https://github.com/determinismo-dst/determinismo.git"
+rev = "b8f9cc91cdf838295ae32348e78bcf8c8cc77238"
+subDir = "sdk/lean"
+
+[[lean_lib]]
+name = "ClangRepl"
+
+[[lean_exe]]
+name = "clang-repl-model"
+root = "Main"

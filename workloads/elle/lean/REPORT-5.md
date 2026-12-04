@@ -4,7 +4,7 @@ Round 4 proved Theorem 1 for any closed walk of the analysis's edges that its ex
 
 Versions:
 - Elle main is still 4e359e5. Lean v4.36.0, `sdk/lean` b8f9cc9, as in round 4.
-- `lake build Elle elle-r6` builds round 5. The proofs are in `Elle/R5/` (5,351 lines, 264 theorems); `Elle/R5/Theorems5.lean` prints their axioms.
+- `lake build Elle elle-r6` builds round 5. The proofs are in `Elle/R5/` (5,676 lines, 276 theorems); `Elle/R5/Theorems5.lean` prints their axioms.
 - The round's runner is `elle-r6` (`Main6.lean`). Results are in `results/r5/`.
 
 ## Replica changes this round
@@ -139,6 +139,20 @@ These edges hold only where the database keeps each key's versions in the order 
 - `VGSound` now asks only that an edge orders the versions it names. Edges into `nil` are harmless wherever no version precedes `nil`, and no lemma used the old clause (`target ≠ nil`).
 - **`sources_sound_keys`**, **`rr_analyze_cycle_clean_keys`**: Theorem 1 for rw-register with every source but the transaction order. It holds in every clean interpretation in which the database keeps writes after reads (`:wfr-keys?`) and each key's versions in process order (`:sequential-keys?`) or real-time order (`:linearizable-keys?`, per-key real time included), as the options assume.
 
+### rw-register's transaction-order source (`Elle/R5/RRTxnOrder.lean`)
+
+With `:transaction-order`, the caller gives each transaction a place (op index to integer). `key-writes-version-sorted` (rw_register.clj:210) collects each key's external writes of `:ok` and `:info` ops with their writers' places, `conj`ed onto a list (newest first), and sorts them stably by place, no place (`nil`) before every number. `transaction-order-graphs` (rw_register.clj:234) links successive values.
+
+The option's assumption, as round 2's specification put it, is that versions follow their writers' places. Stated so it can be used: `TxnOrderKeys I ord`, along each key's version order the writers' places strictly increase. This rules out ties among a key's committed writers, and committed writers with no place where the key has another writer. Elle's stable sort orders those by history, newest first, which the database need not have done, so no weaker assumption makes the edges sound.
+
+- `kw_inner`, `kw_outer`, **`kw_entry`**: each key's list holds distinct values, each written last by an op that is not an invocation, with its place. The pass runs in index order (`history_sorted`); a value already in a key's list came from an earlier op, and two ops can't write the same value (`writer_unique`). The step functions are taken as parameters with their equations, so the replica's lambdas unify by `rfl`.
+- **`txnOrder_edge`**: an edge joins two successive values of a key's sorted list (`zip_drop_mem`).
+- **`txnOrder_sound`**: under `TxnOrderKeys`, the source is sound. The two values are distinct (the sorted list is a permutation of a list of distinct values, `mergeSort_perm`); each names its writer's position (`pos_of_ver`). Were the second's writer earlier in the version order, its place would be strictly smaller, but the sort (`pairwise_mergeSort`, `cmpVersion` transitive and total) puts the first's place at most the second's.
+- **`sources_sound_all`**, **`rr_analyze_cycle_clean_all`**: **Theorem 1 for rw-register with every version-graph source**, D13's fix off, D6's and D1's either way. It holds in every clean interpretation in which the database keeps what each option assumes.
+- `rr_hypotheses_satisfiable_txn`: the read skew keeps a transaction order (each key has one committed writer). `elle-r6 rr-witness` shows Elle reports its G-single with the order, alone and with `:wfr-keys?` and the real-time graph.
+
+D13's fix with the transaction-order or keys sources is not covered. `VQ` fails for them: their edges can leave a written value into one nobody installed. A `step-over-info` edge through such a value would need an order on aborted writes too.
+
 ### rw-register's check throws no exception (`Elle/R5/RRNoThrow.lean`)
 
 rw-register's `analyze` throws from two places: `wr-graph`, when a value has two writers ("value written by more than one op"), and the cycle analysis. Neither fires on a well-formed register history, with or without D13's, D6's and D1's fixes, and no search timing out:
@@ -164,7 +178,7 @@ rw-register's `analyze` throws from two places: `wr-graph`, when a value has two
 - **The search's completeness**: that the search finds a cycle of a spec whenever the graph has one. Not proved. D23's "caught" depends on it.
 - **Tarjan's SCCs** aren't proved to be the components. Soundness doesn't need it: any set of vertices gives a subgraph with only edges of the graph. No exception with a timeout would need it: `fallback-cycle` finds a cycle in a strongly connected subgraph, but returns nothing in another, and an empty cycle doesn't classify.
 - **No exception without D8's fix.** `dirty-update-cases` asserts on a garbage read without it, as D8 says.
-- **rw-register past what's covered**: the transaction-order source, whose sort is stable on ties, so its assumption must say how ties order; D13's fix together with the sequential-keys or linearizable-keys sources (`VGSound13` fails for them); and the per-key real-time graph (strict-serializable-per-key), for both Theorem 1 and no exception.
+- **rw-register past what's covered**: D13's fix together with the transaction-order, sequential-keys or linearizable-keys sources (`VGSound13` fails for them); and the per-key real-time graph (strict-serializable-per-key), for both Theorem 1 and no exception.
 - **Closed predicate, the non-cycle anomalies, D12's refinement past the version order, the model link by evaluation, and the declarative model against round 1's specification**: as round 4 left them.
 
 ## Assumptions
@@ -172,7 +186,7 @@ rw-register's `analyze` throws from two places: `wr-graph`, when a value has two
 As round 4's, without "the search returns cycles of the graph it searched", which is now proved:
 - Histories are well-formed (`LA.WF`): what the service hands Elle, closed and deduplicated.
 - Models that prohibit G1a are judged on clean interpretations.
-- For rw-register: histories are well-formed (`WFR`), interpretations clean (`RInterp.Clean`), and their version orders agree with the version-graph sources the options turn on (`VGSound`). For `:wfr-keys?` that is the database keeping writes after reads (`WfrKeys`). With D13's fix, reads see only committed writes (`ReadsCommitted`).
+- For rw-register: histories are well-formed (`WFR`), interpretations clean (`RInterp.Clean`), and their version orders agree with the version-graph sources the options turn on (`VGSound`). For `:wfr-keys?` that is the database keeping writes after reads (`WfrKeys`); for `:transaction-order`, each key's versions following the places (`TxnOrderKeys`); for the keys options, each key's versions along the process or real-time order (`KeysFollow`). With D13's fix, reads see only committed writes (`ReadsCommitted`).
 - The iteration order lists only what it is given (`OrderOK`), proved for both orders the replica uses. `flip` is arbitrary.
 - The specification's DSG has every edge the declarative one has (checked by search).
 

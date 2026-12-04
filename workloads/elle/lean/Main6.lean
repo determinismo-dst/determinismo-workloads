@@ -97,7 +97,9 @@ def rrWitness : IO UInt32 := do
     ("wfr-keys, realtime", { wfrKeys := true }, .realtime), ("D6's fix", { fixD6 := true }, .none),
     ("D6's fix, wfr-keys, process", { fixD6 := true, wfrKeys := true }, .process),
     ("D13's fix", { fixD13 := true }, .none), ("D13's fix, D1's fix", { fixD13 := true, fixD1 := true }, .none),
-    ("D13's fix, wfr-keys, realtime", { fixD13 := true, wfrKeys := true }, .realtime)]
+    ("D13's fix, wfr-keys, realtime", { fixD13 := true, wfrKeys := true }, .realtime),
+    ("transaction order", { txnOrder := some [(1, 0), (3, 1)] }, .none),
+    ("transaction order, wfr-keys, realtime", { txnOrder := some [(1, 0), (3, 1)], wfrKeys := true }, .realtime)]
   let deployed : List (String × Opts × Extra) := ["serializable", "strict-serializable", "snapshot-isolation",
     "repeatable-read", "read-committed"].map fun m =>
       let o : Opts := { Service.deployedOpts with models := some [m] }

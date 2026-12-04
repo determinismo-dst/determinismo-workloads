@@ -41,13 +41,13 @@ How rounds are run, findings confirmed and fixes verified: [METHODOLOGY.md](../.
   million searches. Theorem 1 for every cycle rw-register's check reports, with upstream's
   defaults and with D6's, D1's and D13's fixes (`rr_analyze_clean`): in every clean
   interpretation that agrees with the version graphs, proved sound from the initial state and,
-  where the database keeps what the options assume, `:wfr-keys?`, `:sequential-keys?` and
-  `:linearizable-keys?` (`rr_analyze_cycle_clean_keys`). With D13's fix, stepping over versions
+  where the database keeps what the options assume, `:transaction-order`, `:wfr-keys?`,
+  `:sequential-keys?` and `:linearizable-keys?` (`rr_analyze_cycle_clean_all`). With D13's fix, stepping over versions
   only `:info` ops wrote is proved sound, and reads are assumed to see only committed writes; so
   Theorem 1 holds for the deployed service's register check (`rr_deployed_claim`). A read-skew
   witness shows the hypotheses hold together. And rw-register's check throws no exception
-  (`rr_check_noThrow`, `rr_deployed_judge`). Left: the search's completeness, rw-register's
-  transaction-order source and per-key real-time graph, and closed predicate.
+  (`rr_check_noThrow`, `rr_deployed_judge`). Left: the search's completeness, D13's fix with
+  the transaction-order and keys sources, the per-key real-time graph, and closed predicate.
   [REPORT-5.md](REPORT-5.md).
 
 ## What the real Elle said

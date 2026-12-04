@@ -8,6 +8,7 @@ import Elle.R5.RRWitness
 import Elle.R5.RRNoThrow
 import Elle.R5.RRKeys
 import Elle.R5.RRDeployed
+import Elle.R5.RRTxnOrder
 
 /-!
 # Round 5: the headline theorems, and their axioms
@@ -123,6 +124,14 @@ example := @RR.rr_analyze_cycle_clean13
 example := @RR.Witness.rr_hypotheses_satisfiable13
 example := @RR.rr_deployed_claim
 example := @RR.rr_deployed_judge
+/-- rw-register's transaction-order source, sound where each key's versions follow the places;
+so Theorem 1 with every version-graph source. -/
+example := @RR.kw_entry
+example := @RR.txnOrder_edge
+example := @RR.txnOrder_sound
+example := @RR.sources_sound_all
+example := @RR.rr_analyze_cycle_clean_all
+example := @RR.rr_hypotheses_satisfiable_txn
 
 end Elle.R5.Theorems5
 
@@ -158,3 +167,6 @@ end Elle.R5.Theorems5
 #print axioms Elle.R5.RR.Witness.rr_hypotheses_satisfiable13
 #print axioms Elle.R5.RR.rr_deployed_claim
 #print axioms Elle.R5.RR.rr_deployed_judge
+#print axioms Elle.R5.RR.txnOrder_sound
+#print axioms Elle.R5.RR.rr_analyze_cycle_clean_all
+#print axioms Elle.R5.RR.rr_hypotheses_satisfiable_txn

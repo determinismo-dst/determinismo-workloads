@@ -45,11 +45,23 @@ The main ones:
 `Theorems.lean` lists all 96 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
+## The C++ itself, translated
+
+[`../cpp2lean`](../cpp2lean/README.md) translates clang-repl's C++ to Lean mechanically: all of
+its own code and every standard-library and LLVM header function it reaches (4,891 functions,
+`Gen/`), over a runtime with a byte-level heap (`Cpp/Rt.lean`). `Diff/Value.lean` runs the hand
+replica's `Value` operations on the translated Value.cpp and compares the states after every
+operation: they agree on all 168,420 sequences of up to four operations
+(`results-value-diff.txt`). `Diff/Theorems.lean` proves the concrete `Value` theorems again about
+the translated code, by the kernel.
+
 ## Running it
 
     lake build                          # the replica, the proofs, the search runner
     ./.lake/build/bin/clang-repl-model  # the searches (results-search.txt)
     lake env lean Theorems.lean         # every theorem's axioms
+    lake build Gen Diff value-diff      # the translated C++ (several minutes), its theorems
+    ./.lake/build/bin/value-diff 4      # hand replica against translated Value.cpp
 
 The tests, on a clang-repl binary (a release's `bin/clang-repl`, with its `lib/clang/23/include`
 beside it):

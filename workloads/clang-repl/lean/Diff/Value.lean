@@ -27,18 +27,27 @@ deriving instance Inhabited for ClangRepl.Value.Block
 
 open Cpp Gen
 
-/-- Models of what Value.cpp calls outside the translated code. A destructor compiled by the JIT
-is a function pointer `jit:dtor<k>`: calling it records the call. -/
+/-- The destructors the JIT compiled, as function pointers: `jitDtor k` is the `k`-th. -/
+def jitDtors : List String :=
+  ["jit:dtor0", "jit:dtor1", "jit:dtor2", "jit:dtor3", "jit:dtor4", "jit:dtor5", "jit:dtor6", "jit:dtor7",
+   "jit:dtor8", "jit:dtor9"]
+
+def jitDtor (k : Nat) : Val := .fn (jitDtors.getD k "jit:dtor?")
+
+/-- Models of what Value.cpp calls outside the translated code. Calling a destructor the JIT
+compiled records the call: `dtor`, with its number and the address it ran at. -/
 def ext (_callName : String → List Val → M Val) (name : String) (args : List Val) : M Val := do
   match name, args with
   | "memcpy", [d, s, n] => memcpy d s (← n.toInt).toNat; pure d
   | "memcmp", [a, b, n] => pure (.int (← memcmp a b (← n.toInt).toNat))
-  | "__assert_fail", m :: _ => fault s!"assertion failed: {← cString m}"
+  | "__assert_fail", _ => fault "assertion failed"
   | _, _ =>
-    if name.startsWith "jit:dtor" then do event name args; pure .unit
-    else fault s!"external function without a model: {name}"
+    match jitDtors.idxOf? name with
+    | some k => do event "dtor" (.int k :: args); pure .unit
+    | none => fault s!"external function without a model: {name}"
 
-def fuel : Nat := 100000
+/-- Calls nest at most this deep (Value's deepest chain is a few calls). -/
+def fuel : Nat := 64
 
 def callN (name : String) (args : List Val) : M Val := run ext fuel (Fn.ofName name) args
 
@@ -84,7 +93,7 @@ def op (s : CSide) : ClangRepl.Value.Op → M CSide
       let kUnspec ← callN mGetKind [v]
       let mut s := { s with live := s.live.set! i true }
       if alloc then
-        let dt : Val := match dtor with | some d => .fn s!"jit:dtor{d}" | none => Val.null
+        let dt : Val := match dtor with | some d => jitDtor d | none => Val.null
         let p ← callN mCreatePayload [dt, .int size, .int n]
         store (← ptrAdd v offManual) .bool (.int 1)
         let _ ← callN mSetPtr [v, p]
@@ -148,15 +157,12 @@ def handUAF (m : ClangRepl.Value.M) : Bool := m.events.any ClangRepl.Value.Event
 /-- The generated side's destructor events, in the same terms. -/
 def genDtors (w : World) (c : CSide) : List (Nat × Nat × Nat) :=
   w.events.toList.filterMap fun e =>
-    if e.what.startsWith "jit:dtor" then
-      match e.args with
-      | [.ptr b off] =>
-        let d := (e.what.drop 8).toNat!
-        match c.storages.idxOf? b with
-        | some k => some (d, k, (off - payloadOffset).toNat)
-        | none => some (d, 1000000 + b, off.toNat)
-      | _ => none
-    else none
+    match e.args with
+    | [.int d, .ptr b off] =>
+      match c.storages.idxOf? b with
+      | some k => some (d.toNat, k, (off - payloadOffset).toNat)
+      | none => some (d.toNat, 1000000 + b, off.toNat)
+    | _ => none
 
 /-- Read the generated state as the hand replica's terms, and compare. -/
 def compare (m : ClangRepl.Value.M) (c : CSide) : M (Option String) := do

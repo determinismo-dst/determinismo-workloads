@@ -47,6 +47,20 @@ fault in the generated code, an event in the hand replica, at the same operation
 all 168,420 sequences of up to four of the twenty operations searched, and on the first 1,000,000
 of length five (`value-diff 4`, `value-diff 5`).
 
+## Proved about the translated code
+
+`../lean/Diff/Theorems.lean` proves the hand replica's concrete `Value` theorems again, about the
+generated code, each by Lean's kernel evaluating it (`decide +kernel`; axioms `propext`,
+`Classical.choice`, `Quot.sound`): an object destroyed once at offset 0; an empty class and a
+canary-valued object never destroyed (C8, C9); two one-byte objects destroyed at offsets 0 and 4,
+the second reading the canary's byte 45 (C10); a copy counting 2; a shared storage destroyed with
+its last owner; move assignment, and self move assignment doing nothing; a self copy-assignment
+reading the freed block (C12); and the state-for-state agreement on four sequences.
+
+What is not proved: the agreement for every sequence (the hand replica's `refcount_sound`,
+transferred). That is a simulation proof over the byte-level heap, the next step; the exhaustive
+comparison above is the evidence for it so far.
+
 ## Running it
 
     R=/path/to/LLVM-23.1.0-Linux-X64 ./build-tool.sh          # the front end, against the release

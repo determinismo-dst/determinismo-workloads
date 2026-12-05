@@ -1,5 +1,6 @@
 import GenReduced.Run
 import Diff.Print
+import ClangRepl.Driver
 
 /-!
 # The reduced driver, proved
@@ -116,6 +117,38 @@ theorem reduced_undo : reducedRun ["%undo", "%quit"] = some ["undo"] := by
 with `#`, and the next line is part of the same input. -/
 theorem reduced_define_continuation :
     reducedRun ["#define TWO \\", "2", "%quit"] = some ["run:#define TWO \n2"] := by
+  decide +kernel
+
+/-- Map the reduced driver's log back to the driver's `Action`s (the `run:` entries carry the
+input after the prefix). -/
+def logActions : List String → List ClangRepl.Action
+  | [] => []
+  | l :: ls =>
+    let cs := l.toList
+    if cs == ['u', 'n', 'd', 'o'] then ClangRepl.Action.undo :: logActions ls
+    else if cs == ['h', 'e', 'l', 'p'] then ClangRepl.Action.help :: logActions ls
+    else if cs == ['l', 'i', 'b', '-', 'n', 'o', 'a', 'r', 'g'] then
+      ClangRepl.Action.libNoArg :: logActions ls
+    else if cs.take 4 == ['r', 'u', 'n', ':'] then
+      ClangRepl.Action.parseAndExecute (cs.drop 4) :: logActions ls
+    else logActions ls
+
+/-- The reduced driver's actions for a blank line are exactly the hand driver's `actions`. -/
+theorem reduced_refines_blank :
+    logActions ((reducedRun [" ", "%quit"]).getD []) = ClangRepl.actions [" ", "%quit"] := by
+  decide +kernel
+
+/-- The reduced driver's actions for `%undo` are exactly the hand driver's `actions`. -/
+theorem reduced_refines_undo :
+    logActions ((reducedRun ["%undo", "%quit"]).getD []) =
+      ClangRepl.actions ["%undo", "%quit"] := by
+  decide +kernel
+
+/-- The reduced driver's actions for the two-line `#define` are exactly the hand driver's
+`actions`. -/
+theorem reduced_refines_define :
+    logActions ((reducedRun ["#define TWO \\", "2", "%quit"]).getD []) =
+      ClangRepl.actions ["#define TWO \\", "2", "%quit"] := by
   decide +kernel
 
 /-- `%help` is recognized as a command (the reduced driver logs `help`). -/

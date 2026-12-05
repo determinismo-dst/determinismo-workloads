@@ -165,6 +165,16 @@ theorem print_half_silent :
     print "_Float16" .half = .silent := by
   decide
 
+/-- `char16_t` (kind 458) hits the same missing switch case. -/
+theorem print_char16_crash :
+    print "char16_t" (.wideChar 458) = .crash := by
+  decide
+
+/-- `char32_t` (kind 459) hits the same missing switch case. -/
+theorem print_char32_crash :
+    print "char32_t" (.wideChar 459) = .crash := by
+  decide
+
 /-- **A scalar `__fp16` aborts the REPL** for the same missing-switch-case reason (C15). -/
 theorem print_fp16_crash :
     print "__fp16" .fp16 = .crash := by

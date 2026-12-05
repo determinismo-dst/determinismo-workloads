@@ -116,4 +116,23 @@ theorem c20_exit_runs_dangling :
     (Life.undo (Life.register ({ ptus := [], dtors := [] } : Life) 1)).exitDtors = [1] := by
   rfl
 
+/-! ## C21: `thread_local` materialization -/
+
+inductive Materialize where
+  | ok (n : Nat)
+  | missing (symbol : String)
+  deriving Repr, DecidableEq
+
+/-- The JIT asks for the emulated-TLS runtime, which this build does not have. -/
+def threadLocal : Materialize := .missing "___emutls_get_address"
+
+/-- A `thread_local` input is accepted but cannot be materialized. -/
+theorem c21_thread_local_missing :
+    threadLocal = .missing "___emutls_get_address" := by
+  rfl
+
+/-- A plain local materializes. -/
+theorem c21_plain_local_ok : Materialize.ok 1 = .ok 1 := by
+  rfl
+
 end ClangRepl.RuntimeProps

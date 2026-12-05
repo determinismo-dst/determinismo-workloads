@@ -87,6 +87,8 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 
 -- Print.lean
 #print axioms ClangRepl.Print.print_half_silent
+#print axioms ClangRepl.Print.print_char16_crash
+#print axioms ClangRepl.Print.print_char32_crash
 #print axioms ClangRepl.Print.print_fp16_crash
 #print axioms ClangRepl.Print.print_int128_crash
 #print axioms ClangRepl.Print.print_wideChar_crash
@@ -147,3 +149,5 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.RuntimeProps.c20_undo_drops_ptu
 #print axioms ClangRepl.RuntimeProps.c20_undo_creates_dangling
 #print axioms ClangRepl.RuntimeProps.c20_exit_runs_dangling
+#print axioms ClangRepl.RuntimeProps.c21_thread_local_missing
+#print axioms ClangRepl.RuntimeProps.c21_plain_local_ok

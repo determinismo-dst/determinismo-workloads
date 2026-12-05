@@ -109,47 +109,47 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                 let b ← Clj.isInstance x "clojure.lang.Keyword"
                 pure (Value.bool b))
               do
-                let condv7 ← ((do
-                  let x ← ((do
-                  let x ← (pure isKW)
-                  let p ← Clj.asBool x
-                  if p then
+                let condv19 ← ((do
+                  let andx13 ← ((do
+                  let andx5 ← (pure isKW)
+                  let andp6 ← Clj.asBool andx5
+                  if andp6 then
                     (do
-                      let y ← (do
+                      let andy7 ← (do
                   let a0 ← (do
                     let o ← (Clj.jfield this "array")
                     Clj.jarrayLength o)
                   let a1 ← (pure (Value.long 128))
                   Clj.gte a0 a1)
-                      let q ← Clj.asBool y
-                      pure (Value.bool q))
+                      let andq8 ← Clj.asBool andy7
+                      pure (Value.bool andq8))
                   else pure (Value.bool false)))
-                  let p ← Clj.asBool x
-                  if p then
+                  let andp14 ← Clj.asBool andx13
+                  if andp14 then
                     pure (Value.bool true)
                   else
                     (do
-                      let y ← ((do
-                  let x ← (do
+                      let andy15 ← ((do
+                  let andx9 ← (do
                   let x ← (pure isKW)
                   let b ← Clj.asBool x
                   pure (Value.bool (!b)))
-                  let p ← Clj.asBool x
-                  if p then
+                  let andp10 ← Clj.asBool andx9
+                  if andp10 then
                     (do
-                      let y ← (do
+                      let andy11 ← (do
                   let a0 ← (do
                     let o ← (Clj.jfield this "array")
                     Clj.jarrayLength o)
                   let a1 ← (pure (Value.long 16))
                   Clj.gte a0 a1)
-                      let q ← Clj.asBool y
-                      pure (Value.bool q))
+                      let andq12 ← Clj.asBool andy11
+                      pure (Value.bool andq12))
                   else pure (Value.bool false)))
-                      let q ← Clj.asBool y
-                      pure (Value.bool q))))
-                let condb8 ← Clj.asBool condv7
-                if condb8 then
+                      let andq16 ← Clj.asBool andy15
+                      pure (Value.bool andq16))))
+                let condb20 ← Clj.asBool condv19
+                if condb20 then
                   do
                     let r ← (do
                       let r ← (pure this)
@@ -170,14 +170,14 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                       let i ← Clj.asLong n
                       pure (Clj.jarrayNew i.toNat)))
                     do
-                      let condv5 ← (do
+                      let condv17 ← (do
                         let a0 ← (do
                           let o ← (Clj.jfield this "array")
                           Clj.jarrayLength o)
                         let a1 ← (pure (Value.long 0))
                         Clj.gt a0 a1)
-                      let condb6 ← Clj.asBool condv5
-                      if condb6 then
+                      let condb18 ← Clj.asBool condv17
+                      if condb18 then
                         do
                           do
                             let a0 ← (Clj.jfield this "array")
@@ -233,12 +233,12 @@ def PersistentArrayMap_valAt_2 (call : Value → String → List Value → Run V
         let a0 ← (pure key)
         call r "indexOf" [a0])
       do
-        let condv9 ← (do
+        let condv21 ← (do
           let a0 ← (pure i)
           let a1 ← (pure (Value.long 0))
           Clj.gte a0 a1)
-        let condb10 ← Clj.asBool condv9
-        if condb10 then
+        let condb22 ← Clj.asBool condv21
+        if condb22 then
           do
             let a ← (Clj.jfield this "array")
             let i ← (do
@@ -255,14 +255,14 @@ def PersistentArrayMap_withMeta (call : Value → String → List Value → Run 
   else
     let meta_ := args.getD 0 Value.nil
     do
-      let condv11 ← (do
+      let condv23 ← (do
         let a0 ← (do
           let r ← (pure this)
           pure Value.nil)
         let a1 ← (pure meta_)
         pure (Value.bool (Clj.identicalV a0 a1)))
-      let condb12 ← Clj.asBool condv11
-      if condb12 then
+      let condb24 ← Clj.asBool condv23
+      if condb24 then
         pure this
       else
         do

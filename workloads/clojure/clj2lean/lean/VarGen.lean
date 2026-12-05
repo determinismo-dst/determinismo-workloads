@@ -87,7 +87,8 @@ def Namespace__init_ (call : Value → String → List Value → Run Value) (thi
             pure Value.nil)
           do
             let _ ← (do
-              let a0 ← (pure (Value.mapv []))
+              let a0 ← (do
+                pure (Value.mapv []))
               pure Value.nil)
             pure this
 
@@ -140,12 +141,12 @@ def Var_toString (call : Value → String → List Value → Run Value) (this : 
     .error (.arity "clojure.lang.Var/toString" args.length)
   else
     do
-      let condv1 ← (do
+      let condv3 ← (do
         let a0 ← (Clj.jfield this "ns")
         let a1 ← (pure Value.nil)
         pure (Value.bool ((!Clj.identicalV a0 a1))))
-      let condb2 ← Clj.asBool condv1
-      if condb2 then
+      let condb4 ← Clj.asBool condv3
+      if condb4 then
         do
           let a0 ← (do
             let a0 ← (do
@@ -175,12 +176,12 @@ def Var_toString (call : Value → String → List Value → Run Value) (this : 
           let a0 ← (do
             let a0 ← (pure (Value.str "#<Var: "))
             let a1 ← ((do
-              let x ← (do
+              let condx1 ← (do
               let a0 ← (Clj.jfield this "sym")
               let a1 ← (pure Value.nil)
               pure (Value.bool ((!Clj.identicalV a0 a1))))
-              let p ← Clj.asBool x
-              if p then
+              let condp2 ← Clj.asBool condx1
+              if condp2 then
                 do
                   let r ← (Clj.jfield this "sym")
                   call r "toString" []
@@ -212,13 +213,13 @@ def Var_get (call : Value → String → List Value → Run Value) (this : Value
     .error (.arity "clojure.lang.Var/get" args.length)
   else
     do
-      let condv3 ← (do
+      let condv5 ← (do
         let x ← (do
           pure (Value.bool false))
         let b ← Clj.asBool x
         pure (Value.bool (!b)))
-      let condb4 ← Clj.asBool condv3
-      if condb4 then
+      let condb6 ← Clj.asBool condv5
+      if condb6 then
         Clj.jfield this "root"
       else
         do

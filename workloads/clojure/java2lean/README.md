@@ -156,10 +156,10 @@ assignment-in-condition hoisting, the special-form parser dispatch table (mapped
 translated quote/do parsers), and keyword/vector/map/set application. `FnExpr.parse` and `LetExpr.Parser` are translated, and the generated
 analyzer/`javaCall` run in `ARun`. `METHOD`/`LOCAL_ENV`/`NEXT_LOCAL_NUM`, `registerLocal`,
 `getAndIncLocalNum` and `referenceLocal` are backed by `CState`; `analyzeSymbol` is translated;
-`FnMethod.parse` is replaced by the stateful `FnMethod_parseA` helper (the Java source's
-`PSTATE` switch is not lowered yet). Local-variable let/parameter analysis now goes through the
-state path, while evaluation still uses `EvalForm`; translated local-frame/codegen execution is
-the next step.
+`FnMethod.parse` is mechanically translated as well: the back end lowers `switch` over the
+`PSTATE` enum, registers parameters through `CState`, and analyzes the body. Local-variable
+let/parameter analysis now goes through the state path, while evaluation still uses `EvalForm`;
+translated local-frame/codegen execution is the next step.
 
 ## Not yet
 

@@ -77,6 +77,8 @@ SUITE = {
     "clojure.lang.Compiler.FnExpr": {"<init>/1", "parse/3"},
     "clojure.lang.Compiler.LetExpr": {"<init>/3"},
     "clojure.lang.Compiler.LetExpr.Parser": {"<init>/0", "parse/2"},
+    "clojure.lang.Compiler.ObjMethod": {"<init>/2"},
+    "clojure.lang.Compiler.FnMethod": {"<init>/2", "parse/3"},
     "clojure.lang.Compiler.BindingInit": {"<init>/2", "binding/0", "init/0"},
     "clojure.lang.Compiler.ConstantExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.IfExpr.Parser": {"<init>/0", "parse/2"},
@@ -251,7 +253,8 @@ class Multi:
             c = self.expr(e["cond"], env, ci)
             a = self.expr(e["then"], env, ci)
             b = self.expr(e["else"], env, ci)
-            return (f"(do\n  let x ← ({c})\n  let p ← Clj.asBool x\n  if p then\n"
+            xv, pv = self.tmp("condx"), self.tmp("condp")
+            return (f"(do\n  let {xv} ← ({c})\n  let {pv} ← Clj.asBool {xv}\n  if {pv} then\n"
                     f"{indent(a, 4)}\n  else\n{indent(b, 4)})")
         if op == "instanceof":
             v = self.expr(e["expr"], env, ci)
@@ -271,6 +274,8 @@ class Multi:
             return 'pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool true)])'
         if key == "clojure.lang.Compiler/FALSE_EXPR":
             return 'pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool false)])'
+        if key.startswith("clojure.lang.Compiler.PSTATE/"):
+            return f'pure (Value.kw {lq(name)})'
         if key.startswith("clojure.lang.Compiler.C/"):
             return f'pure (Value.kw {lq(name)})'
         if key in ("clojure.lang.Compiler/KEYWORD_CALLSITES", "clojure.lang.Compiler/PROTOCOL_CALLSITES",
@@ -281,12 +286,19 @@ class Multi:
             return "pure Value.nil"
         if key == "clojure.lang.Compiler/directLinkingKey":
             return 'pure (Value.kw "direct-linking")'
+        if key == "clojure.lang.Compiler/LINE":
+            return 'pure (Value.kw "line")'
+        if key == "clojure.lang.Compiler/COLUMN":
+            return 'pure (Value.kw "column")'
         if key == "clojure.lang.Compiler/DO":
             return 'pure (Value.sym "do")'
         if key in ("clojure.lang.Compiler/FN", "clojure.lang.Compiler/FNONCE"):
             return 'pure (Value.sym "fn*")'
         if key in ("clojure.lang.Compiler/METHOD", "clojure.lang.Compiler/LOCAL_ENV",
-                   "clojure.lang.Compiler/NEXT_LOCAL_NUM"):
+                   "clojure.lang.Compiler/NEXT_LOCAL_NUM", "clojure.lang.Compiler/LOOP_LOCALS",
+                   "clojure.lang.Compiler/CLEAR_PATH", "clojure.lang.Compiler/CLEAR_ROOT",
+                   "clojure.lang.Compiler/CLEAR_SITES", "clojure.lang.Compiler/NO_RECUR",
+                   "clojure.lang.Compiler/METHOD_RETURN_CONTEXT"):
             return f'pure (Value.kw {lq(name)})'
         if key in ("clojure.lang.Compiler/LOOP", "clojure.lang.Compiler/_AMP_"):
             return f'pure (Value.sym {lq("loop*" if name == "LOOP" else "&")})'
@@ -326,6 +338,8 @@ class Multi:
             return "pure (Value.vec [])"
         if key in ("clojure.lang.PersistentHashMap/EMPTY", "clojure.lang.RT/DEFAULT_IMPORTS"):
             return "pure (Value.mapv [])"
+        if name == "class":
+            return f'pure (Value.str {lq(owner)})'
         ci = self.class_info(owner)
         if ci is not None:
             for f in ci.raw.get("fields", []):
@@ -365,10 +379,11 @@ class Multi:
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"Clj.conjV {names[0]} {names[1]}"])
         if kind == "static" and owner == "clojure.lang.RT" and name == "mapUniqueKeys":
-            return "pure (Value.mapv [])"
-        if kind == "static" and owner == "clojure.lang.Compiler.FnMethod" and name == "parse":
             binds, names = self.bind_args(args, env, ci)
-            return do_block(binds + [f"FnMethod_parseA call [{names[0]}, {names[1]}, {names[2]}]"])
+            pairs = [f"({names[i]}, {names[i+1]})" for i in range(0, len(names) - 1, 2)]
+            return do_block(binds + [f"pure (Value.mapv [{', '.join(pairs)}])"])
+        if kind == "static" and owner == "clojure.lang.Compiler.FnMethod" and name == "primInterface":
+            return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "registerLocal":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"Clj.ARun.registerLocalV {names[0]} {names[1]} {names[2]} {names[3]}"])
@@ -377,6 +392,8 @@ class Multi:
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "referenceLocal":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"Clj.ARun.referenceLocalV {names[0]}"])
+        if kind == "static" and owner == "clojure.lang.Compiler" and name in ("tagClass", "primClass"):
+            return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "tagOf":
             return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "maybePrimitiveType":
@@ -397,6 +414,11 @@ class Multi:
                 binds, names = self.bind_args(args, env, ci)
                 fn = "Clj.ARun.setMethod" if fld == "METHOD" else "Clj.ARun.setNextLocal"
                 return do_block(binds + [f"{fn} {names[0]}"])
+            if name in ("set", "setDynamic") and len(args) == 1 and fld in (
+                    "LOOP_LOCALS", "CLEAR_PATH", "CLEAR_ROOT", "CLEAR_SITES", "NO_RECUR",
+                    "METHOD_RETURN_CONTEXT"):
+                binds, names = self.bind_args(args, env, ci)
+                return do_block(binds + ["pure Value.nil"])
             if name == "valAt" and recv0.get("op") == "name" and recv0.get("name") == "specials":
                 binds, names = self.bind_args(args, env, ci)
                 return do_block(binds + [
@@ -450,6 +472,8 @@ class Multi:
             if name in ("getNamespace", "getName") and len(args) == 0:
                 fld = "ns" if name == "getNamespace" else "name"
                 return do_block([f"let r ← ({target})", f"pure (Clj.symbolField r {lq(fld)})"])
+            if name == "isPrimitive" and len(args) == 0:
+                return "pure (Value.bool false)"
             if name == "getClass" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "pure (Clj.classOfV r)"])
             if name == "intern" and len(args) == 0:
@@ -502,7 +526,8 @@ class Multi:
             if owner == "clojure.lang.RT" and name == "map":
                 if len(args) == 1:
                     return do_block(binds + [f"Clj.mapFromArray {names[0]}"])
-                return "pure (Value.mapv [])"
+                pairs = [f"({names[i]}, {names[i+1]})" for i in range(0, len(names) - 1, 2)]
+                return do_block(binds + [f"pure (Value.mapv [{', '.join(pairs)}])"])
             if owner == "clojure.lang.RT" and name == "meta":
                 return "pure Value.nil"
             if owner == "clojure.lang.RT" and name == "seq":
@@ -576,6 +601,8 @@ class Multi:
         cls = e["class"]
         if cls == "java.util.ArrayList":
             return "pure (Value.vec [])"
+        if cls == "java.util.IdentityHashMap":
+            return "pure (Value.mapv [])"
         if cls == "clojure.lang.Compiler.PathNode":
             return f'pure (Value.jobj {lq(cls)} [])'
         if cls == "clojure.lang.Compiler.LocalBindingExpr":
@@ -630,13 +657,14 @@ class Multi:
         if op in ("CONDITIONAL_AND", "CONDITIONAL_OR"):
             a = self.expr(left, env, ci)
             b = self.expr(right, env, ci)
+            xv, pv, yv, qv = self.tmp("andx"), self.tmp("andp"), self.tmp("andy"), self.tmp("andq")
             if op == "CONDITIONAL_AND":
-                return (f"(do\n  let x ← ({a})\n  let p ← Clj.asBool x\n  if p then\n"
-                        f"    (do\n      let y ← ({b})\n      let q ← Clj.asBool y\n      pure (Value.bool q))\n"
+                return (f"(do\n  let {xv} ← ({a})\n  let {pv} ← Clj.asBool {xv}\n  if {pv} then\n"
+                        f"    (do\n      let {yv} ← ({b})\n      let {qv} ← Clj.asBool {yv}\n      pure (Value.bool {qv}))\n"
                         f"  else pure (Value.bool false))")
-            return (f"(do\n  let x ← ({a})\n  let p ← Clj.asBool x\n  if p then\n"
+            return (f"(do\n  let {xv} ← ({a})\n  let {pv} ← Clj.asBool {xv}\n  if {pv} then\n"
                     f"    pure (Value.bool true)\n  else\n"
-                    f"    (do\n      let y ← ({b})\n      let q ← Clj.asBool y\n      pure (Value.bool q)))")
+                    f"    (do\n      let {yv} ← ({b})\n      let {qv} ← Clj.asBool {yv}\n      pure (Value.bool {qv})))")
         binds, names = self.bind_args([left, right], env, ci)
         a, b = names
         if op in ("EQUAL_TO", "NOT_EQUAL_TO"):
@@ -972,7 +1000,28 @@ class Multi:
                     body, f"{idx} := {idx} + 1"]), 2)])
             return do_block([loop, self.seq(rest, env, ci, ctor, fallthrough)])
         if op in ("break", "continue"):
+            if getattr(self, "switch_depth", 0) > 0:
+                return "pure ()"
             return do_block([f'let _ ← (Clj.externalV "Java {op}")'])
+        if op == "switch":
+            sv = self.tmp("switchv")
+            cases = s.get("cases", [])
+            default = [c for c in cases if c.get("is-default")]
+            normal = [c for c in cases if not c.get("is-default")]
+            self.switch_depth = getattr(self, "switch_depth", 0) + 1
+            pre = [f"let {sv} ← ({self.expr(s['expr'], env, ci)})"]
+            chain = self.seq((default[0].get("stmts", []) if default else []), env, ci, ctor, fallthrough)
+            for c in reversed(normal):
+                body = self.seq(c.get("stmts", []), env, ci, ctor, "pure ()")
+                conds = []
+                for lab in c.get("labels", []):
+                    lv = self.tmp("labelv")
+                    pre.append(f"let {lv} ← ({self.expr(lab, env, ci)})")
+                    conds.append(f"Clj.identicalV {sv} {lv}")
+                cond = " || ".join(conds) if conds else "false"
+                chain = f"if {cond} then\n{indent(body, 2)}\nelse\n{indent(chain, 2)}"
+            self.switch_depth -= 1
+            return do_block(pre + [chain, self.seq(rest, env, ci, ctor, fallthrough)])
         if op == "try":
             body = s.get("body", {})
             stmts = body.get("stmts", []) if body.get("op") == "block" else [body]
@@ -1094,32 +1143,6 @@ class Multi:
             for n, m in sorted([(n, m) for n, m in ci.methods if not m.get("constructor")],
                                key=lambda nm: len(nm[1]["params"]), reverse=True):
                 methods.append(self.method_text(n, m, ci))
-        if self.stateful:
-            methods.append("""partial def FnMethod_parseA (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
-  let objx := args.getD 0 Value.nil
-  let form := args.getD 1 Value.nil
-  let rettag := args.getD 2 Value.nil
-  let parms ← Clj.firstV form
-  let bodyForms ← Clj.nextV form
-  let ps ← Clj.seqList parms
-  let mut locals : List Value := []
-  for p in ps do
-    let lb ← Clj.ARun.registerLocalV p Value.nil Value.nil (Value.bool true)
-    locals := locals ++ [lb]
-  let meth0 := Value.jobj "clojure.lang.Compiler.FnMethod"
-    [("reqParms", Value.vec locals), ("body", Value.nil), ("restParm", Value.nil),
-     ("usesThis", Value.bool false), ("prim", Value.nil), ("locals", Value.nil),
-     ("argLocals", Value.vec locals), ("maxLocal", Value.long 0)]
-  let _ ← Clj.ARun.setMethod meth0
-  let bfs ← Clj.seqList bodyForms
-  let mut exprs : List Value := []
-  for bf in bfs do
-    let e ← Compiler_analyze_3 call [Value.kw "RETURN", bf, Value.nil]
-    exprs := exprs ++ [e]
-  let bodyExpr ← BodyExpr_new call [Value.vec exprs]
-  let meth ← Clj.jset meth0 "body" bodyExpr
-  let _ ← Clj.ARun.setMethod meth
-  pure meth""")
         if self.partial_methods:
             lines.append("mutual")
             for text in methods:

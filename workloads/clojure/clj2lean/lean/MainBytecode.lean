@@ -1,4 +1,5 @@
 import Clj.Bytecode
+import Clj.Classfile
 import CompilerAnalyzeGen
 import Clj.Reader
 
@@ -76,3 +77,4 @@ def main : IO Unit := do
       IO.println "objexpr-class ERR"
       IO.println "objexpr-recorded ERR"
   IO.println ("objexpr-methods " ++ hex (objExprClassBytes "clj/lean/Probe"))
+  IO.println ("const-fn " ++ hex (constFnClassBytes 42))

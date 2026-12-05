@@ -7,6 +7,8 @@ import Clj.ExprEval
 import Clj.LanguageProofs
 import Clj.SemanticProofs
 import Clj.RealWorldProofs
+import Clj.Bytecode
+import Clj.Classfile
 import Clj.BytecodeProofs
 import Clj.ConcurrentProofs
 import Clj.DynamicClassLoader

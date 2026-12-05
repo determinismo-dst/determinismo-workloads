@@ -1,0 +1,109 @@
+# Clojure in Lean 4 — report
+
+Pinned source: `/Users/pfeodrippe/dev/clojure` (`CLOJURE_HOME`), the Clojure JVM tree used by the
+front end. The replica is built mechanically where possible: `java2lean` lowers javac's attributed
+AST, and `clj2lean` uses the real `Compiler.analyze` as the front end for the Clojure-side
+analyzer. Hand-written Lean is confined to the runtime model, the class-file encoder, and the
+proof modules.
+
+## What is done
+
+### Runtime and reader
+
+- values, equality, Murmur3 `hash`/`hasheq`, UTF-16 strings and `Character` values;
+- maps, vectors, lists, sets, arrays, `MapEntry`, `PersistentArrayMap` operations;
+- dynamic Var bindings as a stack, plus a thread-indexed model in `Clj/ConcurrentProofs.lean`;
+- reader model for 32 forms, 8 macro forms, 7 I/O cases, 10 stateful cases;
+- PushbackReader read/unread state and an explicit failed-read transition.
+
+### Analyzer and compiler
+
+- mechanically translated analyzer paths for literals, collections, quote/do, invocation,
+  `fn*`/`let*`/`letfn*`, `if`, monitor/throw/try, `def`, and user macros through a World-backed
+  Var/Namespace state;
+- `FnMethod.parse`, `FnMethod.emit`, `FnMethod.doEmit`, `FnMethod` getters;
+- `ObjExpr.compile`, `ObjExpr.ctorTypes`, class/field/method recording, and method-body
+  assembly;
+- 85/85 analyzer/emit cases against the JVM, including the compiled class's class/field/method
+  visit sequence read back with ASM `ClassReader`.
+
+### Code generation
+
+- the class-file encoder emits real `CAFEBABE` classes: literals, an identity-function body,
+  `FnMethod.doEmit` recorder output, and the `__meta` field plus constructor/`meta`/`withMeta`/
+  `<clinit>` methods from `ObjExpr.compile`;
+- 64-bit long constants, JVM modified UTF-8 (NUL and emoji), and a modeled
+  `DynamicClassLoader`;
+- 17/17 Lean-produced classes are loaded and invoked on the JVM.
+
+### Proofs
+
+284 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+`#print axioms` check:
+
+| Module | Laws |
+|---|---:|
+| `Clj/RealWorldProofs.lean` | 117 real runtime/World laws |
+| `Clj/RuntimeProofs.lean` | 48 runtime operation laws, including exact JVM `hash` values |
+| `Clj/SemanticProofs.lean` | 45 semantic laws |
+| `Clj/LanguageProofs.lean` | 18 local-frame/World/string laws |
+| `Clj/Proofs.lean` | 9 arithmetic/hash laws |
+| `Clj/BytecodeProofs.lean` | 21 class-file encoder laws |
+| `Clj/ConcurrentProofs.lean` | 14 thread-local binding and failed-read laws |
+| `Clj/DynamicClassLoader.lean` | 5 loader laws |
+| `Clj/ClojureProofs.lean` | 7 translated-Java method laws |
+
+## Real bugs found and fixed
+
+- UTF-16: `(count "😀")` was 1, now 2; string seqs now yield `Character` objects; `charAt`
+  and index arithmetic use UTF-16 code units.
+- `assoc` on vectors, `get` on lists/strings, `rest`/`next` on strings, `nth` of nil.
+- `conj` on maps with a real `MapEntry`; map replacement semantics; `keys`/`vals` of empty maps.
+- `PersistentArrayMap` object operations and `MapEntry` vector indexing.
+- `hash`/`hasheq` was returning Java hash/xor values; now exact Clojure `Util.hasheq` values for
+  long, string, keyword, symbol, vector, list, map, set and double.
+- dynamic-binding `pop` cleared all bindings; now a real stack.
+- class-file `long` constants dropped their high 32 bits; fixed and tested with `2^32`.
+- class-file strings used standard UTF-8; now modified UTF-8 (NUL `C0 80`, CESU-8 emoji).
+- `Type.getObjectType` returned nil and object `getOpcode` produced `ISTORE`; fixed to
+  `Object.<init>` and `ALOAD/ASTORE`.
+
+## REPL examples
+
+`examples/repl.sh` starts the pinned real Clojure REPL; `examples/runtime.clj`,
+`examples/reader.clj` and `examples/compiler.clj` are ordinary Clojure scripts, and
+`examples/README.md` lists the snippets. The behavioural gates below run the same real JVM.
+
+## Verification
+
+```sh
+CLOJURE_CP=... tests/run.sh
+```
+
+reports:
+
+```
+all 9 cases agree
+all 28 cases agree
+reader: all 32 cases agree
+reader-macros: all 8 cases agree
+reader-io: all 7 cases agree
+reader-state: all 10 cases agree
+compiler-analyzer: all 15 cases agree
+compiler-analyze: all 85 cases agree
+compiler-state: all 10 checks agree
+bytecode: all 17 classes ran on the JVM
+runtime: all 54 cases agree
+classloader: loaded clj/lean/Probe bytes=479 classes=1
+```
+
+## Not done
+
+- The general constant-pool/field/method assembler is in `Clj/Classfile.lean`; it currently
+  emits a non-nil constant function body (`(fn* [] 42)` shape). Arbitrary nested function
+  bodies are next.
+- JVM-side `DynamicClassLoader` loading (the model exists; the JVM loads the same bytes through
+  `BytecodeRun`).
+- Most special-form parsers (`var`, `set!`, `new`, host interop, `reify`, `deftype*`, `case*`).
+- Full `clojure.core`, the 50-library corpus, full HAMT/vector trees, complete reader macros,
+  mechanical `PushbackReader` I/O, and compiler-level correctness theorems.

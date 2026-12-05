@@ -49,7 +49,7 @@ translated code and the same cases on real Clojure and compares them.
   operations directly with the JVM (54/54); 117 real-world laws in `Clj/RealWorldProofs.lean`
   and 48 operation laws in `Clj/RuntimeProofs.lean` pin the corrected behavior. The class-file
   encoder also handles 64-bit long constants and JVM modified UTF-8 (NUL and emoji strings);
-  `tests/bytecode_diff.py` loads and runs all 16 Lean-produced classes on the JVM, including five
+  `tests/bytecode_diff.py` loads and runs all 17 Lean-produced classes on the JVM, including five
   classes produced end-to-end by reading a form, running the translated `Compiler.analyze`, and
   lowering the analyzed literal, an identity-function class whose real method body is
   `ALOAD_1; ARETURN`, a class assembled from the translated `FnMethod.doEmit` recorder output,

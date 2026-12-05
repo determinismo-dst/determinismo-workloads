@@ -59,6 +59,7 @@ list: all 12 cases agree
 map: all 11 cases agree
 vector: all 5 cases agree
 var: all 10 cases agree
+world: all 6 cases agree
 ```
 
 The Util slice translates `equals`, `identical`, `hash`, `hashCombine` and `isInteger`. That
@@ -97,11 +98,30 @@ collections are translated:
   small-vector tail (`adopt` + `nth` + `nth` with default); 5 cases. The >32 trie path is an
   explicit external, not a wrong value.
 
-**Var and Namespace** have their first read-only slice: `Var` constructors, `create`, `get`,
-`getRawRoot`, `hasRoot`, `isDynamic`, `setDynamic`, `toString`; `Namespace` constructor, `getName`,
-`toString`; 10 cases. This checks roots, dynamic flags, names and printing across the two classes
-and Symbol. The *mutable* world — thread bindings, `bindRoot`, namespace interning, static
-`Namespace.namespaces`/`Var.dvals` — is not modelled yet; that is the next block.
+**Var and Namespace** have a read-only slice: `Var` constructors, `create`, `get`, `getRawRoot`,
+`hasRoot`, `isDynamic`, `setDynamic`, `toString`; `Namespace` constructor, `getName`, `toString`;
+10 cases. This checks roots, dynamic flags, names and printing across the two classes and Symbol.
+
+**The mutable world** is `clj2lean/lean/Clj/World.lean`: the namespace table, interned vars, var
+roots, the active thread bindings and `Var.rev`, threaded explicitly through
+`namespaceFindOrCreate`, `namespaceIntern`, `varBindRoot`, `varGet`, `varGetRoot`,
+`varHasRoot`, `varIntern`, `varSetDynamic`, `pushBindings` and `popBindings`. The differential
+mutates a root, interns the same var twice, pushes a thread binding, reads the bound value,
+pops it, and checks the root again — 6 cases against the JVM:
+
+```
+root1 => 1
+root2 => 2
+bound => 9
+after-pop => 2
+hasRoot => true
+intern-same-root => 2
+```
+
+This world layer is the runtime's static-state model (hand-written, like the collection
+kernel), not a mechanical translation of `Var`'s `ThreadLocal<Frame>` or `Namespace`'s
+`ConcurrentHashMap`; the read-only Var/Namespace methods above are translated from Java. `RT`'s
+static state is still partial.
 
 ## Not yet
 
@@ -124,8 +144,8 @@ tests/run.sh
 
 ## Order from here
 
-1. **The mutable world** for `Var` thread bindings/roots and `Namespace` interning/static tables,
-   then `RT`, the full vector trie/map hashing, and the reader.
+1. **`RT`'s static state and the full Var thread-binding frame** on this world, then the full
+   vector trie/map hashing and the reader.
 2. `Numbers`' primitive methods (`add`/`minus`/`multiply`/`inc`/`dec`/comparisons) and the rest
    of the kernel.
 3. `LispReader` and `LineNumberingPushbackReader`.

@@ -60,7 +60,7 @@ done
 python3 gen_multi.py --ir "$tmp/Var.json" "$tmp/Namespace.json" \
   --out ../clj2lean/lean --ns VarGen --suite var --main MainVar
 
-(cd ../clj2lean/lean && lake build java-model util-model symbol-model keyword-model list-model map-model vector-model var-model)
+(cd ../clj2lean/lean && lake build java-model util-model symbol-model keyword-model list-model map-model vector-model var-model world-model)
 CLOJURE_CP="$CLOJURE_CP" python3 tests/java_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/util_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/symbol_diff.py
@@ -69,3 +69,4 @@ CLOJURE_CP="$CLOJURE_CP" python3 tests/list_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/map_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/vector_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/var_diff.py
+CLOJURE_CP="$CLOJURE_CP" python3 tests/world_diff.py

@@ -20,15 +20,16 @@ over `Util` and agrees on 12 cases (interning, names/namespaces, equality, both 
 (`Obj`/`ASeq`/`Cons`/`PersistentList`/nested `EmptyList`) agrees on 12 list operations with
 super dispatch and static `EMPTY`; `PersistentArrayMap` agrees on 11 map operations and the small
 `PersistentVector` tail on 5, over Java arrays (new/length/get/set/clone/arraycopy). `Var`/
-`Namespace`'s read-only slice agrees on 10 cases (roots, dynamic flag, names, printing); the
-mutable world is the next block.
+`Namespace`'s read-only slice agrees on 10 cases (roots, dynamic flag, names, printing). The
+mutable world (`Clj/World.lean`: namespace/var tables, roots, thread bindings, rev) now backs
+root mutation, repeated interning and push/pop bindings, 6 cases against the JVM.
 That is M1; Keyword/Var/RT/collections and the reader/analyzer/compiler are next.
 
 ## The layers
 
 | Layer | What it is | Where it is now |
 |---|---|---|
-| **L0 runtime** | `clojure.lang` values and Java classes: `Util`, `Numbers`, `Symbol`, `Keyword`, `Var`, `Namespace`, the persistent collections, `RT`, the reader | Clojure side hand-modeled in `Clj/Rt.lean`; Java side: `MapEntry`, `Util`, `Symbol`, `Keyword`, the list chain, `PersistentArrayMap`, and the small-vector tail, over Java arrays |
+| **L0 runtime** | `clojure.lang` values and Java classes: `Util`, `Numbers`, `Symbol`, `Keyword`, `Var`, `Namespace`, the persistent collections, `RT`, the reader | Clojure side hand-modeled in `Clj/Rt.lean`; Java side: `MapEntry`, `Util`, `Symbol`, `Keyword`, the list chain, `PersistentArrayMap`, the small-vector tail, and read-only Var/Namespace; the mutable static world is `Clj/World.lean` |
 | **L1 reader** | `clojure.lang.LispReader` and `LineNumberingPushbackReader`: text to forms | external (real Clojure) |
 | **L2 macroexpansion** | `clojure.core` macros and `macroexpand1`; user macros | external (real Clojure) |
 | **L3 analyzer** | `Compiler.java`'s special-form parsers, `HostExpr`, `FnExpr`, `LetExpr`, `TryExpr`, etc. | external (real Clojure); its output is `clj2lean`'s IR |
@@ -44,7 +45,7 @@ That is M1; Keyword/Var/RT/collections and the reader/analyzer/compiler are next
    end and `clojure.lang.MapEntry` (fields, constructors, virtual/static calls, `new`) with a
    JVM differential. **Done:** `MapEntry` (2 cases) and `Util`'s
    `equals`/`identical`/`hash`/`hashCombine`/`isInteger` (17 cases), `Symbol` (12) and `Keyword` (5).
-   **Next:** the mutable world for Var/Namespace/RT, the full vector trie and map hashing, then the
+   **Next:** RT's static state and full binding frames, the full vector trie/map hashing, then the
 reader. Gate: the same public operations
    return the same values on the Lean model and on the JVM for a generated corpus.
 2. **M2 — Reader.** Translate `LispReader`, `LineNumberingPushbackReader` and the small I/O

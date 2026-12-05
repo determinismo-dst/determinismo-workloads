@@ -126,6 +126,21 @@ usleep(100000);
 Seen: `g=` printed at `spin`'s address, then SIGSEGV (exit -11/139). Expected: the running thread
 is stopped or its PTU kept alive, so the new PTU cannot replace its code.
 
+- [ ] **C25: `_BitInt(N)` values print as addresses, not numbers**
+  `_BitInt(N)` is a builtin integer, but `ValueDataToString` falls through to the object/address
+  branch: `_BitInt(17) x = 1; x` prints `(_BitInt(17)) @0x...` (a stack address), even when the
+  value is zero. A `_BitInt(17) a[2]` prints `{ @0x..., @0x... }` (element addresses). The cast
+  `(long long)x` prints `(long long) 1`, so the value is correct; only the printer is wrong.
+
+```
+_BitInt(17) x = 1;
+x
+1
+```
+
+Seen: `(_BitInt(17)) @0x16d9e6170`, then `(int) 1`. Expected: `(_BitInt(17)) 1`, then
+`(int) 1`. Control: `(long long)x` → `(long long) 1`, then `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -59,6 +59,9 @@ inductive PV where
   | half
   /-- A `char` array, all its elements. -/
   | charArray (elems : List Char)
+  /-- A scalar `_BitInt(N)`: it is a builtin integer, but the printer falls through to the
+  object/address branch. -/
+  | bitInt (a : Nat)
   /-- Any other pointer or object: its address. -/
   | addr (a : Nat)
   /-- `void`. -/
@@ -143,6 +146,7 @@ def dataToString : PV → Printed
     -- 194-199: a `char` array whose last element is '\0' is printed as the C string at its start.
     if es.getLast? == some '\x00' then .text ("\"" ++ String.ofList (es.takeWhile (· != '\x00')) ++ "\"")
     else .text ("{ " ++ ", ".intercalate (es.map (fun c => "'" ++ c.toString ++ "'")) ++ " }")
+  | .bitInt a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
   | .addr a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
   | .void => .text ""
 
@@ -240,6 +244,21 @@ theorem print_bad_charPtr : print "const char *" (.charPtr (some none)) = .crash
 /-- **A `char` array ending in `'\0'` prints only up to its first `'\0'`** (194-199): `{'a', 0, 'b', 0}`
 prints as `"a"`, the `b` hidden. -/
 theorem print_charArray_hides : print "char[4]" (.charArray ['a', '\x00', 'b', '\x00']) = .text "(char[4]) \"a\"\n" := by
+  decide
+
+/-- **A scalar `_BitInt(N)` prints as a stack address, not its value** (C25): the printer
+classifies it like an object and emits `@0x...`. Even zero prints an address; a `_BitInt` array
+prints the element addresses. -/
+theorem bitInt_prints_address (a : Nat) :
+    dataToString (.bitInt a) = dataToString (.addr a) := rfl
+
+/-- The exact value line for `_BitInt(17) x = 1; x`. -/
+theorem print_bitInt_one :
+    print "_BitInt(17)" (.bitInt 1) = .text "(_BitInt(17)) @0x1\n" := by
+  decide
+
+/-- The control: casting to `long long` prints the value, so the value itself is fine. -/
+theorem print_bitInt_cast : print "long long" (.int 1) = .text "(long long) 1\n" := by
   decide
 
 end ClangRepl.Print

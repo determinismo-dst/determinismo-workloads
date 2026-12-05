@@ -186,6 +186,20 @@ CASES = [
         "expected": "the REPL survives undo and prints `(int) 1`",
     },
     {
+        "name": "bitint-print-address",
+        "theorem": "ClangRepl.Print.print_bitInt_one",
+        "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "
+               "object/address branch: `_BitInt(17) x = 1; x` prints `(_BitInt(17)) @0x...` (a stack "
+               "address), even for zero; a `_BitInt` array prints element addresses. Casting to "
+               "`long long` prints the value, so the value itself is 1.",
+        "lines": ["_BitInt(17) x = 1;", "x", "1"],
+        "control": ["_BitInt(17) x = 1;", "(long long)x", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(_BitInt(17)) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(long long) 1" in out
+                    and "(int) 1" in out,
+        "expected": "`(_BitInt(17)) 1`",
+    },
+    {
         "name": "undo-reuses-code-under-live-thread",
         "theorem": "ClangRepl.RuntimeProps.c23_reuse_swaps_running_code",
         "doc": "A JIT-started pthread spins in `spin`. `%undo` removes spin's PTU but the detached "

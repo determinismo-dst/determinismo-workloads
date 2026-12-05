@@ -225,3 +225,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.erase_unhook_sem_live
 #print axioms Diff.lastOr_mem_or
 #print axioms Diff.erase_sem
+#print axioms ClangRepl.Print.print_bitInt_one
+#print axioms ClangRepl.Print.print_bitInt_cast
+#print axioms ClangRepl.Print.bitInt_prints_address

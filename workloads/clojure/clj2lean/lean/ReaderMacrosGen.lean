@@ -25,6 +25,20 @@ def WrappingReader_new (call : Value → String → List Value → Run Value) (a
   | 1 => WrappingReader__init_ call this args
   | _ => pure this
 
+def VarReader__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.LispReader.VarReader/<init>" args.length)
+  else
+    do
+      let this ← (pure this)
+      pure this
+
+def VarReader_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  let this := Value.jobj "clojure.lang.LispReader.VarReader" []
+  match args.length with
+  | 0 => VarReader__init_ call this args
+  | _ => pure this
+
 def ListReader__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then
     .error (.arity "clojure.lang.LispReader.ListReader/<init>" args.length)
@@ -102,6 +116,30 @@ def WrappingReader_invoke (call : Value → String → List Value → Run Value)
           Clj.readerReadOne a0)
         do
           let a0 ← (Clj.jfield this "sym")
+          let a1 ← (pure o)
+          Clj.listV [a0, a1]
+
+def VarReader_invoke (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 4 then
+    .error (.arity "clojure.lang.LispReader.VarReader/invoke" args.length)
+  else
+    let reader := args.getD 0 Value.nil
+    let quote := args.getD 1 Value.nil
+    let opts := args.getD 2 Value.nil
+    let pendingForms := args.getD 3 Value.nil
+    do
+      let r ← (pure reader)
+      do
+        let o ← (do
+          let a0 ← (pure r)
+          let a1 ← (pure (Value.bool true))
+          let a2 ← (pure Value.nil)
+          let a3 ← (pure (Value.bool true))
+          let a4 ← (pure opts)
+          let a5 ← (pure Value.nil)
+          Clj.readerReadOne a0)
+        do
+          let a0 ← (pure (Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "var"), ("_hasheq", Value.long 0), ("_meta", Value.nil), ("_str", Value.nil)]))
           let a1 ← (pure o)
           Clj.listV [a0, a1]
 
@@ -336,6 +374,7 @@ partial def javaCallAt (call : Value → String → List Value → Run Value)
     (cls : String) (recv : Value) (name : String) (args : List Value) : Option (Run Value) :=
   match cls, name with
   | "clojure.lang.LispReader.WrappingReader", "invoke" => some (WrappingReader_invoke call recv args)
+  | "clojure.lang.LispReader.VarReader", "invoke" => some (VarReader_invoke call recv args)
   | "clojure.lang.LispReader.ListReader", "invoke" => some (ListReader_invoke call recv args)
   | "clojure.lang.LispReader.VectorReader", "invoke" => some (VectorReader_invoke call recv args)
   | "clojure.lang.LispReader.MapReader", "invoke" => some (MapReader_invoke call recv args)

@@ -34,3 +34,6 @@ def main : IO Unit := do
   let readerSet := Value.jobj "java.io.PushbackReader" [("text", Value.str "1}")]
   let sr := ReaderMacrosGen.SetReader_new call []
   row "set-reader" (bindV sr (fun s => call s "invoke" [readerSet, Value.nil, Value.nil, Value.nil]))
+  let readerVar := Value.jobj "java.io.PushbackReader" [("text", Value.str "x")]
+  let vr := ReaderMacrosGen.VarReader_new call []
+  row "var-reader" (bindV vr (fun v => call v "invoke" [readerVar, Value.nil, Value.nil, Value.nil]))

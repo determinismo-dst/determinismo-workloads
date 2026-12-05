@@ -26,5 +26,7 @@ public final class ReaderMacrosRun {
         row("map-reader", m.invoke(reader(":a 1}"), null, null, null));
         LispReader.SetReader st = new LispReader.SetReader();
         row("set-reader", st.invoke(reader("1}"), null, null, null));
+        LispReader.VarReader vr = new LispReader.VarReader();
+        row("var-reader", vr.invoke(reader("x"), null, null, null));
     }
 }

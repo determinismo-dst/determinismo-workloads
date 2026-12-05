@@ -53,6 +53,7 @@ SUITE = {
     "clojure.lang.LispReader.ListReader": {"<init>/0", "invoke/4"},
     "clojure.lang.LispReader.MapReader": {"<init>/0", "invoke/4"},
     "clojure.lang.LispReader.SetReader": {"<init>/0", "invoke/4"},
+    "clojure.lang.LispReader.VarReader": {"<init>/0", "invoke/4"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -221,6 +222,8 @@ class Multi:
         key = f"{owner}/{name}"
         if key == "clojure.lang.PersistentList/EMPTY":
             return "pure (Value.lst [])"
+        if key == "clojure.lang.LispReader/THE_VAR":
+            return 'pure (Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "var"), ("_hasheq", Value.long 0), ("_meta", Value.nil), ("_str", Value.nil)])' 
         if key == "clojure.lang.PersistentArrayMap/EMPTY":
             return f"pure {self.ns}.PersistentArrayMap_EMPTY"
         if key == "clojure.lang.PersistentVector/EMPTY_NODE":
@@ -686,7 +689,10 @@ class Multi:
                  '  row "map-reader" (bindV mr (fun m => call m "invoke" [readerMap, Value.nil, Value.nil, Value.nil]))',
                  '  let readerSet := Value.jobj "java.io.PushbackReader" [("text", Value.str "1}")]',
                  '  let sr := ' + ns + '.SetReader_new call []',
-                 '  row "set-reader" (bindV sr (fun s => call s "invoke" [readerSet, Value.nil, Value.nil, Value.nil]))']
+                 '  row "set-reader" (bindV sr (fun s => call s "invoke" [readerSet, Value.nil, Value.nil, Value.nil]))',
+                 '  let readerVar := Value.jobj "java.io.PushbackReader" [("text", Value.str "x")]',
+                 '  let vr := ' + ns + '.VarReader_new call []',
+                 '  row "var-reader" (bindV vr (fun v => call v "invoke" [readerVar, Value.nil, Value.nil, Value.nil]))']
         return "\n".join(lines) + "\n"
 
     def var_main(self):

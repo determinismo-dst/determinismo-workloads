@@ -73,39 +73,25 @@ def undoFuel : Nat := 20000
 
 def undoCall (f : Fn) (args : List Val) : M Val := run undoExt undoFuel f args
 
-/-- Make a list whose sentinel is `lst`, with one 32-byte node per TU pointer in `tus` (first
-to last). The nodes' `TheModule` pointers are null. -/
+/-- Make a list whose sentinel is `lst`, one 32-byte node per TU pointer in `tus` (first to
+last). Each node's `TheModule` is null. The nodes are allocated in order and linked as they are
+made, so the recursion is on `tus` (the layout is the same as libstdc++'s `list`). -/
 def buildList (lst : Val) (tus : List Val) : M Unit := do
   store lst .ptr lst
   store (← ptrAdd lst 8) .ptr lst
   store (← ptrAdd lst 16) (.int 8 false) (.int tus.length)
-  let rec allocNodes : Nat → M (List Val)
-    | 0 => pure []
-    | k + 1 => do
+  let rec go : Val → List Val → M Unit
+    | prev, [] => do
+      store (← ptrAdd prev 0) .ptr lst
+      store (← ptrAdd lst 8) .ptr prev
+    | prev, t :: ts => do
       let node ← alloc 32 "PTU node"
       memset node 0 32
-      let rest ← allocNodes k
-      pure (node :: rest)
-  let nodes ← allocNodes tus.length
-  let rec link : Val → List Val → List Val → M Unit
-    | prev, [], _ => do store (← ptrAdd lst 8) .ptr prev
-    | prev, node :: ns, tu :: rest => do
-      store node .ptr (← match ns with
-        | [] => pure lst
-        | n :: _ => pure n)
-      store (← ptrAdd node 8) .ptr prev
-      store (← ptrAdd node 16) .ptr tu
       store (← ptrAdd prev 0) .ptr node
-      link node ns rest
-    | _, _, _ => pure ()
-  match nodes with
-  | [] => do
-    store lst .ptr lst
-    store (← ptrAdd lst 8) .ptr lst
-  | n :: _ => do
-    store lst .ptr n
-    link lst nodes tus
-  pure ()
+      store (← ptrAdd node 8) .ptr prev
+      store (← ptrAdd node 16) .ptr t
+      go node ts
+  go lst tus
 
 /-- A fake `clang::Interpreter`: zeroed 96 bytes, a list at +56 over `tus`, `InitPTUSize` at
 +80, no executor, and a fake parser at +24 whose +8 is `pending` (the failed input's module). -/

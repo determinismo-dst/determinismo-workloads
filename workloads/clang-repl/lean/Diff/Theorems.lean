@@ -1,5 +1,6 @@
 import Diff.Value
 import Diff.ListProps
+import Diff.InterpProps
 import Diff.Reduced
 import Diff.DriverTheorems
 import Diff.Undo
@@ -140,6 +141,11 @@ theorem gen_refines_cases :
 #print axioms gen_list_pop_back_one
 #print axioms gen_list_empty_two
 #print axioms gen_list_empty_nil
+
+-- InterpProps.lean: generated PTU-size state functions
+#print axioms gen_effective_3_1
+#print axioms gen_effective_2_2
+#print axioms gen_markUserCodeStart_two
 
 -- DriverTheorems.lean: the reduced, separately translated driver
 #print axioms driver_blank

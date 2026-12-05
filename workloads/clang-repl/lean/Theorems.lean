@@ -1,3 +1,4 @@
+import Diff.UndoRefine15
 import Diff.UndoRefine14
 import Diff.UndoRefine13
 import Diff.UndoRefine12
@@ -196,3 +197,4 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.NodesRep.lastNext
 #print axioms Diff.lastOr_cons_cons
 #print axioms Diff.lastOr_default_irrel
+#print axioms Diff.unhook_three

@@ -40,9 +40,11 @@ The main ones:
   `statement_before_error_runs_later`: what a failed input leaves, what `Undo` takes away.
 - `Print.longDouble_mismatched`, `print_bad_charPtr`, `print_nullptr`.
 - `Session.undo_after_blank_line`, `stmt_before_error_runs_later`, `reject_fails_next`,
-  `define_continuation`, beside `undo_documented` and `fail_documented` (the documented cases).
+  `define_continuation`, `help_documented`, `lib_noarg_documented`, `bad_percent_documented`,
+  `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
+  cases).
 
-`Theorems.lean` lists all 109 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 113 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2

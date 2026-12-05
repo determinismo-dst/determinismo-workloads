@@ -131,6 +131,32 @@ theorem undo_documented :
     outputs ["int a = 1; a", "%undo", "a"] = [.out "(int) 1\n", .err "error: Parsing failed."] := by
   decide
 
+/-- `%help` writes the four documented command lines (ClangRepl.cpp 396-400). -/
+theorem help_documented :
+    outputs ["%help"] =
+      [.out "%help\t\tlist clang-repl %commands\n%undo\t\tundo the previous input\n%lib\t<path>\tlink a dynamic library\n%quit\t\texit clang-repl\n"] := by
+  decide
+
+/-- A bare `%lib` prints the documented one-argument error (ClangRepl.cpp 401-405). -/
+theorem lib_noarg_documented :
+    outputs ["%lib"] =
+      [.err "error: %lib expects 1 argument: the path to a dynamic library\n"] := by
+  decide
+
+/-- An unknown `%` command prints the invalid-command error with the input quoted
+(ClangRepl.cpp 409-415). -/
+theorem bad_percent_documented :
+    outputs ["%nope"] =
+      [.err "error: Invalid % command \"%nope\", use \"%help\" to list commands\n"] := by
+  decide
+
+/-- `%help` does not disturb the interpreter: a declaration before it is still usable after it. -/
+theorem help_keeps_declarations :
+    outputs [declA, "%help", useA] =
+      [.out "%help\t\tlist clang-repl %commands\n%undo\t\tundo the previous input\n%lib\t<path>\tlink a dynamic library\n%quit\t\texit clang-repl\n",
+       .out "(int) 1\n"] := by
+  decide
+
 /-- **A blank line before `%undo` makes it undo the blank line**: an empty input is parsed into an
 empty partial translation unit and registered like any other (ClangRepl.cpp 387-418 sends it to
 `ParseAndExecute`; nothing in `Interpreter::Parse` skips it), so `%undo` removes that one and `a`

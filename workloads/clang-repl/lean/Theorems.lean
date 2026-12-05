@@ -109,6 +109,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Session.reject_fails_next
 #print axioms ClangRepl.Session.reject_control
 #print axioms ClangRepl.Session.define_continuation
+#print axioms ClangRepl.Session.help_documented
+#print axioms ClangRepl.Session.lib_noarg_documented
+#print axioms ClangRepl.Session.bad_percent_documented
+#print axioms ClangRepl.Session.help_keeps_declarations
 
 -- Ptu.lean (C13/C14's general mechanism)
 #print axioms ClangRepl.Interp.parseItems_ptus

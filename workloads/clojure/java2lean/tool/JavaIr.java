@@ -299,16 +299,26 @@ public final class JavaIr {
             case IDENTIFIER: {
                 IdentifierTree id = (IdentifierTree) e;
                 Element el = trees.getElement(p);
+                boolean st = el != null && el.getModifiers().contains(Modifier.STATIC);
+                String own = "";
+                if (el instanceof VariableElement && el.getEnclosingElement() instanceof TypeElement)
+                    own = ((TypeElement) el.getEnclosingElement()).getQualifiedName().toString();
                 return "{\"op\":\"name\",\"name\":" + q(id.getName().toString())
                     + ",\"kind\":" + q(el == null ? "unresolved" : el.getKind().name())
+                    + ",\"static\":" + st + ",\"owner\":" + q(own)
                     + ",\"type\":" + q(type(e, p))
                     + ",\"line\":" + line(e) + "}";
             }
             case MEMBER_SELECT: {
                 MemberSelectTree ms = (MemberSelectTree) e;
                 Element el = trees.getElement(p);
+                boolean st = el != null && el.getModifiers().contains(Modifier.STATIC);
+                String own = "";
+                if (el instanceof VariableElement && el.getEnclosingElement() instanceof TypeElement)
+                    own = ((TypeElement) el.getEnclosingElement()).getQualifiedName().toString();
                 return "{\"op\":\"select\",\"name\":" + q(ms.getIdentifier().toString())
                     + ",\"kind\":" + q(el == null ? "unresolved" : el.getKind().name())
+                    + ",\"static\":" + st + ",\"owner\":" + q(own)
                     + ",\"expr\":" + expr(ms.getExpression(), new TreePath(p, ms.getExpression()))
                     + ",\"type\":" + q(type(e, p))
                     + ",\"line\":" + line(e) + "}";

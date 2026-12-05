@@ -48,10 +48,12 @@ java2lean: translated 6 methods of clojure.lang.MapEntry
 java2lean: translated 5 methods of clojure.lang.Util
 java2lean: translated 10 methods of clojure.lang.Symbol
 java2lean: translated 6 methods of clojure.lang.Keyword
+java2lean: translated 5 classes, 37 methods of the list chain
 java: all 2 cases agree
 util: all 17 cases agree
 symbol: all 12 cases agree
 keyword: all 5 cases agree
+list: all 12 cases agree
 ```
 
 The Util slice translates `equals`, `identical`, `hash`, `hashCombine` and `isInteger`. That
@@ -73,12 +75,18 @@ static intern table (a `ConcurrentHashMap` of weak references) is not modelled y
 differential builds a Keyword from an interned Symbol, which is the same value `Keyword.intern`
 returns.
 
+The list slice is the first **multi-class** translation (`gen_multi.py`): `Obj`, `ASeq`, `Cons`,
+`PersistentList` and the nested `EmptyList` in one module, with a class registry, field layout
+across inheritance, super-method dispatch, constructors/super constructors, the static
+`PersistentList.EMPTY`, and `RT.count` for cons cells. It agrees on 12 cases: `first`, `count`,
+`next`, `more`, `peek`, `pop`, `empty`, `cons`, and a `Cons` over the list.
+
 ## Not yet
 
-Interfaces and cross-class dispatch (the generator currently translates one class per module),
-static fields and class initialization, arbitrary `equals`/`hashCode` for Clojure types,
-comparisons, arrays, `try`/`catch`/`throw`, reflection, ASM, the reader and the compiler. Each is
-a rule, not a guess; an unmodeled call is an explicit external that stops the run.
+Interfaces beyond the translated list classes, `Vector`/`Map` (arrays, hash structures), static
+class initialization and mutable static state, arbitrary `equals`/`hashCode` for Clojure types,
+arrays, `try`/`catch`/`throw`, reflection, ASM, the reader and the compiler. Each is a rule, not a
+guess; an unmodeled call is an explicit external that stops the run.
 
 ## Running
 
@@ -94,10 +102,8 @@ tests/run.sh
 
 ## Order from here
 
-1. **Keyword** (interner as an explicit native/world for now), then `Var`, `Namespace`, `RT`
-   and the persistent collections. The generator is one class per module with explicit imports
-   (`SymbolGen` imports `UtilGen`); a full class registry with inheritance and a shared dispatcher
-   comes with `RT`/`Compiler`, where the cross-class graph is dense.
+1. **Vectors and maps**: `PersistentVector` (arrays) and `PersistentArrayMap` (arrays, hashing),
+   on the multi-class registry the list chain established, then `Var`/`Namespace`/`RT`.
 2. `Numbers`' primitive methods (`add`/`minus`/`multiply`/`inc`/`dec`/comparisons) and the rest
    of the kernel.
 3. `LispReader` and `LineNumberingPushbackReader`.

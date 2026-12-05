@@ -21,8 +21,9 @@ translated code and the same cases on real Clojure and compares them.
   itself: javac's attributed AST for `clojure.lang.MapEntry` and `clojure.lang.Util`, lowered to
   Lean objects, with a JVM differential. It agrees on both MapEntry cases, all 17 Util cases
   (equality, identity, hash, `hashCombine`, `isInteger`) and all 12 Symbol cases (interning,
-  names/namespaces, equality, both hashes, string cache) and all 5 Keyword cases (names,
-  hash/hasheq, printing).
+  names/namespaces, equality, both hashes, string cache), all 5 Keyword cases (names,
+  hash/hasheq, printing), and all 12 list cases (`Obj`/`ASeq`/`Cons`/`PersistentList`, super
+  dispatch, static `EMPTY`).
 - The kernel example (`examples/total.clj`: `reduce` with `+` as a value, an anonymous `map`
   lambda, `filter`, `if`, `let`, vectors) agrees on all 9 cases.
 - The first real consumer, `examples/set_slice.clj` over `clojure.set`, translated from

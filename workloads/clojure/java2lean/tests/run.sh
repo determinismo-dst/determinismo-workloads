@@ -36,8 +36,16 @@ python3 gen.py --ir "$tmp/keyword.json" --out ../clj2lean/lean \
   --methods '<init>/1,hashCode/0,hasheq/0,toString/0,getNamespace/0,getName/0' \
   --ns KeywordGen --suite keyword --main MainKeyword
 
-(cd ../clj2lean/lean && lake build java-model util-model symbol-model keyword-model)
+# Lists: multi-class, inheritance and super dispatch, nested EmptyList, static EMPTY.
+for c in Obj ASeq Cons PersistentList; do
+  tool/run.sh "$CLOJURE_HOME/src/jvm/clojure/lang/$c.java" "$tmp/$c.json"
+done
+python3 gen_multi.py --ir "$tmp/Obj.json" "$tmp/ASeq.json" "$tmp/Cons.json" "$tmp/PersistentList.json" \
+  --out ../clj2lean/lean --ns ListGen --main MainList
+
+(cd ../clj2lean/lean && lake build java-model util-model symbol-model keyword-model list-model)
 CLOJURE_CP="$CLOJURE_CP" python3 tests/java_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/util_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/symbol_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/keyword_diff.py
+CLOJURE_CP="$CLOJURE_CP" python3 tests/list_diff.py

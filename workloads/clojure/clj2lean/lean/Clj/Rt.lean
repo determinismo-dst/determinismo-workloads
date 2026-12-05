@@ -358,6 +358,22 @@ def countV : Value → Run Value
   | .str s => pure (.long s.length)
   | _ => .error (.type "count")
 
+partial def javaCountV : Value → Run Value
+  | .jobj cls fs =>
+      if cls == "clojure.lang.PersistentList" then
+        match fs.find? (fun (n, _) => n == "_count") with
+        | some (_, v) => pure v
+        | none => .error (.type "PersistentList without _count")
+      else if cls == "clojure.lang.Cons" then do
+        let more := ((fs.find? (fun (n, _) => n == "_more")).map (fun (_, v) => v)).getD Value.nil
+        let n ← javaCountV more
+        let i ← asLong n
+        pure (.long (i + 1))
+      else if cls == "clojure.lang.PersistentList.EmptyList" then
+        pure (.long 0)
+      else .error (.type s!"RT.count on {cls}")
+  | v => countV v
+
 def firstV : Value → Run Value
   | .nil => pure .nil
   | .vec [] => pure .nil

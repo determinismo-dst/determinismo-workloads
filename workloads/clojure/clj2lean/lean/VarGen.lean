@@ -140,12 +140,12 @@ def Var_toString (call : Value → String → List Value → Run Value) (this : 
     .error (.arity "clojure.lang.Var/toString" args.length)
   else
     do
-      let c ← (do
+      let condv1 ← (do
         let a0 ← (Clj.jfield this "ns")
         let a1 ← (pure Value.nil)
         pure (Value.bool ((!Clj.identicalV a0 a1))))
-      let b ← Clj.asBool c
-      if b then
+      let condb2 ← Clj.asBool condv1
+      if condb2 then
         do
           let a0 ← (do
             let a0 ← (do
@@ -212,13 +212,13 @@ def Var_get (call : Value → String → List Value → Run Value) (this : Value
     .error (.arity "clojure.lang.Var/get" args.length)
   else
     do
-      let c ← (do
+      let condv3 ← (do
         let x ← (do
           pure (Value.bool false))
         let b ← Clj.asBool x
         pure (Value.bool (!b)))
-      let b ← Clj.asBool c
-      if b then
+      let condb4 ← Clj.asBool condv3
+      if condb4 then
         Clj.jfield this "root"
       else
         do

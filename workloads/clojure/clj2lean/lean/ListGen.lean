@@ -223,12 +223,12 @@ def ASeq_more (call : Value → String → List Value → Run Value) (this : Val
         let r ← (pure this)
         Clj.nextV r)
       do
-        let c ← (do
+        let condv1 ← (do
           let a0 ← (pure s)
           let a1 ← (pure Value.nil)
           pure (Value.bool (Clj.identicalV a0 a1)))
-        let b ← Clj.asBool c
-        if b then
+        let condb2 ← Clj.asBool condv1
+        if condb2 then
           pure ListGen.PersistentList_EMPTY
         else
           pure s
@@ -239,14 +239,14 @@ def Cons_withMeta (call : Value → String → List Value → Run Value) (this :
   else
     let meta_ := args.getD 0 Value.nil
     do
-      let c ← (do
+      let condv3 ← (do
         let a0 ← (do
           let r ← (pure this)
           pure Value.nil)
         let a1 ← (pure meta_)
         pure (Value.bool (Clj.identicalV a0 a1)))
-      let b ← Clj.asBool c
-      if b then
+      let condb4 ← Clj.asBool condv3
+      if condb4 then
         pure this
       else
         do
@@ -276,12 +276,12 @@ def Cons_more (call : Value → String → List Value → Run Value) (this : Val
     .error (.arity "clojure.lang.Cons/more" args.length)
   else
     do
-      let c ← (do
+      let condv5 ← (do
         let a0 ← (Clj.jfield this "_more")
         let a1 ← (pure Value.nil)
         pure (Value.bool (Clj.identicalV a0 a1)))
-      let b ← Clj.asBool c
-      if b then
+      let condb6 ← Clj.asBool condv5
+      if condb6 then
         pure ListGen.PersistentList_EMPTY
       else
         Clj.jfield this "_more"
@@ -317,14 +317,14 @@ def EmptyList_withMeta (call : Value → String → List Value → Run Value) (t
   else
     let meta_ := args.getD 0 Value.nil
     do
-      let c ← (do
+      let condv7 ← (do
         let a0 ← (pure meta_)
         let a1 ← (do
           let r ← (pure this)
           pure Value.nil)
         pure (Value.bool ((!Clj.identicalV a0 a1))))
-      let b ← Clj.asBool c
-      if b then
+      let condb8 ← Clj.asBool condv7
+      if condb8 then
         do
           let a0 ← (pure meta_)
           EmptyList_new call [a0]
@@ -402,12 +402,12 @@ def PersistentList_withMeta (call : Value → String → List Value → Run Valu
   else
     let meta_ := args.getD 0 Value.nil
     do
-      let c ← (do
+      let condv9 ← (do
         let a0 ← (pure meta_)
         let a1 ← (Clj.jfield this "_meta")
         pure (Value.bool ((!Clj.identicalV a0 a1))))
-      let b ← Clj.asBool c
-      if b then
+      let condb10 ← Clj.asBool condv9
+      if condb10 then
         do
           let a0 ← (pure meta_)
           let a1 ← (Clj.jfield this "_first")
@@ -428,12 +428,12 @@ def PersistentList_next (call : Value → String → List Value → Run Value) (
     .error (.arity "clojure.lang.PersistentList/next" args.length)
   else
     do
-      let c ← (do
+      let condv11 ← (do
         let a0 ← (Clj.jfield this "_count")
         let a1 ← (pure (Value.long 1))
         pure (Value.bool (Clj.identicalV a0 a1)))
-      let b ← Clj.asBool c
-      if b then
+      let condb12 ← Clj.asBool condv11
+      if condb12 then
         pure Value.nil
       else
         Clj.jfield this "_rest"
@@ -451,12 +451,12 @@ def PersistentList_pop (call : Value → String → List Value → Run Value) (t
     .error (.arity "clojure.lang.PersistentList/pop" args.length)
   else
     do
-      let c ← (do
+      let condv13 ← (do
         let a0 ← (Clj.jfield this "_rest")
         let a1 ← (pure Value.nil)
         pure (Value.bool (Clj.identicalV a0 a1)))
-      let b ← Clj.asBool c
-      if b then
+      let condb14 ← Clj.asBool condv13
+      if condb14 then
         do
           let r ← (pure ListGen.PersistentList_EMPTY)
           let a0 ← (Clj.jfield this "_meta")

@@ -210,6 +210,10 @@ def isInstance (v : Value) (ty : String) : Run Bool :=
   | "java.lang.Double" | "java.lang.Float" => pure (match v with | .double _ => true | _ => false)
   | "java.lang.String" => pure (match v with | .str _ => true | _ => false)
   | "java.lang.Boolean" => pure (match v with | .bool _ => true | _ => false)
+  | "clojure.lang.Symbol" =>
+      pure (match v with | .sym _ | .jobj "clojure.lang.Symbol" _ => true | _ => false)
+  | "clojure.lang.Keyword" =>
+      pure (match v with | .kw _ | .jobj "clojure.lang.Keyword" _ => true | _ => false)
   | "clojure.lang.IPersistentCollection" =>
       pure (match v with | .vec _ | .lst _ | .setv _ | .mapv _ => true | _ => false)
   | "clojure.lang.ISeq" | "clojure.lang.IPersistentList" =>
@@ -232,6 +236,15 @@ def isInstance (v : Value) (ty : String) : Run Bool :=
       | .jobj cls _ => pure (cls == ty)
       | .jarray _ => pure (ty.endsWith "[]" || ty == "java.lang.Object")
       | _ => pure false
+
+def symbolField (v : Value) (name : String) : Value :=
+  match v with
+  | .sym s => if name == "name" then .str s else .nil
+  | .jobj "clojure.lang.Symbol" fs =>
+      match (fs.find? (fun (n, _) => n == name)).map (fun (_, v) => v) with
+      | some x => x
+      | none => .nil
+  | _ => .nil
 
 def classOfV : Value → Value
   | .nil => .str "nil"
@@ -575,6 +588,10 @@ def secondV (v : Value) : Run Value := do
 def thirdV (v : Value) : Run Value := do
   let r ← nextV v
   secondV r
+
+def fourthV (v : Value) : Run Value := do
+  let r ← nextV v
+  thirdV r
 
 def seqV (v : Value) : Run Value := do
   let xs ← seqList v

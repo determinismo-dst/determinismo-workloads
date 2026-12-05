@@ -153,10 +153,13 @@ its fall-through code. `Clj/CompilerState.lean` models locals/next-slot/method-d
 register/lookup laws. This exercises the `try` wrapper (success path), class identity via a
 native `classOfV`, `instanceof`, `RT.meta`/`RT.seq`, the map-entry `key`/`val` paths,
 assignment-in-condition hoisting, the special-form parser dispatch table (mapped to the
-translated quote/do parsers), and keyword/vector/map/set application. `FnExpr.parse` and `LetExpr.Parser` are translated, but still use a
-stub `FnMethod.parse`; threading the real local-frame state through them and replacing the
-`EvalForm` interpreter with translated local-frame/codegen execution is the next step, for
-which the model and binding classes are in place.
+translated quote/do parsers), and keyword/vector/map/set application. `FnExpr.parse` and `LetExpr.Parser` are translated, and the generated
+analyzer/`javaCall` run in `ARun`. `METHOD`/`LOCAL_ENV`/`NEXT_LOCAL_NUM`, `registerLocal`,
+`getAndIncLocalNum` and `referenceLocal` are backed by `CState`; `analyzeSymbol` is translated;
+`FnMethod.parse` is replaced by the stateful `FnMethod_parseA` helper (the Java source's
+`PSTATE` switch is not lowered yet). Local-variable let/parameter analysis now goes through the
+state path, while evaluation still uses `EvalForm`; translated local-frame/codegen execution is
+the next step.
 
 ## Not yet
 

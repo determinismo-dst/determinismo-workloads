@@ -26,6 +26,7 @@ structure CState where
   nextLocal : Nat := 0
   methodDepth : Nat := 0
   loopDepth : Nat := 0
+  method : Value := .nil
   deriving Repr, Inhabited
 
 def CState.empty : CState := {}
@@ -37,6 +38,24 @@ def CState.registerLocal (st : CState) (sym : String) (isArg : Bool)
     { sym := sym, idx := st.nextLocal, isArg := isArg, tag := tag,
       primitive := primitive, init := init }
   (lb, { st with locals := st.locals ++ [lb], nextLocal := st.nextLocal + 1 })
+
+def LocalBinding.toValue (lb : LocalBinding) : Value :=
+  .jobj "clojure.lang.Compiler.LocalBinding"
+    [("idx", .long lb.idx), ("sym", .sym lb.sym), ("name", .str lb.sym),
+     ("tag", match lb.tag with | some t => .sym t | none => .nil),
+     ("init", lb.init), ("isArg", .bool lb.isArg), ("used", .bool lb.isUsed)]
+
+def symNameV : Value → String
+  | .sym s => s
+  | .jobj "clojure.lang.Symbol" fs =>
+      match (fs.find? (fun (n, _) => n == "name")).map (fun (_, v) => v) with
+      | some v => match v with | .str s => s | _ => ""
+      | none => ""
+  | _ => ""
+
+def boolV : Value → Bool
+  | .bool b => b
+  | _ => false
 
 def CState.lookup (st : CState) (sym : String) : Option LocalBinding :=
   st.locals.reverse.find? (fun b => b.sym == sym)
@@ -56,6 +75,65 @@ def CState.popLoop (st : CState) : CState :=
 abbrev ARun (α : Type) := StateT CState Run α
 
 instance : Coe (Run α) (ARun α) := ⟨fun r => StateT.lift r⟩
+
+def ARun.registerLocalV (sym tag init isArg : Value) : ARun Value := do
+  let st ← get
+  let name := symNameV sym
+  let arg := boolV isArg
+  let lb : LocalBinding :=
+    { sym := name, idx := st.nextLocal, isArg := arg, init := init }
+  set { st with locals := st.locals ++ [lb], nextLocal := st.nextLocal + 1 }
+  pure lb.toValue
+
+def ARun.getAndIncLocalNum : ARun Value := do
+  let st ← get
+  set { st with nextLocal := st.nextLocal + 1 }
+  pure (.long st.nextLocal)
+
+def ARun.referenceLocalV (sym : Value) : ARun Value := do
+  let st ← get
+  match st.lookup (symNameV sym) with
+  | some lb => pure lb.toValue
+  | none => pure .nil
+
+def ARun.getMethod : ARun Value := do
+  let st ← get
+  pure st.method
+
+def ARun.setMethod (v : Value) : ARun Value := do
+  let st ← get
+  set { st with method := v }
+  pure .nil
+
+def ARun.getNextLocal : ARun Value := do
+  let st ← get
+  pure (.long st.nextLocal)
+
+def ARun.setNextLocal (v : Value) : ARun Value := do
+  let st ← get
+  match v with
+  | .long n => set { st with nextLocal := n.toNat }
+  | _ => pure ()
+  pure .nil
+
+def ARun.getLocalEnv : ARun Value := do
+  let st ← get
+  pure (.mapv (st.locals.map (fun lb => (.sym lb.sym, lb.toValue))))
+
+def ARun.hasLocals : ARun Value := do
+  let st ← get
+  pure (.bool (!st.locals.isEmpty))
+
+def ARun.pushBindingsV (m : Value) : ARun Value := do
+  let pairs := match m with
+    | .mapv xs => xs
+    | _ => []
+  match pairs.find? (fun (k, _) => identicalV k (.kw "METHOD")) with
+  | some (_, v) =>
+      let st ← get
+      set { st with method := v }
+  | none => pure ()
+  pure .nil
 
 def ARun.err (e : Err) : ARun α := StateT.lift (.error e)
 

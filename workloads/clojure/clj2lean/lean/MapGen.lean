@@ -64,14 +64,14 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
       do
         let mut newArray := Value.jarray []
         do
-          let c ← (do
+          let condv1 ← (do
             let a0 ← (pure i)
             let a1 ← (pure (Value.long 0))
             Clj.gte a0 a1)
-          let b ← Clj.asBool c
-          if b then
+          let condb2 ← Clj.asBool condv1
+          if condb2 then
             do
-              let c ← (do
+              let condv3 ← (do
                 let a0 ← (do
                   let a ← (Clj.jfield this "array")
                   let i ← (do
@@ -81,8 +81,8 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                   Clj.jarrayGet a i)
                 let a1 ← (pure val)
                 pure (Value.bool (Clj.identicalV a0 a1)))
-              let b ← Clj.asBool c
-              if b then
+              let condb4 ← Clj.asBool condv3
+              if condb4 then
                 pure this
               else
                 do
@@ -109,7 +109,7 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                 let b ← Clj.isInstance x "clojure.lang.Keyword"
                 pure (Value.bool b))
               do
-                let c ← ((do
+                let condv7 ← ((do
                   let x ← ((do
                   let x ← (pure isKW)
                   let p ← Clj.asBool x
@@ -148,8 +148,8 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                   else pure (Value.bool false)))
                       let q ← Clj.asBool y
                       pure (Value.bool q))))
-                let b ← Clj.asBool c
-                if b then
+                let condb8 ← Clj.asBool condv7
+                if condb8 then
                   do
                     let r ← (do
                       let r ← (pure this)
@@ -170,14 +170,14 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                       let i ← Clj.asLong n
                       pure (Clj.jarrayNew i.toNat)))
                     do
-                      let c ← (do
+                      let condv5 ← (do
                         let a0 ← (do
                           let o ← (Clj.jfield this "array")
                           Clj.jarrayLength o)
                         let a1 ← (pure (Value.long 0))
                         Clj.gt a0 a1)
-                      let b ← Clj.asBool c
-                      if b then
+                      let condb6 ← Clj.asBool condv5
+                      if condb6 then
                         do
                           do
                             let a0 ← (Clj.jfield this "array")
@@ -233,12 +233,12 @@ def PersistentArrayMap_valAt_2 (call : Value → String → List Value → Run V
         let a0 ← (pure key)
         call r "indexOf" [a0])
       do
-        let c ← (do
+        let condv9 ← (do
           let a0 ← (pure i)
           let a1 ← (pure (Value.long 0))
           Clj.gte a0 a1)
-        let b ← Clj.asBool c
-        if b then
+        let condb10 ← Clj.asBool condv9
+        if condb10 then
           do
             let a ← (Clj.jfield this "array")
             let i ← (do
@@ -255,14 +255,14 @@ def PersistentArrayMap_withMeta (call : Value → String → List Value → Run 
   else
     let meta_ := args.getD 0 Value.nil
     do
-      let c ← (do
+      let condv11 ← (do
         let a0 ← (do
           let r ← (pure this)
           pure Value.nil)
         let a1 ← (pure meta_)
         pure (Value.bool (Clj.identicalV a0 a1)))
-      let b ← Clj.asBool c
-      if b then
+      let condb12 ← Clj.asBool condv11
+      if condb12 then
         pure this
       else
         do

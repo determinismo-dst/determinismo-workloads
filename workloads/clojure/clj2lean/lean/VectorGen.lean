@@ -101,14 +101,14 @@ def PersistentVector_withMeta (call : Value → String → List Value → Run Va
   else
     let meta_ := args.getD 0 Value.nil
     do
-      let c ← (do
+      let condv1 ← (do
         let a0 ← (do
           let r ← (pure this)
           pure Value.nil)
         let a1 ← (pure meta_)
         pure (Value.bool (Clj.identicalV a0 a1)))
-      let b ← Clj.asBool c
-      if b then
+      let condb2 ← Clj.asBool condv1
+      if condb2 then
         pure this
       else
         do

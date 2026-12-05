@@ -64,6 +64,51 @@ partial def readToken (acc : List Char) : RM String := do
         rbump
         readToken (ch :: acc)
 
+def hexDigit (c : Char) : Option Nat :=
+  let n := c.toNat
+  if 48 <= n && n <= 57 then some (n - 48)
+  else if 97 <= n && n <= 102 then some (n - 87)
+  else if 65 <= n && n <= 70 then some (n - 55)
+  else none
+
+def parseHex (s : String) : Option Nat :=
+  s.toList.foldl (fun acc c =>
+    match acc, hexDigit c with
+    | some a, some d => some (a * 16 + d)
+    | _, _ => none) (some 0)
+
+def charValue (n : Int) : Value :=
+  .jobj "java.lang.Character" [("value", .long n)]
+
+def parseCharToken (tok : String) : RM Value :=
+  match tok with
+  | "newline" => pure (charValue 10)
+  | "space" => pure (charValue 32)
+  | "tab" => pure (charValue 9)
+  | "return" => pure (charValue 13)
+  | "backspace" => pure (charValue 8)
+  | "formfeed" => pure (charValue 12)
+  | _ =>
+      if tok.length == 1 then
+        pure (charValue ((tok.toList.head?.getD '?').toNat : Int))
+      else if tok.startsWith "u" && tok.length == 5 then
+        match parseHex ((tok.drop 1).toString) with
+        | some n => pure (charValue (n : Int))
+        | none => rthrow "bad unicode character"
+      else rthrow s!"unsupported character literal \\{tok}"
+
+def parseRatio? (s : String) : Option Value :=
+  match s.splitOn "/" with
+  | [a, b] =>
+      match String.toInt? a, String.toInt? b with
+      | some n, some d =>
+          if d == 0 then none
+          else
+            let (n, d) := if d < 0 then (-n, -d) else (n, d)
+            some (.jobj "clojure.lang.Ratio" [("n", .long n), ("d", .long d)])
+      | _, _ => none
+  | _ => none
+
 def parseNumber? (s : String) : Option Value :=
   match String.toInt? s with
   | some n => some (.long n)
@@ -77,9 +122,12 @@ def parseAtom (s : String) : RM Value := do
   else if s.startsWith ":" then
     if s.length == 1 then rthrow "empty keyword" else pure (.kw (String.drop s 1).toString)
   else
-    match parseNumber? s with
+    match parseRatio? s with
     | some v => pure v
-    | none => pure (.sym s)
+    | none =>
+      match parseNumber? s with
+      | some v => pure v
+      | none => pure (.sym s)
 
 partial def readStringLit (acc : List Char) : RM Value := do
   let c ← rpeek
@@ -138,6 +186,10 @@ mutual
             | k :: v :: rest => (k, v) :: pair rest
             | _ => []
           pure (.mapv (pair xs))
+    | some '\\' => do
+        rbump
+        let tok ← readToken []
+        parseCharToken tok
     | some '\'' => do
         rbump
         let v ← readForm
@@ -157,6 +209,16 @@ mutual
         | some '{' => do
             rbump
             pure (.setv (← readSequence '}'))
+        | some '"' => do
+            rbump
+            let v ← readStringLit []
+            match v with
+            | .str s => pure (.jobj "java.util.regex.Pattern" [("pattern", .str s)])
+            | _ => rthrow "bad regex"
+        | some '\'' => do
+            rbump
+            let v ← readForm
+            pure (.lst [.sym "var", v])
         | some '_' => do
             rbump
             let _ ← readForm

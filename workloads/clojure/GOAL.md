@@ -30,7 +30,7 @@ That is M1; Keyword/Var/RT/collections and the reader/analyzer/compiler are next
 | Layer | What it is | Where it is now |
 |---|---|---|
 | **L0 runtime** | `clojure.lang` values and Java classes: `Util`, `Numbers`, `Symbol`, `Keyword`, `Var`, `Namespace`, the persistent collections, `RT`, the reader | Clojure side hand-modeled in `Clj/Rt.lean`; Java side: `MapEntry`, `Util`, `Symbol`, `Keyword`, the list chain, `PersistentArrayMap`, the small-vector tail, and read-only Var/Namespace; the mutable static world is `Clj/World.lean` |
-| **L1 reader** | `clojure.lang.LispReader` and `LineNumberingPushbackReader`: text to forms | first form-layer model (`Clj/Reader.lean`, 22-form corpus, 22/22 against LispReader); mechanical translation of the inner macros/I/O is next |
+| **L1 reader** | `clojure.lang.LispReader` and `LineNumberingPushbackReader`: text to forms | first form-layer model (`Clj/Reader.lean`, 32-form corpus, 32/32 against LispReader); mechanical translation of the inner macros/I/O is next |
 | **L2 macroexpansion** | `clojure.core` macros and `macroexpand1`; user macros | external (real Clojure) |
 | **L3 analyzer** | `Compiler.java`'s special-form parsers, `HostExpr`, `FnExpr`, `LetExpr`, `TryExpr`, etc. | external (real Clojure); its output is `clj2lean`'s IR |
 | **L4 code generation/eval** | `Compiler`'s `emit` methods, ASM bytecode, `DynamicClassLoader`, JVM execution | external (JVM) |

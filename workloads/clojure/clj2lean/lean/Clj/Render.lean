@@ -16,6 +16,19 @@ def escapeString (s : String) : String :=
       | '\r' => "\\r"
       | _ => c.toString)) ""
 
+def charText (n : Int) : String :=
+  match n with
+  | 10 => "\\newline"
+  | 32 => "\\space"
+  | 9 => "\\tab"
+  | 13 => "\\return"
+  | 8 => "\\backspace"
+  | 12 => "\\formfeed"
+  | _ =>
+      let c := Char.ofNat n.toNat
+      if 33 <= n && n <= 126 then "\\" ++ c.toString
+      else "\\u" ++ String.ofList (Nat.toDigits 16 n.toNat)
+
 partial def render : Value → String
   | .nil => "nil"
   | .bool b => if b then "true" else "false"
@@ -31,6 +44,20 @@ partial def render : Value → String
       "{" ++ String.intercalate ", "
         (xs.map (fun (k, v) => render k ++ " " ++ render v)) ++ "}"
   | .closure id _ => "#<fn " ++ toString id ++ ">"
+  | .jobj "java.lang.Character" fs =>
+      match (fs.find? (fun (n, _) => n == "value")).map (fun (_, v) => v) with
+      | some (Value.long n) => charText n
+      | _ => "#<Character>"
+  | .jobj "clojure.lang.Ratio" fs =>
+      let get (k : String) :=
+        match (fs.find? (fun (n, _) => n == k)).map (fun (_, v) => v) with
+        | some (Value.long n) => toString n
+        | _ => "?"
+      get "n" ++ "/" ++ get "d"
+  | .jobj "java.util.regex.Pattern" fs =>
+      match (fs.find? (fun (n, _) => n == "pattern")).map (fun (_, v) => v) with
+      | some (Value.str s) => "#\"" ++ escapeString s ++ "\""
+      | _ => "#<Pattern>"
   | .jobj cls _ => "#<" ++ cls ++ ">"
   | .jarray xs => "#array[" ++ String.intercalate " " (xs.map render) ++ "]"
 

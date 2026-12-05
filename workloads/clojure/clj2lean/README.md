@@ -120,13 +120,13 @@ with no model stops the run.
 
 `lean/Clj/Reader.lean` is the first reader layer: `LispReader`'s form syntax over the existing
 collections — whitespace and `;` comments, strings and their common escapes, longs, symbols,
-keywords, lists, vectors, maps, sets, quote, deref, `#_` discard and metadata — read from a
-string. `tests/reader_diff.py` runs a 22-form corpus through it and through
-`clojure.lang.LispReader`, comparing `pr-str`/render output: all 22 agree.
+keywords, characters, ratios, regex literals, lists, vectors, maps, sets, quote, deref, var
+quote, `#_` discard and metadata — read from a string. `tests/reader_diff.py` runs a 32-form corpus through it and through
+`clojure.lang.LispReader`, comparing `pr-str`/render output: all 32 agree.
 
 It is a model of the reader's form layer, not yet the mechanical translation of `LispReader`'s
-inner reader macros, regex matchers or `PushbackReader`/line-numbering I/O. Syntax quote,
-regex, characters, ratios and reader conditionals are refused, not guessed.
+inner reader macros, regex matchers or `PushbackReader`/line-numbering I/O. Syntax quote, reader conditionals, the inner reader-macro classes and
+`PushbackReader`/line-numbering I/O are still refused/next; the form layer above them is modelled.
 
 ## The first theorems
 

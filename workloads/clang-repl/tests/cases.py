@@ -121,6 +121,18 @@ CASES = [
         "expected": "a `char16_t` value prints, then `(int) 1`",
     },
     {
+        "name": "uncaught-throw-aborts-repl",
+        "theorem": "ClangRepl.Session.uncaught_throw_aborts",
+        "doc": "A top-level `throw` with no handler terminates the process through libc++abi "
+               "(`terminating due to uncaught exception of type int`, exit 134). A REPL should "
+               "report the runtime error and keep going; the try/catch control does.",
+        "lines": ["throw 1;", "1"],
+        "control": ["int x = 0; try { throw 1; } catch (...) { x = 2; } x", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 2" in out and "(int) 1" in out,
+        "expected": "the REPL survives and prints `(int) 1`",
+    },
+    {
         "name": "printf-output-order-pipe",
         "theorem": "ClangRepl.Session.printf_value_order",
         "doc": "Values are printed through llvm::outs() while user printf writes to libc stdout. "

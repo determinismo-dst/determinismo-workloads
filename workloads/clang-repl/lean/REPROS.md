@@ -97,6 +97,20 @@ h
 Seen: only `(int) 1`. Expected: a value line for `h`, then `(int) 1`. Control:
 `(float)h` → `(float) 1.0f`, then `(int) 1`.
 
+- [ ] **C19: an uncaught top-level `throw` terminates the whole REPL**
+  `throw 1;` reaches libc++abi's uncaught-exception handler (`terminating due to uncaught
+  exception of type int`, SIGABRT −6) instead of being reported as a REPL runtime error. A
+  `try`/`catch` in the input works.
+
+```
+throw 1;
+1
+```
+
+Seen: SIGABRT, no `(int) 1`. Expected: the REPL reports the error and the next line prints
+`(int) 1`. Control: `int x = 0; try { throw 1; } catch (...) { x = 2; } x` → `(int) 2`, then
+`(int) 1`.
+
 - [ ] **C16: an immediately invoked global-scope lambda crashes CodeGen's mangler**
   (stack: `CodeGenModule::getMangledName` → `ItaniumMangleContextImpl::mangleCXXName` →
   `CXXNameMangler::manglePrefix` recursion, then SIGSEGV). Assigning the lambda first works.

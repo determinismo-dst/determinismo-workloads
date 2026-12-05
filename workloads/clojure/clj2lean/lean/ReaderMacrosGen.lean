@@ -95,6 +95,34 @@ def SetReader_new (call : Value → String → List Value → Run Value) (args :
   | 0 => SetReader__init_ call this args
   | _ => pure this
 
+def UnmatchedDelimiterReader__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.LispReader.UnmatchedDelimiterReader/<init>" args.length)
+  else
+    do
+      let this ← (pure this)
+      pure this
+
+def UnmatchedDelimiterReader_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  let this := Value.jobj "clojure.lang.LispReader.UnmatchedDelimiterReader" []
+  match args.length with
+  | 0 => UnmatchedDelimiterReader__init_ call this args
+  | _ => pure this
+
+def UnreadableReader__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.LispReader.UnreadableReader/<init>" args.length)
+  else
+    do
+      let this ← (pure this)
+      pure this
+
+def UnreadableReader_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  let this := Value.jobj "clojure.lang.LispReader.UnreadableReader" []
+  match args.length with
+  | 0 => UnreadableReader__init_ call this args
+  | _ => pure this
+
 def WrappingReader_invoke (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 4 then
     .error (.arity "clojure.lang.LispReader.WrappingReader/invoke" args.length)
@@ -363,6 +391,26 @@ def SetReader_invoke (call : Value → String → List Value → Run Value) (thi
           Clj.readerReadDelimited a1 a0)
         Clj.setFromList a0
 
+def UnmatchedDelimiterReader_invoke (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 4 then
+    .error (.arity "clojure.lang.LispReader.UnmatchedDelimiterReader/invoke" args.length)
+  else
+    let reader := args.getD 0 Value.nil
+    let rightdelim := args.getD 1 Value.nil
+    let opts := args.getD 2 Value.nil
+    let pendingForms := args.getD 3 Value.nil
+    Clj.externalV "Java throw at line None"
+
+def UnreadableReader_invoke (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 4 then
+    .error (.arity "clojure.lang.LispReader.UnreadableReader/invoke" args.length)
+  else
+    let reader := args.getD 0 Value.nil
+    let leftangle := args.getD 1 Value.nil
+    let opts := args.getD 2 Value.nil
+    let pendingForms := args.getD 3 Value.nil
+    Clj.externalV "Java throw at line None"
+
 def staticField (key : String) : Option Value :=
   match key with
   | _ => none
@@ -379,6 +427,8 @@ partial def javaCallAt (call : Value → String → List Value → Run Value)
   | "clojure.lang.LispReader.VectorReader", "invoke" => some (VectorReader_invoke call recv args)
   | "clojure.lang.LispReader.MapReader", "invoke" => some (MapReader_invoke call recv args)
   | "clojure.lang.LispReader.SetReader", "invoke" => some (SetReader_invoke call recv args)
+  | "clojure.lang.LispReader.UnmatchedDelimiterReader", "invoke" => some (UnmatchedDelimiterReader_invoke call recv args)
+  | "clojure.lang.LispReader.UnreadableReader", "invoke" => some (UnreadableReader_invoke call recv args)
   | _, _ =>
       match superOf cls with
       | some s => javaCallAt call s recv name args

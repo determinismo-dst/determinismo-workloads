@@ -28,5 +28,17 @@ public final class ReaderMacrosRun {
         row("set-reader", st.invoke(reader("1}"), null, null, null));
         LispReader.VarReader vr = new LispReader.VarReader();
         row("var-reader", vr.invoke(reader("x"), null, null, null));
+        try {
+            new LispReader.UnreadableReader().invoke(reader("x"), null, null, null);
+            row("unreadable", "NOERR");
+        } catch (Throwable t) {
+            System.out.println("unreadable => ERR");
+        }
+        try {
+            new LispReader.UnmatchedDelimiterReader().invoke(reader("x"), ')', null, null);
+            row("unmatched", "NOERR");
+        } catch (Throwable t) {
+            System.out.println("unmatched => ERR");
+        }
     }
 }

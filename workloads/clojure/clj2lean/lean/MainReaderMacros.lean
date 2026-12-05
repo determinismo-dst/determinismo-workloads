@@ -6,7 +6,7 @@ open Clj
 
 def run1 (r : Run Value) : String := match r with
   | .ok v => render v
-  | .error e => "ERR " ++ (repr e).pretty
+  | .error _ => "ERR"
 
 def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with
   | .ok v => f v
@@ -37,3 +37,7 @@ def main : IO Unit := do
   let readerVar := Value.jobj "java.io.PushbackReader" [("text", Value.str "x")]
   let vr := ReaderMacrosGen.VarReader_new call []
   row "var-reader" (bindV vr (fun v => call v "invoke" [readerVar, Value.nil, Value.nil, Value.nil]))
+  let ur := ReaderMacrosGen.UnreadableReader_new call []
+  row "unreadable" (bindV ur (fun u => call u "invoke" [readerVar, Value.nil, Value.nil, Value.nil]))
+  let udr := ReaderMacrosGen.UnmatchedDelimiterReader_new call []
+  row "unmatched" (bindV udr (fun u => call u "invoke" [readerVar, Value.long 41, Value.nil, Value.nil]))

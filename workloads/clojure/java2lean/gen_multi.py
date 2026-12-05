@@ -54,6 +54,8 @@ SUITE = {
     "clojure.lang.LispReader.MapReader": {"<init>/0", "invoke/4"},
     "clojure.lang.LispReader.SetReader": {"<init>/0", "invoke/4"},
     "clojure.lang.LispReader.VarReader": {"<init>/0", "invoke/4"},
+    "clojure.lang.LispReader.UnreadableReader": {"<init>/0", "invoke/4"},
+    "clojure.lang.LispReader.UnmatchedDelimiterReader": {"<init>/0", "invoke/4"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -638,7 +640,7 @@ class Multi:
         ns = self.ns
         lines = [f"import {ns}", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
+                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
                  "def row (label : String) (r : Run Value) : IO Unit :=",
@@ -666,7 +668,7 @@ class Multi:
         ns = self.ns
         lines = [f"import {ns}", "import SymbolGen", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
+                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
                  "def row (label : String) (r : Run Value) : IO Unit :=",
@@ -692,14 +694,18 @@ class Multi:
                  '  row "set-reader" (bindV sr (fun s => call s "invoke" [readerSet, Value.nil, Value.nil, Value.nil]))',
                  '  let readerVar := Value.jobj "java.io.PushbackReader" [("text", Value.str "x")]',
                  '  let vr := ' + ns + '.VarReader_new call []',
-                 '  row "var-reader" (bindV vr (fun v => call v "invoke" [readerVar, Value.nil, Value.nil, Value.nil]))']
+                 '  row "var-reader" (bindV vr (fun v => call v "invoke" [readerVar, Value.nil, Value.nil, Value.nil]))',
+                 '  let ur := ' + ns + '.UnreadableReader_new call []',
+                 '  row "unreadable" (bindV ur (fun u => call u "invoke" [readerVar, Value.nil, Value.nil, Value.nil]))',
+                 '  let udr := ' + ns + '.UnmatchedDelimiterReader_new call []',
+                 '  row "unmatched" (bindV udr (fun u => call u "invoke" [readerVar, Value.long 41, Value.nil, Value.nil]))']
         return "\n".join(lines) + "\n"
 
     def var_main(self):
         ns = self.ns
         lines = [f"import {ns}", "import SymbolGen", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
+                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
                  "def row (label : String) (r : Run Value) : IO Unit :=",
@@ -728,7 +734,7 @@ class Multi:
         ns = self.ns
         lines = [f"import {ns}", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
+                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
                  "def row (label : String) (r : Run Value) : IO Unit :=",
@@ -748,7 +754,7 @@ class Multi:
         ns = self.ns
         lines = [f"import {ns}", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
+                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
                  "def row (label : String) (r : Run Value) : IO Unit :=",

@@ -11,6 +11,51 @@ open Clj
 def PersistentVector_EMPTY_NODE : Value := Value.jobj "clojure.lang.PersistentVector.Node" [("edit", Value.nil), ("array", Value.jarray (List.replicate 32 Value.nil))]
 def PersistentVector_EMPTY : Value := Value.jobj "clojure.lang.PersistentVector" [("cnt", Value.long 0), ("shift", Value.long 5), ("root", PersistentVector_EMPTY_NODE), ("tail", Value.jarray []), ("_meta", Value.nil)]
 
+def Node__init__2 (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 2 then
+    .error (.arity "clojure.lang.PersistentVector.Node/<init>" args.length)
+  else
+    let edit := args.getD 0 Value.nil
+    let array := args.getD 1 Value.nil
+    do
+      let this ← (pure this)
+      do
+        let this ← (do
+          let v ← (pure edit)
+          Clj.jset this "edit" v)
+        do
+          let this ← (do
+            let v ← (pure array)
+            Clj.jset this "array" v)
+          pure this
+
+def Node__init__1 (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.PersistentVector.Node/<init>" args.length)
+  else
+    let edit := args.getD 0 Value.nil
+    do
+      let this ← (pure this)
+      do
+        let this ← (do
+          let v ← (pure edit)
+          Clj.jset this "edit" v)
+        do
+          let this ← (do
+            let v ← (do
+              let n ← (pure (Value.long 32))
+              let i ← Clj.asLong n
+              pure (Clj.jarrayNew i.toNat))
+            Clj.jset this "array" v)
+          pure this
+
+def Node_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  let this := Value.jobj "clojure.lang.PersistentVector.Node" [("edit", Value.nil), ("array", Value.jarray [])]
+  match args.length with
+  | 2 => Node__init__2 call this args
+  | 1 => Node__init__1 call this args
+  | _ => pure this
+
 def PersistentVector__init__4 (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 4 then
     .error (.arity "clojure.lang.PersistentVector/<init>" args.length)
@@ -83,6 +128,311 @@ def PersistentVector_new (call : Value → String → List Value → Run Value) 
   | 5 => PersistentVector__init__5 call this args
   | _ => pure this
 
+partial def PersistentVector_doAssoc (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  if args.length != 4 then
+    .error (.arity "clojure.lang.PersistentVector/doAssoc" args.length)
+  else
+    let level := args.getD 0 Value.nil
+    let node := args.getD 1 Value.nil
+    let i := args.getD 2 Value.nil
+    let val := args.getD 3 Value.nil
+    do
+      let mut ret := (← (do
+        let a0 ← (do
+          let o ← (pure node)
+          Clj.jfield o "edit")
+        let a1 ← (do
+          let r ← (do
+            let o ← (pure node)
+            Clj.jfield o "array")
+          Clj.jarrayClone r)
+        Node_new call [a0, a1]))
+      do
+        let condv1 ← (do
+          let a0 ← (pure level)
+          let a1 ← (pure (Value.long 0))
+          pure (Value.bool (Clj.identicalV a0 a1)))
+        let condb2 ← Clj.asBool condv1
+        if condb2 then
+          do
+            let o ← (pure ret)
+            let a ← Clj.jfield o "array"
+            let i ← (do
+              let a0 ← (pure i)
+              let a1 ← (pure (Value.long 31))
+              Clj.intAnd a0 a1)
+            let v ← (pure val)
+            let a' ← Clj.jarraySet a i v
+            let o' ← Clj.jset o "array" a'
+            ret := o'
+            pure ()
+        else
+          do
+            let subidx ← (do
+              let a0 ← (do
+                let a0 ← (pure i)
+                let a1 ← (pure level)
+                Clj.intUshr a0 a1)
+              let a1 ← (pure (Value.long 31))
+              Clj.intAnd a0 a1)
+            do
+              let o ← (pure ret)
+              let a ← Clj.jfield o "array"
+              let i ← (pure subidx)
+              let v ← (do
+                let a0 ← (do
+                  let a0 ← (pure level)
+                  let a1 ← (pure (Value.long 5))
+                  Clj.intSub a0 a1)
+                let a1 ← (do
+                  let a ← (do
+                    let o ← (pure node)
+                    Clj.jfield o "array")
+                  let i ← (pure subidx)
+                  Clj.jarrayGet a i)
+                let a2 ← (pure i)
+                let a3 ← (pure val)
+                PersistentVector_doAssoc call [a0, a1, a2, a3])
+              let a' ← Clj.jarraySet a i v
+              let o' ← Clj.jset o "array" a'
+              ret := o'
+              pure ()
+        pure ret
+
+partial def PersistentVector_newPath (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  if args.length != 3 then
+    .error (.arity "clojure.lang.PersistentVector/newPath" args.length)
+  else
+    let edit := args.getD 0 Value.nil
+    let level := args.getD 1 Value.nil
+    let node := args.getD 2 Value.nil
+    do
+      let condv7 ← (do
+        let a0 ← (pure level)
+        let a1 ← (pure (Value.long 0))
+        pure (Value.bool (Clj.identicalV a0 a1)))
+      let condb8 ← Clj.asBool condv7
+      if condb8 then
+        pure node
+      else
+        do
+          let mut ret := (← (do
+            let a0 ← (pure edit)
+            Node_new call [a0]))
+          do
+            let o ← (pure ret)
+            let a ← Clj.jfield o "array"
+            let i ← (pure (Value.long 0))
+            let v ← (do
+              let a0 ← (pure edit)
+              let a1 ← (do
+                let a0 ← (pure level)
+                let a1 ← (pure (Value.long 5))
+                Clj.intSub a0 a1)
+              let a2 ← (pure node)
+              PersistentVector_newPath call [a0, a1, a2])
+            let a' ← Clj.jarraySet a i v
+            let o' ← Clj.jset o "array" a'
+            ret := o'
+            pure ret
+
+partial def PersistentVector_pushTail (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 3 then
+    .error (.arity "clojure.lang.PersistentVector/pushTail" args.length)
+  else
+    let level := args.getD 0 Value.nil
+    let parent := args.getD 1 Value.nil
+    let tailnode := args.getD 2 Value.nil
+    do
+      let subidx ← (do
+        let a0 ← (do
+          let a0 ← (do
+            let a0 ← (Clj.jfield this "cnt")
+            let a1 ← (pure (Value.long 1))
+            Clj.intSub a0 a1)
+          let a1 ← (pure level)
+          Clj.intUshr a0 a1)
+        let a1 ← (pure (Value.long 31))
+        Clj.intAnd a0 a1)
+      do
+        let mut ret := (← (do
+          let a0 ← (do
+            let o ← (pure parent)
+            Clj.jfield o "edit")
+          let a1 ← (do
+            let r ← (do
+              let o ← (pure parent)
+              Clj.jfield o "array")
+            Clj.jarrayClone r)
+          Node_new call [a0, a1]))
+        do
+          let mut nodeToInsert := Value.nil
+          do
+            let condv3 ← (do
+              let a0 ← (pure level)
+              let a1 ← (pure (Value.long 5))
+              pure (Value.bool (Clj.identicalV a0 a1)))
+            let condb4 ← Clj.asBool condv3
+            if condb4 then
+              do
+                nodeToInsert := (← (pure tailnode))
+                pure ()
+            else
+              do
+                let child ← (do
+                  let a ← (do
+                    let o ← (pure parent)
+                    Clj.jfield o "array")
+                  let i ← (pure subidx)
+                  Clj.jarrayGet a i)
+                do
+                  nodeToInsert := (← ((do
+                    let condx5 ← (do
+                    let a0 ← (pure child)
+                    let a1 ← (pure Value.nil)
+                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                    let condp6 ← Clj.asBool condx5
+                    if condp6 then
+                      do
+                        let r ← (pure this)
+                        let a0 ← (do
+                          let a0 ← (pure level)
+                          let a1 ← (pure (Value.long 5))
+                          Clj.intSub a0 a1)
+                        let a1 ← (pure child)
+                        let a2 ← (pure tailnode)
+                        call r "pushTail" [a0, a1, a2]
+                    else
+                      do
+                        let a0 ← (do
+                          let o ← (Clj.jfield this "root")
+                          Clj.jfield o "edit")
+                        let a1 ← (do
+                          let a0 ← (pure level)
+                          let a1 ← (pure (Value.long 5))
+                          Clj.intSub a0 a1)
+                        let a2 ← (pure tailnode)
+                        PersistentVector_newPath call [a0, a1, a2])))
+                  pure ()
+            do
+              let o ← (pure ret)
+              let a ← Clj.jfield o "array"
+              let i ← (pure subidx)
+              let v ← (pure nodeToInsert)
+              let a' ← Clj.jarraySet a i v
+              let o' ← Clj.jset o "array" a'
+              ret := o'
+              pure ret
+
+partial def PersistentVector_popTail (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 2 then
+    .error (.arity "clojure.lang.PersistentVector/popTail" args.length)
+  else
+    let level := args.getD 0 Value.nil
+    let node := args.getD 1 Value.nil
+    do
+      let subidx ← (do
+        let a0 ← (do
+          let a0 ← (do
+            let a0 ← (Clj.jfield this "cnt")
+            let a1 ← (pure (Value.long 2))
+            Clj.intSub a0 a1)
+          let a1 ← (pure level)
+          Clj.intUshr a0 a1)
+        let a1 ← (pure (Value.long 31))
+        Clj.intAnd a0 a1)
+      do
+        let condv25 ← (do
+          let a0 ← (pure level)
+          let a1 ← (pure (Value.long 5))
+          Clj.gt a0 a1)
+        let condb26 ← Clj.asBool condv25
+        if condb26 then
+          do
+            let newchild ← (do
+              let r ← (pure this)
+              let a0 ← (do
+                let a0 ← (pure level)
+                let a1 ← (pure (Value.long 5))
+                Clj.intSub a0 a1)
+              let a1 ← (do
+                let a ← (do
+                  let o ← (pure node)
+                  Clj.jfield o "array")
+                let i ← (pure subidx)
+                Clj.jarrayGet a i)
+              call r "popTail" [a0, a1])
+            do
+              let condv31 ← ((do
+                let andx27 ← (do
+                let a0 ← (pure newchild)
+                let a1 ← (pure Value.nil)
+                pure (Value.bool (Clj.identicalV a0 a1)))
+                let andp28 ← Clj.asBool andx27
+                if andp28 then
+                  (do
+                    let andy29 ← (do
+                let a0 ← (pure subidx)
+                let a1 ← (pure (Value.long 0))
+                pure (Value.bool (Clj.identicalV a0 a1)))
+                    let andq30 ← Clj.asBool andy29
+                    pure (Value.bool andq30))
+                else pure (Value.bool false)))
+              let condb32 ← Clj.asBool condv31
+              if condb32 then
+                pure Value.nil
+              else
+                do
+                  let mut ret := (← (do
+                    let a0 ← (do
+                      let o ← (Clj.jfield this "root")
+                      Clj.jfield o "edit")
+                    let a1 ← (do
+                      let r ← (do
+                        let o ← (pure node)
+                        Clj.jfield o "array")
+                      Clj.jarrayClone r)
+                    Node_new call [a0, a1]))
+                  do
+                    let o ← (pure ret)
+                    let a ← Clj.jfield o "array"
+                    let i ← (pure subidx)
+                    let v ← (pure newchild)
+                    let a' ← Clj.jarraySet a i v
+                    let o' ← Clj.jset o "array" a'
+                    ret := o'
+                    pure ret
+        else
+          do
+            let condv33 ← (do
+              let a0 ← (pure subidx)
+              let a1 ← (pure (Value.long 0))
+              pure (Value.bool (Clj.identicalV a0 a1)))
+            let condb34 ← Clj.asBool condv33
+            if condb34 then
+              pure Value.nil
+            else
+              do
+                let mut ret_35 := (← (do
+                  let a0 ← (do
+                    let o ← (Clj.jfield this "root")
+                    Clj.jfield o "edit")
+                  let a1 ← (do
+                    let r ← (do
+                      let o ← (pure node)
+                      Clj.jfield o "array")
+                    Clj.jarrayClone r)
+                  Node_new call [a0, a1]))
+                do
+                  let o ← (pure ret_35)
+                  let a ← Clj.jfield o "array"
+                  let i ← (pure subidx)
+                  let v ← (pure Value.nil)
+                  let a' ← Clj.jarraySet a i v
+                  let o' ← Clj.jset o "array" a'
+                  ret_35 := o'
+                  pure ret_35
+
 def PersistentVector_nth_2 (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 2 then
     .error (.arity "clojure.lang.PersistentVector/nth" args.length)
@@ -90,23 +440,23 @@ def PersistentVector_nth_2 (call : Value → String → List Value → Run Value
     let i := args.getD 0 Value.nil
     let notFound := args.getD 1 Value.nil
     do
-      let condv5 ← ((do
-        let andx1 ← (do
+      let condv13 ← ((do
+        let andx9 ← (do
         let a0 ← (pure i)
         let a1 ← (pure (Value.long 0))
         Clj.gte a0 a1)
-        let andp2 ← Clj.asBool andx1
-        if andp2 then
+        let andp10 ← Clj.asBool andx9
+        if andp10 then
           (do
-            let andy3 ← (do
+            let andy11 ← (do
         let a0 ← (pure i)
         let a1 ← (Clj.jfield this "cnt")
         Clj.lt a0 a1)
-            let andq4 ← Clj.asBool andy3
-            pure (Value.bool andq4))
+            let andq12 ← Clj.asBool andy11
+            pure (Value.bool andq12))
         else pure (Value.bool false)))
-      let condb6 ← Clj.asBool condv5
-      if condb6 then
+      let condb14 ← Clj.asBool condv13
+      if condb14 then
         do
           let r ← (pure this)
           let a0 ← (pure i)
@@ -121,32 +471,32 @@ def PersistentVector_assocN (call : Value → String → List Value → Run Valu
     let i := args.getD 0 Value.nil
     let val := args.getD 1 Value.nil
     do
-      let condv13 ← ((do
-        let andx7 ← (do
+      let condv21 ← ((do
+        let andx15 ← (do
         let a0 ← (pure i)
         let a1 ← (pure (Value.long 0))
         Clj.gte a0 a1)
-        let andp8 ← Clj.asBool andx7
-        if andp8 then
+        let andp16 ← Clj.asBool andx15
+        if andp16 then
           (do
-            let andy9 ← (do
+            let andy17 ← (do
         let a0 ← (pure i)
         let a1 ← (Clj.jfield this "cnt")
         Clj.lt a0 a1)
-            let andq10 ← Clj.asBool andy9
-            pure (Value.bool andq10))
+            let andq18 ← Clj.asBool andy17
+            pure (Value.bool andq18))
         else pure (Value.bool false)))
-      let condb14 ← Clj.asBool condv13
-      if condb14 then
+      let condb22 ← Clj.asBool condv21
+      if condb22 then
         do
-          let condv15 ← (do
+          let condv23 ← (do
             let a0 ← (pure i)
             let a1 ← (do
               let r ← (pure this)
               call r "tailoff" [])
             Clj.gte a0 a1)
-          let condb16 ← Clj.asBool condv15
-          if condb16 then
+          let condb24 ← Clj.asBool condv23
+          if condb24 then
             do
               let mut newTail := (← (do
                 let n ← (do
@@ -197,17 +547,17 @@ def PersistentVector_assocN (call : Value → String → List Value → Run Valu
                 let a1 ← (Clj.jfield this "root")
                 let a2 ← (pure i)
                 let a3 ← (pure val)
-                Clj.externalV "unmodeled static: clojure.lang.PersistentVector/doAssoc")
+                PersistentVector_doAssoc call [a0, a1, a2, a3])
               let a4 ← (Clj.jfield this "tail")
               PersistentVector_new call [a0, a1, a2, a3, a4]
       else
         do
-          let condv11 ← (do
+          let condv19 ← (do
             let a0 ← (pure i)
             let a1 ← (Clj.jfield this "cnt")
             pure (Value.bool (Clj.identicalV a0 a1)))
-          let condb12 ← Clj.asBool condv11
-          if condb12 then
+          let condb20 ← Clj.asBool condv19
+          if condb20 then
             do
               let r ← (pure this)
               let a0 ← (pure val)
@@ -235,32 +585,32 @@ def PersistentVector_arrayFor (call : Value → String → List Value → Run Va
   else
     let i := args.getD 0 Value.nil
     do
-      let condv21 ← ((do
-        let andx17 ← (do
+      let condv40 ← ((do
+        let andx36 ← (do
         let a0 ← (pure i)
         let a1 ← (pure (Value.long 0))
         Clj.gte a0 a1)
-        let andp18 ← Clj.asBool andx17
-        if andp18 then
+        let andp37 ← Clj.asBool andx36
+        if andp37 then
           (do
-            let andy19 ← (do
+            let andy38 ← (do
         let a0 ← (pure i)
         let a1 ← (Clj.jfield this "cnt")
         Clj.lt a0 a1)
-            let andq20 ← Clj.asBool andy19
-            pure (Value.bool andq20))
+            let andq39 ← Clj.asBool andy38
+            pure (Value.bool andq39))
         else pure (Value.bool false)))
-      let condb22 ← Clj.asBool condv21
-      if condb22 then
+      let condb41 ← Clj.asBool condv40
+      if condb41 then
         do
-          let condv25 ← (do
+          let condv44 ← (do
             let a0 ← (pure i)
             let a1 ← (do
               let r ← (pure this)
               call r "tailoff" [])
             Clj.gte a0 a1)
-          let condb26 ← Clj.asBool condv25
-          if condb26 then
+          let condb45 ← Clj.asBool condv44
+          if condb45 then
             Clj.jfield this "tail"
           else
             do
@@ -271,12 +621,12 @@ def PersistentVector_arrayFor (call : Value → String → List Value → Run Va
                   let mut done1 := false
                   while !done1 do
                     do
-                      let condv23 ← (do
+                      let condv42 ← (do
                         let a0 ← (pure level)
                         let a1 ← (pure (Value.long 0))
                         Clj.gt a0 a1)
-                      let condb24 ← Clj.asBool condv23
-                      if condb24 then
+                      let condb43 ← Clj.asBool condv42
+                      if condb43 then
                         do
                           node := (← (do
                             let a ← (do
@@ -327,14 +677,14 @@ def PersistentVector_withMeta (call : Value → String → List Value → Run Va
   else
     let meta_ := args.getD 0 Value.nil
     do
-      let condv27 ← (do
+      let condv46 ← (do
         let a0 ← (do
           let r ← (pure this)
           pure Value.nil)
         let a1 ← (pure meta_)
         pure (Value.bool (Clj.identicalV a0 a1)))
-      let condb28 ← Clj.asBool condv27
-      if condb28 then
+      let condb47 ← Clj.asBool condv46
+      if condb47 then
         pure this
       else
         do
@@ -351,7 +701,7 @@ def PersistentVector_cons (call : Value → String → List Value → Run Value)
   else
     let val := args.getD 0 Value.nil
     do
-      let condv31 ← (do
+      let condv50 ← (do
         let a0 ← (do
           let a0 ← (Clj.jfield this "cnt")
           let a1 ← (do
@@ -360,8 +710,8 @@ def PersistentVector_cons (call : Value → String → List Value → Run Value)
           Clj.intSub a0 a1)
         let a1 ← (pure (Value.long 32))
         Clj.lt a0 a1)
-      let condb32 ← Clj.asBool condv31
-      if condb32 then
+      let condb51 ← Clj.asBool condv50
+      if condb51 then
         do
           let mut newTail := (← (do
             let n ← (do
@@ -409,11 +759,16 @@ def PersistentVector_cons (call : Value → String → List Value → Run Value)
         do
           let mut newroot := Value.nil
           do
-            let tailnode ← (Clj.externalV "unmodeled new: clojure.lang.PersistentVector.Node")
+            let tailnode ← (do
+              let a0 ← (do
+                let o ← (Clj.jfield this "root")
+                Clj.jfield o "edit")
+              let a1 ← (Clj.jfield this "tail")
+              Node_new call [a0, a1])
             do
               let mut newshift := (← (Clj.jfield this "shift"))
               do
-                let condv29 ← (do
+                let condv48 ← (do
                   let a0 ← (do
                     let a0 ← (Clj.jfield this "cnt")
                     let a1 ← (pure (Value.long 5))
@@ -423,32 +778,36 @@ def PersistentVector_cons (call : Value → String → List Value → Run Value)
                     let a1 ← (Clj.jfield this "shift")
                     Clj.intShl a0 a1)
                   Clj.gt a0 a1)
-                let condb30 ← Clj.asBool condv29
-                if condb30 then
+                let condb49 ← Clj.asBool condv48
+                if condb49 then
                   do
-                    newroot := (← (Clj.externalV "unmodeled new: clojure.lang.PersistentVector.Node"))
+                    newroot := (← (do
+                      let a0 ← (do
+                        let o ← (Clj.jfield this "root")
+                        Clj.jfield o "edit")
+                      Node_new call [a0]))
                     do
-                      let _ ← (do
-                        let a ← (do
-                          let o ← (pure newroot)
-                          Clj.jfield o "array")
-                        let i ← (pure (Value.long 0))
-                        let v ← (Clj.jfield this "root")
-                        Clj.jarraySet a i v)
+                      let o ← (pure newroot)
+                      let a ← Clj.jfield o "array"
+                      let i ← (pure (Value.long 0))
+                      let v ← (Clj.jfield this "root")
+                      let a' ← Clj.jarraySet a i v
+                      let o' ← Clj.jset o "array" a'
+                      newroot := o'
                       do
-                        let _ ← (do
-                          let a ← (do
-                            let o ← (pure newroot)
-                            Clj.jfield o "array")
-                          let i ← (pure (Value.long 1))
-                          let v ← (do
-                            let a0 ← (do
-                              let o ← (Clj.jfield this "root")
-                              Clj.jfield o "edit")
-                            let a1 ← (Clj.jfield this "shift")
-                            let a2 ← (pure tailnode)
-                            Clj.externalV "unmodeled static: clojure.lang.PersistentVector/newPath")
-                          Clj.jarraySet a i v)
+                        let o ← (pure newroot)
+                        let a ← Clj.jfield o "array"
+                        let i ← (pure (Value.long 1))
+                        let v ← (do
+                          let a0 ← (do
+                            let o ← (Clj.jfield this "root")
+                            Clj.jfield o "edit")
+                          let a1 ← (Clj.jfield this "shift")
+                          let a2 ← (pure tailnode)
+                          PersistentVector_newPath call [a0, a1, a2])
+                        let a' ← Clj.jarraySet a i v
+                        let o' ← Clj.jset o "array" a'
+                        newroot := o'
                         do
                           do
                             let v ← (pure (Value.long 5))
@@ -483,12 +842,12 @@ def PersistentVector_tailoff (call : Value → String → List Value → Run Val
     .error (.arity "clojure.lang.PersistentVector/tailoff" args.length)
   else
     do
-      let condv33 ← (do
+      let condv52 ← (do
         let a0 ← (Clj.jfield this "cnt")
         let a1 ← (pure (Value.long 32))
         Clj.lt a0 a1)
-      let condb34 ← Clj.asBool condv33
-      if condb34 then
+      let condb53 ← Clj.asBool condv52
+      if condb53 then
         pure (Value.long 0)
       else
         do
@@ -519,21 +878,21 @@ def PersistentVector_pop (call : Value → String → List Value → Run Value) 
     .error (.arity "clojure.lang.PersistentVector/pop" args.length)
   else
     do
-      let condv53 ← (do
+      let condv72 ← (do
         let a0 ← (Clj.jfield this "cnt")
         let a1 ← (pure (Value.long 0))
         pure (Value.bool (Clj.identicalV a0 a1)))
-      let condb54 ← Clj.asBool condv53
-      if condb54 then
+      let condb73 ← Clj.asBool condv72
+      if condb73 then
         Clj.externalV "Java throw at line None"
       else
         do
-          let condv51 ← (do
+          let condv70 ← (do
             let a0 ← (Clj.jfield this "cnt")
             let a1 ← (pure (Value.long 1))
             pure (Value.bool (Clj.identicalV a0 a1)))
-          let condb52 ← Clj.asBool condv51
-          if condb52 then
+          let condb71 ← Clj.asBool condv70
+          if condb71 then
             do
               let r ← (pure VectorGen.PersistentVector_EMPTY)
               let a0 ← (do
@@ -542,7 +901,7 @@ def PersistentVector_pop (call : Value → String → List Value → Run Value) 
               call r "withMeta" [a0]
           else
             do
-              let condv49 ← (do
+              let condv68 ← (do
                 let a0 ← (do
                   let a0 ← (Clj.jfield this "cnt")
                   let a1 ← (do
@@ -551,8 +910,8 @@ def PersistentVector_pop (call : Value → String → List Value → Run Value) 
                   Clj.intSub a0 a1)
                 let a1 ← (pure (Value.long 1))
                 Clj.gt a0 a1)
-              let condb50 ← Clj.asBool condv49
-              if condb50 then
+              let condb69 ← Clj.asBool condv68
+              if condb69 then
                 do
                   let newTail ← (do
                     let n ← (do
@@ -606,27 +965,27 @@ def PersistentVector_pop (call : Value → String → List Value → Run Value) 
                     do
                       let mut newshift := (← (Clj.jfield this "shift"))
                       do
-                        let condv41 ← (do
+                        let condv60 ← (do
                           let a0 ← (pure newroot)
                           let a1 ← (pure Value.nil)
                           pure (Value.bool (Clj.identicalV a0 a1)))
-                        let condb42 ← Clj.asBool condv41
-                        if condb42 then
+                        let condb61 ← Clj.asBool condv60
+                        if condb61 then
                           do
                             newroot := (← (pure VectorGen.PersistentVector_EMPTY_NODE))
                             pure ()
                         else
                           pure ()
                         do
-                          let condv47 ← ((do
-                            let andx43 ← (do
+                          let condv66 ← ((do
+                            let andx62 ← (do
                             let a0 ← (Clj.jfield this "shift")
                             let a1 ← (pure (Value.long 5))
                             Clj.gt a0 a1)
-                            let andp44 ← Clj.asBool andx43
-                            if andp44 then
+                            let andp63 ← Clj.asBool andx62
+                            if andp63 then
                               (do
-                                let andy45 ← (do
+                                let andy64 ← (do
                             let a0 ← (do
                               let a ← (do
                                 let o ← (pure newroot)
@@ -635,11 +994,11 @@ def PersistentVector_pop (call : Value → String → List Value → Run Value) 
                               Clj.jarrayGet a i)
                             let a1 ← (pure Value.nil)
                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                let andq46 ← Clj.asBool andy45
-                                pure (Value.bool andq46))
+                                let andq65 ← Clj.asBool andy64
+                                pure (Value.bool andq65))
                             else pure (Value.bool false)))
-                          let condb48 ← Clj.asBool condv47
-                          if condb48 then
+                          let condb67 ← Clj.asBool condv66
+                          if condb67 then
                             do
                               newroot := (← (do
                                 let a ← (do
@@ -692,7 +1051,9 @@ partial def javaCallAt (call : Value → String → List Value → Run Value)
   | "clojure.lang.PersistentVector", "withMeta" => some (PersistentVector_withMeta call recv args)
   | "clojure.lang.PersistentVector", "meta" => some (PersistentVector_meta call recv args)
   | "clojure.lang.PersistentVector", "cons" => some (PersistentVector_cons call recv args)
+  | "clojure.lang.PersistentVector", "pushTail" => some (PersistentVector_pushTail call recv args)
   | "clojure.lang.PersistentVector", "pop" => some (PersistentVector_pop call recv args)
+  | "clojure.lang.PersistentVector", "popTail" => some (PersistentVector_popTail call recv args)
   | _, _ =>
       match superOf cls with
       | some s => javaCallAt call s recv name args

@@ -42,9 +42,11 @@ SUITE = {
     "clojure.lang.PersistentArrayMap": {"<init>/1", "<init>/2", "count/0",
                                         "containsKey/1", "valAt/1", "valAt/2", "assoc/2",
                                         "withMeta/1", "meta/0"},
+    "clojure.lang.PersistentVector.Node": {"<init>/1", "<init>/2"},
     "clojure.lang.PersistentVector": {"<init>/4", "<init>/5", "adopt/1", "count/0",
                                       "withMeta/1", "meta/0", "arrayFor/1", "tailoff/0",
-                                      "nth/1", "nth/2", "assocN/2", "cons/1", "pop/0"},
+                                      "nth/1", "nth/2", "assocN/2", "cons/1", "pop/0",
+                                      "doAssoc/4", "pushTail/3", "popTail/2", "newPath/3"},
     "clojure.lang.Var": {"<init>/2", "<init>/3", "create/0", "create/1", "getRawRoot/0",
                          "get/0", "hasRoot/0", "isDynamic/0", "setDynamic/0", "setDynamic/1",
                          "toString/0"},
@@ -160,6 +162,8 @@ class Multi:
         self.info = [c["info"] for c in self.classes if "info" in c]
         self.externals = []
         self.partial_methods = False
+        self.recursive_methods = ["PersistentVector_doAssoc", "PersistentVector_newPath",
+                                  "PersistentVector_pushTail", "PersistentVector_popTail"]
         self.stateful = False
         self.var_id = 0
 
@@ -1104,6 +1108,7 @@ class Multi:
                     walk(x)
 
         walk(node)
+        out.add("ret")
         return out
 
     def hoist_assigns(self, node, env, ci, pre):
@@ -1189,6 +1194,22 @@ class Multi:
                                      self.seq(rest, env, ci, ctor, fallthrough)])
             if inner.get("op") in ("assign", "assign-op"):
                 lhs = inner.get("lhs", {})
+                if lhs.get("op") == "array-get" and lhs["array"].get("op") == "select" \
+                   and lhs["array"].get("expr", {}).get("op") == "name" \
+                   and lhs["array"]["expr"].get("name") in env \
+                   and lhs["array"]["expr"]["name"] in self.mutables:
+                    base = env[lhs["array"]["expr"]["name"]]
+                    field = lhs["array"]["name"]
+                    oexpr = self.expr(lhs["array"]["expr"], env, ci)
+                    i = self.expr(lhs["index"], env, ci)
+                    v = self.expr(inner["rhs"], env, ci)
+                    return do_block([
+                        f"let o ← ({oexpr})", f"let a ← Clj.jfield o {lq(field)}",
+                        f"let i ← ({i})", f"let v ← ({v})",
+                        f"let a' ← Clj.jarraySet a i v",
+                        f"let o' ← Clj.jset o {lq(field)} a'",
+                        f"{base} := o'",
+                        self.seq(rest, env, ci, ctor, fallthrough)])
                 if lhs.get("op") == "array-get" and lhs["array"].get("op") == "name" and lhs["array"]["name"] in env:
                     name = env[lhs["array"]["name"]]
                     if lhs["array"]["name"] in self.mutables:
@@ -1425,7 +1446,7 @@ class Multi:
         self.used_names = set()
         is_static = "static" in m["modifiers"]
         is_ctor = m.get("constructor", False)
-        head = "partial def" if self.partial_methods and not is_ctor else "def"
+        head = "partial def" if (self.partial_methods or n in self.recursive_methods) and not is_ctor else "def"
         rt = "ARun Value" if self.stateful else "Run Value"
         ct = f"Value → String → List Value → {rt}"
         sig = f"{head} {n} (call : {ct})"
@@ -1518,15 +1539,22 @@ class Multi:
         for ci in self.ordered_info():
             for n, m in sorted([(n, m) for n, m in ci.methods if not m.get("constructor")],
                                key=lambda nm: len(nm[1]["params"]), reverse=True):
-                methods.append(self.method_text(n, m, ci))
+                methods.append((n, self.method_text(n, m, ci)))
         if self.partial_methods:
             lines.append("mutual")
-            for text in methods:
+            for _, text in methods:
                 lines.append(indent(text, 2))
             lines.append("end")
             lines.append("")
         else:
-            lines.extend(methods)
+            by_name = dict(methods)
+            done = set()
+            for rn in self.recursive_methods:
+                if rn in by_name:
+                    lines.append(by_name[rn]); done.add(rn)
+            for n, text in methods:
+                if n not in done:
+                    lines.append(text)
         # Static field access.
         lines.append("def staticField (key : String) : Option Value :=")
         lines.append("  match key with")
@@ -2090,7 +2118,33 @@ class Multi:
                  '  row "nth-0" (bindV v (fun x => call x "nth" [Value.long 0]))',
                  '  row "nth-1" (bindV v (fun x => call x "nth" [Value.long 1]))',
                  '  row "nth-2" (bindV v (fun x => call x "nth" [Value.long 2]))',
-                 '  row "nth-oob-default" (bindV v (fun x => call x "nth" [Value.long 9, Value.long 99]))']
+                 '  row "nth-oob-default" (bindV v (fun x => call x "nth" [Value.long 9, Value.long 99]))',
+                 '  let v2 := bindV v (fun x => call x "assocN" [Value.long 0, Value.long 9])',
+                 '  row "assoc-count" (bindV v2 (fun x => call x "count" []))',
+                 '  row "assoc-nth0" (bindV v2 (fun x => call x "nth" [Value.long 0]))',
+                 '  let v3 := bindV v (fun x => call x "cons" [Value.long 4])',
+                 '  row "cons-count" (bindV v3 (fun x => call x "count" []))',
+                 '  row "cons-nth3" (bindV v3 (fun x => call x "nth" [Value.long 3]))',
+                 '  let v4 := bindV v (fun x => call x "pop" [])',
+                 '  row "pop-count" (bindV v4 (fun x => call x "count" []))',
+                 '  row "pop-nth1" (bindV v4 (fun x => call x "nth" [Value.long 1]))',
+                 '  let v40 := (List.range 40).foldl',
+                 '    (fun acc i => bindV acc (fun x => call x "cons" [Value.long (Int.ofNat (i + 1))]))',
+                 f"    (pure {ns}.PersistentVector_EMPTY)",
+                 '  row "large-count" (bindV v40 (fun x => call x "count" []))',
+                 '  row "large-nth0" (bindV v40 (fun x => call x "nth" [Value.long 0]))',
+                 '  row "large-nth31" (bindV v40 (fun x => call x "nth" [Value.long 31]))',
+                 '  row "large-nth32" (bindV v40 (fun x => call x "nth" [Value.long 32]))',
+                 '  row "large-nth39" (bindV v40 (fun x => call x "nth" [Value.long 39]))',
+                 '  let v40a := bindV v40 (fun x => call x "assocN" [Value.long 35, Value.long 99])',
+                 '  row "large-assoc-count" (bindV v40a (fun x => call x "count" []))',
+                 '  row "large-assoc-nth35" (bindV v40a (fun x => call x "nth" [Value.long 35]))',
+                 '  let v40c := bindV v40 (fun x => call x "cons" [Value.long 41])',
+                 '  row "large-cons-count" (bindV v40c (fun x => call x "count" []))',
+                 '  row "large-cons-nth40" (bindV v40c (fun x => call x "nth" [Value.long 40]))',
+                 '  let v40p := bindV v40 (fun x => call x "pop" [])',
+                 '  row "large-pop-count" (bindV v40p (fun x => call x "count" []))',
+                 '  row "large-pop-nth38" (bindV v40p (fun x => call x "nth" [Value.long 38]))']
         return "\n".join(lines) + "\n"
 
     def main(self):

@@ -121,6 +121,18 @@ def vectorOpCall : Value → String → List Value → Run Value
   | _, "count", [] => pure (.long 3)
   | _, _, _ => .error (.external "vector op test dispatch")
 
+def vectorLarge : Value :=
+  .jobj "clojure.lang.PersistentVector"
+    [("cnt", Value.long 40), ("shift", Value.long 5),
+     ("root", .jobj "clojure.lang.PersistentVector.Node"
+       [("edit", .nil), ("array", Value.jarray (List.replicate 32 Value.nil))]),
+     ("tail", Value.jarray (List.replicate 8 Value.nil)), ("_meta", .nil)]
+
+theorem persistentVector_tailoff_large :
+    VectorGen.PersistentVector_tailoff (VectorGen.javaCall 100) vectorLarge [] =
+      .ok (.long 32) := by
+  rfl
+
 theorem persistentVector_assocN_tail :
     (VectorGen.PersistentVector_assocN vectorOpCall vectorTest
       [Value.long 0, Value.long 9] >>= fun v => Clj.jfield v "tail") =
@@ -203,6 +215,7 @@ theorem defExpr_init_absent (call : Value → String → List Value → ARun Val
 #print axioms persistentArrayMap_valAt_miss
 #print axioms persistentArrayMap_contains_hit
 #print axioms persistentArrayMap_contains_miss
+#print axioms persistentVector_tailoff_large
 #print axioms persistentVector_assocN_tail
 #print axioms persistentVector_cons_count
 #print axioms persistentVector_pop_count

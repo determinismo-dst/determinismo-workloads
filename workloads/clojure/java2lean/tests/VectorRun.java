@@ -25,5 +25,18 @@ public final class VectorRun {
         row("cons-nth3", v.cons(4L).nth(3));
         row("pop-count", v.pop().count());
         row("pop-nth1", v.pop().nth(1));
+        PersistentVector v40 = PersistentVector.EMPTY;
+        for (int i = 0; i < 40; i++) v40 = v40.cons((long) (i + 1));
+        row("large-count", v40.count());
+        row("large-nth0", v40.nth(0));
+        row("large-nth31", v40.nth(31));
+        row("large-nth32", v40.nth(32));
+        row("large-nth39", v40.nth(39));
+        row("large-assoc-count", v40.assocN(35, 99L).count());
+        row("large-assoc-nth35", v40.assocN(35, 99L).nth(35));
+        row("large-cons-count", v40.cons(41L).count());
+        row("large-cons-nth40", v40.cons(41L).nth(40));
+        row("large-pop-count", v40.pop().count());
+        row("large-pop-nth38", v40.pop().nth(38));
     }
 }

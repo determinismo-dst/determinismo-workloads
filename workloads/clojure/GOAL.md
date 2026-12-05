@@ -1,0 +1,100 @@
+# Goal: the whole Clojure, translated, with theorems
+
+This is the target the `clojure/` workload is working toward:
+
+> Translate Clojure — its runtime, reader, macroexpander, analyzer/compiler, code generation
+> and core library — into Lean, mechanically where possible, and prove the properties consumers
+> and the language itself rely on.
+
+The existing `clj2lean` slice is the first rung: Clojure-source functions (including
+`clojure.set`) are analyzed by the real compiler, lowered to Lean, and checked against real
+Clojure by a differential harness. The compiler is still the oracle there. This goal removes
+that oracle restriction: the compiler itself becomes part of the model.
+
+**Started:** the Java pipeline (`java2lean`) is live. `clojure.lang.MapEntry` is translated from
+its Java source by javac's attributed AST, lowered to Lean objects, and agrees with the JVM on
+its constructor, fields, virtual calls and static factory. `clojure.lang.Util`'s kernel slice
+(`equals`, `identical`, `hash`, `hashCombine`, `isInteger`) is translated and agrees on 17
+cases, including 32-bit arithmetic, `instanceof` and virtual JDK calls. `Symbol` is translated
+over `Util` and agrees on 10 cases (interning, names/namespaces, equality, hash, string cache).
+That is M1; Keyword/Var/RT/collections and the reader/analyzer/compiler are next.
+
+## The layers
+
+| Layer | What it is | Where it is now |
+|---|---|---|
+| **L0 runtime** | `clojure.lang` values and Java classes: `Util`, `Numbers`, `Symbol`, `Keyword`, `Var`, `Namespace`, the persistent collections, `RT`, the reader | Clojure side hand-modeled in `Clj/Rt.lean`; the Java side started: `java2lean` translates `MapEntry` over `Clj.Value.jobj` |
+| **L1 reader** | `clojure.lang.LispReader` and `LineNumberingPushbackReader`: text to forms | external (real Clojure) |
+| **L2 macroexpansion** | `clojure.core` macros and `macroexpand1`; user macros | external (real Clojure) |
+| **L3 analyzer** | `Compiler.java`'s special-form parsers, `HostExpr`, `FnExpr`, `LetExpr`, `TryExpr`, etc. | external (real Clojure); its output is `clj2lean`'s IR |
+| **L4 code generation/eval** | `Compiler`'s `emit` methods, ASM bytecode, `DynamicClassLoader`, JVM execution | external (JVM) |
+| **L5 core and libraries** | `clojure.core`, contribs, `clojure.set`, later the library corpus | `clojure.set` subset translated; `core` only as reachable primitives |
+| **L6 proofs** | runtime laws, translation validation, reader/analyzer/compiler correctness, consumer contracts | first small runtime lemmas only |
+
+## Milestones
+
+1. **M1 — Java front end and object model.** A javac-based front end (`java2lean/tool/JavaIr.java`)
+   resolves Clojure's Java sources into JSON. A Lean Java subset models objects, fields,
+   interfaces, virtual dispatch, arrays, exceptions and class initialization. **Done:** the front
+   end and `clojure.lang.MapEntry` (fields, constructors, virtual/static calls, `new`) with a
+   JVM differential. **Done:** `MapEntry` (2 cases) and `Util`'s
+   `equals`/`identical`/`hash`/`hashCombine`/`isInteger` (17 cases) and `Symbol` (10 cases).
+   **Next:** Keyword, Var/Namespace/RT and the collections, then the reader. Gate: the same public
+   operations return the same values on the Lean model and on the JVM for a generated corpus.
+2. **M2 — Reader.** Translate `LispReader`, `LineNumberingPushbackReader` and the small I/O
+   surface with a Lean input stream. Gate: every form in a corpus of Clojure source reads to the
+   same form (or the same reader error) on both sides.
+3. **M3 — Analyzer.** Translate `Compiler.java`'s analyzer and the classes it builds (`Expr`,
+   `ObjExpr`, `FnExpr`, `LetExpr`, `TryExpr`, `CaseExpr`, ...). Macroexpansion is still the real
+   compiler (L2), so the analysis input is the same expanded tree; the output is compared with
+   the real analyzer's tree. Gate: the same resolved AST for every top-level form in `core.clj`.
+4. **M4 — Codegen/eval.** Either translate the ASM emitter and model the generated JVM subset, or
+   replace `eval` with a Lean interpreter over the analyzer's `Expr` tree and prove the
+   replacement equivalent on a corpus. This is the JVM-in-Lean decision; it is the largest step.
+   Gate: a bootstrapped `clojure.core` runs the core test suite on the Lean side.
+5. **M5 — Whole core and libraries.** `core.clj` fully translated, then the library corpus, with
+   `coverage` listing every translated var and every external. Gate: no external on a consumer's
+   slice unless its contract names it.
+6. **M6 — Proofs.** In parallel with M1–M5:
+   - runtime laws (`=`, hash, collections, seqs, numbers, vars);
+   - translation validation (hand model vs translated code, as `cpp2lean` does for `Value`);
+   - reader/analyzer/compiler correctness on the corpus;
+   - consumer contracts: client witness + doc sentence + Lean theorem + real-Clojure test.
+   Gate: each published theorem has `#print axioms`, no `sorry`, and a differential test.
+
+## The hard truth about the compiler
+
+`clojure.lang.Compiler` is 9,715 lines of Java. Translating it mechanically is not a parser
+exercise: it emits JVM bytecode through ASM, loads classes through `DynamicClassLoader`, resolves
+methods by reflection, and macroexpansion runs arbitrary compiled Clojure. A literal translation
+therefore includes a JVM subset, class loading, reflection and ASM. That is a multi-year program,
+not a slice.
+
+Two honest routes:
+
+- **Mechanical first (this plan).** Build the Java translator and the JVM subset, starting with
+  `Util`/`MapEntry`/`Numbers`, then the reader, then the analyzer. The emitter is external until
+  M4; the analyzer and reader are translated first. This keeps the "mechanical" claim.
+- **Compiler-in-Lean (alternative).** Write the reader/analyzer/emitter in Lean and prove it
+  refines the Java compiler on a corpus. This is faster to a working compiler but is a
+  reimplementation, not a mechanical translation; the proof is the bridge.
+
+The plan above follows the mechanical route because that is what the earlier work promised. If
+the JVM/ASM model turns out to be the wrong cost, the fallback is the second route, with the
+Java compiler as the oracle for a refinement proof.
+
+## Definition of done
+
+- The Lean side reads, expands, analyzes and evaluates `clojure.core` and a consumer program
+  without the JVM.
+- `coverage` accounts for every Java/Clojure unit: translated, external with a spec, or refused.
+- The translated compiler passes the same corpus as the Java compiler (forms, analyzer trees,
+  values, errors).
+- The runtime and the compiler have machine-checked laws; consumer contracts have a theorem, a
+  client witness and a real-Clojure test.
+- No `sorry`, no unproved `partial` in a theorem's dependency, and every axiom listed.
+
+## What this means for the next commit
+
+Start M1: a Java AST front end and the first Java runtime/translation. The existing Clojure-source
+slice keeps working while that is built; the two meet at the runtime value model in M2–M4.

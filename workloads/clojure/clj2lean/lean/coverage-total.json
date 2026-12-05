@@ -1,0 +1,63 @@
+{
+ "files": [
+  "examples/total.clj"
+ ],
+ "defs": [
+  {
+   "def": "total/sum",
+   "file": "examples/total.clj",
+   "line": 6,
+   "fn": 100,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "total/sum-squares",
+   "file": "examples/total.clj",
+   "line": 9,
+   "fn": 101,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "total/count-positives",
+   "file": "examples/total.clj",
+   "line": 12,
+   "fn": 103,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "total/add-if",
+   "file": "examples/total.clj",
+   "line": 15,
+   "fn": 105,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "total/normalize",
+   "file": "examples/total.clj",
+   "line": 18,
+   "fn": 106,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "total/pair",
+   "file": "examples/total.clj",
+   "line": 22,
+   "fn": 107,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "total/sum-pairs",
+   "file": "examples/total.clj",
+   "line": 25,
+   "fn": 108,
+   "translated": true,
+   "externals": []
+  }
+ ]
+}

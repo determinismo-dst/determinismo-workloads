@@ -1,0 +1,41 @@
+name = "clj2lean"
+version = "0.1.0"
+defaultTargets = ["total-model", "set-model", "java-model", "util-model", "symbol-model"]
+
+[[lean_lib]]
+name = "Clj"
+
+[[lean_lib]]
+name = "GenTotal"
+
+[[lean_lib]]
+name = "GenSet"
+
+[[lean_lib]]
+name = "JavaGen"
+
+[[lean_lib]]
+name = "UtilGen"
+
+[[lean_lib]]
+name = "SymbolGen"
+
+[[lean_exe]]
+name = "total-model"
+root = "MainTotal"
+
+[[lean_exe]]
+name = "set-model"
+root = "MainSet"
+
+[[lean_exe]]
+name = "java-model"
+root = "MainJava"
+
+[[lean_exe]]
+name = "util-model"
+root = "MainUtil"
+
+[[lean_exe]]
+name = "symbol-model"
+root = "MainSymbol"

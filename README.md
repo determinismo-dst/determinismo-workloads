@@ -43,6 +43,18 @@ changed (19 files), the rest only moved; Elle's main is still the replica's comm
     workloads/lean-drift.py --replica workloads/jank-interop/lean --repo <jank clone> \
       --base f3d82d654 --base Jank/R4/=7135b77 --new <commit> --changed-only
 
+## Mechanical translations
+
+The other direction: lower a system's own resolved source to Lean instead of re-writing it by
+hand. [`clang-repl/cpp2lean`](workloads/clang-repl/cpp2lean/README.md) translates clang-repl's C++
+and the standard-library and LLVM headers it reaches. [`clojure/clj2lean`](workloads/clojure/README.md)
+applies the same method to Clojure master: Clojure's own analyzed tree is lowered to Lean over a
+hand-modeled kernel, with a differential harness against real Clojure and an explicit external
+boundary. Its kernel example and its first real consumer (`clojure.set`, translated from its own
+source) are green on all their cases. [`clojure/java2lean`](workloads/clojure/java2lean/README.md)
+starts the other half, translating Clojure's Java (the first class is `MapEntry`) for the
+reader/compiler.
+
 ## Build
 
 With Zig 0.17.0, the platform a pinned dependency (`build.zig.zon`):

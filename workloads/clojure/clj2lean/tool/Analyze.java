@@ -1,0 +1,332 @@
+package clojure.lang;
+
+import java.lang.reflect.Field;
+import java.util.*;
+
+/**
+ * clj2lean's front end: Clojure's own analyzer, dumped as JSON.
+ *
+ * This class lives in package clojure.lang because Compiler.Expr and its subclasses are
+ * package-private; that is also why it must be compiled against the same Clojure it analyzes.
+ *
+ * Entry point: jsonAt(form, file, line, column). It calls Compiler.analyze(C.EVAL, form), the
+ * same entry Compiler.eval uses, so macroexpansion, inlining, primitive type inference, direct
+ * calls, protocol caches and source positions are the compiler's own. The result is a resolved
+ * tree; this class only lowers it to JSON.
+ *
+ * Unsupported constructs are emitted as {"op":"unsupported", ...}; the Lean generator refuses
+ * them. Nothing is guessed.
+ */
+public final class Analyze {
+    private final IdentityHashMap<Compiler.LocalBinding, Integer> locals = new IdentityHashMap<>();
+    private int nextLocal = 0;
+
+    public static String jsonAt(Object form, String file, int line, int column) throws Exception {
+        Var.pushThreadBindings(RT.map(
+                Compiler.SOURCE_PATH, file,
+                Compiler.LINE, line,
+                Compiler.COLUMN, column));
+        try {
+            Compiler.Expr e = Compiler.analyze(Compiler.C.EVAL, form);
+            return new Analyze().expr(e);
+        } finally {
+            Var.popThreadBindings();
+        }
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private int localId(Compiler.LocalBinding b) {
+        Integer id = locals.get(b);
+        if (id == null) {
+            id = nextLocal++;
+            locals.put(b, id);
+        }
+        return id;
+    }
+
+    private static String q(String s) {
+        StringBuilder sb = new StringBuilder("\"");
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"': sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                case '\b': sb.append("\\b"); break;
+                case '\f': sb.append("\\f"); break;
+                default:
+                    if (c < 0x20) sb.append(String.format("\\u%04x", (int) c));
+                    else sb.append(c);
+            }
+        }
+        return sb.append('"').toString();
+    }
+
+    private static String className(Class<?> c) {
+        return c == null ? null : c.getName();
+    }
+
+    private static String varName(Var v) {
+        return v.ns.name + "/" + v.sym.name;
+    }
+
+    private static Integer line(Object e) {
+        for (Class<?> c = e.getClass(); c != null; c = c.getSuperclass()) {
+            try {
+                Field f = c.getDeclaredField("line");
+                f.setAccessible(true);
+                Object v = f.get(e);
+                if (v instanceof Integer) return (Integer) v;
+            } catch (NoSuchFieldException ignored) {
+            } catch (IllegalAccessException ignored) {
+            }
+        }
+        return null;
+    }
+
+    // ---------------------------------------------------------------- exprs
+
+    private String expr(Object o) {
+        if (o == null) return "{\"op\":\"nil\"}";
+        Class<?> c = o.getClass();
+        String cn = c.getName();
+
+        if (o instanceof Compiler.BodyExpr) {
+            Compiler.BodyExpr b = (Compiler.BodyExpr) o;
+            List<String> xs = new ArrayList<>();
+            for (Object x : items(b.exprs)) xs.add(expr(x));
+            return "{\"op\":\"body\",\"exprs\":" + arr(xs) + "}";
+        }
+        if (o instanceof Compiler.DefExpr) {
+            Compiler.DefExpr d = (Compiler.DefExpr) o;
+            StringBuilder sb = new StringBuilder("{\"op\":\"def\",\"ns\":")
+                    .append(q(d.var.ns.name.toString())).append(",\"name\":").append(q(d.var.sym.name))
+                    .append(",\"line\":").append(d.line)
+                    .append(",\"init\":").append(d.init == null ? "null" : expr(d.init));
+            if (d.meta != null) sb.append(",\"meta\":").append(expr(d.meta));
+            return sb.append("}").toString();
+        }
+        if (o instanceof Compiler.FnExpr) {
+            return fn((Compiler.FnExpr) o);
+        }
+        if (o instanceof Compiler.InvokeExpr) {
+            Compiler.InvokeExpr i = (Compiler.InvokeExpr) o;
+            List<String> xs = new ArrayList<>();
+            for (Object a : items(i.args)) xs.add(expr(a));
+            return "{\"op\":\"invoke\",\"line\":" + i.line + ",\"f\":" + expr(i.fexpr)
+                    + ",\"args\":" + arr(xs)
+                    + ",\"isProtocol\":" + i.isProtocol
+                    + ",\"isDirect\":" + i.isDirect + "}";
+        }
+        if (o instanceof Compiler.VarExpr) {
+            return "{\"op\":\"var\",\"name\":" + q(varName(((Compiler.VarExpr) o).var)) + "}";
+        }
+        if (o instanceof Compiler.TheVarExpr) {
+            return "{\"op\":\"the-var\",\"name\":" + q(varName(((Compiler.TheVarExpr) o).var)) + "}";
+        }
+        if (o instanceof Compiler.LocalBindingExpr) {
+            Compiler.LocalBindingExpr l = (Compiler.LocalBindingExpr) o;
+            return "{\"op\":\"local\",\"id\":" + localId(l.b) + ",\"sym\":"
+                    + q(l.b.sym.name) + ",\"tag\":"
+                    + (l.tag == null ? "null" : q(l.tag.name)) + "}";
+        }
+        if (o instanceof Compiler.LetExpr) {
+            Compiler.LetExpr l = (Compiler.LetExpr) o;
+            List<String> inits = new ArrayList<>();
+            for (Object x : items(l.bindingInits)) {
+                Compiler.BindingInit bi = (Compiler.BindingInit) x;
+                inits.add("{\"id\":" + localId(bi.binding()) + ",\"sym\":"
+                        + q(bi.binding().sym.name) + ",\"init\":" + expr(bi.init()) + "}");
+            }
+            return "{\"op\":\"" + (l.isLoop ? "loop" : "let") + "\",\"inits\":" + arr(inits)
+                    + ",\"body\":" + expr(l.body) + "}";
+        }
+        if (o instanceof Compiler.RecurExpr) {
+            Compiler.RecurExpr r = (Compiler.RecurExpr) o;
+            List<String> xs = new ArrayList<>();
+            for (Object a : items(r.args)) xs.add(expr(a));
+            List<String> ls = new ArrayList<>();
+            for (Object x : items(r.loopLocals)) ls.add(String.valueOf(localId((Compiler.LocalBinding) x)));
+            return "{\"op\":\"recur\",\"args\":" + arr(xs) + ",\"loopLocals\":[" + String.join(",", ls) + "]}";
+        }
+        if (o instanceof Compiler.IfExpr) {
+            Compiler.IfExpr i = (Compiler.IfExpr) o;
+            return "{\"op\":\"if\",\"line\":" + i.line + ",\"test\":" + expr(i.testExpr)
+                    + ",\"then\":" + expr(i.thenExpr) + ",\"else\":" + expr(i.elseExpr) + "}";
+        }
+        if (o instanceof Compiler.NumberExpr) {
+            Number n = ((Compiler.NumberExpr) o).n;
+            if (n instanceof Long || n instanceof Integer || n instanceof Short || n instanceof Byte) {
+                return "{\"op\":\"const\",\"type\":\"long\",\"v\":" + n.longValue() + "}";
+            }
+            if (n instanceof Double || n instanceof Float) {
+                return "{\"op\":\"const\",\"type\":\"double\",\"v\":" + n.doubleValue() + "}";
+            }
+            return unsupported(o, "number " + n.getClass().getName());
+        }
+        if (o instanceof Compiler.StringExpr) {
+            return "{\"op\":\"const\",\"type\":\"string\",\"v\":" + q(((Compiler.StringExpr) o).str) + "}";
+        }
+        if (o instanceof Compiler.BooleanExpr) {
+            return "{\"op\":\"const\",\"type\":\"bool\",\"v\":" + ((Compiler.BooleanExpr) o).val + "}";
+        }
+        if (o instanceof Compiler.NilExpr) {
+            return "{\"op\":\"const\",\"type\":\"nil\"}";
+        }
+        if (o instanceof Compiler.KeywordExpr) {
+            Keyword k = ((Compiler.KeywordExpr) o).k;
+            String s = k.getNamespace() == null ? k.getName() : k.getNamespace() + "/" + k.getName();
+            return "{\"op\":\"const\",\"type\":\"keyword\",\"v\":" + q(s) + "}";
+        }
+        if (o instanceof Compiler.ConstantExpr) {
+            return constant(((Compiler.ConstantExpr) o).v);
+        }
+        if (o instanceof Compiler.EmptyExpr) {
+            Object coll = ((Compiler.EmptyExpr) o).coll;
+            return "{\"op\":\"const\",\"type\":\"empty\",\"class\":" + q(className(coll.getClass())) + "}";
+        }
+        if (o instanceof Compiler.VectorExpr) {
+            return coll("vector", ((Compiler.VectorExpr) o).args);
+        }
+        if (o instanceof Compiler.ListExpr) {
+            return coll("list", ((Compiler.ListExpr) o).args);
+        }
+        if (o instanceof Compiler.SetExpr) {
+            return coll("set", ((Compiler.SetExpr) o).keys);
+        }
+        if (o instanceof Compiler.MapExpr) {
+            Compiler.MapExpr m = (Compiler.MapExpr) o;
+            List<String> xs = new ArrayList<>();
+            for (Object x : items(m.keyvals)) xs.add(expr(x));
+            return "{\"op\":\"const\",\"type\":\"map-expr\",\"args\":" + arr(xs) + "}";
+        }
+        if (o instanceof Compiler.StaticMethodExpr) {
+            Compiler.StaticMethodExpr s = (Compiler.StaticMethodExpr) o;
+            List<String> xs = new ArrayList<>();
+            for (Object a : items(s.args)) xs.add(expr(a));
+            String ret;
+            try { ret = s.hasJavaClass() ? className(s.getJavaClass()) : null; }
+            catch (Throwable t) { ret = null; }
+            return "{\"op\":\"static\",\"line\":" + s.line + ",\"class\":" + q(className(s.c))
+                    + ",\"method\":" + q(s.methodName) + ",\"args\":" + arr(xs)
+                    + ",\"ret\":" + (ret == null ? "null" : q(ret)) + "}";
+        }
+        if (o instanceof Compiler.InstanceMethodExpr) {
+            return unsupported(o, "instance method");
+        }
+        if (o instanceof Compiler.StaticFieldExpr) {
+            return unsupported(o, "static field");
+        }
+        if (o instanceof Compiler.InstanceFieldExpr) {
+            return unsupported(o, "instance field");
+        }
+        if (o instanceof Compiler.NewExpr) {
+            return unsupported(o, "new");
+        }
+        if (o instanceof Compiler.MetaExpr) {
+            return "{\"op\":\"meta\",\"expr\":" + expr(((Compiler.MetaExpr) o).expr) + "}";
+        }
+        if (o instanceof Compiler.TryExpr) {
+            return unsupported(o, "try");
+        }
+        if (o instanceof Compiler.ThrowExpr) {
+            return unsupported(o, "throw");
+        }
+        if (o instanceof Compiler.CaseExpr) {
+            return unsupported(o, "case");
+        }
+        if (o instanceof Compiler.KeywordInvokeExpr) {
+            return unsupported(o, "keyword-invoke");
+        }
+        if (o instanceof Compiler.ObjExpr) {
+            return unsupported(o, "obj/deftype/reify");
+        }
+        if (cn.contains("Compiler$")) {
+            return unsupported(o, cn.substring(cn.lastIndexOf('$') + 1));
+        }
+        return unsupported(o, cn);
+    }
+
+    private String unsupported(Object o, String what) {
+        Integer l = line(o);
+        return "{\"op\":\"unsupported\",\"what\":" + q(what) + ",\"class\":"
+                + q(o.getClass().getName()) + ",\"line\":" + (l == null ? "null" : l) + "}";
+    }
+
+    private String fn(Compiler.FnExpr f) {
+        List<String> methods = new ArrayList<>();
+        for (ISeq fs = RT.seq(f.methods); fs != null; fs = fs.next()) {
+            Compiler.FnMethod m = (Compiler.FnMethod) fs.first();
+            List<String> req = new ArrayList<>();
+            for (Object p : items(m.reqParms)) req.add(String.valueOf(localId((Compiler.LocalBinding) p)));
+            String rest = m.restParm == null ? "null" : String.valueOf(localId(m.restParm));
+            methods.add("{\"req\":[" + String.join(",", req) + "],\"rest\":" + rest
+                    + ",\"body\":" + expr(m.body) + "}");
+        }
+        Integer l = line(f);
+        return "{\"op\":\"fn\",\"line\":" + (l == null ? "null" : l) + ",\"name\":"
+                + q(f.name == null ? "" : f.name) + ",\"methods\":[" + String.join(",", methods) + "]}";
+    }
+
+    private String coll(String type, Object xs) {
+        List<String> es = new ArrayList<>();
+        for (Object x : items(xs)) es.add(expr(x));
+        return "{\"op\":\"const\",\"type\":\"" + type + "\",\"args\":" + arr(es) + "}";
+    }
+
+    private String constant(Object v) {
+        if (v == null) return "{\"op\":\"const\",\"type\":\"nil\"}";
+        if (v instanceof Symbol) {
+            return "{\"op\":\"const\",\"type\":\"symbol\",\"v\":" + q(v.toString()) + "}";
+        }
+        if (v instanceof Keyword) {
+            Keyword k = (Keyword) v;
+            String s = k.getNamespace() == null ? k.getName() : k.getNamespace() + "/" + k.getName();
+            return "{\"op\":\"const\",\"type\":\"keyword\",\"v\":" + q(s) + "}";
+        }
+        if (v instanceof String) return "{\"op\":\"const\",\"type\":\"string\",\"v\":" + q((String) v) + "}";
+        if (v instanceof Boolean) return "{\"op\":\"const\",\"type\":\"bool\",\"v\":" + v + "}";
+        if (v instanceof Character) return "{\"op\":\"const\",\"type\":\"char\",\"v\":" + q(v.toString()) + "}";
+        if (v instanceof Long || v instanceof Integer || v instanceof Short || v instanceof Byte)
+            return "{\"op\":\"const\",\"type\":\"long\",\"v\":" + ((Number) v).longValue() + "}";
+        if (v instanceof Double || v instanceof Float)
+            return "{\"op\":\"const\",\"type\":\"double\",\"v\":" + ((Number) v).doubleValue() + "}";
+        if (v instanceof IPersistentVector) {
+            List<String> es = new ArrayList<>();
+            for (Object x : items(v)) es.add(constant(x));
+            return "{\"op\":\"const\",\"type\":\"vector\",\"args\":[" + String.join(",", es) + "]}";
+        }
+        if (v instanceof IPersistentList) {
+            List<String> es = new ArrayList<>();
+            for (Object x : items(v)) es.add(constant(x));
+            return "{\"op\":\"const\",\"type\":\"list\",\"args\":[" + String.join(",", es) + "]}";
+        }
+        if (v instanceof IPersistentSet) {
+            List<String> es = new ArrayList<>();
+            for (Object x : items(v)) es.add(constant(x));
+            return "{\"op\":\"const\",\"type\":\"set\",\"args\":[" + String.join(",", es) + "]}";
+        }
+        if (v instanceof IPersistentMap) {
+            List<String> es = new ArrayList<>();
+            for (Object x : items(v)) {
+                IMapEntry en = (IMapEntry) x;
+                es.add("{\"k\":" + constant(en.key()) + ",\"v\":" + constant(en.val()) + "}");
+            }
+            return "{\"op\":\"const\",\"type\":\"map\",\"entries\":[" + String.join(",", es) + "]}";
+        }
+        return "{\"op\":\"unsupported\",\"what\":" + q("constant " + v.getClass().getName()) + "}";
+    }
+
+    private static List<Object> items(Object coll) {
+        List<Object> out = new ArrayList<>();
+        for (ISeq s = RT.seq(coll); s != null; s = s.next()) out.add(s.first());
+        return out;
+    }
+
+    private static String arr(List<String> xs) {
+        return "[" + String.join(",", xs) + "]";
+    }
+}

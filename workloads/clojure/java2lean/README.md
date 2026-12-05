@@ -1,0 +1,99 @@
+# java2lean: Clojure's Java, translated to Lean
+
+The Java half of the whole-Clojure goal. Clojure's runtime, reader and compiler are Java
+(`src/jvm`, 178 files, 64,960 lines at the pinned commit), so the mechanical path to "the whole
+language, including the compiler" needs a Java front end and a Java runtime in Lean — not only
+`clj2lean`'s Clojure-source translator.
+
+This is the first slice: `clojure.lang.MapEntry` and a kernel slice of `clojure.lang.Util`
+translated from their Java sources and compared with the JVM.
+
+## Pipeline
+
+```
+clojure/src/jvm/clojure/lang/MapEntry.java
+  │  javac parse + attribute (the real compiler's symbols, types, overloads, casts)
+  ▼
+tool/JavaIr.java          attributed AST -> JSON, with resolved elements and line numbers
+  ▼
+gen.py                    one Lean def per method/constructor; Java objects in Clj.Value.jobj
+  ▼
+../clj2lean/lean/JavaGen.lean
+../clj2lean/lean/MainJava.lean
+  ▼
+tests/java_diff.py        the same MapEntry operations on the Lean model and on the JVM
+```
+
+`JavaIr` uses `JavacTask`/`Trees`; it does not parse Java itself. It emits resolved call owners,
+method names, constructor kinds, field accesses, types and source lines. Unsupported constructs
+are emitted as `unsupported` and refused by the back end.
+
+The model of a Java object is `Clj.Value.jobj cls fields`; `Clj.jfield`/`Clj.jset` read and write
+fields. Methods receive the dispatcher (`call : Value → String → List Value → Run Value`) and a
+fuel-bounded `javaCall` dispatches virtual calls, as `cpp2lean` and `clj2lean` do. Every generated
+Java method is non-recursive except through that dispatcher.
+
+## What the first slice covers
+
+- classes, instance fields, static fields, constructors, instance and static methods;
+- `new`, field reads and writes, `this`, parameters, `return`, `block`, `if`;
+- virtual/static/constructor calls; methods of other Java classes are explicit externals;
+- boolean/string/long/double/char/null literals; casts are transparent in this slice.
+
+`MapEntry`: `create`, `<init>`, `key`, `val`, `getKey`, `getValue` — `getKey` exercises virtual
+dispatch (`this.key()`), and `create` exercises `new` and constructor field writes.
+
+```
+java2lean: translated 6 methods of clojure.lang.MapEntry
+java2lean: translated 5 methods of clojure.lang.Util
+java2lean: translated 9 methods of clojure.lang.Symbol
+java: all 2 cases agree
+util: all 17 cases agree
+symbol: all 10 cases agree
+```
+
+The Util slice translates `equals`, `identical`, `hash`, `hashCombine` and `isInteger`. That
+exercises 32-bit Java arithmetic and shifts (`hashCombine`), `instanceof`, virtual JDK calls
+(`String.equals`, `String.hashCode`, `Long.hashCode`), compound assignment and the `if`/return
+control flow. The differential includes strings, longs, doubles, null, hash values and
+`hashCombine` edge values.
+
+The Symbol slice translates the constructor, both `intern` arities, `getName`, `getNamespace`,
+`equals`, `hashCode`, `toString` and `meta`. It exercises cross-module static calls into
+`Util` (`Util.equals`, `Util.hash`, `Util.hashCombine`), string operations (`indexOf`,
+`substring`, `equals`, `hashCode`), `instanceof`/casts, and a cached mutable field (`_str`). The
+differential includes both intern forms, namespaces, equality, and hash codes.
+
+## Not yet
+
+Interfaces and cross-class dispatch (the generator currently translates one class per module),
+static fields and class initialization, arbitrary `equals`/`hashCode` for Clojure types,
+comparisons, arrays, `try`/`catch`/`throw`, reflection, ASM, the reader and the compiler. Each is
+a rule, not a guess; an unmodeled call is an explicit external that stops the run.
+
+## Running
+
+```sh
+export CLOJURE_HOME=/path/to/clojure        # the pinned checkout
+export CLOJURE_CP="$CLOJURE_HOME/target/classes"
+tool/build.sh
+tests/run.sh
+```
+
+`tests/run.sh` analyzes `MapEntry.java`, regenerates `../clj2lean/lean/JavaGen.lean` and
+`MainJava.lean`, builds `java-model`, and compares it with the compiled JVM class.
+
+## Order from here
+
+1. **Keyword** (interner as an explicit native/world for now), then `Var`, `Namespace`, `RT`
+   and the persistent collections. The generator is one class per module with explicit imports
+   (`SymbolGen` imports `UtilGen`); a full class registry with inheritance and a shared dispatcher
+   comes with `RT`/`Compiler`, where the cross-class graph is dense.
+2. `Numbers`' primitive methods (`add`/`minus`/`multiply`/`inc`/`dec`/comparisons) and the rest
+   of the kernel.
+3. `LispReader` and `LineNumberingPushbackReader`.
+4. `Compiler.java`'s analyzer (special-form parsers, `HostExpr`, `FnExpr`, `LetExpr`, `TryExpr`),
+   then the emitter/JVM-subset decision from [../GOAL.md](../GOAL.md).
+
+The Clojure-source translator (`../clj2lean`) keeps working in parallel; the two meet at the
+value model.

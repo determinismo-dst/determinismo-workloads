@@ -1,0 +1,895 @@
+#!/usr/bin/env python3
+"""clj2lean's back end: the analyzed Clojure (tool/Analyze.java -> JSON) to Lean.
+
+    python3 gen.py --ir total.json --out lean --cases tests/cases.edn
+
+Writes `lean/Gen.lean` (one non-recursive definition per Clojure fn, the generated dispatcher,
+and the def-name table) and `lean/Main.lean` (the differential cases). It also writes
+`lean/coverage.json`: every top-level def, its source line, its generated id, and every call it
+leaves external.
+
+The rules are deliberately small and explicit. A form the back end does not know is an error,
+not a guess; an interop call it does not model is `Clj.external`, which stops that run with the
+call named. The next slice adds rules; nothing silently falls back.
+"""
+import argparse
+import json
+import os
+import sys
+
+# ---------------------------------------------------------------- kernel tables
+
+# Var in value position -> kernel function id (must match Clj/Rt.lean).
+CORE_VALUES = {
+    "clojure.core/+": 0,
+    "clojure.core/-": 1,
+    "clojure.core/*": 2,
+    "clojure.core/inc": 3,
+    "clojure.core/dec": 4,
+    "clojure.core/<": 5,
+    "clojure.core/>": 6,
+    "clojure.core/<=": 7,
+    "clojure.core/>=": 8,
+    "clojure.core/=": 9,
+    "clojure.core/count": 10,
+    "clojure.core/first": 11,
+    "clojure.core/rest": 12,
+    "clojure.core/next": 13,
+    "clojure.core/second": 14,
+    "clojure.core/conj": 15,
+    "clojure.core/nth": 16,
+    "clojure.core/reduce": 17,
+    "clojure.core/map": 18,
+    "clojure.core/filter": 19,
+    "clojure.core/seq": 20,
+    "clojure.core/cons": 21,
+    "clojure.core/vector": 22,
+    "clojure.core/list": 23,
+    "clojure.core/every?": 24,
+    "clojure.core/contains?": 25,
+    "clojure.core/disj": 26,
+    "clojure.core/set": 27,
+    "clojure.core/get": 28,
+    "clojure.core/assoc": 29,
+    "clojure.core/dissoc": 30,
+    "clojure.core/keys": 31,
+    "clojure.core/vals": 32,
+    "clojure.core/merge": 33,
+    "clojure.core/select-keys": 34,
+    "clojure.core/apply": 35,
+    "clojure.core/reduce-kv": 36,
+    "clojure.core/transient": 37,
+    "clojure.core/persistent!": 38,
+    "clojure.core/assoc!": 39,
+}
+
+# Direct call -> (Lean function, arity) for plain kernel functions.
+CORE_CALLS = {
+    "clojure.core/+": ("Clj.add", 2),
+    "clojure.core/-": ("Clj.minus", 2),
+    "clojure.core/*": ("Clj.multiply", 2),
+    "clojure.core/inc": ("Clj.inc", 1),
+    "clojure.core/dec": ("Clj.dec", 1),
+    "clojure.core/<": ("Clj.lt", 2),
+    "clojure.core/>": ("Clj.gt", 2),
+    "clojure.core/<=": ("Clj.lte", 2),
+    "clojure.core/>=": ("Clj.gte", 2),
+    "clojure.core/=": ("Clj.equivV", 2),
+    "clojure.core/count": ("Clj.countV", 1),
+    "clojure.core/first": ("Clj.firstV", 1),
+    "clojure.core/rest": ("Clj.restV", 1),
+    "clojure.core/next": ("Clj.nextV", 1),
+    "clojure.core/second": ("Clj.secondV", 1),
+    "clojure.core/conj": ("Clj.conjV", 2),
+    "clojure.core/nth": ("Clj.nthV", 2),
+    "clojure.core/seq": ("Clj.seqV", 1),
+    "clojure.core/cons": ("Clj.consV", 2),
+    "clojure.core/contains?": ("Clj.containsV", 2),
+    "clojure.core/disj": ("Clj.disjV", 2),
+    "clojure.core/set": ("Clj.setV", 1),
+    "clojure.core/get": ("Clj.getV", 2),
+    "clojure.core/assoc": ("Clj.assocV", 3),
+    "clojure.core/dissoc": ("Clj.dissocV", 2),
+    "clojure.core/keys": ("Clj.keysV", 1),
+    "clojure.core/vals": ("Clj.valsV", 1),
+    "clojure.core/merge": ("Clj.merge2V", 2),
+    "clojure.core/select-keys": ("Clj.selectKeysV", 2),
+    "clojure.core/transient": ("Clj.transientV", 1),
+    "clojure.core/persistent!": ("Clj.persistentV", 1),
+    "clojure.core/assoc!": ("Clj.assocV", 3),
+}
+
+# Higher-order kernel calls: the dispatcher (`call`) is the first Lean argument.
+CORE_HOF = {
+    "clojure.core/reduce": {3: "Clj.reduceV", 2: "Clj.reduce2V"},
+    "clojure.core/map": {2: "Clj.mapV"},
+    "clojure.core/filter": {2: "Clj.filterV"},
+    "clojure.core/every?": {2: "Clj.everyV"},
+    "clojure.core/reduce-kv": {3: "Clj.reduceKvV"},
+}
+
+# Resolved static call -> (Lean function, arity).
+STATIC_CALLS = {
+    ("clojure.lang.Numbers", "add"): ("Clj.add", 2),
+    ("clojure.lang.Numbers", "minus"): ("Clj.minus", 2),
+    ("clojure.lang.Numbers", "multiply"): ("Clj.multiply", 2),
+    ("clojure.lang.Numbers", "inc"): ("Clj.inc", 1),
+    ("clojure.lang.Numbers", "dec"): ("Clj.dec", 1),
+    ("clojure.lang.Numbers", "lt"): ("Clj.lt", 2),
+    ("clojure.lang.Numbers", "gt"): ("Clj.gt", 2),
+    ("clojure.lang.Numbers", "lte"): ("Clj.lte", 2),
+    ("clojure.lang.Numbers", "gte"): ("Clj.gte", 2),
+    ("clojure.lang.Numbers", "equiv"): ("Clj.equivV", 2),
+    ("clojure.lang.Util", "equiv"): ("Clj.equivV", 2),
+    ("clojure.lang.RT", "count"): ("Clj.countV", 1),
+    ("clojure.lang.RT", "inc"): ("Clj.inc", 1),
+    ("clojure.lang.RT", "dec"): ("Clj.dec", 1),
+    ("clojure.lang.RT", "nth"): ("Clj.nthV", 2),
+    ("clojure.lang.RT", "get"): ("Clj.getV", 2),
+}
+
+
+class Unsupported(Exception):
+    pass
+
+
+def lq(s):
+    """A Lean string literal."""
+    return ('"' + s.replace("\\", "\\\\").replace('"', '\\"')
+            .replace("\n", "\\n").replace("\t", "\\t").replace("\r", "\\r") + '"')
+
+
+def unwrap_meta(e):
+    while isinstance(e, dict) and e.get("op") == "meta":
+        e = e["expr"]
+    return e
+
+
+def is_dict(x):
+    return isinstance(x, dict)
+
+
+class Gen:
+    def __init__(self, irs, cases, only=None, name=""):
+        self.irs = irs
+        self.cases = cases
+        self.only = only      # None = all defs; otherwise a set of "ns/name"
+        self.name = name
+        self.ns = "Gen" + name
+        self.fn_ids = {}       # id(fn-json) -> generated id
+        self.fns = []          # [{"id", "fn", "def"}]
+        self.def_names = {}    # "ns/name" -> generated id
+        self.def_meta = []     # coverage for top-level defs
+        self.next_id = 100
+        self.externals = {}    # generated id -> [ {"what", "line"} ]
+        self.captures = {}     # generated id -> [local id]
+        self.recur_stack = []  # [{"name", "fuel", "params"}]
+        self.next_loop_id = 0
+
+    # ------------------------------------------------------------ collection
+
+    def collect(self):
+        for ir in self.irs:
+            for form in ir.get("forms", []):
+                if form.get("op") != "form":
+                    continue
+                e = unwrap_meta(form.get("expr"))
+                if not is_dict(e) or e.get("op") != "def":
+                    # Top-level non-def forms (a `comment`, a test call) are not program code
+                    # for this slice; they are recorded as ignored, not translated.
+                    continue
+                name = f"{e['ns']}/{e['name']}"
+                if self.only is not None and name not in self.only:
+                    continue
+                init = unwrap_meta(e.get("init"))
+                if not is_dict(init) or init.get("op") != "fn":
+                    raise Unsupported(f"def {name} is not a fn")
+                if name in self.def_names:
+                    raise Unsupported(f"duplicate def {name}")
+                fid = self.collect_fn(init, name)
+                self.def_names[name] = fid
+                self.def_meta.append({
+                    "def": name,
+                    "file": ir.get("file"),
+                    "line": e.get("line"),
+                    "fn": fid,
+                })
+
+    def collect_fn(self, fn, def_name):
+        key = id(fn)
+        if key in self.fn_ids:
+            return self.fn_ids[key]
+        fid = self.next_id
+        self.next_id += 1
+        self.fn_ids[key] = fid
+        self.fns.append({"id": fid, "fn": fn, "def": def_name})
+        self.externals[fid] = []
+        self.captures[fid] = self.free_vars(fn)
+        for m in self.methods(fn):
+            if m.get("rest") is not None:
+                continue
+            for nested in all_fns(m["body"]):
+                self.collect_fn(nested, None)
+        return fid
+
+    @staticmethod
+    def methods(fn):
+        return fn.get("methods") or []
+
+    def fn_label(self, fn, fid):
+        return fn.get("name") or f"fn_{fid}"
+
+    def free_vars(self, fn):
+        """The locals a fn captures from enclosing scopes: all locals read in its bodies that
+        are not bound by the fn itself or by a nested binder. Sorted for deterministic envs."""
+        out = set()
+        for m in self.methods(fn):
+            if m.get("rest") is not None:
+                continue
+            out |= self.free(m["body"], set(m["req"]))
+        return sorted(out)
+
+    def free(self, e, bound):
+        if isinstance(e, list):
+            out = set()
+            for x in e:
+                out |= self.free(x, bound)
+            return out
+        if not is_dict(e):
+            return set()
+        op = e.get("op")
+        if op == "local":
+            return {e["id"]} - bound
+        if op in ("let", "loop"):
+            out = set()
+            inner = set(bound)
+            for init in e.get("inits", []):
+                out |= self.free(init["init"], inner)
+                inner.add(init["id"])
+            return out | self.free(e["body"], inner)
+        if op == "fn":
+            out = set()
+            for m in self.methods(e):
+                params = set(m["req"])
+                if m.get("rest") is not None:
+                    params.add(m["rest"])
+                out |= self.free(m["body"], bound | params)
+            return out
+        if op == "meta":
+            return set()
+        out = set()
+        for k, v in e.items():
+            if k in ("line", "column", "sym", "name", "tag", "file", "op"):
+                continue
+            out |= self.free(v, bound)
+        return out
+
+    # ------------------------------------------------------------ dependencies
+
+    def deps(self, fid):
+        fn = next(f for f in self.fns if f["id"] == fid)["fn"]
+        out = set()
+
+        def go(e):
+            if isinstance(e, list):
+                for x in e:
+                    go(x)
+                return
+            if not is_dict(e):
+                return
+            op = e.get("op")
+            if op == "fn":
+                out.add(self.fn_ids[id(e)])
+                return
+            if op == "invoke":
+                f = unwrap_meta(e.get("f"))
+                if is_dict(f) and f.get("op") == "var" and f.get("name") in self.def_names:
+                    out.add(self.def_names[f["name"]])
+                if is_dict(f) and f.get("op") == "fn":
+                    out.add(self.fn_ids[id(f)])
+            for k, v in e.items():
+                if k in ("meta",):
+                    continue
+                go(v)
+
+        for m in self.methods(fn):
+            if m.get("rest") is not None:
+                continue
+            go(m["body"])
+        out.discard(fid)
+        return out
+
+    def order(self):
+        state = {}
+        out = []
+
+        def visit(fid):
+            s = state.get(fid, 0)
+            if s == 1:
+                raise Unsupported(f"recursive/cyclic direct call through fn {fid} is not translated yet")
+            if s == 2:
+                return
+            state[fid] = 1
+            for d in sorted(self.deps(fid)):
+                visit(d)
+            state[fid] = 2
+            out.append(fid)
+
+        for f in self.fns:
+            visit(f["id"])
+        return out
+
+    # ------------------------------------------------------------ emission
+
+    def emit_expr(self, e, env, fid):
+        e = unwrap_meta(e)
+        if not is_dict(e):
+            raise Unsupported(f"expected an expression, got {e!r}")
+        op = e.get("op")
+        if op == "const":
+            return self.emit_const(e, env, fid)
+        if op == "local":
+            if e["id"] not in env:
+                raise Unsupported(f"line {e.get('line')}: local {e.get('sym')} is not in scope")
+            return f"pure {env[e['id']]}"
+        if op == "var":
+            return self.emit_var(e, fid)
+        if op == "body":
+            xs = e.get("exprs", [])
+            if not xs:
+                return "pure Value.nil"
+            if len(xs) == 1:
+                return self.emit_expr(xs[0], env, fid)
+            stmts = [f"let _ ← ({self.emit_expr(x, env, fid)})" for x in xs[:-1]]
+            stmts.append(self.emit_expr(xs[-1], env, fid))
+            return do_block(stmts)
+        if op == "loop":
+            return self.emit_loop(e, env, fid)
+        if op == "let":
+            inner = dict(env)
+            stmts = []
+            for init in e.get("inits", []):
+                x = f"x{init['id']}"
+                stmts.append(f"let {x} ← ({self.emit_expr(init['init'], inner, fid)})")
+                inner[init["id"]] = x
+            stmts.append(self.emit_expr(e["body"], inner, fid))
+            return do_block(stmts)
+        if op == "if":
+            t = self.emit_expr(e["test"], env, fid)
+            a = self.emit_expr(e["then"], env, fid)
+            b = self.emit_expr(e["else"], env, fid)
+            lines = ["(do", f"  let t ← ({t})", "  if truthy t then"]
+            lines.extend(indent_block(a, 4))
+            lines.append("  else")
+            lines.extend(indent_block(b, 4))
+            lines.append(")")
+            return "\n".join(lines)
+        if op == "recur":
+            return self.emit_recur(e, env, fid)
+        if op == "static":
+            return self.emit_static(e, env, fid)
+        if op == "invoke":
+            return self.emit_invoke(e, env, fid)
+        if op == "fn":
+            fid = self.fn_ids[id(e)]
+            cap = self.captures.get(fid, [])
+            vals = []
+            for c in cap:
+                if c not in env:
+                    raise Unsupported(f"line {e.get('line')}: captured local {c} is not in scope")
+                vals.append(env[c])
+            return f"pure (Value.closure {fid} [{', '.join(vals)}])"
+        if op == "meta":
+            return self.emit_expr(e["expr"], env, fid)
+        if op == "unsupported":
+            raise Unsupported(f"line {e.get('line')}: unsupported form {e.get('what')} ({e.get('class')})")
+        raise Unsupported(f"line {e.get('line')}: no rule for {op}")
+
+    def emit_var(self, e, fid):
+        name = e["name"]
+        if name in self.def_names:
+            return f"pure (Value.closure {self.def_names[name]} [])"
+        if name in CORE_VALUES:
+            return f"pure (Value.closure {CORE_VALUES[name]} [])"
+        self.external(fid, f"var {name}", None)
+        return f'Clj.externalV "unmodeled var: {name}"'
+
+    def external(self, fid, what, line):
+        self.externals.setdefault(fid, []).append({"what": what, "line": line})
+
+    def bind_args(self, args, env, fid, prefix="a"):
+        lines = []
+        names = []
+        for i, a in enumerate(args):
+            n = f"{prefix}{i}"
+            lines.append(f"let {n} ← ({self.emit_expr(a, env, fid)})")
+            names.append(n)
+        return lines, names
+
+    def emit_loop(self, e, env, fid):
+        k = self.next_loop_id
+        self.next_loop_id += 1
+        name = f"loop_{fid}_{k}"
+        inner = dict(env)
+        stmts = []
+        for init in e.get("inits", []):
+            x = f"x{init['id']}"
+            stmts.append(f"let {x} ← ({self.emit_expr(init['init'], inner, fid)})")
+            inner[init["id"]] = x
+        params = [i["id"] for i in e.get("inits", [])]
+        self.recur_stack.append({"name": name, "fuel": "nfuel", "params": params})
+        try:
+            body = self.emit_expr(e["body"], inner, fid)
+        finally:
+            self.recur_stack.pop()
+        pdecl = " ".join(f"(x{p} : Value)" for p in params)
+        pnames = " ".join(f"x{p}" for p in params)
+        rec = [f"let rec {name} (fuel : Nat) {pdecl} : Run Value :=",
+               "  match fuel with",
+               "  | 0 => .error .fuel",
+               "  | nfuel + 1 =>"]
+        rec.extend(indent_block(body, 6))
+        stmts.append("\n".join(rec))
+        stmts.append(f"{name} 1000000 {pnames}".rstrip())
+        return do_block(stmts)
+
+    def emit_recur(self, e, env, fid):
+        if not self.recur_stack:
+            raise Unsupported(f"line {e.get('line')}: recur without a loop/fn target")
+        ctx = self.recur_stack[-1]
+        if len(e.get("args", [])) != len(ctx["params"]):
+            raise Unsupported(f"line {e.get('line')}: recur arity does not match its target")
+        binds, names = self.bind_args(e.get("args", []), env, fid)
+        return do_block(binds + [f"{ctx['name']} {ctx['fuel']} {' '.join(names)}"])
+
+    def emit_static(self, e, env, fid):
+        cls, meth, args = e.get("class"), e.get("method"), e.get("args", [])
+        key = (cls, meth)
+        if key == ("clojure.lang.RT", "get") and len(args) == 3:
+            binds, names = self.bind_args(args, env, fid)
+            return do_block(binds + [f"Clj.getOrV {names[0]} {names[1]} {names[2]}"])
+        if key == ("clojure.lang.RT", "nth") and len(args) == 3:
+            binds, names = self.bind_args(args, env, fid)
+            return do_block(binds + [f"Clj.nthOrV {names[0]} {names[1]} {names[2]}"])
+        if key in STATIC_CALLS:
+            fn, arity = STATIC_CALLS[key]
+            if len(args) != arity:
+                raise Unsupported(f"line {e.get('line')}: {cls}/{meth} arity {len(args)} != {arity}")
+            binds, names = self.bind_args(args, env, fid)
+            return do_block(binds + [f"{fn} {' '.join(names)}"])
+        self.external(fid, f"static {cls}/{meth}", e.get("line"))
+        binds = [f"let _ ← ({self.emit_expr(a, env, fid)})" for a in args]
+        return do_block(binds + [f'Clj.externalV "unmodeled static call: {cls}/{meth}"'])
+
+    def emit_invoke(self, e, env, fid):
+        f = unwrap_meta(e.get("f"))
+        args = e.get("args", [])
+        line = e.get("line")
+        if is_dict(f) and f.get("op") == "var":
+            name = f["name"]
+            if name == "clojure.core/get" and len(args) == 3:
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"Clj.getOrV {names[0]} {names[1]} {names[2]}"])
+            if name == "clojure.core/apply":
+                if len(args) < 2:
+                    raise Unsupported(f"line {line}: apply with {len(args)} args")
+                binds, names = self.bind_args(args, env, fid)
+                fixed = ", ".join(names[1:-1])
+                return do_block(binds + [f"Clj.applyV call {names[0]} [{fixed}] {names[-1]}"])
+            if name in CORE_HOF:
+                shapes = CORE_HOF[name]
+                if len(args) not in shapes:
+                    raise Unsupported(f"line {line}: {name} with {len(args)} args")
+                fn = shapes[len(args)]
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"{fn} call {' '.join(names)}"])
+            if name in CORE_CALLS:
+                fn, arity = CORE_CALLS[name]
+                if len(args) != arity:
+                    raise Unsupported(f"line {line}: {name} with {len(args)} args, expected {arity}")
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"{fn} {' '.join(names)}"])
+            if name in self.def_names:
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"fn_{self.def_names[name]} call [] [{', '.join(names)}]"])
+            self.external(fid, f"call {name}", line)
+            return f'Clj.externalV "unmodeled call: {name}"'
+        if is_dict(f) and f.get("op") == "fn":
+            target = self.fn_ids[id(f)]
+            caps = []
+            for c in self.captures.get(target, []):
+                if c not in env:
+                    raise Unsupported(f"line {line}: captured local {c} is not in scope")
+                caps.append(env[c])
+            binds, names = self.bind_args(args, env, fid)
+            return do_block(binds + [f"fn_{target} call [{', '.join(caps)}] [{', '.join(names)}]"])
+        # A dynamic callee: apply the function value.
+        binds = [f"let f ← ({self.emit_expr(f, env, fid)})"]
+        abinds, names = self.bind_args(args, env, fid)
+        return do_block(binds + abinds + [f"call f [{', '.join(names)}]"])
+
+    def emit_const(self, e, env, fid):
+        t = e.get("type")
+        if t == "nil":
+            return "pure Value.nil"
+        if t == "bool":
+            return f"pure (Value.bool {str(e['v']).lower()})"
+        if t == "long":
+            return f"pure (Value.long {e['v']})"
+        if t == "double":
+            return f"pure (Value.double {e['v']})"
+        if t == "string":
+            return f"pure (Value.str {lq(e['v'])})"
+        if t == "keyword":
+            return f"pure (Value.kw {lq(e['v'])})"
+        if t == "symbol":
+            return f"pure (Value.sym {lq(e['v'])})"
+        if t == "empty":
+            cls = e.get("class", "")
+            if "PersistentVector" in cls:
+                return "pure (Value.vec [])"
+            if "PersistentList" in cls or "EmptyList" in cls:
+                return "pure (Value.lst [])"
+            if "PersistentHashSet" in cls or "PersistentTreeSet" in cls:
+                return "pure (Value.setv [])"
+            if "PersistentArrayMap" in cls or "PersistentHashMap" in cls or "PersistentTreeMap" in cls:
+                return "pure (Value.mapv [])"
+            raise Unsupported(f"empty collection class {cls}")
+        if t in ("vector", "list", "set"):
+            elems = e.get("args", [])
+            binds, names = self.bind_args(elems, env, fid)
+            ctor = {"vector": "Value.vec", "list": "Value.lst", "set": "Value.setv"}[t]
+            return do_block(binds + [f"pure ({ctor} [{', '.join(names)}])"])
+        if t == "map-expr":
+            args = e.get("args", [])
+            if len(args) % 2 != 0:
+                raise Unsupported("map with odd number of forms")
+            binds, names = self.bind_args(args, env, fid)
+            pairs = ", ".join(f"({names[i]}, {names[i+1]})" for i in range(0, len(names), 2))
+            return do_block(binds + [f"pure (Value.mapv [{pairs}])"])
+        if t == "map":
+            entries = e.get("entries", [])
+            binds = []
+            pairs = []
+            for i, en in enumerate(entries):
+                k, v = f"k{i}", f"v{i}"
+                binds.append(f"let {k} ← ({self.emit_expr(en['k'], env, fid)})")
+                binds.append(f"let {v} ← ({self.emit_expr(en['v'], env, fid)})")
+                pairs.append(f"({k}, {v})")
+            return do_block(binds + [f"pure (Value.mapv [{', '.join(pairs)}])"])
+        raise Unsupported(f"line {e.get('line')}: unsupported constant {t}")
+
+    def has_direct_recur(self, e, in_loop=False):
+        if isinstance(e, list):
+            return any(self.has_direct_recur(x, in_loop) for x in e)
+        if not is_dict(e):
+            return False
+        op = e.get("op")
+        if op == "recur":
+            return not in_loop
+        if op == "loop":
+            return any(self.has_direct_recur(init["init"], in_loop) for init in e.get("inits", []))
+        if op == "fn":
+            return False
+        return any(self.has_direct_recur(v, in_loop) for k, v in e.items()
+                   if k not in ("line", "column", "sym", "name", "tag", "file", "op"))
+
+    def emit_fn(self, item):
+        fid, fn, def_name = item["id"], item["fn"], item["def"]
+        label = def_name or self.fn_label(fn, fid)
+        cap = self.captures.get(fid, [])
+        fixed = [(i, m) for i, m in enumerate(self.methods(fn)) if m.get("rest") is None]
+        lines = []
+        for k, m in fixed:
+            params = m["req"]
+            env = {p: f"x{p}" for p in params}
+            for j, c in enumerate(cap):
+                env[c] = f"c{c}"
+            if self.has_direct_recur(m["body"]):
+                loop_name = f"fn_{fid}_m{k}_loop"
+                self.recur_stack.append({"name": loop_name, "fuel": "nfuel", "params": params})
+                try:
+                    body = self.emit_expr(m["body"], env, fid)
+                finally:
+                    self.recur_stack.pop()
+                pdecl = " ".join(f"(x{p} : Value)" for p in params)
+                pnames = " ".join(f"x{p}" for p in params)
+                rec = [f"let rec {loop_name} (fuel : Nat) {pdecl} : Run Value :=",
+                       "  match fuel with",
+                       "  | 0 => .error .fuel",
+                       "  | nfuel + 1 =>"]
+                rec.extend(indent_block(body, 6))
+                rec.append(f"{loop_name} 1000000 {pnames}".rstrip())
+                body = "\n".join(rec)
+            else:
+                body = self.emit_expr(m["body"], env, fid)
+            lines.append(f"def fn_{fid}_m{k} (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do")
+            for i, p in enumerate(params):
+                lines.append(f"  let x{p} := args.getD {i} Value.nil")
+            for j, c in enumerate(cap):
+                lines.append(f"  let c{c} := env.getD {j} Value.nil")
+            lines.extend(indent_block(body, 2))
+            lines.append("")
+        lines.append(f"def fn_{fid} (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=")
+        lines.append("  match args.length with")
+        for k, m in fixed:
+            lines.append(f"  | {len(m['req'])} => fn_{fid}_m{k} call env args")
+        lines.append(f'  | _ => .error (.external s!"unsupported arity: {label} {{args.length}}")')
+        return "\n".join(lines)
+
+    def emit_apply_generated(self, ids):
+        lines = ["def applyGenerated (call : Value → List Value → Run Value) (id : Nat) (env : List Value) (args : List Value) : Option (Run Value) :="]
+        lines.append("  match id with")
+        for fid in ids:
+            lines.append(f"  | {fid} => some (fn_{fid} call env args)")
+        lines.append("  | _ => none")
+        return "\n".join(lines)
+
+    def emit_call(self):
+        return """def call (fuel : Nat) (f : Value) (args : List Value) : Run Value :=
+  match fuel with
+  | 0 => .error .fuel
+  | n + 1 =>
+    match f with
+    | .closure id env =>
+        match Clj.applyCore (call n) id args with
+        | some r => r
+        | none =>
+            match applyGenerated (call n) id env args with
+            | some r => r
+            | none => .error (.external s!"no generated function with id {id}")
+    | f =>
+        match Clj.applyValue f args with
+        | some r => r
+        | none => .error (.type "apply on a non-function")"""
+
+    def emit_leigen(self, order):
+        lines = ["import Clj", "", "set_option linter.unusedVariables false", "", f"namespace {self.ns}", "", "open Clj", ""]
+        for fid in order:
+            item = next(f for f in self.fns if f["id"] == fid)
+            lines.append(self.emit_fn(item))
+            lines.append("")
+        lines.append(self.emit_apply_generated(order))
+        lines.append("")
+        lines.append(self.emit_call())
+        lines.append("")
+        names = ", ".join(f"({lq(n)}, {i})" for n, i in sorted(self.def_names.items()))
+        lines.append(f"def defNames : List (String × Nat) := [{names}]")
+        lines.append("")
+        lines.append("def lookup (name : String) : Option Nat :=")
+        lines.append("  (defNames.find? (fun (n, _) => n == name)).map (fun (_, id) => id)")
+        lines.append("")
+        lines.append(f"end {self.ns}")
+        return "\n".join(lines) + "\n"
+
+    def coverage(self, order):
+        entries = []
+        for d in self.def_meta:
+            ext = self.externals.get(d["fn"], [])
+            entries.append({**d, "translated": True, "externals": ext})
+        return {"files": [ir.get("file") for ir in self.irs], "defs": entries}
+
+
+def indent_block(s, n):
+    pad = " " * n
+    return [pad + line for line in s.splitlines()]
+
+
+def do_block(stmts):
+    """A Lean `do` block from unindented statement strings; the last is the result."""
+    out = ["do"]
+    for stmt in stmts:
+        out.extend(indent_block(stmt, 2))
+    return "\n".join(out)
+
+
+def all_fns(e):
+    if isinstance(e, list):
+        for x in e:
+            yield from all_fns(x)
+        return
+    if not is_dict(e):
+        return
+    if e.get("op") == "fn":
+        yield e
+    for k, v in e.items():
+        if k in ("meta",):
+            continue
+        yield from all_fns(v)
+
+
+# ---------------------------------------------------------------- EDN subset
+
+class Edn:
+    def __init__(self, s):
+        self.s, self.i = s, 0
+
+    def ws(self):
+        while self.i < len(self.s) and (self.s[self.i].isspace() or self.s[self.i] == ","):
+            self.i += 1
+
+    def peek(self):
+        self.ws()
+        if self.i >= len(self.s):
+            raise ValueError("unexpected EOF")
+        return self.s[self.i]
+
+    def val(self):
+        c = self.peek()
+        if c == "[":
+            return self.vec()
+        if c == "#":
+            self.i += 1
+            if self.peek() == "{":
+                return ("set", self.set_lit())
+            raise ValueError("only #{...} is supported after #")
+        if c == "{":
+            return ("map", self.map_lit())
+        if c == '"':
+            return self.string()
+        if c == ":":
+            self.i += 1
+            return ("kw", self.symbol())
+        if c == "-" or c.isdigit():
+            return self.number()
+        sym = self.symbol()
+        if sym == "nil":
+            return None
+        if sym == "true":
+            return True
+        if sym == "false":
+            return False
+        return ("sym", sym)
+
+    def vec(self):
+        assert self.peek() == "["
+        self.i += 1
+        out = []
+        while True:
+            if self.peek() == "]":
+                self.i += 1
+                return out
+            out.append(self.val())
+
+    def set_lit(self):
+        assert self.peek() == "{"
+        self.i += 1
+        out = []
+        while self.peek() != "}":
+            out.append(self.val())
+        self.i += 1
+        return out
+
+    def map_lit(self):
+        assert self.peek() == "{"
+        self.i += 1
+        out = []
+        while self.peek() != "}":
+            k = self.val()
+            v = self.val()
+            out.append((k, v))
+        self.i += 1
+        return out
+
+    def string(self):
+        assert self.peek() == '"'
+        self.i += 1
+        out = []
+        while self.s[self.i] != '"':
+            if self.s[self.i] == "\\":
+                self.i += 1
+                esc = self.s[self.i]
+                out.append({"n": "\n", "t": "\t", "r": "\r", '"': '"', "\\": "\\"}.get(esc, esc))
+            else:
+                out.append(self.s[self.i])
+            self.i += 1
+        self.i += 1
+        return "".join(out)
+
+    def symbol(self):
+        start = self.i
+        while self.i < len(self.s) and not (self.s[self.i].isspace() or self.s[self.i] in ",[]{}()"):
+            self.i += 1
+        return self.s[start:self.i]
+
+    def number(self):
+        start = self.i
+        if self.s[self.i] == "-":
+            self.i += 1
+        while self.i < len(self.s) and self.s[self.i].isdigit():
+            self.i += 1
+        return int(self.s[start:self.i])
+
+
+def read_cases(path):
+    with open(path) as f:
+        data = Edn(f.read()).val()
+    out = []
+    for case in data:
+        if not (isinstance(case, list) and len(case) == 2 and isinstance(case[0], str)):
+            raise ValueError(f"bad case {case!r}; expected [\"ns/fn\" [args...]]")
+        out.append((case[0], case[1]))
+    return out
+
+
+def lean_value(v):
+    if v is None:
+        return "Value.nil"
+    if isinstance(v, bool):
+        return "Value.bool true" if v else "Value.bool false"
+    if isinstance(v, int):
+        return f"Value.long ({v})" if v < 0 else f"Value.long {v}"
+    if isinstance(v, str):
+        return f"Value.str {lq(v)}"
+    if isinstance(v, list):
+        return "Value.vec [" + ", ".join(lean_value(x) for x in v) + "]"
+    if isinstance(v, tuple) and v[0] == "kw":
+        return f"Value.kw {lq(v[1])}"
+    if isinstance(v, tuple) and v[0] == "sym":
+        return f"Value.sym {lq(v[1])}"
+    if isinstance(v, tuple) and v[0] == "set":
+        return "Value.setv [" + ", ".join(lean_value(x) for x in v[1]) + "]"
+    if isinstance(v, tuple) and v[0] == "map":
+        return "Value.mapv [" + ", ".join(
+            f"({lean_value(k)}, {lean_value(vv)})" for k, vv in v[1]) + "]"
+    raise ValueError(f"can't lower case value {v!r}")
+
+
+def emit_main(cases, name=""):
+    ns = "Gen" + name
+    lines = [f"import {ns}", "import Clj.Render", "", "open Clj", ""]
+    lines.append("def cases : List (String × List Value) := [")
+    for i, (name, args) in enumerate(cases):
+        comma = "," if i + 1 < len(cases) else ""
+        lines.append(f"  ({lq(name)}, [{', '.join(lean_value(a) for a in args)}]){comma}")
+    lines.append("]")
+    lines.append("")
+    lines.append("def main : IO Unit := do")
+    lines.append("  for (name, args) in cases do")
+    lines.append(f"    match {ns}.lookup name with")
+    lines.append("    | some id =>")
+    lines.append(f"        match {ns}.call 1000000 (Value.closure id []) args with")
+    lines.append('        | .ok v => IO.println s!"{name} => {render v}"')
+    lines.append('        | .error e => IO.println s!"{name} => ERROR {repr e}"')
+    lines.append('    | none => IO.println s!"{name} => ERROR unknown function"')
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ir", required=True, nargs="+")
+    ap.add_argument("--out", required=True, help="the lean/ directory")
+    ap.add_argument("--cases", required=True)
+    ap.add_argument("--defs", default=None,
+                    help="comma-separated ns/name list; only these top-level defs are translated")
+    ap.add_argument("--name", default="", help="module suffix, e.g. Total -> GenTotal/MainTotal")
+    args = ap.parse_args()
+
+    irs = []
+    for path in args.ir:
+        with open(path) as f:
+            irs.append(json.load(f))
+    cases = read_cases(args.cases)
+    only = set(args.defs.split(",")) if args.defs else None
+    g = Gen(irs, cases, only, args.name)
+    try:
+        g.collect()
+        order = g.order()
+        os.makedirs(args.out, exist_ok=True)
+        with open(os.path.join(args.out, f"Gen{args.name}.lean"), "w") as f:
+            f.write(g.emit_leigen(order))
+        with open(os.path.join(args.out, f"Main{args.name}.lean"), "w") as f:
+            f.write(emit_main(cases, args.name))
+        cov = f"coverage{('-' + args.name.lower()) if args.name else ''}.json"
+        with open(os.path.join(args.out, cov), "w") as f:
+            json.dump(g.coverage(order), f, indent=1)
+            f.write("\n")
+    except Unsupported as e:
+        print(f"clj2lean: unsupported: {e}", file=sys.stderr)
+        return 1
+    print(f"clj2lean: {len(g.def_names)} defs, {len(g.fns)} fns, {len(order)} emitted")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

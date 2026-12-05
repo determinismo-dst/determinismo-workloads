@@ -189,6 +189,7 @@ theorem gen_size_spec (k : Nat) (w : World) (b : Nat) (off : Int) (bl : Block) (
 
 /-- Pure pointer arithmetic, the read-only companion of `Cpp.ptrAdd`. -/
 def vAdd : Val → Int → Val
+  | .ptr b o, 0 => .ptr b o
   | .ptr b o, n => .ptr b (o + n)
   | v, _ => v
 

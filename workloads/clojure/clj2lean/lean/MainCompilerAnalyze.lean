@@ -82,6 +82,10 @@ def main : IO Unit := do
     let f ← formOf "(my-macro 1)"
     let e ← analyze f
     Clj.evalAnalyzed e)
+  row "resolve-class" (do
+    let _ ← Clj.ARun.addMacro "my-macro" (Value.long 42)
+    let v ← CompilerAnalyzeGen.Compiler_resolve call [Value.sym "my-macro"]
+    pure (Clj.classOfV v))
   row "nil-emit-eval" (do
     let e ← CompilerAnalyzeGen.NilExpr_new call []
     let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]

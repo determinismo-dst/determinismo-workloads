@@ -1,4 +1,5 @@
 import Clj.Rt
+import Clj.World
 
 /-! A model of the compiler's local-frame state, the piece `FnExpr`/`LetExpr` need before they
 can be translated mechanically.
@@ -28,7 +29,8 @@ structure CState where
   loopDepth : Nat := 0
   method : Value := .nil
   asmCalls : List String := []
-  macros : List (String × Value) := []
+  world : World := {}
+  currentNSName : String := "user"
   deriving Repr, Inhabited
 
 def CState.empty : CState := {}
@@ -158,17 +160,35 @@ def ARun.pushBindingsV (m : Value) : ARun Value := do
 
 def ARun.addMacro (name : String) (expansion : Value) : ARun Value := do
   let st ← get
-  set { st with macros := st.macros ++ [(name, expansion)] }
-  pure .nil
+  let nsV := namespaceNew (symbolNew none st.currentNSName)
+  let symV := symbolNew none name
+  let v0 := varNew nsV symV
+  let v1 ← jset v0 "macro" (.bool true)
+  let v2 ← jset v1 "isPublic" (.bool true)
+  let v3 ← jset v2 "expansion" expansion
+  let v4 ← jset v3 "root" expansion
+  let key := st.currentNSName ++ "/" ++ name
+  set { st with world := { st.world with vars := wassoc st.world.vars key v4 } }
+  pure v4
+
+def ARun.getCurrentNS : ARun Value := do
+  let st ← get
+  pure (namespaceNew (symbolNew none st.currentNSName))
 
 def ARun.lookupVarV (sym : Value) : ARun Value := do
   let st ← get
   let name := symNameV sym
-  match st.macros.find? (fun (n, _) => n == name) with
-  | some (_, exp) =>
-      pure (.jobj "clojure.lang.Var"
-        [("sym", .sym name), ("ns", .nil), ("macro", .bool true),
-         ("isPublic", .bool true), ("expansion", exp), ("root", exp)])
+  let key := st.currentNSName ++ "/" ++ name
+  match wfind? st.world.vars key with
+  | some v => pure v
+  | none => pure .nil
+
+def ARun.nsGetMappingV (ns sym : Value) : ARun Value := do
+  let st ← get
+  let name := symNameV sym
+  let key := st.currentNSName ++ "/" ++ name
+  match wfind? st.world.vars key with
+  | some v => pure v
   | none => pure .nil
 
 def ARun.err (e : Err) : ARun α := StateT.lift (.error e)

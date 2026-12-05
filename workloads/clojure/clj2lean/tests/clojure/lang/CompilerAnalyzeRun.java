@@ -190,6 +190,14 @@ public final class CompilerAnalyzeRun {
         row(label, PersistentVector.create(r.calls.toArray(new String[0])));
     }
 
+    static void resolveRow(String label, String name) {
+        try {
+            row(label, Compiler.resolve(Symbol.intern(name)).getClass().getName().replace('$', '.'));
+        } catch (Throwable t) {
+            System.out.println(label + " => ERR");
+        }
+    }
+
     static void macroexpand1(String label, String source) {
         try {
             row(label, Compiler.macroexpand1(RT.readString(source)));
@@ -272,6 +280,7 @@ public final class CompilerAnalyzeRun {
         analyzeClass("try-class", "(try 1)");
         analyzeClass("letfn-class", "(letfn* [f (fn* [] 42)] (f))");
         analyze("user-macro", "(my-macro 1)");
+        resolveRow("resolve-class", "my-macro");
         emitRow("nil-emit-eval", new Compiler.NilExpr(), Compiler.C.EVAL);
         emitRow("nil-emit-statement", new Compiler.NilExpr(), Compiler.C.STATEMENT);
         emitRow("string-emit-eval", new Compiler.StringExpr("hi"), Compiler.C.EVAL);

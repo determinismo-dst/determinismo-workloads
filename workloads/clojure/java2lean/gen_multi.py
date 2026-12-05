@@ -94,7 +94,7 @@ SUITE = {
     "clojure.lang.Compiler.LetFnExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.ThrowExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.BodyExpr.Parser": {"<init>/0", "parse/2"},
-    "clojure.lang.Compiler": {"analyze/2", "analyze/3", "analyzeSeq/3", "analyzeSymbol/1", "macroexpand1/1", "macroexpand/1", "isSpecial/1", "isMacro/1"},
+    "clojure.lang.Compiler": {"analyze/2", "analyze/3", "analyzeSeq/3", "analyzeSymbol/1", "macroexpand1/1", "macroexpand/1", "isSpecial/1", "isMacro/1", "resolve/1", "resolveIn/3"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -345,6 +345,12 @@ class Multi:
             return 'pure (Value.kw "line")'
         if key == "clojure.lang.Compiler/COLUMN":
             return 'pure (Value.kw "column")'
+        if key == "clojure.lang.Compiler/NS":
+            return 'pure (Value.sym "ns")'
+        if key == "clojure.lang.Compiler/IN_NS":
+            return 'pure (Value.sym "in-ns")'
+        if key == "clojure.lang.Compiler/COMPILE_STUB_SYM":
+            return 'pure (Value.jobj "clojure.lang.Var" [])'
         if key == "clojure.lang.Compiler/CATCH":
             return 'pure (Value.sym "catch")'
         if key == "clojure.lang.Compiler/FINALLY":
@@ -424,9 +430,7 @@ class Multi:
         if owner == "clojure.asm.Type" and name in ("getObjectType", "getType"):
             return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "currentNS":
-            return ('pure (Value.jobj "clojure.lang.Namespace"'
-                    ' [("name", Value.jobj "clojure.lang.Symbol"'
-                    ' [("name", Value.str "user"), ("ns", Value.nil)])])')
+            return "Clj.ARun.getCurrentNS"
         if kind == "static" and owner == "clojure.lang.RT" and name == "nextID":
             return "pure (Value.long 0)"
         if kind == "static" and owner == "clojure.lang.Keyword" and name == "intern":
@@ -571,12 +575,20 @@ class Multi:
                 return do_block([f"let r ← ({target})", "pure r"])
             if name == "getCompiledClass" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "pure r"])
-            if name == "charAt" and len(args) == 1:
+            if name == "indexOf" and len(args) == 1 and (
+                    owner == "java.lang.String" or (e.get("recv") or {}).get("type") == "java.lang.String"):
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [
+                    f"let i ← Clj.asLong {names[0]}",
+                    "pure (Value.long (Clj.stringIndexOfChar (Clj.valueString r) i))"])
+            if name == "charAt" and len(args) == 1 and (
+                    owner == "java.lang.String" or (e.get("recv") or {}).get("type") == "java.lang.String"):
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [
                     f"let i ← Clj.asLong {names[0]}",
                     "pure (Value.long (Clj.stringCharAt (Clj.valueString r) i))"])
-            if name == "lastIndexOf" and len(args) == 1:
+            if name == "lastIndexOf" and len(args) == 1 and (
+                    owner == "java.lang.String" or (e.get("recv") or {}).get("type") == "java.lang.String"):
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [
                     f"let i ← Clj.asLong {names[0]}",
@@ -587,8 +599,13 @@ class Multi:
             if name in ("getNamespace", "getName") and len(args) == 0:
                 fld = "ns" if name == "getNamespace" else "name"
                 return do_block([f"let r ← ({target})", f"pure (Clj.symbolField r {lq(fld)})"])
+            if owner == "clojure.lang.Namespace" and name in ("getMapping", "findInternedVar") and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.nsGetMappingV r {names[0]}"])
             if name == "isPrimitive" and len(args) == 0:
                 return "pure (Value.bool false)"
+            if owner == "clojure.lang.Var" and name == "get" and len(args) == 0:
+                return do_block([f"let r ← ({target})", 'Clj.jfield r "root"'])
             if name == "isMacro" and len(args) == 0:
                 return do_block([f"let r ← ({target})", 'Clj.jfield r "macro"'])
             if name == "isPublic" and len(args) == 0:
@@ -1476,6 +1493,10 @@ class Multi:
                  '    let f ← formOf "(my-macro 1)"',
                  '    let e ← analyze f',
                  '    Clj.evalAnalyzed e)',
+                 '  row "resolve-class" (do',
+                 '    let _ ← Clj.ARun.addMacro "my-macro" (Value.long 42)',
+                 '    let v ← ' + ns + '.Compiler_resolve call [Value.sym "my-macro"]',
+                 '    pure (Clj.classOfV v))',
                  '  row "nil-emit-eval" (do',
                  '    let e ← ' + ns + '.NilExpr_new call []',
                  '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',

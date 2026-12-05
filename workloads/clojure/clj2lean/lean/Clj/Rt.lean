@@ -821,6 +821,14 @@ def stringCharAt (s : String) (i : Int) : Int :=
   if i < 0 || i >= (xs.length : Int) then -1
   else (xs.getD i.toNat '?').toNat
 
+def stringIndexOfChar (s : String) (ch : Int) : Int :=
+  let xs := s.toList
+  let rec go (i : Nat) : Int :=
+    if i >= xs.length then -1
+    else if (xs.getD i '?').toNat == ch then (i : Int) else go (i + 1)
+  termination_by xs.length - i
+  go 0
+
 def stringLastIndexOf (s : String) (ch : Int) : Int :=
   let xs := s.toList
   match xs.reverse.findIdx? (fun c => c.toNat == ch) with

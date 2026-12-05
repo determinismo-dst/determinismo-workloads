@@ -16,7 +16,7 @@ structure World where
   roots : List (String × Value) := []
   bindings : List (String × Value) := []
   rev : Int := 0
-  deriving Inhabited
+  deriving Repr, Inhabited
 
 def wfind? (xs : List (String × Value)) (k : String) : Option Value :=
   (xs.find? (fun (k', _) => k' == k)).map (fun (_, v) => v)

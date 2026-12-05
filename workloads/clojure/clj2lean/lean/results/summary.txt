@@ -393,16 +393,11 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [38/58] Built Clj (169ms)
-✔ [41/58] Built JavaGen (257ms)
-✔ [43/58] Built ListGen (344ms)
-✔ [45/58] Built MapGen (291ms)
-✔ [47/58] Built UtilGen (266ms)
-✔ [49/58] Built VectorGen (449ms)
-✔ [51/58] Built SymbolGen (281ms)
-✔ [53/58] Built VarGen (287ms)
-✔ [55/58] Built CompilerAnalyzeGen (17s)
-ℹ [57/58] Built Clj.ClojureProofs (376ms)
+✔ [49/58] Built JavaGen (1.6s)
+✔ [51/58] Built ListGen (1.7s)
+✔ [53/58] Built MapGen (1.6s)
+✔ [55/58] Built VectorGen (1.8s)
+ℹ [57/58] Built Clj.ClojureProofs (357ms)
 info: Clj/ClojureProofs.lean:216:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:217:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:218:0: 'Clj.mapEntry_key_field' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -830,35 +825,34 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [83/143] Built Clj.AtomicProofs:c.o (298ms)
-✔ [84/143] Built GenTotal (496ms)
-✔ [87/143] Built MainJava (440ms)
-✔ [90/143] Built MainUtil (431ms)
-✔ [93/143] Built MainSymbol (436ms)
-✔ [96/143] Built KeywordGen (500ms)
-✔ [99/143] Built MainList (433ms)
-✔ [102/143] Built MainMap (429ms)
-✔ [105/143] Built MainVector (444ms)
-✔ [108/143] Built MainVar (426ms)
-✔ [111/143] Built MainWorld (448ms)
-✔ [114/143] Built ReaderMacrosGen (544ms)
-✔ [117/143] Built «java-model»:exe (273ms)
-✔ [118/143] Built «util-model»:exe (281ms)
-✔ [119/143] Built «symbol-model»:exe (272ms)
-✔ [120/143] Built «list-model»:exe (275ms)
-✔ [121/143] Built «map-model»:exe (278ms)
-✔ [122/143] Built «vector-model»:exe (260ms)
-✔ [123/143] Built «world-model»:exe (254ms)
-✔ [124/143] Built MainTotal (244ms)
-✔ [127/143] Built GenSet (758ms)
-✔ [130/143] Built MainKeyword (242ms)
-✔ [133/143] Built «var-model»:exe (278ms)
-✔ [134/143] Built MainReaderMacros (240ms)
-✔ [137/143] Built «total-model»:exe (106ms)
-✔ [138/143] Built «keyword-model»:exe (102ms)
-✔ [139/143] Built «reader-macros-model»:exe (107ms)
-✔ [140/143] Built MainSet (231ms)
-✔ [143/143] Built «set-model»:exe (102ms)
+✔ [84/143] Built MainJava (726ms)
+✔ [87/143] Built MainUtil (732ms)
+✔ [90/143] Built MainSymbol (729ms)
+✔ [93/143] Built MainList (725ms)
+✔ [96/143] Built MainMap (727ms)
+✔ [98/143] Built MainVar (724ms)
+✔ [101/143] Built GenTotal (782ms)
+✔ [104/143] Built KeywordGen (787ms)
+✔ [108/143] Built MainVector (741ms)
+✔ [111/143] Built MainWorld (745ms)
+✔ [114/143] Built ReaderMacrosGen (827ms)
+✔ [117/143] Built MainTotal (224ms)
+✔ [120/143] Built GenSet (1.0s)
+✔ [123/143] Built MainKeyword (209ms)
+✔ [126/143] Built «total-model»:exe (113ms)
+✔ [127/143] Built «java-model»:exe (360ms)
+✔ [128/143] Built «util-model»:exe (352ms)
+✔ [129/143] Built «symbol-model»:exe (356ms)
+✔ [130/143] Built «keyword-model»:exe (119ms)
+✔ [131/143] Built «list-model»:exe (355ms)
+✔ [132/143] Built «map-model»:exe (350ms)
+✔ [133/143] Built «vector-model»:exe (339ms)
+✔ [134/143] Built «var-model»:exe (352ms)
+✔ [135/143] Built «world-model»:exe (332ms)
+✔ [136/143] Built MainReaderMacros (228ms)
+✔ [139/143] Built MainSet (239ms)
+✔ [142/143] Built «reader-macros-model»:exe (105ms)
+✔ [143/143] Built «set-model»:exe (96ms)
 Build completed successfully (143 jobs).
 ℹ [6/57] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1288,9 +1282,10 @@ info: Clj/ClojureProofs.lean:244:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (57 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpgwmgxf4u/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpso9g1399/core_expanded.edn
 core-expand: all 736 forms agree
-reader: all 32 cases agree
+core-reader: read 736 forms
+reader: all 34 cases agree
 reader-macros: all 8 cases agree
 reader-io: all 7 cases agree
 reader-state: all 10 cases agree

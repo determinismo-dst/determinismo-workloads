@@ -63,10 +63,11 @@ translated code and the same cases on real Clojure and compares them.
   bindings), and a failed reader I/O returns the stream unchanged so no partially consumed form
   is observed. These are the multi-thread and I/O-fault analogues of the single-thread laws, in
   `Clj/ConcurrentProofs.lean`.
-- The first reader layer (`Clj/Reader.lean`) reads a 32-form corpus (strings, longs, symbols,
-  keywords, lists, vectors, maps, sets, quote, deref, comments/discard) and agrees with
-  `clojure.lang.LispReader` on all 22; syntax quote, regex, characters and I/O are not modelled
-  yet.
+- The reader layer (`Clj/Reader.lean`) reads a 34-form corpus (strings, longs, symbols,
+  keywords, lists, vectors, maps, sets, quote, deref, comments/discard, characters including
+  delimiter characters, regex, var-quote and namespaced maps) and agrees with
+  `clojure.lang.LispReader` on all 34; syntax quote and mechanical I/O are not modelled yet.
+  The same reader accepts all 736 forms of the macroexpanded core corpus (`core-reader`).
 - The kernel example (`examples/total.clj`: `reduce` with `+` as a value, an anonymous `map`
   lambda, `filter`, `if`, `let`, vectors) agrees on all 9 cases.
 - The first real consumer, `examples/set_slice.clj` over `clojure.set`, translated from

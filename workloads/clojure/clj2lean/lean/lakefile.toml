@@ -48,6 +48,14 @@ name = "CompilerAnalyzerGen"
 name = "CompilerAnalyzeGen"
 
 [[lean_exe]]
+name = "core-reader"
+root = "MainCoreReader"
+
+[[lean_exe]]
+name = "core-analyze"
+root = "MainCoreAnalyze"
+
+[[lean_exe]]
 name = "total-model"
 root = "MainTotal"
 

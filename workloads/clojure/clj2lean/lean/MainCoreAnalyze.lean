@@ -1,0 +1,39 @@
+import CompilerAnalyzeGen
+import Clj.Reader
+
+open Clj
+
+/-- Sequential top-level analysis of the macroexpanded core corpus. The state is threaded the
+way a compile-then-eval loop threads its compiler state: a `def` interns its Var, so later forms
+resolve it. A failed form is counted and the previous state is kept; this is a coverage probe,
+not a claim that the whole of core.clj compiles yet. -/
+def main (args : List String) : IO Unit := do
+  let path := args.headD ""
+  if path.isEmpty then
+    IO.println "core-analyze: usage: core-analyze <expanded.edn>"
+    return
+  let src ← IO.FS.readFile path
+  match readForms src with
+  | .error e => IO.println s!"core-analyze: read ERR {repr e}"
+  | .ok forms =>
+    let call := CompilerAnalyzeGen.javaCall 100
+    let analyze (f : Value) : ARun Value :=
+      CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", f]
+    let mut st : CState := {}
+    let mut ok := 0
+    let mut fail := 0
+    let mut failures : List String := []
+    let mut i := 0
+    for f in forms do
+      match StateT.run (analyze f) st with
+      | .ok (_, st') =>
+          st := st'
+          ok := ok + 1
+      | .error e =>
+          fail := fail + 1
+          if failures.length < 12 then
+            failures := failures ++ [s!"{i}: {repr e}"]
+      i := i + 1
+    IO.println s!"core-analyze: {ok}/{forms.length} forms analyzed, {fail} failed"
+    for msg in failures do
+      IO.println ("  " ++ msg)

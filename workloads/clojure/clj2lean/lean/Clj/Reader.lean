@@ -206,8 +206,16 @@ mutual
           pure (.mapv (pair xs))
     | some '\\' => do
         rbump
-        let tok ← readToken []
-        parseCharToken tok
+        let c ← rpeek
+        match c with
+        | some ch =>
+            if isDelim ch then
+              rbump
+              pure (charValue (ch.toNat : Int))
+            else do
+              let tok ← readToken []
+              parseCharToken tok
+        | none => rthrow "EOF after character literal"
     | some '\'' => do
         rbump
         let v ← readForm
@@ -237,6 +245,34 @@ mutual
             rbump
             let v ← readForm
             pure (.lst [.sym "var", v])
+        | some ':' => do
+            rbump
+            let nsName ← readToken []
+            let keyNs := if nsName.isEmpty then "user" else nsName
+            let qualifyKey (k : Value) : Value :=
+              match k with
+              | .kw s =>
+                  if s.startsWith "_" then .kw (s.drop 1).toString
+                  else if s.contains '/' then .kw s
+                  else .kw (keyNs ++ "/" ++ s)
+              | .sym s =>
+                  if s.startsWith "_" then .sym (s.drop 1).toString
+                  else if s.contains '/' then .sym s
+                  else .sym (keyNs ++ "/" ++ s)
+              | _ => k
+            let d2 ← rpeek
+            match d2 with
+            | some '{' => do
+                rbump
+                let xs ← readSequence '}'
+                if xs.length % 2 != 0 then rthrow "namespaced map with odd number of forms"
+                else
+                  let rec pairNs (xs : List Value) : List (Value × Value) :=
+                    match xs with
+                    | k :: v :: rest => (qualifyKey k, v) :: pairNs rest
+                    | _ => []
+                  pure (.mapv (pairNs xs))
+            | _ => rthrow "namespaced map without a map"
         | some '_' => do
             rbump
             let _ ← readForm
@@ -353,6 +389,19 @@ partial def stringReaderMacro (acc : List Char) : RM Value := do
   | some ch => do
       rbump
       stringReaderMacro (ch :: acc)
+
+partial def readFormsAux (acc : List Value) : RM (List Value) := do
+  skipWs
+  let c ← rpeek
+  match c with
+  | none => pure acc.reverse
+  | some _ => do
+      let v ← readForm
+      readFormsAux (v :: acc)
+
+def readForms (s : String) : Except Err (List Value) := do
+  let (vs, _) ← (readFormsAux []).run { chars := s.toList, pos := 0 }
+  pure vs
 
 def readFormOrNil : RM Value := do
   skipWs

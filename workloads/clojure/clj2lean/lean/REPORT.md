@@ -13,7 +13,7 @@ proof modules.
 - values, equality, Murmur3 `hash`/`hasheq`, UTF-16 strings and `Character` values;
 - maps, vectors, lists, sets, arrays, `MapEntry`, `PersistentArrayMap` operations;
 - dynamic Var bindings as a stack, plus a thread-indexed model in `Clj/ConcurrentProofs.lean`;
-- reader model for 32 forms, 8 macro forms, 7 I/O cases, 10 stateful cases;
+- reader model for 34 forms, 8 macro forms, 7 I/O cases, 10 stateful cases;
 - PushbackReader read/unread state and an explicit failed-read transition.
 
 ### Analyzer and compiler
@@ -40,7 +40,13 @@ proof modules.
 - the normalized `set-macro!` parser and `xEvalTop` executor: top-level `def` evaluates its init,
   binds the Var root in `ARun`, and `set-macro!` marks the current Var as a macro with its root
   as the expansion; `(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn))
-  (var core-macro-fn))` followed by `(core-macro-fn 1)` expands to `42`, matching the JVM.
+  (var core-macro-fn))` followed by `(core-macro-fn 1)` expands to `42`, matching the JVM;
+- the Lean reader accepts the whole serialized corpus (`core-reader: read 736 forms`),
+  including namespaced maps (`#:ns{...}`) and delimiter character literals (`\,`);
+- a sequential-analysis probe (`core-analyze`) currently analyzes 23/736 expanded core forms
+  with only `CState` and the translated analyzer; the remaining forms stop at unmodeled host
+  interop/static class and symbol fields (`RT/classForName`, `Compiler/ISEQ`, `HostExpr`), which
+  is the next slice. This is a coverage probe, not a claim that core.clj is compiling yet.
 
 ### Code generation
 
@@ -109,12 +115,13 @@ reports:
 ```
 all 9 cases agree
 all 28 cases agree
-reader: all 32 cases agree
+core-expand: all 736 forms agree
+core-reader: read 736 forms
+reader: all 34 cases agree
 reader-macros: all 8 cases agree
 reader-io: all 7 cases agree
 reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
-core-expand: all 736 forms agree
 compiler-analyze: all 93 cases agree
 compiler-state: all 10 checks agree
 bytecode: all 18 classes ran on the JVM
@@ -133,5 +140,8 @@ classloader: loaded clj/lean/Probe bytes=479 classes=1
 - JVM-side `DynamicClassLoader` loading (the model exists; the JVM loads the same bytes through
   `BytecodeRun`).
 - Most special-form parsers (`set!`, `new`, host interop, `reify`, `deftype*`, `case*`).
+- Sequential analysis of the expanded core corpus reaches 23/736 forms; the remaining forms
+  stop at unmodeled host interop and static class/symbol fields (`RT/classForName`,
+  `Compiler/ISEQ`, `HostExpr`), before core Vars are bootstrapped.
 - Full `clojure.core`, the 50-library corpus, full HAMT/vector trees, complete reader macros,
   mechanical `PushbackReader` I/O, and compiler-level correctness theorems.

@@ -25,3 +25,12 @@ with tempfile.TemporaryDirectory() as tmp:
     if "all 736 forms agree" not in r.stdout:
         print("core-expand: check did not report agreement")
         sys.exit(1)
+    lean = os.path.join(root, "lean", ".lake", "build", "bin", "core-reader")
+    if not os.path.exists(lean):
+        print(f"core-expand: missing {lean}; build core-reader")
+        sys.exit(2)
+    q = subprocess.run([lean, out], check=True, capture_output=True, text=True)
+    sys.stdout.write(q.stdout)
+    if "read 736 forms" not in q.stdout:
+        print("core-expand: Lean reader did not read all forms")
+        sys.exit(1)

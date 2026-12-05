@@ -30,6 +30,9 @@ python3 tests/diff.py --lean lean/.lake/build/bin/total-model \
   --client examples/total.clj --cases tests/cases.edn
 python3 tests/diff.py --lean lean/.lake/build/bin/set-model \
   --client examples/set_slice.clj --cases tests/cases_set.edn
+if [ -n "${CLOJURE_HOME:-}" ]; then
+  python3 tests/core_expand_diff.py
+fi
 python3 tests/reader_diff.py
 python3 tests/reader_macros_diff.py
 python3 tests/reader_io_diff.py

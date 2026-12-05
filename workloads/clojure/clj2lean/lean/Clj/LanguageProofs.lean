@@ -69,4 +69,23 @@ theorem stringIndexOf_dot : stringIndexOfChar "a.b" 46 = 1 := by decide
 
 theorem stringLastIndexOf_dot : stringLastIndexOf "a.b.c" 46 = 3 := by decide
 
+#print axioms lxLookup_extend_same
+#print axioms lxLookup_extend_other
+#print axioms sortParams_two
+#print axioms sortParams_two_swap
+#print axioms register_nextLocal
+#print axioms lookup_register_other
+#print axioms wfind_cons_same
+#print axioms wfind_wassoc_empty
+#print axioms countV_nil
+#print axioms countV_vec
+#print axioms countV_lst
+#print axioms countV_map
+#print axioms truthy_nil
+#print axioms truthy_false
+#print axioms truthy_zero
+#print axioms stringCharAt_b
+#print axioms stringIndexOf_dot
+#print axioms stringLastIndexOf_dot
+
 end Clj

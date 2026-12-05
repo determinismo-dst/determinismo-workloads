@@ -1,4 +1,5 @@
 import Clj.Rt
+import Clj.CompilerState
 
 /-! Evaluation of the analyzed expression AST with explicit local frames.
 
@@ -65,6 +66,7 @@ mutual
     | "clojure.lang.Compiler.ConstantExpr" => pure (jgetD e "v")
     | "clojure.lang.Compiler.EmptyExpr" => pure (jgetD e "coll")
     | "clojure.lang.Compiler.MetaExpr" => xEvalExpr (jgetD e "expr") env
+    | "clojure.lang.Compiler.TheVarExpr" => pure (jgetD e "var")
     | "clojure.lang.Compiler.LocalBindingExpr" =>
         let idx := asIdx (jgetD (jgetD e "b") "idx")
         match lxLookup env idx with
@@ -79,6 +81,7 @@ mutual
     | "clojure.lang.Compiler.LetExpr" =>
         xEvalLet (match jgetD e "isLoop" with | .bool b => b | _ => false)
           (asVec (jgetD e "bindingInits")) (jgetD e "body") env
+    | "clj.lean.SetMacroExpr" => xEvalExpr (jgetD e "target") env
     | "clojure.lang.Compiler.RecurExpr" => do
         let argv ← (asVec (jgetD e "args")).mapM (xEvalExpr · env)
         .error (.recur argv)
@@ -166,5 +169,34 @@ def xInvokeAnalyzed (f : Value) (args : Value) : Run Value := do
   xApplyExpr f xs
 
 def evalAnalyzed (e : Value) : Run Value := xEvalExpr e []
+
+/-- Stateful evaluation of an analyzed top-level form.
+
+`xEvalExpr` is pure, but `def` and `(. (var m) (setMacro))` mutate Var state, so the top-level
+form is evaluated in `ARun`. `BodyExpr` sequences the state updates, `DefExpr` evaluates its init
+and binds the root through `ARun.bindRoot`, and the normalized `set-macro!` form marks the Var
+after its root exists (matching the runtime order of the real host call). -/
+partial def xEvalTop (e : Value) : ARun Value :=
+  match e with
+  | .jobj "clojure.lang.Compiler.BodyExpr" _ =>
+      let rec go : List Value → ARun Value
+        | [] => pure .nil
+        | [x] => xEvalTop x
+        | x :: xs => do
+            let _ ← xEvalTop x
+            go xs
+      go (asVec (jgetD e "exprs"))
+  | .jobj "clojure.lang.Compiler.DefExpr" _ => do
+      let provided := match jgetD e "initProvided" with
+        | .bool b => b
+        | _ => false
+      if provided then
+        let root ← ARun.liftRun (xEvalExpr (jgetD e "init") [])
+        ARun.bindRoot (jgetD e "var") root
+      else pure (jgetD e "var")
+  | .jobj "clj.lean.SetMacroExpr" _ => do
+      let v ← xEvalTop (jgetD e "target")
+      ARun.markMacroVar v
+  | _ => ARun.liftRun (xEvalExpr e [])
 
 end Clj

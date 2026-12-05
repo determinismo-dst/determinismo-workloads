@@ -15455,6 +15455,7 @@ mutual
                                                       | .sym "def" => DefExprParser_new call []
                                                       | .sym "var" => TheVarExprParser_new call []
                                                       | .sym "recur" => RecurExprParser_new call []
+                                                      | .sym "set-macro!" => pure (.jobj "clj.lean.SetMacroExprParser" [])
                                                       | .sym "do" => BodyExprParser_new call []
                                                       | .sym "let*" => LetExprParser_new call []
                                                       | .sym "loop*" => LetExprParser_new call []
@@ -15505,6 +15506,7 @@ mutual
                                                 | .sym "def" => DefExprParser_new call []
                                                 | .sym "var" => TheVarExprParser_new call []
                                                 | .sym "recur" => RecurExprParser_new call []
+                                                | .sym "set-macro!" => pure (.jobj "clj.lean.SetMacroExprParser" [])
                                                 | .sym "do" => BodyExprParser_new call []
                                                 | .sym "let*" => LetExprParser_new call []
                                                 | .sym "loop*" => LetExprParser_new call []
@@ -15582,7 +15584,7 @@ mutual
                         let r ← (pure sym)
                         pure (Clj.symbolField r "name"))
                       pure (Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", a0)]))
-                    Clj.ARun.liftRun (VarGen.Namespace_findInternedVar (VarGen.javaCall 100) r [a0]))
+                    Namespace_findInternedVar call r [a0])
                   do
                     let condv11126 ← (do
                       let a0 ← (pure v)
@@ -15702,7 +15704,7 @@ mutual
                             let o ← (do
                               let r ← (pure n)
                               let a0 ← (pure sym)
-                              Clj.ARun.liftRun (VarGen.Namespace_getMapping (VarGen.javaCall 100) r [a0]))
+                              Namespace_getMapping call r [a0])
                             do
                               let condv11152 ← (do
                                 let a0 ← (pure o)
@@ -15786,7 +15788,7 @@ mutual
                           var := (← (do
                             let r ← (pure ns)
                             let a0 ← (pure name)
-                            Clj.ARun.liftRun (VarGen.Namespace_findInternedVar (VarGen.javaCall 100) r [a0])))
+                            Namespace_findInternedVar call r [a0]))
                           pure ()
                       do
                         let condv11166 ← ((do
@@ -15927,7 +15929,7 @@ mutual
                       let o ← (do
                         let r ← (Clj.ARun.getCurrentNS)
                         let a0 ← (pure sym)
-                        Clj.ARun.liftRun (VarGen.Namespace_getMapping (VarGen.javaCall 100) r [a0]))
+                        Namespace_getMapping call r [a0])
                       do
                         let condv11182 ← (do
                           let a0 ← (pure o)
@@ -16096,7 +16098,7 @@ mutual
     else
       let sym := args.getD 0 Value.nil
       do
-        let r ← (pure (Value.mapv [(Value.sym "quote", Value.nil), (Value.sym "do", Value.nil), (Value.sym "if", Value.nil), (Value.sym "let*", Value.nil), (Value.sym "loop*", Value.nil), (Value.sym "fn*", Value.nil), (Value.sym "def", Value.nil), (Value.sym "var", Value.nil), (Value.sym "set!", Value.nil), (Value.sym "new", Value.nil), (Value.sym ".", Value.nil), (Value.sym "throw", Value.nil), (Value.sym "try", Value.nil), (Value.sym "monitor-enter", Value.nil), (Value.sym "monitor-exit", Value.nil), (Value.sym "import", Value.nil), (Value.sym "reify", Value.nil), (Value.sym "deftype*", Value.nil), (Value.sym "case*", Value.nil), (Value.sym "letfn*", Value.nil), (Value.sym "recur", Value.nil)]))
+        let r ← (pure (Value.mapv [(Value.sym "quote", Value.nil), (Value.sym "do", Value.nil), (Value.sym "if", Value.nil), (Value.sym "let*", Value.nil), (Value.sym "loop*", Value.nil), (Value.sym "fn*", Value.nil), (Value.sym "def", Value.nil), (Value.sym "var", Value.nil), (Value.sym "set!", Value.nil), (Value.sym "new", Value.nil), (Value.sym ".", Value.nil), (Value.sym "throw", Value.nil), (Value.sym "try", Value.nil), (Value.sym "monitor-enter", Value.nil), (Value.sym "monitor-exit", Value.nil), (Value.sym "import", Value.nil), (Value.sym "reify", Value.nil), (Value.sym "deftype*", Value.nil), (Value.sym "case*", Value.nil), (Value.sym "letfn*", Value.nil), (Value.sym "recur", Value.nil), (Value.sym "set-macro!", Value.nil)]))
         let a0 ← (pure sym)
         Clj.containsV r a0
   partial def Compiler_isMacro (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
@@ -17564,6 +17566,13 @@ partial def javaCallAt (call : Value → String → List Value → ARun Value)
       some (Clj.ARun.asmInvoke "emitLetFnInits" [])
   | "clojure.lang.Compiler.FnExpr", "eval" =>
       some (pure (Value.jobj "clj.lean.FnExprClosure" [("expr", recv), ("env", Value.vec [])]))
+  | "clj.lean.SetMacroExprParser", "parse" =>
+      match args with
+      | [context, form] => some (do
+          let a1 ← Clj.secondV form
+          let e ← Compiler_analyze_2 call [context, a1]
+          pure (.jobj "clj.lean.SetMacroExpr" [("target", e)]))
+      | _ => none
   | "clojure.lang.Var", "setMeta" =>
       match args with
       | [m] => some (Clj.jset recv "_meta" m)

@@ -484,6 +484,12 @@ public final class CompilerAnalyzeRun {
         analyzeClass("try-class", "(try 1)");
         analyzeClass("def-class", "(def x 1)");
         row("macro-function-expand", Compiler.macroexpand1(RT.readString("(my-macro-fn 1)")));
+        try {
+            Compiler.eval(RT.readString("(do (def core-macro-fn (fn* [&form &env x] 42)) (. (var core-macro-fn) (setMacro)) (var core-macro-fn))"));
+            row("macroexpanded-defmacro", Compiler.macroexpand1(RT.readString("(core-macro-fn 1)")));
+        } catch (Throwable t) {
+            System.out.println("macroexpanded-defmacro => ERR");
+        }
         analyzeClass("loop-recur-class", "(loop* [x 1] (if true (recur x) x))");
         analyzeClass("loop-recur-tail", "(loop* [x 1] (recur x))");
         analyze("loop-eval", "(loop* [x 1] (if x (recur nil) 42))");

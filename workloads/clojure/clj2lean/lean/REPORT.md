@@ -24,7 +24,7 @@ proof modules.
 - `FnMethod.parse`, `FnMethod.emit`, `FnMethod.doEmit`, `FnMethod` getters;
 - `ObjExpr.compile`, `ObjExpr.ctorTypes`, class/field/method recording, and method-body
   assembly;
-- 92/92 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
+- 93/93 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
   generated `Compiler.lookupVar`/`namespaceFor`/`registerVar`, generated
   `Namespace.getMapping`/`findInternedVar`, and the compiled class's
   class/field/method visit sequence read back with ASM `ClassReader`. The old hand
@@ -32,6 +32,15 @@ proof modules.
   Namespace mappings are modeled as an `AtomicReference` cell whose `get`/`set`/
   `compareAndSet` are `CState` operations; `Namespace.intern` now runs from the generated ARun
   method.
+- macroexpanded-core pipeline for the `clojure.core` bootstrap: `tool/core_expand.clj` runs the
+  real Clojure `macroexpand-all` over all 736 top-level forms of the pinned `core.clj`, sanitizes
+  metadata to EDN-safe values, normalizes the one bootstrap host call
+  `(. (var m) (setMacro))` to `(set-macro! (var m))`, and `tests/core_expand_diff.py` re-expands
+  the source and checks all 736 forms agree;
+- the normalized `set-macro!` parser and `xEvalTop` executor: top-level `def` evaluates its init,
+  binds the Var root in `ARun`, and `set-macro!` marks the current Var as a macro with its root
+  as the expansion; `(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn))
+  (var core-macro-fn))` followed by `(core-macro-fn 1)` expands to `42`, matching the JVM.
 
 ### Code generation
 
@@ -47,7 +56,7 @@ proof modules.
 
 ### Proofs
 
-312 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+313 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -56,12 +65,12 @@ proof modules.
 | `Clj/RuntimeProofs.lean` | 50 runtime operation laws, including exact JVM `hash` values |
 | `Clj/SemanticProofs.lean` | 45 semantic laws |
 | `Clj/LanguageProofs.lean` | 18 local-frame/World/string laws |
-| `Clj/Proofs.lean` | 9 arithmetic/hash laws |
+| `Clj/Proofs.lean` | 8 arithmetic/hash laws |
 | `Clj/BytecodeProofs.lean` | 21 class-file encoder laws |
 | `Clj/ConcurrentProofs.lean` | 14 thread-local binding and failed-read laws |
 | `Clj/DynamicClassLoader.lean` | 5 loader laws |
-| `Clj/AtomicProofs.lean` | 3 mapping-cell laws |
-| `Clj/ClojureProofs.lean` | 27 translated-Java method laws (MapEntry, PersistentList, PersistentArrayMap, PersistentVector, TheVarExpr/DefExpr constructors) |
+| `Clj/AtomicProofs.lean` | 3 Var-root laws plus 3 mapping-cell laws |
+| `Clj/ClojureProofs.lean` | 29 translated-Java method laws (MapEntry, PersistentList, PersistentArrayMap, PersistentVector, TheVarExpr/DefExpr constructors) |
 
 ## Replica defects found and fixed (not upstream Clojure bugs)
 
@@ -77,6 +86,11 @@ proof modules.
 - class-file strings used standard UTF-8; now modified UTF-8 (NUL `C0 80`, CESU-8 emoji).
 - `Type.getObjectType` returned nil and object `getOpcode` produced `ISTORE`; fixed to
   `Object.<init>` and `ALOAD/ASTORE`.
+- `Compiler.lookupVar` read namespace mappings through the pure `VarGen` snapshot instead of the
+  `CState` AtomicReference cell, so `(var x)` could not see a Var interned by `def`; the compiler
+  path now calls the generated `ARun` `Namespace.getMapping`/`findInternedVar`.
+- `getCurrentNS`, `storeVar`, and `addMacro` issued two `set { st with ... }` calls from one stale
+  state snapshot, dropping the first update; each now chains through a single updated snapshot.
 
 ## REPL examples
 
@@ -100,7 +114,8 @@ reader-macros: all 8 cases agree
 reader-io: all 7 cases agree
 reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
-compiler-analyze: all 92 cases agree
+core-expand: all 736 forms agree
+compiler-analyze: all 93 cases agree
 compiler-state: all 10 checks agree
 bytecode: all 18 classes ran on the JVM
 runtime: all 54 cases agree
@@ -117,6 +132,6 @@ classloader: loaded clj/lean/Probe bytes=479 classes=1
   bodies are next.
 - JVM-side `DynamicClassLoader` loading (the model exists; the JVM loads the same bytes through
   `BytecodeRun`).
-- Most special-form parsers (`var`, `set!`, `new`, host interop, `reify`, `deftype*`, `case*`).
+- Most special-form parsers (`set!`, `new`, host interop, `reify`, `deftype*`, `case*`).
 - Full `clojure.core`, the 50-library corpus, full HAMT/vector trees, complete reader macros,
   mechanical `PushbackReader` I/O, and compiler-level correctness theorems.

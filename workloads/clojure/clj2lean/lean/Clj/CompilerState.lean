@@ -258,15 +258,47 @@ def ARun.getClearRoot : ARun Value := do
   let st ← get
   pure st.clearRoot
 
+/-- Persist an updated `Var` value in both the explicit namespace mappings and the world's Var
+table. Real `Var` mutation changes a shared object; the model keeps the same binding visible from
+the analyzer's `Namespace.findInternedVar` path and from the world. -/
+def ARun.storeVar (v : Value) : ARun Value := do
+  let st ← get
+  let key := (varKey? v).getD ""
+  let parts := key.splitOn "/"
+  let nsName := parts.headD ""
+  let symName := parts.getLastD key
+  let map := (wfind? st.nsMappings nsName).getD (.mapv [])
+  let mapKey := Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str symName)]
+  let map' ← Clj.assocV map mapKey v
+  let st' := { st with nsMappings := wassoc st.nsMappings nsName map' }
+  set { st' with world := { st'.world with vars := wassoc st'.world.vars key v } }
+  pure v
+
+/-- `Var.bindRoot`: set the root and publish the updated Var. -/
+def ARun.bindRoot (v : Value) (root : Value) : ARun Value := do
+  let v' ← jset v "root" root
+  ARun.storeVar v'
+
+/-- `(. (var m) (setMacro))`: mark the Var as macro and make its expansion the current root,
+which is the model's representation of `Var.getRawRoot` for macro invocation. -/
+def ARun.markMacroVar (v : Value) : ARun Value := do
+  let st ← get
+  let key := (varKey? v).getD ""
+  let cur := (wfind? st.world.vars key).getD v
+  let root := (jget? cur "root").getD .nil
+  let v' ← jset cur "macro" (.bool true)
+  let v'' ← jset v' "expansion" root
+  ARun.storeVar v''
+
 def ARun.getCurrentNS : ARun Value := do
   let st ← get
   match wfind? st.world.namespaces st.currentNSName with
   | some ns => pure ns
   | none =>
       let ns := namespaceNew (symbolNew none st.currentNSName)
-      set { st with nsMappings := st.nsMappings ++ [(st.currentNSName, Value.mapv [])] }
-      set { st with world := { st.world with
-        namespaces := st.world.namespaces ++ [(st.currentNSName, ns)] } }
+      let st' := { st with nsMappings := st.nsMappings ++ [(st.currentNSName, Value.mapv [])] }
+      set { st' with world := { st'.world with
+        namespaces := st'.world.namespaces ++ [(st.currentNSName, ns)] } }
       pure ns
 
 def cellOwner (cell : Value) : String :=
@@ -294,8 +326,8 @@ def ARun.atomicCompareAndSet (cell expected new : Value) : ARun Value := do
   else pure (.bool false)
 
 def ARun.addMacro (name : String) (expansion : Value) : ARun Value := do
-  let st ← get
   let nsV := (← ARun.getCurrentNS)
+  let st ← get
   let symV := symbolNew none name
   let v0 := varNew nsV symV
   let v1 ← jset v0 "macro" (.bool true)
@@ -308,10 +340,10 @@ def ARun.addMacro (name : String) (expansion : Value) : ARun Value := do
   let cell ← jset nsV "mappings"
     (.jobj "java.util.concurrent.atomic.AtomicReference"
       [("value", map'), ("owner", .str st.currentNSName)])
-  set { st with nsMappings := wassoc st.nsMappings st.currentNSName map' }
-  set { st with world := { st.world with
-    vars := wassoc st.world.vars key v4
-    namespaces := wassoc st.world.namespaces st.currentNSName cell } }
+  let st' := { st with nsMappings := wassoc st.nsMappings st.currentNSName map' }
+  set { st' with world := { st'.world with
+    vars := wassoc st'.world.vars key v4
+    namespaces := wassoc st'.world.namespaces st.currentNSName cell } }
   pure v4
 
 def ARun.err (e : Err) : ARun α := StateT.lift (.error e)

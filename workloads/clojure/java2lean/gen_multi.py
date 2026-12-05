@@ -366,7 +366,7 @@ class Multi:
         if key == "clojure.lang.Compiler/specials":
             syms = ["quote", "do", "if", "let*", "loop*", "fn*", "def", "var", "set!", "new",
                     ".", "throw", "try", "monitor-enter", "monitor-exit", "import", "reify",
-                    "deftype*", "case*", "letfn*", "recur"]
+                    "deftype*", "case*", "letfn*", "recur", "set-macro!"]
             pairs = ", ".join(f'(Value.sym {lq(x)}, Value.nil)' for x in syms)
             return f'pure (Value.mapv [{pairs}])'
         if key in ("clojure.lang.Compiler/LINE", "clojure.lang.Compiler/COLUMN"):
@@ -675,6 +675,7 @@ class Multi:
                     '  | .sym "def" => DefExprParser_new call []',
                     '  | .sym "var" => TheVarExprParser_new call []',
                     '  | .sym "recur" => RecurExprParser_new call []',
+                    '  | .sym "set-macro!" => pure (.jobj "clj.lean.SetMacroExprParser" [])',
                     '  | .sym "do" => BodyExprParser_new call []',
                     '  | .sym "let*" => LetExprParser_new call []',
                     '  | .sym "loop*" => LetExprParser_new call []',
@@ -792,10 +793,10 @@ class Multi:
                     'pure (if t == "long" || t == "double" || t == "int" || t == "boolean" || t == "char" || t == "float" || t == "short" || t == "byte" then Value.str op else (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE"))'])
             if owner == "clojure.lang.Namespace" and name in ("getMapping", "findInternedVar") and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
-                if self.ns == "VarGen":
-                    return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.nsGetMappingV r {names[0]}"])
                 fn_name = "Namespace_getMapping" if name == "getMapping" else "Namespace_findInternedVar"
-                return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.liftRun (VarGen.{fn_name} (VarGen.javaCall 100) r [{names[0]}])"])
+                if self.ns == "VarGen":
+                    return do_block([f"let r ← ({target})"] + binds + [f"VarGen.{fn_name} (VarGen.javaCall 100) r [{names[0]}]"])
+                return do_block([f"let r ← ({target})"] + binds + [f"{fn_name} call r [{names[0]}]"])
             if owner == "clojure.lang.Namespace" and name == "lookupAlias" and len(args) == 1:
                 return "pure Value.nil"
             if name == "isPrimitive" and len(args) == 0:
@@ -1656,6 +1657,13 @@ class Multi:
         if self.class_info("clojure.lang.Compiler.FnExpr") is not None:
             lines.append('  | "clojure.lang.Compiler.FnExpr", "eval" =>')
             lines.append('      some (pure (Value.jobj "clj.lean.FnExprClosure" [("expr", recv), ("env", Value.vec [])]))')
+        lines.append('  | "clj.lean.SetMacroExprParser", "parse" =>')
+        lines.append('      match args with')
+        lines.append('      | [context, form] => some (do')
+        lines.append('          let a1 ← Clj.secondV form')
+        lines.append('          let e ← Compiler_analyze_2 call [context, a1]')
+        lines.append('          pure (.jobj "clj.lean.SetMacroExpr" [("target", e)]))')
+        lines.append('      | _ => none')
         if self.class_info("clojure.lang.Var") is not None:
             lines.append('  | "clojure.lang.Var", "setMeta" =>')
             lines.append("      match args with")
@@ -1790,6 +1798,12 @@ class Multi:
                  '    let fe ← analyze f',
                  '    let _ ← Clj.ARun.addMacro "my-macro-fn" fe',
                  '    let form ← formOf "(my-macro-fn 1)"',
+                 '    ' + ns + '.Compiler_macroexpand1 call [form])',
+                 '  row "macroexpanded-defmacro" (do',
+                 '    let f ← formOf "(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn)) (var core-macro-fn))"',
+                 '    let e ← analyze f',
+                 '    let _ ← Clj.xEvalTop e',
+                 '    let form ← formOf "(core-macro-fn 1)"',
                  '    ' + ns + '.Compiler_macroexpand1 call [form])',
                  '  row "loop-recur-class" (bindV (formOf "(loop* [x 1] (if true (recur x) x))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "loop-recur-tail" (bindV (formOf "(loop* [x 1] (recur x))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',

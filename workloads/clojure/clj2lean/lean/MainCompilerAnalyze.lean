@@ -83,6 +83,12 @@ def main : IO Unit := do
     let _ ← Clj.ARun.addMacro "my-macro-fn" fe
     let form ← formOf "(my-macro-fn 1)"
     CompilerAnalyzeGen.Compiler_macroexpand1 call [form])
+  row "macroexpanded-defmacro" (do
+    let f ← formOf "(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn)) (var core-macro-fn))"
+    let e ← analyze f
+    let _ ← Clj.xEvalTop e
+    let form ← formOf "(core-macro-fn 1)"
+    CompilerAnalyzeGen.Compiler_macroexpand1 call [form])
   row "loop-recur-class" (bindV (formOf "(loop* [x 1] (if true (recur x) x))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "loop-recur-tail" (bindV (formOf "(loop* [x 1] (recur x))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "loop-eval" (bindV (formOf "(loop* [x 1] (if x (recur nil) 42))") (fun f => bindV (analyze f) (fun e => Clj.ARun.liftRun (Clj.evalAnalyzed e))))

@@ -50,6 +50,9 @@ SUITE = {
     "clojure.lang.Namespace": {"<init>/1", "getName/0", "toString/0"},
     "clojure.lang.LispReader.WrappingReader": {"<init>/1", "invoke/4"},
     "clojure.lang.LispReader.VectorReader": {"<init>/0", "invoke/4"},
+    "clojure.lang.LispReader.ListReader": {"<init>/0", "invoke/4"},
+    "clojure.lang.LispReader.MapReader": {"<init>/0", "invoke/4"},
+    "clojure.lang.LispReader.SetReader": {"<init>/0", "invoke/4"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -217,7 +220,7 @@ class Multi:
     def static_field(self, owner, name):
         key = f"{owner}/{name}"
         if key == "clojure.lang.PersistentList/EMPTY":
-            return f"pure {self.ns}.PersistentList_EMPTY"
+            return "pure (Value.lst [])"
         if key == "clojure.lang.PersistentArrayMap/EMPTY":
             return f"pure {self.ns}.PersistentArrayMap_EMPTY"
         if key == "clojure.lang.PersistentVector/EMPTY_NODE":
@@ -254,6 +257,12 @@ class Multi:
             binds, names = self.bind_args(args, env, ci)
             if name == "clone":
                 return do_block([f"let r ← ({target})", "Clj.jarrayClone r"])
+            if name == "toArray":
+                return do_block([f"let r ← ({target})", "Clj.toArrayV r"])
+            if name == "isEmpty":
+                return do_block([f"let r ← ({target})", "Clj.listEmptyV r"])
+            if name == "withMeta":
+                return do_block([f"let r ← ({target})", "pure r"])
             return do_block([f"let r ← ({target})"] + binds
                             + [f"call r {lq(name)} [{', '.join(names)}]"])
         binds, names = self.bind_args(args, env, ci)
@@ -261,7 +270,19 @@ class Multi:
             if owner == "clojure.lang.RT" and name == "count":
                 return do_block(binds + [f"Clj.javaCountV {names[0]}"])
             if owner == "clojure.lang.RT" and name == "map":
+                if len(args) == 1:
+                    return do_block(binds + [f"Clj.mapFromArray {names[0]}"])
                 return "pure (Value.mapv [])"
+            if owner == "clojure.lang.RT" and name == "meta":
+                return "pure (Value.mapv [])"
+            if owner == "clojure.lang.RT" and name == "assoc":
+                return do_block(binds + [f"Clj.assocV {names[0]} {names[1]} {names[2]}"])
+            if owner == "clojure.lang.RT" and name == "get" and len(args) == 2:
+                return do_block(binds + [f"Clj.getV {names[0]} {names[1]}"])
+            if owner == "clojure.lang.PersistentList" and name == "create":
+                return do_block(binds + [f"Clj.listFromValue {names[0]}"])
+            if owner == "clojure.lang.PersistentHashSet" and name == "createWithCheck":
+                return do_block(binds + [f"Clj.setFromList {names[0]}"])
             if owner == "clojure.lang.RT" and name == "list":
                 return do_block(binds + [f"Clj.listV [{', '.join(names)}]"])
             if owner == "clojure.lang.LispReader" and name == "read":
@@ -656,7 +677,16 @@ class Multi:
                  '  row "wrapping-quote" (bindV w (fun w => call w "invoke" [readerX, Value.nil, Value.nil, Value.nil]))',
                  '  let readerVec := Value.jobj "java.io.PushbackReader" [("text", Value.str "1 2]")]',
                  '  let v := ' + ns + '.VectorReader_new call []',
-                 '  row "vector-reader" (bindV v (fun v => call v "invoke" [readerVec, Value.nil, Value.nil, Value.nil]))']
+                 '  row "vector-reader" (bindV v (fun v => call v "invoke" [readerVec, Value.nil, Value.nil, Value.nil]))',
+                 '  let readerList := Value.jobj "java.io.PushbackReader" [("text", Value.str "a b)")]',
+                 '  let lr := ' + ns + '.ListReader_new call []',
+                 '  row "list-reader" (bindV lr (fun l => call l "invoke" [readerList, Value.nil, Value.nil, Value.nil]))',
+                 '  let readerMap := Value.jobj "java.io.PushbackReader" [("text", Value.str ":a 1}")]',
+                 '  let mr := ' + ns + '.MapReader_new call []',
+                 '  row "map-reader" (bindV mr (fun m => call m "invoke" [readerMap, Value.nil, Value.nil, Value.nil]))',
+                 '  let readerSet := Value.jobj "java.io.PushbackReader" [("text", Value.str "1}")]',
+                 '  let sr := ' + ns + '.SetReader_new call []',
+                 '  row "set-reader" (bindV sr (fun s => call s "invoke" [readerSet, Value.nil, Value.nil, Value.nil]))']
         return "\n".join(lines) + "\n"
 
     def var_main(self):

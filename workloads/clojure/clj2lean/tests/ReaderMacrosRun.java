@@ -20,5 +20,11 @@ public final class ReaderMacrosRun {
         row("wrapping-quote", w.invoke(reader("x"), null, null, null));
         LispReader.VectorReader v = new LispReader.VectorReader();
         row("vector-reader", v.invoke(reader("1 2]"), null, null, null));
+        LispReader.ListReader l = new LispReader.ListReader();
+        row("list-reader", l.invoke(reader("a b)"), null, null, null));
+        LispReader.MapReader m = new LispReader.MapReader();
+        row("map-reader", m.invoke(reader(":a 1}"), null, null, null));
+        LispReader.SetReader st = new LispReader.SetReader();
+        row("set-reader", st.invoke(reader("1}"), null, null, null));
     }
 }

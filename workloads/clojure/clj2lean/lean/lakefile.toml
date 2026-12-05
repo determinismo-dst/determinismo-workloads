@@ -89,3 +89,7 @@ root = "MainReaderMacros"
 [[lean_exe]]
 name = "reader-model"
 root = "MainReader"
+
+[[lean_exe]]
+name = "reader-io-model"
+root = "MainReaderIO"

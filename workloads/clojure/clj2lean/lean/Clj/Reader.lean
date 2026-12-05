@@ -262,4 +262,37 @@ def vecFrom (v : Value) : Run Value := do
   let xs ← seqList v
   pure (.vec xs)
 
+def listFromValue (v : Value) : Run Value := do
+  let xs ← seqList v
+  pure (.lst xs)
+
+def listEmpty? (v : Value) : Run Bool := do
+  let xs ← seqList v
+  pure xs.isEmpty
+
+def listEmptyV (v : Value) : Run Value := do
+  let b ← listEmpty? v
+  pure (.bool b)
+
+def toArrayV (v : Value) : Run Value := do
+  let xs ← seqList v
+  pure (.jarray xs)
+
+def mapFromArray (v : Value) : Run Value :=
+  match v with
+  | .jarray xs =>
+      if xs.length % 2 != 0 then .error (.external "map literal must contain an even number of forms")
+      else
+        let rec pair (xs : List Value) : List (Value × Value) :=
+          match xs with
+          | k :: v :: rest => (k, v) :: pair rest
+          | _ => []
+        pure (.mapv (pair xs))
+  | _ => .error (.type "map from non-array")
+
+def setFromList (v : Value) : Run Value := do
+  let xs ← seqList v
+  let out := xs.foldl (fun acc x => if acc.any (fun y => equiv x y) then acc else acc ++ [x]) []
+  pure (.setv out)
+
 end Clj

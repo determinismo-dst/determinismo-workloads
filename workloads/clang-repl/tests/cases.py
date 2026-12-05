@@ -97,6 +97,42 @@ CASES = [
         "expected": "the session goes on: `(int) 2`, exit 0",
     },
     {
+        "name": "wide-char-print-crashes",
+        "theorem": "ClangRepl.Print.wide_char_crash",
+        "doc": "InterpreterValuePrinter.cpp 649-730: __clang_Interpreter_SetValueNoAlloc dispatches "
+               "on BuiltinType but has no WChar/Char16/Char32 cases, so the default "
+               "llvm_unreachable(\"unknown type kind!\") aborts. A scalar `wchar_t` value printed "
+               "by value therefore crashes; `(int)w` and a wide-char array go through other paths.",
+        "lines": ["wchar_t w = 65; w", "1"],
+        "control": ["wchar_t w = 65; (int)w", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 65" in out and "(int) 1" in out,
+        "expected": "a `wchar_t` value prints, then `(int) 1`",
+    },
+    {
+        "name": "char16-print-crashes",
+        "theorem": "ClangRepl.Print.char16_crash",
+        "doc": "Same SetValueNoAlloc switch: `char16_t` (and `char32_t`) has no case and hits "
+               "llvm_unreachable(\"unknown type kind!\").",
+        "lines": ["char16_t c = 65; c", "1"],
+        "control": ["char16_t c = 65; (int)c", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 65" in out and "(int) 1" in out,
+        "expected": "a `char16_t` value prints, then `(int) 1`",
+    },
+    {
+        "name": "immediate-lambda-call-crashes",
+        "theorem": "ClangRepl.Session.immediate_lambda_crash",
+        "doc": "A global-scope lambda invoked immediately (`[]{ return 1; }()`) crashes in Clang's "
+               "Itanium mangler (CXXNameMangler::manglePrefix recursion) while naming the closure's "
+               "operator(); assigning it to `auto` first and then calling it works.",
+        "lines": ["[]{ return 1; }()", "1"],
+        "control": ["auto f = [](){ return 1; }; f()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and out.count("(int) 1") >= 2,
+        "expected": "`(int) 1`, then `(int) 1`",
+    },
+    {
         "name": "nullptr-prints-error",
         "theorem": "ClangRepl.Print.print_nullptr",
         "doc": "pretty-print.c: `const char* c_null_str = 0; c_null_str` prints `(const char *) 0`; "

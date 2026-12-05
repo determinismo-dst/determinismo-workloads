@@ -51,6 +51,32 @@ failed input's pending module is `Diff/Seam.lean` `c14_generated_pending_kept`.
 
 ## Crashes
 
+- [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` aborts the REPL**
+  (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
+  `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches
+  `llvm_unreachable("unknown type kind!")`). Found by a real-binary printing battery; the control
+  `(int)w` prints, and a wide-char array goes through `ValueDataToString` instead.
+
+```
+wchar_t w = 65; w
+1
+```
+
+Seen: crash (SIGTRAP, no output). Expected: the `wchar_t` value, then `(int) 1`. `char16_t` and
+`char32_t` are the same. Control: `wchar_t w = 65; (int)w` → `(int) 65`, then `(int) 1`.
+
+- [ ] **C16: an immediately invoked global-scope lambda crashes CodeGen's mangler**
+  (stack: `CodeGenModule::getMangledName` → `ItaniumMangleContextImpl::mangleCXXName` →
+  `CXXNameMangler::manglePrefix` recursion, then SIGSEGV). Assigning the lambda first works.
+
+```
+[]{ return 1; }()
+1
+```
+
+Seen: crash (SIGSEGV, no output). Expected: `(int) 1`, then `(int) 1`. Control:
+`auto f = [](){ return 1; }; f()` → `(int) 1`, then `(int) 1`.
+
 - [ ] **C6: printing a `char *` that is not a C string kills the REPL** (InterpreterValuePrinter.cpp
   328-330, `CharPtrToString` 163-170). `(int *)1` prints `(int *) 0x1`.
 

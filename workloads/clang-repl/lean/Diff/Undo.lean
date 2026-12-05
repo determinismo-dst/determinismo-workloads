@@ -73,19 +73,33 @@ def undoFuel : Nat := 20000
 
 def undoCall (f : Fn) (args : List Val) : M Val := run undoExt undoFuel f args
 
-/-- Build (and link) the nodes after `prev`; return the node spine, first to last. -/
-def buildNodes (lst prev : Val) : List Val → M (List Val)
+/-- The result of building a list segment: its first node (or the sentinel), its last node (or
+`prev`), and the node spine in order. -/
+structure Built where
+  first : Val
+  last : Val
+  nodes : List Val
+  deriving Repr
+
+/-- Build (and link) the nodes after `prev`, tail first, then insert the head. Returning the first
+node lets the caller link a head without looking through the recursion again. -/
+def buildNodes (lst prev : Val) : List Val → M Built
   | [] => do
       store (← ptrAdd prev 0) .ptr lst
       store (← ptrAdd lst 8) .ptr prev
-      pure []
+      pure ⟨lst, prev, []⟩
   | t :: ts => do
+      let tail ← buildNodes lst prev ts
       let node ← alloc 32 "PTU node"
-      store (← ptrAdd prev 0) .ptr node
+      store (← ptrAdd node 0) .ptr tail.first
       store (← ptrAdd node 8) .ptr prev
       store (← ptrAdd node 16) .ptr t
-      let rest ← buildNodes lst node ts
-      pure (node :: rest)
+      if tail.nodes.isEmpty then
+        store (← ptrAdd lst 8) .ptr node
+      else
+        store (← ptrAdd tail.first 8) .ptr node
+      store (← ptrAdd prev 0) .ptr node
+      pure ⟨node, tail.last, node :: tail.nodes⟩
 
 /-- Make a list whose sentinel is `lst`, one 32-byte node per TU pointer in `tus` (first to
 last). Each node's `TheModule` is null. The nodes are allocated in order and linked as they are

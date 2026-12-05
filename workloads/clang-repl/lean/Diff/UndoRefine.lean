@@ -516,6 +516,20 @@ def PtrLive (w : World) (p : Val) (n : Nat) : Prop :=
   ∃ (b : Nat) (off : Nat) (bl : Block), p = .ptr b (off : Int) ∧ b ≠ 0 ∧
     w.mem[b]? = some bl ∧ bl.live = true ∧ off + n ≤ bl.cells.size
 
+/-- Validity of a known block/offset: the block is live and has `n` bytes at `off`. -/
+def PtrLiveAt (w : World) (b off n : Nat) : Prop :=
+  ∃ bl, b ≠ 0 ∧ w.mem[b]? = some bl ∧ bl.live = true ∧ off + n ≤ bl.cells.size
+
+theorem PtrLiveAt_alloc (w : World) (n : Nat) (s : String) (b off m : Nat) (hw : b < w.mem.size)
+    (h : PtrLiveAt w b off m) :
+    PtrLiveAt (Eval (Cpp.alloc n s) w).2 b off m := by
+  rcases h with ⟨bl, hb, hbl, hlive, hbound⟩
+  refine ⟨bl, hb, ?_, hlive, hbound⟩
+  change (w.mem.push { cells := Array.replicate n .undef, live := true, what := s })[b]? = some bl
+  rw [Array.getElem?_push]
+  rw [if_neg (by omega)]
+  simpa [Array.getElem?_eq_getElem hw] using hbl
+
 /-- A fresh allocation is a live pointer with the requested size (the world must already have
 the null block, which `World`'s default does). -/
 theorem alloc_ptrLive (w : World) (n : Nat) (s : String) (hw : 0 < w.mem.size) :
@@ -714,6 +728,41 @@ theorem store_ptr_frags_ptrLive (w : World) (b off : Nat) (bl : Block) (v q : Va
     simpa [hbne] using hbl' 
 
 
+theorem PtrLiveAt_store_self (w : World) (b off : Nat) (bl : Block) (v : Val) (n : Nat)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ (off : Int)) (hbound : off + 8 ≤ bl.cells.size)
+    (hv : (match v with | .ptr 0 _ => False | .int _ => False | _ => True))
+    (h : PtrLiveAt w b off n) :
+    PtrLiveAt (Eval (Cpp.store (.ptr b (off : Int)) .ptr v) w).2 b off n := by
+  rw [eval_store_ptr_frags w b off bl v hb hbl hlive hoff hbound hv]
+  rcases h with ⟨bl', hb', hbl', hlive', hbound'⟩
+  have hEq : bl' = bl := by
+    rw [hbl] at hbl'
+    exact (Option.some.inj hbl').symm
+  subst bl' 
+  refine ⟨{ bl with cells := Cpp.setCellsGo bl.cells off ((List.range 8).map fun i => Cell.frag v i 8) },
+    hb, ?_, ?_, ?_⟩
+  · rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+    rcases Array.getElem?_eq_some_iff.mp hbl with ⟨hlt, _⟩
+    simp [hlt]
+  · simpa using hlive
+  · rw [setCellsGo_size]; exact hbound'
+
+theorem PtrLiveAt_store_other (w : World) (b off : Nat) (bl : Block) (v : Val) (n : Nat)
+    (b' off' : Nat)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ (off : Int)) (hbound : off + 8 ≤ bl.cells.size)
+    (hv : (match v with | .ptr 0 _ => False | .int _ => False | _ => True))
+    (hne : b' ≠ b) (h : PtrLiveAt w b' off' n) :
+    PtrLiveAt (Eval (Cpp.store (.ptr b (off : Int)) .ptr v) w).2 b' off' n := by
+  rw [eval_store_ptr_frags w b off bl v hb hbl hlive hoff hbound hv]
+  rcases h with ⟨bl', hb', hbl', hlive', hbound'⟩
+  refine ⟨bl', hb', ?_, hlive', hbound'⟩
+  rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+  have hbne : b ≠ b' := fun hEq => hne hEq.symm
+  simp [hbne, hbl']
+
+
 /-! ## Axiom check -/
 
 #print axioms eval_load_int_of_loadOpt
@@ -728,6 +777,9 @@ theorem store_ptr_frags_ptrLive (w : World) (b off : Nat) (bl : Block) (v q : Va
 #print axioms setCellsGo_high
 #print axioms alloc_ptrLive
 #print axioms store_ptr_frags_ptrLive
+#print axioms PtrLiveAt_store_self
+#print axioms PtrLiveAt_store_other
+#print axioms PtrLiveAt_alloc
 #print axioms setCellsGo_extract_frame
 #print axioms loadOpt_extract_congr
 #print axioms loadOpt_store_ptr_frags_frame_same

@@ -79,7 +79,6 @@ made, so the recursion is on `tus` (the layout is the same as libstdc++'s `list`
 def buildList (lst : Val) (tus : List Val) : M Unit := do
   store lst .ptr lst
   store (← ptrAdd lst 8) .ptr lst
-  store (← ptrAdd lst 16) (.int 8 false) (.int tus.length)
   let rec go : Val → List Val → M Unit
     | prev, [] => do
       store (← ptrAdd prev 0) .ptr lst
@@ -92,6 +91,8 @@ def buildList (lst : Val) (tus : List Val) : M Unit := do
       store (← ptrAdd node 16) .ptr t
       go node ts
   go lst tus
+  -- the size's last write is after the links: a proof of the list shape need not look through `go`
+  store (← ptrAdd lst 16) (.int 8 false) (.int tus.length)
 
 /-- A fake `clang::Interpreter`: zeroed 96 bytes, a list at +56 over `tus`, `InitPTUSize` at
 +80, no executor, and a fake parser at +24 whose +8 is `pending` (the failed input's module). -/

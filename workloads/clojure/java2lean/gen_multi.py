@@ -90,9 +90,11 @@ SUITE = {
     "clojure.lang.Compiler.ThrowExpr": {"<init>/1"},
     "clojure.lang.Compiler.TryExpr": {"<init>/5"},
     "clojure.lang.Compiler.TryExpr.Parser": {"<init>/0", "parse/2"},
+    "clojure.lang.Compiler.LetFnExpr": {"<init>/2"},
+    "clojure.lang.Compiler.LetFnExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.ThrowExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.BodyExpr.Parser": {"<init>/0", "parse/2"},
-    "clojure.lang.Compiler": {"analyze/2", "analyze/3", "analyzeSeq/3", "analyzeSymbol/1", "macroexpand1/1", "macroexpand/1", "isSpecial/1"},
+    "clojure.lang.Compiler": {"analyze/2", "analyze/3", "analyzeSeq/3", "analyzeSymbol/1", "macroexpand1/1", "macroexpand/1", "isSpecial/1", "isMacro/1"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -445,6 +447,11 @@ class Multi:
             return do_block(binds + [f"{fn} {names[0]} {names[1]}"])
         if kind == "static" and owner == "clojure.lang.Compiler.FnMethod" and name == "primInterface":
             return "pure Value.nil"
+        if kind == "static" and owner == "clojure.lang.Compiler" and name == "lookupVar":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"Clj.ARun.lookupVarV {names[0]}"])
+        if kind == "static" and owner == "clojure.lang.Compiler" and name == "checkSpecs":
+            return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "registerLocal":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"Clj.ARun.registerLocalV {names[0]} {names[1]} {names[2]} {names[3]}"])
@@ -470,13 +477,16 @@ class Multi:
             return do_block(binds + ['Clj.ARun.asmInvoke "emitConstant" []'])
         if kind in ("virtual", "interface"):
             recv0 = e.get("recv") or {}
-            fld = recv0.get("name") if recv0.get("op") == "name" and recv0.get("kind") == "FIELD" else None
+            fld = recv0.get("name") if recv0.get("op") == "name" and recv0.get("kind") == "FIELD" else (
+                recv0.get("name") if recv0.get("op") == "select" and recv0.get("kind") == "FIELD" else None)
             if name == "deref" and len(args) == 0:
                 if fld == "METHOD": return "Clj.ARun.getMethod"
                 if fld == "NEXT_LOCAL_NUM": return "Clj.ARun.getNextLocal"
                 if fld == "LOCAL_ENV": return "Clj.ARun.getLocalEnv"
             if name == "isBound" and len(args) == 0 and fld == "LOCAL_ENV":
                 return "Clj.ARun.hasLocals"
+            if name in ("get", "deref") and len(args) == 0 and fld == "LOCAL_ENV":
+                return "Clj.ARun.getLocalEnv"
             if name in ("set", "setDynamic") and len(args) == 1 and fld in ("METHOD", "NEXT_LOCAL_NUM"):
                 binds, names = self.bind_args(args, env, ci)
                 fn = "Clj.ARun.setMethod" if fld == "METHOD" else "Clj.ARun.setNextLocal"
@@ -522,6 +532,7 @@ class Multi:
                     '  | .sym "monitor-exit" => MonitorExitExprParser_new call []',
                     '  | .sym "throw" => ThrowExprParser_new call []',
                     '  | .sym "try" => TryExprParser_new call []',
+                    '  | .sym "letfn*" => LetFnExprParser_new call []',
                     "  | _ => pure Value.nil"])
             if owner in ("java.util.concurrent.atomic.AtomicReference", "java.util.concurrent.atomic.AtomicBoolean"):
                 if name in ("set", "get"):
@@ -560,6 +571,16 @@ class Multi:
                 return do_block([f"let r ← ({target})", "pure r"])
             if name == "getCompiledClass" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "pure r"])
+            if name == "charAt" and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [
+                    f"let i ← Clj.asLong {names[0]}",
+                    "pure (Value.long (Clj.stringCharAt (Clj.valueString r) i))"])
+            if name == "lastIndexOf" and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [
+                    f"let i ← Clj.asLong {names[0]}",
+                    "pure (Value.long (Clj.stringLastIndexOf (Clj.valueString r) i))"])
             if name == "replace" and len(args) == 2:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.strReplaceV r {names[0]} {names[1]}"])
@@ -568,6 +589,11 @@ class Multi:
                 return do_block([f"let r ← ({target})", f"pure (Clj.symbolField r {lq(fld)})"])
             if name == "isPrimitive" and len(args) == 0:
                 return "pure (Value.bool false)"
+            if name == "isMacro" and len(args) == 0:
+                return do_block([f"let r ← ({target})", 'Clj.jfield r "macro"'])
+            if name == "isPublic" and len(args) == 0:
+                return do_block([f"let r ← ({target})", 'let p ← Clj.jfield r "isPublic"',
+                                 "pure (match p with | .bool b => Value.bool b | _ => Value.bool true)"])
             if name == "getClass" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "pure (Clj.classOfV r)"])
             if name == "intern" and len(args) == 0:
@@ -627,7 +653,7 @@ class Multi:
             if owner == "clojure.lang.RT" and name == "seq":
                 return do_block(binds + [f"Clj.seqV {names[0]}"])
             if owner == "clojure.lang.RT" and name == "booleanCast":
-                return do_block(binds + [f"let b ← Clj.asBool {names[0]}", "pure (Value.bool b)"])
+                return do_block(binds + [f"pure (Value.bool (Clj.truthy {names[0]}))"])
             if owner == "clojure.lang.RT" and name == "first":
                 return do_block(binds + [f"Clj.firstV {names[0]}"])
             if owner == "clojure.lang.RT" and name == "next":
@@ -651,7 +677,7 @@ class Multi:
             if owner == "clojure.lang.Compiler" and name in ("lineDeref", "columnDeref"):
                 return "pure (Value.long 0)"
             if owner == "clojure.lang.Compiler" and name == "macroexpand1":
-                return do_block(binds + [f"pure {names[0]}"])
+                return do_block(binds + [f"Compiler_macroexpand1 call [{names[0]}]"])
             if owner == "clojure.lang.RT" and name == "assoc":
                 return do_block(binds + [f"Clj.assocV {names[0]} {names[1]} {names[2]}"])
             if owner == "clojure.lang.RT" and name == "get" and len(args) == 2:
@@ -952,15 +978,21 @@ class Multi:
                         else:
                             stmt = f"let {name} ← ({self.expr(inner['rhs'], env, ci)})"
                     else:
-                        fn = {"XOR_ASSIGNMENT": "Clj.intXor", "PLUS_ASSIGNMENT": "Clj.intAdd",
-                              "MINUS_ASSIGNMENT": "Clj.intSub", "MULTIPLY_ASSIGNMENT": "Clj.intMul"}.get(inner.get("operator"))
-                        if fn is None:
-                            raise Unsupported(f"compound assignment {inner.get('operator')}")
                         rh = self.expr(inner["rhs"], env, ci)
-                        if mut:
-                            stmt = do_block([f"let v ← ({rh})", f"{name} := (← ({fn} {name} v))"])
+                        if inner.get("operator") == "PLUS_ASSIGNMENT" and lhs.get("type") == "java.lang.String":
+                            if mut:
+                                stmt = do_block([f"let v ← ({rh})", f"{name} := (← (Clj.strConcat {name} v))"])
+                            else:
+                                stmt = do_block([f"let v ← ({rh})", f"let {name} ← (Clj.strConcat {name} v)"])
                         else:
-                            stmt = do_block([f"let v ← ({rh})", f"let {name} ← ({fn} {name} v)"])
+                            fn = {"XOR_ASSIGNMENT": "Clj.intXor", "PLUS_ASSIGNMENT": "Clj.intAdd",
+                                  "MINUS_ASSIGNMENT": "Clj.intSub", "MULTIPLY_ASSIGNMENT": "Clj.intMul"}.get(inner.get("operator"))
+                            if fn is None:
+                                raise Unsupported(f"compound assignment {inner.get('operator')}")
+                            if mut:
+                                stmt = do_block([f"let v ← ({rh})", f"{name} := (← ({fn} {name} v))"])
+                            else:
+                                stmt = do_block([f"let v ← ({rh})", f"let {name} ← ({fn} {name} v)"])
                 elif lhs.get("op") == "select" and lhs.get("kind") == "FIELD" \
                      and lhs.get("expr", {}).get("name") != "this":
                     base = lhs["expr"]
@@ -1338,7 +1370,7 @@ class Multi:
         lines.append("          match javaCallAt call cls recv name args with")
         lines.append("          | some r => r")
         lines.append(f'          | none => {self.error_expr("(.external s!\"unmodeled Java method {cls}/{name}\")")}')
-        lines.append(f'      | _ => {self.error_expr("(.type \"Java call on a non-object\")")}')
+        lines.append(f'      | _ => {self.error_expr("(.type s!\"Java call on non-object: {repr recv} / {name}\")")}')
         lines.append("")
         lines.append(f"end {self.ns}")
         return "\n".join(lines) + "\n"
@@ -1438,6 +1470,12 @@ class Multi:
                  '  row "monitor-exit-class" (bindV (formOf "(monitor-exit 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "throw-class" (bindV (formOf "(throw 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "try-class" (bindV (formOf "(try 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "letfn-class" (bindV (formOf "(letfn* [f (fn* [] 42)] (f))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "user-macro" (do',
+                 '    let _ ← Clj.ARun.addMacro "my-macro" (Value.long 42)',
+                 '    let f ← formOf "(my-macro 1)"',
+                 '    let e ← analyze f',
+                 '    Clj.evalAnalyzed e)',
                  '  row "nil-emit-eval" (do',
                  '    let e ← ' + ns + '.NilExpr_new call []',
                  '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',

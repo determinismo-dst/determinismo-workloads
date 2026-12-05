@@ -28,6 +28,7 @@ structure CState where
   loopDepth : Nat := 0
   method : Value := .nil
   asmCalls : List String := []
+  macros : List (String × Value) := []
   deriving Repr, Inhabited
 
 def CState.empty : CState := {}
@@ -154,6 +155,21 @@ def ARun.pushBindingsV (m : Value) : ARun Value := do
       set { st with method := v }
   | none => pure ()
   pure .nil
+
+def ARun.addMacro (name : String) (expansion : Value) : ARun Value := do
+  let st ← get
+  set { st with macros := st.macros ++ [(name, expansion)] }
+  pure .nil
+
+def ARun.lookupVarV (sym : Value) : ARun Value := do
+  let st ← get
+  let name := symNameV sym
+  match st.macros.find? (fun (n, _) => n == name) with
+  | some (_, exp) =>
+      pure (.jobj "clojure.lang.Var"
+        [("sym", .sym name), ("ns", .nil), ("macro", .bool true),
+         ("isPublic", .bool true), ("expansion", exp), ("root", exp)])
+  | none => pure .nil
 
 def ARun.err (e : Err) : ARun α := StateT.lift (.error e)
 

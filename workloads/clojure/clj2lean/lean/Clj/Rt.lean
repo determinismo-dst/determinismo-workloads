@@ -283,20 +283,24 @@ def asLong : Value → Run Int
   | .long n => pure n
   | v => .error (.type s!"expected a long, got {repr v}")
 
+def asLongAt (what : String) : Value → Run Int
+  | .long n => pure n
+  | v => .error (.type s!"{what}: expected long, got {repr v}")
+
 def checked (what : String) (n : Int) : Run Value :=
   if n < longMin || n > longMax then .error (.overflow what) else pure (.long n)
 
 def intAdd (a b : Value) : Run Value := do
-  let x ← asLong a
-  let y ← asLong b
+  let x ← asLongAt s!"intAdd({repr a},{repr b})" a
+  let y ← asLongAt s!"intAdd({repr a},{repr b})" b
   pure (.long (i32 (x + y)))
 def intSub (a b : Value) : Run Value := do
-  let x ← asLong a
-  let y ← asLong b
+  let x ← asLongAt "intSub" a
+  let y ← asLongAt "intSub" b
   pure (.long (i32 (x - y)))
 def intMul (a b : Value) : Run Value := do
-  let x ← asLong a
-  let y ← asLong b
+  let x ← asLongAt "intMul" a
+  let y ← asLongAt "intMul" b
   pure (.long (i32 (x * y)))
 def intXor (a b : Value) : Run Value := do
   let x ← asLong a
@@ -323,23 +327,23 @@ def intUshr (a b : Value) : Run Value := do
   let y ← asLong b
   pure (.long (u32I (UInt32.shiftRight (i32U x) (UInt32.ofNat (y.toNat % 32)))))
 def minV (a b : Value) : Run Value := do
-  let x ← asLong a
-  let y ← asLong b
+  let x ← asLongAt "minV" a
+  let y ← asLongAt "minV" b
   pure (.long (min x y))
 
 def maxV (a b : Value) : Run Value := do
-  let x ← asLong a
-  let y ← asLong b
+  let x ← asLongAt "maxV" a
+  let y ← asLongAt "maxV" b
   pure (.long (max x y))
 
 def intRem (a b : Value) : Run Value := do
-  let x ← asLong a
-  let y ← asLong b
+  let x ← match a with | .long n => pure n | v => .error (.type s!"intRem arg {repr v}")
+  let y ← match b with | .long n => pure n | v => .error (.type s!"intRem arg {repr v}")
   if y == 0 then .error .divZero else pure (.long (x % y))
 
 def intDiv (a b : Value) : Run Value := do
-  let x ← asLong a
-  let y ← asLong b
+  let x ← match a with | .long n => pure n | v => .error (.type s!"intDiv arg {repr v}")
+  let y ← match b with | .long n => pure n | v => .error (.type s!"intDiv arg {repr v}")
   if y == 0 then .error .divZero else pure (.long (i32 (x / y)))
 
 def strConcat (a b : Value) : Run Value :=
@@ -377,20 +381,20 @@ def inc (a : Value) : Run Value := add a (.long 1)
 def dec (a : Value) : Run Value := minus a (.long 1)
 
 def lt (a b : Value) : Run Value := do
-  let x ← asLong a
-  let y ← asLong b
+  let x ← asLongAt "lt" a
+  let y ← asLongAt "lt" b
   pure (.bool (x < y))
 def gt (a b : Value) : Run Value := do
-  let x ← asLong a
-  let y ← asLong b
+  let x ← asLongAt "gt" a
+  let y ← asLongAt "gt" b
   pure (.bool (x > y))
 def lte (a b : Value) : Run Value := do
-  let x ← asLong a
-  let y ← asLong b
+  let x ← asLongAt "lte" a
+  let y ← asLongAt "lte" b
   pure (.bool (x ≤ y))
 def gte (a b : Value) : Run Value := do
-  let x ← asLong a
-  let y ← asLong b
+  let x ← asLongAt "gte" a
+  let y ← asLongAt "gte" b
   pure (.bool (x ≥ y))
 
 /-! ## Equality
@@ -451,7 +455,7 @@ def vectorIndex (v i : Value) (default : Option Value) : Run Value :=
       if n < 0 || n >= (xs.length : Int) then
         match default with | some d => pure d | none => .error (.bounds "vector nth")
       else pure (xs.getD n.toNat Value.nil)
-  | _, _ => .error (.type "vector nth")
+  | _, i => .error (.type s!"vector nth index {repr i}")
 
 def vectorNthV (v i : Value) : Run Value := vectorIndex v i none
 def vectorNthD (v i default : Value) : Run Value := vectorIndex v i (some default)
@@ -811,6 +815,17 @@ def valueString : Value → String
   | .bool b => if b then "true" else "false"
   | .nil => "nil"
   | _ => ""
+
+def stringCharAt (s : String) (i : Int) : Int :=
+  let xs := s.toList
+  if i < 0 || i >= (xs.length : Int) then -1
+  else (xs.getD i.toNat '?').toNat
+
+def stringLastIndexOf (s : String) (ch : Int) : Int :=
+  let xs := s.toList
+  match xs.reverse.findIdx? (fun c => c.toNat == ch) with
+  | some i => (xs.length - 1 - i : Int)
+  | none => -1
 
 def strReplaceV (s old new : Value) : Run Value :=
   pure (.str (String.intercalate (valueString new) ((valueString s).splitOn (valueString old))))

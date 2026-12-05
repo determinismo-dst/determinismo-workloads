@@ -219,6 +219,7 @@ public final class CompilerAnalyzeRun {
     public static void main(String[] args) {
         RT.init();
         Var.pushThreadBindings(RT.map(Compiler.LOADER, RT.makeClassLoader()));
+        Compiler.eval(RT.readString("(defmacro my-macro [x] 42)"));
         analyze("nil", "nil");
         analyze("true", "true");
         analyze("false", "false");
@@ -269,6 +270,8 @@ public final class CompilerAnalyzeRun {
         analyzeClass("monitor-exit-class", "(monitor-exit 1)");
         analyzeClass("throw-class", "(throw 1)");
         analyzeClass("try-class", "(try 1)");
+        analyzeClass("letfn-class", "(letfn* [f (fn* [] 42)] (f))");
+        analyze("user-macro", "(my-macro 1)");
         emitRow("nil-emit-eval", new Compiler.NilExpr(), Compiler.C.EVAL);
         emitRow("nil-emit-statement", new Compiler.NilExpr(), Compiler.C.STATEMENT);
         emitRow("string-emit-eval", new Compiler.StringExpr("hi"), Compiler.C.EVAL);

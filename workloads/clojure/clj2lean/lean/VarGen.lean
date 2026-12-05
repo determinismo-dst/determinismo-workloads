@@ -305,6 +305,6 @@ def javaCall (fuel : Nat) (recv : Value) (name : String) (args : List Value) : R
           match javaCallAt call cls recv name args with
           | some r => r
           | none => .error (.external s!"unmodeled Java method {cls}/{name}")
-      | _ => .error (.type "Java call on a non-object")
+      | _ => .error (.type s!"Java call on non-object: {repr recv} / {name}")
 
 end VarGen

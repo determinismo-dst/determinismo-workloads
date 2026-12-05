@@ -104,6 +104,10 @@ mutual
 
   partial def xApplyExpr (f : Value) (args : List Value) : Run Value := do
     match f with
+    | .jobj "clojure.lang.Var" _ =>
+        let exp := jgetD f "expansion"
+        if identicalV exp .nil then .error (.external "apply on Var without expansion")
+        else pure exp
     | .jobj "clj.lean.FnExprClosure" fs =>
         let fexpr := jgetD f "expr"
         let env := lxEnvFromValue (jgetD f "env")

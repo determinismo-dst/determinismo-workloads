@@ -81,7 +81,6 @@ def buildNodes (lst prev : Val) : List Val → M (List Val)
       pure []
   | t :: ts => do
       let node ← alloc 32 "PTU node"
-      memset node 0 32
       store (← ptrAdd prev 0) .ptr node
       store (← ptrAdd node 8) .ptr prev
       store (← ptrAdd node 16) .ptr t

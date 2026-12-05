@@ -74,7 +74,7 @@
   "verdict": "CONFIRMED",
   "expected": "the session goes on: `(int) 2`, exit 0",
   "stdout": "",
-  "stderr": " #0 0x0000000100833fa0 llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1006d7fa0)\n #1 0x00000001008317c4 llvm::sys::RunSignalHandlers() (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1006d57c4)\n #2 0x0000000100834a5c SignalHandler(int, __siginfo*, void*) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1006d8a5c)\n #3 0x0000000183284184 (/usr/lib/system/libsystem_platform.dylib+0x180484184)\n #4 0x000000018317e7e8 (/usr/lib/libc++.1.dylib+0x18037e7e8)\n #5 0x0000000101203608 CharPtrToString(char const*) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1010a7608)\n #6 0x000000010120638c clang::Value::print(llvm::raw_ostream&) const (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1010aa38c)\n #7 0x0000000101200e60 clang::Interpreter::ParseAndExecute(llvm::StringRef, clang::Value*) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1010a4e60)\n #8 0x000000010016171c main (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x10000571c)\n #9 0x0000000182ecc274\n",
+  "stderr": " #0 0x00000001047b7fa0 llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1006d7fa0)\n #1 0x00000001047b57c4 llvm::sys::RunSignalHandlers() (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1006d57c4)\n #2 0x00000001047b8a5c SignalHandler(int, __siginfo*, void*) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1006d8a5c)\n #3 0x0000000183284184 (/usr/lib/system/libsystem_platform.dylib+0x180484184)\n #4 0x000000018317e7e8 (/usr/lib/libc++.1.dylib+0x18037e7e8)\n #5 0x0000000105187608 CharPtrToString(char const*) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1010a7608)\n #6 0x000000010518a38c clang::Value::print(llvm::raw_ostream&) const (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1010aa38c)\n #7 0x0000000105184e60 clang::Interpreter::ParseAndExecute(llvm::StringRef, clang::Value*) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1010a4e60)\n #8 0x00000001040e571c main (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x10000571c)\n #9 0x0000000182ecc274\n",
   "exit": -11,
   "control_stdout": "(int *) 0x1\n(int) 2\n\n",
   "control_exit": 0
@@ -93,40 +93,40 @@
   "name": "empty-class-not-destroyed",
   "verdict": "CONFIRMED",
   "expected": "`~S4()` after the value",
-  "stdout": "(S4) @0x600003cc8200\n--\n\n",
+  "stdout": "(S4) @0x600001c10320\n--\n\n",
   "stderr": "",
   "exit": 0,
-  "control_stdout": "(S5) @0x600000a18140\n~S5()\n--\n\n",
+  "control_stdout": "(S5) @0x6000002843b0\n~S5()\n--\n\n",
   "control_exit": 0
  },
  {
   "name": "canary-valued-object-not-destroyed",
   "verdict": "CONFIRMED",
   "expected": "`~K` after the value",
-  "stdout": "(K) @0x60000078c080\n--\n\n",
+  "stdout": "(K) @0x6000003bd670\n--\n\n",
   "stderr": "",
   "exit": 0,
-  "control_stdout": "(K) @0x600001998290\n~K\n--\n\n",
+  "control_stdout": "(K) @0x60000352d790\n~K\n--\n\n",
   "control_exit": 0
  },
  {
   "name": "small-array-destroyed-at-wrong-addresses",
   "verdict": "CONFIRMED",
   "expected": "`~C 1` and `~C 2` after the value",
-  "stdout": "(C[2]) { @0x600002a18620, @0x600002a18621 }\n~C 1\n~C 45\n--\n\n~C 2\n~C 1\n",
+  "stdout": "(C[2]) { @0x600002ac43e0, @0x600002ac43e1 }\n~C 1\n~C 45\n--\n\n~C 2\n~C 1\n",
   "stderr": "",
   "exit": 0,
-  "control_stdout": "(E[2]) { @0x60000163c5f0, @0x60000163c5f8 }\n~E 1\n~E 2\n--\n\n~E 2\n~E 1\n",
+  "control_stdout": "(E[2]) { @0x600000628050, @0x600000628058 }\n~E 1\n~E 2\n--\n\n~E 2\n~E 1\n",
   "control_exit": 0
  },
  {
   "name": "two-dimensional-array-not-destroyed",
   "verdict": "CONFIRMED",
   "expected": "`~D 7` after the value",
-  "stdout": "(D[1][1]) { { @0x600003398110 } }\n--\n\n~D 7\n",
+  "stdout": "(D[1][1]) { { @0x6000024064e0 } }\n--\n\n~D 7\n",
   "stderr": "",
   "exit": 0,
-  "control_stdout": "(D[1]) { @0x60000321c7a0 }\n~D 7\n--\n\n~D 7\n",
+  "control_stdout": "(D[1]) { @0x6000027444a0 }\n~D 7\n--\n\n~D 7\n",
   "control_exit": 0
  }
 ]

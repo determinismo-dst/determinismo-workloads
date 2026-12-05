@@ -1,6 +1,6 @@
 # clang-repl repros
 
-From the Lean replica of clang-repl (llvm-project `llvmorg-23.1.0`, ea7d852a70e8; round 1).
+From the Lean replica of clang-repl (llvm-project `llvmorg-23.1.0`, ea7d852a70e8; rounds 1-2).
 Each was run on the release build, LLVM-23.1.0-Linux-X64, on Linux x86-64; the runs are in
 `../tests/results/`. llvm/llvm-project's issues and pull requests were searched on 2026-12-03 by
 mechanism and by error text; the related ones are named. A box is ticked once an upstream issue
@@ -8,6 +8,46 @@ describes that finding itself.
 
 Each block is piped to `clang-repl` (`printf '...' | clang-repl`), as clang/test/Interpreter's
 tests are. `P` stands for `extern "C" int printf(const char *, ...);`.
+
+## State
+
+- [ ] **C13: a failed input is not a PTU, so `%undo` after it removes the previous successful
+  input** (ClangRepl.rst: "The ``%undo`` command undoes the previous input"; `Interpreter::Undo`
+  pops the last registered PTU). Found by the Lean search in `Props.check`, property `undo-error`
+  (shortest counterexample: length 3, after 113 timelines); confirmed on 23.1.0's native source
+  build. `printf` is declared, `a` fails, `%undo` removes the `printf` declaration, and the next
+  `printf` is undeclared.
+
+```
+P
+a
+%undo
+printf("still here\n");
+```
+
+Seen: `use of undeclared identifier 'printf'`. Expected: `printf` still declared, `still here`.
+The control, `int x = 1;` instead of the failed `a`, prints `still here`. Proved for every failed
+input in `ClangRepl/Ptu.lean` (`iparse_error_ptus`, `undo_after_error_ptus`); for the actual
+session on the translated `Interpreter::Undo` in `Diff/Seam.lean` (`c13_generated_undo`, which
+runs `Gen.«clang::Interpreter::Undo(unsigned int)»` on a real libstdc++ PTU list and gets exactly
+the hand post-`%undo` PTUs).
+
+- [ ] **C14: `%undo` does not clear a failed input's pending statement** (fail.cpp: an input with
+  an error runs nothing; `Undo` pops the previous PTU but not CodeGen's `pending`). Found by the
+  Lean search in `Props.check`, property `undo-pending` (length 4, after 1,261 timelines);
+  confirmed on 23.1.0's native source build.
+
+```
+P
+printf("A\n"); 1aap = 42;
+%undo
+P
+```
+
+Seen: `A`. Expected: no `A`; the control with `1aap = 42;` (no statement) prints no `A`. Proved
+for every failed statement in `ClangRepl/Ptu.lean` (`iparse_error_pending`, `undo_pending`,
+`next_input_runs_failed_stmt`); the generated `Undo` popping the previous PTU while leaving the
+failed input's pending module is `Diff/Seam.lean` `c14_generated_pending_kept`.
 
 ## Crashes
 

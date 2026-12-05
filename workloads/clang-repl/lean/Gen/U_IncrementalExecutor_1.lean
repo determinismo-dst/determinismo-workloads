@@ -8,7 +8,7 @@ set_option maxHeartbeats 4000000
 namespace Gen
 open Cpp
 
-/-- `llvm::SmallVector<std::basic_string<char>, 8>::~SmallVector()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:1240-1243. -/
+/-- `llvm::SmallVector<std::basic_string<char>, 8>::~SmallVector()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1240-1243. -/
 def «llvm::SmallVector<std::basic_string<char>, 8>::~SmallVector()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -60,12 +60,12 @@ def «IncrementalExecutor.cpp:clang::IncrementalExecutorBuilder::UpdateOrcRuntim
             pure ())
           (do let _ ← ((do let p1 ← (pure l___begin2_2 : M Val); store p1 .ptr (← ptrAdd (← load p1 .ptr) (32 : Int)); pure p1) : M Val); pure ()) (doFirst := false)
         pure ())
-      (do let _ ← call Fn.«std::optional<std::basic_string<char>>::optional(nullopt_t)» ([sret] ++ [(← (do let a14 ← temp 1 false; memcpy a14 (← (global "_ZSt7nullopt" 1)) 1; pure a14))]); pure ())
+      (do let _ ← call Fn.«std::optional<std::basic_string<char>>::optional(nullopt_t)» ([sret] ++ [(← (do let a14 ← temp 1 false; pure (); pure a14))]); pure ())
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::SmallString<256>::operator StringRef()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallString.h:280-280. -/
+/-- `llvm::SmallString<256>::operator StringRef()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallString.h:280-280. -/
 def «llvm::SmallString<256>::operator StringRef()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := arg args 1
@@ -78,7 +78,7 @@ def «llvm::SmallString<256>::operator StringRef()» (call : Fn → List Val →
       pure ())
     pure ())
 
-/-- `llvm::formatv_object_base::str()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadic.h:103-107. -/
+/-- `llvm::formatv_object_base::str()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h:103-107. -/
 def «llvm::formatv_object_base::str()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := arg args 1
@@ -95,7 +95,7 @@ def «llvm::formatv_object_base::str()» (call : Fn → List Val → M Val) (fue
       pure ())
     pure ())
 
-/-- `llvm::formatv(const char *, class llvm::SmallString<256> &, const class std::basic_string<char> &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadic.h:254-256. -/
+/-- `llvm::formatv(const char *, class llvm::SmallString<256> &, const class std::basic_string<char> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h:254-256. -/
 def «llvm::formatv(const char *, class llvm::SmallString<256> &, const class std::basic_string<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -111,7 +111,7 @@ def «llvm::formatv(const char *, class llvm::SmallString<256> &, const class st
       pure ())
     pure ())
 
-/-- `llvm::Twine::Twine(const SmallVectorImpl<char> &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/Twine.h:302-307. -/
+/-- `llvm::Twine::Twine(const SmallVectorImpl<char> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:302-307. -/
 def «llvm::Twine::Twine(const SmallVectorImpl<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -128,11 +128,11 @@ def «llvm::Twine::Twine(const SmallVectorImpl<char> &)» (call : Fn → List Va
     scope dtor (do
       let _ ← ((do let v ← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::data()» ([(← ((do ptrAdd (← (pure l_Str_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
       let _ ← ((do let v ← ((do call Fn.«llvm::SmallVectorBase<unsigned long>::size()» ([(← ((do ptrAdd (← (pure l_Str_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (8 : Int)) : M Val); store p (.int 8 false) v; pure p) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::Twine::isValid()» ([(← (pure this : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid twine!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isValid() && \"Invalid twine!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "llvm::Twine::Twine(const SmallVectorImpl<char> &)"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::Twine::isValid()» ([(← (pure this : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid twine!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isValid() && \"Invalid twine!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (306 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::Twine::Twine(const SmallVectorImpl<char> &)"))]) : M Val)) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::SmallString<256>::operator=(StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallString.h:287-290. -/
+/-- `llvm::SmallString<256>::operator=(StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallString.h:287-290. -/
 def «llvm::SmallString<256>::operator=(StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -146,7 +146,7 @@ def «llvm::SmallString<256>::operator=(StringRef)» (call : Fn → List Val →
       pure ())
     pure ())
 
-/-- `llvm::SmallString<256>::SmallString(const SmallString<256> &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallString.h:26-26. -/
+/-- `llvm::SmallString<256>::SmallString(const SmallString<256> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallString.h:26-26. -/
 def «llvm::SmallString<256>::SmallString(const SmallString<256> &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -161,7 +161,7 @@ def «llvm::SmallString<256>::SmallString(const SmallString<256> &) [implicit]»
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<std::basic_string<char>>::operator[](size_type)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:299-302. -/
+/-- `llvm::SmallVectorTemplateCommon<std::basic_string<char>>::operator[](size_type)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:299-302. -/
 def «llvm::SmallVectorTemplateCommon<std::basic_string<char>>::operator[](size_type)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -170,12 +170,12 @@ def «llvm::SmallVectorTemplateCommon<std::basic_string<char>>::operator[](size_
   Cpp.body <| scope dtor (do
     let l_idx_0 ← param (arg args 1) (.int 8 false) "idx_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do let a ← ((do load (← (pure l_idx_0 : M Val)) (.int 8 false)) : M Val); let b ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); (do pure (ofBool ((← a.toInt) < (← b.toInt))))) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "idx < size()")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "reference llvm::SmallVectorTemplateCommon<std::basic_string<char>>::operator[](size_type) [T = std::basic_string<char>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do let a ← ((do load (← (pure l_idx_0 : M Val)) (.int 8 false)) : M Val); let b ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); (do pure (ofBool ((← a.toInt) < (← b.toInt))))) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "idx < size()")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (300 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "reference llvm::SmallVectorTemplateCommon<std::basic_string<char>>::operator[](size_type) [T = std::basic_string<char>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do call Fn.«llvm::SmallVectorTemplateCommon<std::basic_string<char>>::begin()» ([(← (pure this : M Val))] ++ [])) : M Val)) ((← (← ((do load (← (pure l_idx_0 : M Val)) (.int 8 false)) : M Val)).toInt) * 32)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::formatv(const char *, class std::basic_string<char> &&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadic.h:254-256. -/
+/-- `llvm::formatv(const char *, class std::basic_string<char> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h:254-256. -/
 def «llvm::formatv(const char *, class std::basic_string<char> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -185,12 +185,12 @@ def «llvm::formatv(const char *, class std::basic_string<char> &&)» (call : Fn
   Cpp.body <| scope dtor (do
     let l_Fmt_0 ← param (arg args 1) .ptr "Fmt_0"
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::formatv(_Bool, const char *, class std::basic_string<char> &&)» ([sret] ++ [(← (pure (Val.int 1) : M Val)), (← ((do load (← (pure l_Fmt_0 : M Val)) .ptr) : M Val)), (← (pure l_Vals_1 : M Val))])); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm14formatv_objectISt5tupleIJNS_7support6detail13FormatFunctorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEEEEED1Ev" }))
+      (fullExpr dtor (do let _ ← (do call Fn.«llvm::formatv(_Bool, const char *, class std::basic_string<char> &&)» ([sret] ++ [(← (pure (Val.int 1) : M Val)), (← ((do load (← (pure l_Fmt_0 : M Val)) .ptr) : M Val)), (← (pure l_Vals_1 : M Val))])); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::formatv_object<std::tuple<llvm::support::detail::FormatFunctor<std::basic_string<char>>>>::~formatv_object()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadic.h:120-120. -/
+/-- `llvm::formatv_object<std::tuple<llvm::support::detail::FormatFunctor<std::basic_string<char>>>>::~formatv_object()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h:120-120. -/
 def «llvm::formatv_object<std::tuple<llvm::support::detail::FormatFunctor<std::basic_string<char>>>>::~formatv_object() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -203,7 +203,7 @@ def «llvm::formatv_object<std::tuple<llvm::support::detail::FormatFunctor<std::
     let _ ← call Fn.«std::tuple<llvm::support::detail::FormatFunctor<std::basic_string<char>>>::~tuple() [implicit]» [(← ptrAdd this (40 : Int))]
     pure ())
 
-/-- `std::unique_ptr<clang::IncrementalExecutor>::get_deleter()`, libstdc++/bits/unique_ptr.h:474-476. -/
+/-- `std::unique_ptr<clang::IncrementalExecutor>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:477-479. -/
 def «std::unique_ptr<clang::IncrementalExecutor>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -215,7 +215,7 @@ def «std::unique_ptr<clang::IncrementalExecutor>::get_deleter()» (call : Fn �
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::orc::LLJITBuilder, std::default_delete<llvm::orc::LLJITBuilder>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:197-197. -/
+/-- `std::__uniq_ptr_impl<llvm::orc::LLJITBuilder, std::default_delete<llvm::orc::LLJITBuilder>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:191-191. -/
 def «std::__uniq_ptr_impl<llvm::orc::LLJITBuilder, std::default_delete<llvm::orc::LLJITBuilder>>::_M_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -227,7 +227,7 @@ def «std::__uniq_ptr_impl<llvm::orc::LLJITBuilder, std::default_delete<llvm::or
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::orc::LLJITBuilder>::operator()(class llvm::orc::LLJITBuilder *)`, libstdc++/bits/unique_ptr.h:92-100. -/
+/-- `std::default_delete<llvm::orc::LLJITBuilder>::operator()(class llvm::orc::LLJITBuilder *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:86-94. -/
 def «std::default_delete<llvm::orc::LLJITBuilder>::operator()(class llvm::orc::LLJITBuilder *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -240,7 +240,7 @@ def «std::default_delete<llvm::orc::LLJITBuilder>::operator()(class llvm::orc::
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::LLJITBuilder>::get_deleter()`, libstdc++/bits/unique_ptr.h:474-476. -/
+/-- `std::unique_ptr<llvm::orc::LLJITBuilder>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:477-479. -/
 def «std::unique_ptr<llvm::orc::LLJITBuilder>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -252,7 +252,7 @@ def «std::unique_ptr<llvm::orc::LLJITBuilder>::get_deleter()» (call : Fn → L
       pure ())
     pure ())
 
-/-- `llvm::Expected<llvm::orc::JITTargetMachineBuilder>::assertIsChecked()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:727-732. -/
+/-- `llvm::Expected<llvm::orc::JITTargetMachineBuilder>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
 def «llvm::Expected<llvm::orc::JITTargetMachineBuilder>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -264,7 +264,7 @@ def «llvm::Expected<llvm::orc::JITTargetMachineBuilder>::assertIsChecked()» (c
       pure ())
     pure ())
 
-/-- `llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:685-688. -/
+/-- `llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
 def «llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -272,12 +272,12 @@ def «llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getStorage()» (call :
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (576 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "storage_type *llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getStorage() [T = llvm::orc::JITTargetMachineBuilder]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (576 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (686 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "storage_type *llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getStorage() [T = llvm::orc::JITTargetMachineBuilder]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getErrorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:695-698. -/
+/-- `llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
 def «llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -285,12 +285,12 @@ def «llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getErrorStorage()» (c
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (576 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "error_type *llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getErrorStorage() [T = llvm::orc::JITTargetMachineBuilder]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (576 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (696 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "error_type *llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getErrorStorage() [T = llvm::orc::JITTargetMachineBuilder]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr(pointer)`, libstdc++/bits/unique_ptr.h:316-319. -/
+/-- `std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:310-313. -/
 def «std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -305,7 +305,7 @@ def «std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr(pointer)» (call : Fn
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::LLJITBuilder>::get()`, libstdc++/bits/unique_ptr.h:468-470. -/
+/-- `std::unique_ptr<llvm::orc::LLJITBuilder>::get()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:471-473. -/
 def «std::unique_ptr<llvm::orc::LLJITBuilder>::get()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -317,8 +317,8 @@ def «std::unique_ptr<llvm::orc::LLJITBuilder>::get()» (call : Fn → List Val 
       pure ())
     pure ())
 
-/-- `llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &>::UniqueFunctionBase(class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35), CalledAs<class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35)>)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/FunctionExtras.h:142-195. -/
-def «FunctionExtras.h:llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &>::UniqueFunctionBase(class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35), CalledAs<class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35)>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &>::UniqueFunctionBase(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35), CalledAs<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35)>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:142-195. -/
+def «FunctionExtras.h:llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &>::UniqueFunctionBase(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35), CalledAs<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35)>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_Callable_0 := arg args 1
@@ -331,18 +331,18 @@ def «FunctionExtras.h:llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::
     store (← ptrAdd this (24 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
     store (← ptrAdd this (32 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
     scope dtor (do
-      let l_UsesInlineStorage_2 ← global "LLVM-23.1.0-Linux-X64/include/llvm/ADT/FunctionExtras.h:_ZN4llvm6detail18UniqueFunctionBaseINS_5ErrorEJRNS_3orc5LLJITEEEC1IZN5clangL23createDefaultJITBuilderENS3_23JITTargetMachineBuilderEE3$_0SA_EET_NS6_8CalledAsIT0_EE::UsesInlineStorage_2" 1 (fun q => do store q .bool (← ((do if (← truthy (← ((do let a ← (pure (Val.int (1 : Int)) : M Val); let b ← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseINS_5ErrorEJRNS_3orc5LLJITEEE17InlineStorageSizeE" 8)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do let a ← (pure (Val.int (1 : Int)) : M Val); let b ← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseINS_5ErrorEJRNS_3orc5LLJITEEE18InlineStorageAlignE" 8)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))))) else pure (Val.int 0)) : M Val)))
+      let l_UsesInlineStorage_2 ← global "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:_ZN4llvm6detail18UniqueFunctionBaseINS_5ErrorEJRNS_3orc5LLJITEEEC1IZN5clangL23createDefaultJITBuilderENS3_23JITTargetMachineBuilderEE3$_0SA_EET_NS6_8CalledAsIT0_EE::UsesInlineStorage_2" 1 (fun q => do store q .bool (← ((do if (← truthy (← ((do let a ← (pure (Val.int (1 : Int)) : M Val); let b ← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseINS_5ErrorEJRNS_3orc5LLJITEEE17InlineStorageSizeE" 8)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do let a ← (pure (Val.int (1 : Int)) : M Val); let b ← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseINS_5ErrorEJRNS_3orc5LLJITEEE18InlineStorageAlignE" 8)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))))) else pure (Val.int 0)) : M Val)))
       let l_CallableAddr_3 ← «local» 8 "CallableAddr_3"
       store l_CallableAddr_3 .ptr (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val))
       pure ()
-      let _ ← ((do let q := (← ((do load (← (pure l_CallableAddr_3 : M Val)) .ptr) : M Val)); memcpy q (← (pure l_Callable_0 : M Val)) 1; pure q) : M Val)
-      let _ ← (fullExpr dtor ((do let v ← ((do call Fn.«FunctionExtras.h:llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &>::UniqueFunctionBase((lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35), CalledAs<(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35)>)::(lambda)::operator llvm::Error (*)(const llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &> *, llvm::orc::LLJIT &)() [implicit]» ([(← ((do let t2 ← temp 1 false; pure (); pure t2) : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val))
+      let _ ← ((do let q := (← ((do load (← (pure l_CallableAddr_3 : M Val)) .ptr) : M Val)); pure (); pure q) : M Val)
+      let _ ← (fullExpr dtor ((do let v ← ((do call Fn.«FunctionExtras.h:llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &>::UniqueFunctionBase((lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35), CalledAs<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35)>)::(lambda)::operator llvm::Error (*)(const llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &> *, llvm::orc::LLJIT &)() [implicit]» ([(← ((do let t2 ← temp 1 false; pure (); pure t2) : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val))
       pure ()
       pure ())
     pure ())
 
-/-- `clang::createDefaultJITBuilder(llvm::orc::JITTargetMachineBuilder)::(lambda)::(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35)(class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35) &&)`, clang/lib/Interpreter/IncrementalExecutor.cpp:80-80. -/
-def «IncrementalExecutor.cpp:clang::createDefaultJITBuilder(llvm::orc::JITTargetMachineBuilder)::(lambda)::(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35)(class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35) &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `clang::createDefaultJITBuilder(llvm::orc::JITTargetMachineBuilder)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35) &&)`, clang/lib/Interpreter/IncrementalExecutor.cpp:80-80. -/
+def «IncrementalExecutor.cpp:clang::createDefaultJITBuilder(llvm::orc::JITTargetMachineBuilder)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:80:35) &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_anon_0 := arg args 1
@@ -354,7 +354,7 @@ def «IncrementalExecutor.cpp:clang::createDefaultJITBuilder(llvm::orc::JITTarge
       pure ())
     pure ())
 
-/-- `llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &>::~UniqueFunctionBase()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/FunctionExtras.h:197-200. -/
+/-- `llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &>::~UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:197-200. -/
 def «llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &>::~UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -373,7 +373,7 @@ def «llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &>::~Unique
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:685-688. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
 def «llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -381,12 +381,12 @@ def «llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getStorage()» (
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "storage_type *llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getStorage() [T = std::unique_ptr<llvm::orc::LLJITBuilder>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (686 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "storage_type *llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getStorage() [T = std::unique_ptr<llvm::orc::LLJITBuilder>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr(unique_ptr<class llvm::orc::LLJITBuilder> &&)`, libstdc++/bits/unique_ptr.h:366-366. -/
+/-- `std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr(unique_ptr<class llvm::orc::LLJITBuilder> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:360-360. -/
 def «std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr(unique_ptr<class llvm::orc::LLJITBuilder> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -401,7 +401,7 @@ def «std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr(unique_ptr<class llvm
       pure ())
     pure ())
 
-/-- `std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef>>::begin()`, libstdc++/initializer_list:72-73. -/
+/-- `std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef>>::begin()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/initializer_list:74-75. -/
 def «std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef>>::begin()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -413,7 +413,7 @@ def «std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef
       pure ())
     pure ())
 
-/-- `std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef>>::end()`, libstdc++/initializer_list:76-77. -/
+/-- `std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef>>::end()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/initializer_list:78-79. -/
 def «std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef>>::end()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -425,7 +425,7 @@ def «std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef
       pure ())
     pure ())
 
-/-- `std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef>>::size()`, libstdc++/initializer_list:68-69. -/
+/-- `std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef>>::size()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/initializer_list:70-71. -/
 def «std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef>>::size()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -437,7 +437,7 @@ def «std::initializer_list<std::pair<llvm::orc::ExecutorAddr &, llvm::StringRef
       pure ())
     pure ())
 
-/-- `std::__pair_base<llvm::orc::ExecutorAddr &, llvm::StringRef>::__pair_base()`, libstdc++/bits/stl_pair.h:167-167. -/
+/-- `std::__pair_base<llvm::orc::ExecutorAddr &, llvm::StringRef>::__pair_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_pair.h:282-282. -/
 def «std::__pair_base<llvm::orc::ExecutorAddr &, llvm::StringRef>::__pair_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -449,7 +449,7 @@ def «std::__pair_base<llvm::orc::ExecutorAddr &, llvm::StringRef>::__pair_base(
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::getErrorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:695-698. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
 def «llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -457,12 +457,12 @@ def «llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::getE
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "error_type *llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::getErrorStorage() [T = std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (696 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "error_type *llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::getErrorStorage() [T = std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::moveConstruct(Expected<class std::unique_ptr<class llvm::orc::MapperJITLinkMemoryManager, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > > &&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:654-665. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::moveConstruct(Expected<class std::unique_ptr<class llvm::orc::MapperJITLinkMemoryManager, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > > &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:654-665. -/
 def «llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::moveConstruct(Expected<class std::unique_ptr<class llvm::orc::MapperJITLinkMemoryManager, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -485,7 +485,7 @@ def «llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::move
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::assertIsChecked()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:727-732. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
 def «llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -497,7 +497,7 @@ def «llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::as
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>::~unique_ptr()`, libstdc++/bits/unique_ptr.h:398-406. -/
+/-- `std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>::~unique_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:393-401. -/
 def «std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>::~unique_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -518,7 +518,7 @@ def «std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>::~unique_ptr()» (c
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::getStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:685-688. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
 def «llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -526,12 +526,12 @@ def «llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::ge
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "storage_type *llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::getStorage() [T = std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (686 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "storage_type *llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::getStorage() [T = std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::getErrorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:695-698. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
 def «llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -539,12 +539,12 @@ def «llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::ge
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "error_type *llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::getErrorStorage() [T = std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (696 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "error_type *llvm::Expected<std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>>::getErrorStorage() [T = std::unique_ptr<llvm::orc::MapperJITLinkMemoryManager>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::getErrorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:695-698. -/
+/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
 def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -552,12 +552,12 @@ def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsi
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "error_type *llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::getErrorStorage() [T = std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (696 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "error_type *llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::getErrorStorage() [T = std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `std::make_unique(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > > &&, class std::error_code &&)`, libstdc++/bits/unique_ptr.h:1068-1070. -/
+/-- `std::make_unique(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > > &&, class std::error_code &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:1083-1085. -/
 def «std::make_unique(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > > &&, class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -567,12 +567,12 @@ def «std::make_unique(class llvm::formatv_object<class std::tuple<class llvm::s
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«std::unique_ptr<llvm::StringError>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call (Fn.ext "_ZN4llvm11StringErrorC1ERKNS_5TwineESt10error_code") ([q] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const formatv_object_base &)» ([t1] ++ [(← ((do ptrAdd (← (pure l___args_0 : M Val)) (0 : Int)) : M Val))]); pure ()); pure t1) : M Val)), (← (do let a2 ← temp 16 false; memcpy a2 (← (pure l___args_1 : M Val)) 16; pure a2))]); pure ()); pure q) : M Val))]); pure ()); pushTemp { obj := sret, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«std::unique_ptr<llvm::StringError>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call (Fn.ext "_ZN4llvm11StringErrorC1ERKNS_5TwineESt10error_code") ([q] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const formatv_object_base &)» ([t1] ++ [(← ((do ptrAdd (← (pure l___args_0 : M Val)) (0 : Int)) : M Val))]); pure ()); pure t1) : M Val)), (← (do let a2 ← temp 16 false; memcpy a2 (← (pure l___args_1 : M Val)) 16; pure a2))]); pure ()); pure q) : M Val))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::formatv(_Bool, const char *, class llvm::StringRef &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadic.h:247-251. -/
+/-- `llvm::formatv(_Bool, const char *, class llvm::StringRef &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h:247-251. -/
 def «llvm::formatv(_Bool, const char *, class llvm::StringRef &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -590,7 +590,7 @@ def «llvm::formatv(_Bool, const char *, class llvm::StringRef &)» (call : Fn �
       pure ())
     pure ())
 
-/-- `std::make_unique(const char (&)[35], class std::error_code &&)`, libstdc++/bits/unique_ptr.h:1068-1070. -/
+/-- `std::make_unique(const char (&)[35], class std::error_code &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:1083-1085. -/
 def «std::make_unique(const char (&)[35], class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -600,12 +600,12 @@ def «std::make_unique(const char (&)[35], class std::error_code &&)» (call : F
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«std::unique_ptr<llvm::StringError>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call (Fn.ext "_ZN4llvm11StringErrorC1ERKNS_5TwineESt10error_code") ([q] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t1] ++ [(← (pure l___args_0 : M Val))]); pure ()); pure t1) : M Val)), (← (do let a2 ← temp 16 false; memcpy a2 (← (pure l___args_1 : M Val)) 16; pure a2))]); pure ()); pure q) : M Val))]); pure ()); pushTemp { obj := sret, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«std::unique_ptr<llvm::StringError>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call (Fn.ext "_ZN4llvm11StringErrorC1ERKNS_5TwineESt10error_code") ([q] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t1] ++ [(← (pure l___args_0 : M Val))]); pure ()); pure t1) : M Val)), (← (do let a2 ← temp 16 false; memcpy a2 (← (pure l___args_1 : M Val)) 16; pure a2))]); pure ()); pure q) : M Val))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<char, std::default_delete<char[]>>::__uniq_ptr_data()`, libstdc++/bits/unique_ptr.h:239-239. -/
+/-- `std::__uniq_ptr_data<char, std::default_delete<char[]>>::__uniq_ptr_data()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:233-233. -/
 def «std::__uniq_ptr_data<char, std::default_delete<char[]>>::__uniq_ptr_data() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -619,7 +619,7 @@ def «std::__uniq_ptr_data<char, std::default_delete<char[]>>::__uniq_ptr_data()
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<char, std::default_delete<char[]>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:197-197. -/
+/-- `std::__uniq_ptr_impl<char, std::default_delete<char[]>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:191-191. -/
 def «std::__uniq_ptr_impl<char, std::default_delete<char[]>>::_M_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -631,7 +631,7 @@ def «std::__uniq_ptr_impl<char, std::default_delete<char[]>>::_M_ptr()» (call 
       pure ())
     pure ())
 
-/-- `std::default_delete<char[]>::operator()(char *)`, libstdc++/bits/unique_ptr.h:135-141. -/
+/-- `std::default_delete<char[]>::operator()(char *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:129-135. -/
 def «std::default_delete<char[]>::operator()(char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -644,7 +644,7 @@ def «std::default_delete<char[]>::operator()(char *)» (call : Fn → List Val 
       pure ())
     pure ())
 
-/-- `std::unique_ptr<char[]>::get_deleter()`, libstdc++/bits/unique_ptr.h:736-738. -/
+/-- `std::unique_ptr<char[]>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:747-749. -/
 def «std::unique_ptr<char[]>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -656,7 +656,7 @@ def «std::unique_ptr<char[]>::get_deleter()» (call : Fn → List Val → M Val
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<char, std::default_delete<char[]>>::operator=(__uniq_ptr_data<char, struct std::default_delete<char[]> > &&)`, libstdc++/bits/unique_ptr.h:243-243. -/
+/-- `std::__uniq_ptr_data<char, std::default_delete<char[]>>::operator=(__uniq_ptr_data<char, struct std::default_delete<char[]> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:237-237. -/
 def «std::__uniq_ptr_data<char, std::default_delete<char[]>>::operator=(__uniq_ptr_data<char, struct std::default_delete<char[]> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -670,7 +670,7 @@ def «std::__uniq_ptr_data<char, std::default_delete<char[]>>::operator=(__uniq_
       pure ())
     pure ())
 
-/-- `std::unique_ptr<char[]>::unique_ptr(char *)`, libstdc++/bits/unique_ptr.h:602-605. -/
+/-- `std::unique_ptr<char[]>::unique_ptr(char *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:613-616. -/
 def «std::unique_ptr<char[]>::unique_ptr(char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -685,7 +685,7 @@ def «std::unique_ptr<char[]>::unique_ptr(char *)» (call : Fn → List Val → 
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<char, std::default_delete<char[]>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:199-199. -/
+/-- `std::__uniq_ptr_impl<char, std::default_delete<char[]>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:193-193. -/
 def «std::__uniq_ptr_impl<char, std::default_delete<char[]>>::_M_ptr() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -697,7 +697,7 @@ def «std::__uniq_ptr_impl<char, std::default_delete<char[]>>::_M_ptr() #2» (ca
       pure ())
     pure ())
 
-/-- `std::basic_string<char>::append(const basic_string<char> &)`, libstdc++/bits/basic_string.h:1423-1425. -/
+/-- `std::basic_string<char>::append(const basic_string<char> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:1534-1536. -/
 def «std::basic_string<char>::append(const basic_string<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -710,7 +710,7 @@ def «std::basic_string<char>::append(const basic_string<char> &)» (call : Fn �
       pure ())
     pure ())
 
-/-- `std::end(char (&)[21])`, libstdc++/bits/range_access.h:105-107. -/
+/-- `std::end(char (&)[21])`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/range_access.h:111-113. -/
 def «std::end(char (&)[21])» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -723,7 +723,7 @@ def «std::end(char (&)[21])» (call : Fn → List Val → M Val) (fuel : Nat) (
       pure ())
     pure ())
 
-/-- `std::basic_string<char>::basic_string(char *, char *, const class std::allocator<char> &)`, libstdc++/bits/basic_string.h:760-770. -/
+/-- `std::basic_string<char>::basic_string(char *, char *, const class std::allocator<char> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:852-862. -/
 def «std::basic_string<char>::basic_string(char *, char *, const class std::allocator<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -741,7 +741,7 @@ def «std::basic_string<char>::basic_string(char *, char *, const class std::all
       pure ())
     pure ())
 
-/-- `std::basic_string<char>::push_back(char)`, libstdc++/bits/basic_string.h:1560-1568. -/
+/-- `std::basic_string<char>::push_back(char)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:1723-1731. -/
 def «std::basic_string<char>::push_back(char)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -755,7 +755,7 @@ def «std::basic_string<char>::push_back(char)» (call : Fn → List Val → M V
       scope dtor (do
         if (← truthy (← ((do let a ← ((do let a ← ((do load (← (pure l___size_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val); let b ← ((do call Fn.«std::basic_string<char>::capacity()» ([(← (pure this : M Val))] ++ [])) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then
           (do
-            let _ ← ((do call (Fn.ext "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_mutateEmmPKcm") ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l___size_1 : M Val)) (.int 8 false)) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)), (← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.null) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val))])) : M Val)
+            let _ ← ((do call Fn.«std::basic_string<char>::_M_mutate(size_type, size_type, const char *, size_type)» ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l___size_1 : M Val)) (.int 8 false)) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)), (← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.null) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val))])) : M Val)
             pure ())
         else
           pure ()
@@ -765,7 +765,7 @@ def «std::basic_string<char>::push_back(char)» (call : Fn → List Val → M V
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<llvm::orc::TaskDispatcher, std::default_delete<llvm::orc::TaskDispatcher>>::__uniq_ptr_impl(pointer, struct std::default_delete<class llvm::orc::DynamicThreadPoolTaskDispatcher> &&)`, libstdc++/bits/unique_ptr.h:241-241. -/
+/-- `std::__uniq_ptr_data<llvm::orc::TaskDispatcher, std::default_delete<llvm::orc::TaskDispatcher>>::__uniq_ptr_impl(pointer, struct std::default_delete<class llvm::orc::DynamicThreadPoolTaskDispatcher> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:235-235. -/
 def «std::__uniq_ptr_data<llvm::orc::TaskDispatcher, std::default_delete<llvm::orc::TaskDispatcher>>::__uniq_ptr_impl(pointer, struct std::default_delete<class llvm::orc::DynamicThreadPoolTaskDispatcher> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -781,7 +781,7 @@ def «std::__uniq_ptr_data<llvm::orc::TaskDispatcher, std::default_delete<llvm::
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::release()`, libstdc++/bits/unique_ptr.h:493-495. -/
+/-- `std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:496-498. -/
 def «std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -793,7 +793,7 @@ def «std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::release()» (
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::get_deleter()`, libstdc++/bits/unique_ptr.h:474-476. -/
+/-- `std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:477-479. -/
 def «std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -805,7 +805,7 @@ def «std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::get_deleter()
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::unique_ptr(pointer)`, libstdc++/bits/unique_ptr.h:316-319. -/
+/-- `std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::unique_ptr(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:310-313. -/
 def «std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::unique_ptr(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -820,7 +820,7 @@ def «std::unique_ptr<llvm::orc::DynamicThreadPoolTaskDispatcher>::unique_ptr(po
       pure ())
     pure ())
 
-/-- `std::optional<unsigned long>::optional(nullopt_t)`, libstdc++/optional:741-741. -/
+/-- `std::optional<unsigned long>::optional(nullopt_t)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:864-864. -/
 def «std::optional<unsigned long>::optional(nullopt_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -837,7 +837,7 @@ def «std::optional<unsigned long>::optional(nullopt_t)» (call : Fn → List Va
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::orc::DynamicThreadPoolTaskDispatcher, std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:197-197. -/
+/-- `std::__uniq_ptr_impl<llvm::orc::DynamicThreadPoolTaskDispatcher, std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:191-191. -/
 def «std::__uniq_ptr_impl<llvm::orc::DynamicThreadPoolTaskDispatcher, std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>>::_M_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -849,7 +849,7 @@ def «std::__uniq_ptr_impl<llvm::orc::DynamicThreadPoolTaskDispatcher, std::defa
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>::operator()(class llvm::orc::DynamicThreadPoolTaskDispatcher *)`, libstdc++/bits/unique_ptr.h:92-100. -/
+/-- `std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>::operator()(class llvm::orc::DynamicThreadPoolTaskDispatcher *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:86-94. -/
 def «std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>::operator()(class llvm::orc::DynamicThreadPoolTaskDispatcher *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -862,7 +862,7 @@ def «std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>::operator(
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::orc::TaskDispatcher, std::default_delete<llvm::orc::TaskDispatcher>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:197-197. -/
+/-- `std::__uniq_ptr_impl<llvm::orc::TaskDispatcher, std::default_delete<llvm::orc::TaskDispatcher>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:191-191. -/
 def «std::__uniq_ptr_impl<llvm::orc::TaskDispatcher, std::default_delete<llvm::orc::TaskDispatcher>>::_M_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -874,7 +874,7 @@ def «std::__uniq_ptr_impl<llvm::orc::TaskDispatcher, std::default_delete<llvm::
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::orc::TaskDispatcher>::operator()(class llvm::orc::TaskDispatcher *)`, libstdc++/bits/unique_ptr.h:92-100. -/
+/-- `std::default_delete<llvm::orc::TaskDispatcher>::operator()(class llvm::orc::TaskDispatcher *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:86-94. -/
 def «std::default_delete<llvm::orc::TaskDispatcher>::operator()(class llvm::orc::TaskDispatcher *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -887,7 +887,7 @@ def «std::default_delete<llvm::orc::TaskDispatcher>::operator()(class llvm::orc
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::TaskDispatcher>::get_deleter()`, libstdc++/bits/unique_ptr.h:474-476. -/
+/-- `std::unique_ptr<llvm::orc::TaskDispatcher>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:477-479. -/
 def «std::unique_ptr<llvm::orc::TaskDispatcher>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -899,7 +899,7 @@ def «std::unique_ptr<llvm::orc::TaskDispatcher>::get_deleter()» (call : Fn →
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::assertIsChecked()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:727-732. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
 def «llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -911,7 +911,7 @@ def «llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::assertIsCheck
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:685-688. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
 def «llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -919,12 +919,12 @@ def «llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getStorage()�
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "storage_type *llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getStorage() [T = std::unique_ptr<llvm::orc::SimpleRemoteEPC>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (686 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "storage_type *llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getStorage() [T = std::unique_ptr<llvm::orc::SimpleRemoteEPC>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getErrorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:695-698. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
 def «llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -932,12 +932,12 @@ def «llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getErrorStora
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "error_type *llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getErrorStorage() [T = std::unique_ptr<llvm::orc::SimpleRemoteEPC>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (696 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "error_type *llvm::Expected<std::unique_ptr<llvm::orc::SimpleRemoteEPC>>::getErrorStorage() [T = std::unique_ptr<llvm::orc::SimpleRemoteEPC>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::getStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:685-688. -/
+/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
 def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -945,12 +945,12 @@ def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsi
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "storage_type *llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::getStorage() [T = std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (686 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "storage_type *llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::getStorage() [T = std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>::pair(pair<class std::unique_ptr<class llvm::orc::SimpleRemoteEPC>, unsigned int> &&)`, libstdc++/bits/stl_pair.h:198-198. -/
+/-- `std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>::pair(pair<class std::unique_ptr<class llvm::orc::SimpleRemoteEPC>, unsigned int> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_pair.h:313-313. -/
 def «std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>::pair(pair<class std::unique_ptr<class llvm::orc::SimpleRemoteEPC>, unsigned int> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -959,7 +959,7 @@ def «std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>::pair
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    memcpy m1 (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) 1
+    pure ()
     let m2 ← ptrAdd this (0 : Int)
     (do let _ ← call Fn.«std::unique_ptr<llvm::orc::SimpleRemoteEPC>::unique_ptr(unique_ptr<class llvm::orc::SimpleRemoteEPC> &&)» ([m2] ++ [(← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val))]); pure ())
     store (← ptrAdd this (8 : Int)) (.int 4 false) (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (8 : Int)) : M Val)) (.int 4 false)) : M Val))
@@ -968,7 +968,7 @@ def «std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>::pair
       pure ())
     pure ())
 
-/-- `std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>::pair(class std::unique_ptr<class llvm::orc::SimpleRemoteEPC> &&, unsigned int &)`, libstdc++/bits/stl_pair.h:687-689. -/
+/-- `std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>::pair(class std::unique_ptr<class llvm::orc::SimpleRemoteEPC> &&, unsigned int &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_pair.h:901-903. -/
 def «std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>::pair(class std::unique_ptr<class llvm::orc::SimpleRemoteEPC> &&, unsigned int &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -987,7 +987,7 @@ def «std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>::pair
       pure ())
     pure ())
 
-/-- `llvm::Expected<int>::getErrorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:695-698. -/
+/-- `llvm::Expected<int>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
 def «llvm::Expected<int>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -995,12 +995,12 @@ def «llvm::Expected<int>::getErrorStorage()» (call : Fn → List Val → M Val
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "error_type *llvm::Expected<int>::getErrorStorage() [T = int]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (696 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "error_type *llvm::Expected<int>::getErrorStorage() [T = int]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `std::make_unique(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<char *> > > &&, class std::error_code &&)`, libstdc++/bits/unique_ptr.h:1068-1070. -/
+/-- `std::make_unique(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<char *> > > &&, class std::error_code &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:1083-1085. -/
 def «std::make_unique(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<char *> > > &&, class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1010,12 +1010,12 @@ def «std::make_unique(class llvm::formatv_object<class std::tuple<class llvm::s
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«std::unique_ptr<llvm::StringError>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call (Fn.ext "_ZN4llvm11StringErrorC1ERKNS_5TwineESt10error_code") ([q] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const formatv_object_base &)» ([t1] ++ [(← ((do ptrAdd (← (pure l___args_0 : M Val)) (0 : Int)) : M Val))]); pure ()); pure t1) : M Val)), (← (do let a2 ← temp 16 false; memcpy a2 (← (pure l___args_1 : M Val)) 16; pure a2))]); pure ()); pure q) : M Val))]); pure ()); pushTemp { obj := sret, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«std::unique_ptr<llvm::StringError>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call (Fn.ext "_ZN4llvm11StringErrorC1ERKNS_5TwineESt10error_code") ([q] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const formatv_object_base &)» ([t1] ++ [(← ((do ptrAdd (← (pure l___args_0 : M Val)) (0 : Int)) : M Val))]); pure ()); pure t1) : M Val)), (← (do let a2 ← temp 16 false; memcpy a2 (← (pure l___args_1 : M Val)) 16; pure a2))]); pure ()); pure q) : M Val))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::formatv(_Bool, const char *, char *&&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadic.h:247-251. -/
+/-- `llvm::formatv(_Bool, const char *, char *&&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h:247-251. -/
 def «llvm::formatv(_Bool, const char *, char *&&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1033,7 +1033,7 @@ def «llvm::formatv(_Bool, const char *, char *&&)» (call : Fn → List Val →
       pure ())
     pure ())
 
-/-- `std::make_unique(const char (&)[17], class std::error_code &&)`, libstdc++/bits/unique_ptr.h:1068-1070. -/
+/-- `std::make_unique(const char (&)[17], class std::error_code &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:1083-1085. -/
 def «std::make_unique(const char (&)[17], class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1043,12 +1043,12 @@ def «std::make_unique(const char (&)[17], class std::error_code &&)» (call : F
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«std::unique_ptr<llvm::StringError>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call (Fn.ext "_ZN4llvm11StringErrorC1ERKNS_5TwineESt10error_code") ([q] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t1] ++ [(← (pure l___args_0 : M Val))]); pure ()); pure t1) : M Val)), (← (do let a2 ← temp 16 false; memcpy a2 (← (pure l___args_1 : M Val)) 16; pure a2))]); pure ()); pure q) : M Val))]); pure ()); pushTemp { obj := sret, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«std::unique_ptr<llvm::StringError>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call (Fn.ext "_ZN4llvm11StringErrorC1ERKNS_5TwineESt10error_code") ([q] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t1] ++ [(← (pure l___args_0 : M Val))]); pure ()); pure t1) : M Val)), (← (do let a2 ← temp 16 false; memcpy a2 (← (pure l___args_1 : M Val)) 16; pure a2))]); pure ()); pure q) : M Val))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::Expected<int>::getStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:685-688. -/
+/-- `llvm::Expected<int>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
 def «llvm::Expected<int>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1056,12 +1056,12 @@ def «llvm::Expected<int>::getStorage()» (call : Fn → List Val → M Val) (fu
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "storage_type *llvm::Expected<int>::getStorage() [T = int]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (686 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "storage_type *llvm::Expected<int>::getStorage() [T = int]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::make_error(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > > &&, class std::error_code &&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:340-342. -/
+/-- `llvm::make_error(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > > &&, class std::error_code &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:340-342. -/
 def «llvm::make_error(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > > &&, class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1071,12 +1071,12 @@ def «llvm::make_error(class llvm::formatv_object<class std::tuple<class llvm::s
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::unique_ptr(unique_ptr<class llvm::StringError, struct std::default_delete<class llvm::StringError> > &&)» ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«std::make_unique(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > > &&, class std::error_code &&)» ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::unique_ptr(unique_ptr<class llvm::StringError, struct std::default_delete<class llvm::StringError> > &&)» ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«std::make_unique(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > > &&, class std::error_code &&)» ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::formatv(const char *, const class llvm::StringRef &, class llvm::Twine &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadic.h:254-256. -/
+/-- `llvm::formatv(const char *, const class llvm::StringRef &, class llvm::Twine &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h:254-256. -/
 def «llvm::formatv(const char *, const class llvm::StringRef &, class llvm::Twine &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1092,7 +1092,7 @@ def «llvm::formatv(const char *, const class llvm::StringRef &, class llvm::Twi
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::StringRef &, llvm::StringRef &>::_M_head(_Tuple_impl<0, class llvm::StringRef &, class llvm::StringRef &> &)`, libstdc++/tuple:268-269. -/
+/-- `std::_Tuple_impl<0, llvm::StringRef &, llvm::StringRef &>::_M_head(_Tuple_impl<0, class llvm::StringRef &, class llvm::StringRef &> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:290-291. -/
 def «std::_Tuple_impl<0, llvm::StringRef &, llvm::StringRef &>::_M_head(_Tuple_impl<0, class llvm::StringRef &, class llvm::StringRef &> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1105,7 +1105,7 @@ def «std::_Tuple_impl<0, llvm::StringRef &, llvm::StringRef &>::_M_head(_Tuple_
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, llvm::StringRef &>::_M_head(_Tuple_impl<1, class llvm::StringRef &> &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, llvm::StringRef &>::_M_head(_Tuple_impl<1, class llvm::StringRef &> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, llvm::StringRef &>::_M_head(_Tuple_impl<1, class llvm::StringRef &> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1118,7 +1118,7 @@ def «std::_Tuple_impl<1, llvm::StringRef &>::_M_head(_Tuple_impl<1, class llvm:
       pure ())
     pure ())
 
-/-- `std::tuple<llvm::StringRef &, llvm::StringRef &>::tuple(class llvm::StringRef &, class llvm::StringRef &)`, libstdc++/tuple:1330-1333. -/
+/-- `std::tuple<llvm::StringRef &, llvm::StringRef &>::tuple(class llvm::StringRef &, class llvm::StringRef &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2103-2106. -/
 def «std::tuple<llvm::StringRef &, llvm::StringRef &>::tuple(class llvm::StringRef &, class llvm::StringRef &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1134,7 +1134,7 @@ def «std::tuple<llvm::StringRef &, llvm::StringRef &>::tuple(class llvm::String
       pure ())
     pure ())
 
-/-- `llvm::StringRef::split(StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/StringRef.h:750-756. -/
+/-- `llvm::StringRef::split(StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:750-756. -/
 def «llvm::StringRef::split(StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := arg args 1
@@ -1146,7 +1146,7 @@ def «llvm::StringRef::split(StringRef)» (call : Fn → List Val → M Val) (fu
       let l_Idx_1 ← «local» 8 "Idx_1"
       store l_Idx_1 (.int 8 false) (← ((do call (Fn.ext "_ZNK4llvm9StringRef4findES0_m") ([(← (pure this : M Val))] ++ [(← (do let a1 ← temp 16 false; memcpy a1 (← (pure l_Separator_0 : M Val)) 16; pure a1)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))])) : M Val))
       scope dtor (do
-        if (← truthy (← ((do let a ← ((do load (← (pure l_Idx_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← (global "_ZN4llvm9StringRef4nposE" 8)) (.int 8 false)) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+        if (← truthy (← ((do let a ← ((do load (← (pure l_Idx_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← (gl_31 call fuel)) (.int 8 false)) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
           (do
             (fullExpr dtor (do let _ ← call Fn.«std::pair<llvm::StringRef, llvm::StringRef>::pair(const class llvm::StringRef &, class llvm::StringRef &&)» ([sret] ++ [(← (pure this : M Val)), (← ((do let t2 ← temp 16 false; (do memset t2 0 16; let _ ← call Fn.«llvm::StringRef::StringRef()» ([t2] ++ []); pure ()); pure t2) : M Val))]); pure ()))
             throw (.ret sret)
@@ -1154,12 +1154,12 @@ def «llvm::StringRef::split(StringRef)» (call : Fn → List Val → M Val) (fu
         else
           pure ()
         pure ())
-      (fullExpr dtor (do let _ ← call Fn.«std::pair<llvm::StringRef, llvm::StringRef>::pair(class llvm::StringRef &&, class llvm::StringRef &&)» ([sret] ++ [(← ((do let t3 ← temp 16 false; (do let _ ← (do call Fn.«llvm::StringRef::slice(size_t, size_t)» ([(← (pure this : M Val)), t3] ++ [(← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)), (← ((do load (← (pure l_Idx_1 : M Val)) (.int 8 false)) : M Val))])); pure ()); pure t3) : M Val)), (← ((do let t4 ← temp 16 false; (do let _ ← (do call Fn.«llvm::StringRef::substr(size_t, size_t)» ([(← (pure this : M Val)), t4] ++ [(← ((do let a ← ((do load (← (pure l_Idx_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do call Fn.«llvm::StringRef::size()» ([(← (pure l_Separator_0 : M Val))] ++ [])) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)), (← ((do load (← (global "_ZN4llvm9StringRef4nposE" 8)) (.int 8 false)) : M Val))])); pure ()); pure t4) : M Val))]); pure ()))
+      (fullExpr dtor (do let _ ← call Fn.«std::pair<llvm::StringRef, llvm::StringRef>::pair(class llvm::StringRef &&, class llvm::StringRef &&)» ([sret] ++ [(← ((do let t3 ← temp 16 false; (do let _ ← (do call Fn.«llvm::StringRef::slice(size_t, size_t)» ([(← (pure this : M Val)), t3] ++ [(← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)), (← ((do load (← (pure l_Idx_1 : M Val)) (.int 8 false)) : M Val))])); pure ()); pure t3) : M Val)), (← ((do let t4 ← temp 16 false; (do let _ ← (do call Fn.«llvm::StringRef::substr(size_t, size_t)» ([(← (pure this : M Val)), t4] ++ [(← ((do let a ← ((do load (← (pure l_Idx_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do call Fn.«llvm::StringRef::size()» ([(← (pure l_Separator_0 : M Val))] ++ [])) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)), (← ((do load (← (gl_31 call fuel)) (.int 8 false)) : M Val))])); pure ()); pure t4) : M Val))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::Expected<int>::assertIsChecked()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:727-732. -/
+/-- `llvm::Expected<int>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
 def «llvm::Expected<int>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1171,7 +1171,7 @@ def «llvm::Expected<int>::assertIsChecked()» (call : Fn → List Val → M Val
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::ExecutorProcessControl>::get()`, libstdc++/bits/unique_ptr.h:468-470. -/
+/-- `std::unique_ptr<llvm::orc::ExecutorProcessControl>::get()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:471-473. -/
 def «std::unique_ptr<llvm::orc::ExecutorProcessControl>::get()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1183,7 +1183,7 @@ def «std::unique_ptr<llvm::orc::ExecutorProcessControl>::get()» (call : Fn →
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getErrorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:695-698. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
 def «llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1191,12 +1191,12 @@ def «llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getErrorStorage(
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "error_type *llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getErrorStorage() [T = std::unique_ptr<llvm::orc::LLJITBuilder>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (696 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "error_type *llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::getErrorStorage() [T = std::unique_ptr<llvm::orc::LLJITBuilder>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::assertIsChecked()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:727-732. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
 def «llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1208,7 +1208,7 @@ def «llvm::Expected<std::unique_ptr<llvm::orc::LLJITBuilder>>::assertIsChecked(
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<llvm::orc::ExecutorProcessControl, std::default_delete<llvm::orc::ExecutorProcessControl>>::__uniq_ptr_data(__uniq_ptr_data<class llvm::orc::ExecutorProcessControl, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &&)`, libstdc++/bits/unique_ptr.h:242-242. -/
+/-- `std::__uniq_ptr_data<llvm::orc::ExecutorProcessControl, std::default_delete<llvm::orc::ExecutorProcessControl>>::__uniq_ptr_data(__uniq_ptr_data<class llvm::orc::ExecutorProcessControl, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:236-236. -/
 def «std::__uniq_ptr_data<llvm::orc::ExecutorProcessControl, std::default_delete<llvm::orc::ExecutorProcessControl>>::__uniq_ptr_data(__uniq_ptr_data<class llvm::orc::ExecutorProcessControl, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1223,7 +1223,7 @@ def «std::__uniq_ptr_data<llvm::orc::ExecutorProcessControl, std::default_delet
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::orc::ExecutorProcessControl, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:197-197. -/
+/-- `std::__uniq_ptr_impl<llvm::orc::ExecutorProcessControl, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:191-191. -/
 def «std::__uniq_ptr_impl<llvm::orc::ExecutorProcessControl, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1235,7 +1235,7 @@ def «std::__uniq_ptr_impl<llvm::orc::ExecutorProcessControl, std::default_delet
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::orc::ExecutorProcessControl>::operator()(class llvm::orc::ExecutorProcessControl *)`, libstdc++/bits/unique_ptr.h:92-100. -/
+/-- `std::default_delete<llvm::orc::ExecutorProcessControl>::operator()(class llvm::orc::ExecutorProcessControl *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:86-94. -/
 def «std::default_delete<llvm::orc::ExecutorProcessControl>::operator()(class llvm::orc::ExecutorProcessControl *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1248,7 +1248,7 @@ def «std::default_delete<llvm::orc::ExecutorProcessControl>::operator()(class l
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::ExecutorProcessControl>::get_deleter()`, libstdc++/bits/unique_ptr.h:474-476. -/
+/-- `std::unique_ptr<llvm::orc::ExecutorProcessControl>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:477-479. -/
 def «std::unique_ptr<llvm::orc::ExecutorProcessControl>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1260,7 +1260,7 @@ def «std::unique_ptr<llvm::orc::ExecutorProcessControl>::get_deleter()» (call 
       pure ())
     pure ())
 
-/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::UniqueFunctionBase(class llvm::orc::ExecutorNativePlatform, CalledAs<class llvm::orc::ExecutorNativePlatform>)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/FunctionExtras.h:142-195. -/
+/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::UniqueFunctionBase(class llvm::orc::ExecutorNativePlatform, CalledAs<class llvm::orc::ExecutorNativePlatform>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:142-195. -/
 def «llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::UniqueFunctionBase(class llvm::orc::ExecutorNativePlatform, CalledAs<class llvm::orc::ExecutorNativePlatform>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1289,7 +1289,7 @@ def «llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<l
       pure ())
     pure ())
 
-/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::~UniqueFunctionBase()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/FunctionExtras.h:197-200. -/
+/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::~UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:197-200. -/
 def «llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::~UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1308,7 +1308,7 @@ def «llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<l
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<llvm::orc::ExecutorProcessControl, std::default_delete<llvm::orc::ExecutorProcessControl>>::__uniq_ptr_data()`, libstdc++/bits/unique_ptr.h:239-239. -/
+/-- `std::__uniq_ptr_data<llvm::orc::ExecutorProcessControl, std::default_delete<llvm::orc::ExecutorProcessControl>>::__uniq_ptr_data()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:233-233. -/
 def «std::__uniq_ptr_data<llvm::orc::ExecutorProcessControl, std::default_delete<llvm::orc::ExecutorProcessControl>>::__uniq_ptr_data() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1322,7 +1322,7 @@ def «std::__uniq_ptr_data<llvm::orc::ExecutorProcessControl, std::default_delet
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::assertIsChecked()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:727-732. -/
+/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
 def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1334,7 +1334,7 @@ def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsi
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::getErrorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:695-698. -/
+/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
 def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1342,12 +1342,12 @@ def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigne
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "error_type *llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::getErrorStorage() [T = std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (696 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "error_type *llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::getErrorStorage() [T = std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::toPointer(pointer)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:677-677. -/
+/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::toPointer(pointer)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:677-677. -/
 def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsigned int>>::toPointer(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1360,7 +1360,7 @@ def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::SimpleRemoteEPC>, unsi
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<llvm::orc::SimpleRemoteEPC, std::default_delete<llvm::orc::SimpleRemoteEPC>>::__uniq_ptr_data(__uniq_ptr_data<class llvm::orc::SimpleRemoteEPC, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &&)`, libstdc++/bits/unique_ptr.h:242-242. -/
+/-- `std::__uniq_ptr_data<llvm::orc::SimpleRemoteEPC, std::default_delete<llvm::orc::SimpleRemoteEPC>>::__uniq_ptr_data(__uniq_ptr_data<class llvm::orc::SimpleRemoteEPC, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:236-236. -/
 def «std::__uniq_ptr_data<llvm::orc::SimpleRemoteEPC, std::default_delete<llvm::orc::SimpleRemoteEPC>>::__uniq_ptr_data(__uniq_ptr_data<class llvm::orc::SimpleRemoteEPC, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1375,7 +1375,7 @@ def «std::__uniq_ptr_data<llvm::orc::SimpleRemoteEPC, std::default_delete<llvm:
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::orc::SimpleRemoteEPC, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:197-197. -/
+/-- `std::__uniq_ptr_impl<llvm::orc::SimpleRemoteEPC, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:191-191. -/
 def «std::__uniq_ptr_impl<llvm::orc::SimpleRemoteEPC, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_M_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1387,7 +1387,7 @@ def «std::__uniq_ptr_impl<llvm::orc::SimpleRemoteEPC, std::default_delete<llvm:
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::orc::SimpleRemoteEPC>::operator()(class llvm::orc::SimpleRemoteEPC *)`, libstdc++/bits/unique_ptr.h:92-100. -/
+/-- `std::default_delete<llvm::orc::SimpleRemoteEPC>::operator()(class llvm::orc::SimpleRemoteEPC *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:86-94. -/
 def «std::default_delete<llvm::orc::SimpleRemoteEPC>::operator()(class llvm::orc::SimpleRemoteEPC *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1400,7 +1400,7 @@ def «std::default_delete<llvm::orc::SimpleRemoteEPC>::operator()(class llvm::or
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::SimpleRemoteEPC>::get_deleter()`, libstdc++/bits/unique_ptr.h:474-476. -/
+/-- `std::unique_ptr<llvm::orc::SimpleRemoteEPC>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:477-479. -/
 def «std::unique_ptr<llvm::orc::SimpleRemoteEPC>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1412,7 +1412,7 @@ def «std::unique_ptr<llvm::orc::SimpleRemoteEPC>::get_deleter()» (call : Fn �
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::ExecutorProcessControl>::reset(pointer)`, libstdc++/bits/unique_ptr.h:504-510. -/
+/-- `std::unique_ptr<llvm::orc::ExecutorProcessControl>::reset(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:507-513. -/
 def «std::unique_ptr<llvm::orc::ExecutorProcessControl>::reset(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1425,7 +1425,7 @@ def «std::unique_ptr<llvm::orc::ExecutorProcessControl>::reset(pointer)» (call
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::SimpleRemoteEPC>::release()`, libstdc++/bits/unique_ptr.h:493-495. -/
+/-- `std::unique_ptr<llvm::orc::SimpleRemoteEPC>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:496-498. -/
 def «std::unique_ptr<llvm::orc::SimpleRemoteEPC>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1437,7 +1437,7 @@ def «std::unique_ptr<llvm::orc::SimpleRemoteEPC>::release()» (call : Fn → Li
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::orc::ExecutorProcessControl>::operator=(default_delete<class llvm::orc::ExecutorProcessControl> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<llvm::orc::ExecutorProcessControl>::operator=(default_delete<class llvm::orc::ExecutorProcessControl> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<llvm::orc::ExecutorProcessControl>::operator=(default_delete<class llvm::orc::ExecutorProcessControl> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1450,7 +1450,7 @@ def «std::default_delete<llvm::orc::ExecutorProcessControl>::operator=(default_
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::orc::ExecutorProcessControl>::default_delete(const default_delete<class llvm::orc::SimpleRemoteEPC> &)`, libstdc++/bits/unique_ptr.h:88-88. -/
+/-- `std::default_delete<llvm::orc::ExecutorProcessControl>::default_delete(const default_delete<class llvm::orc::SimpleRemoteEPC> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:82-82. -/
 def «std::default_delete<llvm::orc::ExecutorProcessControl>::default_delete(const default_delete<class llvm::orc::SimpleRemoteEPC> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1463,7 +1463,7 @@ def «std::default_delete<llvm::orc::ExecutorProcessControl>::default_delete(con
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<llvm::orc::LLJITBuilder, std::default_delete<llvm::orc::LLJITBuilder>>::operator=(__uniq_ptr_data<class llvm::orc::LLJITBuilder, struct std::default_delete<class llvm::orc::LLJITBuilder> > &&)`, libstdc++/bits/unique_ptr.h:243-243. -/
+/-- `std::__uniq_ptr_data<llvm::orc::LLJITBuilder, std::default_delete<llvm::orc::LLJITBuilder>>::operator=(__uniq_ptr_data<class llvm::orc::LLJITBuilder, struct std::default_delete<class llvm::orc::LLJITBuilder> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:237-237. -/
 def «std::__uniq_ptr_data<llvm::orc::LLJITBuilder, std::default_delete<llvm::orc::LLJITBuilder>>::operator=(__uniq_ptr_data<class llvm::orc::LLJITBuilder, struct std::default_delete<class llvm::orc::LLJITBuilder> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1477,7 +1477,7 @@ def «std::__uniq_ptr_data<llvm::orc::LLJITBuilder, std::default_delete<llvm::or
       pure ())
     pure ())
 
-/-- `std::_Maybe_unary_or_binary_function<llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>, llvm::orc::ExecutionSession &>::_Maybe_unary_or_binary_function()`, libstdc++/bits/refwrap.h:61-61. -/
+/-- `std::_Maybe_unary_or_binary_function<llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>, llvm::orc::ExecutionSession &>::_Maybe_unary_or_binary_function()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/refwrap.h:67-67. -/
 def «std::_Maybe_unary_or_binary_function<llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>, llvm::orc::ExecutionSession &>::_Maybe_unary_or_binary_function() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1491,8 +1491,8 @@ def «std::_Maybe_unary_or_binary_function<llvm::Expected<std::unique_ptr<llvm::
       pure ())
     pure ())
 
-/-- `std::_Function_base::_Base_manager<(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_not_empty_function(const class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &)`, libstdc++/bits/std_function.h:234-236. -/
-def «std_function.h:std::_Function_base::_Base_manager<(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_not_empty_function(const class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::_Function_base::_Base_manager<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_not_empty_function(const class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h:236-238. -/
+def «std_function.h:std::_Function_base::_Base_manager<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_not_empty_function(const class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l_anon_0 := arg args 0
@@ -1504,8 +1504,8 @@ def «std_function.h:std::_Function_base::_Base_manager<(lambda at llvm-project/
       pure ())
     pure ())
 
-/-- `std::_Function_base::_Base_manager<(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_init_functor(_Any_data &, class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &&)`, libstdc++/bits/std_function.h:210-216. -/
-def «std_function.h:std::_Function_base::_Base_manager<(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_init_functor(_Any_data &, class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::_Function_base::_Base_manager<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_init_functor(_Any_data &, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h:212-218. -/
+def «std_function.h:std::_Function_base::_Base_manager<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_init_functor(_Any_data &, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l___functor_0 := arg args 0
@@ -1514,12 +1514,12 @@ def «std_function.h:std::_Function_base::_Base_manager<(lambda at llvm-project/
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do call Fn.«std_function.h:std::_Function_base::_Base_manager<(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_create(_Any_data &, class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &&, true_type)» [(← (pure l___functor_0 : M Val)), (← (pure l___f_1 : M Val)), (← (do let a1 ← temp 1 false; memset a1 0 1; pure a1))]) : M Val)
+      let _ ← ((do call Fn.«std_function.h:std::_Function_base::_Base_manager<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_create(_Any_data &, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &&, true_type)» [(← (pure l___functor_0 : M Val)), (← (pure l___f_1 : M Val)), (← (do let a1 ← temp 1 false; memset a1 0 1; pure a1))]) : M Val)
       pure ())
     pure ())
 
-/-- `std::_Function_handler<llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>> (llvm::orc::ExecutionSession &), (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_invoke(const _Any_data &, class llvm::orc::ExecutionSession &)`, libstdc++/bits/std_function.h:287-292. -/
-def «std_function.h:std::_Function_handler<llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>> (llvm::orc::ExecutionSession &), (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_invoke(const _Any_data &, class llvm::orc::ExecutionSession &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::_Function_handler<llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>> (llvm::orc::ExecutionSession &), (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_invoke(const _Any_data &, class llvm::orc::ExecutionSession &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h:289-294. -/
+def «std_function.h:std::_Function_handler<llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>> (llvm::orc::ExecutionSession &), (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_invoke(const _Any_data &, class llvm::orc::ExecutionSession &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
   let l___functor_0 := arg args 1
@@ -1528,13 +1528,13 @@ def «std_function.h:std::_Function_handler<llvm::Expected<std::unique_ptr<llvm:
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← (do call Fn.«invoke.h:std::__invoke_r(class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &, class llvm::orc::ExecutionSession &)» ([sret] ++ [(← ((do call Fn.«std_function.h:std::_Function_base::_Base_manager<(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_get_pointer(const _Any_data &)» [(← (pure l___functor_0 : M Val))]) : M Val)), (← (pure l___args_1 : M Val))])); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_7jitlink20JITLinkMemoryManagerESt14default_deleteIS3_EEED1Ev" }))
+      (fullExpr dtor (do let _ ← (do call Fn.«invoke.h:std::__invoke_r(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &, class llvm::orc::ExecutionSession &)» ([sret] ++ [(← ((do call Fn.«std_function.h:std::_Function_base::_Base_manager<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_get_pointer(const _Any_data &)» [(← (pure l___functor_0 : M Val))]) : M Val)), (← (pure l___args_1 : M Val))])); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::_Function_handler<llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>> (llvm::orc::ExecutionSession &), (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_manager(_Any_data &, const _Any_data &, _Manager_operation)`, libstdc++/bits/std_function.h:266-285. -/
-def «std_function.h:std::_Function_handler<llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>> (llvm::orc::ExecutionSession &), (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_manager(_Any_data &, const _Any_data &, _Manager_operation)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::_Function_handler<llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>> (llvm::orc::ExecutionSession &), (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_manager(_Any_data &, const _Any_data &, _Manager_operation)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h:268-287. -/
+def «std_function.h:std::_Function_handler<llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>> (llvm::orc::ExecutionSession &), (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_manager(_Any_data &, const _Any_data &, _Manager_operation)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l___dest_0 := arg args 0
@@ -1547,11 +1547,11 @@ def «std_function.h:std::_Function_handler<llvm::Expected<std::unique_ptr<llvm:
       scope dtor (do
         switch (← (← ((do pure (Val.int (wrap 4 true (← (← ((do load (← (pure l___op_2 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val)).toInt) [
           ([(1 : Int)], false, (do
-              let _ ← ((do let v ← ((do call Fn.«std_function.h:std::_Function_base::_Base_manager<(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_get_pointer(const _Any_data &)» [(← (pure l___source_1 : M Val))]) : M Val); let p ← ((do call Fn.«std_function.h:std::_Any_data::_M_access()» ([(← (pure l___dest_0 : M Val))] ++ [])) : M Val); store p .ptr v; pure p) : M Val)
+              let _ ← ((do let v ← ((do call Fn.«std_function.h:std::_Function_base::_Base_manager<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_get_pointer(const _Any_data &)» [(← (pure l___source_1 : M Val))]) : M Val); let p ← ((do call Fn.«std_function.h:std::_Any_data::_M_access()» ([(← (pure l___dest_0 : M Val))] ++ [])) : M Val); store p .ptr v; pure p) : M Val)
               throw .brk
               pure ())),
           ([], true, (do
-              let _ ← ((do call Fn.«std_function.h:std::_Function_base::_Base_manager<(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_manager(_Any_data &, const _Any_data &, _Manager_operation)» [(← (pure l___dest_0 : M Val)), (← (pure l___source_1 : M Val)), (← ((do load (← (pure l___op_2 : M Val)) (.int 4 false)) : M Val))]) : M Val)
+              let _ ← ((do call Fn.«std_function.h:std::_Function_base::_Base_manager<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_manager(_Any_data &, const _Any_data &, _Manager_operation)» [(← (pure l___dest_0 : M Val)), (← (pure l___source_1 : M Val)), (← ((do load (← (pure l___op_2 : M Val)) (.int 4 false)) : M Val))]) : M Val)
               pure ()))
         ]
         pure ())
@@ -1559,7 +1559,7 @@ def «std_function.h:std::_Function_handler<llvm::Expected<std::unique_ptr<llvm:
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::~Expected()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:565-571. -/
+/-- `llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::~Expected()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:565-571. -/
 def «llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::~Expected()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1582,7 +1582,7 @@ def «llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::~Exp
     let _ ← call (Fn.ext "_ZN4llvm8ExpectedISt10unique_ptrINS_7jitlink20JITLinkMemoryManagerESt14default_deleteIS3_EEEUt_D1Ev") [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::getStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:685-688. -/
+/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
 def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1590,12 +1590,12 @@ def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigne
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "storage_type *llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::getStorage() [T = std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (686 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "storage_type *llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::getStorage() [T = std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>::pair(pair<class std::unique_ptr<class llvm::orc::LLJITBuilder>, unsigned int> &&)`, libstdc++/bits/stl_pair.h:198-198. -/
+/-- `std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>::pair(pair<class std::unique_ptr<class llvm::orc::LLJITBuilder>, unsigned int> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_pair.h:313-313. -/
 def «std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>::pair(pair<class std::unique_ptr<class llvm::orc::LLJITBuilder>, unsigned int> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1604,7 +1604,7 @@ def «std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>::pair(pa
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    memcpy m1 (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) 1
+    pure ()
     let m2 ← ptrAdd this (0 : Int)
     (do let _ ← call Fn.«std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr(unique_ptr<class llvm::orc::LLJITBuilder> &&)» ([m2] ++ [(← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val))]); pure ())
     store (← ptrAdd this (8 : Int)) (.int 4 false) (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (8 : Int)) : M Val)) (.int 4 false)) : M Val))
@@ -1613,7 +1613,7 @@ def «std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>::pair(pa
       pure ())
     pure ())
 
-/-- `std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>::pair(class std::unique_ptr<class llvm::orc::LLJITBuilder> &&, unsigned int &)`, libstdc++/bits/stl_pair.h:687-689. -/
+/-- `std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>::pair(class std::unique_ptr<class llvm::orc::LLJITBuilder> &&, unsigned int &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_pair.h:901-903. -/
 def «std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>::pair(class std::unique_ptr<class llvm::orc::LLJITBuilder> &&, unsigned int &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1632,7 +1632,7 @@ def «std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>::pair(cl
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::IncrementalExecutor>::get()`, libstdc++/bits/unique_ptr.h:468-470. -/
+/-- `std::unique_ptr<clang::IncrementalExecutor>::get()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:471-473. -/
 def «std::unique_ptr<clang::IncrementalExecutor>::get()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1644,7 +1644,7 @@ def «std::unique_ptr<clang::IncrementalExecutor>::get()» (call : Fn → List V
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:685-688. -/
+/-- `llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
 def «llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1652,12 +1652,12 @@ def «llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getStorage()�
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "storage_type *llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getStorage() [T = std::unique_ptr<clang::IncrementalExecutor>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (686 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "storage_type *llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getStorage() [T = std::unique_ptr<clang::IncrementalExecutor>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::IncrementalExecutor>::unique_ptr(unique_ptr<class clang::IncrementalExecutor> &&)`, libstdc++/bits/unique_ptr.h:366-366. -/
+/-- `std::unique_ptr<clang::IncrementalExecutor>::unique_ptr(unique_ptr<class clang::IncrementalExecutor> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:360-360. -/
 def «std::unique_ptr<clang::IncrementalExecutor>::unique_ptr(unique_ptr<class clang::IncrementalExecutor> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1672,7 +1672,7 @@ def «std::unique_ptr<clang::IncrementalExecutor>::unique_ptr(unique_ptr<class c
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::assertIsChecked()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:727-732. -/
+/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
 def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1684,7 +1684,7 @@ def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigne
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getErrorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:695-698. -/
+/-- `llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
 def «llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1692,12 +1692,12 @@ def «llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getErrorStora
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "error_type *llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getErrorStorage() [T = std::unique_ptr<clang::IncrementalExecutor>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (696 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "error_type *llvm::Expected<std::unique_ptr<clang::IncrementalExecutor>>::getErrorStorage() [T = std::unique_ptr<clang::IncrementalExecutor>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::toPointer(pointer)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:677-677. -/
+/-- `llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::toPointer(pointer)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:677-677. -/
 def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigned int>>::toPointer(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1710,7 +1710,7 @@ def «llvm::Expected<std::pair<std::unique_ptr<llvm::orc::LLJITBuilder>, unsigne
       pure ())
     pure ())
 
-/-- `std::make_unique(const char (&)[57], class std::error_code &&)`, libstdc++/bits/unique_ptr.h:1068-1070. -/
+/-- `std::make_unique(const char (&)[57], class std::error_code &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:1083-1085. -/
 def «std::make_unique(const char (&)[57], class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1720,12 +1720,12 @@ def «std::make_unique(const char (&)[57], class std::error_code &&)» (call : F
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«std::unique_ptr<llvm::StringError>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call (Fn.ext "_ZN4llvm11StringErrorC1ERKNS_5TwineESt10error_code") ([q] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t1] ++ [(← (pure l___args_0 : M Val))]); pure ()); pure t1) : M Val)), (← (do let a2 ← temp 16 false; memcpy a2 (← (pure l___args_1 : M Val)) 16; pure a2))]); pure ()); pure q) : M Val))]); pure ()); pushTemp { obj := sret, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«std::unique_ptr<llvm::StringError>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call (Fn.ext "_ZN4llvm11StringErrorC1ERKNS_5TwineESt10error_code") ([q] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t1] ++ [(← (pure l___args_0 : M Val))]); pure ()); pure t1) : M Val)), (← (do let a2 ← temp 16 false; memcpy a2 (← (pure l___args_1 : M Val)) 16; pure a2))]); pure ()); pure q) : M Val))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::_Optional_base_impl<llvm::CodeModel::Model, std::_Optional_base<llvm::CodeModel::Model>>::_M_is_engaged()`, libstdc++/optional:472-473. -/
+/-- `std::_Optional_base_impl<llvm::CodeModel::Model, std::_Optional_base<llvm::CodeModel::Model>>::_M_is_engaged()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:612-613. -/
 def «std::_Optional_base_impl<llvm::CodeModel::Model, std::_Optional_base<llvm::CodeModel::Model>>::_M_is_engaged()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1737,7 +1737,7 @@ def «std::_Optional_base_impl<llvm::CodeModel::Model, std::_Optional_base<llvm:
       pure ())
     pure ())
 
-/-- `llvm::Expected<llvm::orc::JITTargetMachineBuilder>::toPointer(pointer)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:677-677. -/
+/-- `llvm::Expected<llvm::orc::JITTargetMachineBuilder>::toPointer(pointer)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:677-677. -/
 def «llvm::Expected<llvm::orc::JITTargetMachineBuilder>::toPointer(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1750,7 +1750,7 @@ def «llvm::Expected<llvm::orc::JITTargetMachineBuilder>::toPointer(pointer)» (
       pure ())
     pure ())
 
-/-- `std::_Optional_base<llvm::CodeModel::Model>::_Optional_base(const _Optional_base<enum llvm::CodeModel::Model> &)`, libstdc++/optional:667-667. -/
+/-- `std::_Optional_base<llvm::CodeModel::Model>::_Optional_base(const _Optional_base<enum llvm::CodeModel::Model> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:735-735. -/
 def «std::_Optional_base<llvm::CodeModel::Model>::_Optional_base(const _Optional_base<enum llvm::CodeModel::Model> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1759,7 +1759,7 @@ def «std::_Optional_base<llvm::CodeModel::Model>::_Optional_base(const _Optiona
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    memcpy m1 (← ((do ptrAdd (← (pure l___other_0 : M Val)) (0 : Int)) : M Val)) 1
+    pure ()
     let m2 ← ptrAdd this (0 : Int)
     memcpy m2 (← ((do ptrAdd (← (pure l___other_0 : M Val)) (0 : Int)) : M Val)) 8
     scope dtor (do
@@ -1767,7 +1767,7 @@ def «std::_Optional_base<llvm::CodeModel::Model>::_Optional_base(const _Optiona
       pure ())
     pure ())
 
-/-- `std::_Enable_copy_move<true, true, true, true, std::optional<llvm::CodeModel::Model>>::_Enable_copy_move(const _Enable_copy_move<true, true, true, true, class std::optional<enum llvm::CodeModel::Model> > &)`, libstdc++/bits/enable_special_members.h:87-87. -/
+/-- `std::_Enable_copy_move<true, true, true, true, std::optional<llvm::CodeModel::Model>>::_Enable_copy_move(const _Enable_copy_move<true, true, true, true, class std::optional<enum llvm::CodeModel::Model> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/enable_special_members.h:89-89. -/
 def «std::_Enable_copy_move<true, true, true, true, std::optional<llvm::CodeModel::Model>>::_Enable_copy_move(const _Enable_copy_move<true, true, true, true, class std::optional<enum llvm::CodeModel::Model> > &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null

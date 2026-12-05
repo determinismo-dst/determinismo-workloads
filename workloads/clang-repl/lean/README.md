@@ -42,18 +42,81 @@ The main ones:
 - `Session.undo_after_blank_line`, `stmt_before_error_runs_later`, `reject_fails_next`,
   `define_continuation`, beside `undo_documented` and `fail_documented` (the documented cases).
 
-`Theorems.lean` lists all 96 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 109 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
+
+## Round 2
+
+[REPORT-2.md](REPORT-2.md): C13, from the Lean-side session search. A failed input registers no
+PTU, so `%undo` right after it removes the previous **successful** input; `printf` declared, a
+failed `a`, `%undo`, then `printf(...)` is an undeclared identifier. The property is `undo-error`
+in [ClangRepl/Props.lean](ClangRepl/Props.lean), the theorem is
+`Session.undo_after_failed_input`, and `tests/undo-after-failed-input` is the real-service test.
+C14 (`undo-pending`): `%undo` does not clear the statement a failed input already handed to
+CodeGen; the next input runs it (`Session.undo_does_not_clear_pending`). [ClangRepl/Ptu.lean](ClangRepl/Ptu.lean)
+proves the general mechanism: `parse_error_ptus`/`iparse_error_ptus` (no PTU on failure),
+`undo_after_error_ptus` (C13 for every failed input), and `undo_pending` (C14's pending).
 
 ## The C++ itself, translated
 
 [`../cpp2lean`](../cpp2lean/README.md) translates clang-repl's C++ to Lean mechanically: all of
-its own code and every standard-library and LLVM header function it reaches (4,891 functions,
+its own code and every standard-library and LLVM header function it reaches (4,946 functions,
 `Gen/`), over a runtime with a byte-level heap (`Cpp/Rt.lean`). `Diff/Value.lean` runs the hand
 replica's `Value` operations on the translated Value.cpp and compares the states after every
 operation: they agree on all 168,420 sequences of up to four operations
 (`results-value-diff.txt`). `Diff/Theorems.lean` proves the concrete `Value` theorems again about
 the translated code, by the kernel.
+
+`Diff/Print.lean` does the same for the printer: it models the calls `InterpreterValuePrinter.cpp`
+makes outside the translated code (libc's `__builtin_strlen`, libstdc++'s `std::string` growth, and
+the Clang type queries for one fake `std::nullptr_t`), and proves about the generated code:
+
+- `gen_charPtr_null`: on a null pointer, `CharPtrToString` constructs `"0"`;
+- `gen_charPtr_bad_fault`: on the address `1` it stops at the first read (`load: null or integer
+  address 1`), the translated form of C6's crash;
+- `gen_valueData_nullptr`: `ValueDataToString` on a `std::nullptr_t` returns
+  `{ error: unknown builtin type '505 '}`: the builtin switch runs before the `nullptr` branch,
+  as C7 predicts;
+- `gen_valueData_int_one`, `gen_valueData_int_neg`, `gen_valueData_bool_true` and
+  `gen_valueData_bool_false`: the translated printer on `int` and `bool` values (`"1"`, `"-7"`,
+  `"true"`, `"false"`), through the translated `raw_string_ostream` and `std::string` code;
+- `gen_value_print_int`: the documented example, `(int) 1` and its newline, from the translated
+  `Value::print`/`printType`/`printData` and `ValueDataToString` (only Clang's type printer,
+  `ValueTypeToString`, is modeled, as `"int"`);
+- `gen_effectivePTUSize_empty`: the translated `Interpreter::getEffectivePTUSize` on a zeroed
+  interpreter is `0` (the first `Interpreter.cpp` check).
+
+Each is checked by the kernel (`decide +kernel`), like the `Value` theorems.
+
+`Diff/Undo.lean` runs the translated `Interpreter::Undo` on a fake interpreter whose
+`std::list<PartialTranslationUnit>` is a real libstdc++ list in the byte heap; only `_M_unhook`,
+`CleanUpPTU`, `StringError`'s constructor and allocation are modeled. Kernel-checked:
+`gen_undo_empty_error` and `gen_undo_prelude_only_error` (the “No input left to undo” errors),
+`gen_undo_one_pops` / `gen_undo_two_pops_last` (it pops exactly the last PTU),
+`gen_undo_user_one_of_two` (C13's `[prelude, printf]` list), `gen_undo_too_many_keeps_list`,
+`gen_undo_zero_noop`, `gen_undo_twice_empties` / `gen_undo_third_errors` (repeated undo),
+`gen_undo_exec_one_pops` / `gen_undo_exec_two_pops_last` (the executor's `removeModule` path, which
+real clang-repl takes) and `gen_undo_exec_remove_error_keeps_list` (an error from `removeModule`
+returns before `pop_back`), and `gen_undo_keeps_pending` (a failed input's pending-module marker
+survives `Undo`).
+
+`Diff/Seam.lean` connects the actual C13/C14 session states to those generated runs:
+`c13_failed_input_added_no_ptu` (the failed input's concrete `iparse_error_ptus`),
+`c13_generated_undo` (the generated `Undo(1)` leaves exactly the hand post-`%undo` PTUs),
+`c14_hand_pending_kept` / `c14_hand_pending_still_A`, and `c14_generated_pending_kept` /
+`c14_generated_undo`. C13 and C14 therefore hold about `Gen`, not only the hand replica.
+
+`Diff/Driver.lean` runs the generated `Gen.«main(int, const char **)»` — the whole translated
+`ClangRepl.cpp` loop — with models for the line editor, Clang's compiler/interpreter construction,
+and `ParseAndExecute`/`Undo` (the parser is the oracle). It records what the driver asks them to do:
+
+- `driver_blank`: a blank line becomes `ParseAndExecute("")`;
+- `driver_undo`: `%undo` becomes `Interpreter::Undo(1)`;
+- `driver_define_continuation`: `#define TWO \` and the next line become one input,
+  `#define TWO \n2`.
+
+These use `native_decide` (compiled execution): kernel reduction of the whole `main` does not
+finish. The `Value` and printer theorems above remain kernel-checked.
 
 ## Running it
 

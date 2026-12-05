@@ -8,7 +8,113 @@ set_option maxHeartbeats 4000000
 namespace Gen
 open Cpp
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getRep()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:672-672. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::doFind(const class clang::CXXRecordDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:723-741. -/
+def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::doFind(const class clang::CXXRecordDecl *const &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Val_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_anon_1 ← «local» 24 "anon_1"
+      (do let _ ← (do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getRep()» ([(← (pure this : M Val)), l_anon_1] ++ [])); pure ())
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_anon_1 : M Val)) (16 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_Mask_2 ← «local» 4 "Mask_2"
+      store l_Mask_2 (.int 4 false) (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_anon_1 : M Val)) (16 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
+      let l_BucketNo_3 ← «local» 4 "BucketNo_3"
+      store l_BucketNo_3 (.int 4 false) (← ((do let a ← ((do call Fn.«llvm::DenseMapInfo<clang::CXXRecordDecl *>::getHashValue(const class clang::CXXRecordDecl *)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val); let b ← ((do load (← (pure l_Mask_2 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val))
+      scope dtor (do
+        loop fuel (do truthy (← (pure (Val.int 1) : M Val)))
+          (do
+            scope dtor (do
+              scope dtor (do
+                if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_expect") [(← ((do pure (Val.int (wrap 8 true (← (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::densemap::detail::used(const UsedT *, size_t)» [(← ((do load (← ((do ptrAdd (← (pure l_anon_1 : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_BucketNo_3 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val)))))) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int 1) : M Val)).toInt)))) : M Val))]) : M Val))))) : M Val))) then
+                  (do
+                    throw (.ret (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)))
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              let l_Bucket_4 ← «local» 8 "Bucket_4"
+              store l_Bucket_4 .ptr (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_anon_1 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_BucketNo_3 : M Val)) (.int 4 false)) : M Val); (do ptrAdd a ((← b.toInt) * 16))) : M Val))
+              scope dtor (do
+                if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_expect") [(← ((do pure (Val.int (wrap 8 true (← (← ((do call Fn.«llvm::DenseMapInfo<clang::CXXRecordDecl *>::isEqual(const class clang::CXXRecordDecl *, const class clang::CXXRecordDecl *)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val)), (← ((do load (← ((do call Fn.«llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getFirst() #2» ([(← ((do load (← (pure l_Bucket_4 : M Val)) .ptr) : M Val))] ++ [])) : M Val)) .ptr) : M Val))]) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int 1) : M Val)).toInt)))) : M Val))]) : M Val))))) : M Val))) then
+                  (do
+                    throw (.ret (← ((do load (← (pure l_Bucket_4 : M Val)) .ptr) : M Val)))
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              let _ ← ((do let v ← ((do let a ← ((do let a ← ((do load (← (pure l_BucketNo_3 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val); let b ← ((do load (← (pure l_Mask_2 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); let p ← (pure l_BucketNo_3 : M Val); store p (.int 4 false) v; pure p) : M Val)
+              pure ())
+            pure ())
+          (pure ()) (doFirst := false)
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapIterator<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::makeIterator(pointer, pointer, const UsedT *, unsigned int, const DebugEpochBase &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1313-1320. -/
+def «llvm::DenseMapIterator<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::makeIterator(pointer, pointer, const UsedT *, unsigned int, const DebugEpochBase &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l_Epoch_4 := arg args 5
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_P_0 ← param (arg args 1) .ptr "P_0"
+    let l_Buckets_1 ← param (arg args 2) .ptr "Buckets_1"
+    let l_Used_2 ← param (arg args 3) .ptr "Used_2"
+    let l_NumBuckets_3 ← param (arg args 4) (.int 4 false) "NumBuckets_3"
+    scope dtor (do
+      let l_R_5 ← «local» 16 "R_5"
+      (do let _ ← (do call Fn.«llvm::DenseMapIterator<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::maybeReverse(iterator_range<pointer>)» ([l_R_5] ++ [(← (do let a1 ← temp 16 false; (do let _ ← (do call Fn.«llvm::make_range(struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *, struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *)» ([a1] ++ [(← ((do load (← (pure l_Buckets_1 : M Val)) .ptr) : M Val)), (← ((do let a ← ((do load (← (pure l_Buckets_1 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_NumBuckets_3 : M Val)) (.int 4 false)) : M Val); (do ptrAdd a ((← b.toInt) * 16))) : M Val))])); pure ()); pure a1))])); pure ())
+      let l_Offset_6 ← «local» 4 "Offset_6"
+      store l_Offset_6 (.int 4 true) (← ((do if (← truthy (← ((do call Fn.«llvm::shouldReverseIterate()» []) : M Val))) then (pure (Val.int (1 : Int)) : M Val) else (pure (Val.int (0 : Int)) : M Val)) : M Val))
+      (do let _ ← call Fn.«llvm::DenseMapIterator<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)» ([sret] ++ [(← ((do let a ← ((do load (← (pure l_P_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_Offset_6 : M Val)) (.int 4 true)) : M Val); (do ptrAdd a ((← b.toInt) * 16))) : M Val)), (← ((do call Fn.«llvm::iterator_range<llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr> *>::end()» ([(← (pure l_R_5 : M Val))] ++ [])) : M Val)), (← ((do load (← (pure l_Buckets_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_Used_2 : M Val)) .ptr) : M Val)), (← (pure l_Epoch_4 : M Val))]); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::iterator_range<llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr> *>::iterator_range(iterator_range<struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:31-31. -/
+def «llvm::iterator_range<llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr> *>::iterator_range(iterator_range<struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (8 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (8 : Int)) : M Val)) .ptr) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::iterator_range<llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr> *>::iterator_range(struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *, struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:50-52. -/
+def «llvm::iterator_range<llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr> *>::iterator_range(struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *, struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_begin_iterator_0 ← param (arg args 1) .ptr "begin_iterator_0"
+    let l_end_iterator_1 ← param (arg args 2) .ptr "end_iterator_1"
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (pure l_begin_iterator_0 : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (8 : Int)) .ptr (← ((do load (← (pure l_end_iterator_1 : M Val)) .ptr) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getRep()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:672-672. -/
 def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getRep()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := arg args 1
@@ -21,7 +127,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::Execu
       pure ())
     pure ())
 
-/-- `llvm::DenseMapInfo<clang::CXXRecordDecl *>::getHashValue(const class clang::CXXRecordDecl *)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMapInfo.h:59-61. -/
+/-- `llvm::DenseMapInfo<clang::CXXRecordDecl *>::getHashValue(const class clang::CXXRecordDecl *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMapInfo.h:59-61. -/
 def «llvm::DenseMapInfo<clang::CXXRecordDecl *>::getHashValue(const class clang::CXXRecordDecl *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -34,7 +140,7 @@ def «llvm::DenseMapInfo<clang::CXXRecordDecl *>::getHashValue(const class clang
       pure ())
     pure ())
 
-/-- `llvm::DenseMapInfo<clang::CXXRecordDecl *>::isEqual(const class clang::CXXRecordDecl *, const class clang::CXXRecordDecl *)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMapInfo.h:63-63. -/
+/-- `llvm::DenseMapInfo<clang::CXXRecordDecl *>::isEqual(const class clang::CXXRecordDecl *, const class clang::CXXRecordDecl *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMapInfo.h:63-63. -/
 def «llvm::DenseMapInfo<clang::CXXRecordDecl *>::isEqual(const class clang::CXXRecordDecl *, const class clang::CXXRecordDecl *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -48,7 +154,7 @@ def «llvm::DenseMapInfo<clang::CXXRecordDecl *>::isEqual(const class clang::CXX
       pure ())
     pure ())
 
-/-- `std::__pair_base<llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr> *, bool>::__pair_base()`, libstdc++/bits/stl_pair.h:167-167. -/
+/-- `std::__pair_base<llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr> *, bool>::__pair_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_pair.h:282-282. -/
 def «std::__pair_base<llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr> *, bool>::__pair_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -60,7 +166,7 @@ def «std::__pair_base<llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getNumEntries()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:660-660. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:660-660. -/
 def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -72,7 +178,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::Execu
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::grow(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:686-694. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::grow(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:686-694. -/
 def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::grow(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -100,7 +206,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::Execu
       pure ())
     pure ())
 
-/-- `llvm::densemap::detail::setUsed(UsedT *, size_t)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:75-75. -/
+/-- `llvm::densemap::detail::setUsed(UsedT *, size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:75-75. -/
 def «llvm::densemap::detail::setUsed(UsedT *, size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -114,7 +220,7 @@ def «llvm::densemap::detail::setUsed(UsedT *, size_t)» (call : Fn → List Val
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::incrementNumEntries()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:664-664. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::incrementNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:664-664. -/
 def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::incrementNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -126,7 +232,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::Execu
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<clang::Expr *>::grow_pod(size_t, size_t)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:142-144. -/
+/-- `llvm::SmallVectorTemplateCommon<clang::Expr *>::grow_pod(size_t, size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:142-144. -/
 def «llvm::SmallVectorTemplateCommon<clang::Expr *>::grow_pod(size_t, size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -140,8 +246,8 @@ def «llvm::SmallVectorTemplateCommon<clang::Expr *>::grow_pod(size_t, size_t)»
       pure ())
     pure ())
 
-/-- `std::__find_if_not(class clang::Expr **, class clang::Expr **, struct __gnu_cxx::__ops::_Iter_pred<class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)`, libstdc++/bits/stl_algo.h:108-115. -/
-def «stl_algo.h:std::__find_if_not(class clang::Expr **, class clang::Expr **, struct __gnu_cxx::__ops::_Iter_pred<class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::__find_if_not(class clang::Expr **, class clang::Expr **, struct __gnu_cxx::__ops::_Iter_pred<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_algo.h:111-117. -/
+def «stl_algo.h:std::__find_if_not(class clang::Expr **, class clang::Expr **, struct __gnu_cxx::__ops::_Iter_pred<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l___pred_2 := arg args 2
@@ -151,12 +257,12 @@ def «stl_algo.h:std::__find_if_not(class clang::Expr **, class clang::Expr **, 
     let l___first_0 ← param (arg args 0) .ptr "__first_0"
     let l___last_1 ← param (arg args 1) .ptr "__last_1"
     scope dtor (do
-      throw (.ret (← ((do call Fn.«stl_algobase.h:std::__find_if(class clang::Expr **, class clang::Expr **, struct __gnu_cxx::__ops::_Iter_negate<class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>, random_access_iterator_tag)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val)), (← (do let a1 ← temp 1 false; (do let _ ← (do call Fn.«predefined_ops.h:__gnu_cxx::__ops::__negate(_Iter_pred<class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)» ([a1] ++ [(← (do let a2 ← temp 1 false; memcpy a2 (← (pure l___pred_2 : M Val)) 1; pure a2))])); pure ()); pure a1)), (← (do let a3 ← temp 1 false; (do let _ ← (do call Fn.«std::__iterator_category(class clang::Expr **const &)» ([a3] ++ [(← (pure l___first_0 : M Val))])); pure ()); pure a3))]) : M Val)))
+      throw (.ret (← ((do call Fn.«stl_algobase.h:std::__find_if(class clang::Expr **, class clang::Expr **, struct __gnu_cxx::__ops::_Iter_negate<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val)), (← (do let a1 ← temp 1 false; (do let _ ← (do call Fn.«predefined_ops.h:__gnu_cxx::__ops::__negate(_Iter_pred<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)» ([a1] ++ [(← (do let a2 ← temp 1 false; memcpy a2 (← (pure l___pred_2 : M Val)) 1; pure a2))])); pure ()); pure a1))]) : M Val)))
       pure ())
     pure ())
 
-/-- `__gnu_cxx::__ops::__pred_iter(class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))`, libstdc++/bits/predefined_ops.h:323-325. -/
-def «predefined_ops.h:__gnu_cxx::__ops::__pred_iter(class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `__gnu_cxx::__ops::__pred_iter(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/predefined_ops.h:323-325. -/
+def «predefined_ops.h:__gnu_cxx::__ops::__pred_iter(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
   let l___pred_0 := arg args 1
@@ -164,12 +270,12 @@ def «predefined_ops.h:__gnu_cxx::__ops::__pred_iter(class (lambda at llvm-proje
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (do let _ ← call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_pred<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_pred(class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))» ([sret] ++ [(← (do let a1 ← temp 1 false; memcpy a1 (← (pure l___pred_0 : M Val)) 1; pure a1))]); pure ())
+      (do let _ ← call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_pred<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_pred(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))» ([sret] ++ [(← (do let a1 ← temp 1 false; pure (); pure a1))]); pure ())
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::begin(struct std::array<class clang::Expr *, 4> &)`, libstdc++/bits/range_access.h:51-53. -/
+/-- `std::begin(struct std::array<class clang::Expr *, 4> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/range_access.h:53-56. -/
 def «std::begin(struct std::array<class clang::Expr *, 4> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -182,7 +288,7 @@ def «std::begin(struct std::array<class clang::Expr *, 4> &)» (call : Fn → L
       pure ())
     pure ())
 
-/-- `std::end(struct std::array<class clang::Expr *, 4> &)`, libstdc++/bits/range_access.h:73-75. -/
+/-- `std::end(struct std::array<class clang::Expr *, 4> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/range_access.h:77-80. -/
 def «std::end(struct std::array<class clang::Expr *, 4> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -195,7 +301,7 @@ def «std::end(struct std::array<class clang::Expr *, 4> &)» (call : Fn → Lis
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<clang::Expr *>::SmallVectorTemplateCommon(size_t)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:140-140. -/
+/-- `llvm::SmallVectorTemplateCommon<clang::Expr *>::SmallVectorTemplateCommon(size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:140-140. -/
 def «llvm::SmallVectorTemplateCommon<clang::Expr *>::SmallVectorTemplateCommon(size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -210,7 +316,7 @@ def «llvm::SmallVectorTemplateCommon<clang::Expr *>::SmallVectorTemplateCommon(
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<clang::Expr *>::getFirstEl()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:133-137. -/
+/-- `llvm::SmallVectorTemplateCommon<clang::Expr *>::getFirstEl()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:133-137. -/
 def «llvm::SmallVectorTemplateCommon<clang::Expr *>::getFirstEl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -222,7 +328,7 @@ def «llvm::SmallVectorTemplateCommon<clang::Expr *>::getFirstEl()» (call : Fn 
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::ExprWithCleanups, clang::Expr *const, const clang::Expr *>::doit(class clang::Expr *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:126-130. -/
+/-- `llvm::isa_impl_wrap<clang::ExprWithCleanups, clang::Expr *const, const clang::Expr *>::doit(class clang::Expr *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:126-130. -/
 def «llvm::isa_impl_wrap<clang::ExprWithCleanups, clang::Expr *const, const clang::Expr *>::doit(class clang::Expr *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -235,7 +341,7 @@ def «llvm::isa_impl_wrap<clang::ExprWithCleanups, clang::Expr *const, const cla
       pure ())
     pure ())
 
-/-- `llvm::cast_convert_val<clang::ExprWithCleanups, clang::Expr *, clang::Expr *>::doit(const class clang::Expr *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:222-225. -/
+/-- `llvm::cast_convert_val<clang::ExprWithCleanups, clang::Expr *, clang::Expr *>::doit(const class clang::Expr *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:222-225. -/
 def «llvm::cast_convert_val<clang::ExprWithCleanups, clang::Expr *, clang::Expr *>::doit(const class clang::Expr *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -248,7 +354,7 @@ def «llvm::cast_convert_val<clang::ExprWithCleanups, clang::Expr *, clang::Expr
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<clang::Expr *>::begin()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:277-277. -/
+/-- `llvm::SmallVectorTemplateCommon<clang::Expr *>::begin()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:277-277. -/
 def «llvm::SmallVectorTemplateCommon<clang::Expr *>::begin() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -260,7 +366,7 @@ def «llvm::SmallVectorTemplateCommon<clang::Expr *>::begin() #2» (call : Fn �
       pure ())
     pure ())
 
-/-- `llvm::CastIsPossible<clang::ConstantArrayType, const clang::Type *>::isPossible(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:254-258. -/
+/-- `llvm::CastIsPossible<clang::ConstantArrayType, const clang::Type *>::isPossible(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:254-258. -/
 def «llvm::CastIsPossible<clang::ConstantArrayType, const clang::Type *>::isPossible(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -273,7 +379,7 @@ def «llvm::CastIsPossible<clang::ConstantArrayType, const clang::Type *>::isPos
       pure ())
     pure ())
 
-/-- `llvm::simplify_type<const clang::Type *const>::getSimplifiedValue(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:47-49. -/
+/-- `llvm::simplify_type<const clang::Type *const>::getSimplifiedValue(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:47-49. -/
 def «llvm::simplify_type<const clang::Type *const>::getSimplifiedValue(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -286,7 +392,7 @@ def «llvm::simplify_type<const clang::Type *const>::getSimplifiedValue(const cl
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<clang::Expr *>::_Optional_payload_base()`, libstdc++/optional:120-120. -/
+/-- `std::_Optional_payload_base<clang::Expr *>::_Optional_payload_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:119-119. -/
 def «std::_Optional_payload_base<clang::Expr *>::_Optional_payload_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -301,7 +407,7 @@ def «std::_Optional_payload_base<clang::Expr *>::_Optional_payload_base()» (ca
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::TagType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:126-130. -/
+/-- `llvm::isa_impl_wrap<clang::TagType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:126-130. -/
 def «llvm::isa_impl_wrap<clang::TagType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -314,7 +420,7 @@ def «llvm::isa_impl_wrap<clang::TagType, const clang::Type *const, const clang:
       pure ())
     pure ())
 
-/-- `llvm::cast_convert_val<clang::TagType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:222-225. -/
+/-- `llvm::cast_convert_val<clang::TagType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:222-225. -/
 def «llvm::cast_convert_val<clang::TagType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -327,7 +433,7 @@ def «llvm::cast_convert_val<clang::TagType, const clang::Type *, const clang::T
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::RecordType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:126-130. -/
+/-- `llvm::isa_impl_wrap<clang::RecordType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:126-130. -/
 def «llvm::isa_impl_wrap<clang::RecordType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -340,7 +446,7 @@ def «llvm::isa_impl_wrap<clang::RecordType, const clang::Type *const, const cla
       pure ())
     pure ())
 
-/-- `llvm::cast_convert_val<clang::RecordType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:222-225. -/
+/-- `llvm::cast_convert_val<clang::RecordType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:222-225. -/
 def «llvm::cast_convert_val<clang::RecordType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -353,7 +459,7 @@ def «llvm::cast_convert_val<clang::RecordType, const clang::Type *, const clang
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::TypedefType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:126-130. -/
+/-- `llvm::isa_impl_wrap<clang::TypedefType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:126-130. -/
 def «llvm::isa_impl_wrap<clang::TypedefType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -366,7 +472,7 @@ def «llvm::isa_impl_wrap<clang::TypedefType, const clang::Type *const, const cl
       pure ())
     pure ())
 
-/-- `llvm::cast_convert_val<clang::TypedefType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:222-225. -/
+/-- `llvm::cast_convert_val<clang::TypedefType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:222-225. -/
 def «llvm::cast_convert_val<clang::TypedefType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -379,7 +485,7 @@ def «llvm::cast_convert_val<clang::TypedefType, const clang::Type *, const clan
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::SubstTemplateTypeParmType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::SubstTemplateTypeParmType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::SubstTemplateTypeParmType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -392,7 +498,7 @@ def «llvm::isa_impl_wrap<clang::SubstTemplateTypeParmType, const clang::Type *,
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::TemplateSpecializationType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::TemplateSpecializationType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::TemplateSpecializationType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -405,7 +511,7 @@ def «llvm::isa_impl_wrap<clang::TemplateSpecializationType, const clang::Type *
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::CallExpr, const clang::Stmt *, const clang::Stmt *>::doit(const class clang::Stmt *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::CallExpr, const clang::Stmt *, const clang::Stmt *>::doit(const class clang::Stmt *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::CallExpr, const clang::Stmt *, const clang::Stmt *>::doit(const class clang::Stmt *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -418,7 +524,7 @@ def «llvm::isa_impl_wrap<clang::CallExpr, const clang::Stmt *, const clang::Stm
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::CastExpr, const clang::Expr *, const clang::Expr *>::doit(const class clang::Expr *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::CastExpr, const clang::Expr *, const clang::Expr *>::doit(const class clang::Expr *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::CastExpr, const clang::Expr *, const clang::Expr *>::doit(const class clang::Expr *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -431,7 +537,7 @@ def «llvm::isa_impl_wrap<clang::CastExpr, const clang::Expr *, const clang::Exp
       pure ())
     pure ())
 
-/-- `llvm::simplify_type<const clang::Expr *const>::getSimplifiedValue(const class clang::Expr *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:47-49. -/
+/-- `llvm::simplify_type<const clang::Expr *const>::getSimplifiedValue(const class clang::Expr *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:47-49. -/
 def «llvm::simplify_type<const clang::Expr *const>::getSimplifiedValue(const class clang::Expr *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -444,7 +550,7 @@ def «llvm::simplify_type<const clang::Expr *const>::getSimplifiedValue(const cl
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::DeclRefExpr, const clang::Expr *, const clang::Expr *>::doit(const class clang::Expr *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::DeclRefExpr, const clang::Expr *, const clang::Expr *>::doit(const class clang::Expr *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::DeclRefExpr, const clang::Expr *, const clang::Expr *>::doit(const class clang::Expr *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -457,7 +563,7 @@ def «llvm::isa_impl_wrap<clang::DeclRefExpr, const clang::Expr *, const clang::
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::FunctionDecl, const clang::ValueDecl *, const clang::ValueDecl *>::doit(const class clang::ValueDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::FunctionDecl, const clang::ValueDecl *, const clang::ValueDecl *>::doit(const class clang::ValueDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::FunctionDecl, const clang::ValueDecl *, const clang::ValueDecl *>::doit(const class clang::ValueDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -470,7 +576,7 @@ def «llvm::isa_impl_wrap<clang::FunctionDecl, const clang::ValueDecl *, const c
       pure ())
     pure ())
 
-/-- `llvm::simplify_type<const clang::ValueDecl *const>::getSimplifiedValue(const class clang::ValueDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:47-49. -/
+/-- `llvm::simplify_type<const clang::ValueDecl *const>::getSimplifiedValue(const class clang::ValueDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:47-49. -/
 def «llvm::simplify_type<const clang::ValueDecl *const>::getSimplifiedValue(const class clang::ValueDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -483,7 +589,7 @@ def «llvm::simplify_type<const clang::ValueDecl *const>::getSimplifiedValue(con
       pure ())
     pure ())
 
-/-- `llvm::format_object<float>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:60-63. -/
+/-- `llvm::format_object<float>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:60-63. -/
 def «llvm::format_object<float>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -498,7 +604,7 @@ def «llvm::format_object<float>::snprint_tuple(char *, unsigned int, std::index
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, float>::_Tuple_impl(const float &)`, libstdc++/tuple:506-509. -/
+/-- `std::_Tuple_impl<0, float>::_Tuple_impl(const float &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:563-566. -/
 def «std::_Tuple_impl<0, float>::_Tuple_impl(const float &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -513,7 +619,7 @@ def «std::_Tuple_impl<0, float>::_Tuple_impl(const float &)» (call : Fn → Li
       pure ())
     pure ())
 
-/-- `llvm::format_object<double>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:60-63. -/
+/-- `llvm::format_object<double>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:60-63. -/
 def «llvm::format_object<double>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -528,7 +634,7 @@ def «llvm::format_object<double>::snprint_tuple(char *, unsigned int, std::inde
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, double>::_Tuple_impl(const double &)`, libstdc++/tuple:506-509. -/
+/-- `std::_Tuple_impl<0, double>::_Tuple_impl(const double &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:563-566. -/
 def «std::_Tuple_impl<0, double>::_Tuple_impl(const double &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -543,7 +649,7 @@ def «std::_Tuple_impl<0, double>::_Tuple_impl(const double &)» (call : Fn → 
       pure ())
     pure ())
 
-/-- `llvm::format_object<long double>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:60-63. -/
+/-- `llvm::format_object<long double>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:60-63. -/
 def «llvm::format_object<long double>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -558,7 +664,7 @@ def «llvm::format_object<long double>::snprint_tuple(char *, unsigned int, std:
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, long double>::_Tuple_impl(const long double &)`, libstdc++/tuple:506-509. -/
+/-- `std::_Tuple_impl<0, long double>::_Tuple_impl(const long double &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:563-566. -/
 def «std::_Tuple_impl<0, long double>::_Tuple_impl(const long double &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -573,7 +679,7 @@ def «std::_Tuple_impl<0, long double>::_Tuple_impl(const long double &)» (call
       pure ())
     pure ())
 
-/-- `llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getFirst()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:55-55. -/
+/-- `llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getFirst()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:55-55. -/
 def «llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getFirst() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -585,7 +691,7 @@ def «llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr
       pure ())
     pure ())
 
-/-- `llvm::shouldReverseIterate()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/ReverseIteration.h:9-15. -/
+/-- `llvm::shouldReverseIterate()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/ReverseIteration.h:9-15. -/
 def «llvm::shouldReverseIterate()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -597,7 +703,7 @@ def «llvm::shouldReverseIterate()» (call : Fn → List Val → M Val) (fuel : 
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getRep()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:905-905. -/
+/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getRep()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:905-905. -/
 def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getRep()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := arg args 1
@@ -610,7 +716,7 @@ def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getRep()�
       pure ())
     pure ())
 
-/-- `llvm::densemap::detail::mix(uint64_t)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMapInfo.h:29-33. -/
+/-- `llvm::densemap::detail::mix(uint64_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMapInfo.h:29-33. -/
 def «llvm::densemap::detail::mix(uint64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -625,7 +731,7 @@ def «llvm::densemap::detail::mix(uint64_t)» (call : Fn → List Val → M Val)
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getNumEntries()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:899-899. -/
+/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:899-899. -/
 def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -637,7 +743,7 @@ def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getNumEnt
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::roundUpNumBuckets(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:946-949. -/
+/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::roundUpNumBuckets(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:946-949. -/
 def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::roundUpNumBuckets(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -650,7 +756,7 @@ def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::roundUpNu
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::moveFrom(class llvm::DenseMap<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:510-535. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::moveFrom(class llvm::DenseMap<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:510-535. -/
 def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::moveFrom(class llvm::DenseMap<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -659,7 +765,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::Execu
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "moveFrom requires an empty destination"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "getNumEntries() == 0 && \"moveFrom requires an empty destination\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::moveFrom(DerivedT &) [DerivedT = llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, KeyT = clang::CXXRecordDecl *, ValueT = llvm::orc::ExecutorAddr, KeyInfoT = llvm::DenseMapInfo<clang::CXXRecordDecl *>, BucketT = llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "moveFrom requires an empty destination"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "getNumEntries() == 0 && \"moveFrom requires an empty destination\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (511 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::moveFrom(DerivedT &) [DerivedT = llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, KeyT = clang::CXXRecordDecl *, ValueT = llvm::orc::ExecutorAddr, KeyInfoT = llvm::DenseMapInfo<clang::CXXRecordDecl *>, BucketT = llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>]"))]) : M Val)) : M Val)
       let l_OtherB_1 ← «local» 8 "OtherB_1"
       store l_OtherB_1 .ptr (← ((do call Fn.«llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getBuckets()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
       let l_OtherU_2 ← «local» 8 "OtherU_2"
@@ -672,13 +778,13 @@ def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::Execu
       store l_B_5 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
       let l_Mask_6 ← «local» 4 "Mask_6"
       store l_Mask_6 (.int 4 false) (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
-      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:518:52))» [(← ((do load (← (pure l_OtherU_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_3 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 32 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_OtherB_1 : M Val)); store (← ptrAdd a1 (8 : Int)) .ptr (← (pure l_Mask_6 : M Val)); store (← ptrAdd a1 (16 : Int)) .ptr (← (pure l_U_4 : M Val)); store (← ptrAdd a1 (24 : Int)) .ptr (← (pure l_B_5 : M Val))); pure a1))]) : M Val)
+      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518:52))» [(← ((do load (← (pure l_OtherU_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_3 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 32 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_OtherB_1 : M Val)); store (← ptrAdd a1 (8 : Int)) .ptr (← (pure l_Mask_6 : M Val)); store (← ptrAdd a1 (16 : Int)) .ptr (← (pure l_U_4 : M Val)); store (← ptrAdd a1 (24 : Int)) .ptr (← (pure l_B_5 : M Val))); pure a1))]) : M Val)
       let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do call Fn.«llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::getNumEntries()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))])) : M Val)
       let _ ← ((do call Fn.«llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::kill()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::derived() #2» ([(← ((do ptrAdd (← (pure l_Other_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::maybeMoveFast(DenseMap<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> &&)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:951-954. -/
+/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::maybeMoveFast(DenseMap<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:951-954. -/
 def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::maybeMoveFast(DenseMap<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -692,109 +798,30 @@ def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::maybeMove
       pure ())
     pure ())
 
-/-- `std::__find_if(class clang::Expr **, class clang::Expr **, struct __gnu_cxx::__ops::_Iter_negate<class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>, random_access_iterator_tag)`, libstdc++/bits/stl_algobase.h:2063-2110. -/
-def «stl_algobase.h:std::__find_if(class clang::Expr **, class clang::Expr **, struct __gnu_cxx::__ops::_Iter_negate<class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>, random_access_iterator_tag)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::__find_if(class clang::Expr **, class clang::Expr **, struct __gnu_cxx::__ops::_Iter_negate<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_algobase.h:2091-2098. -/
+def «stl_algobase.h:std::__find_if(class clang::Expr **, class clang::Expr **, struct __gnu_cxx::__ops::_Iter_negate<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l___pred_2 := arg args 2
-  let l_anon_3 := arg args 3
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let l___first_0 ← param (arg args 0) .ptr "__first_0"
     let l___last_1 ← param (arg args 1) .ptr "__last_1"
     scope dtor (do
-      let l___trip_count_4 ← «local» 8 "__trip_count_4"
-      store l___trip_count_4 (.int 8 true) (← ((do let a ← ((do let a ← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 8)))) : M Val); let b ← (pure (Val.int (2 : Int)) : M Val); (do pure (Val.int (wrap 8 true (Int.fdiv (← a.toInt) (2 ^ (← b.toInt).toNat)))))) : M Val))
       scope dtor (do
-        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___trip_count_4 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val)))
+        loop fuel (do truthy (← ((do if (← truthy (← ((do let a ← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)» ([(← (pure l___pred_2 : M Val))] ++ [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))])) : M Val)))))) : M Val))))) else pure (Val.int 0)) : M Val)))
           (do
-            scope dtor (do
-              scope dtor (do
-                if (← truthy (← ((do call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)» ([(← (pure l___pred_2 : M Val))] ++ [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))])) : M Val))) then
-                  (do
-                    throw (.ret (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)))
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let _ ← ((do let p2 ← (pure l___first_0 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (8 : Int)); pure p2) : M Val)
-              scope dtor (do
-                if (← truthy (← ((do call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)» ([(← (pure l___pred_2 : M Val))] ++ [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))])) : M Val))) then
-                  (do
-                    throw (.ret (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)))
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let _ ← ((do let p3 ← (pure l___first_0 : M Val); store p3 .ptr (← ptrAdd (← load p3 .ptr) (8 : Int)); pure p3) : M Val)
-              scope dtor (do
-                if (← truthy (← ((do call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)» ([(← (pure l___pred_2 : M Val))] ++ [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))])) : M Val))) then
-                  (do
-                    throw (.ret (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)))
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let _ ← ((do let p4 ← (pure l___first_0 : M Val); store p4 .ptr (← ptrAdd (← load p4 .ptr) (8 : Int)); pure p4) : M Val)
-              scope dtor (do
-                if (← truthy (← ((do call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)» ([(← (pure l___pred_2 : M Val))] ++ [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))])) : M Val))) then
-                  (do
-                    throw (.ret (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)))
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let _ ← ((do let p5 ← (pure l___first_0 : M Val); store p5 .ptr (← ptrAdd (← load p5 .ptr) (8 : Int)); pure p5) : M Val)
-              pure ())
+            let _ ← ((do let p1 ← (pure l___first_0 : M Val); store p1 .ptr (← ptrAdd (← load p1 .ptr) (8 : Int)); pure p1) : M Val)
             pure ())
-          (do let _ ← ((do let p1 ← (pure l___trip_count_4 : M Val); store p1 (.int 8 true) (.int (wrap 8 true ((← (← load p1 (.int 8 true)).toInt) - 1))); pure p1) : M Val); pure ()) (doFirst := false)
+          (pure ()) (doFirst := false)
         pure ())
-      scope dtor (do
-        switch (← (← ((do let a ← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 8)))) : M Val)).toInt) [
-          ([(3 : Int)], false, (do
-              scope dtor (do
-                if (← truthy (← ((do call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)» ([(← (pure l___pred_2 : M Val))] ++ [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))])) : M Val))) then
-                  (do
-                    throw (.ret (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)))
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let _ ← ((do let p6 ← (pure l___first_0 : M Val); store p6 .ptr (← ptrAdd (← load p6 .ptr) (8 : Int)); pure p6) : M Val)
-              pure ())),
-          ([(2 : Int)], false, (do
-              scope dtor (do
-                if (← truthy (← ((do call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)» ([(← (pure l___pred_2 : M Val))] ++ [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))])) : M Val))) then
-                  (do
-                    throw (.ret (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)))
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let _ ← ((do let p7 ← (pure l___first_0 : M Val); store p7 .ptr (← ptrAdd (← load p7 .ptr) (8 : Int)); pure p7) : M Val)
-              pure ())),
-          ([(1 : Int)], false, (do
-              scope dtor (do
-                if (← truthy (← ((do call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)» ([(← (pure l___pred_2 : M Val))] ++ [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))])) : M Val))) then
-                  (do
-                    throw (.ret (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)))
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let _ ← ((do let p8 ← (pure l___first_0 : M Val); store p8 .ptr (← ptrAdd (← load p8 .ptr) (8 : Int)); pure p8) : M Val)
-              pure ())),
-          ([(0 : Int)], true, (do
-              throw (.ret (← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val)))
-              pure ()))
-        ]
-        pure ())
+      throw (.ret (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)))
       pure ())
     pure ())
 
-/-- `__gnu_cxx::__ops::__negate(_Iter_pred<class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)`, libstdc++/bits/predefined_ops.h:400-402. -/
-def «predefined_ops.h:__gnu_cxx::__ops::__negate(_Iter_pred<class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `__gnu_cxx::__ops::__negate(_Iter_pred<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/predefined_ops.h:400-402. -/
+def «predefined_ops.h:__gnu_cxx::__ops::__negate(_Iter_pred<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
   let l___pred_0 := arg args 1
@@ -802,13 +829,13 @@ def «predefined_ops.h:__gnu_cxx::__ops::__negate(_Iter_pred<class (lambda at ll
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (do let _ ← call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_negate(class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))» ([sret] ++ [(← (do let a1 ← temp 1 false; memcpy a1 (← ((do ptrAdd (← (pure l___pred_0 : M Val)) (0 : Int)) : M Val)) 1; pure a1))]); pure ())
+      (do let _ ← call Fn.«predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_negate(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))» ([sret] ++ [(← (do let a1 ← temp 1 false; pure (); pure a1))]); pure ())
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `__gnu_cxx::__ops::_Iter_pred<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_pred(const _Iter_pred<class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)> &)`, libstdc++/bits/predefined_ops.h:304-304. -/
-def «predefined_ops.h:__gnu_cxx::__ops::_Iter_pred<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_pred(const _Iter_pred<class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)> &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `__gnu_cxx::__ops::_Iter_pred<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_pred(const _Iter_pred<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/predefined_ops.h:304-304. -/
+def «predefined_ops.h:__gnu_cxx::__ops::_Iter_pred<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_pred(const _Iter_pred<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)> &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_anon_0 := arg args 1
@@ -816,28 +843,14 @@ def «predefined_ops.h:__gnu_cxx::__ops::_Iter_pred<(lambda at llvm-project/clan
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    memcpy m1 (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) 1
+    pure ()
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `std::__iterator_category(class clang::Expr **const &)`, libstdc++/bits/stl_iterator_base_types.h:236-240. -/
-def «std::__iterator_category(class clang::Expr **const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_anon_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      memset sret 0 1
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `__gnu_cxx::__ops::_Iter_pred<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_pred(class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))`, libstdc++/bits/predefined_ops.h:309-312. -/
-def «predefined_ops.h:__gnu_cxx::__ops::_Iter_pred<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_pred(class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `__gnu_cxx::__ops::_Iter_pred<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_pred(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/predefined_ops.h:309-312. -/
+def «predefined_ops.h:__gnu_cxx::__ops::_Iter_pred<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_pred(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l___pred_0 := arg args 1
@@ -845,14 +858,14 @@ def «predefined_ops.h:__gnu_cxx::__ops::_Iter_pred<(lambda at llvm-project/clan
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    memcpy m1 (← (pure l___pred_0 : M Val)) 1
+    pure ()
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `clang::Interpreter::convertExprToValue(Expr *)::(lambda)::(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)(class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5) &&)`, clang/lib/Interpreter/InterpreterValuePrinter.cpp:487-487. -/
-def «InterpreterValuePrinter.cpp:clang::Interpreter::convertExprToValue(Expr *)::(lambda)::(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)(class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5) &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `clang::Interpreter::convertExprToValue(Expr *)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5) &&)`, clang/lib/Interpreter/InterpreterValuePrinter.cpp:487-487. -/
+def «InterpreterValuePrinter.cpp:clang::Interpreter::convertExprToValue(Expr *)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5) &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_anon_0 := arg args 1
@@ -864,7 +877,7 @@ def «InterpreterValuePrinter.cpp:clang::Interpreter::convertExprToValue(Expr *)
       pure ())
     pure ())
 
-/-- `std::array<clang::Expr *, 4>::begin()`, libstdc++/array:124-127. -/
+/-- `std::array<clang::Expr *, 4>::begin()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/array:132-135. -/
 def «std::array<clang::Expr *, 4>::begin()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -876,7 +889,7 @@ def «std::array<clang::Expr *, 4>::begin()» (call : Fn → List Val → M Val)
       pure ())
     pure ())
 
-/-- `std::array<clang::Expr *, 4>::end()`, libstdc++/array:134-137. -/
+/-- `std::array<clang::Expr *, 4>::end()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/array:142-145. -/
 def «std::array<clang::Expr *, 4>::end()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -888,7 +901,7 @@ def «std::array<clang::Expr *, 4>::end()» (call : Fn → List Val → M Val) (
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::ExprWithCleanups, const clang::Expr *, const clang::Expr *>::doit(const class clang::Expr *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::ExprWithCleanups, const clang::Expr *, const clang::Expr *>::doit(const class clang::Expr *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::ExprWithCleanups, const clang::Expr *, const clang::Expr *>::doit(const class clang::Expr *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -901,7 +914,7 @@ def «llvm::isa_impl_wrap<clang::ExprWithCleanups, const clang::Expr *, const cl
       pure ())
     pure ())
 
-/-- `llvm::simplify_type<clang::Expr *const>::getSimplifiedValue(class clang::Expr *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:47-49. -/
+/-- `llvm::simplify_type<clang::Expr *const>::getSimplifiedValue(class clang::Expr *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:47-49. -/
 def «llvm::simplify_type<clang::Expr *const>::getSimplifiedValue(class clang::Expr *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -914,7 +927,7 @@ def «llvm::simplify_type<clang::Expr *const>::getSimplifiedValue(class clang::E
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::ConstantArrayType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:126-130. -/
+/-- `llvm::isa_impl_wrap<clang::ConstantArrayType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:126-130. -/
 def «llvm::isa_impl_wrap<clang::ConstantArrayType, const clang::Type *const, const clang::Type *>::doit(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -927,7 +940,7 @@ def «llvm::isa_impl_wrap<clang::ConstantArrayType, const clang::Type *const, co
       pure ())
     pure ())
 
-/-- `llvm::simplify_type<const clang::Type *>::getSimplifiedValue(const class clang::Type *&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:38-38. -/
+/-- `llvm::simplify_type<const clang::Type *>::getSimplifiedValue(const class clang::Type *&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:38-38. -/
 def «llvm::simplify_type<const clang::Type *>::getSimplifiedValue(const class clang::Type *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -940,7 +953,7 @@ def «llvm::simplify_type<const clang::Type *>::getSimplifiedValue(const class c
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<clang::Expr *>::_Storage<clang::Expr *>::_Storage()`, libstdc++/optional:209-209. -/
+/-- `std::_Optional_payload_base<clang::Expr *>::_Storage<clang::Expr *>::_Storage()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:208-208. -/
 def «std::_Optional_payload_base<clang::Expr *>::_Storage<clang::Expr *>::_Storage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -954,7 +967,7 @@ def «std::_Optional_payload_base<clang::Expr *>::_Storage<clang::Expr *>::_Stor
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::TagType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::TagType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::TagType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -967,7 +980,7 @@ def «llvm::isa_impl_wrap<clang::TagType, const clang::Type *, const clang::Type
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::RecordType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::RecordType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::RecordType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -980,7 +993,7 @@ def «llvm::isa_impl_wrap<clang::RecordType, const clang::Type *, const clang::T
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::TypedefType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::TypedefType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::TypedefType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -993,7 +1006,7 @@ def «llvm::isa_impl_wrap<clang::TypedefType, const clang::Type *, const clang::
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::SubstTemplateTypeParmType, const clang::Type *>::doit(const class clang::Type *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::SubstTemplateTypeParmType, const clang::Type *>::doit(const class clang::Type *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::SubstTemplateTypeParmType, const clang::Type *>::doit(const class clang::Type *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1002,12 +1015,12 @@ def «llvm::isa_impl_cl<clang::SubstTemplateTypeParmType, const clang::Type *>::
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::SubstTemplateTypeParmType, const clang::Type *>::doit(const From *) [To = clang::SubstTemplateTypeParmType, From = const clang::Type *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::SubstTemplateTypeParmType, const clang::Type *>::doit(const From *) [To = clang::SubstTemplateTypeParmType, From = const clang::Type *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::SubstTemplateTypeParmType, clang::Type>::doit(const class clang::Type &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::TemplateSpecializationType, const clang::Type *>::doit(const class clang::Type *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::TemplateSpecializationType, const clang::Type *>::doit(const class clang::Type *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::TemplateSpecializationType, const clang::Type *>::doit(const class clang::Type *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1016,12 +1029,12 @@ def «llvm::isa_impl_cl<clang::TemplateSpecializationType, const clang::Type *>:
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::TemplateSpecializationType, const clang::Type *>::doit(const From *) [To = clang::TemplateSpecializationType, From = const clang::Type *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::TemplateSpecializationType, const clang::Type *>::doit(const From *) [To = clang::TemplateSpecializationType, From = const clang::Type *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::TemplateSpecializationType, clang::Type>::doit(const class clang::Type &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::CallExpr, const clang::Stmt *>::doit(const class clang::Stmt *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::CallExpr, const clang::Stmt *>::doit(const class clang::Stmt *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::CallExpr, const clang::Stmt *>::doit(const class clang::Stmt *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1030,12 +1043,12 @@ def «llvm::isa_impl_cl<clang::CallExpr, const clang::Stmt *>::doit(const class 
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::CallExpr, const clang::Stmt *>::doit(const From *) [To = clang::CallExpr, From = const clang::Stmt *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::CallExpr, const clang::Stmt *>::doit(const From *) [To = clang::CallExpr, From = const clang::Stmt *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::CallExpr, clang::Stmt>::doit(const class clang::Stmt &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::CastExpr, const clang::Expr *>::doit(const class clang::Expr *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::CastExpr, const clang::Expr *>::doit(const class clang::Expr *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::CastExpr, const clang::Expr *>::doit(const class clang::Expr *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1044,12 +1057,12 @@ def «llvm::isa_impl_cl<clang::CastExpr, const clang::Expr *>::doit(const class 
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::CastExpr, const clang::Expr *>::doit(const From *) [To = clang::CastExpr, From = const clang::Expr *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::CastExpr, const clang::Expr *>::doit(const From *) [To = clang::CastExpr, From = const clang::Expr *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::CastExpr, clang::Expr>::doit(const class clang::Expr &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::DeclRefExpr, const clang::Expr *>::doit(const class clang::Expr *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::DeclRefExpr, const clang::Expr *>::doit(const class clang::Expr *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::DeclRefExpr, const clang::Expr *>::doit(const class clang::Expr *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1058,12 +1071,12 @@ def «llvm::isa_impl_cl<clang::DeclRefExpr, const clang::Expr *>::doit(const cla
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::DeclRefExpr, const clang::Expr *>::doit(const From *) [To = clang::DeclRefExpr, From = const clang::Expr *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::DeclRefExpr, const clang::Expr *>::doit(const From *) [To = clang::DeclRefExpr, From = const clang::Expr *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::DeclRefExpr, clang::Expr>::doit(const class clang::Expr &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::FunctionDecl, const clang::ValueDecl *>::doit(const class clang::ValueDecl *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::FunctionDecl, const clang::ValueDecl *>::doit(const class clang::ValueDecl *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::FunctionDecl, const clang::ValueDecl *>::doit(const class clang::ValueDecl *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1072,12 +1085,12 @@ def «llvm::isa_impl_cl<clang::FunctionDecl, const clang::ValueDecl *>::doit(con
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::FunctionDecl, const clang::ValueDecl *>::doit(const From *) [To = clang::FunctionDecl, From = const clang::ValueDecl *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::FunctionDecl, const clang::ValueDecl *>::doit(const From *) [To = clang::FunctionDecl, From = const clang::ValueDecl *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::FunctionDecl, clang::ValueDecl>::doit(const class clang::ValueDecl &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `std::get(const tuple<float> &)`, libstdc++/tuple:1808-1810. -/
+/-- `std::get(const tuple<float> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2449-2451. -/
 def «std::get(const tuple<float> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1090,7 +1103,7 @@ def «std::get(const tuple<float> &)» (call : Fn → List Val → M Val) (fuel 
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, float>::_Head_base(const float &)`, libstdc++/tuple:193-194. -/
+/-- `std::_Head_base<0, float>::_Head_base(const float &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:205-206. -/
 def «std::_Head_base<0, float>::_Head_base(const float &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1104,7 +1117,7 @@ def «std::_Head_base<0, float>::_Head_base(const float &)» (call : Fn → List
       pure ())
     pure ())
 
-/-- `std::get(const tuple<double> &)`, libstdc++/tuple:1808-1810. -/
+/-- `std::get(const tuple<double> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2449-2451. -/
 def «std::get(const tuple<double> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1117,7 +1130,7 @@ def «std::get(const tuple<double> &)» (call : Fn → List Val → M Val) (fuel
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, double>::_Head_base(const double &)`, libstdc++/tuple:193-194. -/
+/-- `std::_Head_base<0, double>::_Head_base(const double &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:205-206. -/
 def «std::_Head_base<0, double>::_Head_base(const double &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1131,7 +1144,7 @@ def «std::_Head_base<0, double>::_Head_base(const double &)» (call : Fn → Li
       pure ())
     pure ())
 
-/-- `std::get(const tuple<long double> &)`, libstdc++/tuple:1808-1810. -/
+/-- `std::get(const tuple<long double> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2449-2451. -/
 def «std::get(const tuple<long double> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1144,7 +1157,7 @@ def «std::get(const tuple<long double> &)» (call : Fn → List Val → M Val) 
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, long double>::_Head_base(const long double &)`, libstdc++/tuple:193-194. -/
+/-- `std::_Head_base<0, long double>::_Head_base(const long double &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:205-206. -/
 def «std::_Head_base<0, long double>::_Head_base(const long double &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1158,7 +1171,7 @@ def «std::_Head_base<0, long double>::_Head_base(const long double &)» (call :
       pure ())
     pure ())
 
-/-- `std::max(const unsigned int &, const unsigned int &)`, libstdc++/bits/algorithmfwd.h:405-407. -/
+/-- `std::max(const unsigned int &, const unsigned int &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/algorithmfwd.h:412-414. -/
 def «std::max(const unsigned int &, const unsigned int &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1180,8 +1193,8 @@ def «std::max(const unsigned int &, const unsigned int &)» (call : Fn → List
       pure ())
     pure ())
 
-/-- `llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:518:52))`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:84-94. -/
-def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:518:52))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518:52))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:84-94. -/
+def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518:52))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l_Func_2 := arg args 2
@@ -1218,7 +1231,7 @@ def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (la
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::moveFrom(llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr> &)::(lambda)::operator()(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:518-532. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::moveFrom(llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr> &)::(lambda)::operator()(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518-532. -/
 def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::moveFrom(llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr> &)::(lambda)::operator()(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1246,7 +1259,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::Execu
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::kill()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:944-944. -/
+/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::kill()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:944-944. -/
 def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::kill()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1258,7 +1271,7 @@ def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::kill()» 
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::swapImpl(DenseMap<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:892-897. -/
+/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::swapImpl(DenseMap<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:892-897. -/
 def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::swapImpl(DenseMap<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1274,8 +1287,8 @@ def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::swapImpl(
       pure ())
     pure ())
 
-/-- `__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)`, libstdc++/bits/predefined_ops.h:393-395. -/
-def «predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `__gnu_cxx::__ops::_Iter_negate<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/predefined_ops.h:393-395. -/
+def «predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::operator()(class clang::Expr **)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
@@ -1287,8 +1300,8 @@ def «predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/cl
       pure ())
     pure ())
 
-/-- `__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_negate(class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))`, libstdc++/bits/predefined_ops.h:386-389. -/
-def «predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_negate(class (lambda at llvm-project/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `__gnu_cxx::__ops::_Iter_negate<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_negate(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/predefined_ops.h:386-389. -/
+def «predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5)>::_Iter_negate(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterValuePrinter.cpp:487:5))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l___pred_0 := arg args 1
@@ -1296,13 +1309,13 @@ def «predefined_ops.h:__gnu_cxx::__ops::_Iter_negate<(lambda at llvm-project/cl
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    memcpy m1 (← (pure l___pred_0 : M Val)) 1
+    pure ()
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `std::array<clang::Expr *, 4>::data()`, libstdc++/array:274-277. -/
+/-- `std::array<clang::Expr *, 4>::data()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/array:282-285. -/
 def «std::array<clang::Expr *, 4>::data()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1314,7 +1327,7 @@ def «std::array<clang::Expr *, 4>::data()» (call : Fn → List Val → M Val) 
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::ExprWithCleanups, const clang::Expr *>::doit(const class clang::Expr *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::ExprWithCleanups, const clang::Expr *>::doit(const class clang::Expr *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::ExprWithCleanups, const clang::Expr *>::doit(const class clang::Expr *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1323,12 +1336,12 @@ def «llvm::isa_impl_cl<clang::ExprWithCleanups, const clang::Expr *>::doit(cons
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::ExprWithCleanups, const clang::Expr *>::doit(const From *) [To = clang::ExprWithCleanups, From = const clang::Expr *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::ExprWithCleanups, const clang::Expr *>::doit(const From *) [To = clang::ExprWithCleanups, From = const clang::Expr *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::ExprWithCleanups, clang::Expr>::doit(const class clang::Expr &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::ConstantArrayType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::ConstantArrayType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::ConstantArrayType, const clang::Type *, const clang::Type *>::doit(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1341,7 +1354,7 @@ def «llvm::isa_impl_wrap<clang::ConstantArrayType, const clang::Type *, const c
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::TagType, const clang::Type *>::doit(const class clang::Type *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::TagType, const clang::Type *>::doit(const class clang::Type *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::TagType, const clang::Type *>::doit(const class clang::Type *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1350,12 +1363,12 @@ def «llvm::isa_impl_cl<clang::TagType, const clang::Type *>::doit(const class c
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::TagType, const clang::Type *>::doit(const From *) [To = clang::TagType, From = const clang::Type *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::TagType, const clang::Type *>::doit(const From *) [To = clang::TagType, From = const clang::Type *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::TagType, clang::Type>::doit(const class clang::Type &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::RecordType, const clang::Type *>::doit(const class clang::Type *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::RecordType, const clang::Type *>::doit(const class clang::Type *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::RecordType, const clang::Type *>::doit(const class clang::Type *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1364,12 +1377,12 @@ def «llvm::isa_impl_cl<clang::RecordType, const clang::Type *>::doit(const clas
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::RecordType, const clang::Type *>::doit(const From *) [To = clang::RecordType, From = const clang::Type *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::RecordType, const clang::Type *>::doit(const From *) [To = clang::RecordType, From = const clang::Type *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::RecordType, clang::Type>::doit(const class clang::Type &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::TypedefType, const clang::Type *>::doit(const class clang::Type *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::TypedefType, const clang::Type *>::doit(const class clang::Type *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::TypedefType, const clang::Type *>::doit(const class clang::Type *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1378,12 +1391,12 @@ def «llvm::isa_impl_cl<clang::TypedefType, const clang::Type *>::doit(const cla
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::TypedefType, const clang::Type *>::doit(const From *) [To = clang::TypedefType, From = const clang::Type *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::TypedefType, const clang::Type *>::doit(const From *) [To = clang::TypedefType, From = const clang::Type *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::TypedefType, clang::Type>::doit(const class clang::Type &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::SubstTemplateTypeParmType, clang::Type>::doit(const class clang::Type &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::SubstTemplateTypeParmType, clang::Type>::doit(const class clang::Type &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::SubstTemplateTypeParmType, clang::Type>::doit(const class clang::Type &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1396,7 +1409,7 @@ def «llvm::isa_impl<clang::SubstTemplateTypeParmType, clang::Type>::doit(const 
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::TemplateSpecializationType, clang::Type>::doit(const class clang::Type &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::TemplateSpecializationType, clang::Type>::doit(const class clang::Type &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::TemplateSpecializationType, clang::Type>::doit(const class clang::Type &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1409,7 +1422,7 @@ def «llvm::isa_impl<clang::TemplateSpecializationType, clang::Type>::doit(const
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::CallExpr, clang::Stmt>::doit(const class clang::Stmt &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::CallExpr, clang::Stmt>::doit(const class clang::Stmt &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::CallExpr, clang::Stmt>::doit(const class clang::Stmt &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1422,7 +1435,7 @@ def «llvm::isa_impl<clang::CallExpr, clang::Stmt>::doit(const class clang::Stmt
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::CastExpr, clang::Expr>::doit(const class clang::Expr &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::CastExpr, clang::Expr>::doit(const class clang::Expr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::CastExpr, clang::Expr>::doit(const class clang::Expr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1435,7 +1448,7 @@ def «llvm::isa_impl<clang::CastExpr, clang::Expr>::doit(const class clang::Expr
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::DeclRefExpr, clang::Expr>::doit(const class clang::Expr &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::DeclRefExpr, clang::Expr>::doit(const class clang::Expr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::DeclRefExpr, clang::Expr>::doit(const class clang::Expr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1448,7 +1461,7 @@ def «llvm::isa_impl<clang::DeclRefExpr, clang::Expr>::doit(const class clang::E
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::FunctionDecl, clang::ValueDecl>::doit(const class clang::ValueDecl &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::FunctionDecl, clang::ValueDecl>::doit(const class clang::ValueDecl &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::FunctionDecl, clang::ValueDecl>::doit(const class clang::ValueDecl &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1461,7 +1474,7 @@ def «llvm::isa_impl<clang::FunctionDecl, clang::ValueDecl>::doit(const class cl
       pure ())
     pure ())
 
-/-- `std::__get_helper(const _Tuple_impl<0UL, float> &)`, libstdc++/tuple:1791-1793. -/
+/-- `std::__get_helper(const _Tuple_impl<0UL, float> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2432-2434. -/
 def «std::__get_helper(const _Tuple_impl<0UL, float> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1474,7 +1487,7 @@ def «std::__get_helper(const _Tuple_impl<0UL, float> &)» (call : Fn → List V
       pure ())
     pure ())
 
-/-- `std::__get_helper(const _Tuple_impl<0UL, double> &)`, libstdc++/tuple:1791-1793. -/
+/-- `std::__get_helper(const _Tuple_impl<0UL, double> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2432-2434. -/
 def «std::__get_helper(const _Tuple_impl<0UL, double> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1487,7 +1500,7 @@ def «std::__get_helper(const _Tuple_impl<0UL, double> &)» (call : Fn → List 
       pure ())
     pure ())
 
-/-- `std::__get_helper(const _Tuple_impl<0UL, long double> &)`, libstdc++/tuple:1791-1793. -/
+/-- `std::__get_helper(const _Tuple_impl<0UL, long double> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2432-2434. -/
 def «std::__get_helper(const _Tuple_impl<0UL, long double> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1500,7 +1513,7 @@ def «std::__get_helper(const _Tuple_impl<0UL, long double> &)» (call : Fn → 
       pure ())
     pure ())
 
-/-- `std::swap(struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *&, struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *&)`, libstdc++/bits/move.h:181-200. -/
+/-- `std::swap(struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *&, struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/move.h:219-238. -/
 def «std::swap(struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *&, struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, class llvm::orc::ExecutorAddr> *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1517,7 +1530,7 @@ def «std::swap(struct llvm::detail::DenseMapPair<class clang::CXXRecordDecl *, 
       pure ())
     pure ())
 
-/-- `std::swap(unsigned int *&, unsigned int *&)`, libstdc++/bits/move.h:181-200. -/
+/-- `std::swap(unsigned int *&, unsigned int *&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/move.h:219-238. -/
 def «std::swap(unsigned int *&, unsigned int *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1534,7 +1547,7 @@ def «std::swap(unsigned int *&, unsigned int *&)» (call : Fn → List Val → 
       pure ())
     pure ())
 
-/-- `std::swap(unsigned int &, unsigned int &)`, libstdc++/bits/move.h:181-200. -/
+/-- `std::swap(unsigned int &, unsigned int &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/move.h:219-238. -/
 def «std::swap(unsigned int &, unsigned int &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1551,7 +1564,7 @@ def «std::swap(unsigned int &, unsigned int &)» (call : Fn → List Val → M 
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::ExprWithCleanups, clang::Expr>::doit(const class clang::Expr &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::ExprWithCleanups, clang::Expr>::doit(const class clang::Expr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::ExprWithCleanups, clang::Expr>::doit(const class clang::Expr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1564,7 +1577,7 @@ def «llvm::isa_impl<clang::ExprWithCleanups, clang::Expr>::doit(const class cla
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::ConstantArrayType, const clang::Type *>::doit(const class clang::Type *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::ConstantArrayType, const clang::Type *>::doit(const class clang::Type *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::ConstantArrayType, const clang::Type *>::doit(const class clang::Type *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1573,12 +1586,12 @@ def «llvm::isa_impl_cl<clang::ConstantArrayType, const clang::Type *>::doit(con
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::ConstantArrayType, const clang::Type *>::doit(const From *) [To = clang::ConstantArrayType, From = const clang::Type *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::ConstantArrayType, const clang::Type *>::doit(const From *) [To = clang::ConstantArrayType, From = const clang::Type *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::ConstantArrayType, clang::Type>::doit(const class clang::Type &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::TagType, clang::Type>::doit(const class clang::Type &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::TagType, clang::Type>::doit(const class clang::Type &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::TagType, clang::Type>::doit(const class clang::Type &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1591,7 +1604,7 @@ def «llvm::isa_impl<clang::TagType, clang::Type>::doit(const class clang::Type 
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::RecordType, clang::Type>::doit(const class clang::Type &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::RecordType, clang::Type>::doit(const class clang::Type &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::RecordType, clang::Type>::doit(const class clang::Type &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1604,7 +1617,7 @@ def «llvm::isa_impl<clang::RecordType, clang::Type>::doit(const class clang::Ty
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::TypedefType, clang::Type>::doit(const class clang::Type &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::TypedefType, clang::Type>::doit(const class clang::Type &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::TypedefType, clang::Type>::doit(const class clang::Type &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1617,7 +1630,7 @@ def «llvm::isa_impl<clang::TypedefType, clang::Type>::doit(const class clang::T
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, float>::_M_head(const _Tuple_impl<0, float> &)`, libstdc++/tuple:499-500. -/
+/-- `std::_Tuple_impl<0, float>::_M_head(const _Tuple_impl<0, float> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:556-557. -/
 def «std::_Tuple_impl<0, float>::_M_head(const _Tuple_impl<0, float> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1630,7 +1643,7 @@ def «std::_Tuple_impl<0, float>::_M_head(const _Tuple_impl<0, float> &)» (call
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, double>::_M_head(const _Tuple_impl<0, double> &)`, libstdc++/tuple:499-500. -/
+/-- `std::_Tuple_impl<0, double>::_M_head(const _Tuple_impl<0, double> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:556-557. -/
 def «std::_Tuple_impl<0, double>::_M_head(const _Tuple_impl<0, double> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1643,7 +1656,7 @@ def «std::_Tuple_impl<0, double>::_M_head(const _Tuple_impl<0, double> &)» (ca
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, long double>::_M_head(const _Tuple_impl<0, long double> &)`, libstdc++/tuple:499-500. -/
+/-- `std::_Tuple_impl<0, long double>::_M_head(const _Tuple_impl<0, long double> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:556-557. -/
 def «std::_Tuple_impl<0, long double>::_M_head(const _Tuple_impl<0, long double> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1656,7 +1669,7 @@ def «std::_Tuple_impl<0, long double>::_M_head(const _Tuple_impl<0, long double
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::ConstantArrayType, clang::Type>::doit(const class clang::Type &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::ConstantArrayType, clang::Type>::doit(const class clang::Type &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::ConstantArrayType, clang::Type>::doit(const class clang::Type &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1669,7 +1682,7 @@ def «llvm::isa_impl<clang::ConstantArrayType, clang::Type>::doit(const class cl
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, float>::_M_head(const _Head_base<0, float> &)`, libstdc++/tuple:236-237. -/
+/-- `std::_Head_base<0, float>::_M_head(const _Head_base<0, float> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
 def «std::_Head_base<0, float>::_M_head(const _Head_base<0, float> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1682,7 +1695,7 @@ def «std::_Head_base<0, float>::_M_head(const _Head_base<0, float> &)» (call :
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, double>::_M_head(const _Head_base<0, double> &)`, libstdc++/tuple:236-237. -/
+/-- `std::_Head_base<0, double>::_M_head(const _Head_base<0, double> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
 def «std::_Head_base<0, double>::_M_head(const _Head_base<0, double> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1695,7 +1708,7 @@ def «std::_Head_base<0, double>::_M_head(const _Head_base<0, double> &)» (call
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, long double>::_M_head(const _Head_base<0, long double> &)`, libstdc++/tuple:236-237. -/
+/-- `std::_Head_base<0, long double>::_M_head(const _Head_base<0, long double> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
 def «std::_Head_base<0, long double>::_M_head(const _Head_base<0, long double> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null

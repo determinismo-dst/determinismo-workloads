@@ -31,7 +31,7 @@ def «clang::IncrementalAction::CreateASTConsumer(CompilerInstance &, StringRef)
   Cpp.body <| scope dtor (do
     scope dtor (do
       let l_C_2 ← «local» 8 "C_2"
-      (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZN5clang21WrapperFrontendAction17CreateASTConsumerERNS_16CompilerInstanceEN4llvm9StringRefE") ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)), l_C_2] ++ [(← ((do load (← (do ptrAdd (← (pure this : M Val)) (128 : Int))) .ptr) : M Val)), (← (do let a1 ← temp 16 false; memcpy a1 (← (pure l_InFile_1 : M Val)) 16; pure a1))])); pure ()); pushTemp { obj := l_C_2, dtor := some "_ZNSt10unique_ptrIN5clang11ASTConsumerESt14default_deleteIS1_EED1Ev" }))
+      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN5clang21WrapperFrontendAction17CreateASTConsumerERNS_16CompilerInstanceEN4llvm9StringRefE") ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)), l_C_2] ++ [(← ((do load (← (do ptrAdd (← (pure this : M Val)) (128 : Int))) .ptr) : M Val)), (← (do let a1 ← temp 16 false; memcpy a1 (← (pure l_InFile_1 : M Val)) 16; pure a1))])); pure ()))
       pushCleanup { obj := l_C_2, dtor := some "_ZNSt10unique_ptrIN5clang11ASTConsumerESt14default_deleteIS1_EED1Ev" }
       scope dtor (do
         if (← truthy (← ((do call Fn.«std::unique_ptr<clang::ASTConsumer>::operator bool()» ([(← ((do ptrAdd (← (pure this : M Val)) (136 : Int)) : M Val))] ++ [])) : M Val))) then
@@ -163,11 +163,11 @@ def «clang::InProcessPrintingASTConsumer::HandleTopLevelDecl(DeclGroupRef)» (c
                         (do
                           scope dtor (do
                             let l_ExprOrErr_8 ← «local» 16 "ExprOrErr_8"
-                            (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter18convertExprToValueEPNS_4ExprE") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (56 : Int))) .ptr) : M Val)), l_ExprOrErr_8] ++ [(← ((do call Fn.«llvm::cast(class clang::Stmt *)» [(← ((do call (Fn.ext "_ZN5clang16TopLevelStmtDecl7getStmtEv") ([(← ((do load (← (pure l_TLSD_7 : M Val)) .ptr) : M Val))] ++ [])) : M Val))]) : M Val))])); pure ()); pushTemp { obj := l_ExprOrErr_8, dtor := some "_ZN4llvm8ExpectedIPN5clang4ExprEED1Ev" }))
+                            (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter18convertExprToValueEPNS_4ExprE") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (56 : Int))) .ptr) : M Val)), l_ExprOrErr_8] ++ [(← ((do call Fn.«llvm::cast(class clang::Stmt *)» [(← ((do call (Fn.ext "_ZN5clang16TopLevelStmtDecl7getStmtEv") ([(← ((do load (← (pure l_TLSD_7 : M Val)) .ptr) : M Val))] ++ [])) : M Val))]) : M Val))])); pure ()))
                             pushCleanup { obj := l_ExprOrErr_8, dtor := some "_ZN4llvm8ExpectedIPN5clang4ExprEED1Ev" }
                             scope dtor (do
                               let l_E_9 ← «local» 8 "E_9"
-                              (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::Expected<clang::Expr *>::takeError()» ([(← (pure l_ExprOrErr_8 : M Val)), l_E_9] ++ [])); pure ()); pushTemp { obj := l_E_9, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+                              (fullExpr dtor (do let _ ← (do call Fn.«llvm::Expected<clang::Expr *>::takeError()» ([(← (pure l_ExprOrErr_8 : M Val)), l_E_9] ++ [])); pure ()))
                               pushCleanup { obj := l_E_9, dtor := some "_ZN4llvm5ErrorD1Ev" }
                               if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_E_9 : M Val))] ++ [])) : M Val))) then
                                 (do
@@ -246,7 +246,7 @@ def «clang::IncrementalAction::FinalizeAction()» (call : Fn → List Val → M
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (112 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Already finalized!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!IsTerminating && \"Already finalized!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "void clang::IncrementalAction::FinalizeAction()"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (112 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Already finalized!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!IsTerminating && \"Already finalized!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalAction.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (85 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void clang::IncrementalAction::FinalizeAction()"))]) : M Val)) : M Val)
       let _ ← ((do let v ← (pure (Val.int 1) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (112 : Int)) : M Val); store p .bool v; pure p) : M Val)
       let _ ← ((do vcall call "_ZN5clang17IncrementalAction13EndSourceFileEv" ([(← (pure this : M Val))] ++ [])) : M Val)
       pure ())
@@ -291,11 +291,11 @@ def «clang::IncrementalAction::GenModule()» (call : Fn → List Val → M Val)
         if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_CG_1 : M Val)) .ptr) : M Val))))) : M Val))) then
           (do
             scope dtor (do
-              let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«std::unique_ptr<llvm::Module>::operator bool()» ([(← ((do ptrAdd (← (pure this : M Val)) (144 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«std::vector<std::basic_string<char>>::empty()» ([(← ((do ptrAdd (← ((do call (Fn.ext "_ZN5clang16CompilerInstance19getPreprocessorOptsEv") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (128 : Int))) .ptr) : M Val))] ++ [])) : M Val)) (24 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val)))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«std::basic_string<char>::empty()» ([(← ((do ptrAdd (← ((do call (Fn.ext "_ZN5clang16CompilerInstance19getPreprocessorOptsEv") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (128 : Int))) .ptr) : M Val))] ++ [])) : M Val)) (112 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val)))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Module5emptyEv") ([(← ((do call Fn.«std::unique_ptr<llvm::Module>::operator->()» ([(← ((do ptrAdd (← (pure this : M Val)) (144 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Module12global_emptyEv") ([(← ((do call Fn.«std::unique_ptr<llvm::Module>::operator->()» ([(← ((do ptrAdd (← (pure this : M Val)) (144 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))))) else pure (Val.int 0)) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Module11alias_emptyEv") ([(← ((do call Fn.«std::unique_ptr<llvm::Module>::operator->()» ([(← ((do ptrAdd (← (pure this : M Val)) (144 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))))) else pure (Val.int 0)) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Module11ifunc_emptyEv") ([(← ((do call Fn.«std::unique_ptr<llvm::Module>::operator->()» ([(← ((do ptrAdd (← (pure this : M Val)) (144 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))))) else pure (Val.int 0)) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "CodeGen wrote to a readonly module"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "((!CachedInCodeGenModule || !CI.getPreprocessorOpts().Includes.empty() || !CI.getPreprocessorOpts().ImplicitPCHInclude.empty()) || (CachedInCodeGenModule->empty() && CachedInCodeGenModule->global_empty() && CachedInCodeGenModule->alias_empty() && CachedInCodeGenModule->ifunc_empty())) && \"CodeGen wrote to a readonly module\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "std::unique_ptr<llvm::Module> clang::IncrementalAction::GenModule()"))]) : M Val)) : M Val)
+              let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«std::unique_ptr<llvm::Module>::operator bool()» ([(← ((do ptrAdd (← (pure this : M Val)) (144 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«std::vector<std::basic_string<char>>::empty()» ([(← ((do ptrAdd (← ((do call (Fn.ext "_ZN5clang16CompilerInstance19getPreprocessorOptsEv") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (128 : Int))) .ptr) : M Val))] ++ [])) : M Val)) (24 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val)))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«std::basic_string<char>::empty()» ([(← ((do ptrAdd (← ((do call (Fn.ext "_ZN5clang16CompilerInstance19getPreprocessorOptsEv") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (128 : Int))) .ptr) : M Val))] ++ [])) : M Val)) (112 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val)))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Module5emptyEv") ([(← ((do call Fn.«std::unique_ptr<llvm::Module>::operator->()» ([(← ((do ptrAdd (← (pure this : M Val)) (144 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Module12global_emptyEv") ([(← ((do call Fn.«std::unique_ptr<llvm::Module>::operator->()» ([(← ((do ptrAdd (← (pure this : M Val)) (144 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))))) else pure (Val.int 0)) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Module11alias_emptyEv") ([(← ((do call Fn.«std::unique_ptr<llvm::Module>::operator->()» ([(← ((do ptrAdd (← (pure this : M Val)) (144 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))))) else pure (Val.int 0)) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Module11ifunc_emptyEv") ([(← ((do call Fn.«std::unique_ptr<llvm::Module>::operator->()» ([(← ((do ptrAdd (← (pure this : M Val)) (144 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))))) else pure (Val.int 0)) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "CodeGen wrote to a readonly module"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "((!CachedInCodeGenModule || !CI.getPreprocessorOpts().Includes.empty() || !CI.getPreprocessorOpts().ImplicitPCHInclude.empty()) || (CachedInCodeGenModule->empty() && CachedInCodeGenModule->global_empty() && CachedInCodeGenModule->alias_empty() && CachedInCodeGenModule->ifunc_empty())) && \"CodeGen wrote to a readonly module\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalAction.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (115 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "std::unique_ptr<llvm::Module> clang::IncrementalAction::GenModule()"))]) : M Val)) : M Val)
               let l_M_2 ← «local» 8 "M_2"
-              (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZN5clang13CodeGenerator13ReleaseModuleEv") ([(← ((do load (← (pure l_CG_1 : M Val)) .ptr) : M Val)), l_M_2] ++ [])); pure ()); pushTemp { obj := l_M_2, dtor := some "_ZNSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EED1Ev" }))
+              (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN5clang13CodeGenerator13ReleaseModuleEv") ([(← ((do load (← (pure l_CG_1 : M Val)) .ptr) : M Val)), l_M_2] ++ [])); pure ()))
               pushCleanup { obj := l_M_2, dtor := some "_ZNSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EED1Ev" }
-              let _ ← (fullExpr dtor ((do call (Fn.ext "_ZN5clang13CodeGenerator11StartModuleEN4llvm9StringRefERNS1_11LLVMContextE") ([(← ((do load (← (pure l_CG_1 : M Val)) .ptr) : M Val))] ++ [(← (do let a1 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const std::string &)» ([a1] ++ [(← ((do let t2 ← temp 32 false; (do (do let _ ← (do call Fn.«std::operator+(const char *, basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &&)» ([t2] ++ [(← (strLit "incr_module_")), (← ((do let t3 ← temp 32 false; (do (do let _ ← (do call Fn.«std::to_string(unsigned int)» ([t3] ++ [(← ((do let p4 ← (gl_53 call fuel); let old ← load p4 (.int 4 false); store p4 (.int 4 false) (.int (wrap 4 false ((← (← load p4 (.int 4 false)).toInt) + 1))); pure old) : M Val))])); pure ()); pushTemp { obj := t3, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t3) : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t2) : M Val))]); pure ()); pure a1)), (← ((do call (Fn.ext "_ZNK4llvm6Module10getContextEv") ([(← ((do call Fn.«std::unique_ptr<llvm::Module>::operator->()» ([(← (pure l_M_2 : M Val))] ++ [])) : M Val))] ++ [])) : M Val))])) : M Val))
+              let _ ← (fullExpr dtor ((do call (Fn.ext "_ZN5clang13CodeGenerator11StartModuleEN4llvm9StringRefERNS1_11LLVMContextE") ([(← ((do load (← (pure l_CG_1 : M Val)) .ptr) : M Val))] ++ [(← (do let a1 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const std::string &)» ([a1] ++ [(← ((do let t2 ← temp 32 false; (do (do let _ ← (do call Fn.«std::operator+(const char *, basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &&)» ([t2] ++ [(← (strLit "incr_module_")), (← ((do let t3 ← temp 32 false; (do (do let _ ← (do call Fn.«std::to_string(unsigned int)» ([t3] ++ [(← ((do let p4 ← (gl_52 call fuel); let old ← load p4 (.int 4 false); store p4 (.int 4 false) (.int (wrap 4 false ((← (← load p4 (.int 4 false)).toInt) + 1))); pure old) : M Val))])); pure ()); pushTemp { obj := t3, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t3) : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t2) : M Val))]); pure ()); pure a1)), (← ((do call (Fn.ext "_ZNK4llvm6Module10getContextEv") ([(← ((do call Fn.«std::unique_ptr<llvm::Module>::operator->()» ([(← (pure l_M_2 : M Val))] ++ [])) : M Val))] ++ [])) : M Val))])) : M Val))
               (do let _ ← call Fn.«std::unique_ptr<llvm::Module>::unique_ptr(unique_ptr<class llvm::Module> &&)» ([sret] ++ [(← (pure l_M_2 : M Val))]); pure ())
               throw (.ret sret)
               pure ())
@@ -348,7 +348,7 @@ def «clang::InProcessPrintingASTConsumer::InProcessPrintingASTConsumer(std::uni
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::ASTConsumer>::~unique_ptr()`, libstdc++/bits/unique_ptr.h:398-406. -/
+/-- `std::unique_ptr<clang::ASTConsumer>::~unique_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:393-401. -/
 def «std::unique_ptr<clang::ASTConsumer>::~unique_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -369,7 +369,7 @@ def «std::unique_ptr<clang::ASTConsumer>::~unique_ptr()» (call : Fn → List V
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::ASTConsumer>::operator bool()`, libstdc++/bits/unique_ptr.h:486-487. -/
+/-- `std::unique_ptr<clang::ASTConsumer>::operator bool()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:489-490. -/
 def «std::unique_ptr<clang::ASTConsumer>::operator bool()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -381,7 +381,7 @@ def «std::unique_ptr<clang::ASTConsumer>::operator bool()» (call : Fn → List
       pure ())
     pure ())
 
-/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::vector()`, libstdc++/bits/stl_vector.h:531-531. -/
+/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::vector()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:561-561. -/
 def «std::vector<std::unique_ptr<clang::ASTConsumer>>::vector()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -395,7 +395,7 @@ def «std::vector<std::unique_ptr<clang::ASTConsumer>>::vector()» (call : Fn �
       pure ())
     pure ())
 
-/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::~vector()`, libstdc++/bits/stl_vector.h:733-738. -/
+/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::~vector()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:800-805. -/
 def «std::vector<std::unique_ptr<clang::ASTConsumer>>::~vector()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -409,7 +409,7 @@ def «std::vector<std::unique_ptr<clang::ASTConsumer>>::~vector()» (call : Fn �
     let _ ← call Fn.«std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::~_Vector_base()» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::push_back(value_type &&)`, libstdc++/bits/stl_vector.h:1297-1299. -/
+/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::push_back(value_type &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:1432-1434. -/
 def «std::vector<std::unique_ptr<clang::ASTConsumer>>::push_back(value_type &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -422,7 +422,7 @@ def «std::vector<std::unique_ptr<clang::ASTConsumer>>::push_back(value_type &&)
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::MultiplexConsumer, struct std::default_delete<class clang::MultiplexConsumer> > &&)`, libstdc++/bits/unique_ptr.h:380-382. -/
+/-- `std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::MultiplexConsumer, struct std::default_delete<class clang::MultiplexConsumer> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:374-376. -/
 def «std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::MultiplexConsumer, struct std::default_delete<class clang::MultiplexConsumer> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -437,7 +437,7 @@ def «std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::Mu
       pure ())
     pure ())
 
-/-- `std::make_unique(class std::vector<class std::unique_ptr<class clang::ASTConsumer> > &&)`, libstdc++/bits/unique_ptr.h:1068-1070. -/
+/-- `std::make_unique(class std::vector<class std::unique_ptr<class clang::ASTConsumer> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:1083-1085. -/
 def «std::make_unique(class std::vector<class std::unique_ptr<class clang::ASTConsumer> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -446,12 +446,12 @@ def «std::make_unique(class std::vector<class std::unique_ptr<class clang::ASTC
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«std::unique_ptr<clang::MultiplexConsumer>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 56 "new"); (do let _ ← call (Fn.ext "_ZN5clang17MultiplexConsumerC1ESt6vectorISt10unique_ptrINS_11ASTConsumerESt14default_deleteIS3_EESaIS6_EE") ([q] ++ [(← (do let a1 ← temp 24 false; (do (do let _ ← call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::vector(vector<class std::unique_ptr<class clang::ASTConsumer> > &&)» ([a1] ++ [(← (pure l___args_0 : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt6vectorISt10unique_ptrIN5clang11ASTConsumerESt14default_deleteIS2_EESaIS5_EED1Ev" }); pure a1))]); pure ()); pure q) : M Val))]); pure ()); pushTemp { obj := sret, dtor := some "_ZNSt10unique_ptrIN5clang17MultiplexConsumerESt14default_deleteIS1_EED1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«std::unique_ptr<clang::MultiplexConsumer>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 56 "new"); (do let _ ← call (Fn.ext "_ZN5clang17MultiplexConsumerC1ESt6vectorISt10unique_ptrINS_11ASTConsumerESt14default_deleteIS3_EESaIS6_EE") ([q] ++ [(← (do let a1 ← temp 24 false; (do (do let _ ← call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::vector(vector<class std::unique_ptr<class clang::ASTConsumer> > &&)» ([a1] ++ [(← (pure l___args_0 : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt6vectorISt10unique_ptrIN5clang11ASTConsumerESt14default_deleteIS2_EESaIS5_EED1Ev" }); pure a1))]); pure ()); pure q) : M Val))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::MultiplexConsumer>::~unique_ptr()`, libstdc++/bits/unique_ptr.h:398-406. -/
+/-- `std::unique_ptr<clang::MultiplexConsumer>::~unique_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:393-401. -/
 def «std::unique_ptr<clang::MultiplexConsumer>::~unique_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -472,7 +472,7 @@ def «std::unique_ptr<clang::MultiplexConsumer>::~unique_ptr()» (call : Fn → 
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::InProcessPrintingASTConsumer, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &&)`, libstdc++/bits/unique_ptr.h:380-382. -/
+/-- `std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::InProcessPrintingASTConsumer, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:374-376. -/
 def «std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::InProcessPrintingASTConsumer, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -487,7 +487,7 @@ def «std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::In
       pure ())
     pure ())
 
-/-- `std::make_unique(class std::unique_ptr<class clang::ASTConsumer> &&, class clang::Interpreter &)`, libstdc++/bits/unique_ptr.h:1068-1070. -/
+/-- `std::make_unique(class std::unique_ptr<class clang::ASTConsumer> &&, class clang::Interpreter &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:1083-1085. -/
 def «std::make_unique(class std::unique_ptr<class clang::ASTConsumer> &&, class clang::Interpreter &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -497,12 +497,12 @@ def «std::make_unique(class std::unique_ptr<class clang::ASTConsumer> &&, class
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«std::unique_ptr<clang::InProcessPrintingASTConsumer>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call Fn.«clang::InProcessPrintingASTConsumer::InProcessPrintingASTConsumer(std::unique_ptr<ASTConsumer>, Interpreter &)» ([q] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::ASTConsumer> &&)» ([a1] ++ [(← (pure l___args_0 : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN5clang11ASTConsumerESt14default_deleteIS1_EED1Ev" }); pure a1)), (← (pure l___args_1 : M Val))]); pure ()); pure q) : M Val))]); pure ()); pushTemp { obj := sret, dtor := some "_ZNSt10unique_ptrIN5clang28InProcessPrintingASTConsumerESt14default_deleteIS1_EED1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«std::unique_ptr<clang::InProcessPrintingASTConsumer>::unique_ptr(pointer)» ([sret] ++ [(← ((do let q := (← newBlock 64 "new"); (do let _ ← call Fn.«clang::InProcessPrintingASTConsumer::InProcessPrintingASTConsumer(std::unique_ptr<ASTConsumer>, Interpreter &)» ([q] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::ASTConsumer> &&)» ([a1] ++ [(← (pure l___args_0 : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN5clang11ASTConsumerESt14default_deleteIS1_EED1Ev" }); pure a1)), (← (pure l___args_1 : M Val))]); pure ()); pure q) : M Val))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::InProcessPrintingASTConsumer>::~unique_ptr()`, libstdc++/bits/unique_ptr.h:398-406. -/
+/-- `std::unique_ptr<clang::InProcessPrintingASTConsumer>::~unique_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:393-401. -/
 def «std::unique_ptr<clang::InProcessPrintingASTConsumer>::~unique_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -523,7 +523,7 @@ def «std::unique_ptr<clang::InProcessPrintingASTConsumer>::~unique_ptr()» (cal
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::Module>::~unique_ptr()`, libstdc++/bits/unique_ptr.h:398-406. -/
+/-- `std::unique_ptr<llvm::Module>::~unique_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:393-401. -/
 def «std::unique_ptr<llvm::Module>::~unique_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -544,7 +544,7 @@ def «std::unique_ptr<llvm::Module>::~unique_ptr()» (call : Fn → List Val →
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::FrontendAction>::get()`, libstdc++/bits/unique_ptr.h:468-470. -/
+/-- `std::unique_ptr<clang::FrontendAction>::get()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:471-473. -/
 def «std::unique_ptr<clang::FrontendAction>::get()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -556,7 +556,7 @@ def «std::unique_ptr<clang::FrontendAction>::get()» (call : Fn → List Val �
       pure ())
     pure ())
 
-/-- `llvm::dyn_cast(class clang::Decl *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:655-658. -/
+/-- `llvm::dyn_cast(class clang::Decl *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:655-658. -/
 def «llvm::dyn_cast(class clang::Decl *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -565,12 +565,12 @@ def «llvm::dyn_cast(class clang::Decl *)» (call : Fn → List Val → M Val) (
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::detail::isPresent(class clang::Decl *const &)» [(← (pure l_Val_0 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "dyn_cast on a non-existent value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "detail::isPresent(Val) && \"dyn_cast on a non-existent value\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "decltype(auto) llvm::dyn_cast(From *) [To = clang::TopLevelStmtDecl, From = clang::Decl]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::detail::isPresent(class clang::Decl *const &)» [(← (pure l_Val_0 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "dyn_cast on a non-existent value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "detail::isPresent(Val) && \"dyn_cast on a non-existent value\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (656 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "decltype(auto) llvm::dyn_cast(From *) [To = clang::TopLevelStmtDecl, From = clang::Decl]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::CastInfo<clang::TopLevelStmtDecl, clang::Decl *>::doCastIfPossible(class clang::Decl *const &)» [(← (pure l_Val_0 : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::cast(class clang::Stmt *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:571-574. -/
+/-- `llvm::cast(class clang::Stmt *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:571-574. -/
 def «llvm::cast(class clang::Stmt *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -579,12 +579,12 @@ def «llvm::cast(class clang::Stmt *)» (call : Fn → List Val → M Val) (fuel
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::isa(class clang::Stmt *const &)» [(← (pure l_Val_0 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "cast<Ty>() argument of incompatible type!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isa<To>(Val) && \"cast<Ty>() argument of incompatible type!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "decltype(auto) llvm::cast(From *) [To = clang::Expr, From = clang::Stmt]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::isa(class clang::Stmt *const &)» [(← (pure l_Val_0 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "cast<Ty>() argument of incompatible type!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isa<To>(Val) && \"cast<Ty>() argument of incompatible type!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (572 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "decltype(auto) llvm::cast(From *) [To = clang::Expr, From = clang::Stmt]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::CastInfo<clang::Expr, clang::Stmt *>::doCast(class clang::Stmt *const &)» [(← (pure l_Val_0 : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<clang::Expr *>::~Expected()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:565-571. -/
+/-- `llvm::Expected<clang::Expr *>::~Expected()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:565-571. -/
 def «llvm::Expected<clang::Expr *>::~Expected()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -607,7 +607,7 @@ def «llvm::Expected<clang::Expr *>::~Expected()» (call : Fn → List Val → M
     let _ ← call (Fn.ext "_ZN4llvm8ExpectedIPN5clang4ExprEEUt_D1Ev") [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `llvm::Expected<clang::Expr *>::takeError()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:612-617. -/
+/-- `llvm::Expected<clang::Expr *>::takeError()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:612-617. -/
 def «llvm::Expected<clang::Expr *>::takeError()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := arg args 1
@@ -615,12 +615,12 @@ def «llvm::Expected<clang::Expr *>::takeError()» (call : Fn → List Val → M
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::unique_ptr(unique_ptr<class llvm::ErrorInfoBase> &&)» ([a1] ++ [(← ((do call Fn.«llvm::Expected<clang::Expr *>::getErrorStorage()» ([(← (pure this : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm5ErrorD1Ev" }) else (do (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t2] ++ [])); pure ()); pushTemp { obj := t2, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t2) : M Val)) (0 : Int)) : M Val))]); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm5ErrorD1Ev" })))
+      (fullExpr dtor (do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::unique_ptr(unique_ptr<class llvm::ErrorInfoBase> &&)» ([a1] ++ [(← ((do call Fn.«llvm::Expected<clang::Expr *>::getErrorStorage()» ([(← (pure this : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()) else (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t2] ++ [])); pure ()); pushTemp { obj := t2, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t2) : M Val)) (0 : Int)) : M Val))]); pure ())))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::Expected<clang::Expr *>::operator*()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:632-635. -/
+/-- `llvm::Expected<clang::Expr *>::operator*()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:632-635. -/
 def «llvm::Expected<clang::Expr *>::operator*()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -669,7 +669,7 @@ def «IncrementalAction.cpp:clang::IncrementalAction::IncrementalAction(Compiler
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::FrontendAction>::~unique_ptr()`, libstdc++/bits/unique_ptr.h:398-406. -/
+/-- `std::unique_ptr<clang::FrontendAction>::~unique_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:393-401. -/
 def «std::unique_ptr<clang::FrontendAction>::~unique_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -690,7 +690,7 @@ def «std::unique_ptr<clang::FrontendAction>::~unique_ptr()» (call : Fn → Lis
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::ASTConsumer> &&)`, libstdc++/bits/unique_ptr.h:366-366. -/
+/-- `std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::ASTConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:360-360. -/
 def «std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::ASTConsumer> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -705,7 +705,7 @@ def «std::unique_ptr<clang::ASTConsumer>::unique_ptr(unique_ptr<class clang::AS
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::Module>::unique_ptr()`, libstdc++/bits/unique_ptr.h:304-306. -/
+/-- `std::unique_ptr<llvm::Module>::unique_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:298-300. -/
 def «std::unique_ptr<llvm::Module>::unique_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -719,7 +719,7 @@ def «std::unique_ptr<llvm::Module>::unique_ptr()» (call : Fn → List Val → 
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::Module>::operator=(unique_ptr<class llvm::Module> &&)`, libstdc++/bits/unique_ptr.h:414-414. -/
+/-- `std::unique_ptr<llvm::Module>::operator=(unique_ptr<class llvm::Module> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:409-409. -/
 def «std::unique_ptr<llvm::Module>::operator=(unique_ptr<class llvm::Module> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -733,7 +733,7 @@ def «std::unique_ptr<llvm::Module>::operator=(unique_ptr<class llvm::Module> &&
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::Module>::operator bool()`, libstdc++/bits/unique_ptr.h:486-487. -/
+/-- `std::unique_ptr<llvm::Module>::operator bool()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:489-490. -/
 def «std::unique_ptr<llvm::Module>::operator bool()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -745,7 +745,7 @@ def «std::unique_ptr<llvm::Module>::operator bool()» (call : Fn → List Val �
       pure ())
     pure ())
 
-/-- `std::to_string(unsigned int)`, libstdc++/bits/basic_string.h:4176-4185. -/
+/-- `std::to_string(unsigned int)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:4548-4561. -/
 def «std::to_string(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -754,16 +754,18 @@ def «std::to_string(unsigned int)» (call : Fn → List Val → M Val) (fuel : 
   Cpp.body <| scope dtor (do
     let l___val_0 ← param (arg args 1) (.int 4 false) "__val_0"
     scope dtor (do
-      let l___str_1 ← «local» 32 "__str_1"
-      (fullExpr dtor (do let _ ← call Fn.«std::basic_string<char>::basic_string(size_type, char, const class std::allocator<char> &)» ([l___str_1] ++ [(← ((do pure (Val.int (wrap 8 false (← (← ((do call Fn.«std::__detail::__to_chars_len(unsigned int, int)» [(← ((do load (← (pure l___val_0 : M Val)) (.int 4 false)) : M Val)), (← (pure (Val.int (10 : Int)) : M Val))]) : M Val)).toInt)))) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← ((do let t1 ← temp 1 false; (do (do let _ ← call Fn.«std::allocator<char>::allocator()» ([t1] ++ []); pure ()); pushTemp { obj := t1, dtor := some "_ZNSaIcED1Ev" }); pure t1) : M Val))]); pure ()))
-      pushCleanup { obj := l___str_1, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }
-      let _ ← ((do call Fn.«std::__detail::__to_chars_10_impl(char *, unsigned int, unsigned int)» [(← ((do call Fn.«std::basic_string<char>::operator[](size_type)» ([(← (pure l___str_1 : M Val))] ++ [(← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))])) : M Val)), (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«std::basic_string<char>::size()» ([(← (pure l___str_1 : M Val))] ++ [])) : M Val)).toInt)))) : M Val)), (← ((do load (← (pure l___val_0 : M Val)) (.int 4 false)) : M Val))]) : M Val)
-      (do let _ ← call Fn.«std::basic_string<char>::basic_string(basic_string<char> &&)» ([sret] ++ [(← (pure l___str_1 : M Val))]); pure ())
+      let l___len_1 ← «local» 4 "__len_1"
+      store l___len_1 (.int 4 false) (← ((do call Fn.«std::__detail::__to_chars_len(unsigned int, int)» [(← ((do load (← (pure l___val_0 : M Val)) (.int 4 false)) : M Val)), (← (pure (Val.int (10 : Int)) : M Val))]) : M Val))
+      let l___str_2 ← «local» 32 "__str_2"
+      (do let _ ← call Fn.«std::basic_string<char>::basic_string()» ([l___str_2] ++ []); pure ())
+      pushCleanup { obj := l___str_2, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }
+      let _ ← ((do call Fn.«std::basic_string<char>::__resize_and_overwrite(size_type, class (lambda at /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:4556:41))» ([(← (pure l___str_2 : M Val))] ++ [(← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l___len_1 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val)), (← (do let a1 ← temp 4 false; (do store (← ptrAdd a1 (0 : Int)) (.int 4 false) (← ((do load (← (pure l___val_0 : M Val)) (.int 4 false)) : M Val))); pure a1))])) : M Val)
+      (do let _ ← call Fn.«std::basic_string<char>::basic_string(basic_string<char> &&)» ([sret] ++ [(← (pure l___str_2 : M Val))]); pure ())
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::Module>::unique_ptr(unique_ptr<class llvm::Module> &&)`, libstdc++/bits/unique_ptr.h:366-366. -/
+/-- `std::unique_ptr<llvm::Module>::unique_ptr(unique_ptr<class llvm::Module> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:360-360. -/
 def «std::unique_ptr<llvm::Module>::unique_ptr(unique_ptr<class llvm::Module> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -778,7 +780,7 @@ def «std::unique_ptr<llvm::Module>::unique_ptr(unique_ptr<class llvm::Module> &
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::Module>::unique_ptr(nullptr_t)`, libstdc++/bits/unique_ptr.h:359-361. -/
+/-- `std::unique_ptr<llvm::Module>::unique_ptr(nullptr_t)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:353-355. -/
 def «std::unique_ptr<llvm::Module>::unique_ptr(nullptr_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -793,7 +795,7 @@ def «std::unique_ptr<llvm::Module>::unique_ptr(nullptr_t)» (call : Fn → List
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:197-197. -/
+/-- `std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:191-191. -/
 def «std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::_M_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -805,7 +807,7 @@ def «std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTCon
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::ASTConsumer>::operator()(class clang::ASTConsumer *)`, libstdc++/bits/unique_ptr.h:92-100. -/
+/-- `std::default_delete<clang::ASTConsumer>::operator()(class clang::ASTConsumer *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:86-94. -/
 def «std::default_delete<clang::ASTConsumer>::operator()(class clang::ASTConsumer *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -818,7 +820,7 @@ def «std::default_delete<clang::ASTConsumer>::operator()(class clang::ASTConsum
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::ASTConsumer>::get_deleter()`, libstdc++/bits/unique_ptr.h:474-476. -/
+/-- `std::unique_ptr<clang::ASTConsumer>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:477-479. -/
 def «std::unique_ptr<clang::ASTConsumer>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -830,7 +832,7 @@ def «std::unique_ptr<clang::ASTConsumer>::get_deleter()» (call : Fn → List V
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::ASTConsumer>::get()`, libstdc++/bits/unique_ptr.h:468-470. -/
+/-- `std::unique_ptr<clang::ASTConsumer>::get()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:471-473. -/
 def «std::unique_ptr<clang::ASTConsumer>::get()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -842,7 +844,7 @@ def «std::unique_ptr<clang::ASTConsumer>::get()» (call : Fn → List Val → M
       pure ())
     pure ())
 
-/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_base()`, libstdc++/bits/stl_vector.h:315-315. -/
+/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:321-321. -/
 def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -856,7 +858,7 @@ def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std:
       pure ())
     pure ())
 
-/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::~_Vector_base()`, libstdc++/bits/stl_vector.h:367-371. -/
+/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::~_Vector_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:373-377. -/
 def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::~_Vector_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -869,7 +871,7 @@ def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std:
     let _ ← call Fn.«std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_impl::~_Vector_impl() [implicit]» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `std::_Destroy(class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> *, allocator<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > > &)`, libstdc++/bits/alloc_traits.h:943-949. -/
+/-- `std::_Destroy(class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> *, allocator<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/alloc_traits.h:1040-1046. -/
 def «std::_Destroy(class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> *, allocator<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -884,7 +886,7 @@ def «std::_Destroy(class std::unique_ptr<class clang::ASTConsumer> *, class std
       pure ())
     pure ())
 
-/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_get_Tp_allocator()`, libstdc++/bits/stl_vector.h:300-302. -/
+/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_get_Tp_allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:306-308. -/
 def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_get_Tp_allocator()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -896,7 +898,7 @@ def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std:
       pure ())
     pure ())
 
-/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::emplace_back(class std::unique_ptr<class clang::ASTConsumer> &&)`, libstdc++/bits/stl_vector.h:1304-1308. -/
+/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::emplace_back(class std::unique_ptr<class clang::ASTConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:1439-1443. -/
 def «std::vector<std::unique_ptr<clang::ASTConsumer>>::emplace_back(class std::unique_ptr<class clang::ASTConsumer> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -917,14 +919,14 @@ def «std::vector<std::unique_ptr<clang::ASTConsumer>>::emplace_back(class std::
             pure ())
         else
           (do
-            let _ ← ((do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::_M_realloc_insert(iterator, class std::unique_ptr<class clang::ASTConsumer> &&)» ([(← (pure this : M Val))] ++ [(← (do let a2 ← temp 8 false; (do let _ ← (do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::end()» ([(← (pure this : M Val)), a2] ++ [])); pure ()); pure a2)), (← (pure l___args_0 : M Val))])) : M Val)
+            let _ ← ((do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::_M_realloc_append(class std::unique_ptr<class clang::ASTConsumer> &&)» ([(← (pure this : M Val))] ++ [(← (pure l___args_0 : M Val))])) : M Val)
             pure ())
         pure ())
       throw (.ret (← ((do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::back()» ([(← (pure this : M Val))] ++ [])) : M Val)))
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::MultiplexConsumer> &&)`, libstdc++/bits/unique_ptr.h:241-241. -/
+/-- `std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::MultiplexConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:235-235. -/
 def «std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::MultiplexConsumer> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -940,7 +942,7 @@ def «std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTCon
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::MultiplexConsumer>::release()`, libstdc++/bits/unique_ptr.h:493-495. -/
+/-- `std::unique_ptr<clang::MultiplexConsumer>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:496-498. -/
 def «std::unique_ptr<clang::MultiplexConsumer>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -952,7 +954,7 @@ def «std::unique_ptr<clang::MultiplexConsumer>::release()» (call : Fn → List
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::MultiplexConsumer>::get_deleter()`, libstdc++/bits/unique_ptr.h:474-476. -/
+/-- `std::unique_ptr<clang::MultiplexConsumer>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:477-479. -/
 def «std::unique_ptr<clang::MultiplexConsumer>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -964,7 +966,7 @@ def «std::unique_ptr<clang::MultiplexConsumer>::get_deleter()» (call : Fn → 
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::MultiplexConsumer>::unique_ptr(pointer)`, libstdc++/bits/unique_ptr.h:316-319. -/
+/-- `std::unique_ptr<clang::MultiplexConsumer>::unique_ptr(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:310-313. -/
 def «std::unique_ptr<clang::MultiplexConsumer>::unique_ptr(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -979,7 +981,7 @@ def «std::unique_ptr<clang::MultiplexConsumer>::unique_ptr(pointer)» (call : F
       pure ())
     pure ())
 
-/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::vector(vector<class std::unique_ptr<class clang::ASTConsumer> > &&)`, libstdc++/bits/stl_vector.h:620-620. -/
+/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::vector(vector<class std::unique_ptr<class clang::ASTConsumer> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:650-650. -/
 def «std::vector<std::unique_ptr<clang::ASTConsumer>>::vector(vector<class std::unique_ptr<class clang::ASTConsumer> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -994,7 +996,7 @@ def «std::vector<std::unique_ptr<clang::ASTConsumer>>::vector(vector<class std:
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:197-197. -/
+/-- `std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:191-191. -/
 def «std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::_M_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1006,7 +1008,7 @@ def «std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::MultiplexConsumer>::operator()(class clang::MultiplexConsumer *)`, libstdc++/bits/unique_ptr.h:92-100. -/
+/-- `std::default_delete<clang::MultiplexConsumer>::operator()(class clang::MultiplexConsumer *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:86-94. -/
 def «std::default_delete<clang::MultiplexConsumer>::operator()(class clang::MultiplexConsumer *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1019,7 +1021,7 @@ def «std::default_delete<clang::MultiplexConsumer>::operator()(class clang::Mul
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&)`, libstdc++/bits/unique_ptr.h:241-241. -/
+/-- `std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:235-235. -/
 def «std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1035,7 +1037,7 @@ def «std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTCon
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::InProcessPrintingASTConsumer>::release()`, libstdc++/bits/unique_ptr.h:493-495. -/
+/-- `std::unique_ptr<clang::InProcessPrintingASTConsumer>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:496-498. -/
 def «std::unique_ptr<clang::InProcessPrintingASTConsumer>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1047,7 +1049,7 @@ def «std::unique_ptr<clang::InProcessPrintingASTConsumer>::release()» (call : 
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::InProcessPrintingASTConsumer>::get_deleter()`, libstdc++/bits/unique_ptr.h:474-476. -/
+/-- `std::unique_ptr<clang::InProcessPrintingASTConsumer>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:477-479. -/
 def «std::unique_ptr<clang::InProcessPrintingASTConsumer>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1059,7 +1061,7 @@ def «std::unique_ptr<clang::InProcessPrintingASTConsumer>::get_deleter()» (cal
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::InProcessPrintingASTConsumer>::unique_ptr(pointer)`, libstdc++/bits/unique_ptr.h:316-319. -/
+/-- `std::unique_ptr<clang::InProcessPrintingASTConsumer>::unique_ptr(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:310-313. -/
 def «std::unique_ptr<clang::InProcessPrintingASTConsumer>::unique_ptr(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1074,7 +1076,7 @@ def «std::unique_ptr<clang::InProcessPrintingASTConsumer>::unique_ptr(pointer)�
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:197-197. -/
+/-- `std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:191-191. -/
 def «std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1086,7 +1088,7 @@ def «std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_del
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::InProcessPrintingASTConsumer>::operator()(class clang::InProcessPrintingASTConsumer *)`, libstdc++/bits/unique_ptr.h:92-100. -/
+/-- `std::default_delete<clang::InProcessPrintingASTConsumer>::operator()(class clang::InProcessPrintingASTConsumer *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:86-94. -/
 def «std::default_delete<clang::InProcessPrintingASTConsumer>::operator()(class clang::InProcessPrintingASTConsumer *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1099,7 +1101,7 @@ def «std::default_delete<clang::InProcessPrintingASTConsumer>::operator()(class
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::Module, std::default_delete<llvm::Module>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:197-197. -/
+/-- `std::__uniq_ptr_impl<llvm::Module, std::default_delete<llvm::Module>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:191-191. -/
 def «std::__uniq_ptr_impl<llvm::Module, std::default_delete<llvm::Module>>::_M_ptr() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1111,7 +1113,7 @@ def «std::__uniq_ptr_impl<llvm::Module, std::default_delete<llvm::Module>>::_M_
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::Module>::operator()(class llvm::Module *)`, libstdc++/bits/unique_ptr.h:92-100. -/
+/-- `std::default_delete<llvm::Module>::operator()(class llvm::Module *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:86-94. -/
 def «std::default_delete<llvm::Module>::operator()(class llvm::Module *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1124,7 +1126,7 @@ def «std::default_delete<llvm::Module>::operator()(class llvm::Module *)» (cal
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::Module>::get_deleter()`, libstdc++/bits/unique_ptr.h:474-476. -/
+/-- `std::unique_ptr<llvm::Module>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:477-479. -/
 def «std::unique_ptr<llvm::Module>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1136,7 +1138,7 @@ def «std::unique_ptr<llvm::Module>::get_deleter()» (call : Fn → List Val →
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::FrontendAction, std::default_delete<clang::FrontendAction>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:199-199. -/
+/-- `std::__uniq_ptr_impl<clang::FrontendAction, std::default_delete<clang::FrontendAction>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:193-193. -/
 def «std::__uniq_ptr_impl<clang::FrontendAction, std::default_delete<clang::FrontendAction>>::_M_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1148,7 +1150,7 @@ def «std::__uniq_ptr_impl<clang::FrontendAction, std::default_delete<clang::Fro
       pure ())
     pure ())
 
-/-- `llvm::detail::isPresent(class clang::Decl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:623-626. -/
+/-- `llvm::detail::isPresent(class clang::Decl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:623-626. -/
 def «llvm::detail::isPresent(class clang::Decl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1161,7 +1163,7 @@ def «llvm::detail::isPresent(class clang::Decl *const &)» (call : Fn → List 
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::TopLevelStmtDecl, clang::Decl *>::doCastIfPossible(class clang::Decl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:492-496. -/
+/-- `llvm::CastInfo<clang::TopLevelStmtDecl, clang::Decl *>::doCastIfPossible(class clang::Decl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:492-496. -/
 def «llvm::CastInfo<clang::TopLevelStmtDecl, clang::Decl *>::doCastIfPossible(class clang::Decl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1182,7 +1184,7 @@ def «llvm::CastInfo<clang::TopLevelStmtDecl, clang::Decl *>::doCastIfPossible(c
       pure ())
     pure ())
 
-/-- `llvm::isa(class clang::Stmt *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:547-549. -/
+/-- `llvm::isa(class clang::Stmt *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:547-549. -/
 def «llvm::isa(class clang::Stmt *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1195,7 +1197,7 @@ def «llvm::isa(class clang::Stmt *const &)» (call : Fn → List Val → M Val)
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::Expr, clang::Stmt *>::doCast(class clang::Stmt *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:481-485. -/
+/-- `llvm::CastInfo<clang::Expr, clang::Stmt *>::doCast(class clang::Stmt *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:481-485. -/
 def «llvm::CastInfo<clang::Expr, clang::Stmt *>::doCast(class clang::Stmt *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1208,7 +1210,7 @@ def «llvm::CastInfo<clang::Expr, clang::Stmt *>::doCast(class clang::Stmt *cons
       pure ())
     pure ())
 
-/-- `llvm::Expected<clang::Expr *>::assertIsChecked()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:727-732. -/
+/-- `llvm::Expected<clang::Expr *>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
 def «llvm::Expected<clang::Expr *>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1220,7 +1222,7 @@ def «llvm::Expected<clang::Expr *>::assertIsChecked()» (call : Fn → List Val
       pure ())
     pure ())
 
-/-- `llvm::Expected<clang::Expr *>::getStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:685-688. -/
+/-- `llvm::Expected<clang::Expr *>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
 def «llvm::Expected<clang::Expr *>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1228,12 +1230,12 @@ def «llvm::Expected<clang::Expr *>::getStorage()» (call : Fn → List Val → 
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "storage_type *llvm::Expected<clang::Expr *>::getStorage() [T = clang::Expr *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (686 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "storage_type *llvm::Expected<clang::Expr *>::getStorage() [T = clang::Expr *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<clang::Expr *>::getErrorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:695-698. -/
+/-- `llvm::Expected<clang::Expr *>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
 def «llvm::Expected<clang::Expr *>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1241,12 +1243,12 @@ def «llvm::Expected<clang::Expr *>::getErrorStorage()» (call : Fn → List Val
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "error_type *llvm::Expected<clang::Expr *>::getErrorStorage() [T = clang::Expr *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (696 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "error_type *llvm::Expected<clang::Expr *>::getErrorStorage() [T = clang::Expr *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::ErrorAsOutParameter::ErrorAsOutParameter(Error *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:1163-1167. -/
+/-- `llvm::ErrorAsOutParameter::ErrorAsOutParameter(Error *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:1163-1167. -/
 def «llvm::ErrorAsOutParameter::ErrorAsOutParameter(Error *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1267,7 +1269,7 @@ def «llvm::ErrorAsOutParameter::ErrorAsOutParameter(Error *)» (call : Fn → L
       pure ())
     pure ())
 
-/-- `llvm::ErrorAsOutParameter::~ErrorAsOutParameter()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:1173-1177. -/
+/-- `llvm::ErrorAsOutParameter::~ErrorAsOutParameter()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:1173-1177. -/
 def «llvm::ErrorAsOutParameter::~ErrorAsOutParameter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1286,7 +1288,7 @@ def «llvm::ErrorAsOutParameter::~ErrorAsOutParameter()» (call : Fn → List Va
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::FrontendAction>::unique_ptr()`, libstdc++/bits/unique_ptr.h:304-306. -/
+/-- `std::unique_ptr<clang::FrontendAction>::unique_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:298-300. -/
 def «std::unique_ptr<clang::FrontendAction>::unique_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1300,7 +1302,7 @@ def «std::unique_ptr<clang::FrontendAction>::unique_ptr()» (call : Fn → List
       pure ())
     pure ())
 
-/-- `llvm::createStringError(std::errc, const char *, const enum clang::frontend::ActionKind &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:1349-1352. -/
+/-- `llvm::createStringError(std::errc, const char *, const enum clang::frontend::ActionKind &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:1349-1352. -/
 def «llvm::createStringError(std::errc, const char *, const enum clang::frontend::ActionKind &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1311,12 +1313,12 @@ def «llvm::createStringError(std::errc, const char *, const enum clang::fronten
     let l_EC_0 ← param (arg args 1) (.int 4 true) "EC_0"
     let l_Fmt_1 ← param (arg args 2) .ptr "Fmt_1"
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::createStringError(std::error_code, const char *, const enum clang::frontend::ActionKind &)» ([sret] ++ [(← (do let a1 ← temp 16 false; (do let _ ← (do call Fn.«std::make_error_code(errc)» ([a1] ++ [(← ((do load (← (pure l_EC_0 : M Val)) (.int 4 true)) : M Val))])); pure ()); pure a1)), (← ((do load (← (pure l_Fmt_1 : M Val)) .ptr) : M Val)), (← (pure l_Vals_2 : M Val))])); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+      (fullExpr dtor (do let _ ← (do call Fn.«llvm::createStringError(std::error_code, const char *, const enum clang::frontend::ActionKind &)» ([sret] ++ [(← (do let a1 ← temp 16 false; (do let _ ← (do call Fn.«std::make_error_code(errc)» ([a1] ++ [(← ((do load (← (pure l_EC_0 : M Val)) (.int 4 true)) : M Val))])); pure ()); pure a1)), (← ((do load (← (pure l_Fmt_1 : M Val)) .ptr) : M Val)), (← (pure l_Vals_2 : M Val))])); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::FrontendAction>::unique_ptr(unique_ptr<class clang::FrontendAction> &&)`, libstdc++/bits/unique_ptr.h:366-366. -/
+/-- `std::unique_ptr<clang::FrontendAction>::unique_ptr(unique_ptr<class clang::FrontendAction> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:360-360. -/
 def «std::unique_ptr<clang::FrontendAction>::unique_ptr(unique_ptr<class clang::FrontendAction> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1331,7 +1333,7 @@ def «std::unique_ptr<clang::FrontendAction>::unique_ptr(unique_ptr<class clang:
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::FrontendAction>::operator=(unique_ptr<class clang::FrontendAction> &&)`, libstdc++/bits/unique_ptr.h:414-414. -/
+/-- `std::unique_ptr<clang::FrontendAction>::operator=(unique_ptr<class clang::FrontendAction> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:409-409. -/
 def «std::unique_ptr<clang::FrontendAction>::operator=(unique_ptr<class clang::FrontendAction> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1345,7 +1347,7 @@ def «std::unique_ptr<clang::FrontendAction>::operator=(unique_ptr<class clang::
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::FrontendAction>::reset(pointer)`, libstdc++/bits/unique_ptr.h:504-510. -/
+/-- `std::unique_ptr<clang::FrontendAction>::reset(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:507-513. -/
 def «std::unique_ptr<clang::FrontendAction>::reset(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1358,7 +1360,7 @@ def «std::unique_ptr<clang::FrontendAction>::reset(pointer)» (call : Fn → Li
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::FrontendAction, std::default_delete<clang::FrontendAction>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:197-197. -/
+/-- `std::__uniq_ptr_impl<clang::FrontendAction, std::default_delete<clang::FrontendAction>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:191-191. -/
 def «std::__uniq_ptr_impl<clang::FrontendAction, std::default_delete<clang::FrontendAction>>::_M_ptr() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1370,7 +1372,7 @@ def «std::__uniq_ptr_impl<clang::FrontendAction, std::default_delete<clang::Fro
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::FrontendAction>::operator()(class clang::FrontendAction *)`, libstdc++/bits/unique_ptr.h:92-100. -/
+/-- `std::default_delete<clang::FrontendAction>::operator()(class clang::FrontendAction *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:86-94. -/
 def «std::default_delete<clang::FrontendAction>::operator()(class clang::FrontendAction *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1383,7 +1385,7 @@ def «std::default_delete<clang::FrontendAction>::operator()(class clang::Fronte
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::FrontendAction>::get_deleter()`, libstdc++/bits/unique_ptr.h:474-476. -/
+/-- `std::unique_ptr<clang::FrontendAction>::get_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:477-479. -/
 def «std::unique_ptr<clang::FrontendAction>::get_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1395,7 +1397,7 @@ def «std::unique_ptr<clang::FrontendAction>::get_deleter()» (call : Fn → Lis
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_data(__uniq_ptr_data<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > &&)`, libstdc++/bits/unique_ptr.h:242-242. -/
+/-- `std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_data(__uniq_ptr_data<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:236-236. -/
 def «std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_data(__uniq_ptr_data<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1410,7 +1412,7 @@ def «std::__uniq_ptr_data<clang::ASTConsumer, std::default_delete<clang::ASTCon
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::__uniq_ptr_data()`, libstdc++/bits/unique_ptr.h:239-239. -/
+/-- `std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::__uniq_ptr_data()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:233-233. -/
 def «std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::__uniq_ptr_data() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1424,7 +1426,7 @@ def «std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::__u
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::operator=(__uniq_ptr_data<class llvm::Module, struct std::default_delete<class llvm::Module> > &&)`, libstdc++/bits/unique_ptr.h:243-243. -/
+/-- `std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::operator=(__uniq_ptr_data<class llvm::Module, struct std::default_delete<class llvm::Module> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:237-237. -/
 def «std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::operator=(__uniq_ptr_data<class llvm::Module, struct std::default_delete<class llvm::Module> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1438,24 +1440,7 @@ def «std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::ope
       pure ())
     pure ())
 
-/-- `std::basic_string<char>::basic_string(size_type, char, const class std::allocator<char> &)`, libstdc++/bits/basic_string.h:664-666. -/
-def «std::basic_string<char>::basic_string(size_type, char, const class std::allocator<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l___a_2 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l___n_0 ← param (arg args 1) (.int 8 false) "__n_0"
-    let l___c_1 ← param (arg args 2) (.int 1 true) "__c_1"
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«std::basic_string<char>::_Alloc_hider::_Alloc_hider(pointer, const class std::allocator<char> &)» ([m1] ++ [(← ((do call Fn.«std::basic_string<char>::_M_local_data()» ([(← (pure this : M Val))] ++ [])) : M Val)), (← (pure l___a_2 : M Val))]); pure ())
-    scope dtor (do
-      let _ ← ((do call (Fn.ext "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE12_M_constructEmc") ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l___n_0 : M Val)) (.int 8 false)) : M Val)), (← ((do load (← (pure l___c_1 : M Val)) (.int 1 true)) : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `std::__detail::__to_chars_len(unsigned int, int)`, libstdc++/bits/charconv.h:54-74. -/
+/-- `std::__detail::__to_chars_len(unsigned int, int)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/charconv.h:56-76. -/
 def «std::__detail::__to_chars_len(unsigned int, int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1518,54 +1503,53 @@ def «std::__detail::__to_chars_len(unsigned int, int)» (call : Fn → List Val
       pure ())
     pure ())
 
-/-- `std::__detail::__to_chars_10_impl(char *, unsigned int, unsigned int)`, libstdc++/bits/charconv.h:80-110. -/
-def «std::__detail::__to_chars_10_impl(char *, unsigned int, unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
+/-- `std::basic_string<char>::__resize_and_overwrite(size_type, class (lambda at /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:4556:41))`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:1267-1268. -/
+def «std::basic_string<char>::__resize_and_overwrite(size_type, class (lambda at /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:4556:41))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
   let sret := Val.null
+  let l___op_1 := arg args 2
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let l___first_0 ← param (arg args 0) .ptr "__first_0"
-    let l___len_1 ← param (arg args 1) (.int 4 false) "__len_1"
-    let l___val_2 ← param (arg args 2) (.int 4 false) "__val_2"
+    let l___n_0 ← param (arg args 1) (.int 8 false) "__n_0"
     scope dtor (do
-      let l___digits_3 ← «local» 201 "__digits_3"
-      memcpy l___digits_3 (← strLit "00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899") 201
-      let l___pos_4 ← «local» 4 "__pos_4"
-      store l___pos_4 (.int 4 false) (← ((do let a ← ((do load (← (pure l___len_1 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
+      let _ ← ((do call Fn.«std::basic_string<char>::reserve(size_type)» ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l___n_0 : M Val)) (.int 8 false)) : M Val))])) : M Val)
+      let l___p_2 ← «local» 8 "__p_2"
+      store l___p_2 .ptr (← ((do call Fn.«std::basic_string<char>::_M_data()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l___term_3 ← «local» 16 "__term_3"
+      (do store (← ptrAdd l___term_3 0) .ptr (← (pure this : M Val)); store (← ptrAdd l___term_3 8) (.int 8 false) (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
+      pushCleanup { obj := l___term_3, dtor := some "_ZZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE22__resize_and_overwriteIZNS_9to_stringEjEUlPcmE_EEvmT_EN11_TerminatorD1Ev" }
+      let l___r_4 ← «local» 8 "__r_4"
+      store l___r_4 (.int 8 false) (← ((do call Fn.«std::to_string(unsigned int)::(lambda)::operator()(char *, size_t)» ([(← (pure l___op_1 : M Val))] ++ [(← ((do let a ← ((do load (← (pure l___p_2 : M Val)) .ptr) : M Val); let b ← (pure (Val.int (0 : Int)) : M Val); (do ptrAdd a ((← b.toInt) * 1))) : M Val)), (← ((do let a ← ((do load (← (pure l___n_0 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val))
+      pure ()
+      let _ ← ((do let v ← ((do load (← (pure l___r_4 : M Val)) (.int 8 false)) : M Val); let p ← ((do ptrAdd (← (pure l___term_3 : M Val)) (8 : Int)) : M Val); store p (.int 8 false) v; pure p) : M Val)
       scope dtor (do
-        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___val_2 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (100 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) >= (← b.toInt))))) : M Val)))
+        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l___term_3 : M Val)) (8 : Int)) : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← (pure l___n_0 : M Val)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then
           (do
-            scope dtor (do
-              let l___num_5 ← «local» 4 "__num_5"
-              store l___num_5 (.int 4 false) (← ((do let a ← ((do let a ← ((do load (← (pure l___val_2 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (100 : Int)) : M Val)).toInt)))) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 4 false (Int.tmod (← a.toInt) y))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (2 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * (← b.toInt)))))) : M Val))
-              let _ ← ((do let v ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (100 : Int)) : M Val)).toInt)))) : M Val); let p ← (pure l___val_2 : M Val); let old ← load p (.int 4 false); let n ← (do let y ← v.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 4 false (Int.tdiv (← old.toInt) y)))); let n ← (do pure (Val.int (wrap 4 false (← n.toInt)))); store p (.int 4 false) n; pure p) : M Val)
-              let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l___digits_3 : M Val)) ((← (← ((do let a ← ((do load (← (pure l___num_5 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val)).toInt) * 1)) : M Val)) (.int 1 true)) : M Val); let p ← ((do ptrAdd (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l___pos_4 : M Val)) (.int 4 false)) : M Val)).toInt) * 1)) : M Val); store p (.int 1 true) v; pure p) : M Val)
-              let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l___digits_3 : M Val)) ((← (← ((do load (← (pure l___num_5 : M Val)) (.int 4 false)) : M Val)).toInt) * 1)) : M Val)) (.int 1 true)) : M Val); let p ← ((do ptrAdd (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)) ((← (← ((do let a ← ((do load (← (pure l___pos_4 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val)).toInt) * 1)) : M Val); store p (.int 1 true) v; pure p) : M Val)
-              let _ ← ((do let v ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (2 : Int)) : M Val)).toInt)))) : M Val); let p ← (pure l___pos_4 : M Val); let old ← load p (.int 4 false); let n ← (do pure (Val.int (wrap 4 false ((← old.toInt) - (← v.toInt))))); let n ← (do pure (Val.int (wrap 4 false (← n.toInt)))); store p (.int 4 false) n; pure p) : M Val)
-              pure ())
-            pure ())
-          (pure ()) (doFirst := false)
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do let a ← ((do load (← (pure l___val_2 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (10 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) >= (← b.toInt))))) : M Val))) then
-          (do
-            scope dtor (do
-              let l___num_6 ← «local» 4 "__num_6"
-              store l___num_6 (.int 4 false) (← ((do let a ← ((do load (← (pure l___val_2 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (2 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * (← b.toInt)))))) : M Val))
-              let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l___digits_3 : M Val)) ((← (← ((do let a ← ((do load (← (pure l___num_6 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val)).toInt) * 1)) : M Val)) (.int 1 true)) : M Val); let p ← ((do ptrAdd (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)) ((← (← (pure (Val.int (1 : Int)) : M Val)).toInt) * 1)) : M Val); store p (.int 1 true) v; pure p) : M Val)
-              let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l___digits_3 : M Val)) ((← (← ((do load (← (pure l___num_6 : M Val)) (.int 4 false)) : M Val)).toInt) * 1)) : M Val)) (.int 1 true)) : M Val); let p ← ((do ptrAdd (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)) ((← (← (pure (Val.int (0 : Int)) : M Val)).toInt) * 1)) : M Val); store p (.int 1 true) v; pure p) : M Val)
-              pure ())
+            let _ ← ((do call (Fn.ext "__builtin_unreachable") []) : M Val)
             pure ())
         else
-          (do
-            let _ ← ((do let v ← ((do pure (Val.int (wrap 1 true (← (← ((do let a ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (48 : Int)) : M Val)).toInt)))) : M Val); let b ← ((do load (← (pure l___val_2 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)) ((← (← (pure (Val.int (0 : Int)) : M Val)).toInt) * 1)) : M Val); store p (.int 1 true) v; pure p) : M Val)
-            pure ())
+          pure ()
         pure ())
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::__uniq_ptr_data(__uniq_ptr_data<class llvm::Module, struct std::default_delete<class llvm::Module> > &&)`, libstdc++/bits/unique_ptr.h:242-242. -/
+/-- `std::to_string(unsigned int)::(lambda)::operator()(char *, size_t)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:4556-4559. -/
+def «std::to_string(unsigned int)::(lambda)::operator()(char *, size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___p_0 ← param (arg args 1) .ptr "__p_0"
+    let l___n_1 ← param (arg args 2) (.int 8 false) "__n_1"
+    scope dtor (do
+      let _ ← ((do call Fn.«std::__detail::__to_chars_10_impl(char *, unsigned int, unsigned int)» [(← ((do load (← (pure l___p_0 : M Val)) .ptr) : M Val)), (← ((do pure (Val.int (wrap 4 false (← (← ((do load (← (pure l___n_1 : M Val)) (.int 8 false)) : M Val)).toInt)))) : M Val)), (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)
+      throw (.ret (← ((do load (← (pure l___n_1 : M Val)) (.int 8 false)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::__uniq_ptr_data(__uniq_ptr_data<class llvm::Module, struct std::default_delete<class llvm::Module> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:236-236. -/
 def «std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::__uniq_ptr_data(__uniq_ptr_data<class llvm::Module, struct std::default_delete<class llvm::Module> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1580,7 +1564,7 @@ def «std::__uniq_ptr_data<llvm::Module, std::default_delete<llvm::Module>>::__u
       pure ())
     pure ())
 
-/-- `std::get(tuple<class clang::ASTConsumer *, struct std::default_delete<class clang::ASTConsumer> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class clang::ASTConsumer *, struct std::default_delete<class clang::ASTConsumer> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class clang::ASTConsumer *, struct std::default_delete<class clang::ASTConsumer> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1593,7 +1577,7 @@ def «std::get(tuple<class clang::ASTConsumer *, struct std::default_delete<clas
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::_M_deleter()`, libstdc++/bits/unique_ptr.h:201-201. -/
+/-- `std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::_M_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:195-195. -/
 def «std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::_M_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1605,7 +1589,7 @@ def «std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTCon
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::_M_ptr()`, libstdc++/bits/unique_ptr.h:199-199. -/
+/-- `std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::_M_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:193-193. -/
 def «std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::_M_ptr() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1617,7 +1601,7 @@ def «std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTCon
       pure ())
     pure ())
 
-/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_impl::_Vector_impl()`, libstdc++/bits/stl_vector.h:137-143. -/
+/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_impl::_Vector_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:143-149. -/
 def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_impl::_Vector_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1633,7 +1617,7 @@ def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std:
       pure ())
     pure ())
 
-/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_impl::~_Vector_impl()`, libstdc++/bits/stl_vector.h:133-133. -/
+/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_impl::~_Vector_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:139-139. -/
 def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_impl::~_Vector_impl() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1646,7 +1630,7 @@ def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std:
     let _ ← call Fn.«std::allocator<std::unique_ptr<clang::ASTConsumer>>::~allocator()» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_deallocate(pointer, size_t)`, libstdc++/bits/stl_vector.h:385-391. -/
+/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_deallocate(pointer, size_t)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:391-397. -/
 def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_deallocate(pointer, size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1667,7 +1651,7 @@ def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std:
       pure ())
     pure ())
 
-/-- `std::_Destroy(class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> *)`, libstdc++/bits/stl_construct.h:181-197. -/
+/-- `std::_Destroy(class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_construct.h:201-222. -/
 def «std::_Destroy(class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1677,11 +1661,17 @@ def «std::_Destroy(class std::unique_ptr<class clang::ASTConsumer> *, class std
     let l___first_0 ← param (arg args 0) .ptr "__first_0"
     let l___last_1 ← param (arg args 1) .ptr "__last_1"
     scope dtor (do
-      let _ ← ((do call Fn.«std::_Destroy_aux<false>::__destroy(class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> *)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val))]) : M Val)
+      scope dtor (do
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            let _ ← ((do call Fn.«std::_Destroy(class std::unique_ptr<class clang::ASTConsumer> *)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))]) : M Val)
+            pure ())
+          (do let _ ← ((do let p1 ← (pure l___first_0 : M Val); store p1 .ptr (← ptrAdd (← load p1 .ptr) (8 : Int)); pure p1) : M Val); pure ()) (doFirst := false)
+        pure ())
       pure ())
     pure ())
 
-/-- `std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>::construct(allocator_type &, class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> &&)`, libstdc++/bits/alloc_traits.h:531-542. -/
+/-- `std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>::construct(allocator_type &, class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/alloc_traits.h:663-680. -/
 def «std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>::construct(allocator_type &, class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1696,60 +1686,54 @@ def «std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>
       pure ())
     pure ())
 
-/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::_M_realloc_insert(iterator, class std::unique_ptr<class clang::ASTConsumer> &&)`, libstdc++/bits/stl_vector.h:1872-1873. -/
-def «std::vector<std::unique_ptr<clang::ASTConsumer>>::_M_realloc_insert(iterator, class std::unique_ptr<class clang::ASTConsumer> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::_M_realloc_append(class std::unique_ptr<class clang::ASTConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:2173-2174. -/
+def «std::vector<std::unique_ptr<clang::ASTConsumer>>::_M_realloc_append(class std::unique_ptr<class clang::ASTConsumer> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
-  let l___position_0 := arg args 1
-  let l___args_1 := arg args 2
+  let l___args_0 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let l___len_2 ← «local» 8 "__len_2"
-      store l___len_2 (.int 8 false) (← ((do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::_M_check_len(size_type, const char *)» ([(← (pure this : M Val))] ++ [(← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "vector::_M_realloc_insert"))])) : M Val))
-      let l___old_start_3 ← «local» 8 "__old_start_3"
-      store l___old_start_3 .ptr (← ((do load (← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) .ptr) : M Val))
-      let l___old_finish_4 ← «local» 8 "__old_finish_4"
-      store l___old_finish_4 .ptr (← ((do load (← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (8 : Int)) : M Val)) .ptr) : M Val))
-      let l___elems_before_5 ← «local» 8 "__elems_before_5"
-      store l___elems_before_5 (.int 8 false) (← (fullExpr dtor ((do pure (Val.int (wrap 8 false (← (← ((do call Fn.«__gnu_cxx::operator-(const __normal_iterator<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > *, class std::vector<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> >, class std::allocator<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > > > > &, const __normal_iterator<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > *, class std::vector<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> >, class std::allocator<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > > > > &)» [(← (pure l___position_0 : M Val)), (← ((do let t1 ← temp 8 false; (do let _ ← (do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::begin()» ([(← (pure this : M Val)), t1] ++ [])); pure ()); pure t1) : M Val))]) : M Val)).toInt)))) : M Val)))
-      let l___new_start_6 ← «local» 8 "__new_start_6"
-      store l___new_start_6 .ptr (← ((do call Fn.«std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_allocate(size_t)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do load (← (pure l___len_2 : M Val)) (.int 8 false)) : M Val))])) : M Val))
-      let l___new_finish_7 ← «local» 8 "__new_finish_7"
-      store l___new_finish_7 .ptr (← ((do load (← (pure l___new_start_6 : M Val)) .ptr) : M Val))
+      let l___len_1 ← «local» 8 "__len_1"
+      store l___len_1 (.int 8 false) (← ((do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::_M_check_len(size_type, const char *)» ([(← (pure this : M Val))] ++ [(← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "vector::_M_realloc_append"))])) : M Val))
       scope dtor (do
-        let _ ← ((do call Fn.«std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>::construct(allocator_type &, class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> &&)» [(← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)), (← ((do let a ← ((do load (← (pure l___new_start_6 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___elems_before_5 : M Val)) (.int 8 false)) : M Val); (do ptrAdd a ((← b.toInt) * 8))) : M Val)), (← (pure l___args_1 : M Val))]) : M Val)
-        let _ ← ((do let v ← (pure Val.null : M Val); let p ← (pure l___new_finish_7 : M Val); store p .ptr v; pure p) : M Val)
-        scope dtor (do
-          let _ ← ((do let v ← ((do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::_S_relocate(pointer, pointer, pointer, _Tp_alloc_type &)» [(← ((do load (← (pure l___old_start_3 : M Val)) .ptr) : M Val)), (← ((do load (← ((do call Fn.«__gnu_cxx::__normal_iterator<std::unique_ptr<clang::ASTConsumer> *, std::vector<std::unique_ptr<clang::ASTConsumer>>>::base()» ([(← (pure l___position_0 : M Val))] ++ [])) : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___new_start_6 : M Val)) .ptr) : M Val)), (← ((do call Fn.«std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_get_Tp_allocator()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))]) : M Val); let p ← (pure l___new_finish_7 : M Val); store p .ptr v; pure p) : M Val)
-          let _ ← ((do let p2 ← (pure l___new_finish_7 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (8 : Int)); pure p2) : M Val)
-          let _ ← ((do let v ← ((do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::_S_relocate(pointer, pointer, pointer, _Tp_alloc_type &)» [(← ((do load (← ((do call Fn.«__gnu_cxx::__normal_iterator<std::unique_ptr<clang::ASTConsumer> *, std::vector<std::unique_ptr<clang::ASTConsumer>>>::base()» ([(← (pure l___position_0 : M Val))] ++ [])) : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___old_finish_4 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___new_finish_7 : M Val)) .ptr) : M Val)), (← ((do call Fn.«std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_get_Tp_allocator()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))]) : M Val); let p ← (pure l___new_finish_7 : M Val); store p .ptr v; pure p) : M Val)
-          pure ())
+        if (← truthy (← ((do let a ← ((do load (← (pure l___len_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then
+          (do
+            let _ ← ((do call (Fn.ext "__builtin_unreachable") []) : M Val)
+            pure ())
+        else
+          pure ()
         pure ())
-      pure ()
-      pure ()
-      let _ ← ((do call Fn.«std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_deallocate(pointer, size_t)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do load (← (pure l___old_start_3 : M Val)) .ptr) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do load (← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (16 : Int)) : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___old_start_3 : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 8)))) : M Val)).toInt)))) : M Val))])) : M Val)
-      let _ ← ((do let v ← ((do load (← (pure l___new_start_6 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      let _ ← ((do let v ← ((do load (← (pure l___new_finish_7 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l___new_start_6 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___len_2 : M Val)) (.int 8 false)) : M Val); (do ptrAdd a ((← b.toInt) * 8))) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (16 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let l___old_start_2 ← «local» 8 "__old_start_2"
+      store l___old_start_2 .ptr (← ((do load (← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) .ptr) : M Val))
+      let l___old_finish_3 ← «local» 8 "__old_finish_3"
+      store l___old_finish_3 .ptr (← ((do load (← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (8 : Int)) : M Val)) .ptr) : M Val))
+      let l___elems_4 ← «local» 8 "__elems_4"
+      store l___elems_4 (.int 8 false) (← (fullExpr dtor ((do pure (Val.int (wrap 8 false (← (← ((do call Fn.«__gnu_cxx::operator-(const __normal_iterator<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > *, class std::vector<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> >, class std::allocator<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > > > > &, const __normal_iterator<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > *, class std::vector<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> >, class std::allocator<class std::unique_ptr<class clang::ASTConsumer, struct std::default_delete<class clang::ASTConsumer> > > > > &)» [(← ((do let t1 ← temp 8 false; (do let _ ← (do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::end()» ([(← (pure this : M Val)), t1] ++ [])); pure ()); pure t1) : M Val)), (← ((do let t2 ← temp 8 false; (do let _ ← (do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::begin()» ([(← (pure this : M Val)), t2] ++ [])); pure ()); pure t2) : M Val))]) : M Val)).toInt)))) : M Val)))
+      let l___new_start_5 ← «local» 8 "__new_start_5"
+      store l___new_start_5 .ptr (← ((do call Fn.«std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_allocate(size_t)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do load (← (pure l___len_1 : M Val)) (.int 8 false)) : M Val))])) : M Val))
+      let l___new_finish_6 ← «local» 8 "__new_finish_6"
+      store l___new_finish_6 .ptr (← ((do load (← (pure l___new_start_5 : M Val)) .ptr) : M Val))
+      scope dtor (do
+        let l___guard_7 ← «local» 24 "__guard_7"
+        (do let _ ← call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::_Guard_alloc::_Guard_alloc(pointer, size_type, _Base &)» ([l___guard_7] ++ [(← ((do load (← (pure l___new_start_5 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___len_1 : M Val)) (.int 8 false)) : M Val)), (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))]); pure ())
+        pushCleanup { obj := l___guard_7, dtor := some "_ZNSt6vectorISt10unique_ptrIN5clang11ASTConsumerESt14default_deleteIS2_EESaIS5_EE12_Guard_allocD1Ev" }
+        let _ ← ((do call Fn.«std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>::construct(allocator_type &, class std::unique_ptr<class clang::ASTConsumer> *, class std::unique_ptr<class clang::ASTConsumer> &&)» [(← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)), (← ((do call Fn.«std::__to_address(class std::unique_ptr<class clang::ASTConsumer> *)» [(← ((do let a ← ((do load (← (pure l___new_start_5 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___elems_4 : M Val)) (.int 8 false)) : M Val); (do ptrAdd a ((← b.toInt) * 8))) : M Val))]) : M Val)), (← (pure l___args_0 : M Val))]) : M Val)
+        scope dtor (do
+          let _ ← ((do let v ← ((do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::_S_relocate(pointer, pointer, pointer, _Tp_alloc_type &)» [(← ((do load (← (pure l___old_start_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___old_finish_3 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___new_start_5 : M Val)) .ptr) : M Val)), (← ((do call Fn.«std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_M_get_Tp_allocator()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))]) : M Val); let p ← (pure l___new_finish_6 : M Val); store p .ptr v; pure p) : M Val)
+          let _ ← ((do let p3 ← (pure l___new_finish_6 : M Val); store p3 .ptr (← ptrAdd (← load p3 .ptr) (8 : Int)); pure p3) : M Val)
+          pure ())
+        let _ ← ((do let v ← ((do load (← (pure l___old_start_2 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure l___guard_7 : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+        let _ ← ((do let v ← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do load (← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (16 : Int)) : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___old_start_2 : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 8)))) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← (pure l___guard_7 : M Val)) (8 : Int)) : M Val); store p (.int 8 false) v; pure p) : M Val)
+        pure ())
+      let _ ← ((do let v ← ((do load (← (pure l___new_start_5 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do load (← (pure l___new_finish_6 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l___new_start_5 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___len_1 : M Val)) (.int 8 false)) : M Val); (do ptrAdd a ((← b.toInt) * 8))) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (16 : Int)) : M Val); store p .ptr v; pure p) : M Val)
       pure ())
     pure ())
 
-/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::end()`, libstdc++/bits/stl_vector.h:891-894. -/
-def «std::vector<std::unique_ptr<clang::ASTConsumer>>::end()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (do let _ ← call Fn.«__gnu_cxx::__normal_iterator<std::unique_ptr<clang::ASTConsumer> *, std::vector<std::unique_ptr<clang::ASTConsumer>>>::__normal_iterator(class std::unique_ptr<class clang::ASTConsumer> *const &)» ([sret] ++ [(← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (8 : Int)) : M Val))]); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::back()`, libstdc++/bits/stl_vector.h:1231-1237. -/
+/-- `std::vector<std::unique_ptr<clang::ASTConsumer>>::back()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:1366-1372. -/
 def «std::vector<std::unique_ptr<clang::ASTConsumer>>::back()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1757,12 +1741,27 @@ def «std::vector<std::unique_ptr<clang::ASTConsumer>>::back()» (call : Fn → 
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      pure ()
+      scope dtor (do
+        loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
+          (do
+            scope dtor (do
+              scope dtor (do
+                if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_expect") [(← ((do pure (Val.int (wrap 8 true (← (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::empty()» ([(← (pure this : M Val))] ++ [])) : M Val)))))) : M Val)))))) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int 0) : M Val)).toInt)))) : M Val))]) : M Val))))) : M Val))) then
+                  (do
+                    let _ ← ((do call (Fn.ext "_ZSt21__glibcxx_assert_failPKciS0_S0_") [(← (strLit "/opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h")), (← (pure (Val.int (1370 : Int)) : M Val)), (← (strLit "reference std::vector<std::unique_ptr<clang::ASTConsumer>>::back() [_Tp = std::unique_ptr<clang::ASTConsumer>, _Alloc = std::allocator<std::unique_ptr<clang::ASTConsumer>>]")), (← (strLit "!this->empty()"))]) : M Val)
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              pure ())
+            pure ())
+          (pure ()) (doFirst := true)
+        pure ())
       throw (.ret (← (fullExpr dtor ((do call Fn.«__gnu_cxx::__normal_iterator<std::unique_ptr<clang::ASTConsumer> *, std::vector<std::unique_ptr<clang::ASTConsumer>>>::operator*()» ([(← ((do let t1 ← temp 8 false; (do let _ ← (do call Fn.«__gnu_cxx::__normal_iterator<std::unique_ptr<clang::ASTConsumer> *, std::vector<std::unique_ptr<clang::ASTConsumer>>>::operator-(difference_type)» ([(← ((do let t2 ← temp 8 false; (do let _ ← (do call Fn.«std::vector<std::unique_ptr<clang::ASTConsumer>>::end()» ([(← (pure this : M Val)), t2] ++ [])); pure ()); pure t2) : M Val)), t1] ++ [(← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val))])); pure ()); pure t1) : M Val))] ++ [])) : M Val))))
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::MultiplexConsumer> &&)`, libstdc++/bits/unique_ptr.h:180-181. -/
+/-- `std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::MultiplexConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:174-175. -/
 def «std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::MultiplexConsumer> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1778,7 +1777,7 @@ def «std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTCon
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::release()`, libstdc++/bits/unique_ptr.h:215-220. -/
+/-- `std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:209-214. -/
 def «std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1793,7 +1792,7 @@ def «std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::_M_deleter()`, libstdc++/bits/unique_ptr.h:201-201. -/
+/-- `std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::_M_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:195-195. -/
 def «std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::_M_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1805,7 +1804,7 @@ def «std::__uniq_ptr_impl<clang::MultiplexConsumer, std::default_delete<clang::
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::__uniq_ptr_impl(pointer)`, libstdc++/bits/unique_ptr.h:241-241. -/
+/-- `std::__uniq_ptr_data<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::__uniq_ptr_impl(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:235-235. -/
 def «std::__uniq_ptr_data<clang::MultiplexConsumer, std::default_delete<clang::MultiplexConsumer>>::__uniq_ptr_impl(pointer) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1820,7 +1819,7 @@ def «std::__uniq_ptr_data<clang::MultiplexConsumer, std::default_delete<clang::
       pure ())
     pure ())
 
-/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_base(_Vector_base<class std::unique_ptr<class clang::ASTConsumer>, class std::allocator<class std::unique_ptr<class clang::ASTConsumer> > > &&)`, libstdc++/bits/stl_vector.h:338-338. -/
+/-- `std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_base(_Vector_base<class std::unique_ptr<class clang::ASTConsumer>, class std::allocator<class std::unique_ptr<class clang::ASTConsumer> > > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:344-344. -/
 def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std::unique_ptr<clang::ASTConsumer>>>::_Vector_base(_Vector_base<class std::unique_ptr<class clang::ASTConsumer>, class std::allocator<class std::unique_ptr<class clang::ASTConsumer> > > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1835,7 +1834,7 @@ def «std::_Vector_base<std::unique_ptr<clang::ASTConsumer>, std::allocator<std:
       pure ())
     pure ())
 
-/-- `std::get(tuple<class clang::MultiplexConsumer *, struct std::default_delete<class clang::MultiplexConsumer> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class clang::MultiplexConsumer *, struct std::default_delete<class clang::MultiplexConsumer> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class clang::MultiplexConsumer *, struct std::default_delete<class clang::MultiplexConsumer> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1848,7 +1847,7 @@ def «std::get(tuple<class clang::MultiplexConsumer *, struct std::default_delet
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&)`, libstdc++/bits/unique_ptr.h:180-181. -/
+/-- `std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:174-175. -/
 def «std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTConsumer>>::__uniq_ptr_impl(pointer, struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1864,7 +1863,7 @@ def «std::__uniq_ptr_impl<clang::ASTConsumer, std::default_delete<clang::ASTCon
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::release()`, libstdc++/bits/unique_ptr.h:215-220. -/
+/-- `std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:209-214. -/
 def «std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1879,7 +1878,7 @@ def «std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_del
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_deleter()`, libstdc++/bits/unique_ptr.h:201-201. -/
+/-- `std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:195-195. -/
 def «std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1891,7 +1890,7 @@ def «std::__uniq_ptr_impl<clang::InProcessPrintingASTConsumer, std::default_del
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::__uniq_ptr_impl(pointer)`, libstdc++/bits/unique_ptr.h:241-241. -/
+/-- `std::__uniq_ptr_data<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::__uniq_ptr_impl(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:235-235. -/
 def «std::__uniq_ptr_data<clang::InProcessPrintingASTConsumer, std::default_delete<clang::InProcessPrintingASTConsumer>>::__uniq_ptr_impl(pointer) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1906,7 +1905,7 @@ def «std::__uniq_ptr_data<clang::InProcessPrintingASTConsumer, std::default_del
       pure ())
     pure ())
 
-/-- `std::get(tuple<class clang::InProcessPrintingASTConsumer *, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class clang::InProcessPrintingASTConsumer *, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class clang::InProcessPrintingASTConsumer *, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1919,7 +1918,7 @@ def «std::get(tuple<class clang::InProcessPrintingASTConsumer *, struct std::de
       pure ())
     pure ())
 
-/-- `std::get(tuple<class llvm::Module *, struct std::default_delete<class llvm::Module> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class llvm::Module *, struct std::default_delete<class llvm::Module> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class llvm::Module *, struct std::default_delete<class llvm::Module> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1932,7 +1931,7 @@ def «std::get(tuple<class llvm::Module *, struct std::default_delete<class llvm
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::Module, std::default_delete<llvm::Module>>::_M_deleter()`, libstdc++/bits/unique_ptr.h:201-201. -/
+/-- `std::__uniq_ptr_impl<llvm::Module, std::default_delete<llvm::Module>>::_M_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:195-195. -/
 def «std::__uniq_ptr_impl<llvm::Module, std::default_delete<llvm::Module>>::_M_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1944,7 +1943,7 @@ def «std::__uniq_ptr_impl<llvm::Module, std::default_delete<llvm::Module>>::_M_
       pure ())
     pure ())
 
-/-- `std::get(const tuple<class clang::FrontendAction *, struct std::default_delete<class clang::FrontendAction> > &)`, libstdc++/tuple:1808-1810. -/
+/-- `std::get(const tuple<class clang::FrontendAction *, struct std::default_delete<class clang::FrontendAction> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2449-2451. -/
 def «std::get(const tuple<class clang::FrontendAction *, struct std::default_delete<class clang::FrontendAction> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1957,7 +1956,7 @@ def «std::get(const tuple<class clang::FrontendAction *, struct std::default_de
       pure ())
     pure ())
 
-/-- `llvm::ValueIsPresent<clang::Decl *>::isPresent(class clang::Decl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:616-616. -/
+/-- `llvm::ValueIsPresent<clang::Decl *>::isPresent(class clang::Decl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:616-616. -/
 def «llvm::ValueIsPresent<clang::Decl *>::isPresent(class clang::Decl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1970,7 +1969,7 @@ def «llvm::ValueIsPresent<clang::Decl *>::isPresent(class clang::Decl *const &)
       pure ())
     pure ())
 
-/-- `llvm::CastIsPossible<clang::TopLevelStmtDecl, clang::Decl *>::isPossible(class clang::Decl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:254-258. -/
+/-- `llvm::CastIsPossible<clang::TopLevelStmtDecl, clang::Decl *>::isPossible(class clang::Decl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:254-258. -/
 def «llvm::CastIsPossible<clang::TopLevelStmtDecl, clang::Decl *>::isPossible(class clang::Decl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1983,7 +1982,7 @@ def «llvm::CastIsPossible<clang::TopLevelStmtDecl, clang::Decl *>::isPossible(c
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::TopLevelStmtDecl, clang::Decl *>::castFailed()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:490-490. -/
+/-- `llvm::CastInfo<clang::TopLevelStmtDecl, clang::Decl *>::castFailed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:490-490. -/
 def «llvm::CastInfo<clang::TopLevelStmtDecl, clang::Decl *>::castFailed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1992,6 +1991,19 @@ def «llvm::CastInfo<clang::TopLevelStmtDecl, clang::Decl *>::castFailed()» (ca
   Cpp.body <| scope dtor (do
     scope dtor (do
       throw (.ret (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::CastInfo<clang::TopLevelStmtDecl, clang::Decl *>::doCast(class clang::Decl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:481-485. -/
+def «llvm::CastInfo<clang::TopLevelStmtDecl, clang::Decl *>::doCast(class clang::Decl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_f_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«llvm::cast_convert_val<clang::TopLevelStmtDecl, clang::Decl *, clang::Decl *>::doit(const class clang::Decl *)» [(← ((do load (← (pure l_f_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 

@@ -46,7 +46,7 @@ def «clang::CStyleCastPtrExpr(Sema &, QualType, Expr *)» (call : Fn → List V
       store l_TSI_4 .ptr (← ((do call (Fn.ext "_ZNK5clang10ASTContext24getTrivialTypeSourceInfoENS_8QualTypeENS_14SourceLocationE") ([(← (pure l_Ctx_3 : M Val))] ++ [(← (do let a5 ← temp 8 false; memcpy a5 (← (pure l_Ty_1 : M Val)) 8; pure a5)), (← (do let a6 ← temp 4 false; (do memset a6 0 4; let _ ← call (Fn.ext "_ZN5clang14SourceLocationC1Ev") ([a6] ++ []); pure ()); pure a6))])) : M Val))
       let l_Result_5 ← «local» 8 "Result_5"
       store l_Result_5 .ptr (← (fullExpr dtor ((do call (Fn.ext "_ZNK5clang12ActionResultIPNS_4ExprELb1EE3getEv") ([(← ((do let t7 ← temp 8 false; (do let _ ← (do call (Fn.ext "_ZN5clang4Sema19BuildCStyleCastExprENS_14SourceLocationEPNS_14TypeSourceInfoES1_PNS_4ExprE") ([(← (pure l_S_0 : M Val)), t7] ++ [(← (do let a8 ← temp 4 false; (do memset a8 0 4; let _ ← call (Fn.ext "_ZN5clang14SourceLocationC1Ev") ([a8] ++ []); pure ()); pure a8)), (← ((do load (← (pure l_TSI_4 : M Val)) .ptr) : M Val)), (← (do let a9 ← temp 4 false; (do memset a9 0 4; let _ ← call (Fn.ext "_ZN5clang14SourceLocationC1Ev") ([a9] ++ []); pure ()); pure a9)), (← ((do load (← (pure l_E_2 : M Val)) .ptr) : M Val))])); pure ()); pure t7) : M Val))] ++ [])) : M Val)))
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Result_5 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot create CStyleCastPtrExpr"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Result && \"Cannot create CStyleCastPtrExpr\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "Expr *clang::CStyleCastPtrExpr(Sema &, QualType, Expr *)"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Result_5 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot create CStyleCastPtrExpr"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Result && \"Cannot create CStyleCastPtrExpr\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/InterpreterUtils.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (31 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "Expr *clang::CStyleCastPtrExpr(Sema &, QualType, Expr *)"))]) : M Val)) : M Val)
       throw (.ret (← ((do load (← (pure l_Result_5 : M Val)) .ptr) : M Val)))
       pure ())
     pure ())
@@ -228,12 +228,12 @@ def «clang::GetFullTypeName(ASTContext &, QualType)» (call : Fn → List Val �
       memcpy l_Policy_3 (← ((do call (Fn.ext "_ZNK5clang10ASTContext17getPrintingPolicyEv") ([(← (pure l_Ctx_0 : M Val))] ++ [])) : M Val)) 16
       let _ ← ((do let v ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int 0) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← (pure l_Policy_3 : M Val)) (1 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
       let _ ← ((do let v ← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::to_underlying(enum clang::PrintingPolicy::AnonymousTagMode)» [(← (pure (Val.int (0 : Int)) : M Val))]) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← (pure l_Policy_3 : M Val)) (2 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
-      (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZNK5clang8QualType11getAsStringB5cxx11ERKNS_14PrintingPolicyE") ([(← (pure l_FQT_2 : M Val)), sret] ++ [(← (pure l_Policy_3 : M Val))])); pure ()); pushTemp { obj := sret, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }))
+      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZNK5clang8QualType11getAsStringB5cxx11ERKNS_14PrintingPolicyE") ([(← (pure l_FQT_2 : M Val)), sret] ++ [(← (pure l_Policy_3 : M Val))])); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::APSInt::getUnsigned(uint64_t)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APSInt.h:349-349. -/
+/-- `llvm::APSInt::getUnsigned(uint64_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APSInt.h:349-349. -/
 def «llvm::APSInt::getUnsigned(uint64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -242,12 +242,12 @@ def «llvm::APSInt::getUnsigned(uint64_t)» (call : Fn → List Val → M Val) (
   Cpp.body <| scope dtor (do
     let l_X_0 ← param (arg args 1) (.int 8 false) "X_0"
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«llvm::APSInt::APSInt(APInt, _Bool)» ([sret] ++ [(← (do let a1 ← temp 16 false; (do (do let _ ← call Fn.«llvm::APInt::APInt(unsigned int, uint64_t, _Bool, _Bool)» ([a1] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (64 : Int)) : M Val)).toInt)))) : M Val)), (← ((do load (← (pure l_X_0 : M Val)) (.int 8 false)) : M Val)), (← (pure (Val.int 0) : M Val)), (← (pure (Val.int 0) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZN4llvm5APIntD1Ev" }); pure a1)), (← (pure (Val.int 1) : M Val))]); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm6APSIntD1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«llvm::APSInt::APSInt(APInt, _Bool)» ([sret] ++ [(← (do let a1 ← temp 16 false; (do (do let _ ← call Fn.«llvm::APInt::APInt(unsigned int, uint64_t, _Bool, _Bool)» ([a1] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (64 : Int)) : M Val)).toInt)))) : M Val)), (← ((do load (← (pure l_X_0 : M Val)) (.int 8 false)) : M Val)), (← (pure (Val.int 0) : M Val)), (← (pure (Val.int 0) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZN4llvm5APIntD1Ev" }); pure a1)), (← (pure (Val.int 1) : M Val))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::APSInt::~APSInt()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APSInt.h:24-24. -/
+/-- `llvm::APSInt::~APSInt()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APSInt.h:24-24. -/
 def «llvm::APSInt::~APSInt() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -260,7 +260,7 @@ def «llvm::APSInt::~APSInt() [implicit]» (call : Fn → List Val → M Val) (f
     let _ ← call Fn.«llvm::APInt::~APInt()» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `llvm::SmallVector<clang::Decl *, 1>::SmallVector()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:1238-1238. -/
+/-- `llvm::SmallVector<clang::Decl *, 1>::SmallVector()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1238-1238. -/
 def «llvm::SmallVector<clang::Decl *, 1>::SmallVector()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -276,7 +276,7 @@ def «llvm::SmallVector<clang::Decl *, 1>::SmallVector()» (call : Fn → List V
       pure ())
     pure ())
 
-/-- `llvm::SmallVector<clang::Decl *, 1>::~SmallVector()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:1240-1243. -/
+/-- `llvm::SmallVector<clang::Decl *, 1>::~SmallVector()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1240-1243. -/
 def «llvm::SmallVector<clang::Decl *, 1>::~SmallVector()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -289,7 +289,7 @@ def «llvm::SmallVector<clang::Decl *, 1>::~SmallVector()» (call : Fn → List 
     let _ ← call Fn.«llvm::SmallVectorImpl<clang::Decl *>::~SmallVectorImpl()» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `llvm::SmallVectorTemplateBase<clang::Decl *>::push_back(ValueParamT)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:579-584. -/
+/-- `llvm::SmallVectorTemplateBase<clang::Decl *>::push_back(ValueParamT)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:579-584. -/
 def «llvm::SmallVectorTemplateBase<clang::Decl *>::push_back(ValueParamT)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -311,7 +311,7 @@ def «llvm::SmallVectorTemplateBase<clang::Decl *>::push_back(ValueParamT)» (ca
       pure ())
     pure ())
 
-/-- `llvm::MutableArrayRef<clang::Decl *>::MutableArrayRef(class llvm::SmallVector<class clang::Decl *, 1> &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/ArrayRef.h:330-330. -/
+/-- `llvm::MutableArrayRef<clang::Decl *>::MutableArrayRef(class llvm::SmallVector<class clang::Decl *, 1> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ArrayRef.h:330-330. -/
 def «llvm::MutableArrayRef<clang::Decl *>::MutableArrayRef(class llvm::SmallVector<class clang::Decl *, 1> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -326,7 +326,7 @@ def «llvm::MutableArrayRef<clang::Decl *>::MutableArrayRef(class llvm::SmallVec
       pure ())
     pure ())
 
-/-- `llvm::dyn_cast(const class clang::DeclContext *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:655-658. -/
+/-- `llvm::dyn_cast(const class clang::DeclContext *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:655-658. -/
 def «llvm::dyn_cast(const class clang::DeclContext *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -335,12 +335,12 @@ def «llvm::dyn_cast(const class clang::DeclContext *)» (call : Fn → List Val
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::detail::isPresent(const class clang::DeclContext *const &)» [(← (pure l_Val_0 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "dyn_cast on a non-existent value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "detail::isPresent(Val) && \"dyn_cast on a non-existent value\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "decltype(auto) llvm::dyn_cast(From *) [To = clang::TagDecl, From = const clang::DeclContext]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::detail::isPresent(const class clang::DeclContext *const &)» [(← (pure l_Val_0 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "dyn_cast on a non-existent value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "detail::isPresent(Val) && \"dyn_cast on a non-existent value\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (656 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "decltype(auto) llvm::dyn_cast(From *) [To = clang::TagDecl, From = const clang::DeclContext]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::doCastIfPossible(const class clang::DeclContext *const &)» [(← (pure l_Val_0 : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::dyn_cast(class clang::NamedDecl *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:655-658. -/
+/-- `llvm::dyn_cast(class clang::NamedDecl *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:655-658. -/
 def «llvm::dyn_cast(class clang::NamedDecl *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -349,12 +349,12 @@ def «llvm::dyn_cast(class clang::NamedDecl *)» (call : Fn → List Val → M V
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::detail::isPresent(class clang::NamedDecl *const &)» [(← (pure l_Val_0 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "dyn_cast on a non-existent value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "detail::isPresent(Val) && \"dyn_cast on a non-existent value\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "decltype(auto) llvm::dyn_cast(From *) [To = clang::NamespaceDecl, From = clang::NamedDecl]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::detail::isPresent(class clang::NamedDecl *const &)» [(← (pure l_Val_0 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "dyn_cast on a non-existent value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "detail::isPresent(Val) && \"dyn_cast on a non-existent value\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (656 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "decltype(auto) llvm::dyn_cast(From *) [To = clang::NamespaceDecl, From = clang::NamedDecl]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::doCastIfPossible(class clang::NamedDecl *const &)» [(← (pure l_Val_0 : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::dyn_cast_if_present(class clang::TagDecl *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:744-748. -/
+/-- `llvm::dyn_cast_if_present(class clang::TagDecl *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:744-748. -/
 def «llvm::dyn_cast_if_present(class clang::TagDecl *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -375,7 +375,7 @@ def «llvm::dyn_cast_if_present(class clang::TagDecl *)» (call : Fn → List Va
       pure ())
     pure ())
 
-/-- `llvm::to_underlying(enum clang::PrintingPolicy::AnonymousTagMode)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/STLForwardCompat.h:198-200. -/
+/-- `llvm::to_underlying(enum clang::PrintingPolicy::AnonymousTagMode)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLForwardCompat.h:198-200. -/
 def «llvm::to_underlying(enum clang::PrintingPolicy::AnonymousTagMode)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -388,7 +388,7 @@ def «llvm::to_underlying(enum clang::PrintingPolicy::AnonymousTagMode)» (call 
       pure ())
     pure ())
 
-/-- `llvm::APSInt::APSInt(APInt, _Bool)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APSInt.h:35-36. -/
+/-- `llvm::APSInt::APSInt(APInt, _Bool)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APSInt.h:35-36. -/
 def «llvm::APSInt::APSInt(APInt, _Bool)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -405,7 +405,7 @@ def «llvm::APSInt::APSInt(APInt, _Bool)» (call : Fn → List Val → M Val) (f
       pure ())
     pure ())
 
-/-- `llvm::APInt::APInt(unsigned int, uint64_t, _Bool, _Bool)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:111-139. -/
+/-- `llvm::APInt::APInt(unsigned int, uint64_t, _Bool, _Bool)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:111-139. -/
 def «llvm::APInt::APInt(unsigned int, uint64_t, _Bool, _Bool)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -432,13 +432,13 @@ def «llvm::APInt::APInt(unsigned int, uint64_t, _Bool, _Bool)» (call : Fn → 
                         if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
                           (do
                             scope dtor (do
-                              let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← (pure l_val_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do let a ← ((do load (← (pure l_val_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do pure (Val.int (wrap 4 true (- (← (← (pure (Val.int (1 : Int)) : M Val)).toInt))))) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Value must be 0 or -1 for signed 0-bit APInt"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "(val == 0 || val == uint64_t(-1)) && \"Value must be 0 or -1 for signed 0-bit APInt\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "llvm::APInt::APInt(unsigned int, uint64_t, bool, bool)"))]) : M Val)) : M Val)
+                              let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← (pure l_val_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do let a ← ((do load (← (pure l_val_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do pure (Val.int (wrap 4 true (- (← (← (pure (Val.int (1 : Int)) : M Val)).toInt))))) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Value must be 0 or -1 for signed 0-bit APInt"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "(val == 0 || val == uint64_t(-1)) && \"Value must be 0 or -1 for signed 0-bit APInt\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (118 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::APInt::APInt(unsigned int, uint64_t, bool, bool)"))]) : M Val)) : M Val)
                               pure ())
                             pure ())
                         else
                           (do
                             scope dtor (do
-                              let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::isIntN(unsigned int, int64_t)» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 4 false)) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← ((do load (← (pure l_val_1 : M Val)) (.int 8 false)) : M Val)).toInt)))) : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Value is not an N-bit signed value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "llvm::isIntN(BitWidth, val) && \"Value is not an N-bit signed value\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "llvm::APInt::APInt(unsigned int, uint64_t, bool, bool)"))]) : M Val)) : M Val)
+                              let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::isIntN(unsigned int, int64_t)» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 4 false)) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← ((do load (← (pure l_val_1 : M Val)) (.int 8 false)) : M Val)).toInt)))) : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Value is not an N-bit signed value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "llvm::isIntN(BitWidth, val) && \"Value is not an N-bit signed value\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (121 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::APInt::APInt(unsigned int, uint64_t, bool, bool)"))]) : M Val)) : M Val)
                               pure ())
                             pure ())
                         pure ())
@@ -451,13 +451,13 @@ def «llvm::APInt::APInt(unsigned int, uint64_t, _Bool, _Bool)» (call : Fn → 
                         if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
                           (do
                             scope dtor (do
-                              let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← (pure l_val_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Value must be zero for unsigned 0-bit APInt"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "val == 0 && \"Value must be zero for unsigned 0-bit APInt\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "llvm::APInt::APInt(unsigned int, uint64_t, bool, bool)"))]) : M Val)) : M Val)
+                              let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← (pure l_val_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Value must be zero for unsigned 0-bit APInt"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "val == 0 && \"Value must be zero for unsigned 0-bit APInt\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (125 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::APInt::APInt(unsigned int, uint64_t, bool, bool)"))]) : M Val)) : M Val)
                               pure ())
                             pure ())
                         else
                           (do
                             scope dtor (do
-                              let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::isUIntN(unsigned int, uint64_t)» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 4 false)) : M Val)), (← ((do load (← (pure l_val_1 : M Val)) (.int 8 false)) : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Value is not an N-bit unsigned value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "llvm::isUIntN(BitWidth, val) && \"Value is not an N-bit unsigned value\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "llvm::APInt::APInt(unsigned int, uint64_t, bool, bool)"))]) : M Val)) : M Val)
+                              let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::isUIntN(unsigned int, uint64_t)» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 4 false)) : M Val)), (← ((do load (← (pure l_val_1 : M Val)) (.int 8 false)) : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Value is not an N-bit unsigned value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "llvm::isUIntN(BitWidth, val) && \"Value is not an N-bit unsigned value\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (128 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::APInt::APInt(unsigned int, uint64_t, bool, bool)"))]) : M Val)) : M Val)
                               pure ())
                             pure ())
                         pure ())
@@ -494,7 +494,7 @@ def «llvm::APInt::APInt(unsigned int, uint64_t, _Bool, _Bool)» (call : Fn → 
       pure ())
     pure ())
 
-/-- `llvm::APInt::~APInt()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:191-194. -/
+/-- `llvm::APInt::~APInt()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:191-194. -/
 def «llvm::APInt::~APInt()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -513,7 +513,7 @@ def «llvm::APInt::~APInt()» (call : Fn → List Val → M Val) (fuel : Nat) (a
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorImpl<clang::Decl *>::SmallVectorImpl(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:606-607. -/
+/-- `llvm::SmallVectorImpl<clang::Decl *>::SmallVectorImpl(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:606-607. -/
 def «llvm::SmallVectorImpl<clang::Decl *>::SmallVectorImpl(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -528,7 +528,7 @@ def «llvm::SmallVectorImpl<clang::Decl *>::SmallVectorImpl(unsigned int)» (cal
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorStorage<clang::Decl *, 1>::SmallVectorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:1150-1150. -/
+/-- `llvm::SmallVectorStorage<clang::Decl *, 1>::SmallVectorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1150-1150. -/
 def «llvm::SmallVectorStorage<clang::Decl *, 1>::SmallVectorStorage() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -540,7 +540,7 @@ def «llvm::SmallVectorStorage<clang::Decl *, 1>::SmallVectorStorage() [implicit
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorImpl<clang::Decl *>::~SmallVectorImpl()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:619-624. -/
+/-- `llvm::SmallVectorImpl<clang::Decl *>::~SmallVectorImpl()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:619-624. -/
 def «llvm::SmallVectorImpl<clang::Decl *>::~SmallVectorImpl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -559,7 +559,7 @@ def «llvm::SmallVectorImpl<clang::Decl *>::~SmallVectorImpl()» (call : Fn → 
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateBase<clang::Decl *>::destroy_range(class clang::Decl **, class clang::Decl **)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:501-501. -/
+/-- `llvm::SmallVectorTemplateBase<clang::Decl *>::destroy_range(class clang::Decl **, class clang::Decl **)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:501-501. -/
 def «llvm::SmallVectorTemplateBase<clang::Decl *>::destroy_range(class clang::Decl **, class clang::Decl **)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -573,7 +573,7 @@ def «llvm::SmallVectorTemplateBase<clang::Decl *>::destroy_range(class clang::D
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateBase<clang::Decl *>::growAndPushBack(ValueParamT)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:570-576. -/
+/-- `llvm::SmallVectorTemplateBase<clang::Decl *>::growAndPushBack(ValueParamT)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:570-576. -/
 def «llvm::SmallVectorTemplateBase<clang::Decl *>::growAndPushBack(ValueParamT)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -590,7 +590,7 @@ def «llvm::SmallVectorTemplateBase<clang::Decl *>::growAndPushBack(ValueParamT)
       pure ())
     pure ())
 
-/-- `llvm::ArrayRef<clang::Decl *>::ArrayRef(const class llvm::SmallVector<class clang::Decl *, 1> &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/ArrayRef.h:93-94. -/
+/-- `llvm::ArrayRef<clang::Decl *>::ArrayRef(const class llvm::SmallVector<class clang::Decl *, 1> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ArrayRef.h:93-94. -/
 def «llvm::ArrayRef<clang::Decl *>::ArrayRef(const class llvm::SmallVector<class clang::Decl *, 1> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -605,7 +605,7 @@ def «llvm::ArrayRef<clang::Decl *>::ArrayRef(const class llvm::SmallVector<clas
       pure ())
     pure ())
 
-/-- `llvm::detail::isPresent(const class clang::DeclContext *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:623-626. -/
+/-- `llvm::detail::isPresent(const class clang::DeclContext *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:623-626. -/
 def «llvm::detail::isPresent(const class clang::DeclContext *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -618,7 +618,7 @@ def «llvm::detail::isPresent(const class clang::DeclContext *const &)» (call :
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::doCastIfPossible(const class clang::DeclContext *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:492-496. -/
+/-- `llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::doCastIfPossible(const class clang::DeclContext *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:492-496. -/
 def «llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::doCastIfPossible(const class clang::DeclContext *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -639,7 +639,7 @@ def «llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::doCastIfPossib
       pure ())
     pure ())
 
-/-- `llvm::detail::isPresent(class clang::NamedDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:623-626. -/
+/-- `llvm::detail::isPresent(class clang::NamedDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:623-626. -/
 def «llvm::detail::isPresent(class clang::NamedDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -652,7 +652,7 @@ def «llvm::detail::isPresent(class clang::NamedDecl *const &)» (call : Fn → 
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::doCastIfPossible(class clang::NamedDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:492-496. -/
+/-- `llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::doCastIfPossible(class clang::NamedDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:492-496. -/
 def «llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::doCastIfPossible(class clang::NamedDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -673,7 +673,7 @@ def «llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::doCastIfPossible
       pure ())
     pure ())
 
-/-- `llvm::detail::isPresent(class clang::TagDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:623-626. -/
+/-- `llvm::detail::isPresent(class clang::TagDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:623-626. -/
 def «llvm::detail::isPresent(class clang::TagDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -686,7 +686,7 @@ def «llvm::detail::isPresent(class clang::TagDecl *const &)» (call : Fn → Li
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::castFailed()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:490-490. -/
+/-- `llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::castFailed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:490-490. -/
 def «llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::castFailed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -698,7 +698,7 @@ def «llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::castFailed()» (call
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::doCastIfPossible(class clang::TagDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:492-496. -/
+/-- `llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::doCastIfPossible(class clang::TagDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:492-496. -/
 def «llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::doCastIfPossible(class clang::TagDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -719,7 +719,7 @@ def «llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::doCastIfPossible(cla
       pure ())
     pure ())
 
-/-- `llvm::detail::unwrapValue(class clang::TagDecl *&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:629-631. -/
+/-- `llvm::detail::unwrapValue(class clang::TagDecl *&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:629-631. -/
 def «llvm::detail::unwrapValue(class clang::TagDecl *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -732,7 +732,7 @@ def «llvm::detail::unwrapValue(class clang::TagDecl *&)» (call : Fn → List V
       pure ())
     pure ())
 
-/-- `llvm::APInt::APInt(APInt &&)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:185-188. -/
+/-- `llvm::APInt::APInt(APInt &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:185-188. -/
 def «llvm::APInt::APInt(APInt &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -749,8 +749,8 @@ def «llvm::APInt::APInt(APInt &&)» (call : Fn → List Val → M Val) (fuel : 
       pure ())
     pure ())
 
-/-- `llvm::APInt::(unnamed union)::(unnamed union at LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:1962:3)()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:1962-1962. -/
-def «llvm::APInt::(unnamed union)::(unnamed union at LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:1962:3)() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::APInt::(unnamed union)::(unnamed union at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:1962:3)()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:1962-1962. -/
+def «llvm::APInt::(unnamed union)::(unnamed union at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:1962:3)() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
@@ -761,7 +761,7 @@ def «llvm::APInt::(unnamed union)::(unnamed union at LLVM-23.1.0-Linux-X64/incl
       pure ())
     pure ())
 
-/-- `llvm::isIntN(unsigned int, int64_t)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/MathExtras.h:248-250. -/
+/-- `llvm::isIntN(unsigned int, int64_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/MathExtras.h:248-250. -/
 def «llvm::isIntN(unsigned int, int64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -775,7 +775,7 @@ def «llvm::isIntN(unsigned int, int64_t)» (call : Fn → List Val → M Val) (
       pure ())
     pure ())
 
-/-- `llvm::isUIntN(unsigned int, uint64_t)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/MathExtras.h:243-245. -/
+/-- `llvm::isUIntN(unsigned int, uint64_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/MathExtras.h:243-245. -/
 def «llvm::isUIntN(unsigned int, uint64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -789,7 +789,7 @@ def «llvm::isUIntN(unsigned int, uint64_t)» (call : Fn → List Val → M Val)
       pure ())
     pure ())
 
-/-- `llvm::APInt::isSingleWord()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:323-323. -/
+/-- `llvm::APInt::isSingleWord()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:323-323. -/
 def «llvm::APInt::isSingleWord()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -801,7 +801,7 @@ def «llvm::APInt::isSingleWord()» (call : Fn → List Val → M Val) (fuel : N
       pure ())
     pure ())
 
-/-- `llvm::APInt::clearUnusedBits()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:2008-2022. -/
+/-- `llvm::APInt::clearUnusedBits()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:2008-2022. -/
 def «llvm::APInt::clearUnusedBits()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -835,7 +835,7 @@ def «llvm::APInt::clearUnusedBits()» (call : Fn → List Val → M Val) (fuel 
       pure ())
     pure ())
 
-/-- `llvm::APInt::needsCleanup()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:1957-1957. -/
+/-- `llvm::APInt::needsCleanup()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:1957-1957. -/
 def «llvm::APInt::needsCleanup()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -847,7 +847,7 @@ def «llvm::APInt::needsCleanup()» (call : Fn → List Val → M Val) (fuel : N
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateBase<clang::Decl *>::SmallVectorTemplateBase(size_t)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:497-498. -/
+/-- `llvm::SmallVectorTemplateBase<clang::Decl *>::SmallVectorTemplateBase(size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:497-498. -/
 def «llvm::SmallVectorTemplateBase<clang::Decl *>::SmallVectorTemplateBase(size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -862,7 +862,7 @@ def «llvm::SmallVectorTemplateBase<clang::Decl *>::SmallVectorTemplateBase(size
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::isSmall()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:148-148. -/
+/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::isSmall()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:148-148. -/
 def «llvm::SmallVectorTemplateCommon<clang::Decl *>::isSmall()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -874,7 +874,7 @@ def «llvm::SmallVectorTemplateCommon<clang::Decl *>::isSmall()» (call : Fn →
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateBase<clang::Decl *>::grow(size_t)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:533-533. -/
+/-- `llvm::SmallVectorTemplateBase<clang::Decl *>::grow(size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:533-533. -/
 def «llvm::SmallVectorTemplateBase<clang::Decl *>::grow(size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -887,7 +887,7 @@ def «llvm::SmallVectorTemplateBase<clang::Decl *>::grow(size_t)» (call : Fn �
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::data()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:297-297. -/
+/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::data()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:297-297. -/
 def «llvm::SmallVectorTemplateCommon<clang::Decl *>::data()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -899,7 +899,7 @@ def «llvm::SmallVectorTemplateCommon<clang::Decl *>::data()» (call : Fn → Li
       pure ())
     pure ())
 
-/-- `llvm::ValueIsPresent<const clang::DeclContext *>::isPresent(const class clang::DeclContext *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:616-616. -/
+/-- `llvm::ValueIsPresent<const clang::DeclContext *>::isPresent(const class clang::DeclContext *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:616-616. -/
 def «llvm::ValueIsPresent<const clang::DeclContext *>::isPresent(const class clang::DeclContext *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -912,7 +912,7 @@ def «llvm::ValueIsPresent<const clang::DeclContext *>::isPresent(const class cl
       pure ())
     pure ())
 
-/-- `llvm::CastIsPossible<clang::TagDecl, const clang::DeclContext *>::isPossible(const class clang::DeclContext *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:254-258. -/
+/-- `llvm::CastIsPossible<clang::TagDecl, const clang::DeclContext *>::isPossible(const class clang::DeclContext *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:254-258. -/
 def «llvm::CastIsPossible<clang::TagDecl, const clang::DeclContext *>::isPossible(const class clang::DeclContext *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -925,7 +925,7 @@ def «llvm::CastIsPossible<clang::TagDecl, const clang::DeclContext *>::isPossib
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::castFailed()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:490-490. -/
+/-- `llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::castFailed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:490-490. -/
 def «llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::castFailed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -937,7 +937,7 @@ def «llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::castFailed()»
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::doCast(const class clang::DeclContext *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:481-485. -/
+/-- `llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::doCast(const class clang::DeclContext *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:481-485. -/
 def «llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::doCast(const class clang::DeclContext *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -950,7 +950,7 @@ def «llvm::CastInfo<clang::TagDecl, const clang::DeclContext *>::doCast(const c
       pure ())
     pure ())
 
-/-- `llvm::ValueIsPresent<clang::NamedDecl *>::isPresent(class clang::NamedDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:616-616. -/
+/-- `llvm::ValueIsPresent<clang::NamedDecl *>::isPresent(class clang::NamedDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:616-616. -/
 def «llvm::ValueIsPresent<clang::NamedDecl *>::isPresent(class clang::NamedDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -963,7 +963,7 @@ def «llvm::ValueIsPresent<clang::NamedDecl *>::isPresent(class clang::NamedDecl
       pure ())
     pure ())
 
-/-- `llvm::CastIsPossible<clang::NamespaceDecl, clang::NamedDecl *>::isPossible(class clang::NamedDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:254-258. -/
+/-- `llvm::CastIsPossible<clang::NamespaceDecl, clang::NamedDecl *>::isPossible(class clang::NamedDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:254-258. -/
 def «llvm::CastIsPossible<clang::NamespaceDecl, clang::NamedDecl *>::isPossible(class clang::NamedDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -976,7 +976,7 @@ def «llvm::CastIsPossible<clang::NamespaceDecl, clang::NamedDecl *>::isPossible
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::castFailed()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:490-490. -/
+/-- `llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::castFailed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:490-490. -/
 def «llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::castFailed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -988,7 +988,7 @@ def «llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::castFailed()» (
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::doCast(class clang::NamedDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:481-485. -/
+/-- `llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::doCast(class clang::NamedDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:481-485. -/
 def «llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::doCast(class clang::NamedDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1001,7 +1001,7 @@ def «llvm::CastInfo<clang::NamespaceDecl, clang::NamedDecl *>::doCast(class cla
       pure ())
     pure ())
 
-/-- `llvm::ValueIsPresent<clang::TagDecl *>::isPresent(class clang::TagDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:616-616. -/
+/-- `llvm::ValueIsPresent<clang::TagDecl *>::isPresent(class clang::TagDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:616-616. -/
 def «llvm::ValueIsPresent<clang::TagDecl *>::isPresent(class clang::TagDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1014,7 +1014,7 @@ def «llvm::ValueIsPresent<clang::TagDecl *>::isPresent(class clang::TagDecl *co
       pure ())
     pure ())
 
-/-- `llvm::simplify_type<clang::TagDecl *>::getSimplifiedValue(class clang::TagDecl *&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:38-38. -/
+/-- `llvm::simplify_type<clang::TagDecl *>::getSimplifiedValue(class clang::TagDecl *&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:38-38. -/
 def «llvm::simplify_type<clang::TagDecl *>::getSimplifiedValue(class clang::TagDecl *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1027,7 +1027,7 @@ def «llvm::simplify_type<clang::TagDecl *>::getSimplifiedValue(class clang::Tag
       pure ())
     pure ())
 
-/-- `llvm::CastIsPossible<clang::DeclContext, clang::TagDecl *>::isPossible(class clang::TagDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:254-258. -/
+/-- `llvm::CastIsPossible<clang::DeclContext, clang::TagDecl *>::isPossible(class clang::TagDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:254-258. -/
 def «llvm::CastIsPossible<clang::DeclContext, clang::TagDecl *>::isPossible(class clang::TagDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1040,7 +1040,7 @@ def «llvm::CastIsPossible<clang::DeclContext, clang::TagDecl *>::isPossible(cla
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::doCast(class clang::TagDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:481-485. -/
+/-- `llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::doCast(class clang::TagDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:481-485. -/
 def «llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::doCast(class clang::TagDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1053,7 +1053,7 @@ def «llvm::CastInfo<clang::DeclContext, clang::TagDecl *>::doCast(class clang::
       pure ())
     pure ())
 
-/-- `llvm::ValueIsPresent<clang::TagDecl *>::unwrapValue(class clang::TagDecl *&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:617-617. -/
+/-- `llvm::ValueIsPresent<clang::TagDecl *>::unwrapValue(class clang::TagDecl *&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:617-617. -/
 def «llvm::ValueIsPresent<clang::TagDecl *>::unwrapValue(class clang::TagDecl *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1066,7 +1066,7 @@ def «llvm::ValueIsPresent<clang::TagDecl *>::unwrapValue(class clang::TagDecl *
       pure ())
     pure ())
 
-/-- `llvm::minIntN(int64_t)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/MathExtras.h:223-229. -/
+/-- `llvm::minIntN(int64_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/MathExtras.h:223-229. -/
 def «llvm::minIntN(int64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1075,7 +1075,7 @@ def «llvm::minIntN(int64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (
   Cpp.body <| scope dtor (do
     let l_N_0 ← param (arg args 0) (.int 8 true) "N_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← (pure l_N_0 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (64 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "integer width out of range"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "N <= 64 && \"integer width out of range\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "int64_t llvm::minIntN(int64_t)"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← (pure l_N_0 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (64 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "integer width out of range"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "N <= 64 && \"integer width out of range\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/MathExtras.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (224 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "int64_t llvm::minIntN(int64_t)"))]) : M Val)) : M Val)
       scope dtor (do
         if (← truthy (← ((do let a ← ((do load (← (pure l_N_0 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
           (do
@@ -1088,7 +1088,7 @@ def «llvm::minIntN(int64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (
       pure ())
     pure ())
 
-/-- `llvm::maxIntN(int64_t)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/MathExtras.h:232-240. -/
+/-- `llvm::maxIntN(int64_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/MathExtras.h:232-240. -/
 def «llvm::maxIntN(int64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1097,7 +1097,7 @@ def «llvm::maxIntN(int64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (
   Cpp.body <| scope dtor (do
     let l_N_0 ← param (arg args 0) (.int 8 true) "N_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← (pure l_N_0 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (64 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "integer width out of range"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "N <= 64 && \"integer width out of range\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "int64_t llvm::maxIntN(int64_t)"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← (pure l_N_0 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (64 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "integer width out of range"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "N <= 64 && \"integer width out of range\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/MathExtras.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (233 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "int64_t llvm::maxIntN(int64_t)"))]) : M Val)) : M Val)
       scope dtor (do
         if (← truthy (← ((do let a ← ((do load (← (pure l_N_0 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
           (do
@@ -1110,7 +1110,7 @@ def «llvm::maxIntN(int64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (
       pure ())
     pure ())
 
-/-- `llvm::APInt::getNumWords()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:1520-1520. -/
+/-- `llvm::APInt::getNumWords()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:1520-1520. -/
 def «llvm::APInt::getNumWords()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1122,7 +1122,7 @@ def «llvm::APInt::getNumWords()» (call : Fn → List Val → M Val) (fuel : Na
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::SmallVectorTemplateCommon(size_t)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:140-140. -/
+/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::SmallVectorTemplateCommon(size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:140-140. -/
 def «llvm::SmallVectorTemplateCommon<clang::Decl *>::SmallVectorTemplateCommon(size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1137,7 +1137,7 @@ def «llvm::SmallVectorTemplateCommon<clang::Decl *>::SmallVectorTemplateCommon(
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::getFirstEl()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:133-137. -/
+/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::getFirstEl()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:133-137. -/
 def «llvm::SmallVectorTemplateCommon<clang::Decl *>::getFirstEl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1149,7 +1149,7 @@ def «llvm::SmallVectorTemplateCommon<clang::Decl *>::getFirstEl()» (call : Fn 
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::grow_pod(size_t, size_t)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:142-144. -/
+/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::grow_pod(size_t, size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:142-144. -/
 def «llvm::SmallVectorTemplateCommon<clang::Decl *>::grow_pod(size_t, size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1163,7 +1163,7 @@ def «llvm::SmallVectorTemplateCommon<clang::Decl *>::grow_pod(size_t, size_t)»
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::begin()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:277-277. -/
+/-- `llvm::SmallVectorTemplateCommon<clang::Decl *>::begin()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:277-277. -/
 def «llvm::SmallVectorTemplateCommon<clang::Decl *>::begin() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1175,7 +1175,7 @@ def «llvm::SmallVectorTemplateCommon<clang::Decl *>::begin() #2» (call : Fn �
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::TagDecl, const clang::DeclContext *const, const clang::DeclContext *>::doit(const class clang::DeclContext *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:126-130. -/
+/-- `llvm::isa_impl_wrap<clang::TagDecl, const clang::DeclContext *const, const clang::DeclContext *>::doit(const class clang::DeclContext *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:126-130. -/
 def «llvm::isa_impl_wrap<clang::TagDecl, const clang::DeclContext *const, const clang::DeclContext *>::doit(const class clang::DeclContext *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1188,7 +1188,7 @@ def «llvm::isa_impl_wrap<clang::TagDecl, const clang::DeclContext *const, const
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::NamespaceDecl, clang::NamedDecl *const, const clang::NamedDecl *>::doit(class clang::NamedDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:126-130. -/
+/-- `llvm::isa_impl_wrap<clang::NamespaceDecl, clang::NamedDecl *const, const clang::NamedDecl *>::doit(class clang::NamedDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:126-130. -/
 def «llvm::isa_impl_wrap<clang::NamespaceDecl, clang::NamedDecl *const, const clang::NamedDecl *>::doit(class clang::NamedDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1201,7 +1201,7 @@ def «llvm::isa_impl_wrap<clang::NamespaceDecl, clang::NamedDecl *const, const c
       pure ())
     pure ())
 
-/-- `llvm::cast_convert_val<clang::NamespaceDecl, clang::NamedDecl *, clang::NamedDecl *>::doit(const class clang::NamedDecl *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:222-225. -/
+/-- `llvm::cast_convert_val<clang::NamespaceDecl, clang::NamedDecl *, clang::NamedDecl *>::doit(const class clang::NamedDecl *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:222-225. -/
 def «llvm::cast_convert_val<clang::NamespaceDecl, clang::NamedDecl *, clang::NamedDecl *>::doit(const class clang::NamedDecl *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1214,7 +1214,7 @@ def «llvm::cast_convert_val<clang::NamespaceDecl, clang::NamedDecl *, clang::Na
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::DeclContext, clang::TagDecl *const, const clang::TagDecl *>::doit(class clang::TagDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:126-130. -/
+/-- `llvm::isa_impl_wrap<clang::DeclContext, clang::TagDecl *const, const clang::TagDecl *>::doit(class clang::TagDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:126-130. -/
 def «llvm::isa_impl_wrap<clang::DeclContext, clang::TagDecl *const, const clang::TagDecl *>::doit(class clang::TagDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1227,7 +1227,7 @@ def «llvm::isa_impl_wrap<clang::DeclContext, clang::TagDecl *const, const clang
       pure ())
     pure ())
 
-/-- `llvm::APInt::getNumWords(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:1528-1530. -/
+/-- `llvm::APInt::getNumWords(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:1528-1530. -/
 def «llvm::APInt::getNumWords(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1240,7 +1240,7 @@ def «llvm::APInt::getNumWords(unsigned int)» (call : Fn → List Val → M Val
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::TagDecl, const clang::DeclContext *, const clang::DeclContext *>::doit(const class clang::DeclContext *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::TagDecl, const clang::DeclContext *, const clang::DeclContext *>::doit(const class clang::DeclContext *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::TagDecl, const clang::DeclContext *, const clang::DeclContext *>::doit(const class clang::DeclContext *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1253,7 +1253,7 @@ def «llvm::isa_impl_wrap<clang::TagDecl, const clang::DeclContext *, const clan
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::NamespaceDecl, const clang::NamedDecl *, const clang::NamedDecl *>::doit(const class clang::NamedDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::NamespaceDecl, const clang::NamedDecl *, const clang::NamedDecl *>::doit(const class clang::NamedDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::NamespaceDecl, const clang::NamedDecl *, const clang::NamedDecl *>::doit(const class clang::NamedDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1266,7 +1266,7 @@ def «llvm::isa_impl_wrap<clang::NamespaceDecl, const clang::NamedDecl *, const 
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::DeclContext, const clang::TagDecl *, const clang::TagDecl *>::doit(const class clang::TagDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::DeclContext, const clang::TagDecl *, const clang::TagDecl *>::doit(const class clang::TagDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::DeclContext, const clang::TagDecl *, const clang::TagDecl *>::doit(const class clang::TagDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1279,7 +1279,7 @@ def «llvm::isa_impl_wrap<clang::DeclContext, const clang::TagDecl *, const clan
       pure ())
     pure ())
 
-/-- `llvm::simplify_type<clang::TagDecl *const>::getSimplifiedValue(class clang::TagDecl *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:47-49. -/
+/-- `llvm::simplify_type<clang::TagDecl *const>::getSimplifiedValue(class clang::TagDecl *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:47-49. -/
 def «llvm::simplify_type<clang::TagDecl *const>::getSimplifiedValue(class clang::TagDecl *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1292,7 +1292,7 @@ def «llvm::simplify_type<clang::TagDecl *const>::getSimplifiedValue(class clang
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::TagDecl, const clang::DeclContext *>::doit(const class clang::DeclContext *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::TagDecl, const clang::DeclContext *>::doit(const class clang::DeclContext *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::TagDecl, const clang::DeclContext *>::doit(const class clang::DeclContext *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1301,12 +1301,12 @@ def «llvm::isa_impl_cl<clang::TagDecl, const clang::DeclContext *>::doit(const 
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::TagDecl, const clang::DeclContext *>::doit(const From *) [To = clang::TagDecl, From = const clang::DeclContext *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::TagDecl, const clang::DeclContext *>::doit(const From *) [To = clang::TagDecl, From = const clang::DeclContext *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call (Fn.ext "_ZN4llvm8isa_implIN5clang7TagDeclENS1_11DeclContextEvE4doitERKS3_") [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::NamespaceDecl, const clang::NamedDecl *>::doit(const class clang::NamedDecl *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::NamespaceDecl, const clang::NamedDecl *>::doit(const class clang::NamedDecl *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::NamespaceDecl, const clang::NamedDecl *>::doit(const class clang::NamedDecl *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1315,12 +1315,12 @@ def «llvm::isa_impl_cl<clang::NamespaceDecl, const clang::NamedDecl *>::doit(co
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::NamespaceDecl, const clang::NamedDecl *>::doit(const From *) [To = clang::NamespaceDecl, From = const clang::NamedDecl *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::NamespaceDecl, const clang::NamedDecl *>::doit(const From *) [To = clang::NamespaceDecl, From = const clang::NamedDecl *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::NamespaceDecl, clang::NamedDecl>::doit(const class clang::NamedDecl &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::DeclContext, const clang::TagDecl *>::doit(const class clang::TagDecl *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::DeclContext, const clang::TagDecl *>::doit(const class clang::TagDecl *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::DeclContext, const clang::TagDecl *>::doit(const class clang::TagDecl *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1329,12 +1329,12 @@ def «llvm::isa_impl_cl<clang::DeclContext, const clang::TagDecl *>::doit(const 
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::DeclContext, const clang::TagDecl *>::doit(const From *) [To = clang::DeclContext, From = const clang::TagDecl *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::DeclContext, const clang::TagDecl *>::doit(const From *) [To = clang::DeclContext, From = const clang::TagDecl *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::DeclContext, clang::TagDecl>::doit(const class clang::TagDecl &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::NamespaceDecl, clang::NamedDecl>::doit(const class clang::NamedDecl &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::NamespaceDecl, clang::NamedDecl>::doit(const class clang::NamedDecl &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::NamespaceDecl, clang::NamedDecl>::doit(const class clang::NamedDecl &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1347,7 +1347,7 @@ def «llvm::isa_impl<clang::NamespaceDecl, clang::NamedDecl>::doit(const class c
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::DeclContext, clang::TagDecl>::doit(const class clang::TagDecl &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:70-70. -/
+/-- `llvm::isa_impl<clang::DeclContext, clang::TagDecl>::doit(const class clang::TagDecl &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:70-70. -/
 def «llvm::isa_impl<clang::DeclContext, clang::TagDecl>::doit(const class clang::TagDecl &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null

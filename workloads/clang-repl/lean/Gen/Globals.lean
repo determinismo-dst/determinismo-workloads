@@ -110,6 +110,13 @@ def gl_14 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let _ := this_unused this this dtor fuel
   global "_ZN12_GLOBAL__N_112ValueStorage6CanaryE" 8 (fun q => do (do store (← ptrAdd q 0) (.int 1 false) (← ((do pure (Val.int (wrap 1 false (← (← (pure (Val.int (76 : Int)) : M Val)).toInt)))) : M Val)); store (← ptrAdd q 1) (.int 1 false) (← ((do pure (Val.int (wrap 1 false (← (← (pure (Val.int (55 : Int)) : M Val)).toInt)))) : M Val)); store (← ptrAdd q 2) (.int 1 false) (← ((do pure (Val.int (wrap 1 false (← (← (pure (Val.int (173 : Int)) : M Val)).toInt)))) : M Val)); store (← ptrAdd q 3) (.int 1 false) (← ((do pure (Val.int (wrap 1 false (← (← (pure (Val.int (143 : Int)) : M Val)).toInt)))) : M Val)); store (← ptrAdd q 4) (.int 1 false) (← ((do pure (Val.int (wrap 1 false (← (← (pure (Val.int (45 : Int)) : M Val)).toInt)))) : M Val)); store (← ptrAdd q 5) (.int 1 false) (← ((do pure (Val.int (wrap 1 false (← (← (pure (Val.int (35 : Int)) : M Val)).toInt)))) : M Val)); store (← ptrAdd q 6) (.int 1 false) (← ((do pure (Val.int (wrap 1 false (← (← (pure (Val.int (149 : Int)) : M Val)).toInt)))) : M Val)); store (← ptrAdd q 7) (.int 1 false) (← ((do pure (Val.int (wrap 1 false (← (← (pure (Val.int (145 : Int)) : M Val)).toInt)))) : M Val))))
 
+/-- `llvm::StringRef::npos`. -/
+def gl_31 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let this := Val.null
+  let _ := this_unused this this dtor fuel
+  global "_ZN4llvm9StringRef4nposE" 8 (fun q => do store q (.int 8 false) (Val.int (-1)))
+
 /-- `clang::CodeCompletionFileName`. -/
 def gl_32 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
@@ -131,15 +138,36 @@ def gl_34 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let _ := this_unused this this dtor fuel
   global "_ZN5clangL8RuntimesE" 8 (fun q => do store q .ptr (← (strLit "\n    #define __CLANG_REPL__ 1\n#ifdef __cplusplus\n    #define EXTERN_C extern \"C\"\n    struct __clang_Interpreter_NewTag{} __ci_newtag;\n    void* operator new(__SIZE_TYPE__, void* __p, __clang_Interpreter_NewTag) noexcept;\n    template <class T, class = T (*)() /*disable for arrays*/>\n    void __clang_Interpreter_SetValueCopyArr(const T* Src, void* Placement, unsigned long Size) {\n      for (unsigned long Idx = 0; Idx < Size; ++Idx)\n        new ((void*)(((T*)Placement) + Idx), __ci_newtag) T(Src[Idx]);\n    }\n    template <class T, unsigned long N>\n    void __clang_Interpreter_SetValueCopyArr(const T (*Src)[N], void* Placement, unsigned long Size) {\n      __clang_Interpreter_SetValueCopyArr(Src[0], Placement, Size);\n    }\n#else\n    #if __STDC_VERSION__ < 199901L\n      #define CI_RESTRICT\n      #define CI_INLINE\n    #else\n      #define CI_RESTRICT restrict\n      #define CI_INLINE inline\n    #endif\n    #define EXTERN_C extern\n    EXTERN_C void *memcpy(void *CI_RESTRICT dst, const void *CI_RESTRICT src, __SIZE_TYPE__ n);\n    EXTERN_C CI_INLINE void __clang_Interpreter_SetValueCopyArr(const void* Src, void* Placement, unsigned long Size) {\n      memcpy(Placement, Src, Size);\n    }\n#endif // __cplusplus\n  EXTERN_C void *__clang_Interpreter_SetValueWithAlloc(void*, void*, void*);\n  EXTERN_C void __clang_Interpreter_SetValueNoAlloc(void *This, void *OutVal, void *OpaqueType, ...);\n")))
 
+/-- `std::integral_constant<bool, false>::value`. -/
+def gl_41 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let this := Val.null
+  let _ := this_unused this this dtor fuel
+  global "_ZNSt17integral_constantIbLb0EE5valueE" 1 (fun q => do store q .bool (Val.int 0))
+
+/-- `std::integral_constant<bool, true>::value`. -/
+def gl_42 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let this := Val.null
+  let _ := this_unused this this dtor fuel
+  global "_ZNSt17integral_constantIbLb1EE5valueE" 1 (fun q => do store q .bool (Val.int 1))
+
+/-- `std::basic_string<char>::npos`. -/
+def gl_43 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let this := Val.null
+  let _ := this_unused this this dtor fuel
+  global "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE4nposE" 8 (fun q => do store q (.int 8 false) (Val.int (-1)))
+
 /-- `Dummy`. -/
-def gl_50 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_49 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZZN12_GLOBAL__N_112ValueStorage16getPayloadOffsetEvE5Dummy" 40 (fun q => do (do let _ ← call Fn.«Value.cpp:(anonymous namespace)::ValueStorage::ValueStorage(void *, size_t, size_t)» ([q] ++ [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))]); pure ()))
 
 /-- `ID`. -/
-def gl_53 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_52 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel

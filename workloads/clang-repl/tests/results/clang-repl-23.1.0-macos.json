@@ -1,0 +1,132 @@
+[
+ {
+  "name": "undo-after-blank-line",
+  "verdict": "CONFIRMED",
+  "expected": "`(int) 1` printed once: `a` undeclared after %undo",
+  "stdout": "(int) 1\n(int) 1\n\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(int) 1\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "undo-does-not-clear-failed-statement",
+  "verdict": "CONFIRMED",
+  "expected": "the failed input's `A` is not printed",
+  "stdout": "A\n\n",
+  "stderr": "In file included from <<< inputs >>>:1:\ninput_line_2:1:17: error: invalid digit 'a' in decimal constant\n    1 | printf(\"A\\n\"); 1aap = 42;\n      |                 ^\nerror: Parsing failed.\n",
+  "exit": 0,
+  "control_stdout": "\n",
+  "control_exit": 0
+ },
+ {
+  "name": "undo-after-failed-input",
+  "verdict": "CONFIRMED",
+  "expected": "`printf` still declared: `still here`",
+  "stdout": "\n",
+  "stderr": "In file included from <<< inputs >>>:1:\ninput_line_2:1:1: error: use of undeclared identifier 'a'\n    1 | a\n      | ^\nerror: Parsing failed.\ninput_line_3:1:1: error: use of undeclared identifier 'printf'\n    1 | printf(\"still here\\n\");\n      | ^~~~~~\nerror: Parsing failed.\n",
+  "exit": 0,
+  "control_stdout": "still here\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "statement-before-error-runs-later",
+  "verdict": "CONFIRMED",
+  "expected": "`i = 42`",
+  "stdout": "i = 5\n\n",
+  "stderr": "In file included from <<< inputs >>>:1:\ninput_line_3:1:9: error: invalid digit 'a' in decimal constant\n    1 | i = 5; 1aap = 42;\n      |         ^\nerror: Parsing failed.\n",
+  "exit": 0,
+  "control_stdout": "i = 42\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "rejected-value-fails-next-input",
+  "verdict": "CONFIRMED",
+  "expected": "`(int) 1`: the input after the failed one works",
+  "stdout": "\n",
+  "stderr": "error: call to deleted constructor of 'NC'\ninput_line_1:1:29: note: 'NC' has been explicitly marked deleted here\n    1 | struct NC { NC() = default; NC(NC &&) = delete; }; NC nc;\n      |                             ^\nValue printing failed: Cannot build a call to placement new\nerror: Parsing failed. The consumer rejected a decl\nerror: Parsing failed.\ninput_line_4:1:1: error: use of undeclared identifier 'a'\n    1 | a\n      | ^\nerror: Parsing failed.\n",
+  "exit": 0,
+  "control_stdout": "(int) 1\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "define-continued-on-next-line",
+  "verdict": "CONFIRMED",
+  "expected": "`(int) 42`",
+  "stdout": "(int) 2\n\n",
+  "stderr": "In file included from <<< inputs >>>:1:\ninput_line_2:1:12: error: expected expression\n    1 | int y = TWO;\n      |            ^\nerror: Parsing failed.\ninput_line_3:1:1: error: use of undeclared identifier 'y'\n    1 | y + 40\n      | ^\nerror: Parsing failed.\n",
+  "exit": 0,
+  "control_stdout": "(int) 42\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "long-double-integral",
+  "verdict": "NOT REPRODUCED",
+  "expected": "`(long double) 1.0L`",
+  "stdout": "(long double) 1.0L\n\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(long double) 6.28318530000L\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "char-pointer-not-a-string",
+  "verdict": "CONFIRMED",
+  "expected": "the session goes on: `(int) 2`, exit 0",
+  "stdout": "",
+  "stderr": " #0 0x0000000100833fa0 llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1006d7fa0)\n #1 0x00000001008317c4 llvm::sys::RunSignalHandlers() (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1006d57c4)\n #2 0x0000000100834a5c SignalHandler(int, __siginfo*, void*) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1006d8a5c)\n #3 0x0000000183284184 (/usr/lib/system/libsystem_platform.dylib+0x180484184)\n #4 0x000000018317e7e8 (/usr/lib/libc++.1.dylib+0x18037e7e8)\n #5 0x0000000101203608 CharPtrToString(char const*) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1010a7608)\n #6 0x000000010120638c clang::Value::print(llvm::raw_ostream&) const (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1010aa38c)\n #7 0x0000000101200e60 clang::Interpreter::ParseAndExecute(llvm::StringRef, clang::Value*) (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x1010a4e60)\n #8 0x000000010016171c main (/Users/pfeodrippe/dev/llvm-project-23.1.0/build/bin/clang-repl+0x10000571c)\n #9 0x0000000182ecc274\n",
+  "exit": -11,
+  "control_stdout": "(int *) 0x1\n(int) 2\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "nullptr-prints-error",
+  "verdict": "CONFIRMED",
+  "expected": "`(std::nullptr_t) nullptr`, then `(int) 1` on the next line",
+  "stdout": "(std::nullptr_t) { error: unknown builtin type '505 '}\n(int) 1\n\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(int *) 0x0\n(int) 1\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "empty-class-not-destroyed",
+  "verdict": "CONFIRMED",
+  "expected": "`~S4()` after the value",
+  "stdout": "(S4) @0x600003cc8200\n--\n\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(S5) @0x600000a18140\n~S5()\n--\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "canary-valued-object-not-destroyed",
+  "verdict": "CONFIRMED",
+  "expected": "`~K` after the value",
+  "stdout": "(K) @0x60000078c080\n--\n\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(K) @0x600001998290\n~K\n--\n\n",
+  "control_exit": 0
+ },
+ {
+  "name": "small-array-destroyed-at-wrong-addresses",
+  "verdict": "CONFIRMED",
+  "expected": "`~C 1` and `~C 2` after the value",
+  "stdout": "(C[2]) { @0x600002a18620, @0x600002a18621 }\n~C 1\n~C 45\n--\n\n~C 2\n~C 1\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(E[2]) { @0x60000163c5f0, @0x60000163c5f8 }\n~E 1\n~E 2\n--\n\n~E 2\n~E 1\n",
+  "control_exit": 0
+ },
+ {
+  "name": "two-dimensional-array-not-destroyed",
+  "verdict": "CONFIRMED",
+  "expected": "`~D 7` after the value",
+  "stdout": "(D[1][1]) { { @0x600003398110 } }\n--\n\n~D 7\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(D[1]) { @0x60000321c7a0 }\n~D 7\n--\n\n~D 7\n",
+  "control_exit": 0
+ }
+]

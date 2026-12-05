@@ -57,13 +57,13 @@ def «clang::IncrementalExecutorBuilder::(lambda)::operator()(const driver::Comp
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZN5clang26IncrementalExecutorBuilder20UpdateOrcRuntimePathERKNS_6driver11CompilationE") ([(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)), sret] ++ [(← (pure l_C_0 : M Val))])); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN5clang26IncrementalExecutorBuilder20UpdateOrcRuntimePathERKNS_6driver11CompilationE") ([(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)), sret] ++ [(← (pure l_C_0 : M Val))])); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `clang::IncrementalExecutorBuilder::(lambda)::(lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)(const class (lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &)`, clang/include/clang/Interpreter/IncrementalExecutor.h:60-60. -/
-def «clang::IncrementalExecutorBuilder::(lambda)::(lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)(const class (lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `clang::IncrementalExecutorBuilder::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)(const class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &)`, clang/include/clang/Interpreter/IncrementalExecutor.h:60-60. -/
+def «clang::IncrementalExecutorBuilder::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)(const class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_anon_0 := arg args 1
@@ -76,8 +76,8 @@ def «clang::IncrementalExecutorBuilder::(lambda)::(lambda at llvm-project/clang
       pure ())
     pure ())
 
-/-- `clang::IncrementalExecutorBuilder::(lambda)::(lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)(class (lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&)`, clang/include/clang/Interpreter/IncrementalExecutor.h:60-60. -/
-def «clang::IncrementalExecutorBuilder::(lambda)::(lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)(class (lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `clang::IncrementalExecutorBuilder::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&)`, clang/include/clang/Interpreter/IncrementalExecutor.h:60-60. -/
+def «clang::IncrementalExecutorBuilder::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_anon_0 := arg args 1
@@ -110,13 +110,13 @@ def «clang::IncrementalExecutorBuilder::IncrementalExecutorBuilder() [implicit]
     let m7 ← ptrAdd this (120 : Int)
     (do let _ ← call Fn.«std::function<void ()>::function(nullptr_t)» ([m7] ++ [(← (pure Val.null : M Val))]); pure ())
     let m8 ← ptrAdd this (152 : Int)
-    (do let _ ← call Fn.«std::optional<llvm::CodeModel::Model>::optional(nullopt_t)» ([m8] ++ [(← (do let a9 ← temp 1 false; memcpy a9 (← (global "_ZSt7nullopt" 1)) 1; pure a9))]); pure ())
+    (do let _ ← call Fn.«std::optional<llvm::CodeModel::Model>::optional(nullopt_t)» ([m8] ++ [(← (do let a9 ← temp 1 false; pure (); pure a9))]); pure ())
     let m10 ← ptrAdd this (160 : Int)
     (do let _ ← call Fn.«std::unique_ptr<clang::IncrementalExecutor>::unique_ptr()» ([m10] ++ []); pure ())
     let m11 ← ptrAdd this (168 : Int)
     (do let _ ← call Fn.«std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr()» ([m11] ++ []); pure ())
     let m12 ← ptrAdd this (176 : Int)
-    (fullExpr dtor (do let _ ← call Fn.«std::function<llvm::Error (const clang::driver::Compilation &)>::function(class clang::IncrementalExecutorBuilder::(lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&)» ([m12] ++ [(← ((do let t13 ← temp 8 false; (do store (← ptrAdd t13 (0 : Int)) .ptr (← (pure this : M Val))); pure t13) : M Val))]); pure ()))
+    (fullExpr dtor (do let _ ← call Fn.«std::function<llvm::Error (const clang::driver::Compilation &)>::function(class clang::IncrementalExecutorBuilder::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&)» ([m12] ++ [(← ((do let t13 ← temp 8 false; (do store (← ptrAdd t13 (0 : Int)) .ptr (← (pure this : M Val))); pure t13) : M Val))]); pure ()))
     scope dtor (do
       pure ()
       pure ())
@@ -870,7 +870,7 @@ def «ClangRepl.cpp:sanitizeOopArguments(const char *)» (call : Fn → List Val
       scope dtor (do
         if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::cl::Option::getNumOccurrences()» ([(← ((do ptrAdd (← (gl_3 call fuel)) (0 : Int)) : M Val))] ++ [])) : M Val))))) : M Val)))))) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::cl::Option::getNumOccurrences()» ([(← ((do ptrAdd (← (gl_8 call fuel)) (0 : Int)) : M Val))] ++ [])) : M Val))))) : M Val)))))) : M Val)))))) : M Val))))) else pure (Val.int 0)) : M Val))) then
           (do
-            (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::make_error(class llvm::Twine &&, class std::error_code &&)» ([sret] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← (do call Fn.«llvm::operator+(const Twine &, const Twine &)» ([t1] ++ [(← ((do let t2 ← temp 40 false; (do let _ ← (do call Fn.«llvm::operator+(const Twine &, const Twine &)» ([t2] ++ [(← ((do let t3 ← temp 40 false; (do let _ ← (do call Fn.«llvm::operator+(const Twine &, const Twine &)» ([t3] ++ [(← ((do let t4 ← temp 40 false; (do let _ ← (do call Fn.«llvm::operator+(const char *, StringRef)» ([t4] ++ [(← (strLit "Only one of -")), (← (do let a5 ← temp 16 false; memcpy a5 (← ((do ptrAdd (← ((do ptrAdd (← (gl_3 call fuel)) (0 : Int)) : M Val)) (16 : Int)) : M Val)) 16; pure a5))])); pure ()); pure t4) : M Val)), (← ((do let t6 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t6] ++ [(← (strLit " and -"))]); pure ()); pure t6) : M Val))])); pure ()); pure t3) : M Val)), (← ((do let t7 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(StringRef)» ([t7] ++ [(← (do let a8 ← temp 16 false; memcpy a8 (← ((do ptrAdd (← ((do ptrAdd (← (gl_8 call fuel)) (0 : Int)) : M Val)) (16 : Int)) : M Val)) 16; pure a8))]); pure ()); pure t7) : M Val))])); pure ()); pure t2) : M Val)), (← ((do let t9 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t9] ++ [(← (strLit " can be specified"))]); pure ()); pure t9) : M Val))])); pure ()); pure t1) : M Val)), (← ((do let t10 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t10] ++ [])); pure ()); pure t10) : M Val))])); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+            (fullExpr dtor (do let _ ← (do call Fn.«llvm::make_error(class llvm::Twine &&, class std::error_code &&)» ([sret] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← (do call Fn.«llvm::operator+(const Twine &, const Twine &)» ([t1] ++ [(← ((do let t2 ← temp 40 false; (do let _ ← (do call Fn.«llvm::operator+(const Twine &, const Twine &)» ([t2] ++ [(← ((do let t3 ← temp 40 false; (do let _ ← (do call Fn.«llvm::operator+(const Twine &, const Twine &)» ([t3] ++ [(← ((do let t4 ← temp 40 false; (do let _ ← (do call Fn.«llvm::operator+(const char *, StringRef)» ([t4] ++ [(← (strLit "Only one of -")), (← (do let a5 ← temp 16 false; memcpy a5 (← ((do ptrAdd (← ((do ptrAdd (← (gl_3 call fuel)) (0 : Int)) : M Val)) (16 : Int)) : M Val)) 16; pure a5))])); pure ()); pure t4) : M Val)), (← ((do let t6 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t6] ++ [(← (strLit " and -"))]); pure ()); pure t6) : M Val))])); pure ()); pure t3) : M Val)), (← ((do let t7 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(StringRef)» ([t7] ++ [(← (do let a8 ← temp 16 false; memcpy a8 (← ((do ptrAdd (← ((do ptrAdd (← (gl_8 call fuel)) (0 : Int)) : M Val)) (16 : Int)) : M Val)) 16; pure a8))]); pure ()); pure t7) : M Val))])); pure ()); pure t2) : M Val)), (← ((do let t9 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t9] ++ [(← (strLit " can be specified"))]); pure ()); pure t9) : M Val))])); pure ()); pure t1) : M Val)), (← ((do let t10 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t10] ++ [])); pure ()); pure t10) : M Val))])); pure ()))
             throw (.ret sret)
             pure ())
         else
@@ -882,7 +882,7 @@ def «ClangRepl.cpp:sanitizeOopArguments(const char *)» (call : Fn → List Val
       scope dtor (do
         if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNK4llvm6Triple16isOSBinFormatELFEv") ([(← (pure l_SystemTriple_1 : M Val))] ++ [])) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNK4llvm6Triple18isOSBinFormatMachOEv") ([(← (pure l_SystemTriple_1 : M Val))] ++ [])) : M Val)))))) : M Val))))) else pure (Val.int 0)) : M Val))) then (do pure (ofBool (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::cl::Option::getNumOccurrences()» ([(← ((do ptrAdd (← (gl_3 call fuel)) (0 : Int)) : M Val))] ++ [])) : M Val))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::cl::Option::getNumOccurrences()» ([(← ((do ptrAdd (← (gl_8 call fuel)) (0 : Int)) : M Val))] ++ [])) : M Val))))) : M Val)))))) : M Val))))) else pure (Val.int 0)) : M Val))) then
           (do
-            (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::make_error(const char (&)[61], class std::error_code &&)» ([sret] ++ [(← (strLit "Out-of-process execution is only supported on Unix platforms")), (← ((do let t12 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t12] ++ [])); pure ()); pure t12) : M Val))])); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+            (fullExpr dtor (do let _ ← (do call Fn.«llvm::make_error(const char (&)[61], class std::error_code &&)» ([sret] ++ [(← (strLit "Out-of-process execution is only supported on Unix platforms")), (← ((do let t12 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t12] ++ [])); pure ()); pure t12) : M Val))])); pure ()))
             throw (.ret sret)
             pure ())
         else
@@ -895,7 +895,7 @@ def «ClangRepl.cpp:sanitizeOopArguments(const char *)» (call : Fn → List Val
               scope dtor (do
                 if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::cl::Option::getNumOccurrences()» ([(← ((do ptrAdd (← (gl_3 call fuel)) (0 : Int)) : M Val))] ++ [])) : M Val))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::cl::Option::getNumOccurrences()» ([(← ((do ptrAdd (← (gl_8 call fuel)) (0 : Int)) : M Val))] ++ [])) : M Val))))) : M Val)))))) : M Val))) then
                   (do
-                    (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::make_error(const char (&)[74], class std::error_code &&)» ([sret] ++ [(← (strLit "-slab-allocate cannot be used with -oop-executor or -oop-executor-connect")), (← ((do let t13 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t13] ++ [])); pure ()); pure t13) : M Val))])); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+                    (fullExpr dtor (do let _ ← (do call Fn.«llvm::make_error(const char (&)[74], class std::error_code &&)» ([sret] ++ [(← (strLit "-slab-allocate cannot be used with -oop-executor or -oop-executor-connect")), (← ((do let t13 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t13] ++ [])); pure ()); pure t13) : M Val))])); pure ()))
                     throw (.ret sret)
                     pure ())
                 else
@@ -1101,10 +1101,10 @@ def «ReplListCompleter::operator()(llvm::StringRef, size_t)» (call : Fn → Li
     let l_Pos_1 ← param (arg args 3) (.int 8 false) "Pos_1"
     scope dtor (do
       let l_Err_2 ← «local» 8 "Err_2"
-      (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::Error::success()» ([l_Err_2] ++ [])); pure ()); pushTemp { obj := l_Err_2, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }))
+      (fullExpr dtor (do let _ ← (do call Fn.«llvm::Error::success()» ([l_Err_2] ++ [])); pure ()))
       pushCleanup { obj := l_Err_2, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }
       let l_res_3 ← «local» 24 "res_3"
-      (fullExpr dtor (do (do let _ ← (do call Fn.«ReplListCompleter::operator()(llvm::StringRef, size_t, llvm::Error &)» ([(← (pure this : M Val)), l_res_3] ++ [(← (do let a1 ← temp 16 false; memcpy a1 (← (pure l_Buffer_0 : M Val)) 16; pure a1)), (← ((do load (← (pure l_Pos_1 : M Val)) (.int 8 false)) : M Val)), (← ((do ptrAdd (← (pure l_Err_2 : M Val)) (0 : Int)) : M Val))])); pure ()); pushTemp { obj := l_res_3, dtor := some "_ZNSt6vectorIN4llvm10LineEditor10CompletionESaIS2_EED1Ev" }))
+      (fullExpr dtor (do let _ ← (do call Fn.«ReplListCompleter::operator()(llvm::StringRef, size_t, llvm::Error &)» ([(← (pure this : M Val)), l_res_3] ++ [(← (do let a1 ← temp 16 false; memcpy a1 (← (pure l_Buffer_0 : M Val)) 16; pure a1)), (← ((do load (← (pure l_Pos_1 : M Val)) (.int 8 false)) : M Val)), (← ((do ptrAdd (← (pure l_Err_2 : M Val)) (0 : Int)) : M Val))])); pure ()))
       pushCleanup { obj := l_res_3, dtor := some "_ZNSt6vectorIN4llvm10LineEditor10CompletionESaIS2_EED1Ev" }
       scope dtor (do
         if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← ((do ptrAdd (← (pure l_Err_2 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))) then
@@ -1137,11 +1137,11 @@ def «ReplListCompleter::operator()(llvm::StringRef, size_t, llvm::Error &)» (c
       (do let _ ← call Fn.«std::vector<std::basic_string<char>>::vector()» ([l_Results_4] ++ []); pure ())
       pushCleanup { obj := l_Results_4, dtor := some "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EED1Ev" }
       let l_CI_5 ← «local» 16 "CI_5"
-      (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZN5clang26IncrementalCompilerBuilder9CreateCppEv") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)), l_CI_5] ++ [])); pure ()); pushTemp { obj := l_CI_5, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS3_EEED1Ev" }))
+      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN5clang26IncrementalCompilerBuilder9CreateCppEv") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)), l_CI_5] ++ [])); pure ()))
       pushCleanup { obj := l_CI_5, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS3_EEED1Ev" }
       scope dtor (do
         let l_Err_6 ← «local» 8 "Err_6"
-        (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<clang::CompilerInstance>>::takeError()» ([(← (pure l_CI_5 : M Val)), l_Err_6] ++ [])); pure ()); pushTemp { obj := l_Err_6, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+        (fullExpr dtor (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<clang::CompilerInstance>>::takeError()» ([(← (pure l_CI_5 : M Val)), l_Err_6] ++ [])); pure ()))
         pushCleanup { obj := l_Err_6, dtor := some "_ZN4llvm5ErrorD1Ev" }
         if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_6 : M Val))] ++ [])) : M Val))) then
           (do
@@ -1157,11 +1157,11 @@ def «ReplListCompleter::operator()(llvm::StringRef, size_t, llvm::Error &)» (c
       let l_Lines_7 ← «local» 8 "Lines_7"
       store l_Lines_7 (.int 8 false) (← (fullExpr dtor ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do call Fn.«std::count(const char *, const char *, const char &)» [(← ((do call Fn.«llvm::StringRef::begin()» ([(← (pure l_Buffer_0 : M Val))] ++ [])) : M Val)), (← ((do call Fn.«std::next(const char *, typename iterator_traits<const char *>::difference_type)» [(← ((do call Fn.«llvm::StringRef::begin()» ([(← (pure l_Buffer_0 : M Val))] ++ [])) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← ((do load (← (pure l_Pos_1 : M Val)) (.int 8 false)) : M Val)).toInt)))) : M Val))]) : M Val)), (← ((do let t1 ← temp 1 false; store t1 (.int 1 true) (← (pure (Val.int (10 : Int)) : M Val)); pure t1) : M Val))]) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 true ((← a.toInt) + (← b.toInt)))))) : M Val)).toInt)))) : M Val)))
       let l_Interp_8 ← «local» 16 "Interp_8"
-      (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter6createESt10unique_ptrINS_16CompilerInstanceESt14default_deleteIS2_EES1_INS_26IncrementalExecutorBuilderES3_IS6_EE") ([l_Interp_8] ++ [(← (do let a2 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::CompilerInstance>::unique_ptr(unique_ptr<class clang::CompilerInstance> &&)» ([a2] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<clang::CompilerInstance>>::operator*()» ([(← (pure l_CI_5 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure a2)), (← (do let a3 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::IncrementalExecutorBuilder>::unique_ptr(nullptr_t)» ([a3] ++ [(← (pure Val.null : M Val))]); pure ()); pushTemp { obj := a3, dtor := some "_ZNSt10unique_ptrIN5clang26IncrementalExecutorBuilderESt14default_deleteIS1_EED1Ev" }); pure a3))])); pure ()); pushTemp { obj := l_Interp_8, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang11InterpreterESt14default_deleteIS3_EEED1Ev" }))
+      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter6createESt10unique_ptrINS_16CompilerInstanceESt14default_deleteIS2_EES1_INS_26IncrementalExecutorBuilderES3_IS6_EE") ([l_Interp_8] ++ [(← (do let a2 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::CompilerInstance>::unique_ptr(unique_ptr<class clang::CompilerInstance> &&)» ([a2] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<clang::CompilerInstance>>::operator*()» ([(← (pure l_CI_5 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure a2)), (← (do let a3 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::IncrementalExecutorBuilder>::unique_ptr(nullptr_t)» ([a3] ++ [(← (pure Val.null : M Val))]); pure ()); pushTemp { obj := a3, dtor := some "_ZNSt10unique_ptrIN5clang26IncrementalExecutorBuilderESt14default_deleteIS1_EED1Ev" }); pure a3))])); pure ()))
       pushCleanup { obj := l_Interp_8, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang11InterpreterESt14default_deleteIS3_EEED1Ev" }
       scope dtor (do
         let l_Err_9 ← «local» 8 "Err_9"
-        (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<clang::Interpreter>>::takeError()» ([(← (pure l_Interp_8 : M Val)), l_Err_9] ++ [])); pure ()); pushTemp { obj := l_Err_9, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+        (fullExpr dtor (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<clang::Interpreter>>::takeError()» ([(← (pure l_Interp_8 : M Val)), l_Err_9] ++ [])); pure ()))
         pushCleanup { obj := l_Err_9, dtor := some "_ZN4llvm5ErrorD1Ev" }
         if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_9 : M Val))] ++ [])) : M Val))) then
           (do
@@ -1177,7 +1177,7 @@ def «ReplListCompleter::operator()(llvm::StringRef, size_t, llvm::Error &)» (c
       let l_MainCI_10 ← «local» 8 "MainCI_10"
       store l_MainCI_10 .ptr (← ((do call (Fn.ext "_ZN5clang11Interpreter19getCompilerInstanceEv") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← ((do call Fn.«llvm::Expected<std::unique_ptr<clang::Interpreter>>::operator*()» ([(← (pure l_Interp_8 : M Val))] ++ [])) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))
       let l_CC_11 ← «local» 32 "CC_11"
-      (fullExpr dtor (do (do memset l_CC_11 0 32; let _ ← call Fn.«clang::ReplCodeCompleter::ReplCodeCompleter()» ([l_CC_11] ++ []); pure ()); pushTemp { obj := l_CC_11, dtor := some "_ZN5clang17ReplCodeCompleterD1Ev" }))
+      (fullExpr dtor (do memset l_CC_11 0 32; let _ ← call Fn.«clang::ReplCodeCompleter::ReplCodeCompleter()» ([l_CC_11] ++ []); pure ()))
       pushCleanup { obj := l_CC_11, dtor := some "_ZN5clang17ReplCodeCompleterD1Ev" }
       let _ ← ((do call (Fn.ext "_ZN5clang17ReplCodeCompleter12codeCompleteEPNS_16CompilerInstanceEN4llvm9StringRefEjjPKS1_RSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaISD_EE") ([(← (pure l_CC_11 : M Val))] ++ [(← ((do load (← (pure l_MainCI_10 : M Val)) .ptr) : M Val)), (← (do let a4 ← temp 16 false; memcpy a4 (← (pure l_Buffer_0 : M Val)) 16; pure a4)), (← ((do pure (Val.int (wrap 4 false (← (← ((do load (← (pure l_Lines_7 : M Val)) (.int 8 false)) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 4 false (← (← ((do let a ← ((do load (← (pure l_Pos_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)).toInt)))) : M Val)), (← ((do call (Fn.ext "_ZN5clang11Interpreter19getCompilerInstanceEv") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (8 : Int))) .ptr) : M Val))] ++ [])) : M Val)), (← (pure l_Results_4 : M Val))])) : M Val)
       scope dtor (do
@@ -1186,7 +1186,7 @@ def «ReplListCompleter::operator()(llvm::StringRef, size_t, llvm::Error &)» (c
         (do let _ ← (do call Fn.«std::vector<std::basic_string<char>>::begin()» ([(← (pure l___range1_12 : M Val)), l___begin1_13] ++ [])); pure ())
         let l___end1_14 ← «local» 8 "__end1_14"
         (do let _ ← (do call Fn.«std::vector<std::basic_string<char>>::end()» ([(← (pure l___range1_12 : M Val)), l___end1_14] ++ [])); pure ())
-        loop fuel (do truthy (← ((do call Fn.«__gnu_cxx::operator!=(const __normal_iterator<class std::basic_string<char> *, class std::vector<class std::basic_string<char>, class std::allocator<class std::basic_string<char> > > > &, const __normal_iterator<class std::basic_string<char> *, class std::vector<class std::basic_string<char>, class std::allocator<class std::basic_string<char> > > > &)» [(← (pure l___begin1_13 : M Val)), (← (pure l___end1_14 : M Val))]) : M Val)))
+        loop fuel (do truthy (← ((do call Fn.«__gnu_cxx::operator!=(const __normal_iterator<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > *, class std::vector<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> >, class std::allocator<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > > > > &, const __normal_iterator<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > *, class std::vector<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> >, class std::allocator<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > > > > &)» [(← (pure l___begin1_13 : M Val)), (← (pure l___end1_14 : M Val))]) : M Val)))
           (do
             scope dtor (do
               let l_c_15 ← «local» 32 "c_15"
@@ -1196,7 +1196,7 @@ def «ReplListCompleter::operator()(llvm::StringRef, size_t, llvm::Error &)» (c
                 scope dtor (do
                   if (← truthy (← ((do let a ← ((do call Fn.«std::basic_string<char>::find(const basic_string<char> &, size_type)» ([(← (pure l_c_15 : M Val))] ++ [(← ((do ptrAdd (← (pure l_CC_11 : M Val)) (0 : Int)) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))])) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
                     (do
-                      let _ ← (fullExpr dtor ((do call Fn.«std::vector<llvm::LineEditor::Completion>::push_back(value_type &&)» ([(← (pure l_Comps_3 : M Val))] ++ [(← ((do let t5 ← temp 64 false; (do (do let _ ← call (Fn.ext "_ZN4llvm10LineEditor10CompletionC1ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEES9_") ([t5] ++ [(← ((do let t6 ← temp 32 false; (do (do let _ ← (do call Fn.«std::basic_string<char>::substr(size_type, size_type)» ([(← (pure l_c_15 : M Val)), t6] ++ [(← ((do call Fn.«std::basic_string<char>::size()» ([(← ((do ptrAdd (← (pure l_CC_11 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)), (← ((do load (← (global "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE4nposE" 8)) (.int 8 false)) : M Val))])); pure ()); pushTemp { obj := t6, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t6) : M Val)), (← (pure l_c_15 : M Val))]); pure ()); pushTemp { obj := t5, dtor := some "_ZN4llvm10LineEditor10CompletionD1Ev" }); pure t5) : M Val))])) : M Val))
+                      let _ ← (fullExpr dtor ((do call Fn.«std::vector<llvm::LineEditor::Completion>::push_back(value_type &&)» ([(← (pure l_Comps_3 : M Val))] ++ [(← ((do let t5 ← temp 64 false; (do (do let _ ← call (Fn.ext "_ZN4llvm10LineEditor10CompletionC1ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEES9_") ([t5] ++ [(← ((do let t6 ← temp 32 false; (do (do let _ ← (do call Fn.«std::basic_string<char>::substr(size_type, size_type)» ([(← (pure l_c_15 : M Val)), t6] ++ [(← ((do call Fn.«std::basic_string<char>::size()» ([(← ((do ptrAdd (← (pure l_CC_11 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)), (← ((do load (← (gl_43 call fuel)) (.int 8 false)) : M Val))])); pure ()); pushTemp { obj := t6, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t6) : M Val)), (← (pure l_c_15 : M Val))]); pure ()); pushTemp { obj := t5, dtor := some "_ZN4llvm10LineEditor10CompletionD1Ev" }); pure t5) : M Val))])) : M Val))
                       pure ())
                   else
                     pure ()
@@ -1222,7 +1222,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
     let l_argv_1 ← param (arg args 1) .ptr "argv_1"
     scope dtor (do
       let _ ← ((do call (Fn.ext "_ZN4llvm3sys28PrintStackTraceOnErrorSignalENS_9StringRefEb") [(← (do let a1 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const char *)» ([a1] ++ [(← ((do load (← ((do ptrAdd (← ((do load (← (pure l_argv_1 : M Val)) .ptr) : M Val)) ((← (← (pure (Val.int (0 : Int)) : M Val)).toInt) * 8)) : M Val)) .ptr) : M Val))]); pure ()); pure a1)), (← (pure (Val.int 0) : M Val))]) : M Val)
-      let _ ← (fullExpr dtor ((do call Fn.«llvm::ExitOnError::setBanner(std::string)» ([(← (global "ExitOnErr" 64))] ++ [(← (do let a2 ← temp 32 false; (do (do let _ ← call Fn.«std::basic_string<char>::basic_string(const char *, const class std::allocator<char> &)» ([a2] ++ [(← (strLit "clang-repl: ")), (← ((do let t3 ← temp 1 false; (do (do let _ ← call Fn.«std::allocator<char>::allocator()» ([t3] ++ []); pure ()); pushTemp { obj := t3, dtor := some "_ZNSaIcED1Ev" }); pure t3) : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure a2))])) : M Val))
+      let _ ← (fullExpr dtor ((do call Fn.«llvm::ExitOnError::setBanner(std::string)» ([(← (gl_0 call fuel))] ++ [(← (do let a2 ← temp 32 false; (do (do let _ ← call Fn.«std::basic_string<char>::basic_string(const char *, const class std::allocator<char> &)» ([a2] ++ [(← (strLit "clang-repl: ")), (← ((do let t3 ← temp 1 false; (do (do let _ ← call Fn.«std::allocator<char>::allocator()» ([t3] ++ []); pure ()); pushTemp { obj := t3, dtor := some "_ZNSaIcED1Ev" }); pure t3) : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure a2))])) : M Val))
       let _ ← ((do call (Fn.ext "_ZN4llvm2cl23ParseCommandLineOptionsEiPKPKcNS_9StringRefEPNS_11raw_ostreamEPNS_3vfs10FileSystemES2_b") [(← ((do load (← (pure l_argc_0 : M Val)) (.int 4 true)) : M Val)), (← ((do load (← (pure l_argv_1 : M Val)) .ptr) : M Val)), (← (do let a4 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const char *)» ([a4] ++ [(← (strLit ""))]); pure ()); pure a4)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← (pure (Val.int 0) : M Val))]) : M Val)
       let l_Y_2 ← «local» 1 "Y_2"
       pure ()
@@ -1230,7 +1230,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
       let l_ClangArgv_3 ← «local» 24 "ClangArgv_3"
       (fullExpr dtor (do let _ ← call Fn.«std::vector<const char *>::vector(size_type, const allocator_type &)» ([l_ClangArgv_3] ++ [(← ((do call Fn.«llvm::cl::list_storage<std::basic_string<char>, bool>::size()» ([(← ((do ptrAdd (← (gl_12 call fuel)) (120 : Int)) : M Val))] ++ [])) : M Val)), (← ((do let t5 ← temp 1 false; (do (do let _ ← call Fn.«std::allocator<const char *>::allocator()» ([t5] ++ []); pure ()); pushTemp { obj := t5, dtor := some "_ZNSaIPKcED1Ev" }); pure t5) : M Val))]); pure ()))
       pushCleanup { obj := l_ClangArgv_3, dtor := some "_ZNSt6vectorIPKcSaIS1_EED1Ev" }
-      let _ ← ((do let r6 ← temp 8 false; let _ ← (do call Fn.«stl_algo.h:std::transform(class __gnu_cxx::__normal_iterator<class std::basic_string<char> *, class std::vector<class std::basic_string<char> > >, class __gnu_cxx::__normal_iterator<class std::basic_string<char> *, class std::vector<class std::basic_string<char> > >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class (lambda at llvm-project/clang/tools/clang-repl/ClangRepl.cpp:268:18))» ([r6] ++ [(← (do let a7 ← temp 8 false; (do let _ ← (do call Fn.«llvm::cl::list_storage<std::basic_string<char>, bool>::begin()» ([(← ((do ptrAdd (← (gl_12 call fuel)) (120 : Int)) : M Val)), a7] ++ [])); pure ()); pure a7)), (← (do let a8 ← temp 8 false; (do let _ ← (do call Fn.«llvm::cl::list_storage<std::basic_string<char>, bool>::end()» ([(← ((do ptrAdd (← (gl_12 call fuel)) (120 : Int)) : M Val)), a8] ++ [])); pure ()); pure a8)), (← (do let a9 ← temp 8 false; (do let _ ← (do call Fn.«std::vector<const char *>::begin()» ([(← (pure l_ClangArgv_3 : M Val)), a9] ++ [])); pure ()); pure a9)), (← (do let a10 ← temp 1 false; pure (); pure a10))])); pure r6) : M Val)
+      let _ ← ((do let r6 ← temp 8 false; let _ ← (do call Fn.«stl_algo.h:std::transform(class __gnu_cxx::__normal_iterator<class std::basic_string<char> *, class std::vector<class std::basic_string<char> > >, class __gnu_cxx::__normal_iterator<class std::basic_string<char> *, class std::vector<class std::basic_string<char> > >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/tools/clang-repl/ClangRepl.cpp:268:18))» ([r6] ++ [(← (do let a7 ← temp 8 false; (do let _ ← (do call Fn.«llvm::cl::list_storage<std::basic_string<char>, bool>::begin()» ([(← ((do ptrAdd (← (gl_12 call fuel)) (120 : Int)) : M Val)), a7] ++ [])); pure ()); pure a7)), (← (do let a8 ← temp 8 false; (do let _ ← (do call Fn.«llvm::cl::list_storage<std::basic_string<char>, bool>::end()» ([(← ((do ptrAdd (← (gl_12 call fuel)) (120 : Int)) : M Val)), a8] ++ [])); pure ()); pure a8)), (← (do let a9 ← temp 8 false; (do let _ ← (do call Fn.«std::vector<const char *>::begin()» ([(← (pure l_ClangArgv_3 : M Val)), a9] ++ [])); pure ()); pure a9)), (← (do let a10 ← temp 1 false; pure (); pure a10))])); pure r6) : M Val)
       let _ ← ((do call Fn.«llvm::InitializeAllTargetInfos()» []) : M Val)
       let _ ← ((do call Fn.«llvm::InitializeAllTargets()» []) : M Val)
       let _ ← ((do call Fn.«llvm::InitializeAllTargetMCs()» []) : M Val)
@@ -1241,7 +1241,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
           (do
             scope dtor (do
               let l_J_4 ← «local» 16 "J_4"
-              (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZN4llvm3orc19LLJITBuilderSettersINS0_5LLJITENS0_12LLJITBuilderENS0_17LLJITBuilderStateEE6createEv") ([(← ((do ptrAdd (← ((do let t11 ← temp 1784 false; (do (do memset t11 0 1784; let _ ← call (Fn.ext "_ZN4llvm3orc12LLJITBuilderC1Ev") ([t11] ++ []); pure ()); pushTemp { obj := t11, dtor := some "_ZN4llvm3orc12LLJITBuilderD1Ev" }); pure t11) : M Val)) (0 : Int)) : M Val)), l_J_4] ++ [])); pure ()); pushTemp { obj := l_J_4, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc5LLJITESt14default_deleteIS3_EEED1Ev" }))
+              (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc19LLJITBuilderSettersINS0_5LLJITENS0_12LLJITBuilderENS0_17LLJITBuilderStateEE6createEv") ([(← ((do ptrAdd (← ((do let t11 ← temp 1784 false; (do (do memset t11 0 1784; let _ ← call (Fn.ext "_ZN4llvm3orc12LLJITBuilderC1Ev") ([t11] ++ []); pure ()); pushTemp { obj := t11, dtor := some "_ZN4llvm3orc12LLJITBuilderD1Ev" }); pure t11) : M Val)) (0 : Int)) : M Val)), l_J_4] ++ [])); pure ()))
               pushCleanup { obj := l_J_4, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc5LLJITESt14default_deleteIS3_EEED1Ev" }
               scope dtor (do
                 if (← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::LLJIT>>::operator bool()» ([(← (pure l_J_4 : M Val))] ++ [])) : M Val))) then
@@ -1266,7 +1266,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
                 (do
                   scope dtor (do
                     let l_J_5 ← «local» 8 "J_5"
-                    (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class llvm::orc::LLJIT, struct std::default_delete<class llvm::orc::LLJIT> > > &&)» ([(← (global "ExitOnErr" 64)), l_J_5] ++ [(← ((do let t13 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN4llvm3orc19LLJITBuilderSettersINS0_5LLJITENS0_12LLJITBuilderENS0_17LLJITBuilderStateEE6createEv") ([(← ((do ptrAdd (← ((do let t14 ← temp 1784 false; (do (do memset t14 0 1784; let _ ← call (Fn.ext "_ZN4llvm3orc12LLJITBuilderC1Ev") ([t14] ++ []); pure ()); pushTemp { obj := t14, dtor := some "_ZN4llvm3orc12LLJITBuilderD1Ev" }); pure t14) : M Val)) (0 : Int)) : M Val)), t13] ++ [])); pure ()); pushTemp { obj := t13, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc5LLJITESt14default_deleteIS3_EEED1Ev" }); pure t13) : M Val))])); pure ()); pushTemp { obj := l_J_5, dtor := some "_ZNSt10unique_ptrIN4llvm3orc5LLJITESt14default_deleteIS2_EED1Ev" }))
+                    (fullExpr dtor (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class llvm::orc::LLJIT, struct std::default_delete<class llvm::orc::LLJIT> > > &&)» ([(← (gl_0 call fuel)), l_J_5] ++ [(← ((do let t13 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN4llvm3orc19LLJITBuilderSettersINS0_5LLJITENS0_12LLJITBuilderENS0_17LLJITBuilderStateEE6createEv") ([(← ((do ptrAdd (← ((do let t14 ← temp 1784 false; (do (do memset t14 0 1784; let _ ← call (Fn.ext "_ZN4llvm3orc12LLJITBuilderC1Ev") ([t14] ++ []); pure ()); pushTemp { obj := t14, dtor := some "_ZN4llvm3orc12LLJITBuilderD1Ev" }); pure t14) : M Val)) (0 : Int)) : M Val)), t13] ++ [])); pure ()); pushTemp { obj := t13, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc5LLJITESt14default_deleteIS3_EEED1Ev" }); pure t13) : M Val))])); pure ()))
                     pushCleanup { obj := l_J_5, dtor := some "_ZNSt10unique_ptrIN4llvm3orc5LLJITESt14default_deleteIS2_EED1Ev" }
                     let l_T_6 ← «local» 56 "T_6"
                     (do let _ ← call (Fn.ext "_ZN4llvm6TripleC1ERKS0_") ([l_T_6] ++ [(← ((do call (Fn.ext "_ZNK4llvm3orc5LLJIT15getTargetTripleEv") ([(← ((do call Fn.«std::unique_ptr<llvm::orc::LLJIT>::operator->()» ([(← (pure l_J_5 : M Val))] ++ [])) : M Val))] ++ [])) : M Val))]); pure ())
@@ -1280,13 +1280,13 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
               pure ())
             pure ())
         pure ())
-      let _ ← (fullExpr dtor ((do call Fn.«llvm::ExitOnError::operator()(Error)» ([(← (global "ExitOnErr" 64))] ++ [(← (do let a16 ← temp 8 false; (do (do let _ ← (do call Fn.«ClangRepl.cpp:sanitizeOopArguments(const char *)» ([a16] ++ [(← ((do load (← ((do ptrAdd (← ((do load (← (pure l_argv_1 : M Val)) .ptr) : M Val)) ((← (← (pure (Val.int (0 : Int)) : M Val)).toInt) * 8)) : M Val)) .ptr) : M Val))])); pure ()); pushTemp { obj := a16, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure a16))])) : M Val))
+      let _ ← (fullExpr dtor ((do call Fn.«llvm::ExitOnError::operator()(Error)» ([(← (gl_0 call fuel))] ++ [(← (do let a16 ← temp 8 false; (do (do let _ ← (do call Fn.«ClangRepl.cpp:sanitizeOopArguments(const char *)» ([a16] ++ [(← ((do load (← ((do ptrAdd (← ((do load (← (pure l_argv_1 : M Val)) .ptr) : M Val)) ((← (← (pure (Val.int (0 : Int)) : M Val)).toInt) * 8)) : M Val)) .ptr) : M Val))])); pure ()); pushTemp { obj := a16, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure a16))])) : M Val))
       let l_CB_7 ← «local» 136 "CB_7"
       (do let _ ← call Fn.«clang::IncrementalCompilerBuilder::IncrementalCompilerBuilder()» ([l_CB_7] ++ []); pure ())
       pushCleanup { obj := l_CB_7, dtor := some "_ZN5clang26IncrementalCompilerBuilderD1Ev" }
       let _ ← ((do call Fn.«clang::IncrementalCompilerBuilder::SetCompilerArgs(const std::vector<const char *> &)» ([(← (pure l_CB_7 : M Val))] ++ [(← (pure l_ClangArgv_3 : M Val))])) : M Val)
       let l_IEB_8 ← «local» 8 "IEB_8"
-      (fullExpr dtor (do (do let _ ← (do call Fn.«std::make_unique()» ([l_IEB_8] ++ [])); pure ()); pushTemp { obj := l_IEB_8, dtor := some "_ZNSt10unique_ptrIN5clang26IncrementalExecutorBuilderESt14default_deleteIS1_EED1Ev" }))
+      (fullExpr dtor (do let _ ← (do call Fn.«std::make_unique()» ([l_IEB_8] ++ [])); pure ()))
       pushCleanup { obj := l_IEB_8, dtor := some "_ZNSt10unique_ptrIN5clang26IncrementalExecutorBuilderESt14default_deleteIS1_EED1Ev" }
       let _ ← ((do let v ← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«std::basic_string<char>::empty()» ([(← ((do ptrAdd (← (gl_3 call fuel)) (120 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«std::basic_string<char>::empty()» ([(← ((do ptrAdd (← (gl_8 call fuel)) (120 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val)))))) : M Val); let p ← ((do ptrAdd (← ((do call Fn.«std::unique_ptr<clang::IncrementalExecutorBuilder>::operator->()» ([(← (pure l_IEB_8 : M Val))] ++ [])) : M Val)) (0 : Int)) : M Val); store p .bool v; pure p) : M Val)
       let _ ← ((do call Fn.«std::basic_string<char>::operator=(const basic_string<char> &)» ([(← ((do ptrAdd (← ((do call Fn.«std::unique_ptr<clang::IncrementalExecutorBuilder>::operator->()» ([(← (pure l_IEB_8 : M Val))] ++ [])) : M Val)) (8 : Int)) : M Val))] ++ [(← ((do ptrAdd (← (gl_3 call fuel)) (120 : Int)) : M Val))])) : M Val)
@@ -1301,7 +1301,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
             pure ())
         pure ())
       let l_SizeOrErr_9 ← «local» 16 "SizeOrErr_9"
-      (fullExpr dtor (do (do let _ ← (do call Fn.«ClangRepl.cpp:getSlabAllocSize(llvm::StringRef)» ([l_SizeOrErr_9] ++ [(← (do let a18 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const std::string &)» ([a18] ++ [(← ((do ptrAdd (← (gl_10 call fuel)) (120 : Int)) : M Val))]); pure ()); pure a18))])); pure ()); pushTemp { obj := l_SizeOrErr_9, dtor := some "_ZN4llvm8ExpectedIjED1Ev" }))
+      (fullExpr dtor (do let _ ← (do call Fn.«ClangRepl.cpp:getSlabAllocSize(llvm::StringRef)» ([l_SizeOrErr_9] ++ [(← (do let a18 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const std::string &)» ([a18] ++ [(← ((do ptrAdd (← (gl_10 call fuel)) (120 : Int)) : M Val))]); pure ()); pure a18))])); pure ()))
       pushCleanup { obj := l_SizeOrErr_9, dtor := some "_ZN4llvm8ExpectedIjED1Ev" }
       scope dtor (do
         if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<unsigned int>::operator bool()» ([(← (pure l_SizeOrErr_9 : M Val))] ++ [])) : M Val)))))) : M Val))) then
@@ -1342,7 +1342,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
                   pure ()
                 pure ())
               let _ ← ((do call Fn.«clang::IncrementalCompilerBuilder::SetOffloadArch(llvm::StringRef)» ([(← (pure l_CB_7 : M Val))] ++ [(← (do let a22 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const std::string &)» ([a22] ++ [(← ((do ptrAdd (← (gl_4 call fuel)) (120 : Int)) : M Val))]); pure ()); pure a22))])) : M Val)
-              let _ ← (fullExpr dtor ((do call Fn.«std::unique_ptr<clang::CompilerInstance>::operator=(unique_ptr<class clang::CompilerInstance> &&)» ([(← (pure l_DeviceCI_10 : M Val))] ++ [(← ((do let t23 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class clang::CompilerInstance, struct std::default_delete<class clang::CompilerInstance> > > &&)» ([(← (global "ExitOnErr" 64)), t23] ++ [(← ((do let t24 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang26IncrementalCompilerBuilder16CreateCudaDeviceEv") ([(← (pure l_CB_7 : M Val)), t24] ++ [])); pure ()); pushTemp { obj := t24, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS3_EEED1Ev" }); pure t24) : M Val))])); pure ()); pushTemp { obj := t23, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure t23) : M Val))])) : M Val))
+              let _ ← (fullExpr dtor ((do call Fn.«std::unique_ptr<clang::CompilerInstance>::operator=(unique_ptr<class clang::CompilerInstance> &&)» ([(← (pure l_DeviceCI_10 : M Val))] ++ [(← ((do let t23 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class clang::CompilerInstance, struct std::default_delete<class clang::CompilerInstance> > > &&)» ([(← (gl_0 call fuel)), t23] ++ [(← ((do let t24 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang26IncrementalCompilerBuilder16CreateCudaDeviceEv") ([(← (pure l_CB_7 : M Val)), t24] ++ [])); pure ()); pushTemp { obj := t24, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS3_EEED1Ev" }); pure t24) : M Val))])); pure ()); pushTemp { obj := t23, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure t23) : M Val))])) : M Val))
               pure ())
             pure ())
         else
@@ -1355,13 +1355,13 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
         if (← truthy (← ((do call Fn.«llvm::cl::opt_storage<bool, false, false>::operator bool()» ([(← ((do ptrAdd (← (gl_1 call fuel)) (120 : Int)) : M Val))] ++ [])) : M Val))) then
           (do
             scope dtor (do
-              let _ ← (fullExpr dtor ((do call Fn.«std::unique_ptr<clang::CompilerInstance>::operator=(unique_ptr<class clang::CompilerInstance> &&)» ([(← (pure l_CI_11 : M Val))] ++ [(← ((do let t25 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class clang::CompilerInstance, struct std::default_delete<class clang::CompilerInstance> > > &&)» ([(← (global "ExitOnErr" 64)), t25] ++ [(← ((do let t26 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang26IncrementalCompilerBuilder14CreateCudaHostEv") ([(← (pure l_CB_7 : M Val)), t26] ++ [])); pure ()); pushTemp { obj := t26, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS3_EEED1Ev" }); pure t26) : M Val))])); pure ()); pushTemp { obj := t25, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure t25) : M Val))])) : M Val))
+              let _ ← (fullExpr dtor ((do call Fn.«std::unique_ptr<clang::CompilerInstance>::operator=(unique_ptr<class clang::CompilerInstance> &&)» ([(← (pure l_CI_11 : M Val))] ++ [(← ((do let t25 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class clang::CompilerInstance, struct std::default_delete<class clang::CompilerInstance> > > &&)» ([(← (gl_0 call fuel)), t25] ++ [(← ((do let t26 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang26IncrementalCompilerBuilder14CreateCudaHostEv") ([(← (pure l_CB_7 : M Val)), t26] ++ [])); pure ()); pushTemp { obj := t26, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS3_EEED1Ev" }); pure t26) : M Val))])); pure ()); pushTemp { obj := t25, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure t25) : M Val))])) : M Val))
               pure ())
             pure ())
         else
           (do
             scope dtor (do
-              let _ ← (fullExpr dtor ((do call Fn.«std::unique_ptr<clang::CompilerInstance>::operator=(unique_ptr<class clang::CompilerInstance> &&)» ([(← (pure l_CI_11 : M Val))] ++ [(← ((do let t27 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class clang::CompilerInstance, struct std::default_delete<class clang::CompilerInstance> > > &&)» ([(← (global "ExitOnErr" 64)), t27] ++ [(← ((do let t28 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang26IncrementalCompilerBuilder9CreateCppEv") ([(← (pure l_CB_7 : M Val)), t28] ++ [])); pure ()); pushTemp { obj := t28, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS3_EEED1Ev" }); pure t28) : M Val))])); pure ()); pushTemp { obj := t27, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure t27) : M Val))])) : M Val))
+              let _ ← (fullExpr dtor ((do call Fn.«std::unique_ptr<clang::CompilerInstance>::operator=(unique_ptr<class clang::CompilerInstance> &&)» ([(← (pure l_CI_11 : M Val))] ++ [(← ((do let t27 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class clang::CompilerInstance, struct std::default_delete<class clang::CompilerInstance> > > &&)» ([(← (gl_0 call fuel)), t27] ++ [(← ((do let t28 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang26IncrementalCompilerBuilder9CreateCppEv") ([(← (pure l_CB_7 : M Val)), t28] ++ [])); pure ()); pushTemp { obj := t28, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS3_EEED1Ev" }); pure t28) : M Val))])); pure ()); pushTemp { obj := t27, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure t27) : M Val))])) : M Val))
               pure ())
             pure ())
         pure ())
@@ -1382,21 +1382,21 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
         if (← truthy (← ((do call Fn.«llvm::cl::opt_storage<bool, false, false>::operator bool()» ([(← ((do ptrAdd (← (gl_1 call fuel)) (120 : Int)) : M Val))] ++ [])) : M Val))) then
           (do
             scope dtor (do
-              let _ ← (fullExpr dtor ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator=(unique_ptr<class clang::Interpreter> &&)» ([(← (pure l_Interp_12 : M Val))] ++ [(← ((do let t29 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class clang::Interpreter, struct std::default_delete<class clang::Interpreter> > > &&)» ([(← (global "ExitOnErr" 64)), t29] ++ [(← ((do let t30 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter14createWithCUDAESt10unique_ptrINS_16CompilerInstanceESt14default_deleteIS2_EES5_") ([t30] ++ [(← (do let a31 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::CompilerInstance>::unique_ptr(unique_ptr<class clang::CompilerInstance> &&)» ([a31] ++ [(← (pure l_CI_11 : M Val))]); pure ()); pushTemp { obj := a31, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure a31)), (← (do let a32 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::CompilerInstance>::unique_ptr(unique_ptr<class clang::CompilerInstance> &&)» ([a32] ++ [(← (pure l_DeviceCI_10 : M Val))]); pure ()); pushTemp { obj := a32, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure a32))])); pure ()); pushTemp { obj := t30, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang11InterpreterESt14default_deleteIS3_EEED1Ev" }); pure t30) : M Val))])); pure ()); pushTemp { obj := t29, dtor := some "_ZNSt10unique_ptrIN5clang11InterpreterESt14default_deleteIS1_EED1Ev" }); pure t29) : M Val))])) : M Val))
+              let _ ← (fullExpr dtor ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator=(unique_ptr<class clang::Interpreter> &&)» ([(← (pure l_Interp_12 : M Val))] ++ [(← ((do let t29 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class clang::Interpreter, struct std::default_delete<class clang::Interpreter> > > &&)» ([(← (gl_0 call fuel)), t29] ++ [(← ((do let t30 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter14createWithCUDAESt10unique_ptrINS_16CompilerInstanceESt14default_deleteIS2_EES5_") ([t30] ++ [(← (do let a31 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::CompilerInstance>::unique_ptr(unique_ptr<class clang::CompilerInstance> &&)» ([a31] ++ [(← (pure l_CI_11 : M Val))]); pure ()); pushTemp { obj := a31, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure a31)), (← (do let a32 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::CompilerInstance>::unique_ptr(unique_ptr<class clang::CompilerInstance> &&)» ([a32] ++ [(← (pure l_DeviceCI_10 : M Val))]); pure ()); pushTemp { obj := a32, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure a32))])); pure ()); pushTemp { obj := t30, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang11InterpreterESt14default_deleteIS3_EEED1Ev" }); pure t30) : M Val))])); pure ()); pushTemp { obj := t29, dtor := some "_ZNSt10unique_ptrIN5clang11InterpreterESt14default_deleteIS1_EED1Ev" }); pure t29) : M Val))])) : M Val))
               scope dtor (do
                 if (← truthy (← ((do call Fn.«std::basic_string<char>::empty()» ([(← ((do ptrAdd (← (gl_11 call fuel)) (120 : Int)) : M Val))] ++ [])) : M Val))) then
                   (do
                     scope dtor (do
-                      let _ ← (fullExpr dtor ((do call Fn.«llvm::ExitOnError::operator()(Error)» ([(← (global "ExitOnErr" 64))] ++ [(← (do let a33 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter18LoadDynamicLibraryEPKc") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), a33] ++ [(← (strLit "libcudart.so"))])); pure ()); pushTemp { obj := a33, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure a33))])) : M Val))
+                      let _ ← (fullExpr dtor ((do call Fn.«llvm::ExitOnError::operator()(Error)» ([(← (gl_0 call fuel))] ++ [(← (do let a33 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter18LoadDynamicLibraryEPKc") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), a33] ++ [(← (strLit "libcudart.so"))])); pure ()); pushTemp { obj := a33, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure a33))])) : M Val))
                       pure ())
                     pure ())
                 else
                   (do
                     scope dtor (do
                       let l_CudaRuntimeLibPath_13 ← «local» 32 "CudaRuntimeLibPath_13"
-                      (fullExpr dtor (do (do let _ ← (do call Fn.«std::operator+(const basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &, const char *)» ([l_CudaRuntimeLibPath_13] ++ [(← ((do ptrAdd (← (gl_11 call fuel)) (120 : Int)) : M Val)), (← (strLit "/lib/libcudart.so"))])); pure ()); pushTemp { obj := l_CudaRuntimeLibPath_13, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }))
+                      (fullExpr dtor (do let _ ← (do call Fn.«std::operator+(const basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &, const char *)» ([l_CudaRuntimeLibPath_13] ++ [(← ((do ptrAdd (← (gl_11 call fuel)) (120 : Int)) : M Val)), (← (strLit "/lib/libcudart.so"))])); pure ()))
                       pushCleanup { obj := l_CudaRuntimeLibPath_13, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }
-                      let _ ← (fullExpr dtor ((do call Fn.«llvm::ExitOnError::operator()(Error)» ([(← (global "ExitOnErr" 64))] ++ [(← (do let a34 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter18LoadDynamicLibraryEPKc") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), a34] ++ [(← ((do call Fn.«std::basic_string<char>::c_str()» ([(← (pure l_CudaRuntimeLibPath_13 : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := a34, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure a34))])) : M Val))
+                      let _ ← (fullExpr dtor ((do call Fn.«llvm::ExitOnError::operator()(Error)» ([(← (gl_0 call fuel))] ++ [(← (do let a34 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter18LoadDynamicLibraryEPKc") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), a34] ++ [(← ((do call Fn.«std::basic_string<char>::c_str()» ([(← (pure l_CudaRuntimeLibPath_13 : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := a34, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure a34))])) : M Val))
                       pure ())
                     pure ())
                 pure ())
@@ -1405,7 +1405,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
         else
           (do
             scope dtor (do
-              let _ ← (fullExpr dtor ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator=(unique_ptr<class clang::Interpreter> &&)» ([(← (pure l_Interp_12 : M Val))] ++ [(← ((do let t35 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class clang::Interpreter, struct std::default_delete<class clang::Interpreter> > > &&)» ([(← (global "ExitOnErr" 64)), t35] ++ [(← ((do let t36 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter6createESt10unique_ptrINS_16CompilerInstanceESt14default_deleteIS2_EES1_INS_26IncrementalExecutorBuilderES3_IS6_EE") ([t36] ++ [(← (do let a37 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::CompilerInstance>::unique_ptr(unique_ptr<class clang::CompilerInstance> &&)» ([a37] ++ [(← (pure l_CI_11 : M Val))]); pure ()); pushTemp { obj := a37, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure a37)), (← (do let a38 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::IncrementalExecutorBuilder>::unique_ptr(unique_ptr<class clang::IncrementalExecutorBuilder> &&)» ([a38] ++ [(← (pure l_IEB_8 : M Val))]); pure ()); pushTemp { obj := a38, dtor := some "_ZNSt10unique_ptrIN5clang26IncrementalExecutorBuilderESt14default_deleteIS1_EED1Ev" }); pure a38))])); pure ()); pushTemp { obj := t36, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang11InterpreterESt14default_deleteIS3_EEED1Ev" }); pure t36) : M Val))])); pure ()); pushTemp { obj := t35, dtor := some "_ZNSt10unique_ptrIN5clang11InterpreterESt14default_deleteIS1_EED1Ev" }); pure t35) : M Val))])) : M Val))
+              let _ ← (fullExpr dtor ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator=(unique_ptr<class clang::Interpreter> &&)» ([(← (pure l_Interp_12 : M Val))] ++ [(← ((do let t35 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::ExitOnError::operator()(Expected<class std::unique_ptr<class clang::Interpreter, struct std::default_delete<class clang::Interpreter> > > &&)» ([(← (gl_0 call fuel)), t35] ++ [(← ((do let t36 ← temp 16 false; (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter6createESt10unique_ptrINS_16CompilerInstanceESt14default_deleteIS2_EES1_INS_26IncrementalExecutorBuilderES3_IS6_EE") ([t36] ++ [(← (do let a37 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::CompilerInstance>::unique_ptr(unique_ptr<class clang::CompilerInstance> &&)» ([a37] ++ [(← (pure l_CI_11 : M Val))]); pure ()); pushTemp { obj := a37, dtor := some "_ZNSt10unique_ptrIN5clang16CompilerInstanceESt14default_deleteIS1_EED1Ev" }); pure a37)), (← (do let a38 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<clang::IncrementalExecutorBuilder>::unique_ptr(unique_ptr<class clang::IncrementalExecutorBuilder> &&)» ([a38] ++ [(← (pure l_IEB_8 : M Val))]); pure ()); pushTemp { obj := a38, dtor := some "_ZNSt10unique_ptrIN5clang26IncrementalExecutorBuilderESt14default_deleteIS1_EED1Ev" }); pure a38))])); pure ()); pushTemp { obj := t36, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrIN5clang11InterpreterESt14default_deleteIS3_EEED1Ev" }); pure t36) : M Val))])); pure ()); pushTemp { obj := t35, dtor := some "_ZNSt10unique_ptrIN5clang11InterpreterESt14default_deleteIS1_EED1Ev" }); pure t35) : M Val))])) : M Val))
               pure ())
             pure ())
         pure ())
@@ -1417,14 +1417,14 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
         (do let _ ← (do call Fn.«llvm::cl::list_storage<std::basic_string<char>, bool>::begin()» ([(← ((do ptrAdd (← (pure l___range1_15 : M Val)) (120 : Int)) : M Val)), l___begin1_16] ++ [])); pure ())
         let l___end1_17 ← «local» 8 "__end1_17"
         (do let _ ← (do call Fn.«llvm::cl::list_storage<std::basic_string<char>, bool>::end()» ([(← ((do ptrAdd (← (pure l___range1_15 : M Val)) (120 : Int)) : M Val)), l___end1_17] ++ [])); pure ())
-        loop fuel (do truthy (← ((do call Fn.«__gnu_cxx::operator!=(const __normal_iterator<class std::basic_string<char> *, class std::vector<class std::basic_string<char>, class std::allocator<class std::basic_string<char> > > > &, const __normal_iterator<class std::basic_string<char> *, class std::vector<class std::basic_string<char>, class std::allocator<class std::basic_string<char> > > > &)» [(← (pure l___begin1_16 : M Val)), (← (pure l___end1_17 : M Val))]) : M Val)))
+        loop fuel (do truthy (← ((do call Fn.«__gnu_cxx::operator!=(const __normal_iterator<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > *, class std::vector<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> >, class std::allocator<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > > > > &, const __normal_iterator<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > *, class std::vector<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> >, class std::allocator<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > > > > &)» [(← (pure l___begin1_16 : M Val)), (← (pure l___end1_17 : M Val))]) : M Val)))
           (do
             scope dtor (do
               let l_input_18 ← ((do call Fn.«__gnu_cxx::__normal_iterator<std::basic_string<char> *, std::vector<std::basic_string<char>>>::operator*()» ([(← (pure l___begin1_16 : M Val))] ++ [])) : M Val)
               scope dtor (do
                 scope dtor (do
                   let l_Err_19 ← «local» 8 "Err_19"
-                  (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter15ParseAndExecuteEN4llvm9StringRefEPNS_5ValueE") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), l_Err_19] ++ [(← (do let a39 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const std::string &)» ([a39] ++ [(← (pure l_input_18 : M Val))]); pure ()); pure a39)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))])); pure ()); pushTemp { obj := l_Err_19, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+                  (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter15ParseAndExecuteEN4llvm9StringRefEPNS_5ValueE") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), l_Err_19] ++ [(← (do let a39 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const std::string &)» ([a39] ++ [(← (pure l_input_18 : M Val))]); pure ()); pure a39)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))])); pure ()))
                   pushCleanup { obj := l_Err_19, dtor := some "_ZN4llvm5ErrorD1Ev" }
                   if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_19 : M Val))] ++ [])) : M Val))) then
                     (do
@@ -1456,7 +1456,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
                 loop fuel (pure true)
                   (scope dtor (do
                     let l_Line_22 ← «local» 40 "Line_22"
-                    (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZNK4llvm10LineEditor8readLineB5cxx11Ev") ([(← (pure l_LE_20 : M Val)), l_Line_22] ++ [])); pure ()); pushTemp { obj := l_Line_22, dtor := some "_ZNSt8optionalINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEED1Ev" }))
+                    (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZNK4llvm10LineEditor8readLineB5cxx11Ev") ([(← (pure l_LE_20 : M Val)), l_Line_22] ++ [])); pure ()))
                     pushCleanup { obj := l_Line_22, dtor := some "_ZNSt8optionalINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEED1Ev" }
                     if !(← truthy (← ((do call Fn.«std::optional<std::basic_string<char>>::operator bool()» ([(← (pure l_Line_22 : M Val))] ++ [])) : M Val))) then throw .brk
                     (do
@@ -1501,7 +1501,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
                               scope dtor (do
                                 scope dtor (do
                                   let l_Err_24 ← «local» 8 "Err_24"
-                                  (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter4UndoEj") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), l_Err_24] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val))])); pure ()); pushTemp { obj := l_Err_24, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+                                  (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter4UndoEj") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), l_Err_24] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val))])); pure ()))
                                   pushCleanup { obj := l_Err_24, dtor := some "_ZN4llvm5ErrorD1Ev" }
                                   if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_24 : M Val))] ++ [])) : M Val))) then
                                     (do
@@ -1528,7 +1528,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
                                         (do
                                           scope dtor (do
                                             let l_Err_25 ← «local» 8 "Err_25"
-                                            (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::make_error(const char (&)[56], class std::error_code &&)» ([l_Err_25] ++ [(← (strLit "%lib expects 1 argument: the path to a dynamic library\n")), (← ((do let t56 ← temp 16 false; (do let _ ← call Fn.«std::error_code::error_code()» ([t56] ++ []); pure ()); pure t56) : M Val))])); pure ()); pushTemp { obj := l_Err_25, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+                                            (fullExpr dtor (do let _ ← (do call Fn.«llvm::make_error(const char (&)[56], class std::error_code &&)» ([l_Err_25] ++ [(← (strLit "%lib expects 1 argument: the path to a dynamic library\n")), (← ((do let t56 ← temp 16 false; (do let _ ← call Fn.«std::error_code::error_code()» ([t56] ++ []); pure ()); pure t56) : M Val))])); pure ()))
                                             pushCleanup { obj := l_Err_25, dtor := some "_ZN4llvm5ErrorD1Ev" }
                                             let _ ← (fullExpr dtor ((do call (Fn.ext "_ZN4llvm21logAllUnhandledErrorsENS_5ErrorERNS_11raw_ostreamENS_5TwineE") [(← (do let a57 ← temp 8 false; (do (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([a57] ++ [(← (pure l_Err_25 : M Val))]); pure ()); pushTemp { obj := a57, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure a57)), (← ((do ptrAdd (← ((do call (Fn.ext "_ZN4llvm4errsEv") []) : M Val)) (0 : Int)) : M Val)), (← (do let a58 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([a58] ++ [(← (strLit "error: "))]); pure ()); pure a58))]) : M Val))
                                             pure ())
@@ -1541,7 +1541,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
                                                 scope dtor (do
                                                   scope dtor (do
                                                     let l_Err_26 ← «local» 8 "Err_26"
-                                                    (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter18LoadDynamicLibraryEPKc") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), l_Err_26] ++ [(← ((do let a ← ((do call Fn.«std::basic_string<char>::data()» ([(← (pure l_Input_21 : M Val))] ++ [])) : M Val); let b ← (pure (Val.int (5 : Int)) : M Val); (do ptrAdd a ((← b.toInt) * 1))) : M Val))])); pure ()); pushTemp { obj := l_Err_26, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+                                                    (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter18LoadDynamicLibraryEPKc") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), l_Err_26] ++ [(← ((do let a ← ((do call Fn.«std::basic_string<char>::data()» ([(← (pure l_Input_21 : M Val))] ++ [])) : M Val); let b ← (pure (Val.int (5 : Int)) : M Val); (do ptrAdd a ((← b.toInt) * 1))) : M Val))])); pure ()))
                                                     pushCleanup { obj := l_Err_26, dtor := some "_ZN4llvm5ErrorD1Ev" }
                                                     if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_26 : M Val))] ++ [])) : M Val))) then
                                                       (do
@@ -1559,7 +1559,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
                                                     (do
                                                       scope dtor (do
                                                         let l_Err_27 ← «local» 8 "Err_27"
-                                                        (fullExpr dtor (do (do let _ ← (do call Fn.«llvm::make_error(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> &> > > &&, class std::error_code &&)» ([l_Err_27] ++ [(← ((do let t61 ← temp 64 false; (do let _ ← (do call Fn.«llvm::formatv(const char *, class std::basic_string<char> &)» ([t61] ++ [(← (strLit "Invalid % command \"{0}\", use \"%help\" to list commands\n")), (← (pure l_Input_21 : M Val))])); pure ()); pure t61) : M Val)), (← ((do let t62 ← temp 16 false; (do let _ ← call Fn.«std::error_code::error_code()» ([t62] ++ []); pure ()); pure t62) : M Val))])); pure ()); pushTemp { obj := l_Err_27, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+                                                        (fullExpr dtor (do let _ ← (do call Fn.«llvm::make_error(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> &> > > &&, class std::error_code &&)» ([l_Err_27] ++ [(← ((do let t61 ← temp 64 false; (do let _ ← (do call Fn.«llvm::formatv(const char *, class std::basic_string<char> &)» ([t61] ++ [(← (strLit "Invalid % command \"{0}\", use \"%help\" to list commands\n")), (← (pure l_Input_21 : M Val))])); pure ()); pure t61) : M Val)), (← ((do let t62 ← temp 16 false; (do let _ ← call Fn.«std::error_code::error_code()» ([t62] ++ []); pure ()); pure t62) : M Val))])); pure ()))
                                                         pushCleanup { obj := l_Err_27, dtor := some "_ZN4llvm5ErrorD1Ev" }
                                                         let _ ← (fullExpr dtor ((do call (Fn.ext "_ZN4llvm21logAllUnhandledErrorsENS_5ErrorERNS_11raw_ostreamENS_5TwineE") [(← (do let a63 ← temp 8 false; (do (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([a63] ++ [(← (pure l_Err_27 : M Val))]); pure ()); pushTemp { obj := a63, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure a63)), (← ((do ptrAdd (← ((do call (Fn.ext "_ZN4llvm4errsEv") []) : M Val)) (0 : Int)) : M Val)), (← (do let a64 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([a64] ++ [(← (strLit "error: "))]); pure ()); pure a64))]) : M Val))
                                                         pure ())
@@ -1568,7 +1568,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
                                                     (do
                                                       scope dtor (do
                                                         let l_Err_28 ← «local» 8 "Err_28"
-                                                        (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter15ParseAndExecuteEN4llvm9StringRefEPNS_5ValueE") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), l_Err_28] ++ [(← (do let a65 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const std::string &)» ([a65] ++ [(← (pure l_Input_21 : M Val))]); pure ()); pure a65)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))])); pure ()); pushTemp { obj := l_Err_28, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+                                                        (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN5clang11Interpreter15ParseAndExecuteEN4llvm9StringRefEPNS_5ValueE") ([(← ((do call Fn.«std::unique_ptr<clang::Interpreter>::operator->()» ([(← (pure l_Interp_12 : M Val))] ++ [])) : M Val)), l_Err_28] ++ [(← (do let a65 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const std::string &)» ([a65] ++ [(← (pure l_Input_21 : M Val))]); pure ()); pure a65)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))])); pure ()))
                                                         pushCleanup { obj := l_Err_28, dtor := some "_ZN4llvm5ErrorD1Ev" }
                                                         if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_28 : M Val))] ++ [])) : M Val))) then
                                                           (do
@@ -1606,7 +1606,7 @@ def «main(int, const char **)» (call : Fn → List Val → M Val) (fuel : Nat)
       pure ())
     pure ())
 
-/-- `std::basic_string<char>::basic_string()`, libstdc++/bits/basic_string.h:522-528. -/
+/-- `std::basic_string<char>::basic_string()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:585-594. -/
 def «std::basic_string<char>::basic_string()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1621,7 +1621,7 @@ def «std::basic_string<char>::basic_string()» (call : Fn → List Val → M Va
       pure ())
     pure ())
 
-/-- `std::basic_string<char>::~basic_string()`, libstdc++/bits/basic_string.h:803-804. -/
+/-- `std::basic_string<char>::~basic_string()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:895-896. -/
 def «std::basic_string<char>::~basic_string()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1634,7 +1634,7 @@ def «std::basic_string<char>::~basic_string()» (call : Fn → List Val → M V
     let _ ← call Fn.«std::basic_string<char>::_Alloc_hider::~_Alloc_hider() [implicit]» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `llvm::Error::~Error()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:232-235. -/
+/-- `llvm::Error::~Error()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:232-235. -/
 def «llvm::Error::~Error()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1647,7 +1647,7 @@ def «llvm::Error::~Error()» (call : Fn → List Val → M Val) (fuel : Nat) (a
       pure ())
     pure ())
 
-/-- `std::basic_string<char>::basic_string(const char *, const class std::allocator<char> &)`, libstdc++/bits/basic_string.h:641-650. -/
+/-- `std::basic_string<char>::basic_string(const char *, const class std::allocator<char> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:706-715. -/
 def «std::basic_string<char>::basic_string(const char *, const class std::allocator<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1673,7 +1673,7 @@ def «std::basic_string<char>::basic_string(const char *, const class std::alloc
       pure ())
     pure ())
 
-/-- `std::allocator<char>::allocator()`, libstdc++/bits/allocator.h:161-163. -/
+/-- `std::allocator<char>::allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/allocator.h:166-168. -/
 def «std::allocator<char>::allocator()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1687,7 +1687,7 @@ def «std::allocator<char>::allocator()» (call : Fn → List Val → M Val) (fu
       pure ())
     pure ())
 
-/-- `std::allocator<char>::~allocator()`, libstdc++/bits/allocator.h:180-184. -/
+/-- `std::allocator<char>::~allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/allocator.h:185-189. -/
 def «std::allocator<char>::~allocator()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1700,7 +1700,7 @@ def «std::allocator<char>::~allocator()» (call : Fn → List Val → M Val) (f
     let _ ← call Fn.«std::__new_allocator<char>::~__new_allocator()» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `std::function<void ()>::function(nullptr_t)`, libstdc++/bits/std_function.h:375-376. -/
+/-- `std::function<void ()>::function(nullptr_t)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h:377-378. -/
 def «std::function<void ()>::function(nullptr_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1718,7 +1718,7 @@ def «std::function<void ()>::function(nullptr_t)» (call : Fn → List Val → 
       pure ())
     pure ())
 
-/-- `std::optional<llvm::CodeModel::Model>::optional(nullopt_t)`, libstdc++/optional:741-741. -/
+/-- `std::optional<llvm::CodeModel::Model>::optional(nullopt_t)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:864-864. -/
 def «std::optional<llvm::CodeModel::Model>::optional(nullopt_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1735,7 +1735,7 @@ def «std::optional<llvm::CodeModel::Model>::optional(nullopt_t)» (call : Fn �
       pure ())
     pure ())
 
-/-- `std::nullopt_t::nullopt_t(const nullopt_t &)`, libstdc++/optional:75-75. -/
+/-- `std::nullopt_t::nullopt_t(const nullopt_t &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:74-74. -/
 def «std::nullopt_t::nullopt_t(const nullopt_t &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1748,7 +1748,7 @@ def «std::nullopt_t::nullopt_t(const nullopt_t &) [implicit]» (call : Fn → L
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::IncrementalExecutor>::unique_ptr()`, libstdc++/bits/unique_ptr.h:304-306. -/
+/-- `std::unique_ptr<clang::IncrementalExecutor>::unique_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:298-300. -/
 def «std::unique_ptr<clang::IncrementalExecutor>::unique_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1762,7 +1762,7 @@ def «std::unique_ptr<clang::IncrementalExecutor>::unique_ptr()» (call : Fn →
       pure ())
     pure ())
 
-/-- `std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr()`, libstdc++/bits/unique_ptr.h:304-306. -/
+/-- `std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:298-300. -/
 def «std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1776,8 +1776,8 @@ def «std::unique_ptr<llvm::orc::LLJITBuilder>::unique_ptr()» (call : Fn → Li
       pure ())
     pure ())
 
-/-- `std::function<llvm::Error (const clang::driver::Compilation &)>::function(class clang::IncrementalExecutorBuilder::(lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&)`, libstdc++/bits/std_function.h:435-454. -/
-def «std::function<llvm::Error (const clang::driver::Compilation &)>::function(class clang::IncrementalExecutorBuilder::(lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::function<llvm::Error (const clang::driver::Compilation &)>::function(class clang::IncrementalExecutorBuilder::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h:437-456. -/
+def «std::function<llvm::Error (const clang::driver::Compilation &)>::function(class clang::IncrementalExecutorBuilder::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l___f_0 := arg args 1
@@ -1791,10 +1791,10 @@ def «std::function<llvm::Error (const clang::driver::Compilation &)>::function(
     store (← ptrAdd this (24 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
     scope dtor (do
       scope dtor (do
-        if (← truthy (← ((do call Fn.«std::_Function_base::_Base_manager<clang::IncrementalExecutorBuilder::(lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)>::_M_not_empty_function(const class clang::IncrementalExecutorBuilder::(lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &)» [(← (pure l___f_0 : M Val))]) : M Val))) then
+        if (← truthy (← ((do call Fn.«std::_Function_base::_Base_manager<clang::IncrementalExecutorBuilder::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)>::_M_not_empty_function(const class clang::IncrementalExecutorBuilder::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &)» [(← (pure l___f_0 : M Val))]) : M Val))) then
           (do
             scope dtor (do
-              let _ ← ((do call Fn.«std::_Function_base::_Base_manager<clang::IncrementalExecutorBuilder::(lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)>::_M_init_functor(_Any_data &, class clang::IncrementalExecutorBuilder::(lambda at llvm-project/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&)» [(← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)), (← (pure l___f_0 : M Val))]) : M Val)
+              let _ ← ((do call Fn.«std::_Function_base::_Base_manager<clang::IncrementalExecutorBuilder::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32)>::_M_init_functor(_Any_data &, class clang::IncrementalExecutorBuilder::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/include/clang/Interpreter/IncrementalExecutor.h:60:32) &&)» [(← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)), (← (pure l___f_0 : M Val))]) : M Val)
               let _ ← ((do let v ← (pure (.fn "_ZNSt17_Function_handlerIFN4llvm5ErrorERKN5clang6driver11CompilationEENS2_26IncrementalExecutorBuilder22UpdateOrcRuntimePathCBMUlS6_E_EE9_M_invokeERKSt9_Any_dataS6_") : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val)
               let _ ← ((do let v ← (pure (.fn "_ZNSt17_Function_handlerIFN4llvm5ErrorERKN5clang6driver11CompilationEENS2_26IncrementalExecutorBuilder22UpdateOrcRuntimePathCBMUlS6_E_EE10_M_managerERSt9_Any_dataRKSC_St18_Manager_operation") : M Val); let p ← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (16 : Int)) : M Val); store p .ptr v; pure p) : M Val)
               pure ())
@@ -1805,7 +1805,7 @@ def «std::function<llvm::Error (const clang::driver::Compilation &)>::function(
       pure ())
     pure ())
 
-/-- `std::operator==(const unique_ptr<class llvm::Module, struct std::default_delete<class llvm::Module> > &, const unique_ptr<class llvm::Module, struct std::default_delete<class llvm::Module> > &)`, libstdc++/bits/unique_ptr.h:828-831. -/
+/-- `std::operator==(const unique_ptr<class llvm::Module, struct std::default_delete<class llvm::Module> > &, const unique_ptr<class llvm::Module, struct std::default_delete<class llvm::Module> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:845-848. -/
 def «std::operator==(const unique_ptr<class llvm::Module, struct std::default_delete<class llvm::Module> > &, const unique_ptr<class llvm::Module, struct std::default_delete<class llvm::Module> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1819,7 +1819,7 @@ def «std::operator==(const unique_ptr<class llvm::Module, struct std::default_d
       pure ())
     pure ())
 
-/-- `std::vector<const char *>::vector()`, libstdc++/bits/stl_vector.h:531-531. -/
+/-- `std::vector<const char *>::vector()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:561-561. -/
 def «std::vector<const char *>::vector()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1833,7 +1833,7 @@ def «std::vector<const char *>::vector()» (call : Fn → List Val → M Val) (
       pure ())
     pure ())
 
-/-- `std::optional<std::basic_string<char>>::optional()`, libstdc++/optional:739-739. -/
+/-- `std::optional<std::basic_string<char>>::optional()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:862-862. -/
 def «std::optional<std::basic_string<char>>::optional()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1849,7 +1849,7 @@ def «std::optional<std::basic_string<char>>::optional()» (call : Fn → List V
       pure ())
     pure ())
 
-/-- `llvm::StringRef::StringRef()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/StringRef.h:87-87. -/
+/-- `llvm::StringRef::StringRef()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:87-87. -/
 def «llvm::StringRef::StringRef()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1863,7 +1863,7 @@ def «llvm::StringRef::StringRef()» (call : Fn → List Val → M Val) (fuel : 
       pure ())
     pure ())
 
-/-- `std::optional<std::function<llvm::Error (const clang::driver::Compilation &)>>::optional()`, libstdc++/optional:739-739. -/
+/-- `std::optional<std::function<llvm::Error (const clang::driver::Compilation &)>>::optional()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:862-862. -/
 def «std::optional<std::function<llvm::Error (const clang::driver::Compilation &)>>::optional()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1879,7 +1879,7 @@ def «std::optional<std::function<llvm::Error (const clang::driver::Compilation 
       pure ())
     pure ())
 
-/-- `std::vector<const char *>::operator=(const vector<const char *> &)`, libstdc++/bits/stl_vector.h:750-751. -/
+/-- `std::vector<const char *>::operator=(const vector<const char *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:817-818. -/
 def «std::vector<const char *>::operator=(const vector<const char *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1960,7 +1960,7 @@ def «std::vector<const char *>::operator=(const vector<const char *> &)» (call
       pure ())
     pure ())
 
-/-- `std::optional<std::basic_string<char>>::operator=(class std::basic_string<char> &)`, libstdc++/optional:842-858. -/
+/-- `std::optional<std::basic_string<char>>::operator=(class std::basic_string<char> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:1025-1042. -/
 def «std::optional<std::basic_string<char>>::operator=(class std::basic_string<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1970,20 +1970,20 @@ def «std::optional<std::basic_string<char>>::operator=(class std::basic_string<
   Cpp.body <| scope dtor (do
     scope dtor (do
       scope dtor (do
-        if (← truthy (← ((do call Fn.«std::_Optional_base_impl<std::basic_string<char>, std::_Optional_base<std::basic_string<char>>>::_M_is_engaged()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))) then
+        if (← truthy (← ((do call Fn.«std::_Optional_base<std::basic_string<char>>::_M_is_engaged()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))) then
           (do
-            let _ ← ((do call Fn.«std::basic_string<char>::operator=(const basic_string<char> &)» ([(← ((do call Fn.«std::_Optional_base_impl<std::basic_string<char>, std::_Optional_base<std::basic_string<char>>>::_M_get()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))] ++ [(← (pure l___u_0 : M Val))])) : M Val)
+            let _ ← ((do call Fn.«std::basic_string<char>::operator=(const basic_string<char> &)» ([(← ((do call Fn.«std::_Optional_base<std::basic_string<char>>::_M_get()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))] ++ [(← (pure l___u_0 : M Val))])) : M Val)
             pure ())
         else
           (do
-            let _ ← ((do call Fn.«std::_Optional_base_impl<std::basic_string<char>, std::_Optional_base<std::basic_string<char>>>::_M_construct(class std::basic_string<char> &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure l___u_0 : M Val))])) : M Val)
+            let _ ← ((do call Fn.«std::_Optional_base<std::basic_string<char>>::_M_construct(class std::basic_string<char> &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure l___u_0 : M Val))])) : M Val)
             pure ())
         pure ())
       throw (.ret (← (pure this : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::StringRef::operator=(const StringRef &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/StringRef.h:56-56. -/
+/-- `llvm::StringRef::operator=(const StringRef &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:56-56. -/
 def «llvm::StringRef::operator=(const StringRef &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1998,7 +1998,7 @@ def «llvm::StringRef::operator=(const StringRef &) [implicit]» (call : Fn → 
       pure ())
     pure ())
 
-/-- `std::optional<std::function<llvm::Error (const clang::driver::Compilation &)>>::operator=(class std::function<class llvm::Error (const class clang::driver::Compilation &)> &)`, libstdc++/optional:842-858. -/
+/-- `std::optional<std::function<llvm::Error (const clang::driver::Compilation &)>>::operator=(class std::function<class llvm::Error (const class clang::driver::Compilation &)> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:1025-1042. -/
 def «std::optional<std::function<llvm::Error (const clang::driver::Compilation &)>>::operator=(class std::function<class llvm::Error (const class clang::driver::Compilation &)> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2008,20 +2008,20 @@ def «std::optional<std::function<llvm::Error (const clang::driver::Compilation 
   Cpp.body <| scope dtor (do
     scope dtor (do
       scope dtor (do
-        if (← truthy (← ((do call Fn.«std::_Optional_base_impl<std::function<llvm::Error (const clang::driver::Compilation &)>, std::_Optional_base<std::function<llvm::Error (const clang::driver::Compilation &)>>>::_M_is_engaged()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))) then
+        if (← truthy (← ((do call Fn.«std::_Optional_base<std::function<llvm::Error (const clang::driver::Compilation &)>>::_M_is_engaged()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))) then
           (do
-            let _ ← ((do call Fn.«std::function<llvm::Error (const clang::driver::Compilation &)>::operator=(const function<class llvm::Error (const class clang::driver::Compilation &)> &)» ([(← ((do call Fn.«std::_Optional_base_impl<std::function<llvm::Error (const clang::driver::Compilation &)>, std::_Optional_base<std::function<llvm::Error (const clang::driver::Compilation &)>>>::_M_get()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))] ++ [(← (pure l___u_0 : M Val))])) : M Val)
+            let _ ← ((do call Fn.«std::function<llvm::Error (const clang::driver::Compilation &)>::operator=(const function<class llvm::Error (const class clang::driver::Compilation &)> &)» ([(← ((do call Fn.«std::_Optional_base<std::function<llvm::Error (const clang::driver::Compilation &)>>::_M_get()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))] ++ [(← (pure l___u_0 : M Val))])) : M Val)
             pure ())
         else
           (do
-            let _ ← ((do call Fn.«std::_Optional_base_impl<std::function<llvm::Error (const clang::driver::Compilation &)>, std::_Optional_base<std::function<llvm::Error (const clang::driver::Compilation &)>>>::_M_construct(class std::function<class llvm::Error (const class clang::driver::Compilation &)> &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure l___u_0 : M Val))])) : M Val)
+            let _ ← ((do call Fn.«std::_Optional_base<std::function<llvm::Error (const clang::driver::Compilation &)>>::_M_construct(class std::function<class llvm::Error (const class clang::driver::Compilation &)> &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure l___u_0 : M Val))])) : M Val)
             pure ())
         pure ())
       throw (.ret (← (pure this : M Val)))
       pure ())
     pure ())
 
-/-- `std::vector<const char *>::~vector()`, libstdc++/bits/stl_vector.h:733-738. -/
+/-- `std::vector<const char *>::~vector()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:800-805. -/
 def «std::vector<const char *>::~vector()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2035,7 +2035,7 @@ def «std::vector<const char *>::~vector()» (call : Fn → List Val → M Val) 
     let _ ← call Fn.«std::_Vector_base<const char *, std::allocator<const char *>>::~_Vector_base()» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `std::optional<std::basic_string<char>>::~optional()`, libstdc++/optional:707-707. -/
+/-- `std::optional<std::basic_string<char>>::~optional()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:778-778. -/
 def «std::optional<std::basic_string<char>>::~optional() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2048,7 +2048,7 @@ def «std::optional<std::basic_string<char>>::~optional() [implicit]» (call : F
     let _ ← call Fn.«std::_Optional_base<std::basic_string<char>>::~_Optional_base() [implicit]» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `std::optional<std::function<llvm::Error (const clang::driver::Compilation &)>>::~optional()`, libstdc++/optional:707-707. -/
+/-- `std::optional<std::function<llvm::Error (const clang::driver::Compilation &)>>::~optional()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:778-778. -/
 def «std::optional<std::function<llvm::Error (const clang::driver::Compilation &)>>::~optional() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2061,7 +2061,7 @@ def «std::optional<std::function<llvm::Error (const clang::driver::Compilation 
     let _ ← call Fn.«std::_Optional_base<std::function<llvm::Error (const clang::driver::Compilation &)>>::~_Optional_base() [implicit]» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `std::unique_ptr<clang::IncrementalExecutor>::reset(pointer)`, libstdc++/bits/unique_ptr.h:504-510. -/
+/-- `std::unique_ptr<clang::IncrementalExecutor>::reset(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:507-513. -/
 def «std::unique_ptr<clang::IncrementalExecutor>::reset(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2074,7 +2074,7 @@ def «std::unique_ptr<clang::IncrementalExecutor>::reset(pointer)» (call : Fn �
       pure ())
     pure ())
 
-/-- `std::unique_ptr<clang::IncrementalExecutorBuilder>::operator*()`, libstdc++/bits/unique_ptr.h:450-455. -/
+/-- `std::unique_ptr<clang::IncrementalExecutorBuilder>::operator*()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:445-458. -/
 def «std::unique_ptr<clang::IncrementalExecutorBuilder>::operator*()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2087,9 +2087,9 @@ def «std::unique_ptr<clang::IncrementalExecutorBuilder>::operator*()» (call : 
           (do
             scope dtor (do
               scope dtor (do
-                if (← truthy (← ((do if (← truthy (← ((do call Fn.«std::__is_constant_evaluated()» []) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do let a ← ((do call Fn.«std::unique_ptr<clang::IncrementalExecutorBuilder>::get()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← (pure Val.null : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))))) : M Val))))) else pure (Val.int 0)) : M Val))) then
+                if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_expect") [(← ((do pure (Val.int (wrap 8 true (← (← ((do pure (ofBool (!(← truthy (← ((do let a ← ((do call Fn.«std::unique_ptr<clang::IncrementalExecutorBuilder>::get()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← (pure Val.null : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))))) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int 0) : M Val)).toInt)))) : M Val))]) : M Val))))) : M Val))) then
                   (do
-                    let _ ← ((do call (Fn.ext "__builtin_unreachable") []) : M Val)
+                    let _ ← ((do call (Fn.ext "_ZSt21__glibcxx_assert_failPKciS0_S0_") [(← (strLit "/opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h")), (← (pure (Val.int (456 : Int)) : M Val)), (← (strLit "typename add_lvalue_reference<element_type>::type std::unique_ptr<clang::IncrementalExecutorBuilder>::operator*() const [_Tp = clang::IncrementalExecutorBuilder, _Dp = std::default_delete<clang::IncrementalExecutorBuilder>]")), (← (strLit "get() != pointer()"))]) : M Val)
                     pure ())
                 else
                   pure ()
@@ -2102,7 +2102,7 @@ def «std::unique_ptr<clang::IncrementalExecutorBuilder>::operator*()» (call : 
       pure ())
     pure ())
 
-/-- `llvm::cl::Option::getNumOccurrences()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/CommandLine.h:396-396. -/
+/-- `llvm::cl::Option::getNumOccurrences()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:396-396. -/
 def «llvm::cl::Option::getNumOccurrences()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2114,7 +2114,7 @@ def «llvm::cl::Option::getNumOccurrences()» (call : Fn → List Val → M Val)
       pure ())
     pure ())
 
-/-- `llvm::cl::opt<std::basic_string<char>>::opt(const char &[13], const struct llvm::cl::desc &, const struct llvm::cl::initializer<char[1]> &, const enum llvm::cl::ValueExpected &, const struct llvm::cl::cat &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/CommandLine.h:1552-1556. -/
+/-- `llvm::cl::opt<std::basic_string<char>>::opt(const char &[13], const struct llvm::cl::desc &, const struct llvm::cl::initializer<char[1]> &, const enum llvm::cl::ValueExpected &, const struct llvm::cl::cat &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:1552-1556. -/
 def «llvm::cl::opt<std::basic_string<char>>::opt(const char &[13], const struct llvm::cl::desc &, const struct llvm::cl::initializer<char[1]> &, const enum llvm::cl::ValueExpected &, const struct llvm::cl::cat &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2141,7 +2141,7 @@ def «llvm::cl::opt<std::basic_string<char>>::opt(const char &[13], const struct
       pure ())
     pure ())
 
-/-- `llvm::cl::desc::desc(StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/CommandLine.h:409-409. -/
+/-- `llvm::cl::desc::desc(StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:409-409. -/
 def «llvm::cl::desc::desc(StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2156,7 +2156,7 @@ def «llvm::cl::desc::desc(StringRef)» (call : Fn → List Val → M Val) (fuel
       pure ())
     pure ())
 
-/-- `llvm::StringRef::StringRef(const char *)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/StringRef.h:94-95. -/
+/-- `llvm::StringRef::StringRef(const char *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:94-95. -/
 def «llvm::StringRef::StringRef(const char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2171,7 +2171,7 @@ def «llvm::StringRef::StringRef(const char *)» (call : Fn → List Val → M V
       pure ())
     pure ())
 
-/-- `llvm::cl::init(const char &[1])`, LLVM-23.1.0-Linux-X64/include/llvm/Support/CommandLine.h:440-442. -/
+/-- `llvm::cl::init(const char &[1])`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:440-442. -/
 def «llvm::cl::init(const char &[1])» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -2185,7 +2185,7 @@ def «llvm::cl::init(const char &[1])» (call : Fn → List Val → M Val) (fuel
       pure ())
     pure ())
 
-/-- `llvm::cl::cat::cat(OptionCategory &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/CommandLine.h:468-468. -/
+/-- `llvm::cl::cat::cat(OptionCategory &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:468-468. -/
 def «llvm::cl::cat::cat(OptionCategory &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2199,7 +2199,7 @@ def «llvm::cl::cat::cat(OptionCategory &)» (call : Fn → List Val → M Val) 
       pure ())
     pure ())
 
-/-- `llvm::cl::OptionCategory::OptionCategory(const StringRef, const StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/CommandLine.h:189-193. -/
+/-- `llvm::cl::OptionCategory::OptionCategory(const StringRef, const StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:189-193. -/
 def «llvm::cl::OptionCategory::OptionCategory(const StringRef, const StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2217,7 +2217,7 @@ def «llvm::cl::OptionCategory::OptionCategory(const StringRef, const StringRef)
       pure ())
     pure ())
 
-/-- `llvm::cl::opt<std::basic_string<char>>::opt(const char &[21], const struct llvm::cl::desc &, const struct llvm::cl::value_desc &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/CommandLine.h:1552-1556. -/
+/-- `llvm::cl::opt<std::basic_string<char>>::opt(const char &[21], const struct llvm::cl::desc &, const struct llvm::cl::value_desc &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:1552-1556. -/
 def «llvm::cl::opt<std::basic_string<char>>::opt(const char &[21], const struct llvm::cl::desc &, const struct llvm::cl::value_desc &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2242,7 +2242,7 @@ def «llvm::cl::opt<std::basic_string<char>>::opt(const char &[21], const struct
       pure ())
     pure ())
 
-/-- `llvm::cl::value_desc::value_desc(StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/CommandLine.h:418-418. -/
+/-- `llvm::cl::value_desc::value_desc(StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:418-418. -/
 def «llvm::cl::value_desc::value_desc(StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2257,7 +2257,7 @@ def «llvm::cl::value_desc::value_desc(StringRef)» (call : Fn → List Val → 
       pure ())
     pure ())
 
-/-- `llvm::make_error(class llvm::Twine &&, class std::error_code &&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:340-342. -/
+/-- `llvm::make_error(class llvm::Twine &&, class std::error_code &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:340-342. -/
 def «llvm::make_error(class llvm::Twine &&, class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -2267,12 +2267,12 @@ def «llvm::make_error(class llvm::Twine &&, class std::error_code &&)» (call :
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::unique_ptr(unique_ptr<class llvm::StringError, struct std::default_delete<class llvm::StringError> > &&)» ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«std::make_unique(class llvm::Twine &&, class std::error_code &&)» ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::unique_ptr(unique_ptr<class llvm::StringError, struct std::default_delete<class llvm::StringError> > &&)» ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«std::make_unique(class llvm::Twine &&, class std::error_code &&)» ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::operator+(const Twine &, const Twine &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/Twine.h:526-528. -/
+/-- `llvm::operator+(const Twine &, const Twine &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:526-528. -/
 def «llvm::operator+(const Twine &, const Twine &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -2287,7 +2287,7 @@ def «llvm::operator+(const Twine &, const Twine &)» (call : Fn → List Val �
       pure ())
     pure ())
 
-/-- `llvm::operator+(const char *, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/Twine.h:533-535. -/
+/-- `llvm::operator+(const char *, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:533-535. -/
 def «llvm::operator+(const char *, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -2302,7 +2302,7 @@ def «llvm::operator+(const char *, StringRef)» (call : Fn → List Val → M V
       pure ())
     pure ())
 
-/-- `llvm::StringRef::StringRef(const StringRef &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/StringRef.h:56-56. -/
+/-- `llvm::StringRef::StringRef(const StringRef &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:56-56. -/
 def «llvm::StringRef::StringRef(const StringRef &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2317,7 +2317,7 @@ def «llvm::StringRef::StringRef(const StringRef &) [implicit]» (call : Fn → 
       pure ())
     pure ())
 
-/-- `llvm::Twine::Twine(const char *)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/Twine.h:257-266. -/
+/-- `llvm::Twine::Twine(const char *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:257-266. -/
 def «llvm::Twine::Twine(const char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2347,11 +2347,11 @@ def «llvm::Twine::Twine(const char *)» (call : Fn → List Val → M Val) (fue
               pure ())
             pure ())
         pure ())
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::Twine::isValid()» ([(← (pure this : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid twine!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isValid() && \"Invalid twine!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "llvm::Twine::Twine(const char *)"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::Twine::isValid()» ([(← (pure this : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid twine!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isValid() && \"Invalid twine!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (265 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::Twine::Twine(const char *)"))]) : M Val)) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::Twine::Twine(StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/Twine.h:288-292. -/
+/-- `llvm::Twine::Twine(StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:288-292. -/
 def «llvm::Twine::Twine(StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2368,11 +2368,11 @@ def «llvm::Twine::Twine(StringRef)» (call : Fn → List Val → M Val) (fuel :
     scope dtor (do
       let _ ← ((do let v ← ((do call Fn.«llvm::StringRef::data()» ([(← (pure l_Str_0 : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
       let _ ← ((do let v ← ((do call Fn.«llvm::StringRef::size()» ([(← (pure l_Str_0 : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (8 : Int)) : M Val); store p (.int 8 false) v; pure p) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::Twine::isValid()» ([(← (pure this : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid twine!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isValid() && \"Invalid twine!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "llvm::Twine::Twine(StringRef)"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::Twine::isValid()» ([(← (pure this : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid twine!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isValid() && \"Invalid twine!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (291 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::Twine::Twine(StringRef)"))]) : M Val)) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::make_error(const char (&)[61], class std::error_code &&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:340-342. -/
+/-- `llvm::make_error(const char (&)[61], class std::error_code &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:340-342. -/
 def «llvm::make_error(const char (&)[61], class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -2382,12 +2382,12 @@ def «llvm::make_error(const char (&)[61], class std::error_code &&)» (call : F
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::unique_ptr(unique_ptr<class llvm::StringError, struct std::default_delete<class llvm::StringError> > &&)» ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«std::make_unique(const char (&)[61], class std::error_code &&)» ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::unique_ptr(unique_ptr<class llvm::StringError, struct std::default_delete<class llvm::StringError> > &&)» ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«std::make_unique(const char (&)[61], class std::error_code &&)» ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::operator!=(const basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &, const char *)`, libstdc++/bits/basic_string.h:3814-3817. -/
+/-- `std::operator!=(const basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &, const char *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:4149-4152. -/
 def «std::operator!=(const basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &, const char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -2401,7 +2401,7 @@ def «std::operator!=(const basic_string<char, struct std::char_traits<char>, cl
       pure ())
     pure ())
 
-/-- `llvm::cl::opt<std::basic_string<char>>::opt(const char &[14], const struct llvm::cl::desc &, const struct llvm::cl::initializer<char[1]> &, const struct llvm::cl::cat &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/CommandLine.h:1552-1556. -/
+/-- `llvm::cl::opt<std::basic_string<char>>::opt(const char &[14], const struct llvm::cl::desc &, const struct llvm::cl::initializer<char[1]> &, const struct llvm::cl::cat &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:1552-1556. -/
 def «llvm::cl::opt<std::basic_string<char>>::opt(const char &[14], const struct llvm::cl::desc &, const struct llvm::cl::initializer<char[1]> &, const struct llvm::cl::cat &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2427,7 +2427,7 @@ def «llvm::cl::opt<std::basic_string<char>>::opt(const char &[14], const struct
       pure ())
     pure ())
 
-/-- `llvm::make_error(const char (&)[74], class std::error_code &&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:340-342. -/
+/-- `llvm::make_error(const char (&)[74], class std::error_code &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:340-342. -/
 def «llvm::make_error(const char (&)[74], class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -2437,12 +2437,12 @@ def «llvm::make_error(const char (&)[74], class std::error_code &&)» (call : F
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::unique_ptr(unique_ptr<class llvm::StringError, struct std::default_delete<class llvm::StringError> > &&)» ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«std::make_unique(const char (&)[74], class std::error_code &&)» ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()); pushTemp { obj := sret, dtor := some "_ZN4llvm5ErrorD1Ev" }))
+      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::unique_ptr(unique_ptr<class llvm::StringError, struct std::default_delete<class llvm::StringError> > &&)» ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«std::make_unique(const char (&)[74], class std::error_code &&)» ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::basic_string<char>::empty()`, libstdc++/bits/basic_string.h:1218-1221. -/
+/-- `std::basic_string<char>::empty()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_string.h:1329-1332. -/
 def «std::basic_string<char>::empty()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2450,11 +2450,11 @@ def «std::basic_string<char>::empty()» (call : Fn → List Val → M Val) (fue
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«std::basic_string<char>::size()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
+      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::SmallString<256>::SmallString(StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallString.h:32-32. -/
+/-- `llvm::SmallString<256>::SmallString(StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallString.h:32-32. -/
 def «llvm::SmallString<256>::SmallString(StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2469,7 +2469,7 @@ def «llvm::SmallString<256>::SmallString(StringRef)» (call : Fn → List Val �
       pure ())
     pure ())
 
-/-- `llvm::StringRef::StringRef(const std::string &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/StringRef.h:103-104. -/
+/-- `llvm::StringRef::StringRef(const std::string &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:103-104. -/
 def «llvm::StringRef::StringRef(const std::string &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2484,7 +2484,7 @@ def «llvm::StringRef::StringRef(const std::string &)» (call : Fn → List Val 
       pure ())
     pure ())
 
-/-- `llvm::SmallString<256>::~SmallString()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallString.h:39-39. -/
+/-- `llvm::SmallString<256>::~SmallString()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallString.h:39-39. -/
 def «llvm::SmallString<256>::~SmallString() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -2497,7 +2497,7 @@ def «llvm::SmallString<256>::~SmallString() [implicit]» (call : Fn → List Va
     let _ ← call Fn.«llvm::SmallVector<char, 256>::~SmallVector()» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `llvm::cl::opt<std::basic_string<char>>::operator=(class std::basic_string<char> &&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/CommandLine.h:1544-1549. -/
+/-- `llvm::cl::opt<std::basic_string<char>>::operator=(class std::basic_string<char> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:1544-1549. -/
 def «llvm::cl::opt<std::basic_string<char>>::operator=(class std::basic_string<char> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null

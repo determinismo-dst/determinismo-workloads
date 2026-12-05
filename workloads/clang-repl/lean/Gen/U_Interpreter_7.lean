@@ -8,7 +8,101 @@ set_option maxHeartbeats 4000000
 namespace Gen
 open Cpp
 
-/-- `std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<unsigned long>>::_M_head(_Tuple_impl<1, class llvm::support::detail::FormatFunctor<unsigned long> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Head_base<1, std::default_delete<llvm::vfs::InMemoryFileSystem>>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:93-94. -/
+def «std::_Head_base<1, std::default_delete<llvm::vfs::InMemoryFileSystem>>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    memset m1 0 1
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::_Head_base<1, std::default_delete<llvm::vfs::OverlayFileSystem>>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:93-94. -/
+def «std::_Head_base<1, std::default_delete<llvm::vfs::OverlayFileSystem>>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    memset m1 0 1
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::_Maybe_get_result_type<clang::IncrementalExecutor>::_Maybe_get_result_type()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/refwrap.h:124-124. -/
+def «std::_Maybe_get_result_type<clang::IncrementalExecutor>::_Maybe_get_result_type() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::_Maybe_get_result_type<clang::PartialTranslationUnit>::_Maybe_get_result_type()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/refwrap.h:124-124. -/
+def «std::_Maybe_get_result_type<clang::PartialTranslationUnit>::_Maybe_get_result_type() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::support::detail::FormatFunctor<unsigned long>::FormatFunctor(FormatFunctor<unsigned long> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadicDetails.h:29-29. -/
+def «llvm::support::detail::FormatFunctor<unsigned long>::FormatFunctor(FormatFunctor<unsigned long> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    store (← ptrAdd this (0 : Int)) (.int 8 false) (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) (.int 8 false)) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::formatv_object<std::tuple<llvm::support::detail::FormatFunctor<unsigned int &>, llvm::support::detail::FormatFunctor<unsigned long>>>::create_adapters::operator()(class llvm::support::detail::FormatFunctor<unsigned int &> &, class llvm::support::detail::FormatFunctor<unsigned long> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h:135-138. -/
+def «llvm::formatv_object<std::tuple<llvm::support::detail::FormatFunctor<unsigned int &>, llvm::support::detail::FormatFunctor<unsigned long>>>::create_adapters::operator()(class llvm::support::detail::FormatFunctor<unsigned int &> &, class llvm::support::detail::FormatFunctor<unsigned long> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let l_Items_0 := arg args 2
+  let l_Items_1 := arg args 3
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (do let f1 ← ptrAdd sret 0; (do let f2 ← ptrAdd f1 0; (do let _ ← call Fn.«llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_ref(class llvm::support::detail::FormatFunctor<unsigned int &> &, std::enable_if_t<!std::is_same<remove_cvref_t<llvm::support::detail::FormatFunctor<unsigned int &> &>, function_ref<void (llvm::raw_ostream &, llvm::StringRef)> >::value> *, std::enable_if_t<std::is_void<void>::value || std::is_convertible<decltype(std::declval<llvm::support::detail::FormatFunctor<unsigned int &> &>()(std::declval<llvm::raw_ostream &>(), std::declval<llvm::StringRef>())), void>::value> *)» ([f2] ++ [(← (pure l_Items_0 : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()); let f3 ← ptrAdd f1 16; (do let _ ← call Fn.«llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_ref(class llvm::support::detail::FormatFunctor<unsigned long> &, std::enable_if_t<!std::is_same<remove_cvref_t<llvm::support::detail::FormatFunctor<unsigned long> &>, function_ref<void (llvm::raw_ostream &, llvm::StringRef)> >::value> *, std::enable_if_t<std::is_void<void>::value || std::is_convertible<decltype(std::declval<llvm::support::detail::FormatFunctor<unsigned long> &>()(std::declval<llvm::raw_ostream &>(), std::declval<llvm::StringRef>())), void>::value> *)» ([f3] ++ [(← (pure l_Items_1 : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ())))
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<unsigned int &>, llvm::support::detail::FormatFunctor<unsigned long>>::_M_head(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<unsigned int &>, class llvm::support::detail::FormatFunctor<unsigned long> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:290-291. -/
+def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<unsigned int &>, llvm::support::detail::FormatFunctor<unsigned long>>::_M_head(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<unsigned int &>, class llvm::support::detail::FormatFunctor<unsigned long> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l___t_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«std::_Head_base<0, llvm::support::detail::FormatFunctor<unsigned int &>>::_M_head(_Head_base<0, class llvm::support::detail::FormatFunctor<unsigned int &> > &)» [(← ((do ptrAdd (← (pure l___t_0 : M Val)) (8 : Int)) : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<unsigned long>>::_M_head(_Tuple_impl<1, class llvm::support::detail::FormatFunctor<unsigned long> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<unsigned long>>::_M_head(_Tuple_impl<1, class llvm::support::detail::FormatFunctor<unsigned long> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -21,7 +115,7 @@ def «std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<unsigned long>>::
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_M_head(const _Tuple_impl<0, const char *, unsigned int, unsigned int> &)`, libstdc++/tuple:271-272. -/
+/-- `std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_M_head(const _Tuple_impl<0, const char *, unsigned int, unsigned int> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:293-294. -/
 def «std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_M_head(const _Tuple_impl<0, const char *, unsigned int, unsigned int> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -34,7 +128,7 @@ def «std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_M_head(con
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, unsigned int, unsigned int>::_M_head(const _Tuple_impl<1, unsigned int, unsigned int> &)`, libstdc++/tuple:271-272. -/
+/-- `std::_Tuple_impl<1, unsigned int, unsigned int>::_M_head(const _Tuple_impl<1, unsigned int, unsigned int> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:293-294. -/
 def «std::_Tuple_impl<1, unsigned int, unsigned int>::_M_head(const _Tuple_impl<1, unsigned int, unsigned int> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -47,7 +141,7 @@ def «std::_Tuple_impl<1, unsigned int, unsigned int>::_M_head(const _Tuple_impl
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<2, unsigned int>::_M_head(const _Tuple_impl<2, unsigned int> &)`, libstdc++/tuple:499-500. -/
+/-- `std::_Tuple_impl<2, unsigned int>::_M_head(const _Tuple_impl<2, unsigned int> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:556-557. -/
 def «std::_Tuple_impl<2, unsigned int>::_M_head(const _Tuple_impl<2, unsigned int> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -60,49 +154,54 @@ def «std::_Tuple_impl<2, unsigned int>::_M_head(const _Tuple_impl<2, unsigned i
       pure ())
     pure ())
 
-/-- `std::__copy_move<true, false, std::random_access_iterator_tag>::__assign_one(const char **, const char **)`, libstdc++/bits/stl_algobase.h:421-423. -/
-def «std::__copy_move<true, false, std::random_access_iterator_tag>::__assign_one(const char **, const char **)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::__advance(const char **&, long, random_access_iterator_tag)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator_base_funcs.h:185-198. -/
+def «std::__advance(const char **&, long, random_access_iterator_tag)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
+  let l___i_0 := arg args 0
+  let l_anon_2 := arg args 2
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let l___to_0 ← param (arg args 0) .ptr "__to_0"
-    let l___from_1 ← param (arg args 1) .ptr "__from_1"
+    let l___n_1 ← param (arg args 1) (.int 8 true) "__n_1"
     scope dtor (do
-      let _ ← ((do let v ← ((do load (← ((do load (← (pure l___from_1 : M Val)) .ptr) : M Val)) .ptr) : M Val); let p ← ((do load (← (pure l___to_0 : M Val)) .ptr) : M Val); store p .ptr v; pure p) : M Val)
+      scope dtor (do
+        if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_constant_p") [(← ((do load (← (pure l___n_1 : M Val)) (.int 8 true)) : M Val))]) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do let a ← ((do load (← (pure l___n_1 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))))) else pure (Val.int 0)) : M Val))) then
+          (do
+            let _ ← ((do let p1 ← (pure l___i_0 : M Val); store p1 .ptr (← ptrAdd (← load p1 .ptr) (8 : Int)); pure p1) : M Val)
+            pure ())
+        else
+          (do
+            scope dtor (do
+              if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_constant_p") [(← ((do load (← (pure l___n_1 : M Val)) (.int 8 true)) : M Val))]) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do let a ← ((do load (← (pure l___n_1 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← ((do pure (Val.int (wrap 4 true (- (← (← (pure (Val.int (1 : Int)) : M Val)).toInt))))) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))))) else pure (Val.int 0)) : M Val))) then
+                (do
+                  let _ ← ((do let p2 ← (pure l___i_0 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (-8 : Int)); pure p2) : M Val)
+                  pure ())
+              else
+                (do
+                  let _ ← ((do let v ← ((do load (← (pure l___n_1 : M Val)) (.int 8 true)) : M Val); let p ← (pure l___i_0 : M Val); let old ← load p .ptr; let n ← (do ptrAdd old ((← v.toInt) * 8)); store p .ptr n; pure p) : M Val)
+                  pure ())
+              pure ())
+            pure ())
+        pure ())
       pure ())
     pure ())
 
-/-- `std::__copy_move_a(const char **, const char **, const char **)`, libstdc++/bits/stl_algobase.h:537-544. -/
-def «std::__copy_move_a(const char **, const char **, const char **) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::operator==(const move_iterator<const char **> &, const move_iterator<const char **> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator.h:1731-1735. -/
+def «std::operator==(const move_iterator<const char **> &, const move_iterator<const char **> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
+  let l___x_0 := arg args 0
+  let l___y_1 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let l___first_0 ← param (arg args 0) .ptr "__first_0"
-    let l___last_1 ← param (arg args 1) .ptr "__last_1"
-    let l___result_2 ← param (arg args 2) .ptr "__result_2"
     scope dtor (do
-      throw (.ret (← ((do call Fn.«std::__niter_wrap(const char **const &, const char **)» [(← (pure l___result_2 : M Val)), (← ((do call Fn.«std::__copy_move_a1(const char **, const char **, const char **) #2» [(← ((do call Fn.«std::__niter_base(const char **)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))]) : M Val)), (← ((do call Fn.«std::__niter_base(const char **)» [(← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val))]) : M Val)), (← ((do call Fn.«std::__niter_base(const char **)» [(← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val))]) : M Val))]) : M Val))]) : M Val)))
+      throw (.ret (← ((do let a ← ((do call Fn.«std::move_iterator<const char **>::base()» ([(← (pure l___x_0 : M Val))] ++ [])) : M Val); let b ← ((do call Fn.«std::move_iterator<const char **>::base()» ([(← (pure l___y_1 : M Val))] ++ [])) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
       pure ())
     pure ())
 
-/-- `std::__miter_base(move_iterator<const char **>)`, libstdc++/bits/stl_iterator.h:2967-2970. -/
-def «std::__miter_base(move_iterator<const char **>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l___it_0 := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do call Fn.«std::__miter_base(const char **)» [(← ((do call Fn.«std::move_iterator<const char **>::base()» ([(← (pure l___it_0 : M Val))] ++ [])) : M Val))]) : M Val)))
-      pure ())
-    pure ())
-
-/-- `std::default_delete<llvm::LLVMContext>::default_delete(default_delete<class llvm::LLVMContext> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<llvm::LLVMContext>::default_delete(default_delete<class llvm::LLVMContext> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<llvm::LLVMContext>::default_delete(default_delete<class llvm::LLVMContext> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -115,7 +214,7 @@ def «std::default_delete<llvm::LLVMContext>::default_delete(default_delete<clas
       pure ())
     pure ())
 
-/-- `llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_ref(class llvm::support::detail::FormatFunctor<unsigned int &> &, std::enable_if_t<!std::is_same<remove_cvref_t<llvm::support::detail::FormatFunctor<unsigned int &> &>, function_ref<void (llvm::raw_ostream &, llvm::StringRef)> >::value> *, std::enable_if_t<std::is_void<void>::value || std::is_convertible<decltype(std::declval<llvm::support::detail::FormatFunctor<unsigned int &> &>()(std::declval<llvm::raw_ostream &>(), std::declval<llvm::StringRef>())), void>::value> *)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/STLFunctionalExtras.h:55-66. -/
+/-- `llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_ref(class llvm::support::detail::FormatFunctor<unsigned int &> &, std::enable_if_t<!std::is_same<remove_cvref_t<llvm::support::detail::FormatFunctor<unsigned int &> &>, function_ref<void (llvm::raw_ostream &, llvm::StringRef)> >::value> *, std::enable_if_t<std::is_void<void>::value || std::is_convertible<decltype(std::declval<llvm::support::detail::FormatFunctor<unsigned int &> &>()(std::declval<llvm::raw_ostream &>(), std::declval<llvm::StringRef>())), void>::value> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLFunctionalExtras.h:55-66. -/
 def «llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_ref(class llvm::support::detail::FormatFunctor<unsigned int &> &, std::enable_if_t<!std::is_same<remove_cvref_t<llvm::support::detail::FormatFunctor<unsigned int &> &>, function_ref<void (llvm::raw_ostream &, llvm::StringRef)> >::value> *, std::enable_if_t<std::is_void<void>::value || std::is_convertible<decltype(std::declval<llvm::support::detail::FormatFunctor<unsigned int &> &>()(std::declval<llvm::raw_ostream &>(), std::declval<llvm::StringRef>())), void>::value> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -132,7 +231,7 @@ def «llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_
       pure ())
     pure ())
 
-/-- `llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_ref(class llvm::support::detail::FormatFunctor<unsigned long> &, std::enable_if_t<!std::is_same<remove_cvref_t<llvm::support::detail::FormatFunctor<unsigned long> &>, function_ref<void (llvm::raw_ostream &, llvm::StringRef)> >::value> *, std::enable_if_t<std::is_void<void>::value || std::is_convertible<decltype(std::declval<llvm::support::detail::FormatFunctor<unsigned long> &>()(std::declval<llvm::raw_ostream &>(), std::declval<llvm::StringRef>())), void>::value> *)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/STLFunctionalExtras.h:55-66. -/
+/-- `llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_ref(class llvm::support::detail::FormatFunctor<unsigned long> &, std::enable_if_t<!std::is_same<remove_cvref_t<llvm::support::detail::FormatFunctor<unsigned long> &>, function_ref<void (llvm::raw_ostream &, llvm::StringRef)> >::value> *, std::enable_if_t<std::is_void<void>::value || std::is_convertible<decltype(std::declval<llvm::support::detail::FormatFunctor<unsigned long> &>()(std::declval<llvm::raw_ostream &>(), std::declval<llvm::StringRef>())), void>::value> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLFunctionalExtras.h:55-66. -/
 def «llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_ref(class llvm::support::detail::FormatFunctor<unsigned long> &, std::enable_if_t<!std::is_same<remove_cvref_t<llvm::support::detail::FormatFunctor<unsigned long> &>, function_ref<void (llvm::raw_ostream &, llvm::StringRef)> >::value> *, std::enable_if_t<std::is_void<void>::value || std::is_convertible<decltype(std::declval<llvm::support::detail::FormatFunctor<unsigned long> &>()(std::declval<llvm::raw_ostream &>(), std::declval<llvm::StringRef>())), void>::value> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -149,7 +248,7 @@ def «llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<unsigned int &>>::_M_head(_Head_base<0, class llvm::support::detail::FormatFunctor<unsigned int &> > &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<unsigned int &>>::_M_head(_Head_base<0, class llvm::support::detail::FormatFunctor<unsigned int &> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, llvm::support::detail::FormatFunctor<unsigned int &>>::_M_head(_Head_base<0, class llvm::support::detail::FormatFunctor<unsigned int &> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -162,7 +261,7 @@ def «std::_Head_base<0, llvm::support::detail::FormatFunctor<unsigned int &>>::
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, llvm::support::detail::FormatFunctor<unsigned long>>::_M_head(_Head_base<1, class llvm::support::detail::FormatFunctor<unsigned long> > &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<1, llvm::support::detail::FormatFunctor<unsigned long>>::_M_head(_Head_base<1, class llvm::support::detail::FormatFunctor<unsigned long> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<1, llvm::support::detail::FormatFunctor<unsigned long>>::_M_head(_Head_base<1, class llvm::support::detail::FormatFunctor<unsigned long> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -175,7 +274,7 @@ def «std::_Head_base<1, llvm::support::detail::FormatFunctor<unsigned long>>::_
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, const char *>::_M_head(const _Head_base<0, const char *> &)`, libstdc++/tuple:236-237. -/
+/-- `std::_Head_base<0, const char *>::_M_head(const _Head_base<0, const char *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
 def «std::_Head_base<0, const char *>::_M_head(const _Head_base<0, const char *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -188,7 +287,7 @@ def «std::_Head_base<0, const char *>::_M_head(const _Head_base<0, const char *
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, unsigned int>::_M_head(const _Head_base<1, unsigned int> &)`, libstdc++/tuple:236-237. -/
+/-- `std::_Head_base<1, unsigned int>::_M_head(const _Head_base<1, unsigned int> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
 def «std::_Head_base<1, unsigned int>::_M_head(const _Head_base<1, unsigned int> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -201,7 +300,7 @@ def «std::_Head_base<1, unsigned int>::_M_head(const _Head_base<1, unsigned int
       pure ())
     pure ())
 
-/-- `std::_Head_base<2, unsigned int>::_M_head(const _Head_base<2, unsigned int> &)`, libstdc++/tuple:236-237. -/
+/-- `std::_Head_base<2, unsigned int>::_M_head(const _Head_base<2, unsigned int> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
 def «std::_Head_base<2, unsigned int>::_M_head(const _Head_base<2, unsigned int> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -214,22 +313,7 @@ def «std::_Head_base<2, unsigned int>::_M_head(const _Head_base<2, unsigned int
       pure ())
     pure ())
 
-/-- `std::__copy_move_a1(const char **, const char **, const char **)`, libstdc++/bits/stl_algobase.h:531-533. -/
-def «std::__copy_move_a1(const char **, const char **, const char **) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l___first_0 ← param (arg args 0) .ptr "__first_0"
-    let l___last_1 ← param (arg args 1) .ptr "__last_1"
-    let l___result_2 ← param (arg args 2) .ptr "__result_2"
-    scope dtor (do
-      throw (.ret (← ((do call Fn.«std::__copy_move_a2(const char **, const char **, const char **) #2» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val))]) : M Val)))
-      pure ())
-    pure ())
-
-/-- `std::move_iterator<const char **>::base()`, libstdc++/bits/stl_iterator.h:1543-1546. -/
+/-- `std::move_iterator<const char **>::base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator.h:1527-1530. -/
 def «std::move_iterator<const char **>::base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -241,7 +325,7 @@ def «std::move_iterator<const char **>::base()» (call : Fn → List Val → M 
       pure ())
     pure ())
 
-/-- `llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_fn(intptr_t, class llvm::raw_ostream &, class llvm::StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/STLFunctionalExtras.h:45-48. -/
+/-- `llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_fn(intptr_t, class llvm::raw_ostream &, class llvm::StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLFunctionalExtras.h:45-48. -/
 def «llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_fn(intptr_t, class llvm::raw_ostream &, class llvm::StringRef) #9» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -256,7 +340,7 @@ def «llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_
       pure ())
     pure ())
 
-/-- `llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_fn(intptr_t, class llvm::raw_ostream &, class llvm::StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/STLFunctionalExtras.h:45-48. -/
+/-- `llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_fn(intptr_t, class llvm::raw_ostream &, class llvm::StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLFunctionalExtras.h:45-48. -/
 def «llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_fn(intptr_t, class llvm::raw_ostream &, class llvm::StringRef) #10» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -271,22 +355,7 @@ def «llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_
       pure ())
     pure ())
 
-/-- `std::__copy_move_a2(const char **, const char **, const char **)`, libstdc++/bits/stl_algobase.h:496-507. -/
-def «std::__copy_move_a2(const char **, const char **, const char **) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l___first_0 ← param (arg args 0) .ptr "__first_0"
-    let l___last_1 ← param (arg args 1) .ptr "__last_1"
-    let l___result_2 ← param (arg args 2) .ptr "__result_2"
-    scope dtor (do
-      throw (.ret (← ((do call Fn.«std::__copy_move<true, true, std::random_access_iterator_tag>::__copy_m(const char **, const char **, const char **)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val))]) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::support::detail::FormatFunctor<unsigned int &>::operator()(llvm::raw_ostream &, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
+/-- `llvm::support::detail::FormatFunctor<unsigned int &>::operator()(llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
 def «llvm::support::detail::FormatFunctor<unsigned int &>::operator()(llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -300,7 +369,7 @@ def «llvm::support::detail::FormatFunctor<unsigned int &>::operator()(llvm::raw
       pure ())
     pure ())
 
-/-- `llvm::support::detail::FormatFunctor<unsigned long>::operator()(llvm::raw_ostream &, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
+/-- `llvm::support::detail::FormatFunctor<unsigned long>::operator()(llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
 def «llvm::support::detail::FormatFunctor<unsigned long>::operator()(llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -314,41 +383,7 @@ def «llvm::support::detail::FormatFunctor<unsigned long>::operator()(llvm::raw_
       pure ())
     pure ())
 
-/-- `std::__copy_move<true, true, std::random_access_iterator_tag>::__copy_m(const char **, const char **, const char **)`, libstdc++/bits/stl_algobase.h:432-442. -/
-def «std::__copy_move<true, true, std::random_access_iterator_tag>::__copy_m(const char **, const char **, const char **)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l___first_0 ← param (arg args 0) .ptr "__first_0"
-    let l___last_1 ← param (arg args 1) .ptr "__last_1"
-    let l___result_2 ← param (arg args 2) .ptr "__result_2"
-    scope dtor (do
-      let l__Num_3 ← «local» 8 "_Num_3"
-      store l__Num_3 (.int 8 true) (← ((do let a ← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 8)))) : M Val))
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_expect") [(← ((do pure (Val.int (wrap 8 true (← (← ((do let a ← ((do load (← (pure l__Num_3 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int 1) : M Val)).toInt)))) : M Val))]) : M Val))))) : M Val))) then
-          (do
-            let _ ← ((do call (Fn.ext "__builtin_memmove") [(← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do let a ← (pure (Val.int (8 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l__Num_3 : M Val)) (.int 8 true)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val))]) : M Val)
-            pure ())
-        else
-          (do
-            scope dtor (do
-              if (← truthy (← ((do let a ← ((do load (← (pure l__Num_3 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
-                (do
-                  let _ ← ((do call Fn.«std::__copy_move<true, false, std::random_access_iterator_tag>::__assign_one(const char **, const char **)» [(← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))]) : M Val)
-                  pure ())
-              else
-                pure ()
-              pure ())
-            pure ())
-        pure ())
-      throw (.ret (← ((do let a ← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l__Num_3 : M Val)) (.int 8 true)) : M Val); (do ptrAdd a ((← b.toInt) * 8))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::format_provider<unsigned int>::format(const unsigned int &, llvm::raw_ostream &, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatProviders.h:128-153. -/
+/-- `llvm::format_provider<unsigned int>::format(const unsigned int &, llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h:128-153. -/
 def «llvm::format_provider<unsigned int>::format(const unsigned int &, llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -397,13 +432,13 @@ def «llvm::format_provider<unsigned int>::format(const unsigned int &, llvm::ra
             pure ())
         pure ())
       let _ ← ((do call Fn.«llvm::StringRef::consumeInteger(unsigned int, unsigned long &)» ([(← (pure l_Style_2 : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (10 : Int)) : M Val)).toInt)))) : M Val)), (← (pure l_Digits_3 : M Val))])) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::StringRef::empty()» ([(← (pure l_Style_2 : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid integral format style!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Style.empty() && \"Invalid integral format style!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static void llvm::format_provider<unsigned int>::format(const T &, llvm::raw_ostream &, StringRef) [T = unsigned int, Enable = void]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::StringRef::empty()» ([(← (pure l_Style_2 : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid integral format style!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Style.empty() && \"Invalid integral format style!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (147 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static void llvm::format_provider<unsigned int>::format(const T &, llvm::raw_ostream &, StringRef) [T = unsigned int, Enable = void]"))]) : M Val)) : M Val)
       let _ ← ((do let v ← ((do if (← truthy (← ((do load (← (pure l_NonNegativePlus_5 : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do let a ← ((do load (← (pure l_IS_6 : M Val)) (.int 4 true)) : M Val); let b ← (pure (Val.int (0 : Int)) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))))) else pure (Val.int 0)) : M Val); let p ← (pure l_NonNegativePlus_5 : M Val); store p .bool v; pure p) : M Val)
       let _ ← ((do call (Fn.ext "_ZN4llvm13write_integerERNS_11raw_ostreamEjmNS_12IntegerStyleEb") [(← (pure l_Stream_1 : M Val)), (← ((do load (← (pure l_V_0 : M Val)) (.int 4 false)) : M Val)), (← ((do load (← (pure l_Digits_3 : M Val)) (.int 8 false)) : M Val)), (← ((do load (← (pure l_IS_6 : M Val)) (.int 4 true)) : M Val)), (← ((do load (← (pure l_NonNegativePlus_5 : M Val)) .bool) : M Val))]) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::format_provider<unsigned long>::format(const unsigned long &, llvm::raw_ostream &, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatProviders.h:128-153. -/
+/-- `llvm::format_provider<unsigned long>::format(const unsigned long &, llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h:128-153. -/
 def «llvm::format_provider<unsigned long>::format(const unsigned long &, llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -452,13 +487,13 @@ def «llvm::format_provider<unsigned long>::format(const unsigned long &, llvm::
             pure ())
         pure ())
       let _ ← ((do call Fn.«llvm::StringRef::consumeInteger(unsigned int, unsigned long &)» ([(← (pure l_Style_2 : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (10 : Int)) : M Val)).toInt)))) : M Val)), (← (pure l_Digits_3 : M Val))])) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::StringRef::empty()» ([(← (pure l_Style_2 : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid integral format style!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Style.empty() && \"Invalid integral format style!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static void llvm::format_provider<unsigned long>::format(const T &, llvm::raw_ostream &, StringRef) [T = unsigned long, Enable = void]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::StringRef::empty()» ([(← (pure l_Style_2 : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid integral format style!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Style.empty() && \"Invalid integral format style!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (147 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static void llvm::format_provider<unsigned long>::format(const T &, llvm::raw_ostream &, StringRef) [T = unsigned long, Enable = void]"))]) : M Val)) : M Val)
       let _ ← ((do let v ← ((do if (← truthy (← ((do load (← (pure l_NonNegativePlus_5 : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do let a ← ((do load (← (pure l_IS_6 : M Val)) (.int 4 true)) : M Val); let b ← (pure (Val.int (0 : Int)) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))))) else pure (Val.int 0)) : M Val); let p ← (pure l_NonNegativePlus_5 : M Val); store p .bool v; pure p) : M Val)
       let _ ← ((do call (Fn.ext "_ZN4llvm13write_integerERNS_11raw_ostreamEmmNS_12IntegerStyleEb") [(← (pure l_Stream_1 : M Val)), (← ((do load (← (pure l_V_0 : M Val)) (.int 8 false)) : M Val)), (← ((do load (← (pure l_Digits_3 : M Val)) (.int 8 false)) : M Val)), (← ((do load (← (pure l_IS_6 : M Val)) (.int 4 true)) : M Val)), (← ((do load (← (pure l_NonNegativePlus_5 : M Val)) .bool) : M Val))]) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::support::detail::HelperFunctions::consumeHexStyle(StringRef &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatProviders.h:70-83. -/
+/-- `llvm::support::detail::HelperFunctions::consumeHexStyle(StringRef &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h:70-83. -/
 def «llvm::support::detail::HelperFunctions::consumeHexStyle(StringRef &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -470,7 +505,7 @@ def «llvm::support::detail::HelperFunctions::consumeHexStyle(StringRef &)» (ca
       scope dtor (do
         if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNK4llvm9StringRef23starts_with_insensitiveES0_") ([(← (pure l_Str_0 : M Val))] ++ [(← (do let a1 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const char *)» ([a1] ++ [(← (strLit "x"))]); pure ()); pure a1))])) : M Val)))))) : M Val))) then
           (do
-            (do let _ ← call Fn.«std::optional<llvm::HexPrintStyle>::optional(nullopt_t)» ([sret] ++ [(← (do let a2 ← temp 1 false; memcpy a2 (← (global "_ZSt7nullopt" 1)) 1; pure a2))]); pure ())
+            (do let _ ← call Fn.«std::optional<llvm::HexPrintStyle>::optional(nullopt_t)» ([sret] ++ [(← (do let a2 ← temp 1 false; pure (); pure a2))]); pure ())
             throw (.ret sret)
             pure ())
         else
@@ -516,7 +551,7 @@ def «llvm::support::detail::HelperFunctions::consumeHexStyle(StringRef &)» (ca
       pure ())
     pure ())
 
-/-- `std::optional<llvm::HexPrintStyle>::operator bool()`, libstdc++/optional:986-987. -/
+/-- `std::optional<llvm::HexPrintStyle>::operator bool()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:1204-1205. -/
 def «std::optional<llvm::HexPrintStyle>::operator bool()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -528,7 +563,7 @@ def «std::optional<llvm::HexPrintStyle>::operator bool()» (call : Fn → List 
       pure ())
     pure ())
 
-/-- `llvm::support::detail::HelperFunctions::consumeNumHexDigits(StringRef &, HexPrintStyle, size_t)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatProviders.h:85-91. -/
+/-- `llvm::support::detail::HelperFunctions::consumeNumHexDigits(StringRef &, HexPrintStyle, size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h:85-91. -/
 def «llvm::support::detail::HelperFunctions::consumeNumHexDigits(StringRef &, HexPrintStyle, size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -552,7 +587,7 @@ def «llvm::support::detail::HelperFunctions::consumeNumHexDigits(StringRef &, H
       pure ())
     pure ())
 
-/-- `std::optional<llvm::HexPrintStyle>::operator*()`, libstdc++/optional:974-976. -/
+/-- `std::optional<llvm::HexPrintStyle>::operator*()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:1183-1188. -/
 def «std::optional<llvm::HexPrintStyle>::operator*()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -560,11 +595,27 @@ def «std::optional<llvm::HexPrintStyle>::operator*()» (call : Fn → List Val 
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
+      scope dtor (do
+        loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
+          (do
+            scope dtor (do
+              scope dtor (do
+                if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_expect") [(← ((do pure (Val.int (wrap 8 true (← (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_M_is_engaged()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)))))) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int 0) : M Val)).toInt)))) : M Val))]) : M Val))))) : M Val))) then
+                  (do
+                    let _ ← ((do call (Fn.ext "_ZSt21__glibcxx_assert_failPKciS0_S0_") [(← (strLit "/opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional")), (← (pure (Val.int (1186 : Int)) : M Val)), (← (strLit "_Tp &std::optional<llvm::HexPrintStyle>::operator*() & [_Tp = llvm::HexPrintStyle]")), (← (strLit "this->_M_is_engaged()"))]) : M Val)
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              pure ())
+            pure ())
+          (pure ()) (doFirst := true)
+        pure ())
       throw (.ret (← ((do call Fn.«std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_M_get()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)))
       pure ())
     pure ())
 
-/-- `std::optional<unsigned long>::optional(unsigned long &)`, libstdc++/optional:748-751. -/
+/-- `std::optional<unsigned long>::optional(unsigned long &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:924-927. -/
 def «std::optional<unsigned long>::optional(unsigned long &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -573,7 +624,7 @@ def «std::optional<unsigned long>::optional(unsigned long &)» (call : Fn → L
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«std::_Optional_base<unsigned long>::_Optional_base(in_place_t, unsigned long &)» ([m1] ++ [(← (do let a2 ← temp 1 false; memcpy a2 (← (global "_ZSt8in_place" 1)) 1; pure a2)), (← (pure l___t_0 : M Val))]); pure ())
+    (do let _ ← call Fn.«std::_Optional_base<unsigned long>::_Optional_base(in_place_t, unsigned long &)» ([m1] ++ [(← (do let a2 ← temp 1 false; pure (); pure a2)), (← (pure l___t_0 : M Val))]); pure ())
     let m3 ← ptrAdd this (0 : Int)
     pure ()
     scope dtor (do
@@ -581,7 +632,7 @@ def «std::optional<unsigned long>::optional(unsigned long &)» (call : Fn → L
       pure ())
     pure ())
 
-/-- `llvm::StringRef::consume_front(char)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/StringRef.h:661-667. -/
+/-- `llvm::StringRef::consume_front(char)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:661-667. -/
 def «llvm::StringRef::consume_front(char)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -603,7 +654,7 @@ def «llvm::StringRef::consume_front(char)» (call : Fn → List Val → M Val) 
       pure ())
     pure ())
 
-/-- `llvm::StringRef::consumeInteger(unsigned int, unsigned long &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/StringRef.h:519-534. -/
+/-- `llvm::StringRef::consumeInteger(unsigned int, unsigned long &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:519-534. -/
 def «llvm::StringRef::consumeInteger(unsigned int, unsigned long &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -629,7 +680,7 @@ def «llvm::StringRef::consumeInteger(unsigned int, unsigned long &)» (call : F
       pure ())
     pure ())
 
-/-- `std::optional<llvm::HexPrintStyle>::optional(nullopt_t)`, libstdc++/optional:741-741. -/
+/-- `std::optional<llvm::HexPrintStyle>::optional(nullopt_t)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:864-864. -/
 def «std::optional<llvm::HexPrintStyle>::optional(nullopt_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -646,7 +697,7 @@ def «std::optional<llvm::HexPrintStyle>::optional(nullopt_t)» (call : Fn → L
       pure ())
     pure ())
 
-/-- `std::optional<llvm::HexPrintStyle>::optional(enum llvm::HexPrintStyle &&)`, libstdc++/optional:748-751. -/
+/-- `std::optional<llvm::HexPrintStyle>::optional(enum llvm::HexPrintStyle &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:924-927. -/
 def «std::optional<llvm::HexPrintStyle>::optional(enum llvm::HexPrintStyle &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -655,7 +706,7 @@ def «std::optional<llvm::HexPrintStyle>::optional(enum llvm::HexPrintStyle &&)�
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«std::_Optional_base<llvm::HexPrintStyle>::_Optional_base(in_place_t, enum llvm::HexPrintStyle &&)» ([m1] ++ [(← (do let a2 ← temp 1 false; memcpy a2 (← (global "_ZSt8in_place" 1)) 1; pure a2)), (← (pure l___t_0 : M Val))]); pure ())
+    (do let _ ← call Fn.«std::_Optional_base<llvm::HexPrintStyle>::_Optional_base(in_place_t, enum llvm::HexPrintStyle &&)» ([m1] ++ [(← (do let a2 ← temp 1 false; pure (); pure a2)), (← (pure l___t_0 : M Val))]); pure ())
     let m3 ← ptrAdd this (0 : Int)
     pure ()
     scope dtor (do
@@ -663,7 +714,7 @@ def «std::optional<llvm::HexPrintStyle>::optional(enum llvm::HexPrintStyle &&)�
       pure ())
     pure ())
 
-/-- `std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_M_is_engaged()`, libstdc++/optional:472-473. -/
+/-- `std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_M_is_engaged()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:612-613. -/
 def «std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_M_is_engaged()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -675,7 +726,7 @@ def «std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::He
       pure ())
     pure ())
 
-/-- `std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_M_get()`, libstdc++/optional:476-481. -/
+/-- `std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_M_get()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:616-618. -/
 def «std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_M_get()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -683,27 +734,11 @@ def «std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::He
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      scope dtor (do
-        loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-          (do
-            scope dtor (do
-              scope dtor (do
-                if (← truthy (← ((do if (← truthy (← ((do call Fn.«std::__is_constant_evaluated()» []) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_M_is_engaged()» ([(← (pure this : M Val))] ++ [])) : M Val)))))) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                  (do
-                    let _ ← ((do call (Fn.ext "__builtin_unreachable") []) : M Val)
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-          (pure ()) (doFirst := true)
-        pure ())
       throw (.ret (← ((do call Fn.«std::_Optional_payload_base<llvm::HexPrintStyle>::_M_get()» ([(← ((do ptrAdd (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))
       pure ())
     pure ())
 
-/-- `std::_Optional_base<unsigned long>::_Optional_base(in_place_t, unsigned long &)`, libstdc++/optional:650-653. -/
+/-- `std::_Optional_base<unsigned long>::_Optional_base(in_place_t, unsigned long &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:718-721. -/
 def «std::_Optional_base<unsigned long>::_Optional_base(in_place_t, unsigned long &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -715,13 +750,13 @@ def «std::_Optional_base<unsigned long>::_Optional_base(in_place_t, unsigned lo
     let m1 ← ptrAdd this (0 : Int)
     pure ()
     let m2 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«std::_Optional_payload<unsigned long>::_Optional_payload_base(in_place_t, unsigned long &) [implicit]» ([m2] ++ [(← (do let a3 ← temp 1 false; memcpy a3 (← (global "_ZSt8in_place" 1)) 1; pure a3)), (← (pure l___args_1 : M Val))]); pure ())
+    (do let _ ← call Fn.«std::_Optional_payload<unsigned long>::_Optional_payload_base(in_place_t, unsigned long &) [implicit]» ([m2] ++ [(← (do let a3 ← temp 1 false; pure (); pure a3)), (← (pure l___args_1 : M Val))]); pure ())
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `std::_Optional_base<llvm::HexPrintStyle>::_Optional_base()`, libstdc++/optional:645-645. -/
+/-- `std::_Optional_base<llvm::HexPrintStyle>::_Optional_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:713-713. -/
 def «std::_Optional_base<llvm::HexPrintStyle>::_Optional_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -737,7 +772,7 @@ def «std::_Optional_base<llvm::HexPrintStyle>::_Optional_base()» (call : Fn �
       pure ())
     pure ())
 
-/-- `std::_Enable_copy_move<true, true, true, true, std::optional<llvm::HexPrintStyle>>::_Enable_copy_move()`, libstdc++/bits/enable_special_members.h:87-87. -/
+/-- `std::_Enable_copy_move<true, true, true, true, std::optional<llvm::HexPrintStyle>>::_Enable_copy_move()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/enable_special_members.h:89-89. -/
 def «std::_Enable_copy_move<true, true, true, true, std::optional<llvm::HexPrintStyle>>::_Enable_copy_move() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -749,7 +784,7 @@ def «std::_Enable_copy_move<true, true, true, true, std::optional<llvm::HexPrin
       pure ())
     pure ())
 
-/-- `std::_Optional_base<llvm::HexPrintStyle>::_Optional_base(in_place_t, enum llvm::HexPrintStyle &&)`, libstdc++/optional:650-653. -/
+/-- `std::_Optional_base<llvm::HexPrintStyle>::_Optional_base(in_place_t, enum llvm::HexPrintStyle &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:718-721. -/
 def «std::_Optional_base<llvm::HexPrintStyle>::_Optional_base(in_place_t, enum llvm::HexPrintStyle &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -761,13 +796,13 @@ def «std::_Optional_base<llvm::HexPrintStyle>::_Optional_base(in_place_t, enum 
     let m1 ← ptrAdd this (0 : Int)
     pure ()
     let m2 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«std::_Optional_payload<llvm::HexPrintStyle>::_Optional_payload_base(in_place_t, enum llvm::HexPrintStyle &&) [implicit]» ([m2] ++ [(← (do let a3 ← temp 1 false; memcpy a3 (← (global "_ZSt8in_place" 1)) 1; pure a3)), (← (pure l___args_1 : M Val))]); pure ())
+    (do let _ ← call Fn.«std::_Optional_payload<llvm::HexPrintStyle>::_Optional_payload_base(in_place_t, enum llvm::HexPrintStyle &&) [implicit]» ([m2] ++ [(← (do let a3 ← temp 1 false; pure (); pure a3)), (← (pure l___args_1 : M Val))]); pure ())
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<llvm::HexPrintStyle>::_M_get()`, libstdc++/optional:305-307. -/
+/-- `std::_Optional_payload_base<llvm::HexPrintStyle>::_M_get()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:325-327. -/
 def «std::_Optional_payload_base<llvm::HexPrintStyle>::_M_get()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -779,7 +814,7 @@ def «std::_Optional_payload_base<llvm::HexPrintStyle>::_M_get()» (call : Fn �
       pure ())
     pure ())
 
-/-- `std::_Optional_payload<unsigned long>::_Optional_payload_base(in_place_t, unsigned long &)`, libstdc++/optional:341-341. -/
+/-- `std::_Optional_payload<unsigned long>::_Optional_payload_base(in_place_t, unsigned long &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:361-361. -/
 def «std::_Optional_payload<unsigned long>::_Optional_payload_base(in_place_t, unsigned long &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -795,7 +830,7 @@ def «std::_Optional_payload<unsigned long>::_Optional_payload_base(in_place_t, 
       pure ())
     pure ())
 
-/-- `std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_Optional_base_impl()`, libstdc++/optional:447-447. -/
+/-- `std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_Optional_base_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:587-587. -/
 def «std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::HexPrintStyle>>::_Optional_base_impl() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -807,7 +842,7 @@ def «std::_Optional_base_impl<llvm::HexPrintStyle, std::_Optional_base<llvm::He
       pure ())
     pure ())
 
-/-- `std::_Optional_payload<llvm::HexPrintStyle>::_Optional_payload()`, libstdc++/optional:343-343. -/
+/-- `std::_Optional_payload<llvm::HexPrintStyle>::_Optional_payload()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:363-363. -/
 def «std::_Optional_payload<llvm::HexPrintStyle>::_Optional_payload()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -821,7 +856,7 @@ def «std::_Optional_payload<llvm::HexPrintStyle>::_Optional_payload()» (call :
       pure ())
     pure ())
 
-/-- `std::_Optional_payload<llvm::HexPrintStyle>::_Optional_payload_base(in_place_t, enum llvm::HexPrintStyle &&)`, libstdc++/optional:341-341. -/
+/-- `std::_Optional_payload<llvm::HexPrintStyle>::_Optional_payload_base(in_place_t, enum llvm::HexPrintStyle &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:361-361. -/
 def «std::_Optional_payload<llvm::HexPrintStyle>::_Optional_payload_base(in_place_t, enum llvm::HexPrintStyle &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -837,7 +872,7 @@ def «std::_Optional_payload<llvm::HexPrintStyle>::_Optional_payload_base(in_pla
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<unsigned long>::_Optional_payload_base(in_place_t, unsigned long &)`, libstdc++/optional:124-128. -/
+/-- `std::_Optional_payload_base<unsigned long>::_Optional_payload_base(in_place_t, unsigned long &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:123-127. -/
 def «std::_Optional_payload_base<unsigned long>::_Optional_payload_base(in_place_t, unsigned long &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -847,14 +882,14 @@ def «std::_Optional_payload_base<unsigned long>::_Optional_payload_base(in_plac
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«std::_Optional_payload_base<unsigned long>::_Storage<unsigned long>::_Storage(in_place_t, unsigned long &)» ([m1] ++ [(← (do let a2 ← temp 1 false; memcpy a2 (← (pure l___tag_0 : M Val)) 1; pure a2)), (← (pure l___args_1 : M Val))]); pure ())
+    (do let _ ← call Fn.«std::_Optional_payload_base<unsigned long>::_Storage<unsigned long>::_Storage(in_place_t, unsigned long &)» ([m1] ++ [(← (do let a2 ← temp 1 false; pure (); pure a2)), (← (pure l___args_1 : M Val))]); pure ())
     store (← ptrAdd this (8 : Int)) .bool (← (pure (Val.int 1) : M Val))
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<llvm::HexPrintStyle>::_Optional_payload_base()`, libstdc++/optional:120-120. -/
+/-- `std::_Optional_payload_base<llvm::HexPrintStyle>::_Optional_payload_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:119-119. -/
 def «std::_Optional_payload_base<llvm::HexPrintStyle>::_Optional_payload_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -869,7 +904,7 @@ def «std::_Optional_payload_base<llvm::HexPrintStyle>::_Optional_payload_base()
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<llvm::HexPrintStyle>::_Optional_payload_base(in_place_t, enum llvm::HexPrintStyle &&)`, libstdc++/optional:124-128. -/
+/-- `std::_Optional_payload_base<llvm::HexPrintStyle>::_Optional_payload_base(in_place_t, enum llvm::HexPrintStyle &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:123-127. -/
 def «std::_Optional_payload_base<llvm::HexPrintStyle>::_Optional_payload_base(in_place_t, enum llvm::HexPrintStyle &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -879,14 +914,14 @@ def «std::_Optional_payload_base<llvm::HexPrintStyle>::_Optional_payload_base(i
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«std::_Optional_payload_base<llvm::HexPrintStyle>::_Storage<llvm::HexPrintStyle>::_Storage(in_place_t, enum llvm::HexPrintStyle &&)» ([m1] ++ [(← (do let a2 ← temp 1 false; memcpy a2 (← (pure l___tag_0 : M Val)) 1; pure a2)), (← (pure l___args_1 : M Val))]); pure ())
+    (do let _ ← call Fn.«std::_Optional_payload_base<llvm::HexPrintStyle>::_Storage<llvm::HexPrintStyle>::_Storage(in_place_t, enum llvm::HexPrintStyle &&)» ([m1] ++ [(← (do let a2 ← temp 1 false; pure (); pure a2)), (← (pure l___args_1 : M Val))]); pure ())
     store (← ptrAdd this (4 : Int)) .bool (← (pure (Val.int 1) : M Val))
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<unsigned long>::_Storage<unsigned long>::_Storage(in_place_t, unsigned long &)`, libstdc++/optional:212-215. -/
+/-- `std::_Optional_payload_base<unsigned long>::_Storage<unsigned long>::_Storage(in_place_t, unsigned long &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:211-214. -/
 def «std::_Optional_payload_base<unsigned long>::_Storage<unsigned long>::_Storage(in_place_t, unsigned long &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -901,7 +936,7 @@ def «std::_Optional_payload_base<unsigned long>::_Storage<unsigned long>::_Stor
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<llvm::HexPrintStyle>::_Storage<llvm::HexPrintStyle>::_Storage()`, libstdc++/optional:209-209. -/
+/-- `std::_Optional_payload_base<llvm::HexPrintStyle>::_Storage<llvm::HexPrintStyle>::_Storage()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:208-208. -/
 def «std::_Optional_payload_base<llvm::HexPrintStyle>::_Storage<llvm::HexPrintStyle>::_Storage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -915,7 +950,7 @@ def «std::_Optional_payload_base<llvm::HexPrintStyle>::_Storage<llvm::HexPrintS
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<llvm::HexPrintStyle>::_Storage<llvm::HexPrintStyle>::_Storage(in_place_t, enum llvm::HexPrintStyle &&)`, libstdc++/optional:212-215. -/
+/-- `std::_Optional_payload_base<llvm::HexPrintStyle>::_Storage<llvm::HexPrintStyle>::_Storage(in_place_t, enum llvm::HexPrintStyle &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:211-214. -/
 def «std::_Optional_payload_base<llvm::HexPrintStyle>::_Storage<llvm::HexPrintStyle>::_Storage(in_place_t, enum llvm::HexPrintStyle &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null

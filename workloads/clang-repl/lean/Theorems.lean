@@ -109,3 +109,20 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Session.reject_fails_next
 #print axioms ClangRepl.Session.reject_control
 #print axioms ClangRepl.Session.define_continuation
+
+-- Ptu.lean (C13/C14's general mechanism)
+#print axioms ClangRepl.Interp.parseItems_ptus
+#print axioms ClangRepl.Interp.parse_error_ptus
+#print axioms ClangRepl.Interp.iparse_error_ptus
+#print axioms ClangRepl.Interp.undo_one_ptus
+#print axioms ClangRepl.Interp.undo_after_error_ptus
+#print axioms ClangRepl.Interp.parseItems_stmt_error_pending
+#print axioms ClangRepl.Interp.parse_error_pending
+#print axioms ClangRepl.Interp.iparse_error_pending
+#print axioms ClangRepl.Interp.undoN_pending
+#print axioms ClangRepl.Interp.undo_pending
+#print axioms ClangRepl.Interp.next_input_runs_failed_stmt
+
+-- Session.lean, round 2
+#print axioms ClangRepl.Session.undo_after_failed_input
+#print axioms ClangRepl.Session.undo_does_not_clear_pending

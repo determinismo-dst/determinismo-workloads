@@ -1,4 +1,6 @@
 import Diff.Value
+import Diff.Undo
+import Diff.Seam
 
 /-!
 # Theorems about the translated Value.cpp
@@ -123,5 +125,33 @@ theorem gen_refines_cases :
     diff 2 [.create 0 true (some 7) 2 2, .construct 0 [(0, 1), (1, 2)], .destroy 0] = none ∧
     diff 2 [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)], .copyAssign 0 0] = none := by
   decide +kernel
+
+-- Undo.lean: the translated `Interpreter::Undo` on a real libstdc++ list
+#print axioms gen_undo_empty_error
+#print axioms gen_undo_one_pops
+#print axioms gen_undo_two_pops_last
+#print axioms gen_undo_two_pops_both
+#print axioms gen_undo_user_one_of_two
+#print axioms gen_undo_too_many_keeps_list
+#print axioms gen_undo_prelude_only_error
+#print axioms gen_undo_zero_noop
+#print axioms gen_undo_exec_one_pops
+#print axioms gen_undo_exec_two_pops_last
+#print axioms gen_undo_exec_remove_error_keeps_list
+#print axioms gen_undo_twice_empties
+#print axioms gen_undo_third_errors
+#print axioms gen_undo_keeps_pending
+
+-- Seam.lean: C13/C14's actual session states on the generated code
+#print axioms c13_pre_ptus
+#print axioms c13_failed_input_added_no_ptu
+#print axioms c13_hand_undo
+#print axioms c13_generated_undo
+#print axioms c13_generated_ok
+#print axioms c14_pre_ptus
+#print axioms c14_hand_pending_kept
+#print axioms c14_hand_pending_still_A
+#print axioms c14_generated_pending_kept
+#print axioms c14_generated_undo
 
 end Diff

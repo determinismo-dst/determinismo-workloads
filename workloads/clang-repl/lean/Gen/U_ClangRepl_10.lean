@@ -8,7 +8,343 @@ set_option maxHeartbeats 4000000
 namespace Gen
 open Cpp
 
-/-- `std::_Head_base<0, llvm::ErrorList *>::_Head_base()`, libstdc++/tuple:190-191. -/
+/-- `std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, allocator<class std::unique_ptr<class llvm::ErrorInfoBase, struct std::default_delete<class llvm::ErrorInfoBase> > > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/alloc_traits.h:1040-1046. -/
+def «std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, allocator<class std::unique_ptr<class llvm::ErrorInfoBase, struct std::default_delete<class llvm::ErrorInfoBase> > > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_anon_2 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___first_0 ← param (arg args 0) .ptr "__first_0"
+    let l___last_1 ← param (arg args 1) .ptr "__last_1"
+    scope dtor (do
+      let _ ← ((do call Fn.«std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val))]) : M Val)
+      pure ())
+    pure ())
+
+/-- `std::default_delete<llvm::orc::LLJIT>::default_delete(default_delete<class llvm::orc::LLJIT> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
+def «std::default_delete<llvm::orc::LLJIT>::default_delete(default_delete<class llvm::orc::LLJIT> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::cl::OptionValue<bool>::operator=(const _Bool &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:627-630. -/
+def «llvm::cl::OptionValue<bool>::operator=(const _Bool &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_V_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::cl::OptionValueCopy<bool>::setValue(const _Bool &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure l_V_0 : M Val))])) : M Val)
+      throw (.ret (← (pure this : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::default_delete<clang::Interpreter>::default_delete(default_delete<class clang::Interpreter> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
+def «std::default_delete<clang::Interpreter>::default_delete(default_delete<class clang::Interpreter> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_ref(class llvm::support::detail::FormatFunctor<class std::basic_string<char> &> &, std::enable_if_t<!std::is_same<remove_cvref_t<llvm::support::detail::FormatFunctor<std::basic_string<char, std::char_traits<char>, std::allocator<char> > &> &>, function_ref<void (llvm::raw_ostream &, llvm::StringRef)> >::value> *, std::enable_if_t<std::is_void<void>::value || std::is_convertible<decltype(std::declval<llvm::support::detail::FormatFunctor<std::basic_string<char, std::char_traits<char>, std::allocator<char> > &> &>()(std::declval<llvm::raw_ostream &>(), std::declval<llvm::StringRef>())), void>::value> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLFunctionalExtras.h:55-66. -/
+def «llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::function_ref(class llvm::support::detail::FormatFunctor<class std::basic_string<char> &> &, std::enable_if_t<!std::is_same<remove_cvref_t<llvm::support::detail::FormatFunctor<std::basic_string<char, std::char_traits<char>, std::allocator<char> > &> &>, function_ref<void (llvm::raw_ostream &, llvm::StringRef)> >::value> *, std::enable_if_t<std::is_void<void>::value || std::is_convertible<decltype(std::declval<llvm::support::detail::FormatFunctor<std::basic_string<char, std::char_traits<char>, std::allocator<char> > &> &>()(std::declval<llvm::raw_ostream &>(), std::declval<llvm::StringRef>())), void>::value> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_callable_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_anon_1 ← param (arg args 2) .ptr "anon_1"
+    let l_anon_2 ← param (arg args 3) .ptr "anon_2"
+    store (← ptrAdd this (0 : Int)) .ptr (← (pure (.fn "_ZN4llvm12function_refIFvRNS_11raw_ostreamENS_9StringRefEEE11callback_fnINS_7support6detail13FormatFunctorIRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEEEEvlS2_S3_") : M Val))
+    store (← ptrAdd this (8 : Int)) (.int 8 true) (← ((do pure (Val.int (wrap 8 true (← (← (pure l_callable_0 : M Val)).toInt)))) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<std::basic_string<char> &>>::_M_head(_Head_base<0, class llvm::support::detail::FormatFunctor<class std::basic_string<char> &> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
+def «std::_Head_base<0, llvm::support::detail::FormatFunctor<std::basic_string<char> &>>::_M_head(_Head_base<0, class llvm::support::detail::FormatFunctor<class std::basic_string<char> &> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l___b_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do ptrAdd (← (pure l___b_0 : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::less<>::less()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_function.h:582-582. -/
+def «std::less<>::less() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::less<>::operator()(const void *, const void *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_function.h:595-597. -/
+def «std::less<>::operator()(const void *, const void *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___t_0 ← param (arg args 1) .ptr "__t_0"
+    let l___u_1 ← param (arg args 2) .ptr "__u_1"
+    scope dtor (do
+      throw (.ret (← (fullExpr dtor ((do call Fn.«std::less<const void *>::operator()(const void *, const void *)» ([(← ((do let t1 ← temp 1 false; (do let f2 ← ptrAdd t1 0; pure ()); pure t1) : M Val))] ++ [(← ((do load (← (pure l___t_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___u_1 : M Val)) .ptr) : M Val))])) : M Val))))
+      pure ())
+    pure ())
+
+/-- `std::_Head_base<0, llvm::ErrorInfoBase *>::_M_head(const _Head_base<0, class llvm::ErrorInfoBase *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
+def «std::_Head_base<0, llvm::ErrorInfoBase *>::_M_head(const _Head_base<0, class llvm::ErrorInfoBase *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l___b_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do ptrAdd (← (pure l___b_0 : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::vector<std::unique_ptr<llvm::ErrorInfoBase>>::_S_max_size(const _Tp_alloc_type &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:2216-2226. -/
+def «std::vector<std::unique_ptr<llvm::ErrorInfoBase>>::_S_max_size(const _Tp_alloc_type &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l___a_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l___diffmax_1 ← «local» 8 "__diffmax_1"
+      store l___diffmax_1 (.int 8 false) (← ((do let a ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (global "_ZN9__gnu_cxx24__numeric_traits_integerIlE5__maxE" 8)) (.int 8 true)) : M Val)).toInt)))) : M Val); let b ← (pure (Val.int (8 : Int)) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 8 false (Int.tdiv (← a.toInt) y))))) : M Val))
+      let l___allocmax_2 ← «local» 8 "__allocmax_2"
+      store l___allocmax_2 (.int 8 false) (← ((do call Fn.«std::allocator_traits<std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::max_size(const allocator_type &)» [(← (pure l___a_0 : M Val))]) : M Val))
+      throw (.ret (← ((do load (← ((do call Fn.«std::min(const unsigned long &, const unsigned long &)» [(← (pure l___diffmax_1 : M Val)), (← (pure l___allocmax_2 : M Val))]) : M Val)) (.int 8 false)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::_Vector_base<std::unique_ptr<llvm::ErrorInfoBase>, std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::_M_get_Tp_allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:311-313. -/
+def «std::_Vector_base<std::unique_ptr<llvm::ErrorInfoBase>, std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::_M_get_Tp_allocator() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::allocate(size_type, const void *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:125-152. -/
+def «std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::allocate(size_type, const void *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___n_0 ← param (arg args 1) (.int 8 false) "__n_0"
+    let l_anon_1 ← param (arg args 2) .ptr "anon_1"
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_expect") [(← ((do pure (Val.int (wrap 8 true (← (← ((do let a ← ((do load (← (pure l___n_0 : M Val)) (.int 8 false)) : M Val); let b ← ((do call Fn.«std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::_M_max_size()» ([(← (pure this : M Val))] ++ [])) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int 0) : M Val)).toInt)))) : M Val))]) : M Val))))) : M Val))) then
+          (do
+            scope dtor (do
+              scope dtor (do
+                if (← truthy (← ((do let a ← ((do load (← (pure l___n_0 : M Val)) (.int 8 false)) : M Val); let b ← ((do let a ← ((do pure (Val.int (wrap 8 false (← (← ((do pure (Val.int (wrap 4 true (- (← (← (pure (Val.int (1 : Int)) : M Val)).toInt))))) : M Val)).toInt)))) : M Val); let b ← (pure (Val.int (8 : Int)) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 8 false (Int.tdiv (← a.toInt) y))))) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then
+                  (do
+                    let _ ← ((do call (Fn.ext "_ZSt28__throw_bad_array_new_lengthv") []) : M Val)
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              let _ ← ((do call (Fn.ext "_ZSt17__throw_bad_allocv") []) : M Val)
+              pure ())
+            pure ())
+        else
+          pure ()
+        pure ())
+      scope dtor (do
+        if (← truthy (← ((do let a ← (pure (Val.int (8 : Int)) : M Val); let b ← (pure (Val.int (16 : Int)) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then
+          (do
+            scope dtor (do
+              let l___al_2 ← «local» 8 "__al_2"
+              store l___al_2 (.int 8 false) (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (8 : Int)) : M Val)).toInt)))) : M Val))
+              throw (.ret (← ((do call (Fn.ext "__builtin_operator_new") [(← ((do let a ← ((do load (← (pure l___n_0 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (8 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val)), (← ((do load (← (pure l___al_2 : M Val)) (.int 8 false)) : M Val))]) : M Val)))
+              pure ())
+            pure ())
+        else
+          pure ()
+        pure ())
+      throw (.ret (← ((do call (Fn.ext "__builtin_operator_new") [(← ((do let a ← ((do load (← (pure l___n_0 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (8 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::allocator_traits<std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::deallocate(allocator_type &, pointer, size_type)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/alloc_traits.h:646-649. -/
+def «std::allocator_traits<std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::deallocate(allocator_type &, pointer, size_type)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l___a_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___p_1 ← param (arg args 1) .ptr "__p_1"
+    let l___n_2 ← param (arg args 2) (.int 8 false) "__n_2"
+    scope dtor (do
+      let _ ← ((do call Fn.«std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::deallocate(class std::unique_ptr<class llvm::ErrorInfoBase> *, size_type)» ([(← ((do ptrAdd (← (pure l___a_0 : M Val)) (0 : Int)) : M Val))] ++ [(← ((do load (← (pure l___p_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___n_2 : M Val)) (.int 8 false)) : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `std::__relocate_a_1(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::allocator<class std::unique_ptr<class llvm::ErrorInfoBase> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_uninitialized.h:1302-1320. -/
+def «std::__relocate_a_1(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::allocator<class std::unique_ptr<class llvm::ErrorInfoBase> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l___alloc_3 := arg args 3
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___first_0 ← param (arg args 0) .ptr "__first_0"
+    let l___last_1 ← param (arg args 1) .ptr "__last_1"
+    let l___result_2 ← param (arg args 2) .ptr "__result_2"
+    scope dtor (do
+      let l___cur_4 ← «local» 8 "__cur_4"
+      store l___cur_4 .ptr (← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val))
+      scope dtor (do
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            let _ ← ((do call Fn.«std::__relocate_object_a(class std::unique_ptr<class llvm::ErrorInfoBase> *__restrict, class std::unique_ptr<class llvm::ErrorInfoBase> *__restrict, class std::allocator<class std::unique_ptr<class llvm::ErrorInfoBase> > &)» [(← ((do load (← (pure l___cur_4 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← (pure l___alloc_3 : M Val))]) : M Val)
+            pure ())
+          (do let _ ← ((do let _ ← ((do let p1 ← (pure l___first_0 : M Val); store p1 .ptr (← ptrAdd (← load p1 .ptr) (8 : Int)); pure p1) : M Val); ((do let _ ← ((do let p2 ← (pure l___cur_4 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (8 : Int)); pure p2) : M Val); pure Val.unit) : M Val)) : M Val); pure ()) (doFirst := false)
+        pure ())
+      throw (.ret (← ((do load (← (pure l___cur_4 : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::__niter_base(class std::unique_ptr<class llvm::ErrorInfoBase> *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator.h:3006-3011. -/
+def «std::__niter_base(class std::unique_ptr<class llvm::ErrorInfoBase> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___it_0 ← param (arg args 0) .ptr "__it_0"
+    scope dtor (do
+      throw (.ret (← ((do load (← (pure l___it_0 : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::__niter_wrap(class std::unique_ptr<class llvm::ErrorInfoBase> *const &, class std::unique_ptr<class llvm::ErrorInfoBase> *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator.h:3078-3082. -/
+def «std::__niter_wrap(class std::unique_ptr<class llvm::ErrorInfoBase> *const &, class std::unique_ptr<class llvm::ErrorInfoBase> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_anon_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___res_1 ← param (arg args 1) .ptr "__res_1"
+    scope dtor (do
+      throw (.ret (← ((do load (← (pure l___res_1 : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::__copy_move_backward_a1(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_algobase.h:749-753. -/
+def «std::__copy_move_backward_a1(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___first_0 ← param (arg args 0) .ptr "__first_0"
+    let l___last_1 ← param (arg args 1) .ptr "__last_1"
+    let l___result_2 ← param (arg args 2) .ptr "__result_2"
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«std::__copy_move_backward_a2(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::__uniq_ptr_impl<llvm::ErrorInfoBase, std::default_delete<llvm::ErrorInfoBase>>::operator=(__uniq_ptr_impl<class llvm::ErrorInfoBase, struct std::default_delete<class llvm::ErrorInfoBase> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:183-188. -/
+def «std::__uniq_ptr_impl<llvm::ErrorInfoBase, std::default_delete<llvm::ErrorInfoBase>>::operator=(__uniq_ptr_impl<class llvm::ErrorInfoBase, struct std::default_delete<class llvm::ErrorInfoBase> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l___u_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call Fn.«std::__uniq_ptr_impl<llvm::ErrorInfoBase, std::default_delete<llvm::ErrorInfoBase>>::reset(pointer)» ([(← (pure this : M Val))] ++ [(← ((do call Fn.«std::__uniq_ptr_impl<llvm::ErrorInfoBase, std::default_delete<llvm::ErrorInfoBase>>::release()» ([(← (pure l___u_0 : M Val))] ++ [])) : M Val))])) : M Val)
+      let _ ← ((do let p ← ((do call Fn.«std::__uniq_ptr_impl<llvm::ErrorInfoBase, std::default_delete<llvm::ErrorInfoBase>>::_M_deleter()» ([(← (pure this : M Val))] ++ [])) : M Val); pure p) : M Val)
+      throw (.ret (← (pure this : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::ErrorInfoBase>>::_Tuple_impl(struct std::default_delete<class llvm::ErrorList> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:569-572. -/
+def «std::_Tuple_impl<1, std::default_delete<llvm::ErrorInfoBase>>::_Tuple_impl(struct std::default_delete<class llvm::ErrorList> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l___head_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«std::_Head_base<1, std::default_delete<llvm::ErrorInfoBase>>::_Head_base(struct std::default_delete<class llvm::ErrorList> &&)» ([m1] ++ [(← (pure l___head_0 : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::ErrorList>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::ErrorList> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
+def «std::_Tuple_impl<1, std::default_delete<llvm::ErrorList>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::ErrorList> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l___t_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«std::_Head_base<1, std::default_delete<llvm::ErrorList>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::ErrorList> > &)» [(← ((do ptrAdd (← (pure l___t_0 : M Val)) (0 : Int)) : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::ErrorList>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:559-561. -/
+def «std::_Tuple_impl<1, std::default_delete<llvm::ErrorList>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«std::_Head_base<1, std::default_delete<llvm::ErrorList>>::_Head_base()» ([m1] ++ []); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::_Head_base<0, llvm::ErrorList *>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:202-203. -/
 def «std::_Head_base<0, llvm::ErrorList *>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -21,7 +357,7 @@ def «std::_Head_base<0, llvm::ErrorList *>::_Head_base()» (call : Fn → List 
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::__new_allocator()`, libstdc++/bits/new_allocator.h:86-88. -/
+/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::__new_allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:86-88. -/
 def «std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::__new_allocator()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -33,7 +369,7 @@ def «std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::__new_allocato
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::ErrorList *>::_M_head(_Head_base<0, class llvm::ErrorList *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, llvm::ErrorList *>::_M_head(_Head_base<0, class llvm::ErrorList *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, llvm::ErrorList *>::_M_head(_Head_base<0, class llvm::ErrorList *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -46,7 +382,7 @@ def «std::_Head_base<0, llvm::ErrorList *>::_M_head(_Head_base<0, class llvm::E
       pure ())
     pure ())
 
-/-- `std::_Vector_base<std::unique_ptr<llvm::ErrorInfoBase>, std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::_Vector_impl::~_Vector_impl()`, libstdc++/bits/stl_vector.h:133-133. -/
+/-- `std::_Vector_base<std::unique_ptr<llvm::ErrorInfoBase>, std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::_Vector_impl::~_Vector_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:139-139. -/
 def «std::_Vector_base<std::unique_ptr<llvm::ErrorInfoBase>, std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::_Vector_impl::~_Vector_impl() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -59,7 +395,7 @@ def «std::_Vector_base<std::unique_ptr<llvm::ErrorInfoBase>, std::allocator<std
     let _ ← call Fn.«std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>::~allocator()» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)`, libstdc++/bits/stl_construct.h:181-197. -/
+/-- `std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_construct.h:201-222. -/
 def «std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -69,11 +405,17 @@ def «std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *, class st
     let l___first_0 ← param (arg args 0) .ptr "__first_0"
     let l___last_1 ← param (arg args 1) .ptr "__last_1"
     scope dtor (do
-      let _ ← ((do call Fn.«std::_Destroy_aux<false>::__destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val))]) : M Val)
+      scope dtor (do
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            let _ ← ((do call Fn.«std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))]) : M Val)
+            pure ())
+          (do let _ ← ((do let p1 ← (pure l___first_0 : M Val); store p1 .ptr (← ptrAdd (← load p1 .ptr) (8 : Int)); pure p1) : M Val); pure ()) (doFirst := false)
+        pure ())
       pure ())
     pure ())
 
-/-- `llvm::cl::OptionValueCopy<bool>::setValue(const _Bool &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/CommandLine.h:589-592. -/
+/-- `llvm::cl::OptionValueCopy<bool>::setValue(const _Bool &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/CommandLine.h:589-592. -/
 def «llvm::cl::OptionValueCopy<bool>::setValue(const _Bool &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -87,7 +429,7 @@ def «llvm::cl::OptionValueCopy<bool>::setValue(const _Bool &)» (call : Fn → 
       pure ())
     pure ())
 
-/-- `llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_fn(intptr_t, class llvm::raw_ostream &, class llvm::StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/STLFunctionalExtras.h:45-48. -/
+/-- `llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_fn(intptr_t, class llvm::raw_ostream &, class llvm::StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLFunctionalExtras.h:45-48. -/
 def «llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_fn(intptr_t, class llvm::raw_ostream &, class llvm::StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -102,7 +444,7 @@ def «llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>::callback_
       pure ())
     pure ())
 
-/-- `std::less<const void *>::operator()(const void *, const void *)`, libstdc++/bits/stl_function.h:450-458. -/
+/-- `std::less<const void *>::operator()(const void *, const void *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_function.h:447-455. -/
 def «std::less<const void *>::operator()(const void *, const void *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -124,7 +466,7 @@ def «std::less<const void *>::operator()(const void *, const void *)» (call : 
       pure ())
     pure ())
 
-/-- `std::allocator_traits<std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::max_size(const allocator_type &)`, libstdc++/bits/alloc_traits.h:569-578. -/
+/-- `std::allocator_traits<std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::max_size(const allocator_type &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/alloc_traits.h:707-716. -/
 def «std::allocator_traits<std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::max_size(const allocator_type &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -137,7 +479,7 @@ def «std::allocator_traits<std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::_M_max_size()`, libstdc++/bits/new_allocator.h:228-237. -/
+/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::_M_max_size()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:228-237. -/
 def «std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::_M_max_size()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -149,7 +491,32 @@ def «std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::_M_max_size()�
       pure ())
     pure ())
 
-/-- `std::__relocate_object_a(class std::unique_ptr<class llvm::ErrorInfoBase> *__restrict, class std::unique_ptr<class llvm::ErrorInfoBase> *__restrict, class std::allocator<class std::unique_ptr<class llvm::ErrorInfoBase> > &)`, libstdc++/bits/stl_uninitialized.h:1068-1079. -/
+/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::deallocate(class std::unique_ptr<class llvm::ErrorInfoBase> *, size_type)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:155-173. -/
+def «std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::deallocate(class std::unique_ptr<class llvm::ErrorInfoBase> *, size_type)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___p_0 ← param (arg args 1) .ptr "__p_0"
+    let l___n_1 ← param (arg args 2) (.int 8 false) "__n_1"
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do let a ← (pure (Val.int (8 : Int)) : M Val); let b ← (pure (Val.int (16 : Int)) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then
+          (do
+            scope dtor (do
+              let _ ← ((do call (Fn.ext "__builtin_operator_delete") [(← ((do load (← (pure l___p_0 : M Val)) .ptr) : M Val)), (← ((do let a ← ((do load (← (pure l___n_1 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (8 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (8 : Int)) : M Val)).toInt)))) : M Val))]) : M Val)
+              throw (.ret .unit)
+              pure ())
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do call (Fn.ext "__builtin_operator_delete") [(← ((do load (← (pure l___p_0 : M Val)) .ptr) : M Val)), (← ((do let a ← ((do load (← (pure l___n_1 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (8 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val))]) : M Val)
+      pure ())
+    pure ())
+
+/-- `std::__relocate_object_a(class std::unique_ptr<class llvm::ErrorInfoBase> *__restrict, class std::unique_ptr<class llvm::ErrorInfoBase> *__restrict, class std::allocator<class std::unique_ptr<class llvm::ErrorInfoBase> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_uninitialized.h:1279-1290. -/
 def «std::__relocate_object_a(class std::unique_ptr<class llvm::ErrorInfoBase> *__restrict, class std::unique_ptr<class llvm::ErrorInfoBase> *__restrict, class std::allocator<class std::unique_ptr<class llvm::ErrorInfoBase> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -165,7 +532,7 @@ def «std::__relocate_object_a(class std::unique_ptr<class llvm::ErrorInfoBase> 
       pure ())
     pure ())
 
-/-- `std::__copy_move_backward_a2(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)`, libstdc++/bits/stl_algobase.h:758-772. -/
+/-- `std::__copy_move_backward_a2(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_algobase.h:687-742. -/
 def «std::__copy_move_backward_a2(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -176,11 +543,25 @@ def «std::__copy_move_backward_a2(class std::unique_ptr<class llvm::ErrorInfoBa
     let l___last_1 ← param (arg args 1) .ptr "__last_1"
     let l___result_2 ← param (arg args 2) .ptr "__result_2"
     scope dtor (do
-      throw (.ret (← ((do call Fn.«std::__copy_move_backward<true, false, std::random_access_iterator_tag>::__copy_move_b(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val))]) : M Val)))
+      scope dtor (do
+        pure ()
+        pure ())
+      scope dtor (do
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            scope dtor (do
+              let _ ← ((do let p1 ← (pure l___last_1 : M Val); store p1 .ptr (← ptrAdd (← load p1 .ptr) (-8 : Int)); pure p1) : M Val)
+              let _ ← ((do let p2 ← (pure l___result_2 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (-8 : Int)); pure p2) : M Val)
+              let _ ← ((do call Fn.«std::__assign_one(class std::unique_ptr<class llvm::ErrorInfoBase> *&, class std::unique_ptr<class llvm::ErrorInfoBase> *&)» [(← (pure l___result_2 : M Val)), (← (pure l___last_1 : M Val))]) : M Val)
+              pure ())
+            pure ())
+          (pure ()) (doFirst := false)
+        pure ())
+      throw (.ret (← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val)))
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::ErrorInfoBase, std::default_delete<llvm::ErrorInfoBase>>::reset(pointer)`, libstdc++/bits/unique_ptr.h:206-212. -/
+/-- `std::__uniq_ptr_impl<llvm::ErrorInfoBase, std::default_delete<llvm::ErrorInfoBase>>::reset(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:200-206. -/
 def «std::__uniq_ptr_impl<llvm::ErrorInfoBase, std::default_delete<llvm::ErrorInfoBase>>::reset(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -203,7 +584,7 @@ def «std::__uniq_ptr_impl<llvm::ErrorInfoBase, std::default_delete<llvm::ErrorI
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::ErrorInfoBase>::operator=(default_delete<class llvm::ErrorInfoBase> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<llvm::ErrorInfoBase>::operator=(default_delete<class llvm::ErrorInfoBase> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<llvm::ErrorInfoBase>::operator=(default_delete<class llvm::ErrorInfoBase> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -216,7 +597,7 @@ def «std::default_delete<llvm::ErrorInfoBase>::operator=(default_delete<class l
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<llvm::ErrorInfoBase>>::_Head_base(struct std::default_delete<class llvm::ErrorList> &&)`, libstdc++/tuple:91-92. -/
+/-- `std::_Head_base<1, std::default_delete<llvm::ErrorInfoBase>>::_Head_base(struct std::default_delete<class llvm::ErrorList> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:103-104. -/
 def «std::_Head_base<1, std::default_delete<llvm::ErrorInfoBase>>::_Head_base(struct std::default_delete<class llvm::ErrorList> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -231,7 +612,7 @@ def «std::_Head_base<1, std::default_delete<llvm::ErrorInfoBase>>::_Head_base(s
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<llvm::ErrorList>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::ErrorList> > &)`, libstdc++/tuple:124-125. -/
+/-- `std::_Head_base<1, std::default_delete<llvm::ErrorList>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::ErrorList> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:136-137. -/
 def «std::_Head_base<1, std::default_delete<llvm::ErrorList>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::ErrorList> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -244,7 +625,7 @@ def «std::_Head_base<1, std::default_delete<llvm::ErrorList>>::_M_head(_Head_ba
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<llvm::ErrorList>>::_Head_base()`, libstdc++/tuple:81-82. -/
+/-- `std::_Head_base<1, std::default_delete<llvm::ErrorList>>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:93-94. -/
 def «std::_Head_base<1, std::default_delete<llvm::ErrorList>>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -258,7 +639,7 @@ def «std::_Head_base<1, std::default_delete<llvm::ErrorList>>::_Head_base()» (
       pure ())
     pure ())
 
-/-- `std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>::~allocator()`, libstdc++/bits/allocator.h:180-184. -/
+/-- `std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>::~allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/allocator.h:185-189. -/
 def «std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>::~allocator()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -271,27 +652,20 @@ def «std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>::~allocator()» (call
     let _ ← call Fn.«std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::~__new_allocator()» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `std::_Destroy_aux<false>::__destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)`, libstdc++/bits/stl_construct.h:159-164. -/
-def «std::_Destroy_aux<false>::__destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_construct.h:160-168. -/
+def «std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let l___first_0 ← param (arg args 0) .ptr "__first_0"
-    let l___last_1 ← param (arg args 1) .ptr "__last_1"
+    let l___pointer_0 ← param (arg args 0) .ptr "__pointer_0"
     scope dtor (do
-      scope dtor (do
-        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
-          (do
-            let _ ← ((do call Fn.«std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *)» [(← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val))]) : M Val)
-            pure ())
-          (do let _ ← ((do let p1 ← (pure l___first_0 : M Val); store p1 .ptr (← ptrAdd (← load p1 .ptr) (8 : Int)); pure p1) : M Val); pure ()) (doFirst := false)
-        pure ())
+      let _ ← ((do call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::~unique_ptr()» ([(← ((do load (← (pure l___pointer_0 : M Val)) .ptr) : M Val))] ++ [])) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::support::detail::FormatFunctor<std::basic_string<char> &>::operator()(llvm::raw_ostream &, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
+/-- `llvm::support::detail::FormatFunctor<std::basic_string<char> &>::operator()(llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
 def «llvm::support::detail::FormatFunctor<std::basic_string<char> &>::operator()(llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -305,7 +679,7 @@ def «llvm::support::detail::FormatFunctor<std::basic_string<char> &>::operator(
       pure ())
     pure ())
 
-/-- `llvm::StringRef::StringRef(StringRef &&)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/StringRef.h:56-56. -/
+/-- `llvm::StringRef::StringRef(StringRef &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:56-56. -/
 def «llvm::StringRef::StringRef(StringRef &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -320,7 +694,7 @@ def «llvm::StringRef::StringRef(StringRef &&) [implicit]» (call : Fn → List 
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::max_size()`, libstdc++/bits/new_allocator.h:180-183. -/
+/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::max_size()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:180-183. -/
 def «std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::max_size()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -332,7 +706,7 @@ def «std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::max_size()» (
       pure ())
     pure ())
 
-/-- `std::allocator_traits<std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::destroy(allocator_type &, class std::unique_ptr<class llvm::ErrorInfoBase> *)`, libstdc++/bits/alloc_traits.h:552-562. -/
+/-- `std::allocator_traits<std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::destroy(allocator_type &, class std::unique_ptr<class llvm::ErrorInfoBase> *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/alloc_traits.h:690-700. -/
 def «std::allocator_traits<std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>>::destroy(allocator_type &, class std::unique_ptr<class llvm::ErrorInfoBase> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -346,31 +720,21 @@ def «std::allocator_traits<std::allocator<std::unique_ptr<llvm::ErrorInfoBase>>
       pure ())
     pure ())
 
-/-- `std::__copy_move_backward<true, false, std::random_access_iterator_tag>::__copy_move_b(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)`, libstdc++/bits/stl_algobase.h:726-734. -/
-def «std::__copy_move_backward<true, false, std::random_access_iterator_tag>::__copy_move_b(class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *, class std::unique_ptr<class llvm::ErrorInfoBase> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::__assign_one(class std::unique_ptr<class llvm::ErrorInfoBase> *&, class std::unique_ptr<class llvm::ErrorInfoBase> *&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_algobase.h:398-408. -/
+def «std::__assign_one(class std::unique_ptr<class llvm::ErrorInfoBase> *&, class std::unique_ptr<class llvm::ErrorInfoBase> *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
+  let l___out_0 := arg args 0
+  let l___in_1 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let l___first_0 ← param (arg args 0) .ptr "__first_0"
-    let l___last_1 ← param (arg args 1) .ptr "__last_1"
-    let l___result_2 ← param (arg args 2) .ptr "__result_2"
     scope dtor (do
-      let l___n_3 ← «local» 8 "__n_3"
-      store l___n_3 (.int 8 true) (← ((do let a ← ((do load (← (pure l___last_1 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 8)))) : M Val))
-      scope dtor (do
-        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___n_3 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val)))
-          (do
-            let _ ← ((do call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::operator=(unique_ptr<class llvm::ErrorInfoBase> &&)» ([(← ((do load (← ((do let p2 ← (pure l___result_2 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (-8 : Int)); pure p2) : M Val)) .ptr) : M Val))] ++ [(← ((do load (← ((do let p3 ← (pure l___last_1 : M Val); store p3 .ptr (← ptrAdd (← load p3 .ptr) (-8 : Int)); pure p3) : M Val)) .ptr) : M Val))])) : M Val)
-            pure ())
-          (do let _ ← ((do let p1 ← (pure l___n_3 : M Val); store p1 (.int 8 true) (.int (wrap 8 true ((← (← load p1 (.int 8 true)).toInt) - 1))); pure p1) : M Val); pure ()) (doFirst := false)
-        pure ())
-      throw (.ret (← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val)))
+      let _ ← ((do call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::operator=(unique_ptr<class llvm::ErrorInfoBase> &&)» ([(← ((do load (← (pure l___out_0 : M Val)) .ptr) : M Val))] ++ [(← ((do load (← (pure l___in_1 : M Val)) .ptr) : M Val))])) : M Val)
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::ErrorInfoBase>::default_delete(const default_delete<class llvm::ErrorList> &)`, libstdc++/bits/unique_ptr.h:88-88. -/
+/-- `std::default_delete<llvm::ErrorInfoBase>::default_delete(const default_delete<class llvm::ErrorList> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:82-82. -/
 def «std::default_delete<llvm::ErrorInfoBase>::default_delete(const default_delete<class llvm::ErrorList> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -383,7 +747,7 @@ def «std::default_delete<llvm::ErrorInfoBase>::default_delete(const default_del
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::~__new_allocator()`, libstdc++/bits/new_allocator.h:104-104. -/
+/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::~__new_allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:104-104. -/
 def «std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::~__new_allocator()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -395,20 +759,7 @@ def «std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::~__new_allocat
       pure ())
     pure ())
 
-/-- `std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *)`, libstdc++/bits/stl_construct.h:145-153. -/
-def «std::_Destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l___pointer_0 ← param (arg args 0) .ptr "__pointer_0"
-    scope dtor (do
-      let _ ← ((do call Fn.«std::unique_ptr<llvm::ErrorInfoBase>::~unique_ptr()» ([(← ((do load (← (pure l___pointer_0 : M Val)) .ptr) : M Val))] ++ [])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::format_provider<std::basic_string<char>>::format(const class std::basic_string<char> &, llvm::raw_ostream &, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatProviders.h:207-214. -/
+/-- `llvm::format_provider<std::basic_string<char>>::format(const class std::basic_string<char> &, llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h:207-214. -/
 def «llvm::format_provider<std::basic_string<char>>::format(const class std::basic_string<char> &, llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -420,12 +771,12 @@ def «llvm::format_provider<std::basic_string<char>>::format(const class std::ba
   Cpp.body <| scope dtor (do
     scope dtor (do
       let l_N_3 ← «local» 8 "N_3"
-      store l_N_3 (.int 8 false) (← ((do load (← (global "_ZN4llvm9StringRef4nposE" 8)) (.int 8 false)) : M Val))
+      store l_N_3 (.int 8 false) (← ((do load (← (gl_31 call fuel)) (.int 8 false)) : M Val))
       scope dtor (do
         if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::StringRef::empty()» ([(← (pure l_Style_2 : M Val))] ++ [])) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::StringRef::getAsInteger(unsigned int, unsigned long &)» ([(← (pure l_Style_2 : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (10 : Int)) : M Val)).toInt)))) : M Val)), (← (pure l_N_3 : M Val))])) : M Val))))) else pure (Val.int 0)) : M Val))) then
           (do
             scope dtor (do
-              let _ ← ((do if (← truthy (← ((do if (← truthy (← (pure (Val.int 0) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Style is not a valid integer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "false && \"Style is not a valid integer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static void llvm::format_provider<std::basic_string<char>>::format(const T &, llvm::raw_ostream &, StringRef) [T = std::basic_string<char>, Enable = void]"))]) : M Val)) : M Val)
+              let _ ← ((do if (← truthy (← ((do if (← truthy (← (pure (Val.int 0) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Style is not a valid integer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "false && \"Style is not a valid integer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (210 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static void llvm::format_provider<std::basic_string<char>>::format(const T &, llvm::raw_ostream &, StringRef) [T = std::basic_string<char>, Enable = void]"))]) : M Val)) : M Val)
               pure ())
             pure ())
         else
@@ -437,7 +788,7 @@ def «llvm::format_provider<std::basic_string<char>>::format(const class std::ba
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *)`, libstdc++/bits/new_allocator.h:194-198. -/
+/-- `std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:194-198. -/
 def «std::__new_allocator<std::unique_ptr<llvm::ErrorInfoBase>>::destroy(class std::unique_ptr<class llvm::ErrorInfoBase> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null

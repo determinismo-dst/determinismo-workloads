@@ -173,3 +173,31 @@ theorem define_continuation : ClangRepl.actions ["#define TWO \\", "2"] = [.pars
   decide
 
 end ClangRepl.Session
+
+namespace ClangRepl.Session
+
+/-! ## A failed input is not a PTU -/
+
+/-- **A failed input changes nothing, but `%undo` after it removes the previous successful input**
+(ClangRepl.rst: "%undo undoes the previous input"). The failed input is not registered as a PTU,
+so `Undo(1)` takes the `printf` declaration away; the next `printf` is undeclared. Found by the
+Lean search (`Props.check`, property `undo-error`, shortest at length 3 after 113 timelines). -/
+theorem undo_after_failed_input :
+    outputs [declPrintf, useA, undoCmd, stmtB] =
+      [.err "error: Parsing failed.", .err "error: Parsing failed."] := by
+  decide
+
+end ClangRepl.Session
+
+namespace ClangRepl.Session
+
+/-- **`%undo` does not clear the statement a failed input already gave CodeGen**: the failed
+input's `printf("A\n");` is in `pending` when the parse error returns; `Undo` removes the previous
+PTU but not `pending`, so the next input's module runs it (`atomic`'s C2 with an `%undo` between).
+Found by the Lean search (`Props`, property `undo-pending`, length 4 after 1,261 timelines). -/
+theorem undo_does_not_clear_pending :
+    outputs [declPrintf, stmtThenError, undoCmd, declPrintf] =
+      [.err "error: Parsing failed.", .out "A\n"] := by
+  decide
+
+end ClangRepl.Session

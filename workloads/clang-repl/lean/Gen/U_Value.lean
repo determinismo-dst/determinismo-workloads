@@ -95,7 +95,7 @@ def «Value.cpp:(anonymous namespace)::ValueStorage::getPayloadOffset()» (call 
   Cpp.body <| scope dtor (do
     scope dtor (do
       let l_Dummy_0 ← global "clang/lib/Interpreter/Value.cpp:_ZN12_GLOBAL__N_112ValueStorage16getPayloadOffsetEv::Dummy_0" 40 (fun q => do (do let _ ← call Fn.«Value.cpp:(anonymous namespace)::ValueStorage::ValueStorage(void *, size_t, size_t)» ([q] ++ [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))]); pure ()))
-      throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← ((do let a ← ((do call Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload()» ([(← (gl_50 call fuel))] ++ [])) : M Val); let b ← (gl_50 call fuel); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 1)))) : M Val)).toInt)))) : M Val)))
+      throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← ((do let a ← ((do call Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload()» ([(← (gl_49 call fuel))] ++ [])) : M Val); let b ← (gl_49 call fuel); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 1)))) : M Val)).toInt)))) : M Val)))
       pure ())
     pure ())
 
@@ -134,7 +134,7 @@ def «Value.cpp:(anonymous namespace)::ValueStorage::Release()» (call : Fn → 
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Can't release if reference count is already zero"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "RefCnt > 0 && \"Can't release if reference count is already zero\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "void (anonymous namespace)::ValueStorage::Release()"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Can't release if reference count is already zero"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "RefCnt > 0 && \"Can't release if reference count is already zero\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/Value.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (60 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void (anonymous namespace)::ValueStorage::Release()"))]) : M Val)) : M Val)
       scope dtor (do
         if (← truthy (← ((do let a ← ((do load (← ((do let p1 ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p1 (.int 4 false) (.int (wrap 4 false ((← (← load p1 (.int 4 false)).toInt) - 1))); pure p1) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
           (do
@@ -143,7 +143,7 @@ def «Value.cpp:(anonymous namespace)::ValueStorage::Release()» (call : Fn → 
                 if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()» ([(← (pure this : M Val))] ++ [])) : M Val))))) else pure (Val.int 0)) : M Val))) then
                   (do
                     scope dtor (do
-                      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val)) (.int 8 false)) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "We at least should have 1 element in Value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Elements && \"We at least should have 1 element in Value\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "void (anonymous namespace)::ValueStorage::Release()"))]) : M Val)) : M Val)
+                      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val)) (.int 8 false)) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "We at least should have 1 element in Value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Elements && \"We at least should have 1 element in Value\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/Value.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (64 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void (anonymous namespace)::ValueStorage::Release()"))]) : M Val)) : M Val)
                       let l_Stride_0 ← «local» 8 "Stride_0"
                       store l_Stride_0 (.int 8 false) (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val)) (.int 8 false)) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 8 false (Int.tdiv (← a.toInt) y))))) : M Val))
                       scope dtor (do
@@ -241,7 +241,7 @@ def «Value.cpp:clang::ConvertQualTypeToKind(const ASTContext &, QualType)» (ca
       scope dtor (do
         switch (← (← ((do pure (Val.int (wrap 4 true (← (← ((do call (Fn.ext "_ZNK5clang11BuiltinType7getKindEv") ([(← ((do call (Fn.ext "_ZNK5clang4Type6castAsINS_11BuiltinTypeEEEPKT_v") ([(← ((do call (Fn.ext "_ZNK5clang8QualTypeptEv") ([(← (pure l_QT_1 : M Val))] ++ [])) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)).toInt)))) : M Val)).toInt) [
           ([], true, (do
-              let _ ← ((do if (← truthy (← ((do if (← truthy (← (pure (Val.int 0) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Type not supported"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "false && \"Type not supported\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "Value::Kind clang::ConvertQualTypeToKind(const ASTContext &, QualType)"))]) : M Val)) : M Val)
+              let _ ← ((do if (← truthy (← ((do if (← truthy (← (pure (Val.int 0) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Type not supported"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "false && \"Type not supported\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/Value.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (113 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "Value::Kind clang::ConvertQualTypeToKind(const ASTContext &, QualType)"))]) : M Val)) : M Val)
               throw (.ret (← (pure (Val.int (18 : Int)) : M Val)))
               pure ())),
           ([(453 : Int)], false, (do
@@ -367,7 +367,7 @@ def «clang::Value::Value(const Interpreter *, void *)» (call : Fn → List Val
                             scope dtor (do
                               scope dtor (do
                                 let l_Addr_11 ← «local» 16 "Addr_11"
-                                (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZNK5clang11Interpreter15CompileDtorCallEPNS_13CXXRecordDeclE") ([(← (pure l_Interp_4 : M Val)), l_Addr_11] ++ [(← ((do load (← (pure l_CXXRD_10 : M Val)) .ptr) : M Val))])); pure ()); pushTemp { obj := l_Addr_11, dtor := some "_ZN4llvm8ExpectedINS_3orc12ExecutorAddrEED1Ev" }))
+                                (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZNK5clang11Interpreter15CompileDtorCallEPNS_13CXXRecordDeclE") ([(← (pure l_Interp_4 : M Val)), l_Addr_11] ++ [(← ((do load (← (pure l_CXXRD_10 : M Val)) .ptr) : M Val))])); pure ()))
                                 pushCleanup { obj := l_Addr_11, dtor := some "_ZN4llvm8ExpectedINS_3orc12ExecutorAddrEED1Ev" }
                                 if (← truthy (← ((do call Fn.«llvm::Expected<llvm::orc::ExecutorAddr>::operator bool()» ([(← (pure l_Addr_11 : M Val))] ++ [])) : M Val))) then
                                   (do
@@ -562,7 +562,7 @@ def «clang::Value::getPtr()» (call : Fn → List Val → M Val) (fuel : Nat) (
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do let a ← ((do pure (Val.int (wrap 4 true (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); let b ← ((do pure (Val.int (wrap 4 true (← (← (pure (Val.int (17 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "ValueKind == K_PtrOrObj")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "void *clang::Value::getPtr() const"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do let a ← ((do pure (Val.int (wrap 4 true (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); let b ← ((do pure (Val.int (wrap 4 true (← (← (pure (Val.int (17 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "ValueKind == K_PtrOrObj")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/Value.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (229 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void *clang::Value::getPtr() const"))]) : M Val)) : M Val)
       throw (.ret (← ((do load (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
       pure ())
     pure ())
@@ -577,7 +577,7 @@ def «clang::Value::setRawBits(void *, unsigned int)» (call : Fn → List Val �
     let l_Ptr_0 ← param (arg args 1) .ptr "Ptr_0"
     let l_NBytes_1 ← param (arg args 2) (.int 4 false) "NBytes_1"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_NBytes_1 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); let b ← (pure (Val.int (16 : Int)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Greater than the total size"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "NBytes <= sizeof(Storage) && \"Greater than the total size\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "void clang::Value::setRawBits(void *, unsigned int)"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_NBytes_1 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); let b ← (pure (Val.int (16 : Int)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Greater than the total size"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "NBytes <= sizeof(Storage) && \"Greater than the total size\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/Value.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (234 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void clang::Value::setRawBits(void *, unsigned int)"))]) : M Val)) : M Val)
       let _ ← ((do call (Fn.ext "memcpy") [(← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) (0 : Int)) : M Val)), (← ((do load (← (pure l_Ptr_0 : M Val)) .ptr) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_NBytes_1 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val)
       pure ())
     pure ())
@@ -603,7 +603,7 @@ def «clang::Value::getInterpreter()» (call : Fn → List Val → M Val) (fuel 
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let b ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Can't get interpreter from a default constructed value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Interp != nullptr && \"Can't get interpreter from a default constructed value\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "const Interpreter &clang::Value::getInterpreter() const"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let b ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Can't get interpreter from a default constructed value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Interp != nullptr && \"Can't get interpreter from a default constructed value\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/Value.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (244 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "const Interpreter &clang::Value::getInterpreter() const"))]) : M Val)) : M Val)
       throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
       pure ())
     pure ())
@@ -667,7 +667,7 @@ def «clang::Value::print(llvm::raw_ostream &)» (call : Fn → List Val → M V
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val); let b ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Can't print default Value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "OpaqueType != nullptr && \"Can't print default Value\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "void clang::Value::print(llvm::raw_ostream &) const"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val); let b ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Can't print default Value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "OpaqueType != nullptr && \"Can't print default Value\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/Value.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (264 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void clang::Value::print(llvm::raw_ostream &) const"))]) : M Val)) : M Val)
       scope dtor (do
         if (← truthy (← (fullExpr dtor ((do if (← truthy (← ((do call (Fn.ext "_ZNK5clang4Type10isVoidTypeEv") ([(← ((do call (Fn.ext "_ZNK5clang8QualTypeptEv") ([(← ((do let t1 ← temp 8 false; (do let _ ← (do call Fn.«clang::Value::getType()» ([(← (pure this : M Val)), t1] ++ [])); pure ()); pure t1) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«clang::Value::isValid()» ([(← (pure this : M Val))] ++ [])) : M Val)))))) : M Val)))))) : M Val)))) then
           (do
@@ -691,7 +691,7 @@ def «clang::Value::print(llvm::raw_ostream &)» (call : Fn → List Val → M V
       pure ())
     pure ())
 
-/-- `llvm::dyn_cast(const class clang::Type *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:655-658. -/
+/-- `llvm::dyn_cast(const class clang::Type *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:655-658. -/
 def «llvm::dyn_cast(const class clang::Type *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -700,12 +700,12 @@ def «llvm::dyn_cast(const class clang::Type *)» (call : Fn → List Val → M 
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::detail::isPresent(const class clang::Type *const &)» [(← (pure l_Val_0 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "dyn_cast on a non-existent value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "detail::isPresent(Val) && \"dyn_cast on a non-existent value\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "decltype(auto) llvm::dyn_cast(From *) [To = clang::ConstantArrayType, From = const clang::Type]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::detail::isPresent(const class clang::Type *const &)» [(← (pure l_Val_0 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "dyn_cast on a non-existent value"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "detail::isPresent(Val) && \"dyn_cast on a non-existent value\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (656 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "decltype(auto) llvm::dyn_cast(From *) [To = clang::ConstantArrayType, From = const clang::Type]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::CastInfo<clang::ConstantArrayType, const clang::Type *>::doCastIfPossible(const class clang::Type *const &)» [(← (pure l_Val_0 : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::APInt::getZExtValue()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:1565-1570. -/
+/-- `llvm::APInt::getZExtValue()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:1565-1570. -/
 def «llvm::APInt::getZExtValue()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -721,12 +721,12 @@ def «llvm::APInt::getZExtValue()» (call : Fn → List Val → M Val) (fuel : N
         else
           pure ()
         pure ())
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::APInt::getActiveBits()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (64 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Too many bits for uint64_t"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "getActiveBits() <= 64 && \"Too many bits for uint64_t\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "uint64_t llvm::APInt::getZExtValue() const"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::APInt::getActiveBits()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (64 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Too many bits for uint64_t"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "getActiveBits() <= 64 && \"Too many bits for uint64_t\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1568 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "uint64_t llvm::APInt::getZExtValue() const"))]) : M Val)) : M Val)
       throw (.ret (← ((do load (← ((do ptrAdd (← ((do load (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) ((← (← (pure (Val.int (0 : Int)) : M Val)).toInt) * 8)) : M Val)) (.int 8 false)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<llvm::orc::ExecutorAddr>::operator->()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:620-623. -/
+/-- `llvm::Expected<llvm::orc::ExecutorAddr>::operator->()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:620-623. -/
 def «llvm::Expected<llvm::orc::ExecutorAddr>::operator->()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -739,7 +739,7 @@ def «llvm::Expected<llvm::orc::ExecutorAddr>::operator->()» (call : Fn → Lis
       pure ())
     pure ())
 
-/-- `llvm::Twine::Twine()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/Twine.h:248-248. -/
+/-- `llvm::Twine::Twine()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:248-248. -/
 def «llvm::Twine::Twine()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -753,11 +753,11 @@ def «llvm::Twine::Twine()» (call : Fn → List Val → M Val) (fuel : Nat) (ar
     store (← ptrAdd this (32 : Int)) (.int 1 false) (← (pure (Val.int (1 : Int)) : M Val))
     store (← ptrAdd this (33 : Int)) (.int 1 false) (← (pure (Val.int (1 : Int)) : M Val))
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::Twine::isValid()» ([(← (pure this : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid twine!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isValid() && \"Invalid twine!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "llvm::Twine::Twine()"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::Twine::isValid()» ([(← (pure this : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Invalid twine!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isValid() && \"Invalid twine!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (248 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::Twine::Twine()"))]) : M Val)) : M Val)
       pure ())
     pure ())
 
-/-- `std::exchange(const class clang::Interpreter *&, nullptr_t &&)`, libstdc++/utility:96-100. -/
+/-- `std::exchange(const class clang::Interpreter *&, nullptr_t &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/utility:113-117. -/
 def «std::exchange(const class clang::Interpreter *&, nullptr_t &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -771,7 +771,7 @@ def «std::exchange(const class clang::Interpreter *&, nullptr_t &&)» (call : F
       pure ())
     pure ())
 
-/-- `std::exchange(void *&, nullptr_t &&)`, libstdc++/utility:96-100. -/
+/-- `std::exchange(void *&, nullptr_t &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/utility:113-117. -/
 def «std::exchange(void *&, nullptr_t &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -785,7 +785,7 @@ def «std::exchange(void *&, nullptr_t &&)» (call : Fn → List Val → M Val) 
       pure ())
     pure ())
 
-/-- `std::exchange(enum clang::Value::Kind &, enum clang::Value::Kind &&)`, libstdc++/utility:96-100. -/
+/-- `std::exchange(enum clang::Value::Kind &, enum clang::Value::Kind &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/utility:113-117. -/
 def «std::exchange(enum clang::Value::Kind &, enum clang::Value::Kind &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -799,7 +799,7 @@ def «std::exchange(enum clang::Value::Kind &, enum clang::Value::Kind &&)» (ca
       pure ())
     pure ())
 
-/-- `std::exchange(_Bool &, _Bool &&)`, libstdc++/utility:96-100. -/
+/-- `std::exchange(_Bool &, _Bool &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/utility:113-117. -/
 def «std::exchange(_Bool &, _Bool &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -813,7 +813,7 @@ def «std::exchange(_Bool &, _Bool &&)» (call : Fn → List Val → M Val) (fue
       pure ())
     pure ())
 
-/-- `llvm::detail::isPresent(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:623-626. -/
+/-- `llvm::detail::isPresent(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:623-626. -/
 def «llvm::detail::isPresent(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -826,7 +826,7 @@ def «llvm::detail::isPresent(const class clang::Type *const &)» (call : Fn →
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::ConstantArrayType, const clang::Type *>::doCastIfPossible(const class clang::Type *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:492-496. -/
+/-- `llvm::CastInfo<clang::ConstantArrayType, const clang::Type *>::doCastIfPossible(const class clang::Type *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:492-496. -/
 def «llvm::CastInfo<clang::ConstantArrayType, const clang::Type *>::doCastIfPossible(const class clang::Type *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -847,7 +847,7 @@ def «llvm::CastInfo<clang::ConstantArrayType, const clang::Type *>::doCastIfPos
       pure ())
     pure ())
 
-/-- `llvm::APInt::getActiveBits()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:1537-1537. -/
+/-- `llvm::APInt::getActiveBits()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:1537-1537. -/
 def «llvm::APInt::getActiveBits()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -859,7 +859,7 @@ def «llvm::APInt::getActiveBits()» (call : Fn → List Val → M Val) (fuel : 
       pure ())
     pure ())
 
-/-- `llvm::Expected<llvm::orc::ExecutorAddr>::toPointer(pointer)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:677-677. -/
+/-- `llvm::Expected<llvm::orc::ExecutorAddr>::toPointer(pointer)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:677-677. -/
 def «llvm::Expected<llvm::orc::ExecutorAddr>::toPointer(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -872,7 +872,7 @@ def «llvm::Expected<llvm::orc::ExecutorAddr>::toPointer(pointer)» (call : Fn �
       pure ())
     pure ())
 
-/-- `std::__exchange(const class clang::Interpreter *&, nullptr_t &&)`, libstdc++/bits/move.h:149-155. -/
+/-- `std::__exchange(const class clang::Interpreter *&, nullptr_t &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/move.h:187-193. -/
 def «std::__exchange(const class clang::Interpreter *&, nullptr_t &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -889,7 +889,7 @@ def «std::__exchange(const class clang::Interpreter *&, nullptr_t &&)» (call :
       pure ())
     pure ())
 
-/-- `std::__exchange(void *&, nullptr_t &&)`, libstdc++/bits/move.h:149-155. -/
+/-- `std::__exchange(void *&, nullptr_t &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/move.h:187-193. -/
 def «std::__exchange(void *&, nullptr_t &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -906,7 +906,7 @@ def «std::__exchange(void *&, nullptr_t &&)» (call : Fn → List Val → M Val
       pure ())
     pure ())
 
-/-- `std::__exchange(enum clang::Value::Kind &, enum clang::Value::Kind &&)`, libstdc++/bits/move.h:149-155. -/
+/-- `std::__exchange(enum clang::Value::Kind &, enum clang::Value::Kind &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/move.h:187-193. -/
 def «std::__exchange(enum clang::Value::Kind &, enum clang::Value::Kind &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -923,7 +923,7 @@ def «std::__exchange(enum clang::Value::Kind &, enum clang::Value::Kind &&)» (
       pure ())
     pure ())
 
-/-- `std::__exchange(_Bool &, _Bool &&)`, libstdc++/bits/move.h:149-155. -/
+/-- `std::__exchange(_Bool &, _Bool &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/move.h:187-193. -/
 def «std::__exchange(_Bool &, _Bool &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -940,7 +940,7 @@ def «std::__exchange(_Bool &, _Bool &&)» (call : Fn → List Val → M Val) (f
       pure ())
     pure ())
 
-/-- `llvm::CastInfo<clang::ConstantArrayType, const clang::Type *>::castFailed()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:490-490. -/
+/-- `llvm::CastInfo<clang::ConstantArrayType, const clang::Type *>::castFailed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:490-490. -/
 def «llvm::CastInfo<clang::ConstantArrayType, const clang::Type *>::castFailed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -952,7 +952,7 @@ def «llvm::CastInfo<clang::ConstantArrayType, const clang::Type *>::castFailed(
       pure ())
     pure ())
 
-/-- `llvm::APInt::countl_zero()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/APInt.h:1623-1629. -/
+/-- `llvm::APInt::countl_zero()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/APInt.h:1623-1629. -/
 def «llvm::APInt::countl_zero()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -976,7 +976,7 @@ def «llvm::APInt::countl_zero()» (call : Fn → List Val → M Val) (fuel : Na
       pure ())
     pure ())
 
-/-- `llvm::countl_zero(unsigned long)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/bit.h:263-293. -/
+/-- `llvm::countl_zero(unsigned long)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/bit.h:263-293. -/
 def «llvm::countl_zero(unsigned long)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1002,7 +1002,7 @@ def «llvm::countl_zero(unsigned long)» (call : Fn → List Val → M Val) (fue
       pure ())
     pure ())
 
-/-- `llvm::countl_zero_constexpr(unsigned long)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/bit.h:240-255. -/
+/-- `llvm::countl_zero_constexpr(unsigned long)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/bit.h:240-255. -/
 def «llvm::countl_zero_constexpr(unsigned long)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null

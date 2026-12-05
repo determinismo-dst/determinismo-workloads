@@ -8,7 +8,145 @@ set_option maxHeartbeats 4000000
 namespace Gen
 open Cpp
 
-/-- `std::_Tuple_impl<0, clang::InProcessPrintingASTConsumer *, std::default_delete<clang::InProcessPrintingASTConsumer>>::_Tuple_impl()`, libstdc++/tuple:280-281. -/
+/-- `__gnu_cxx::__normal_iterator<const std::unique_ptr<clang::ASTConsumer> *, std::vector<std::unique_ptr<clang::ASTConsumer>>>::base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator.h:1162-1166. -/
+def «__gnu_cxx::__normal_iterator<const std::unique_ptr<clang::ASTConsumer> *, std::vector<std::unique_ptr<clang::ASTConsumer>>>::base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `__gnu_cxx::__normal_iterator<const std::unique_ptr<clang::ASTConsumer> *, std::vector<std::unique_ptr<clang::ASTConsumer>>>::__normal_iterator(const class std::unique_ptr<class clang::ASTConsumer> *const &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator.h:1056-1059. -/
+def «__gnu_cxx::__normal_iterator<const std::unique_ptr<clang::ASTConsumer> *, std::vector<std::unique_ptr<clang::ASTConsumer>>>::__normal_iterator(const class std::unique_ptr<class clang::ASTConsumer> *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l___i_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (pure l___i_0 : M Val)) .ptr) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::_Tuple_impl<1, std::default_delete<clang::ASTConsumer>>::_Tuple_impl(struct std::default_delete<class clang::MultiplexConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:569-572. -/
+def «std::_Tuple_impl<1, std::default_delete<clang::ASTConsumer>>::_Tuple_impl(struct std::default_delete<class clang::MultiplexConsumer> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l___head_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(struct std::default_delete<class clang::MultiplexConsumer> &&)» ([m1] ++ [(← (pure l___head_0 : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::_Head_base<0, clang::ASTConsumer *>::_Head_base(class clang::ASTConsumer *&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:212-213. -/
+def «std::_Head_base<0, clang::ASTConsumer *>::_Head_base(class clang::ASTConsumer *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l___h_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (pure l___h_0 : M Val)) .ptr) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::_Tuple_impl<1, std::default_delete<clang::MultiplexConsumer>>::_M_head(_Tuple_impl<1, struct std::default_delete<class clang::MultiplexConsumer> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
+def «std::_Tuple_impl<1, std::default_delete<clang::MultiplexConsumer>>::_M_head(_Tuple_impl<1, struct std::default_delete<class clang::MultiplexConsumer> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l___t_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«std::_Head_base<1, std::default_delete<clang::MultiplexConsumer>>::_M_head(_Head_base<1, struct std::default_delete<class clang::MultiplexConsumer> > &)» [(← ((do ptrAdd (← (pure l___t_0 : M Val)) (0 : Int)) : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::_Tuple_impl<0, clang::MultiplexConsumer *, std::default_delete<clang::MultiplexConsumer>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:302-303. -/
+def «std::_Tuple_impl<0, clang::MultiplexConsumer *, std::default_delete<clang::MultiplexConsumer>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«std::_Tuple_impl<1, std::default_delete<clang::MultiplexConsumer>>::_Tuple_impl()» ([m1] ++ []); pure ())
+    let m2 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«std::_Head_base<0, clang::MultiplexConsumer *>::_Head_base()» ([m2] ++ []); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::__new_allocator(const __new_allocator<class std::unique_ptr<class clang::ASTConsumer> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:90-92. -/
+def «std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::__new_allocator(const __new_allocator<class std::unique_ptr<class clang::ASTConsumer> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::_Head_base<0, clang::MultiplexConsumer *>::_M_head(_Head_base<0, class clang::MultiplexConsumer *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
+def «std::_Head_base<0, clang::MultiplexConsumer *>::_M_head(_Head_base<0, class clang::MultiplexConsumer *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l___b_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do ptrAdd (← (pure l___b_0 : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::_Tuple_impl<1, std::default_delete<clang::ASTConsumer>>::_Tuple_impl(struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:569-572. -/
+def «std::_Tuple_impl<1, std::default_delete<clang::ASTConsumer>>::_Tuple_impl(struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l___head_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&)» ([m1] ++ [(← (pure l___head_0 : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::_Tuple_impl<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_head(_Tuple_impl<1, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
+def «std::_Tuple_impl<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_head(_Tuple_impl<1, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l___t_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«std::_Head_base<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_head(_Head_base<1, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &)» [(← ((do ptrAdd (← (pure l___t_0 : M Val)) (0 : Int)) : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::_Tuple_impl<0, clang::InProcessPrintingASTConsumer *, std::default_delete<clang::InProcessPrintingASTConsumer>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:302-303. -/
 def «std::_Tuple_impl<0, clang::InProcessPrintingASTConsumer *, std::default_delete<clang::InProcessPrintingASTConsumer>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -24,7 +162,7 @@ def «std::_Tuple_impl<0, clang::InProcessPrintingASTConsumer *, std::default_de
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::InProcessPrintingASTConsumer *>::_M_head(_Head_base<0, class clang::InProcessPrintingASTConsumer *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, clang::InProcessPrintingASTConsumer *>::_M_head(_Head_base<0, class clang::InProcessPrintingASTConsumer *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, clang::InProcessPrintingASTConsumer *>::_M_head(_Head_base<0, class clang::InProcessPrintingASTConsumer *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -37,7 +175,7 @@ def «std::_Head_base<0, clang::InProcessPrintingASTConsumer *>::_M_head(_Head_b
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::Module *>::_M_head(_Head_base<0, class llvm::Module *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, llvm::Module *>::_M_head(_Head_base<0, class llvm::Module *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, llvm::Module *>::_M_head(_Head_base<0, class llvm::Module *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -50,7 +188,7 @@ def «std::_Head_base<0, llvm::Module *>::_M_head(_Head_base<0, class llvm::Modu
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::Module> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::Module> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::Module> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -63,7 +201,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_M_head(_Tuple_imp
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::FrontendAction *>::_M_head(const _Head_base<0, class clang::FrontendAction *> &)`, libstdc++/tuple:236-237. -/
+/-- `std::_Head_base<0, clang::FrontendAction *>::_M_head(const _Head_base<0, class clang::FrontendAction *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
 def «std::_Head_base<0, clang::FrontendAction *>::_M_head(const _Head_base<0, class clang::FrontendAction *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -76,7 +214,7 @@ def «std::_Head_base<0, clang::FrontendAction *>::_M_head(const _Head_base<0, c
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::TopLevelStmtDecl, const clang::Decl *>::doit(const class clang::Decl *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::TopLevelStmtDecl, const clang::Decl *>::doit(const class clang::Decl *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::TopLevelStmtDecl, const clang::Decl *>::doit(const class clang::Decl *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -85,12 +223,12 @@ def «llvm::isa_impl_cl<clang::TopLevelStmtDecl, const clang::Decl *>::doit(cons
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::TopLevelStmtDecl, const clang::Decl *>::doit(const From *) [To = clang::TopLevelStmtDecl, From = const clang::Decl *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::TopLevelStmtDecl, const clang::Decl *>::doit(const From *) [To = clang::TopLevelStmtDecl, From = const clang::Decl *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::TopLevelStmtDecl, clang::Decl>::doit(const class clang::Decl &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_wrap<clang::Expr, const clang::Stmt *, const clang::Stmt *>::doit(const class clang::Stmt *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:136-138. -/
+/-- `llvm::isa_impl_wrap<clang::Expr, const clang::Stmt *, const clang::Stmt *>::doit(const class clang::Stmt *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:136-138. -/
 def «llvm::isa_impl_wrap<clang::Expr, const clang::Stmt *, const clang::Stmt *>::doit(const class clang::Stmt *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -103,7 +241,7 @@ def «llvm::isa_impl_wrap<clang::Expr, const clang::Stmt *, const clang::Stmt *>
       pure ())
     pure ())
 
-/-- `llvm::simplify_type<const clang::Stmt *const>::getSimplifiedValue(const class clang::Stmt *const &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:47-49. -/
+/-- `llvm::simplify_type<const clang::Stmt *const>::getSimplifiedValue(const class clang::Stmt *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:47-49. -/
 def «llvm::simplify_type<const clang::Stmt *const>::getSimplifiedValue(const class clang::Stmt *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -116,7 +254,7 @@ def «llvm::simplify_type<const clang::Stmt *const>::getSimplifiedValue(const cl
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::FrontendAction *, std::default_delete<clang::FrontendAction>>::_Tuple_impl()`, libstdc++/tuple:280-281. -/
+/-- `std::_Tuple_impl<0, clang::FrontendAction *, std::default_delete<clang::FrontendAction>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:302-303. -/
 def «std::_Tuple_impl<0, clang::FrontendAction *, std::default_delete<clang::FrontendAction>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -132,8 +270,8 @@ def «std::_Tuple_impl<0, clang::FrontendAction *, std::default_delete<clang::Fr
       pure ())
     pure ())
 
-/-- `llvm::function_ref<int (char *, unsigned long)>::function_ref(class (lambda at LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:80:7) &&, std::enable_if_t<!std::is_same<remove_cvref_t<(lambda at LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:80:7)>, function_ref<int (char *, unsigned long)> >::value> *, std::enable_if_t<std::is_void<int>::value || std::is_convertible<decltype(std::declval<(lambda at LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:80:7)>()(std::declval<char *>(), std::declval<unsigned long>())), int>::value> *)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/STLFunctionalExtras.h:55-66. -/
-def «llvm::function_ref<int (char *, unsigned long)>::function_ref(class (lambda at LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:80:7) &&, std::enable_if_t<!std::is_same<remove_cvref_t<(lambda at LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:80:7)>, function_ref<int (char *, unsigned long)> >::value> *, std::enable_if_t<std::is_void<int>::value || std::is_convertible<decltype(std::declval<(lambda at LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:80:7)>()(std::declval<char *>(), std::declval<unsigned long>())), int>::value> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::function_ref<int (char *, unsigned long)>::function_ref(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:80:7) &&, std::enable_if_t<!std::is_same<remove_cvref_t<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:80:7)>, function_ref<int (char *, unsigned long)> >::value> *, std::enable_if_t<std::is_void<int>::value || std::is_convertible<decltype(std::declval<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:80:7)>()(std::declval<char *>(), std::declval<unsigned long>())), int>::value> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLFunctionalExtras.h:55-66. -/
+def «llvm::function_ref<int (char *, unsigned long)>::function_ref(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:80:7) &&, std::enable_if_t<!std::is_same<remove_cvref_t<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:80:7)>, function_ref<int (char *, unsigned long)> >::value> *, std::enable_if_t<std::is_void<int>::value || std::is_convertible<decltype(std::declval<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:80:7)>()(std::declval<char *>(), std::declval<unsigned long>())), int>::value> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_callable_0 := arg args 1
@@ -149,7 +287,7 @@ def «llvm::function_ref<int (char *, unsigned long)>::function_ref(class (lambd
       pure ())
     pure ())
 
-/-- `llvm::operator<<(raw_ostream &, format_object<clang::frontend::ActionKind>)::(lambda)::operator()(char *, size_t)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:80-80. -/
+/-- `llvm::operator<<(raw_ostream &, format_object<clang::frontend::ActionKind>)::(lambda)::operator()(char *, size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:80-80. -/
 def «llvm::operator<<(raw_ostream &, format_object<clang::frontend::ActionKind>)::(lambda)::operator()(char *, size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -163,7 +301,7 @@ def «llvm::operator<<(raw_ostream &, format_object<clang::frontend::ActionKind>
       pure ())
     pure ())
 
-/-- `std::tuple<clang::frontend::ActionKind>::tuple(const tuple<enum clang::frontend::ActionKind> &)`, libstdc++/tuple:901-901. -/
+/-- `std::tuple<clang::frontend::ActionKind>::tuple(const tuple<enum clang::frontend::ActionKind> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:1502-1502. -/
 def «std::tuple<clang::frontend::ActionKind>::tuple(const tuple<enum clang::frontend::ActionKind> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -178,7 +316,7 @@ def «std::tuple<clang::frontend::ActionKind>::tuple(const tuple<enum clang::fro
       pure ())
     pure ())
 
-/-- `std::tuple<clang::frontend::ActionKind>::tuple(const enum clang::frontend::ActionKind &)`, libstdc++/tuple:873-876. -/
+/-- `std::tuple<clang::frontend::ActionKind>::tuple(const enum clang::frontend::ActionKind &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:1472-1475. -/
 def «std::tuple<clang::frontend::ActionKind>::tuple(const enum clang::frontend::ActionKind &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -193,7 +331,7 @@ def «std::tuple<clang::frontend::ActionKind>::tuple(const enum clang::frontend:
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::FrontendAction *, std::default_delete<clang::FrontendAction>>::_Tuple_impl(_Tuple_impl<0, class clang::FrontendAction *, struct std::default_delete<class clang::FrontendAction> > &&)`, libstdc++/tuple:302-302. -/
+/-- `std::_Tuple_impl<0, clang::FrontendAction *, std::default_delete<clang::FrontendAction>>::_Tuple_impl(_Tuple_impl<0, class clang::FrontendAction *, struct std::default_delete<class clang::FrontendAction> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:324-324. -/
 def «std::_Tuple_impl<0, clang::FrontendAction *, std::default_delete<clang::FrontendAction>>::_Tuple_impl(_Tuple_impl<0, class clang::FrontendAction *, struct std::default_delete<class clang::FrontendAction> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -210,7 +348,7 @@ def «std::_Tuple_impl<0, clang::FrontendAction *, std::default_delete<clang::Fr
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::FrontendAction *>::_M_head(_Head_base<0, class clang::FrontendAction *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, clang::FrontendAction *>::_M_head(_Head_base<0, class clang::FrontendAction *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, clang::FrontendAction *>::_M_head(_Head_base<0, class clang::FrontendAction *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -223,7 +361,7 @@ def «std::_Head_base<0, clang::FrontendAction *>::_M_head(_Head_base<0, class c
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_M_head(_Tuple_impl<1, struct std::default_delete<class clang::FrontendAction> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_M_head(_Tuple_impl<1, struct std::default_delete<class clang::FrontendAction> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_M_head(_Tuple_impl<1, struct std::default_delete<class clang::FrontendAction> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -236,7 +374,7 @@ def «std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_M_head(_
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<clang::ASTConsumer>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class clang::ASTConsumer> > &&)`, libstdc++/tuple:526-530. -/
+/-- `std::_Tuple_impl<1, std::default_delete<clang::ASTConsumer>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class clang::ASTConsumer> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:583-587. -/
 def «std::_Tuple_impl<1, std::default_delete<clang::ASTConsumer>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class clang::ASTConsumer> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -251,7 +389,7 @@ def «std::_Tuple_impl<1, std::default_delete<clang::ASTConsumer>>::_Tuple_impl(
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::ASTConsumer *>::_Head_base(_Head_base<0, class clang::ASTConsumer *> &&)`, libstdc++/tuple:197-197. -/
+/-- `std::_Head_base<0, clang::ASTConsumer *>::_Head_base(_Head_base<0, class clang::ASTConsumer *> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:209-209. -/
 def «std::_Head_base<0, clang::ASTConsumer *>::_Head_base(_Head_base<0, class clang::ASTConsumer *> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -265,7 +403,7 @@ def «std::_Head_base<0, clang::ASTConsumer *>::_Head_base(_Head_base<0, class c
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_Tuple_impl()`, libstdc++/tuple:502-504. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:559-561. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -279,7 +417,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_Tuple_impl()» (c
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::Module *>::_Head_base()`, libstdc++/tuple:190-191. -/
+/-- `std::_Head_base<0, llvm::Module *>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:202-203. -/
 def «std::_Head_base<0, llvm::Module *>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -292,7 +430,7 @@ def «std::_Head_base<0, llvm::Module *>::_Head_base()» (call : Fn → List Val
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::Module> > &&)`, libstdc++/tuple:526-530. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::Module> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:583-587. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::Module> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -307,7 +445,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::Module>>::_Tuple_impl(_Tuple
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::Module *>::_Head_base(_Head_base<0, class llvm::Module *> &&)`, libstdc++/tuple:197-197. -/
+/-- `std::_Head_base<0, llvm::Module *>::_Head_base(_Head_base<0, class llvm::Module *> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:209-209. -/
 def «std::_Head_base<0, llvm::Module *>::_Head_base(_Head_base<0, class llvm::Module *> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -321,7 +459,7 @@ def «std::_Head_base<0, llvm::Module *>::_Head_base(_Head_base<0, class llvm::M
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_M_head(_Head_base<1, struct std::default_delete<class clang::ASTConsumer> > &)`, libstdc++/tuple:124-125. -/
+/-- `std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_M_head(_Head_base<1, struct std::default_delete<class clang::ASTConsumer> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:136-137. -/
 def «std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_M_head(_Head_base<1, struct std::default_delete<class clang::ASTConsumer> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -334,7 +472,7 @@ def «std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_M_head(_Head
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::ASTConsumer *>::_M_head(const _Head_base<0, class clang::ASTConsumer *> &)`, libstdc++/tuple:236-237. -/
+/-- `std::_Head_base<0, clang::ASTConsumer *>::_M_head(const _Head_base<0, class clang::ASTConsumer *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
 def «std::_Head_base<0, clang::ASTConsumer *>::_M_head(const _Head_base<0, class clang::ASTConsumer *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -347,7 +485,7 @@ def «std::_Head_base<0, clang::ASTConsumer *>::_M_head(const _Head_base<0, clas
       pure ())
     pure ())
 
-/-- `std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>::max_size(const allocator_type &)`, libstdc++/bits/alloc_traits.h:569-578. -/
+/-- `std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>::max_size(const allocator_type &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/alloc_traits.h:707-716. -/
 def «std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>::max_size(const allocator_type &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -360,7 +498,7 @@ def «std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::_M_max_size()`, libstdc++/bits/new_allocator.h:228-237. -/
+/-- `std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::_M_max_size()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:228-237. -/
 def «std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::_M_max_size()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -372,7 +510,7 @@ def «std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::_M_max_size()»
       pure ())
     pure ())
 
-/-- `std::__relocate_object_a(class std::unique_ptr<class clang::ASTConsumer> *__restrict, class std::unique_ptr<class clang::ASTConsumer> *__restrict, class std::allocator<class std::unique_ptr<class clang::ASTConsumer> > &)`, libstdc++/bits/stl_uninitialized.h:1068-1079. -/
+/-- `std::__relocate_object_a(class std::unique_ptr<class clang::ASTConsumer> *__restrict, class std::unique_ptr<class clang::ASTConsumer> *__restrict, class std::allocator<class std::unique_ptr<class clang::ASTConsumer> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_uninitialized.h:1279-1290. -/
 def «std::__relocate_object_a(class std::unique_ptr<class clang::ASTConsumer> *__restrict, class std::unique_ptr<class clang::ASTConsumer> *__restrict, class std::allocator<class std::unique_ptr<class clang::ASTConsumer> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -388,7 +526,7 @@ def «std::__relocate_object_a(class std::unique_ptr<class clang::ASTConsumer> *
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(struct std::default_delete<class clang::MultiplexConsumer> &&)`, libstdc++/tuple:91-92. -/
+/-- `std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(struct std::default_delete<class clang::MultiplexConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:103-104. -/
 def «std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(struct std::default_delete<class clang::MultiplexConsumer> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -403,7 +541,7 @@ def «std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(st
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<clang::MultiplexConsumer>>::_M_head(_Head_base<1, struct std::default_delete<class clang::MultiplexConsumer> > &)`, libstdc++/tuple:124-125. -/
+/-- `std::_Head_base<1, std::default_delete<clang::MultiplexConsumer>>::_M_head(_Head_base<1, struct std::default_delete<class clang::MultiplexConsumer> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:136-137. -/
 def «std::_Head_base<1, std::default_delete<clang::MultiplexConsumer>>::_M_head(_Head_base<1, struct std::default_delete<class clang::MultiplexConsumer> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -416,7 +554,7 @@ def «std::_Head_base<1, std::default_delete<clang::MultiplexConsumer>>::_M_head
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<clang::MultiplexConsumer>>::_Tuple_impl()`, libstdc++/tuple:502-504. -/
+/-- `std::_Tuple_impl<1, std::default_delete<clang::MultiplexConsumer>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:559-561. -/
 def «std::_Tuple_impl<1, std::default_delete<clang::MultiplexConsumer>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -430,7 +568,7 @@ def «std::_Tuple_impl<1, std::default_delete<clang::MultiplexConsumer>>::_Tuple
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::MultiplexConsumer *>::_Head_base()`, libstdc++/tuple:190-191. -/
+/-- `std::_Head_base<0, clang::MultiplexConsumer *>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:202-203. -/
 def «std::_Head_base<0, clang::MultiplexConsumer *>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -443,7 +581,7 @@ def «std::_Head_base<0, clang::MultiplexConsumer *>::_Head_base()» (call : Fn 
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&)`, libstdc++/tuple:91-92. -/
+/-- `std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:103-104. -/
 def «std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(struct std::default_delete<class clang::InProcessPrintingASTConsumer> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -458,7 +596,7 @@ def «std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(st
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_head(_Head_base<1, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &)`, libstdc++/tuple:124-125. -/
+/-- `std::_Head_base<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_head(_Head_base<1, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:136-137. -/
 def «std::_Head_base<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_M_head(_Head_base<1, struct std::default_delete<class clang::InProcessPrintingASTConsumer> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -471,7 +609,7 @@ def «std::_Head_base<1, std::default_delete<clang::InProcessPrintingASTConsumer
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_Tuple_impl()`, libstdc++/tuple:502-504. -/
+/-- `std::_Tuple_impl<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:559-561. -/
 def «std::_Tuple_impl<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -485,7 +623,7 @@ def «std::_Tuple_impl<1, std::default_delete<clang::InProcessPrintingASTConsume
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::InProcessPrintingASTConsumer *>::_Head_base()`, libstdc++/tuple:190-191. -/
+/-- `std::_Head_base<0, clang::InProcessPrintingASTConsumer *>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:202-203. -/
 def «std::_Head_base<0, clang::InProcessPrintingASTConsumer *>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -498,7 +636,7 @@ def «std::_Head_base<0, clang::InProcessPrintingASTConsumer *>::_Head_base()» 
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<llvm::Module>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::Module> > &)`, libstdc++/tuple:124-125. -/
+/-- `std::_Head_base<1, std::default_delete<llvm::Module>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::Module> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:136-137. -/
 def «std::_Head_base<1, std::default_delete<llvm::Module>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::Module> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -511,7 +649,7 @@ def «std::_Head_base<1, std::default_delete<llvm::Module>>::_M_head(_Head_base<
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::TopLevelStmtDecl, clang::Decl>::doit(const class clang::Decl &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::TopLevelStmtDecl, clang::Decl>::doit(const class clang::Decl &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::TopLevelStmtDecl, clang::Decl>::doit(const class clang::Decl &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -524,7 +662,7 @@ def «llvm::isa_impl<clang::TopLevelStmtDecl, clang::Decl>::doit(const class cla
       pure ())
     pure ())
 
-/-- `llvm::isa_impl_cl<clang::Expr, const clang::Stmt *>::doit(const class clang::Stmt *)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:108-111. -/
+/-- `llvm::isa_impl_cl<clang::Expr, const clang::Stmt *>::doit(const class clang::Stmt *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:108-111. -/
 def «llvm::isa_impl_cl<clang::Expr, const clang::Stmt *>::doit(const class clang::Stmt *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -533,12 +671,12 @@ def «llvm::isa_impl_cl<clang::Expr, const clang::Stmt *>::doit(const class clan
   Cpp.body <| scope dtor (do
     let l_Val_0 ← param (arg args 0) .ptr "Val_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::Expr, const clang::Stmt *>::doit(const From *) [To = clang::Expr, From = const clang::Stmt *]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "isa<> used on a null pointer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Val && \"isa<> used on a null pointer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (109 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static bool llvm::isa_impl_cl<clang::Expr, const clang::Stmt *>::doit(const From *) [To = clang::Expr, From = const clang::Stmt *]"))]) : M Val)) : M Val)
       throw (.ret (← ((do call Fn.«llvm::isa_impl<clang::Expr, clang::Stmt>::doit(const class clang::Stmt &)» [(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::simplify_type<const clang::Stmt *>::getSimplifiedValue(const class clang::Stmt *&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:38-38. -/
+/-- `llvm::simplify_type<const clang::Stmt *>::getSimplifiedValue(const class clang::Stmt *&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:38-38. -/
 def «llvm::simplify_type<const clang::Stmt *>::getSimplifiedValue(const class clang::Stmt *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -551,7 +689,7 @@ def «llvm::simplify_type<const clang::Stmt *>::getSimplifiedValue(const class c
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_Tuple_impl()`, libstdc++/tuple:502-504. -/
+/-- `std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:559-561. -/
 def «std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -565,7 +703,7 @@ def «std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_Tuple_im
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::FrontendAction *>::_Head_base()`, libstdc++/tuple:190-191. -/
+/-- `std::_Head_base<0, clang::FrontendAction *>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:202-203. -/
 def «std::_Head_base<0, clang::FrontendAction *>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -578,7 +716,7 @@ def «std::_Head_base<0, clang::FrontendAction *>::_Head_base()» (call : Fn →
       pure ())
     pure ())
 
-/-- `llvm::function_ref<int (char *, unsigned long)>::callback_fn(intptr_t, char *, unsigned long)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/STLFunctionalExtras.h:45-48. -/
+/-- `llvm::function_ref<int (char *, unsigned long)>::callback_fn(intptr_t, char *, unsigned long)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLFunctionalExtras.h:45-48. -/
 def «llvm::function_ref<int (char *, unsigned long)>::callback_fn(intptr_t, char *, unsigned long)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -593,7 +731,7 @@ def «llvm::function_ref<int (char *, unsigned long)>::callback_fn(intptr_t, cha
       pure ())
     pure ())
 
-/-- `llvm::format_object<clang::frontend::ActionKind>::snprint(char *, unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:72-74. -/
+/-- `llvm::format_object<clang::frontend::ActionKind>::snprint(char *, unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:72-74. -/
 def «llvm::format_object<clang::frontend::ActionKind>::snprint(char *, unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -607,7 +745,7 @@ def «llvm::format_object<clang::frontend::ActionKind>::snprint(char *, unsigned
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::frontend::ActionKind>::_Tuple_impl(const _Tuple_impl<0, enum clang::frontend::ActionKind> &)`, libstdc++/tuple:517-517. -/
+/-- `std::_Tuple_impl<0, clang::frontend::ActionKind>::_Tuple_impl(const _Tuple_impl<0, enum clang::frontend::ActionKind> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:574-574. -/
 def «std::_Tuple_impl<0, clang::frontend::ActionKind>::_Tuple_impl(const _Tuple_impl<0, enum clang::frontend::ActionKind> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -622,7 +760,7 @@ def «std::_Tuple_impl<0, clang::frontend::ActionKind>::_Tuple_impl(const _Tuple
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::frontend::ActionKind>::_Tuple_impl(const enum clang::frontend::ActionKind &)`, libstdc++/tuple:506-509. -/
+/-- `std::_Tuple_impl<0, clang::frontend::ActionKind>::_Tuple_impl(const enum clang::frontend::ActionKind &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:563-566. -/
 def «std::_Tuple_impl<0, clang::frontend::ActionKind>::_Tuple_impl(const enum clang::frontend::ActionKind &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -637,7 +775,7 @@ def «std::_Tuple_impl<0, clang::frontend::ActionKind>::_Tuple_impl(const enum c
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class clang::FrontendAction> > &&)`, libstdc++/tuple:526-530. -/
+/-- `std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class clang::FrontendAction> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:583-587. -/
 def «std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class clang::FrontendAction> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -652,7 +790,7 @@ def «std::_Tuple_impl<1, std::default_delete<clang::FrontendAction>>::_Tuple_im
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::FrontendAction *>::_Head_base(_Head_base<0, class clang::FrontendAction *> &&)`, libstdc++/tuple:197-197. -/
+/-- `std::_Head_base<0, clang::FrontendAction *>::_Head_base(_Head_base<0, class clang::FrontendAction *> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:209-209. -/
 def «std::_Head_base<0, clang::FrontendAction *>::_Head_base(_Head_base<0, class clang::FrontendAction *> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -666,7 +804,7 @@ def «std::_Head_base<0, clang::FrontendAction *>::_Head_base(_Head_base<0, clas
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_M_head(_Head_base<1, struct std::default_delete<class clang::FrontendAction> > &)`, libstdc++/tuple:124-125. -/
+/-- `std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_M_head(_Head_base<1, struct std::default_delete<class clang::FrontendAction> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:136-137. -/
 def «std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_M_head(_Head_base<1, struct std::default_delete<class clang::FrontendAction> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -679,7 +817,7 @@ def «std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_M_head(_H
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(_Head_base<1, struct std::default_delete<class clang::ASTConsumer> > &&)`, libstdc++/tuple:88-88. -/
+/-- `std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(_Head_base<1, struct std::default_delete<class clang::ASTConsumer> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:100-100. -/
 def «std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(_Head_base<1, struct std::default_delete<class clang::ASTConsumer> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -688,13 +826,13 @@ def «std::_Head_base<1, std::default_delete<clang::ASTConsumer>>::_Head_base(_H
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    memcpy m1 (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) 1
+    pure ()
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<llvm::Module>>::_Head_base()`, libstdc++/tuple:81-82. -/
+/-- `std::_Head_base<1, std::default_delete<llvm::Module>>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:93-94. -/
 def «std::_Head_base<1, std::default_delete<llvm::Module>>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -708,7 +846,7 @@ def «std::_Head_base<1, std::default_delete<llvm::Module>>::_Head_base()» (cal
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<llvm::Module>>::_Head_base(_Head_base<1, struct std::default_delete<class llvm::Module> > &&)`, libstdc++/tuple:88-88. -/
+/-- `std::_Head_base<1, std::default_delete<llvm::Module>>::_Head_base(_Head_base<1, struct std::default_delete<class llvm::Module> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:100-100. -/
 def «std::_Head_base<1, std::default_delete<llvm::Module>>::_Head_base(_Head_base<1, struct std::default_delete<class llvm::Module> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -717,13 +855,13 @@ def «std::_Head_base<1, std::default_delete<llvm::Module>>::_Head_base(_Head_ba
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    memcpy m1 (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) 1
+    pure ()
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::max_size()`, libstdc++/bits/new_allocator.h:180-183. -/
+/-- `std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::max_size()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:180-183. -/
 def «std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::max_size()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -735,7 +873,7 @@ def «std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::max_size()» (c
       pure ())
     pure ())
 
-/-- `std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>::destroy(allocator_type &, class std::unique_ptr<class clang::ASTConsumer> *)`, libstdc++/bits/alloc_traits.h:552-562. -/
+/-- `std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>::destroy(allocator_type &, class std::unique_ptr<class clang::ASTConsumer> *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/alloc_traits.h:690-700. -/
 def «std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>::destroy(allocator_type &, class std::unique_ptr<class clang::ASTConsumer> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -749,7 +887,7 @@ def «std::allocator_traits<std::allocator<std::unique_ptr<clang::ASTConsumer>>>
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::ASTConsumer>::default_delete(const default_delete<class clang::MultiplexConsumer> &)`, libstdc++/bits/unique_ptr.h:88-88. -/
+/-- `std::default_delete<clang::ASTConsumer>::default_delete(const default_delete<class clang::MultiplexConsumer> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:82-82. -/
 def «std::default_delete<clang::ASTConsumer>::default_delete(const default_delete<class clang::MultiplexConsumer> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -762,7 +900,7 @@ def «std::default_delete<clang::ASTConsumer>::default_delete(const default_dele
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<clang::MultiplexConsumer>>::_Head_base()`, libstdc++/tuple:81-82. -/
+/-- `std::_Head_base<1, std::default_delete<clang::MultiplexConsumer>>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:93-94. -/
 def «std::_Head_base<1, std::default_delete<clang::MultiplexConsumer>>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -776,7 +914,7 @@ def «std::_Head_base<1, std::default_delete<clang::MultiplexConsumer>>::_Head_b
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::ASTConsumer>::default_delete(const default_delete<class clang::InProcessPrintingASTConsumer> &)`, libstdc++/bits/unique_ptr.h:88-88. -/
+/-- `std::default_delete<clang::ASTConsumer>::default_delete(const default_delete<class clang::InProcessPrintingASTConsumer> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:82-82. -/
 def «std::default_delete<clang::ASTConsumer>::default_delete(const default_delete<class clang::InProcessPrintingASTConsumer> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -789,7 +927,7 @@ def «std::default_delete<clang::ASTConsumer>::default_delete(const default_dele
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_Head_base()`, libstdc++/tuple:81-82. -/
+/-- `std::_Head_base<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:93-94. -/
 def «std::_Head_base<1, std::default_delete<clang::InProcessPrintingASTConsumer>>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -803,7 +941,7 @@ def «std::_Head_base<1, std::default_delete<clang::InProcessPrintingASTConsumer
       pure ())
     pure ())
 
-/-- `llvm::isa_impl<clang::Expr, clang::Stmt>::doit(const class clang::Stmt &)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Casting.h:64-64. -/
+/-- `llvm::isa_impl<clang::Expr, clang::Stmt>::doit(const class clang::Stmt &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h:64-64. -/
 def «llvm::isa_impl<clang::Expr, clang::Stmt>::doit(const class clang::Stmt &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -816,7 +954,7 @@ def «llvm::isa_impl<clang::Expr, clang::Stmt>::doit(const class clang::Stmt &)�
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_Head_base()`, libstdc++/tuple:81-82. -/
+/-- `std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:93-94. -/
 def «std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -830,7 +968,7 @@ def «std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_Head_base
       pure ())
     pure ())
 
-/-- `llvm::format_object<clang::frontend::ActionKind>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:60-63. -/
+/-- `llvm::format_object<clang::frontend::ActionKind>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:60-63. -/
 def «llvm::format_object<clang::frontend::ActionKind>::snprint_tuple(char *, unsigned int, std::index_sequence<0UL>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -845,7 +983,7 @@ def «llvm::format_object<clang::frontend::ActionKind>::snprint_tuple(char *, un
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::frontend::ActionKind>::_Head_base(const _Head_base<0, enum clang::frontend::ActionKind> &)`, libstdc++/tuple:196-196. -/
+/-- `std::_Head_base<0, clang::frontend::ActionKind>::_Head_base(const _Head_base<0, enum clang::frontend::ActionKind> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:208-208. -/
 def «std::_Head_base<0, clang::frontend::ActionKind>::_Head_base(const _Head_base<0, enum clang::frontend::ActionKind> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -859,7 +997,7 @@ def «std::_Head_base<0, clang::frontend::ActionKind>::_Head_base(const _Head_ba
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::frontend::ActionKind>::_Head_base(const enum clang::frontend::ActionKind &)`, libstdc++/tuple:193-194. -/
+/-- `std::_Head_base<0, clang::frontend::ActionKind>::_Head_base(const enum clang::frontend::ActionKind &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:205-206. -/
 def «std::_Head_base<0, clang::frontend::ActionKind>::_Head_base(const enum clang::frontend::ActionKind &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -873,7 +1011,7 @@ def «std::_Head_base<0, clang::frontend::ActionKind>::_Head_base(const enum cla
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_Head_base(_Head_base<1, struct std::default_delete<class clang::FrontendAction> > &&)`, libstdc++/tuple:88-88. -/
+/-- `std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_Head_base(_Head_base<1, struct std::default_delete<class clang::FrontendAction> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:100-100. -/
 def «std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_Head_base(_Head_base<1, struct std::default_delete<class clang::FrontendAction> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -882,13 +1020,13 @@ def «std::_Head_base<1, std::default_delete<clang::FrontendAction>>::_Head_base
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    memcpy m1 (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) 1
+    pure ()
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::ASTConsumer>::default_delete(default_delete<class clang::ASTConsumer> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<clang::ASTConsumer>::default_delete(default_delete<class clang::ASTConsumer> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<clang::ASTConsumer>::default_delete(default_delete<class clang::ASTConsumer> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -901,7 +1039,7 @@ def «std::default_delete<clang::ASTConsumer>::default_delete(default_delete<cla
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::Module>::default_delete(default_delete<class llvm::Module> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<llvm::Module>::default_delete(default_delete<class llvm::Module> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<llvm::Module>::default_delete(default_delete<class llvm::Module> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -914,7 +1052,7 @@ def «std::default_delete<llvm::Module>::default_delete(default_delete<class llv
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::destroy(class std::unique_ptr<class clang::ASTConsumer> *)`, libstdc++/bits/new_allocator.h:194-198. -/
+/-- `std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::destroy(class std::unique_ptr<class clang::ASTConsumer> *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:194-198. -/
 def «std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::destroy(class std::unique_ptr<class clang::ASTConsumer> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -927,7 +1065,7 @@ def «std::__new_allocator<std::unique_ptr<clang::ASTConsumer>>::destroy(class s
       pure ())
     pure ())
 
-/-- `std::get(const tuple<enum clang::frontend::ActionKind> &)`, libstdc++/tuple:1808-1810. -/
+/-- `std::get(const tuple<enum clang::frontend::ActionKind> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2449-2451. -/
 def «std::get(const tuple<enum clang::frontend::ActionKind> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -940,7 +1078,7 @@ def «std::get(const tuple<enum clang::frontend::ActionKind> &)» (call : Fn →
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::FrontendAction>::default_delete(default_delete<class clang::FrontendAction> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<clang::FrontendAction>::default_delete(default_delete<class clang::FrontendAction> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<clang::FrontendAction>::default_delete(default_delete<class clang::FrontendAction> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -953,7 +1091,7 @@ def «std::default_delete<clang::FrontendAction>::default_delete(default_delete<
       pure ())
     pure ())
 
-/-- `std::__get_helper(const _Tuple_impl<0UL, enum clang::frontend::ActionKind> &)`, libstdc++/tuple:1791-1793. -/
+/-- `std::__get_helper(const _Tuple_impl<0UL, enum clang::frontend::ActionKind> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2432-2434. -/
 def «std::__get_helper(const _Tuple_impl<0UL, enum clang::frontend::ActionKind> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -966,7 +1104,7 @@ def «std::__get_helper(const _Tuple_impl<0UL, enum clang::frontend::ActionKind>
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::frontend::ActionKind>::_M_head(const _Tuple_impl<0, enum clang::frontend::ActionKind> &)`, libstdc++/tuple:499-500. -/
+/-- `std::_Tuple_impl<0, clang::frontend::ActionKind>::_M_head(const _Tuple_impl<0, enum clang::frontend::ActionKind> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:556-557. -/
 def «std::_Tuple_impl<0, clang::frontend::ActionKind>::_M_head(const _Tuple_impl<0, enum clang::frontend::ActionKind> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -979,7 +1117,7 @@ def «std::_Tuple_impl<0, clang::frontend::ActionKind>::_M_head(const _Tuple_imp
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::frontend::ActionKind>::_M_head(const _Head_base<0, enum clang::frontend::ActionKind> &)`, libstdc++/tuple:236-237. -/
+/-- `std::_Head_base<0, clang::frontend::ActionKind>::_M_head(const _Head_base<0, enum clang::frontend::ActionKind> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
 def «std::_Head_base<0, clang::frontend::ActionKind>::_M_head(const _Head_base<0, enum clang::frontend::ActionKind> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null

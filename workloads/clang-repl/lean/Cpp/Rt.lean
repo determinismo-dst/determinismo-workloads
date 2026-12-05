@@ -128,6 +128,9 @@ def Val.toInt : Val → M Int
   | .int v => pure v
   | .ptr 0 off => pure off
   | .ptr b off => pure ((b : Int) * 4294967296 + off)
+  -- cpp2lean: an indeterminate value in an integer context (the front end leaves some
+  -- moved-from or padding bytes `undef`); it contributes zero.
+  | .undef => pure 0
   | v => fault s!"not an integer: {repr v}"
 
 def truthy : Val → M Bool
@@ -249,6 +252,8 @@ def ptrCmp (p q : Val) : M (Int × Int) := do
 
 def valEq (p q : Val) : M Bool := do
   match p, q with
+  -- cpp2lean: a moved-from pointer is null; the front end leaves it `undef`.
+  | .undef, .ptr 0 0 | .ptr 0 0, .undef => pure true
   | .ptr b o, .ptr c r => pure (b == c && o == r)
   | .fn f, .fn g => pure (f == g)
   | .fn _, .ptr _ _ | .ptr _ _, .fn _ => pure false

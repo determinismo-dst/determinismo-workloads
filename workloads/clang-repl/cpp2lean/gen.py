@@ -58,6 +58,16 @@ def lstr(x):
 
 FUEL_NOTE = 'fuel'
 
+# Header `static constexpr` globals whose values Clang does not put in an initializer expression
+# (they are compile-time constants). Emitting them makes `global` initialization match C++.
+CONST_INIT = {
+    '_ZNSt17integral_constantIbLb1EE5valueE': 'store q .bool (Val.int 1)',
+    '_ZNSt17integral_constantIbLb0EE5valueE': 'store q .bool (Val.int 0)',
+    '_ZN4llvm9StringRef4nposE': 'store q (.int 8 false) (Val.int (-1))',
+    '_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE4nposE':
+        'store q (.int 8 false) (Val.int (-1))',
+}
+
 
 class Gen:
     def __init__(self):
@@ -179,6 +189,25 @@ class Body:
 
     def desc(self, tid):
         return self.g.tdesc(self.T, tid)
+
+    def empty_record(self, tid, seen=None):
+        """An empty class, transitively: no fields and only empty bases. Assigning one is a
+        no-op (C++ empty-base optimization means a one-byte copy would overwrite an enclosing
+        object's first byte)."""
+        seen = seen or set()
+        if tid in seen:
+            return True
+        seen.add(tid)
+        d = self.desc(tid)
+        if d['k'] != 'record':
+            return False
+        rec = (self.g.records.get(d.get('rec', ''))
+               or self.g.records.get(d.get('name', ''))
+               or self.g.records.get(d.get('str', ''))
+               or self.g.records.get(tid))
+        if rec is None or rec.get('fields'):
+            return False
+        return all(self.empty_record(b['ty'], seen) for b in rec.get('bases', []))
 
     def lit(self, v):
         if isinstance(v, str):
@@ -462,7 +491,13 @@ class Body:
         if k == 'global':
             gr = self.g.globals.get(e['name'])
             gid = self.g.gident.get(e['name'])
-            p = f'(gl_{gid} call fuel)' if gid else f'(global {json.dumps(e["name"])} {self.size(e["ty"])})'
+            if gid is not None:
+                p = f'(gl_{gid} call fuel)'
+            elif e['name'] in CONST_INIT:
+                p = (f'(global {json.dumps(e["name"])} {self.size(e["ty"])} '
+                     f'(fun q => do {CONST_INIT[e["name"]]}))')
+            else:
+                p = f'(global {json.dumps(e["name"])} {self.size(e["ty"])})'
             if e.get('ref'):
                 return f'(do load (← {p}) .ptr)'
             return p
@@ -516,6 +551,8 @@ class Body:
                 return f'(do let _ ← {self.evany(l)}; {self.lv(r)})'
             if op == '=':
                 if self.agg(e['ty']):
+                    if self.empty_record(e['ty']):
+                        return f'(do let p ← {self.lv(l)}; pure p)'
                     return f'(do let p ← {self.lv(l)}; memcpy p (← {self.lv(r) if r.get("cat","pr")!="pr" else self.ev(r)}) {self.size(e["ty"])}; pure p)'
                 return f'(do let v ← {self.ev(r)}; let p ← {self.lv(l)}; store p {self.ty(e["ty"])} v; pure p)'
             if op.endswith('='):
@@ -551,6 +588,8 @@ class Body:
             if e.get('trivialDefault'):
                 return f'memset {d} 0 {self.size(e["ty"])}' if e.get('zero') else 'pure ()'
             if e.get('trivialCopy') and e['args']:
+                if self.empty_record(e['ty']):
+                    return 'pure ()'
                 a = e['args'][0]
                 src = self.lv(a) if a.get('cat', 'pr') != 'pr' else self.ev(a)
                 return f'memcpy {d} (← {src}) {self.size(e["ty"])}'
@@ -564,6 +603,13 @@ class Body:
         if k == 'bindtemp':
             inner = self.into(d, e['sub'], extended)
             if 'dtor' in e:
+                # A named local (`l_*`) and the return object (`sret`) are not full-expression
+                # temporaries: the local's scope cleanup destroys it, and the return object is
+                # moved into the caller. Clang's cleanup list contains them here; emitting a
+                # `pushTemp` would destroy them at the end of this expression (the unique_ptr
+                # return and the line-editor optional were lost this way).
+                if d.startswith('l_') or d == 'sret':
+                    return inner
                 push = 'pushCleanup' if extended else 'pushTemp'
                 return f'(do {inner}; {push} {{ obj := {d}, dtor := some {json.dumps(self.g.dtorname(e["dtor"]))} }})'
             return inner
@@ -695,6 +741,8 @@ class Body:
             fp = self.ev(e['fnptr'])
             inner = f'(do callPtr call (← {fp}) {al})'
         elif c.get('trivial') and e.get('op') == '=' and 'obj' in e and e.get('args'):
+            if self.empty_record(e['ty']):
+                return f'(do let p ← {self.lv(e["obj"])}; pure p)'
             a = e['args'][0]
             src = self.lv(a) if a.get('cat', 'pr') != 'pr' else self.ev(a)
             n = self.size(e['ty'])
@@ -1009,9 +1057,14 @@ def main():
     # globals with an initializer written in the kept files
     g.gident = {}
     for i, (name, gl) in enumerate(sorted(g.globals.items())):
-        if gl.get('kept'):
+        if gl.get('kept') or gl.get('init') or name in CONST_INIT:
             g.gident[name] = i
     os.makedirs(out, exist_ok=True)
+    # A previous run's files are stale: a translation unit can split differently (or disappear)
+    # when the headers or the translator change. Start from a clean generated directory.
+    for name in os.listdir(out):
+        if re.fullmatch(r'(U_.*\.lean|Fn\.lean|Run\.lean|Globals\.lean|coverage\.json)', name):
+            os.remove(os.path.join(out, name))
     mod = os.path.basename(out.rstrip('/'))
     # ---- Fn.lean
     fl = ['import Cpp.Rt', '', '/-! Generated by cpp2lean from the resolved form of the translated files. -/', '',
@@ -1075,6 +1128,8 @@ def main():
     fl.append('def callPtr (call : Fn → List Val → M Val) (f : Val) (args : List Val) : M Val :=')
     fl.append('  match f with')
     fl.append('  | .fn n => call (Fn.ofName n) args')
+    fl.append('  -- a trivial destructor has no function; the front end passes `unit` for it')
+    fl.append('  | .unit => pure .unit')
     fl.append('  | v => fault s!"call through {repr v}"')
     fl.append('')
     fl.append('def newBlock (n : Nat) (what : String) : M Val := alloc n what')
@@ -1082,7 +1137,11 @@ def main():
     fl.append('def this_unused (_ _ : Val) (_ : String → Val → M Unit) (_ : Nat) : Unit := ()')
     fl.append('def storeBits (p : Val) (bitoff bits : Nat) (v : Val) : M Unit := do')
     fl.append('  let n := (bitoff + bits + 7) / 8')
-    fl.append('  let old ← (← load p (.int n false)).toInt')
+    fl.append('  -- a bitfield store may be the first write to a byte; an undef byte is zero bits')
+    fl.append('  let old ← match ← load p (.int n false) with')
+    fl.append('    | .int k => pure k')
+    fl.append('    | .undef => pure 0')
+    fl.append('    | x => x.toInt')
     fl.append('  let m : Int := ((2 : Int) ^ bits - 1) * 2 ^ bitoff')
     fl.append('  let x := bor (band old (-1 - m)) (band ((← v.toInt) * 2 ^ bitoff) m)')
     fl.append('  store p (.int n false) (.int x)')
@@ -1131,6 +1190,8 @@ def main():
             fake = {'_types': T, 'sig': gl['q'], 'file': '', 'line': 0, 'end': 0, 'name': name}
             b = Body(g, fake)
             init = ' (fun q => do ' + b.initinto('q', {'ty': gl['ty'], 'init': gl['init']}) + ')'
+        elif name in CONST_INIT:
+            init = ' (fun q => do ' + CONST_INIT[name] + ')'
         GL.append(f'/-- `{gl["q"]}`. -/')
         GL.append(f'def gl_{gid} (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do')
         GL.append('  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()')

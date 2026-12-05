@@ -8,7 +8,45 @@ set_option maxHeartbeats 4000000
 namespace Gen
 open Cpp
 
-/-- `std::__shared_ptr<clang::CompilerInvocation>::_M_enable_shared_from_this_with(class clang::CompilerInvocation *)`, libstdc++/bits/shared_ptr_base.h:1764-1766. -/
+/-- `std::__shared_ptr_access<clang::CompilerInvocation, __gnu_cxx::_S_atomic>::__shared_ptr_access()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/shared_ptr_base.h:1351-1351. -/
+def «std::__shared_ptr_access<clang::CompilerInvocation, __gnu_cxx::_S_atomic>::__shared_ptr_access() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::__shared_count<>::__shared_count(class clang::CompilerInvocation *&, _Sp_alloc_shared_tag<class std::allocator<void> >)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/shared_ptr_base.h:961-974. -/
+def «std::__shared_count<>::__shared_count(class clang::CompilerInvocation *&, _Sp_alloc_shared_tag<class std::allocator<void> >)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l___p_0 := arg args 1
+  let l___a_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l___a2_2 ← «local» 1 "__a2_2"
+      (do let _ ← call Fn.«std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>::allocator(const allocator<void> &)» ([l___a2_2] ++ [(← ((do load (← (do ptrAdd (← (pure l___a_1 : M Val)) (0 : Int))) .ptr) : M Val))]); pure ())
+      pushCleanup { obj := l___a2_2, dtor := some "_ZNSaISt23_Sp_counted_ptr_inplaceIN5clang18CompilerInvocationESaIvELN9__gnu_cxx12_Lock_policyE2EEED1Ev" }
+      let l___guard_3 ← «local» 16 "__guard_3"
+      (fullExpr dtor (do let _ ← (do call Fn.«std::__allocate_guarded(class std::allocator<class std::_Sp_counted_ptr_inplace<class clang::CompilerInvocation, class std::allocator<void>, __gnu_cxx::_S_atomic> > &)» ([l___guard_3] ++ [(← (pure l___a2_2 : M Val))])); pure ()))
+      pushCleanup { obj := l___guard_3, dtor := some "_ZNSt15__allocated_ptrISaISt23_Sp_counted_ptr_inplaceIN5clang18CompilerInvocationESaIvELN9__gnu_cxx12_Lock_policyE2EEEED1Ev" }
+      let l___mem_4 ← «local» 8 "__mem_4"
+      store l___mem_4 .ptr (← ((do call Fn.«std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>>::get()» ([(← (pure l___guard_3 : M Val))] ++ [])) : M Val))
+      let l___pi_5 ← «local» 8 "__pi_5"
+      store l___pi_5 .ptr (← ((do let q := (← ((do load (← (pure l___mem_4 : M Val)) .ptr) : M Val)); (do let _ ← call Fn.«std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>::_Sp_counted_ptr_inplace(class std::allocator<void>)» ([q] ++ [(← (do let a1 ← temp 1 false; memcpy a1 (← ((do load (← (do ptrAdd (← (pure l___a_1 : M Val)) (0 : Int))) .ptr) : M Val)) 1; pure a1))]); pure ()); pure q) : M Val))
+      let _ ← ((do call Fn.«std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>>::operator=(std::nullptr_t)» ([(← (pure l___guard_3 : M Val))] ++ [(← (pure Val.null : M Val))])) : M Val)
+      let _ ← ((do let v ← ((do let p ← ((do load (← (pure l___pi_5 : M Val)) .ptr) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do call Fn.«std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>::_M_ptr()» ([(← ((do load (← (pure l___pi_5 : M Val)) .ptr) : M Val))] ++ [])) : M Val); let p ← (pure l___p_0 : M Val); store p .ptr v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `std::__shared_ptr<clang::CompilerInvocation>::_M_enable_shared_from_this_with(class clang::CompilerInvocation *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/shared_ptr_base.h:1771-1773. -/
 def «std::__shared_ptr<clang::CompilerInvocation>::_M_enable_shared_from_this_with(class clang::CompilerInvocation *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -21,7 +59,7 @@ def «std::__shared_ptr<clang::CompilerInvocation>::_M_enable_shared_from_this_w
       pure ())
     pure ())
 
-/-- `std::__shared_ptr_access<clang::ModuleCache, __gnu_cxx::_S_atomic>::__shared_ptr_access()`, libstdc++/bits/shared_ptr_base.h:1341-1341. -/
+/-- `std::__shared_ptr_access<clang::ModuleCache, __gnu_cxx::_S_atomic>::__shared_ptr_access()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/shared_ptr_base.h:1351-1351. -/
 def «std::__shared_ptr_access<clang::ModuleCache, __gnu_cxx::_S_atomic>::__shared_ptr_access() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -33,7 +71,7 @@ def «std::__shared_ptr_access<clang::ModuleCache, __gnu_cxx::_S_atomic>::__shar
       pure ())
     pure ())
 
-/-- `std::tuple<clang::PCHContainerWriter *, std::default_delete<clang::PCHContainerWriter>>::tuple(class clang::PCHContainerWriter *&, struct std::default_delete<class clang::ObjectFilePCHContainerWriter> &&)`, libstdc++/tuple:1344-1347. -/
+/-- `std::tuple<clang::PCHContainerWriter *, std::default_delete<clang::PCHContainerWriter>>::tuple(class clang::PCHContainerWriter *&, struct std::default_delete<class clang::ObjectFilePCHContainerWriter> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2117-2121. -/
 def «std::tuple<clang::PCHContainerWriter *, std::default_delete<clang::PCHContainerWriter>>::tuple(class clang::PCHContainerWriter *&, struct std::default_delete<class clang::ObjectFilePCHContainerWriter> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -49,7 +87,7 @@ def «std::tuple<clang::PCHContainerWriter *, std::default_delete<clang::PCHCont
       pure ())
     pure ())
 
-/-- `std::get(tuple<class clang::ObjectFilePCHContainerWriter *, struct std::default_delete<class clang::ObjectFilePCHContainerWriter> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class clang::ObjectFilePCHContainerWriter *, struct std::default_delete<class clang::ObjectFilePCHContainerWriter> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class clang::ObjectFilePCHContainerWriter *, struct std::default_delete<class clang::ObjectFilePCHContainerWriter> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -62,7 +100,7 @@ def «std::get(tuple<class clang::ObjectFilePCHContainerWriter *, struct std::de
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::ObjectFilePCHContainerWriter, std::default_delete<clang::ObjectFilePCHContainerWriter>>::__uniq_ptr_impl(pointer)`, libstdc++/bits/unique_ptr.h:176-176. -/
+/-- `std::__uniq_ptr_impl<clang::ObjectFilePCHContainerWriter, std::default_delete<clang::ObjectFilePCHContainerWriter>>::__uniq_ptr_impl(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:170-170. -/
 def «std::__uniq_ptr_impl<clang::ObjectFilePCHContainerWriter, std::default_delete<clang::ObjectFilePCHContainerWriter>>::__uniq_ptr_impl(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -77,7 +115,7 @@ def «std::__uniq_ptr_impl<clang::ObjectFilePCHContainerWriter, std::default_del
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class clang::ObjectFilePCHContainerWriter *, struct std::default_delete<class clang::ObjectFilePCHContainerWriter> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class clang::ObjectFilePCHContainerWriter *, struct std::default_delete<class clang::ObjectFilePCHContainerWriter> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class clang::ObjectFilePCHContainerWriter *, struct std::default_delete<class clang::ObjectFilePCHContainerWriter> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -90,7 +128,7 @@ def «std::__get_helper(_Tuple_impl<0UL, class clang::ObjectFilePCHContainerWrit
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class clang::PCHContainerWriter *, struct std::default_delete<class clang::PCHContainerWriter> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class clang::PCHContainerWriter *, struct std::default_delete<class clang::PCHContainerWriter> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class clang::PCHContainerWriter *, struct std::default_delete<class clang::PCHContainerWriter> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -103,7 +141,7 @@ def «std::__get_helper(_Tuple_impl<0UL, class clang::PCHContainerWriter *, stru
       pure ())
     pure ())
 
-/-- `std::get(tuple<class clang::PCHContainerWriter *, struct std::default_delete<class clang::PCHContainerWriter> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class clang::PCHContainerWriter *, struct std::default_delete<class clang::PCHContainerWriter> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class clang::PCHContainerWriter *, struct std::default_delete<class clang::PCHContainerWriter> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -116,7 +154,7 @@ def «std::get(tuple<class clang::PCHContainerWriter *, struct std::default_dele
       pure ())
     pure ())
 
-/-- `std::tuple<clang::PCHContainerReader *, std::default_delete<clang::PCHContainerReader>>::tuple(class clang::PCHContainerReader *&, struct std::default_delete<class clang::ObjectFilePCHContainerReader> &&)`, libstdc++/tuple:1344-1347. -/
+/-- `std::tuple<clang::PCHContainerReader *, std::default_delete<clang::PCHContainerReader>>::tuple(class clang::PCHContainerReader *&, struct std::default_delete<class clang::ObjectFilePCHContainerReader> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2117-2121. -/
 def «std::tuple<clang::PCHContainerReader *, std::default_delete<clang::PCHContainerReader>>::tuple(class clang::PCHContainerReader *&, struct std::default_delete<class clang::ObjectFilePCHContainerReader> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -132,7 +170,7 @@ def «std::tuple<clang::PCHContainerReader *, std::default_delete<clang::PCHCont
       pure ())
     pure ())
 
-/-- `std::get(tuple<class clang::ObjectFilePCHContainerReader *, struct std::default_delete<class clang::ObjectFilePCHContainerReader> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class clang::ObjectFilePCHContainerReader *, struct std::default_delete<class clang::ObjectFilePCHContainerReader> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class clang::ObjectFilePCHContainerReader *, struct std::default_delete<class clang::ObjectFilePCHContainerReader> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -145,7 +183,7 @@ def «std::get(tuple<class clang::ObjectFilePCHContainerReader *, struct std::de
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::ObjectFilePCHContainerReader, std::default_delete<clang::ObjectFilePCHContainerReader>>::__uniq_ptr_impl(pointer)`, libstdc++/bits/unique_ptr.h:176-176. -/
+/-- `std::__uniq_ptr_impl<clang::ObjectFilePCHContainerReader, std::default_delete<clang::ObjectFilePCHContainerReader>>::__uniq_ptr_impl(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:170-170. -/
 def «std::__uniq_ptr_impl<clang::ObjectFilePCHContainerReader, std::default_delete<clang::ObjectFilePCHContainerReader>>::__uniq_ptr_impl(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -160,7 +198,7 @@ def «std::__uniq_ptr_impl<clang::ObjectFilePCHContainerReader, std::default_del
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class clang::ObjectFilePCHContainerReader *, struct std::default_delete<class clang::ObjectFilePCHContainerReader> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class clang::ObjectFilePCHContainerReader *, struct std::default_delete<class clang::ObjectFilePCHContainerReader> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class clang::ObjectFilePCHContainerReader *, struct std::default_delete<class clang::ObjectFilePCHContainerReader> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -173,7 +211,7 @@ def «std::__get_helper(_Tuple_impl<0UL, class clang::ObjectFilePCHContainerRead
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class clang::PCHContainerReader *, struct std::default_delete<class clang::PCHContainerReader> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class clang::PCHContainerReader *, struct std::default_delete<class clang::PCHContainerReader> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class clang::PCHContainerReader *, struct std::default_delete<class clang::PCHContainerReader> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -186,7 +224,7 @@ def «std::__get_helper(_Tuple_impl<0UL, class clang::PCHContainerReader *, stru
       pure ())
     pure ())
 
-/-- `std::get(tuple<class clang::PCHContainerReader *, struct std::default_delete<class clang::PCHContainerReader> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class clang::PCHContainerReader *, struct std::default_delete<class clang::PCHContainerReader> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class clang::PCHContainerReader *, struct std::default_delete<class clang::PCHContainerReader> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -199,7 +237,7 @@ def «std::get(tuple<class clang::PCHContainerReader *, struct std::default_dele
       pure ())
     pure ())
 
-/-- `llvm::RefCountedBase<clang::DiagnosticIDs>::Release()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/IntrusiveRefCntPtr.h:100-104. -/
+/-- `llvm::RefCountedBase<clang::DiagnosticIDs>::Release()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/IntrusiveRefCntPtr.h:100-104. -/
 def «llvm::RefCountedBase<clang::DiagnosticIDs>::Release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -207,7 +245,7 @@ def «llvm::RefCountedBase<clang::DiagnosticIDs>::Release()» (call : Fn → Lis
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Reference count is already zero."))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "RefCount > 0 && \"Reference count is already zero.\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "void llvm::RefCountedBase<clang::DiagnosticIDs>::Release() const [Derived = clang::DiagnosticIDs]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Reference count is already zero."))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "RefCount > 0 && \"Reference count is already zero.\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/IntrusiveRefCntPtr.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (101 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void llvm::RefCountedBase<clang::DiagnosticIDs>::Release() const [Derived = clang::DiagnosticIDs]"))]) : M Val)) : M Val)
       scope dtor (do
         if (← truthy (← ((do let a ← ((do load (← ((do let p1 ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p1 (.int 4 false) (.int (wrap 4 false ((← (← load p1 (.int 4 false)).toInt) - 1))); pure p1) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
           (do
@@ -219,7 +257,19 @@ def «llvm::RefCountedBase<clang::DiagnosticIDs>::Release()» (call : Fn → Lis
       pure ())
     pure ())
 
-/-- `__gnu_cxx::__aligned_membuf<std::pair<const std::basic_string<char>, std::basic_string<char>>>::_M_addr()`, libstdc++/ext/aligned_buffer.h:63-65. -/
+/-- `std::_Rb_tree_node_base::_M_base_ptr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_tree.h:133-135. -/
+def «std::_Rb_tree_node_base::_M_base_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← (pure this : M Val)))
+      pure ())
+    pure ())
+
+/-- `__gnu_cxx::__aligned_membuf<std::pair<const std::basic_string<char>, std::basic_string<char>>>::_M_addr()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/ext/aligned_buffer.h:69-71. -/
 def «__gnu_cxx::__aligned_membuf<std::pair<const std::basic_string<char>, std::basic_string<char>>>::_M_addr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -231,7 +281,7 @@ def «__gnu_cxx::__aligned_membuf<std::pair<const std::basic_string<char>, std::
       pure ())
     pure ())
 
-/-- `std::__new_allocator<const char *>::construct(const char **, const char *&&)`, libstdc++/bits/new_allocator.h:187-191. -/
+/-- `std::__new_allocator<const char *>::construct(const char **, const char *&&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:187-191. -/
 def «std::__new_allocator<const char *>::construct(const char **, const char *&&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -245,7 +295,7 @@ def «std::__new_allocator<const char *>::construct(const char **, const char *&
       pure ())
     pure ())
 
-/-- `std::move_backward(const char **, const char **, const char **)`, libstdc++/bits/stl_algobase.h:891-904. -/
+/-- `std::move_backward(const char **, const char **, const char **)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_algobase.h:870-885. -/
 def «std::move_backward(const char **, const char **, const char **)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -261,7 +311,7 @@ def «std::move_backward(const char **, const char **, const char **)» (call : 
       pure ())
     pure ())
 
-/-- `std::vector<const char *>::_M_check_len(size_type, const char *)`, libstdc++/bits/stl_vector.h:1895-1903. -/
+/-- `std::vector<const char *>::_M_check_len(size_type, const char *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:2196-2204. -/
 def «std::vector<const char *>::_M_check_len(size_type, const char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -285,7 +335,7 @@ def «std::vector<const char *>::_M_check_len(size_type, const char *)» (call :
       pure ())
     pure ())
 
-/-- `__gnu_cxx::operator-(const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &, const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &)`, libstdc++/bits/stl_iterator.h:1333-1337. -/
+/-- `__gnu_cxx::operator-(const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &, const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator.h:1335-1340. -/
 def «__gnu_cxx::operator-(const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &, const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -299,7 +349,32 @@ def «__gnu_cxx::operator-(const __normal_iterator<const char **, class std::vec
       pure ())
     pure ())
 
-/-- `__gnu_cxx::__normal_iterator<const char **, std::vector<const char *>>::operator-(difference_type)`, libstdc++/bits/stl_iterator.h:1156-1158. -/
+/-- `std::__to_address(const char **)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/ptr_traits.h:206-212. -/
+def «std::__to_address(const char **)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___ptr_0 ← param (arg args 0) .ptr "__ptr_0"
+    scope dtor (do
+      throw (.ret (← ((do load (← (pure l___ptr_0 : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `std::vector<const char *>::empty()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_vector.h:1221-1224. -/
+def «std::vector<const char *>::empty()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← (fullExpr dtor ((do call Fn.«__gnu_cxx::operator==(const __normal_iterator<const char *const *, class std::vector<const char *, class std::allocator<const char *> > > &, const __normal_iterator<const char *const *, class std::vector<const char *, class std::allocator<const char *> > > &)» [(← ((do let t1 ← temp 8 false; (do let _ ← (do call Fn.«std::vector<const char *>::begin() #2» ([(← (pure this : M Val)), t1] ++ [])); pure ()); pure t1) : M Val)), (← ((do let t2 ← temp 8 false; (do let _ ← (do call Fn.«std::vector<const char *>::end()» ([(← (pure this : M Val)), t2] ++ [])); pure ()); pure t2) : M Val))]) : M Val))))
+      pure ())
+    pure ())
+
+/-- `__gnu_cxx::__normal_iterator<const char **, std::vector<const char *>>::operator-(difference_type)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator.h:1156-1160. -/
 def «__gnu_cxx::__normal_iterator<const char **, std::vector<const char *>>::operator-(difference_type)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := arg args 1
@@ -313,7 +388,7 @@ def «__gnu_cxx::__normal_iterator<const char **, std::vector<const char *>>::op
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class clang::DiagnosticOptions *, struct std::default_delete<class clang::DiagnosticOptions> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class clang::DiagnosticOptions *, struct std::default_delete<class clang::DiagnosticOptions> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class clang::DiagnosticOptions *, struct std::default_delete<class clang::DiagnosticOptions> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -326,7 +401,7 @@ def «std::__get_helper(_Tuple_impl<0UL, class clang::DiagnosticOptions *, struc
       pure ())
     pure ())
 
-/-- `std::get(tuple<class clang::DiagnosticOptions *, struct std::default_delete<class clang::DiagnosticOptions> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class clang::DiagnosticOptions *, struct std::default_delete<class clang::DiagnosticOptions> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class clang::DiagnosticOptions *, struct std::default_delete<class clang::DiagnosticOptions> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -339,7 +414,7 @@ def «std::get(tuple<class clang::DiagnosticOptions *, struct std::default_delet
       pure ())
     pure ())
 
-/-- `std::get(const tuple<class clang::DiagnosticOptions *, struct std::default_delete<class clang::DiagnosticOptions> > &)`, libstdc++/tuple:1808-1810. -/
+/-- `std::get(const tuple<class clang::DiagnosticOptions *, struct std::default_delete<class clang::DiagnosticOptions> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2449-2451. -/
 def «std::get(const tuple<class clang::DiagnosticOptions *, struct std::default_delete<class clang::DiagnosticOptions> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -352,7 +427,7 @@ def «std::get(const tuple<class clang::DiagnosticOptions *, struct std::default
       pure ())
     pure ())
 
-/-- `std::tuple<clang::driver::Compilation *, std::default_delete<clang::driver::Compilation>>::tuple()`, libstdc++/tuple:1316-1319. -/
+/-- `std::tuple<clang::driver::Compilation *, std::default_delete<clang::driver::Compilation>>::tuple()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2089-2092. -/
 def «std::tuple<clang::driver::Compilation *, std::default_delete<clang::driver::Compilation>>::tuple()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -366,7 +441,7 @@ def «std::tuple<clang::driver::Compilation *, std::default_delete<clang::driver
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class clang::driver::Compilation *, struct std::default_delete<class clang::driver::Compilation> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class clang::driver::Compilation *, struct std::default_delete<class clang::driver::Compilation> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class clang::driver::Compilation *, struct std::default_delete<class clang::driver::Compilation> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -379,7 +454,7 @@ def «std::__get_helper(_Tuple_impl<0UL, class clang::driver::Compilation *, str
       pure ())
     pure ())
 
-/-- `std::get(tuple<class clang::driver::Compilation *, struct std::default_delete<class clang::driver::Compilation> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class clang::driver::Compilation *, struct std::default_delete<class clang::driver::Compilation> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class clang::driver::Compilation *, struct std::default_delete<class clang::driver::Compilation> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -392,7 +467,7 @@ def «std::get(tuple<class clang::driver::Compilation *, struct std::default_del
       pure ())
     pure ())
 
-/-- `std::__get_helper(const _Tuple_impl<0UL, class clang::driver::Compilation *, struct std::default_delete<class clang::driver::Compilation> > &)`, libstdc++/tuple:1791-1793. -/
+/-- `std::__get_helper(const _Tuple_impl<0UL, class clang::driver::Compilation *, struct std::default_delete<class clang::driver::Compilation> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2432-2434. -/
 def «std::__get_helper(const _Tuple_impl<0UL, class clang::driver::Compilation *, struct std::default_delete<class clang::driver::Compilation> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -405,7 +480,7 @@ def «std::__get_helper(const _Tuple_impl<0UL, class clang::driver::Compilation 
       pure ())
     pure ())
 
-/-- `std::__relocate_a_1(const char **, const char **, const char **, allocator<const char *> &)`, libstdc++/bits/stl_uninitialized.h:1113-1134. -/
+/-- `std::__relocate_a_1(const char **, const char **, const char **, allocator<const char *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_uninitialized.h:1325-1346. -/
 def «std::__relocate_a_1(const char **, const char **, const char **, allocator<const char *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -423,7 +498,7 @@ def «std::__relocate_a_1(const char **, const char **, const char **, allocator
         if (← truthy (← ((do let a ← ((do load (← (pure l___count_4 : M Val)) (.int 8 true)) : M Val); let b ← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then
           (do
             scope dtor (do
-              let _ ← ((do call (Fn.ext "__builtin_memmove") [(← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do let a ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l___count_4 : M Val)) (.int 8 true)) : M Val)).toInt)))) : M Val); let b ← (pure (Val.int (8 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val))]) : M Val)
+              let _ ← ((do call (Fn.ext "__builtin_memcpy") [(← ((do load (← (pure l___result_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l___first_0 : M Val)) .ptr) : M Val)), (← ((do let a ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l___count_4 : M Val)) (.int 8 true)) : M Val)).toInt)))) : M Val); let b ← (pure (Val.int (8 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val))]) : M Val)
               pure ())
             pure ())
         else
@@ -433,7 +508,7 @@ def «std::__relocate_a_1(const char **, const char **, const char **, allocator
       pure ())
     pure ())
 
-/-- `__gnu_cxx::operator!=(const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &, const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &)`, libstdc++/bits/stl_iterator.h:1240-1244. -/
+/-- `__gnu_cxx::operator!=(const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &, const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator.h:1242-1247. -/
 def «__gnu_cxx::operator!=(const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &, const __normal_iterator<const char **, class std::vector<const char *, class std::allocator<const char *> > > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -447,7 +522,7 @@ def «__gnu_cxx::operator!=(const __normal_iterator<const char **, class std::ve
       pure ())
     pure ())
 
-/-- `std::distance(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >)`, libstdc++/bits/stl_iterator_base_funcs.h:145-153. -/
+/-- `std::distance(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator_base_funcs.h:147-155. -/
 def «std::distance(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -461,7 +536,7 @@ def «std::distance(class __gnu_cxx::__normal_iterator<const char **, class std:
       pure ())
     pure ())
 
-/-- `std::__uninitialized_move_a(const char **, const char **, const char **, class std::allocator<const char *> &)`, libstdc++/bits/stl_uninitialized.h:380-387. -/
+/-- `std::__uninitialized_move_a(const char **, const char **, const char **, class std::allocator<const char *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_uninitialized.h:645-652. -/
 def «std::__uninitialized_move_a(const char **, const char **, const char **, class std::allocator<const char *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -477,7 +552,7 @@ def «std::__uninitialized_move_a(const char **, const char **, const char **, c
       pure ())
     pure ())
 
-/-- `std::copy(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >)`, libstdc++/bits/stl_algobase.h:623-634. -/
+/-- `std::copy(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_algobase.h:632-643. -/
 def «std::copy(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -494,7 +569,7 @@ def «std::copy(class __gnu_cxx::__normal_iterator<const char **, class std::vec
       pure ())
     pure ())
 
-/-- `std::advance(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> > &, unsigned long)`, libstdc++/bits/stl_iterator_base_funcs.h:218-225. -/
+/-- `std::advance(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> > &, unsigned long)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator_base_funcs.h:220-227. -/
 def «std::advance(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> > &, unsigned long)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -510,7 +585,7 @@ def «std::advance(class __gnu_cxx::__normal_iterator<const char **, class std::
       pure ())
     pure ())
 
-/-- `std::__uninitialized_copy_a(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, const char **, allocator<const char *> &)`, libstdc++/bits/stl_uninitialized.h:365-374. -/
+/-- `std::__uninitialized_copy_a(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, const char **, allocator<const char *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_uninitialized.h:612-639. -/
 def «std::__uninitialized_copy_a(class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, class __gnu_cxx::__normal_iterator<const char **, class std::vector<const char *> >, const char **, allocator<const char *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -526,7 +601,7 @@ def «std::__uninitialized_copy_a(class __gnu_cxx::__normal_iterator<const char 
       pure ())
     pure ())
 
-/-- `std::__uninitialized_move_if_noexcept_a(const char **, const char **, const char **, class std::allocator<const char *> &)`, libstdc++/bits/stl_uninitialized.h:392-401. -/
+/-- `std::__uninitialized_move_if_noexcept_a(const char **, const char **, const char **, class std::allocator<const char *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_uninitialized.h:657-666. -/
 def «std::__uninitialized_move_if_noexcept_a(const char **, const char **, const char **, class std::allocator<const char *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -542,7 +617,7 @@ def «std::__uninitialized_move_if_noexcept_a(const char **, const char **, cons
       pure ())
     pure ())
 
-/-- `std::begin(class std::vector<const char *> &)`, libstdc++/bits/range_access.h:51-53. -/
+/-- `std::begin(class std::vector<const char *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/range_access.h:53-56. -/
 def «std::begin(class std::vector<const char *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -556,7 +631,7 @@ def «std::begin(class std::vector<const char *> &)» (call : Fn → List Val �
       pure ())
     pure ())
 
-/-- `std::end(class std::vector<const char *> &)`, libstdc++/bits/range_access.h:73-75. -/
+/-- `std::end(class std::vector<const char *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/range_access.h:77-80. -/
 def «std::end(class std::vector<const char *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -570,7 +645,7 @@ def «std::end(class std::vector<const char *> &)» (call : Fn → List Val → 
       pure ())
     pure ())
 
-/-- `std::tuple<llvm::orc::ThreadSafeContext *, std::default_delete<llvm::orc::ThreadSafeContext>>::tuple()`, libstdc++/tuple:1316-1319. -/
+/-- `std::tuple<llvm::orc::ThreadSafeContext *, std::default_delete<llvm::orc::ThreadSafeContext>>::tuple()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2089-2092. -/
 def «std::tuple<llvm::orc::ThreadSafeContext *, std::default_delete<llvm::orc::ThreadSafeContext>>::tuple()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -584,7 +659,7 @@ def «std::tuple<llvm::orc::ThreadSafeContext *, std::default_delete<llvm::orc::
       pure ())
     pure ())
 
-/-- `std::tuple<clang::IncrementalAction *, std::default_delete<clang::IncrementalAction>>::tuple()`, libstdc++/tuple:1316-1319. -/
+/-- `std::tuple<clang::IncrementalAction *, std::default_delete<clang::IncrementalAction>>::tuple()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2089-2092. -/
 def «std::tuple<clang::IncrementalAction *, std::default_delete<clang::IncrementalAction>>::tuple()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -598,7 +673,7 @@ def «std::tuple<clang::IncrementalAction *, std::default_delete<clang::Incremen
       pure ())
     pure ())
 
-/-- `std::tuple<clang::IncrementalParser *, std::default_delete<clang::IncrementalParser>>::tuple()`, libstdc++/tuple:1316-1319. -/
+/-- `std::tuple<clang::IncrementalParser *, std::default_delete<clang::IncrementalParser>>::tuple()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2089-2092. -/
 def «std::tuple<clang::IncrementalParser *, std::default_delete<clang::IncrementalParser>>::tuple()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -612,7 +687,7 @@ def «std::tuple<clang::IncrementalParser *, std::default_delete<clang::Incremen
       pure ())
     pure ())
 
-/-- `std::tuple<clang::IncrementalCUDADeviceParser *, std::default_delete<clang::IncrementalCUDADeviceParser>>::tuple()`, libstdc++/tuple:1316-1319. -/
+/-- `std::tuple<clang::IncrementalCUDADeviceParser *, std::default_delete<clang::IncrementalCUDADeviceParser>>::tuple()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2089-2092. -/
 def «std::tuple<clang::IncrementalCUDADeviceParser *, std::default_delete<clang::IncrementalCUDADeviceParser>>::tuple()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -626,7 +701,7 @@ def «std::tuple<clang::IncrementalCUDADeviceParser *, std::default_delete<clang
       pure ())
     pure ())
 
-/-- `std::allocator<std::_List_node<clang::PartialTranslationUnit>>::allocator()`, libstdc++/bits/allocator.h:161-163. -/
+/-- `std::allocator<std::_List_node<clang::PartialTranslationUnit>>::allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/allocator.h:166-168. -/
 def «std::allocator<std::_List_node<clang::PartialTranslationUnit>>::allocator()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -640,7 +715,7 @@ def «std::allocator<std::_List_node<clang::PartialTranslationUnit>>::allocator(
       pure ())
     pure ())
 
-/-- `std::__detail::_List_node_header::_List_node_header()`, libstdc++/bits/stl_list.h:110-111. -/
+/-- `std::__detail::_List_node_header::_List_node_header()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_list.h:132-133. -/
 def «std::__detail::_List_node_header::_List_node_header()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -649,12 +724,14 @@ def «std::__detail::_List_node_header::_List_node_header()» (call : Fn → Lis
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
     pure ()
+    let m2 ← ptrAdd this (16 : Int)
+    pure ()
     scope dtor (do
       let _ ← ((do call Fn.«std::__detail::_List_node_header::_M_init()» ([(← (pure this : M Val))] ++ [])) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::DebugEpochBase::DebugEpochBase()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/EpochTracker.h:88-88. -/
+/-- `llvm::DebugEpochBase::DebugEpochBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/EpochTracker.h:88-88. -/
 def «llvm::DebugEpochBase::DebugEpochBase() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -666,7 +743,7 @@ def «llvm::DebugEpochBase::DebugEpochBase() [implicit]» (call : Fn → List Va
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::allocateBuckets(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:922-940. -/
+/-- `llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::allocateBuckets(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:922-940. -/
 def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::allocateBuckets(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -691,13 +768,13 @@ def «llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::allocateB
       let l_Storage_1 ← «local» 8 "Storage_1"
       store l_Storage_1 .ptr (← ((do call (Fn.ext "_ZN4llvm15allocate_bufferEmm") [(← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int)» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign()» []) : M Val))]) : M Val))
       let _ ← ((do let v ← ((do load (← (pure l_Storage_1 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do let a ← (pure (Val.int (16 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 8 false (Int.tmod (← a.toInt) y))))) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "used array would be misaligned"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "sizeof(BucketT) * NumBuckets % alignof(UsedT) == 0 && \"used array would be misaligned\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "bool llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::allocateBuckets(unsigned int) [KeyT = clang::CXXRecordDecl *, ValueT = llvm::orc::ExecutorAddr, KeyInfoT = llvm::DenseMapInfo<clang::CXXRecordDecl *>, BucketT = llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do let a ← (pure (Val.int (16 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 8 false (Int.tmod (← a.toInt) y))))) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "used array would be misaligned"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "sizeof(BucketT) * NumBuckets % alignof(UsedT) == 0 && \"used array would be misaligned\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (937 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "bool llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>::allocateBuckets(unsigned int) [KeyT = clang::CXXRecordDecl *, ValueT = llvm::orc::ExecutorAddr, KeyInfoT = llvm::DenseMapInfo<clang::CXXRecordDecl *>, BucketT = llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>]"))]) : M Val)) : M Val)
       let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_Storage_1 : M Val)) .ptr) : M Val); let b ← ((do let a ← (pure (Val.int (16 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); (do ptrAdd a ((← b.toInt) * 1))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
       throw (.ret (← (pure (Val.int 1) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::initEmpty()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:483-495. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::initEmpty()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:483-495. -/
 def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::initEmpty()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -706,7 +783,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::Execu
   Cpp.body <| scope dtor (do
     scope dtor (do
       let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))])) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "# initial buckets must be a power of two!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "(getNumBuckets() & (getNumBuckets() - 1)) == 0 && \"# initial buckets must be a power of two!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::initEmpty() [DerivedT = llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, KeyT = clang::CXXRecordDecl *, ValueT = llvm::orc::ExecutorAddr, KeyInfoT = llvm::DenseMapInfo<clang::CXXRecordDecl *>, BucketT = llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "# initial buckets must be a power of two!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "(getNumBuckets() & (getNumBuckets() - 1)) == 0 && \"# initial buckets must be a power of two!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (489 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::initEmpty() [DerivedT = llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, KeyT = clang::CXXRecordDecl *, ValueT = llvm::orc::ExecutorAddr, KeyInfoT = llvm::DenseMapInfo<clang::CXXRecordDecl *>, BucketT = llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>]"))]) : M Val)) : M Val)
       scope dtor (do
         if (← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))))) : M Val))) then
           (do
@@ -720,7 +797,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::Execu
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::setNumEntries(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:662-662. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::setNumEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:662-662. -/
 def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>, clang::CXXRecordDecl *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<clang::CXXRecordDecl *>, llvm::detail::DenseMapPair<clang::CXXRecordDecl *, llvm::orc::ExecutorAddr>>::setNumEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -733,7 +810,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<clang::CXXRecordDecl *, llvm::orc::Execu
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::LLVMContext, std::default_delete<llvm::LLVMContext>>::__uniq_ptr_impl(pointer)`, libstdc++/bits/unique_ptr.h:176-176. -/
+/-- `std::__uniq_ptr_impl<llvm::LLVMContext, std::default_delete<llvm::LLVMContext>>::__uniq_ptr_impl(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:170-170. -/
 def «std::__uniq_ptr_impl<llvm::LLVMContext, std::default_delete<llvm::LLVMContext>>::__uniq_ptr_impl(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -748,7 +825,7 @@ def «std::__uniq_ptr_impl<llvm::LLVMContext, std::default_delete<llvm::LLVMCont
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::LLVMContext *, struct std::default_delete<class llvm::LLVMContext> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::LLVMContext *, struct std::default_delete<class llvm::LLVMContext> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class llvm::LLVMContext *, struct std::default_delete<class llvm::LLVMContext> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -761,7 +838,7 @@ def «std::__get_helper(_Tuple_impl<0UL, class llvm::LLVMContext *, struct std::
       pure ())
     pure ())
 
-/-- `std::get(tuple<class llvm::LLVMContext *, struct std::default_delete<class llvm::LLVMContext> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class llvm::LLVMContext *, struct std::default_delete<class llvm::LLVMContext> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class llvm::LLVMContext *, struct std::default_delete<class llvm::LLVMContext> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -774,7 +851,7 @@ def «std::get(tuple<class llvm::LLVMContext *, struct std::default_delete<class
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llvm::orc::ThreadSafeContext>>::reset(pointer)`, libstdc++/bits/unique_ptr.h:206-212. -/
+/-- `std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llvm::orc::ThreadSafeContext>>::reset(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:200-206. -/
 def «std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llvm::orc::ThreadSafeContext>>::reset(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -797,7 +874,7 @@ def «std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llv
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llvm::orc::ThreadSafeContext>>::release()`, libstdc++/bits/unique_ptr.h:215-220. -/
+/-- `std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llvm::orc::ThreadSafeContext>>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:209-214. -/
 def «std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llvm::orc::ThreadSafeContext>>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -812,7 +889,7 @@ def «std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llv
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::orc::ThreadSafeContext>::operator=(default_delete<class llvm::orc::ThreadSafeContext> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<llvm::orc::ThreadSafeContext>::operator=(default_delete<class llvm::orc::ThreadSafeContext> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<llvm::orc::ThreadSafeContext>::operator=(default_delete<class llvm::orc::ThreadSafeContext> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -825,7 +902,7 @@ def «std::default_delete<llvm::orc::ThreadSafeContext>::operator=(default_delet
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llvm::orc::ThreadSafeContext>>::__uniq_ptr_impl(pointer)`, libstdc++/bits/unique_ptr.h:176-176. -/
+/-- `std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llvm::orc::ThreadSafeContext>>::__uniq_ptr_impl(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:170-170. -/
 def «std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llvm::orc::ThreadSafeContext>>::__uniq_ptr_impl(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -840,7 +917,7 @@ def «std::__uniq_ptr_impl<llvm::orc::ThreadSafeContext, std::default_delete<llv
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::LLVMContext, std::default_delete<llvm::LLVMContext>>::__uniq_ptr_impl(__uniq_ptr_impl<class llvm::LLVMContext, struct std::default_delete<class llvm::LLVMContext> > &&)`, libstdc++/bits/unique_ptr.h:184-186. -/
+/-- `std::__uniq_ptr_impl<llvm::LLVMContext, std::default_delete<llvm::LLVMContext>>::__uniq_ptr_impl(__uniq_ptr_impl<class llvm::LLVMContext, struct std::default_delete<class llvm::LLVMContext> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:178-180. -/
 def «std::__uniq_ptr_impl<llvm::LLVMContext, std::default_delete<llvm::LLVMContext>>::__uniq_ptr_impl(__uniq_ptr_impl<class llvm::LLVMContext, struct std::default_delete<class llvm::LLVMContext> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -855,7 +932,7 @@ def «std::__uniq_ptr_impl<llvm::LLVMContext, std::default_delete<llvm::LLVMCont
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::IncrementalAction, std::default_delete<clang::IncrementalAction>>::reset(pointer)`, libstdc++/bits/unique_ptr.h:206-212. -/
+/-- `std::__uniq_ptr_impl<clang::IncrementalAction, std::default_delete<clang::IncrementalAction>>::reset(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:200-206. -/
 def «std::__uniq_ptr_impl<clang::IncrementalAction, std::default_delete<clang::IncrementalAction>>::reset(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -878,7 +955,7 @@ def «std::__uniq_ptr_impl<clang::IncrementalAction, std::default_delete<clang::
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::IncrementalAction, std::default_delete<clang::IncrementalAction>>::release()`, libstdc++/bits/unique_ptr.h:215-220. -/
+/-- `std::__uniq_ptr_impl<clang::IncrementalAction, std::default_delete<clang::IncrementalAction>>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:209-214. -/
 def «std::__uniq_ptr_impl<clang::IncrementalAction, std::default_delete<clang::IncrementalAction>>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -893,7 +970,7 @@ def «std::__uniq_ptr_impl<clang::IncrementalAction, std::default_delete<clang::
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::IncrementalAction>::operator=(default_delete<class clang::IncrementalAction> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<clang::IncrementalAction>::operator=(default_delete<class clang::IncrementalAction> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<clang::IncrementalAction>::operator=(default_delete<class clang::IncrementalAction> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -906,7 +983,7 @@ def «std::default_delete<clang::IncrementalAction>::operator=(default_delete<cl
       pure ())
     pure ())
 
-/-- `std::get(const tuple<class llvm::orc::ThreadSafeContext *, struct std::default_delete<class llvm::orc::ThreadSafeContext> > &)`, libstdc++/tuple:1808-1810. -/
+/-- `std::get(const tuple<class llvm::orc::ThreadSafeContext *, struct std::default_delete<class llvm::orc::ThreadSafeContext> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2449-2451. -/
 def «std::get(const tuple<class llvm::orc::ThreadSafeContext *, struct std::default_delete<class llvm::orc::ThreadSafeContext> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -919,7 +996,7 @@ def «std::get(const tuple<class llvm::orc::ThreadSafeContext *, struct std::def
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_data<clang::IncrementalAction, std::default_delete<clang::IncrementalAction>>::__uniq_ptr_impl(pointer)`, libstdc++/bits/unique_ptr.h:241-241. -/
+/-- `std::__uniq_ptr_data<clang::IncrementalAction, std::default_delete<clang::IncrementalAction>>::__uniq_ptr_impl(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:235-235. -/
 def «std::__uniq_ptr_data<clang::IncrementalAction, std::default_delete<clang::IncrementalAction>>::__uniq_ptr_impl(pointer) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -934,7 +1011,7 @@ def «std::__uniq_ptr_data<clang::IncrementalAction, std::default_delete<clang::
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::IncrementalParser, std::default_delete<clang::IncrementalParser>>::release()`, libstdc++/bits/unique_ptr.h:215-220. -/
+/-- `std::__uniq_ptr_impl<clang::IncrementalParser, std::default_delete<clang::IncrementalParser>>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:209-214. -/
 def «std::__uniq_ptr_impl<clang::IncrementalParser, std::default_delete<clang::IncrementalParser>>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -949,7 +1026,7 @@ def «std::__uniq_ptr_impl<clang::IncrementalParser, std::default_delete<clang::
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::IncrementalParser>::operator=(default_delete<class clang::IncrementalParser> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<clang::IncrementalParser>::operator=(default_delete<class clang::IncrementalParser> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<clang::IncrementalParser>::operator=(default_delete<class clang::IncrementalParser> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -962,7 +1039,7 @@ def «std::default_delete<clang::IncrementalParser>::operator=(default_delete<cl
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::IncrementalParser, std::default_delete<clang::IncrementalParser>>::__uniq_ptr_impl(pointer)`, libstdc++/bits/unique_ptr.h:176-176. -/
+/-- `std::__uniq_ptr_impl<clang::IncrementalParser, std::default_delete<clang::IncrementalParser>>::__uniq_ptr_impl(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:170-170. -/
 def «std::__uniq_ptr_impl<clang::IncrementalParser, std::default_delete<clang::IncrementalParser>>::__uniq_ptr_impl(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -977,7 +1054,7 @@ def «std::__uniq_ptr_impl<clang::IncrementalParser, std::default_delete<clang::
       pure ())
     pure ())
 
-/-- `std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalAction *, struct std::default_delete<class clang::IncrementalAction> > &)`, libstdc++/tuple:1791-1793. -/
+/-- `std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalAction *, struct std::default_delete<class clang::IncrementalAction> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2432-2434. -/
 def «std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalAction *, struct std::default_delete<class clang::IncrementalAction> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -990,7 +1067,7 @@ def «std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalAction *,
       pure ())
     pure ())
 
-/-- `std::get(const tuple<class clang::IncrementalParser *, struct std::default_delete<class clang::IncrementalParser> > &)`, libstdc++/tuple:1808-1810. -/
+/-- `std::get(const tuple<class clang::IncrementalParser *, struct std::default_delete<class clang::IncrementalParser> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2449-2451. -/
 def «std::get(const tuple<class clang::IncrementalParser *, struct std::default_delete<class clang::IncrementalParser> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1003,7 +1080,7 @@ def «std::get(const tuple<class clang::IncrementalParser *, struct std::default
       pure ())
     pure ())
 
-/-- `std::tuple<clang::ASTConsumer *, std::default_delete<clang::ASTConsumer>>::tuple()`, libstdc++/tuple:1316-1319. -/
+/-- `std::tuple<clang::ASTConsumer *, std::default_delete<clang::ASTConsumer>>::tuple()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2089-2092. -/
 def «std::tuple<clang::ASTConsumer *, std::default_delete<clang::ASTConsumer>>::tuple()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1017,7 +1094,7 @@ def «std::tuple<clang::ASTConsumer *, std::default_delete<clang::ASTConsumer>>:
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::vfs::InMemoryFileSystem, std::default_delete<llvm::vfs::InMemoryFileSystem>>::__uniq_ptr_impl(pointer)`, libstdc++/bits/unique_ptr.h:176-176. -/
+/-- `std::__uniq_ptr_impl<llvm::vfs::InMemoryFileSystem, std::default_delete<llvm::vfs::InMemoryFileSystem>>::__uniq_ptr_impl(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:170-170. -/
 def «std::__uniq_ptr_impl<llvm::vfs::InMemoryFileSystem, std::default_delete<llvm::vfs::InMemoryFileSystem>>::__uniq_ptr_impl(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1032,7 +1109,7 @@ def «std::__uniq_ptr_impl<llvm::vfs::InMemoryFileSystem, std::default_delete<ll
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::vfs::InMemoryFileSystem *, struct std::default_delete<class llvm::vfs::InMemoryFileSystem> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::vfs::InMemoryFileSystem *, struct std::default_delete<class llvm::vfs::InMemoryFileSystem> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class llvm::vfs::InMemoryFileSystem *, struct std::default_delete<class llvm::vfs::InMemoryFileSystem> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1045,7 +1122,7 @@ def «std::__get_helper(_Tuple_impl<0UL, class llvm::vfs::InMemoryFileSystem *, 
       pure ())
     pure ())
 
-/-- `std::get(tuple<class llvm::vfs::InMemoryFileSystem *, struct std::default_delete<class llvm::vfs::InMemoryFileSystem> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class llvm::vfs::InMemoryFileSystem *, struct std::default_delete<class llvm::vfs::InMemoryFileSystem> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class llvm::vfs::InMemoryFileSystem *, struct std::default_delete<class llvm::vfs::InMemoryFileSystem> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1058,7 +1135,7 @@ def «std::get(tuple<class llvm::vfs::InMemoryFileSystem *, struct std::default_
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::vfs::OverlayFileSystem, std::default_delete<llvm::vfs::OverlayFileSystem>>::__uniq_ptr_impl(pointer)`, libstdc++/bits/unique_ptr.h:176-176. -/
+/-- `std::__uniq_ptr_impl<llvm::vfs::OverlayFileSystem, std::default_delete<llvm::vfs::OverlayFileSystem>>::__uniq_ptr_impl(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:170-170. -/
 def «std::__uniq_ptr_impl<llvm::vfs::OverlayFileSystem, std::default_delete<llvm::vfs::OverlayFileSystem>>::__uniq_ptr_impl(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1073,7 +1150,7 @@ def «std::__uniq_ptr_impl<llvm::vfs::OverlayFileSystem, std::default_delete<llv
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::vfs::OverlayFileSystem *, struct std::default_delete<class llvm::vfs::OverlayFileSystem> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::vfs::OverlayFileSystem *, struct std::default_delete<class llvm::vfs::OverlayFileSystem> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class llvm::vfs::OverlayFileSystem *, struct std::default_delete<class llvm::vfs::OverlayFileSystem> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1086,7 +1163,7 @@ def «std::__get_helper(_Tuple_impl<0UL, class llvm::vfs::OverlayFileSystem *, s
       pure ())
     pure ())
 
-/-- `llvm::SmallVector<llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem>, 1>::~SmallVector()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:1240-1243. -/
+/-- `llvm::SmallVector<llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem>, 1>::~SmallVector()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1240-1243. -/
 def «llvm::SmallVector<llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem>, 1>::~SmallVector()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1099,7 +1176,7 @@ def «llvm::SmallVector<llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem>, 1>::~Sm
     let _ ← call Fn.«llvm::SmallVectorImpl<llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem>>::~SmallVectorImpl()» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `llvm::RTTIExtends<llvm::vfs::OverlayFileSystem, llvm::vfs::FileSystem>::~RTTIExtends()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/ExtensibleRTTI.h:128-128. -/
+/-- `llvm::RTTIExtends<llvm::vfs::OverlayFileSystem, llvm::vfs::FileSystem>::~RTTIExtends()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/ExtensibleRTTI.h:128-128. -/
 def «llvm::RTTIExtends<llvm::vfs::OverlayFileSystem, llvm::vfs::FileSystem>::~RTTIExtends() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1113,7 +1190,7 @@ def «llvm::RTTIExtends<llvm::vfs::OverlayFileSystem, llvm::vfs::FileSystem>::~R
     let _ ← call (Fn.ext "_ZN4llvm3vfs10FileSystemD1Ev") [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `std::get(tuple<class llvm::vfs::OverlayFileSystem *, struct std::default_delete<class llvm::vfs::OverlayFileSystem> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class llvm::vfs::OverlayFileSystem *, struct std::default_delete<class llvm::vfs::OverlayFileSystem> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class llvm::vfs::OverlayFileSystem *, struct std::default_delete<class llvm::vfs::OverlayFileSystem> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1126,7 +1203,7 @@ def «std::get(tuple<class llvm::vfs::OverlayFileSystem *, struct std::default_d
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::IncrementalCUDADeviceParser, std::default_delete<clang::IncrementalCUDADeviceParser>>::__uniq_ptr_impl(pointer)`, libstdc++/bits/unique_ptr.h:176-176. -/
+/-- `std::__uniq_ptr_impl<clang::IncrementalCUDADeviceParser, std::default_delete<clang::IncrementalCUDADeviceParser>>::__uniq_ptr_impl(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:170-170. -/
 def «std::__uniq_ptr_impl<clang::IncrementalCUDADeviceParser, std::default_delete<clang::IncrementalCUDADeviceParser>>::__uniq_ptr_impl(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1141,7 +1218,7 @@ def «std::__uniq_ptr_impl<clang::IncrementalCUDADeviceParser, std::default_dele
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::IncrementalCUDADeviceParser, std::default_delete<clang::IncrementalCUDADeviceParser>>::release()`, libstdc++/bits/unique_ptr.h:215-220. -/
+/-- `std::__uniq_ptr_impl<clang::IncrementalCUDADeviceParser, std::default_delete<clang::IncrementalCUDADeviceParser>>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:209-214. -/
 def «std::__uniq_ptr_impl<clang::IncrementalCUDADeviceParser, std::default_delete<clang::IncrementalCUDADeviceParser>>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1156,7 +1233,7 @@ def «std::__uniq_ptr_impl<clang::IncrementalCUDADeviceParser, std::default_dele
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::IncrementalCUDADeviceParser>::operator=(default_delete<class clang::IncrementalCUDADeviceParser> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<clang::IncrementalCUDADeviceParser>::operator=(default_delete<class clang::IncrementalCUDADeviceParser> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<clang::IncrementalCUDADeviceParser>::operator=(default_delete<class clang::IncrementalCUDADeviceParser> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1169,7 +1246,7 @@ def «std::default_delete<clang::IncrementalCUDADeviceParser>::operator=(default
       pure ())
     pure ())
 
-/-- `std::_Reference_wrapper_base<clang::IncrementalExecutor>::_Reference_wrapper_base()`, libstdc++/bits/refwrap.h:220-220. -/
+/-- `std::_Reference_wrapper_base<clang::IncrementalExecutor>::_Reference_wrapper_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/refwrap.h:227-227. -/
 def «std::_Reference_wrapper_base<clang::IncrementalExecutor>::_Reference_wrapper_base() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1187,7 +1264,7 @@ def «std::_Reference_wrapper_base<clang::IncrementalExecutor>::_Reference_wrapp
       pure ())
     pure ())
 
-/-- `std::_Reference_wrapper_base<clang::PartialTranslationUnit>::_Reference_wrapper_base()`, libstdc++/bits/refwrap.h:220-220. -/
+/-- `std::_Reference_wrapper_base<clang::PartialTranslationUnit>::_Reference_wrapper_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/refwrap.h:227-227. -/
 def «std::_Reference_wrapper_base<clang::PartialTranslationUnit>::_Reference_wrapper_base() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1205,7 +1282,7 @@ def «std::_Reference_wrapper_base<clang::PartialTranslationUnit>::_Reference_wr
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::IncrementalExecutorBuilder, std::default_delete<clang::IncrementalExecutorBuilder>>::reset(pointer)`, libstdc++/bits/unique_ptr.h:206-212. -/
+/-- `std::__uniq_ptr_impl<clang::IncrementalExecutorBuilder, std::default_delete<clang::IncrementalExecutorBuilder>>::reset(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:200-206. -/
 def «std::__uniq_ptr_impl<clang::IncrementalExecutorBuilder, std::default_delete<clang::IncrementalExecutorBuilder>>::reset(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1228,7 +1305,7 @@ def «std::__uniq_ptr_impl<clang::IncrementalExecutorBuilder, std::default_delet
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::IncrementalExecutorBuilder, std::default_delete<clang::IncrementalExecutorBuilder>>::release()`, libstdc++/bits/unique_ptr.h:215-220. -/
+/-- `std::__uniq_ptr_impl<clang::IncrementalExecutorBuilder, std::default_delete<clang::IncrementalExecutorBuilder>>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:209-214. -/
 def «std::__uniq_ptr_impl<clang::IncrementalExecutorBuilder, std::default_delete<clang::IncrementalExecutorBuilder>>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1243,7 +1320,7 @@ def «std::__uniq_ptr_impl<clang::IncrementalExecutorBuilder, std::default_delet
       pure ())
     pure ())
 
-/-- `std::default_delete<clang::IncrementalExecutorBuilder>::operator=(default_delete<class clang::IncrementalExecutorBuilder> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<clang::IncrementalExecutorBuilder>::operator=(default_delete<class clang::IncrementalExecutorBuilder> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<clang::IncrementalExecutorBuilder>::operator=(default_delete<class clang::IncrementalExecutorBuilder> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1256,7 +1333,7 @@ def «std::default_delete<clang::IncrementalExecutorBuilder>::operator=(default_
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<clang::IncrementalExecutor, std::default_delete<clang::IncrementalExecutor>>::release()`, libstdc++/bits/unique_ptr.h:215-220. -/
+/-- `std::__uniq_ptr_impl<clang::IncrementalExecutor, std::default_delete<clang::IncrementalExecutor>>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:209-214. -/
 def «std::__uniq_ptr_impl<clang::IncrementalExecutor, std::default_delete<clang::IncrementalExecutor>>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1271,45 +1348,34 @@ def «std::__uniq_ptr_impl<clang::IncrementalExecutor, std::default_delete<clang
       pure ())
     pure ())
 
-/-- `std::__find_if(struct std::_List_iterator<struct clang::PartialTranslationUnit>, struct std::_List_iterator<struct clang::PartialTranslationUnit>, struct __gnu_cxx::__ops::_Iter_equals_val<const struct clang::PartialTranslationUnit>, input_iterator_tag)`, libstdc++/bits/stl_algobase.h:2051-2058. -/
-def «std::__find_if(struct std::_List_iterator<struct clang::PartialTranslationUnit>, struct std::_List_iterator<struct clang::PartialTranslationUnit>, struct __gnu_cxx::__ops::_Iter_equals_val<const struct clang::PartialTranslationUnit>, input_iterator_tag)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l___first_0 := arg args 1
-  let l___last_1 := arg args 2
-  let l___pred_2 := arg args 3
-  let l_anon_3 := arg args 4
+/-- `__gnu_cxx::__ops::_Iter_equals_val<const clang::PartialTranslationUnit>::operator()(struct std::_List_iterator<struct clang::PartialTranslationUnit>)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/predefined_ops.h:268-270. -/
+def «__gnu_cxx::__ops::_Iter_equals_val<const clang::PartialTranslationUnit>::operator()(struct std::_List_iterator<struct clang::PartialTranslationUnit>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l___it_0 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      scope dtor (do
-        loop fuel (do truthy (← ((do if (← truthy (← ((do call Fn.«std::operator!=(const _Self &, const _Self &) #2» [(← (pure l___first_0 : M Val)), (← (pure l___last_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«__gnu_cxx::__ops::_Iter_equals_val<const clang::PartialTranslationUnit>::operator()(struct std::_List_iterator<struct clang::PartialTranslationUnit>)» ([(← (pure l___pred_2 : M Val))] ++ [(← (do let a1 ← temp 8 false; memcpy a1 (← (pure l___first_0 : M Val)) 8; pure a1))])) : M Val)))))) : M Val))))) else pure (Val.int 0)) : M Val)))
-          (do
-            let _ ← ((do call Fn.«std::_List_iterator<clang::PartialTranslationUnit>::operator++()» ([(← (pure l___first_0 : M Val))] ++ [])) : M Val)
-            pure ())
-          (pure ()) (doFirst := false)
-        pure ())
-      memcpy sret (← (pure l___first_0 : M Val)) 8
-      throw (.ret sret)
+      throw (.ret (← ((do call Fn.«clang::PartialTranslationUnit::operator==(const PartialTranslationUnit &)» ([(← ((do call Fn.«std::_List_iterator<clang::PartialTranslationUnit>::operator*()» ([(← (pure l___it_0 : M Val))] ++ [])) : M Val))] ++ [(← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val))])) : M Val)))
       pure ())
     pure ())
 
-/-- `__gnu_cxx::__ops::_Iter_equals_val<const clang::PartialTranslationUnit>::_Iter_equals_val(const _Iter_equals_val<const struct clang::PartialTranslationUnit> &)`, libstdc++/bits/predefined_ops.h:256-256. -/
-def «__gnu_cxx::__ops::_Iter_equals_val<const clang::PartialTranslationUnit>::_Iter_equals_val(const _Iter_equals_val<const struct clang::PartialTranslationUnit> &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::_List_iterator<clang::PartialTranslationUnit>::_List_iterator(_List_iterator<struct clang::PartialTranslationUnit> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_list.h:574-574. -/
+def «std::_List_iterator<clang::PartialTranslationUnit>::_List_iterator(_List_iterator<struct clang::PartialTranslationUnit> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_anon_0 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int))) .ptr) : M Val))
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val))
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `__gnu_cxx::__ops::_Iter_equals_val<const clang::PartialTranslationUnit>::_Iter_equals_val(const struct clang::PartialTranslationUnit &)`, libstdc++/bits/predefined_ops.h:261-264. -/
+/-- `__gnu_cxx::__ops::_Iter_equals_val<const clang::PartialTranslationUnit>::_Iter_equals_val(const struct clang::PartialTranslationUnit &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/predefined_ops.h:261-264. -/
 def «__gnu_cxx::__ops::_Iter_equals_val<const clang::PartialTranslationUnit>::_Iter_equals_val(const struct clang::PartialTranslationUnit &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1323,7 +1389,7 @@ def «__gnu_cxx::__ops::_Iter_equals_val<const clang::PartialTranslationUnit>::_
       pure ())
     pure ())
 
-/-- `std::begin(class std::list<struct clang::PartialTranslationUnit> &)`, libstdc++/bits/range_access.h:51-53. -/
+/-- `std::begin(class std::list<struct clang::PartialTranslationUnit> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/range_access.h:53-56. -/
 def «std::begin(class std::list<struct clang::PartialTranslationUnit> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1337,7 +1403,7 @@ def «std::begin(class std::list<struct clang::PartialTranslationUnit> &)» (cal
       pure ())
     pure ())
 
-/-- `std::end(class std::list<struct clang::PartialTranslationUnit> &)`, libstdc++/bits/range_access.h:73-75. -/
+/-- `std::end(class std::list<struct clang::PartialTranslationUnit> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/range_access.h:77-80. -/
 def «std::end(class std::list<struct clang::PartialTranslationUnit> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1351,7 +1417,7 @@ def «std::end(class std::list<struct clang::PartialTranslationUnit> &)» (call 
       pure ())
     pure ())
 
-/-- `std::_List_const_iterator<clang::PartialTranslationUnit>::_List_const_iterator(const _List_const_iterator<struct clang::PartialTranslationUnit> &)`, libstdc++/bits/stl_list.h:338-338. -/
+/-- `std::_List_const_iterator<clang::PartialTranslationUnit>::_List_const_iterator(const _List_const_iterator<struct clang::PartialTranslationUnit> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_list.h:660-660. -/
 def «std::_List_const_iterator<clang::PartialTranslationUnit>::_List_const_iterator(const _List_const_iterator<struct clang::PartialTranslationUnit> &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1365,7 +1431,7 @@ def «std::_List_const_iterator<clang::PartialTranslationUnit>::_List_const_iter
       pure ())
     pure ())
 
-/-- `std::_List_const_iterator<clang::PartialTranslationUnit>::operator++()`, libstdc++/bits/stl_list.h:376-381. -/
+/-- `std::_List_const_iterator<clang::PartialTranslationUnit>::operator++()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_list.h:697-702. -/
 def «std::_List_const_iterator<clang::PartialTranslationUnit>::operator++()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1378,8 +1444,8 @@ def «std::_List_const_iterator<clang::PartialTranslationUnit>::operator++()» (
       pure ())
     pure ())
 
-/-- `std::operator==(const _Self &, const _Self &)`, libstdc++/bits/stl_list.h:406-409. -/
-def «std::operator==(const _Self &, const _Self &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::operator==(const _List_const_iterator<struct clang::PartialTranslationUnit> &, const _List_const_iterator<struct clang::PartialTranslationUnit> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_list.h:727-731. -/
+def «std::operator==(const _List_const_iterator<struct clang::PartialTranslationUnit> &, const _List_const_iterator<struct clang::PartialTranslationUnit> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l___x_0 := arg args 0
@@ -1392,8 +1458,8 @@ def «std::operator==(const _Self &, const _Self &)» (call : Fn → List Val �
       pure ())
     pure ())
 
-/-- `std::operator!=(const _Self &, const _Self &)`, libstdc++/bits/stl_list.h:412-415. -/
-def «std::operator!=(const _Self &, const _Self &) #3» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::operator!=(const _List_const_iterator<struct clang::PartialTranslationUnit> &, const _List_const_iterator<struct clang::PartialTranslationUnit> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_list.h:734-738. -/
+def «std::operator!=(const _List_const_iterator<struct clang::PartialTranslationUnit> &, const _List_const_iterator<struct clang::PartialTranslationUnit> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l___x_0 := arg args 0
@@ -1406,7 +1472,7 @@ def «std::operator!=(const _Self &, const _Self &) #3» (call : Fn → List Val
       pure ())
     pure ())
 
-/-- `std::tuple<llvm::support::detail::FormatFunctor<unsigned int &>, llvm::support::detail::FormatFunctor<unsigned long>>::tuple(class llvm::support::detail::FormatFunctor<unsigned int &> &&, class llvm::support::detail::FormatFunctor<unsigned long> &&)`, libstdc++/tuple:1344-1347. -/
+/-- `std::tuple<llvm::support::detail::FormatFunctor<unsigned int &>, llvm::support::detail::FormatFunctor<unsigned long>>::tuple(class llvm::support::detail::FormatFunctor<unsigned int &> &&, class llvm::support::detail::FormatFunctor<unsigned long> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2117-2121. -/
 def «std::tuple<llvm::support::detail::FormatFunctor<unsigned int &>, llvm::support::detail::FormatFunctor<unsigned long>>::tuple(class llvm::support::detail::FormatFunctor<unsigned int &> &&, class llvm::support::detail::FormatFunctor<unsigned long> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1422,7 +1488,7 @@ def «std::tuple<llvm::support::detail::FormatFunctor<unsigned int &>, llvm::sup
       pure ())
     pure ())
 
-/-- `std::tuple<llvm::support::detail::FormatFunctor<unsigned int &>, llvm::support::detail::FormatFunctor<unsigned long>>::tuple(tuple<class llvm::support::detail::FormatFunctor<unsigned int &>, class llvm::support::detail::FormatFunctor<unsigned long> > &&)`, libstdc++/tuple:1358-1358. -/
+/-- `std::tuple<llvm::support::detail::FormatFunctor<unsigned int &>, llvm::support::detail::FormatFunctor<unsigned long>>::tuple(tuple<class llvm::support::detail::FormatFunctor<unsigned int &>, class llvm::support::detail::FormatFunctor<unsigned long> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2133-2133. -/
 def «std::tuple<llvm::support::detail::FormatFunctor<unsigned int &>, llvm::support::detail::FormatFunctor<unsigned long>>::tuple(tuple<class llvm::support::detail::FormatFunctor<unsigned int &>, class llvm::support::detail::FormatFunctor<unsigned long> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1437,7 +1503,7 @@ def «std::tuple<llvm::support::detail::FormatFunctor<unsigned int &>, llvm::sup
       pure ())
     pure ())
 
-/-- `std::apply(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<unsigned int &>, class llvm::support::detail::FormatFunctor<unsigned long> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<unsigned int &>, class llvm::support::detail::FormatFunctor<unsigned long> > &)`, libstdc++/tuple:2307-2316. -/
+/-- `std::apply(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<unsigned int &>, class llvm::support::detail::FormatFunctor<unsigned long> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<unsigned int &>, class llvm::support::detail::FormatFunctor<unsigned long> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2929-2938. -/
 def «std::apply(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<unsigned int &>, class llvm::support::detail::FormatFunctor<unsigned long> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<unsigned int &>, class llvm::support::detail::FormatFunctor<unsigned long> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1452,8 +1518,22 @@ def «std::apply(struct llvm::formatv_object<class std::tuple<class llvm::suppor
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::_List_node<clang::PartialTranslationUnit>>::destroy(struct clang::PartialTranslationUnit *)`, libstdc++/bits/new_allocator.h:194-198. -/
-def «std::__new_allocator<std::_List_node<clang::PartialTranslationUnit>>::destroy(struct clang::PartialTranslationUnit *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::allocator_traits<std::allocator<std::_List_node<clang::PartialTranslationUnit>>>::destroy(allocator_type &, struct clang::PartialTranslationUnit *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/alloc_traits.h:690-700. -/
+def «std::allocator_traits<std::allocator<std::_List_node<clang::PartialTranslationUnit>>>::destroy(allocator_type &, struct clang::PartialTranslationUnit *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l___a_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l___p_1 ← param (arg args 1) .ptr "__p_1"
+    scope dtor (do
+      let _ ← ((do call Fn.«std::__new_allocator<std::_List_node<clang::PartialTranslationUnit>>::destroy(struct clang::PartialTranslationUnit *)» ([(← ((do ptrAdd (← (pure l___a_0 : M Val)) (0 : Int)) : M Val))] ++ [(← ((do load (← (pure l___p_1 : M Val)) .ptr) : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `std::_List_base<clang::PartialTranslationUnit, std::allocator<clang::PartialTranslationUnit>>::_M_put_node(_Node_ptr)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_list.h:816-836. -/
+def «std::_List_base<clang::PartialTranslationUnit, std::allocator<clang::PartialTranslationUnit>>::_M_put_node(_Node_ptr)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
@@ -1461,11 +1541,11 @@ def «std::__new_allocator<std::_List_node<clang::PartialTranslationUnit>>::dest
   Cpp.body <| scope dtor (do
     let l___p_0 ← param (arg args 1) .ptr "__p_0"
     scope dtor (do
-      let _ ← ((do call Fn.«clang::PartialTranslationUnit::~PartialTranslationUnit() [implicit]» ([(← ((do load (← (pure l___p_0 : M Val)) .ptr) : M Val))] ++ [])) : M Val)
+      let _ ← ((do call Fn.«std::allocator_traits<std::allocator<std::_List_node<clang::PartialTranslationUnit>>>::deallocate(allocator_type &, pointer, size_type)» [(← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)), (← ((do load (← (pure l___p_0 : M Val)) .ptr) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val))]) : M Val)
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::ThreadSafeContext *, std::default_delete<llvm::orc::ThreadSafeContext>>::_M_head(_Tuple_impl<0, class llvm::orc::ThreadSafeContext *, struct std::default_delete<class llvm::orc::ThreadSafeContext> > &)`, libstdc++/tuple:268-269. -/
+/-- `std::_Tuple_impl<0, llvm::orc::ThreadSafeContext *, std::default_delete<llvm::orc::ThreadSafeContext>>::_M_head(_Tuple_impl<0, class llvm::orc::ThreadSafeContext *, struct std::default_delete<class llvm::orc::ThreadSafeContext> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:290-291. -/
 def «std::_Tuple_impl<0, llvm::orc::ThreadSafeContext *, std::default_delete<llvm::orc::ThreadSafeContext>>::_M_head(_Tuple_impl<0, class llvm::orc::ThreadSafeContext *, struct std::default_delete<class llvm::orc::ThreadSafeContext> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1478,7 +1558,7 @@ def «std::_Tuple_impl<0, llvm::orc::ThreadSafeContext *, std::default_delete<ll
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::ThreadSafeContext> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::ThreadSafeContext> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::ThreadSafeContext> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1491,7 +1571,7 @@ def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::IncrementalAction *, std::default_delete<clang::IncrementalAction>>::_M_head(_Tuple_impl<0, class clang::IncrementalAction *, struct std::default_delete<class clang::IncrementalAction> > &)`, libstdc++/tuple:268-269. -/
+/-- `std::_Tuple_impl<0, clang::IncrementalAction *, std::default_delete<clang::IncrementalAction>>::_M_head(_Tuple_impl<0, class clang::IncrementalAction *, struct std::default_delete<class clang::IncrementalAction> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:290-291. -/
 def «std::_Tuple_impl<0, clang::IncrementalAction *, std::default_delete<clang::IncrementalAction>>::_M_head(_Tuple_impl<0, class clang::IncrementalAction *, struct std::default_delete<class clang::IncrementalAction> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1504,7 +1584,7 @@ def «std::_Tuple_impl<0, clang::IncrementalAction *, std::default_delete<clang:
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::IncrementalAction> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::IncrementalAction> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::IncrementalAction> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1517,7 +1597,7 @@ def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang:
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::IncrementalParser *, std::default_delete<clang::IncrementalParser>>::_M_head(_Tuple_impl<0, class clang::IncrementalParser *, struct std::default_delete<class clang::IncrementalParser> > &)`, libstdc++/tuple:268-269. -/
+/-- `std::_Tuple_impl<0, clang::IncrementalParser *, std::default_delete<clang::IncrementalParser>>::_M_head(_Tuple_impl<0, class clang::IncrementalParser *, struct std::default_delete<class clang::IncrementalParser> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:290-291. -/
 def «std::_Tuple_impl<0, clang::IncrementalParser *, std::default_delete<clang::IncrementalParser>>::_M_head(_Tuple_impl<0, class clang::IncrementalParser *, struct std::default_delete<class clang::IncrementalParser> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1530,7 +1610,7 @@ def «std::_Tuple_impl<0, clang::IncrementalParser *, std::default_delete<clang:
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::IncrementalParser> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::IncrementalParser> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::IncrementalParser> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1543,7 +1623,7 @@ def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang:
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::IncrementalCUDADeviceParser *, std::default_delete<clang::IncrementalCUDADeviceParser>>::_M_head(_Tuple_impl<0, class clang::IncrementalCUDADeviceParser *, struct std::default_delete<class clang::IncrementalCUDADeviceParser> > &)`, libstdc++/tuple:268-269. -/
+/-- `std::_Tuple_impl<0, clang::IncrementalCUDADeviceParser *, std::default_delete<clang::IncrementalCUDADeviceParser>>::_M_head(_Tuple_impl<0, class clang::IncrementalCUDADeviceParser *, struct std::default_delete<class clang::IncrementalCUDADeviceParser> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:290-291. -/
 def «std::_Tuple_impl<0, clang::IncrementalCUDADeviceParser *, std::default_delete<clang::IncrementalCUDADeviceParser>>::_M_head(_Tuple_impl<0, class clang::IncrementalCUDADeviceParser *, struct std::default_delete<class clang::IncrementalCUDADeviceParser> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1556,7 +1636,7 @@ def «std::_Tuple_impl<0, clang::IncrementalCUDADeviceParser *, std::default_del
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::IncrementalCUDADeviceParser> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::IncrementalCUDADeviceParser> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::IncrementalCUDADeviceParser> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1569,7 +1649,7 @@ def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang:
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::_List_node<clang::PartialTranslationUnit>>::~__new_allocator()`, libstdc++/bits/new_allocator.h:104-104. -/
+/-- `std::__new_allocator<std::_List_node<clang::PartialTranslationUnit>>::~__new_allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:104-104. -/
 def «std::__new_allocator<std::_List_node<clang::PartialTranslationUnit>>::~__new_allocator()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1581,7 +1661,7 @@ def «std::__new_allocator<std::_List_node<clang::PartialTranslationUnit>>::~__n
       pure ())
     pure ())
 
-/-- `std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalCUDADeviceParser *, struct std::default_delete<class clang::IncrementalCUDADeviceParser> > &)`, libstdc++/tuple:1791-1793. -/
+/-- `std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalCUDADeviceParser *, struct std::default_delete<class clang::IncrementalCUDADeviceParser> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2432-2434. -/
 def «std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalCUDADeviceParser *, struct std::default_delete<class clang::IncrementalCUDADeviceParser> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1594,7 +1674,7 @@ def «std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalCUDADevic
       pure ())
     pure ())
 
-/-- `std::get(const tuple<class clang::driver::Command *, struct std::default_delete<class clang::driver::Command> > &)`, libstdc++/tuple:1808-1810. -/
+/-- `std::get(const tuple<class clang::driver::Command *, struct std::default_delete<class clang::driver::Command> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2449-2451. -/
 def «std::get(const tuple<class clang::driver::Command *, struct std::default_delete<class clang::driver::Command> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1607,7 +1687,7 @@ def «std::get(const tuple<class clang::driver::Command *, struct std::default_d
       pure ())
     pure ())
 
-/-- `llvm::function_ref<int (char *, unsigned long)>::callback_fn(intptr_t, char *, unsigned long)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/STLFunctionalExtras.h:45-48. -/
+/-- `llvm::function_ref<int (char *, unsigned long)>::callback_fn(intptr_t, char *, unsigned long)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLFunctionalExtras.h:45-48. -/
 def «llvm::function_ref<int (char *, unsigned long)>::callback_fn(intptr_t, char *, unsigned long) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1622,7 +1702,7 @@ def «llvm::function_ref<int (char *, unsigned long)>::callback_fn(intptr_t, cha
       pure ())
     pure ())
 
-/-- `llvm::format_object<const char *, unsigned int, unsigned int>::snprint(char *, unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Format.h:72-74. -/
+/-- `llvm::format_object<const char *, unsigned int, unsigned int>::snprint(char *, unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Format.h:72-74. -/
 def «llvm::format_object<const char *, unsigned int, unsigned int>::snprint(char *, unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1636,7 +1716,7 @@ def «llvm::format_object<const char *, unsigned int, unsigned int>::snprint(cha
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_Tuple_impl(const _Tuple_impl<0, const char *, unsigned int, unsigned int> &)`, libstdc++/tuple:296-296. -/
+/-- `std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_Tuple_impl(const _Tuple_impl<0, const char *, unsigned int, unsigned int> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:318-318. -/
 def «std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_Tuple_impl(const _Tuple_impl<0, const char *, unsigned int, unsigned int> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1653,7 +1733,7 @@ def «std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_Tuple_impl
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_Tuple_impl(const char *const &, const unsigned int &, const unsigned int &)`, libstdc++/tuple:283-286. -/
+/-- `std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_Tuple_impl(const char *const &, const unsigned int &, const unsigned int &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:305-308. -/
 def «std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_Tuple_impl(const char *const &, const unsigned int &, const unsigned int &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1672,7 +1752,7 @@ def «std::_Tuple_impl<0, const char *, unsigned int, unsigned int>::_Tuple_impl
       pure ())
     pure ())
 
-/-- `std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>::allocator(const allocator<void> &)`, libstdc++/bits/allocator.h:176-178. -/
+/-- `std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>::allocator(const allocator<void> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/allocator.h:181-183. -/
 def «std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>::allocator(const allocator<void> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1687,7 +1767,7 @@ def «std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std
       pure ())
     pure ())
 
-/-- `std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>::~allocator()`, libstdc++/bits/allocator.h:180-184. -/
+/-- `std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>::~allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/allocator.h:185-189. -/
 def «std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>::~allocator()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1698,95 +1778,6 @@ def «std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std
       pure ()
       pure ())
     let _ ← call Fn.«std::__new_allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>::~__new_allocator()» [(← ptrAdd this (0 : Int))]
-    pure ())
-
-/-- `std::__allocate_guarded(class std::allocator<class std::_Sp_counted_ptr_inplace<class clang::CompilerInvocation, class std::allocator<void>, __gnu_cxx::_S_atomic> > &)`, libstdc++/bits/allocated_ptr.h:95-99. -/
-def «std::__allocate_guarded(class std::allocator<class std::_Sp_counted_ptr_inplace<class clang::CompilerInvocation, class std::allocator<void>, __gnu_cxx::_S_atomic> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l___a_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (do let _ ← call Fn.«std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>>::__allocated_ptr(class std::allocator<class std::_Sp_counted_ptr_inplace<class clang::CompilerInvocation, class std::allocator<void>, __gnu_cxx::_S_atomic> > &, pointer)» ([sret] ++ [(← (pure l___a_0 : M Val)), (← ((do call Fn.«std::allocator_traits<std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>>::allocate(allocator_type &, size_type)» [(← (pure l___a_0 : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val))]) : M Val))]); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>>::~__allocated_ptr()`, libstdc++/bits/allocated_ptr.h:71-75. -/
-def «std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>>::~__allocated_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val); let b ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val))) then
-          (do
-            let _ ← ((do call Fn.«std::allocator_traits<std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>>::deallocate(allocator_type &, pointer, size_type)» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)), (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val))]) : M Val)
-            pure ())
-        else
-          pure ()
-        pure ())
-      pure ())
-    pure ())
-
-/-- `std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>>::get()`, libstdc++/bits/allocated_ptr.h:86-86. -/
-def «std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>>::get()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do call Fn.«std::__to_address(class std::_Sp_counted_ptr_inplace<class clang::CompilerInvocation, class std::allocator<void>, __gnu_cxx::_S_atomic> *)» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val))]) : M Val)))
-      pure ())
-    pure ())
-
-/-- `std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>::_Sp_counted_ptr_inplace(class std::allocator<void>)`, libstdc++/bits/shared_ptr_base.h:599-606. -/
-def «std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>::_Sp_counted_ptr_inplace(class std::allocator<void>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l___a_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«std::_Sp_counted_base<>::_Sp_counted_base()» ([m1] ++ []); pure ())
-    store this .ptr (.vt "std::_Sp_counted_ptr_inplace")
-    let m2 ← ptrAdd this (16 : Int)
-    (do let _ ← call Fn.«std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>::_Impl::_Impl(class std::allocator<void>)» ([m2] ++ [(← (do let a3 ← temp 1 false; memcpy a3 (← (pure l___a_0 : M Val)) 1; pure a3))]); pure ())
-    scope dtor (do
-      let _ ← ((do call Fn.«std::allocator_traits<std::allocator<void>>::construct(allocator_type &, class clang::CompilerInvocation *)» [(← (pure l___a_0 : M Val)), (← ((do call Fn.«std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>::_M_ptr()» ([(← (pure this : M Val))] ++ [])) : M Val))]) : M Val)
-      pure ())
-    pure ())
-
-/-- `std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>>::operator=(std::nullptr_t)`, libstdc++/bits/allocated_ptr.h:78-83. -/
-def «std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>>>::operator=(std::nullptr_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_anon_0 ← param (arg args 1) .ptr "anon_0"
-    scope dtor (do
-      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      throw (.ret (← (pure this : M Val)))
-      pure ())
-    pure ())
-
-/-- `std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>::_M_ptr()`, libstdc++/bits/shared_ptr_base.h:650-650. -/
-def «std::_Sp_counted_ptr_inplace<clang::CompilerInvocation, std::allocator<void>, __gnu_cxx::_S_atomic>::_M_ptr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do call Fn.«__gnu_cxx::__aligned_buffer<clang::CompilerInvocation>::_M_ptr()» ([(← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))
-      pure ())
     pure ())
 
 end Gen

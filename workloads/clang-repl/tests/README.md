@@ -1,7 +1,9 @@
 # Tests of the real clang-repl
 
 `cases.py` has one case per prediction of the replica: the lines piped to clang-repl, the
-documented result asserted, and a control that must pass. `run.py` runs them:
+documented result asserted, and a control that must pass. `run.py` runs them.
+`results/clang-repl-23.1.0-macos.json` is a native 23.1.0 source build on macOS arm64 (the
+`long-double-integral` case is not reproduced there: arm64 `long double` is 64-bit):
 
     python3 run.py /path/to/bin/clang-repl [case ...]
 

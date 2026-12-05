@@ -8,7 +8,7 @@ set_option maxHeartbeats 4000000
 namespace Gen
 open Cpp
 
-/-- `std::allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>::~allocator()`, libstdc++/bits/allocator.h:180-184. -/
+/-- `std::allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>::~allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/allocator.h:185-189. -/
 def «std::allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>::~allocator()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -21,7 +21,7 @@ def «std::allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupF
     let _ ← call Fn.«std::__new_allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>::~__new_allocator()» [(← ptrAdd this (0 : Int))]
     pure ())
 
-/-- `std::allocator_traits<std::allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>>::deallocate(allocator_type &, pointer, size_type)`, libstdc++/bits/alloc_traits.h:514-517. -/
+/-- `std::allocator_traits<std::allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>>::deallocate(allocator_type &, pointer, size_type)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/alloc_traits.h:646-649. -/
 def «std::allocator_traits<std::allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>>::deallocate(allocator_type &, pointer, size_type)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -36,21 +36,7 @@ def «std::allocator_traits<std::allocator<std::pair<llvm::orc::JITDylib *, llvm
       pure ())
     pure ())
 
-/-- `std::_Destroy_aux<true>::__destroy(struct std::pair<class llvm::orc::JITDylib *, enum llvm::orc::JITDylibLookupFlags> *, struct std::pair<class llvm::orc::JITDylib *, enum llvm::orc::JITDylibLookupFlags> *)`, libstdc++/bits/stl_construct.h:171-172. -/
-def «std::_Destroy_aux<true>::__destroy(struct std::pair<class llvm::orc::JITDylib *, enum llvm::orc::JITDylibLookupFlags> *, struct std::pair<class llvm::orc::JITDylib *, enum llvm::orc::JITDylibLookupFlags> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_anon_0 ← param (arg args 0) .ptr "anon_0"
-    let l_anon_1 ← param (arg args 1) .ptr "anon_1"
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `std::tuple<llvm::orc::EPCDynamicLibrarySearchGenerator *, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::tuple(tuple<class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)`, libstdc++/tuple:1358-1358. -/
+/-- `std::tuple<llvm::orc::EPCDynamicLibrarySearchGenerator *, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::tuple(tuple<class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2133-2133. -/
 def «std::tuple<llvm::orc::EPCDynamicLibrarySearchGenerator *, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::tuple(tuple<class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -65,7 +51,7 @@ def «std::tuple<llvm::orc::EPCDynamicLibrarySearchGenerator *, std::default_del
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -78,7 +64,7 @@ def «std::__get_helper(_Tuple_impl<0UL, class llvm::orc::EPCDynamicLibrarySearc
       pure ())
     pure ())
 
-/-- `std::get(tuple<class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -91,7 +77,7 @@ def «std::get(tuple<class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct
       pure ())
     pure ())
 
-/-- `std::tuple<llvm::orc::LLJIT *, std::default_delete<llvm::orc::LLJIT>>::tuple()`, libstdc++/tuple:1316-1319. -/
+/-- `std::tuple<llvm::orc::LLJIT *, std::default_delete<llvm::orc::LLJIT>>::tuple()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2089-2092. -/
 def «std::tuple<llvm::orc::LLJIT *, std::default_delete<llvm::orc::LLJIT>>::tuple()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -105,7 +91,7 @@ def «std::tuple<llvm::orc::LLJIT *, std::default_delete<llvm::orc::LLJIT>>::tup
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::allocateBuckets(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:922-940. -/
+/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::allocateBuckets(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:922-940. -/
 def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::allocateBuckets(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -130,13 +116,13 @@ def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCn
       let l_Storage_1 ← «local» 8 "Storage_1"
       store l_Storage_1 .ptr (← ((do call (Fn.ext "_ZN4llvm15allocate_bufferEmm") [(← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int) #2» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign() #2» []) : M Val))]) : M Val))
       let _ ← ((do let v ← ((do load (← (pure l_Storage_1 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do let a ← (pure (Val.int (16 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 8 false (Int.tmod (← a.toInt) y))))) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "used array would be misaligned"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "sizeof(BucketT) * NumBuckets % alignof(UsedT) == 0 && \"used array would be misaligned\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "bool llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::allocateBuckets(unsigned int) [KeyT = const clang::PartialTranslationUnit *, ValueT = llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, KeyInfoT = llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, BucketT = llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do let a ← (pure (Val.int (16 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 8 false (Int.tmod (← a.toInt) y))))) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "used array would be misaligned"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "sizeof(BucketT) * NumBuckets % alignof(UsedT) == 0 && \"used array would be misaligned\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (937 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "bool llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::allocateBuckets(unsigned int) [KeyT = const clang::PartialTranslationUnit *, ValueT = llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, KeyInfoT = llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, BucketT = llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>]"))]) : M Val)) : M Val)
       let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_Storage_1 : M Val)) .ptr) : M Val); let b ← ((do let a ← (pure (Val.int (16 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); (do ptrAdd a ((← b.toInt) * 1))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
       throw (.ret (← (pure (Val.int 1) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::initEmpty()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:483-495. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::initEmpty()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:483-495. -/
 def «llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::initEmpty()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -145,7 +131,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, l
   Cpp.body <| scope dtor (do
     scope dtor (do
       let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))])) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "# initial buckets must be a power of two!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "(getNumBuckets() & (getNumBuckets() - 1)) == 0 && \"# initial buckets must be a power of two!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::initEmpty() [DerivedT = llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, KeyT = const clang::PartialTranslationUnit *, ValueT = llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, KeyInfoT = llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, BucketT = llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "# initial buckets must be a power of two!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "(getNumBuckets() & (getNumBuckets() - 1)) == 0 && \"# initial buckets must be a power of two!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (489 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::initEmpty() [DerivedT = llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, KeyT = const clang::PartialTranslationUnit *, ValueT = llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, KeyInfoT = llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, BucketT = llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>]"))]) : M Val)) : M Val)
       scope dtor (do
         if (← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))))) : M Val))) then
           (do
@@ -159,7 +145,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, l
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::setNumEntries(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:662-662. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::setNumEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:662-662. -/
 def «llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::setNumEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -172,7 +158,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, l
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::orc::LLJIT, std::default_delete<llvm::orc::LLJIT>>::reset(pointer)`, libstdc++/bits/unique_ptr.h:206-212. -/
+/-- `std::__uniq_ptr_impl<llvm::orc::LLJIT, std::default_delete<llvm::orc::LLJIT>>::reset(pointer)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:200-206. -/
 def «std::__uniq_ptr_impl<llvm::orc::LLJIT, std::default_delete<llvm::orc::LLJIT>>::reset(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -195,7 +181,7 @@ def «std::__uniq_ptr_impl<llvm::orc::LLJIT, std::default_delete<llvm::orc::LLJI
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::orc::LLJIT, std::default_delete<llvm::orc::LLJIT>>::release()`, libstdc++/bits/unique_ptr.h:215-220. -/
+/-- `std::__uniq_ptr_impl<llvm::orc::LLJIT, std::default_delete<llvm::orc::LLJIT>>::release()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:209-214. -/
 def «std::__uniq_ptr_impl<llvm::orc::LLJIT, std::default_delete<llvm::orc::LLJIT>>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -210,7 +196,7 @@ def «std::__uniq_ptr_impl<llvm::orc::LLJIT, std::default_delete<llvm::orc::LLJI
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::orc::LLJIT>::operator=(default_delete<class llvm::orc::LLJIT> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<llvm::orc::LLJIT>::operator=(default_delete<class llvm::orc::LLJIT> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<llvm::orc::LLJIT>::operator=(default_delete<class llvm::orc::LLJIT> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -223,7 +209,7 @@ def «std::default_delete<llvm::orc::LLJIT>::operator=(default_delete<class llvm
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::getRep()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:905-905. -/
+/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::getRep()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:905-905. -/
 def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::getRep()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := arg args 1
@@ -236,7 +222,7 @@ def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCn
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::getNumEntries()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:899-899. -/
+/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::getNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:899-899. -/
 def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::getNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -248,7 +234,7 @@ def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCn
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::roundUpNumBuckets(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:946-949. -/
+/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::roundUpNumBuckets(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:946-949. -/
 def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::roundUpNumBuckets(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -261,7 +247,7 @@ def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCn
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::moveFrom(class llvm::DenseMap<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:510-535. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::moveFrom(class llvm::DenseMap<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:510-535. -/
 def «llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::moveFrom(class llvm::DenseMap<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -270,7 +256,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, l
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::getNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "moveFrom requires an empty destination"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "getNumEntries() == 0 && \"moveFrom requires an empty destination\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::moveFrom(DerivedT &) [DerivedT = llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, KeyT = const clang::PartialTranslationUnit *, ValueT = llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, KeyInfoT = llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, BucketT = llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::getNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "moveFrom requires an empty destination"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "getNumEntries() == 0 && \"moveFrom requires an empty destination\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (511 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::moveFrom(DerivedT &) [DerivedT = llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, KeyT = const clang::PartialTranslationUnit *, ValueT = llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, KeyInfoT = llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, BucketT = llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>]"))]) : M Val)) : M Val)
       let l_OtherB_1 ← «local» 8 "OtherB_1"
       store l_OtherB_1 .ptr (← ((do call Fn.«llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::getBuckets()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
       let l_OtherU_2 ← «local» 8 "OtherU_2"
@@ -283,13 +269,13 @@ def «llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, l
       store l_B_5 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
       let l_Mask_6 ← «local» 4 "Mask_6"
       store l_Mask_6 (.int 4 false) (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
-      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:518:52)) #2» [(← ((do load (← (pure l_OtherU_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_3 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 32 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_OtherB_1 : M Val)); store (← ptrAdd a1 (8 : Int)) .ptr (← (pure l_Mask_6 : M Val)); store (← ptrAdd a1 (16 : Int)) .ptr (← (pure l_U_4 : M Val)); store (← ptrAdd a1 (24 : Int)) .ptr (← (pure l_B_5 : M Val))); pure a1))]) : M Val)
+      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518:52)) #2» [(← ((do load (← (pure l_OtherU_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_3 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 32 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_OtherB_1 : M Val)); store (← ptrAdd a1 (8 : Int)) .ptr (← (pure l_Mask_6 : M Val)); store (← ptrAdd a1 (16 : Int)) .ptr (← (pure l_U_4 : M Val)); store (← ptrAdd a1 (24 : Int)) .ptr (← (pure l_B_5 : M Val))); pure a1))]) : M Val)
       let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do call Fn.«llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::getNumEntries()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))])) : M Val)
       let _ ← ((do call Fn.«llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::kill()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::derived() #2» ([(← ((do ptrAdd (← (pure l_Other_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::maybeMoveFast(DenseMap<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > &&)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:951-954. -/
+/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::maybeMoveFast(DenseMap<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:951-954. -/
 def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::maybeMoveFast(DenseMap<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -303,7 +289,7 @@ def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCn
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>::~__new_allocator()`, libstdc++/bits/new_allocator.h:104-104. -/
+/-- `std::__new_allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>::~__new_allocator()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:104-104. -/
 def «std::__new_allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>::~__new_allocator()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -315,7 +301,7 @@ def «std::__new_allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibL
       pure ())
     pure ())
 
-/-- `std::__new_allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>::deallocate(struct std::pair<class llvm::orc::JITDylib *, enum llvm::orc::JITDylibLookupFlags> *, size_type)`, libstdc++/bits/new_allocator.h:155-173. -/
+/-- `std::__new_allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>::deallocate(struct std::pair<class llvm::orc::JITDylib *, enum llvm::orc::JITDylibLookupFlags> *, size_type)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/new_allocator.h:155-173. -/
 def «std::__new_allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibLookupFlags>>::deallocate(struct std::pair<class llvm::orc::JITDylib *, enum llvm::orc::JITDylibLookupFlags> *, size_type)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -340,7 +326,7 @@ def «std::__new_allocator<std::pair<llvm::orc::JITDylib *, llvm::orc::JITDylibL
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::EPCDynamicLibrarySearchGenerator *, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)`, libstdc++/tuple:302-302. -/
+/-- `std::_Tuple_impl<0, llvm::orc::EPCDynamicLibrarySearchGenerator *, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:324-324. -/
 def «std::_Tuple_impl<0, llvm::orc::EPCDynamicLibrarySearchGenerator *, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -357,7 +343,7 @@ def «std::_Tuple_impl<0, llvm::orc::EPCDynamicLibrarySearchGenerator *, std::de
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::EPCDynamicLibrarySearchGenerator *, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_M_head(_Tuple_impl<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, libstdc++/tuple:268-269. -/
+/-- `std::_Tuple_impl<0, llvm::orc::EPCDynamicLibrarySearchGenerator *, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_M_head(_Tuple_impl<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:290-291. -/
 def «std::_Tuple_impl<0, llvm::orc::EPCDynamicLibrarySearchGenerator *, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_M_head(_Tuple_impl<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -370,7 +356,7 @@ def «std::_Tuple_impl<0, llvm::orc::EPCDynamicLibrarySearchGenerator *, std::de
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -383,7 +369,7 @@ def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::LLJIT *, std::default_delete<llvm::orc::LLJIT>>::_Tuple_impl()`, libstdc++/tuple:280-281. -/
+/-- `std::_Tuple_impl<0, llvm::orc::LLJIT *, std::default_delete<llvm::orc::LLJIT>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:302-303. -/
 def «std::_Tuple_impl<0, llvm::orc::LLJIT *, std::default_delete<llvm::orc::LLJIT>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -399,7 +385,7 @@ def «std::_Tuple_impl<0, llvm::orc::LLJIT *, std::default_delete<llvm::orc::LLJ
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::setNumEntries(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:901-901. -/
+/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::setNumEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:901-901. -/
 def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::setNumEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -412,8 +398,8 @@ def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCn
       pure ())
     pure ())
 
-/-- `llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:518:52))`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:84-94. -/
-def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:518:52)) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518:52))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:84-94. -/
+def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518:52)) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l_Func_2 := arg args 2
@@ -450,7 +436,7 @@ def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (la
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::moveFrom(llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>> &)::(lambda)::operator()(unsigned int)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:518-532. -/
+/-- `llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::moveFrom(llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>> &)::(lambda)::operator()(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518-532. -/
 def «llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>, const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>, llvm::DenseMapInfo<const clang::PartialTranslationUnit *>, llvm::detail::DenseMapPair<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>>::moveFrom(llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>> &)::(lambda)::operator()(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -478,7 +464,7 @@ def «llvm::DenseMapBase<llvm::DenseMap<const clang::PartialTranslationUnit *, l
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::kill()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:944-944. -/
+/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::kill()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:944-944. -/
 def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::kill()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -490,7 +476,7 @@ def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCn
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::swapImpl(DenseMap<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/DenseMap.h:892-897. -/
+/-- `llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::swapImpl(DenseMap<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:892-897. -/
 def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>>::swapImpl(DenseMap<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -506,7 +492,7 @@ def «llvm::DenseMap<const clang::PartialTranslationUnit *, llvm::IntrusiveRefCn
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)`, libstdc++/tuple:526-530. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:583-587. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -521,7 +507,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearch
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::EPCDynamicLibrarySearchGenerator *>::_Head_base(_Head_base<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *> &&)`, libstdc++/tuple:197-197. -/
+/-- `std::_Head_base<0, llvm::orc::EPCDynamicLibrarySearchGenerator *>::_Head_base(_Head_base<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:209-209. -/
 def «std::_Head_base<0, llvm::orc::EPCDynamicLibrarySearchGenerator *>::_Head_base(_Head_base<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -535,7 +521,7 @@ def «std::_Head_base<0, llvm::orc::EPCDynamicLibrarySearchGenerator *>::_Head_b
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::EPCDynamicLibrarySearchGenerator *>::_M_head(_Head_base<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, llvm::orc::EPCDynamicLibrarySearchGenerator *>::_M_head(_Head_base<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, llvm::orc::EPCDynamicLibrarySearchGenerator *>::_M_head(_Head_base<0, class llvm::orc::EPCDynamicLibrarySearchGenerator *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -548,7 +534,7 @@ def «std::_Head_base<0, llvm::orc::EPCDynamicLibrarySearchGenerator *>::_M_head
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -561,7 +547,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearch
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJIT>>::_Tuple_impl()`, libstdc++/tuple:502-504. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJIT>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:559-561. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJIT>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -575,7 +561,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJIT>>::_Tuple_impl()�
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::LLJIT *>::_Head_base()`, libstdc++/tuple:190-191. -/
+/-- `std::_Head_base<0, llvm::orc::LLJIT *>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:202-203. -/
 def «std::_Head_base<0, llvm::orc::LLJIT *>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -588,7 +574,7 @@ def «std::_Head_base<0, llvm::orc::LLJIT *>::_Head_base()» (call : Fn → List
       pure ())
     pure ())
 
-/-- `std::swap(struct llvm::detail::DenseMapPair<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > *&, struct llvm::detail::DenseMapPair<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > *&)`, libstdc++/bits/move.h:181-200. -/
+/-- `std::swap(struct llvm::detail::DenseMapPair<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > *&, struct llvm::detail::DenseMapPair<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > *&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/move.h:219-238. -/
 def «std::swap(struct llvm::detail::DenseMapPair<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > *&, struct llvm::detail::DenseMapPair<const struct clang::PartialTranslationUnit *, class llvm::IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> > *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -605,7 +591,7 @@ def «std::swap(struct llvm::detail::DenseMapPair<const struct clang::PartialTra
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_Head_base(_Head_base<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)`, libstdc++/tuple:88-88. -/
+/-- `std::_Head_base<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_Head_base(_Head_base<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:100-100. -/
 def «std::_Head_base<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_Head_base(_Head_base<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -614,13 +600,13 @@ def «std::_Head_base<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchG
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    memcpy m1 (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) 1
+    pure ()
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, libstdc++/tuple:124-125. -/
+/-- `std::_Head_base<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:136-137. -/
 def «std::_Head_base<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -633,7 +619,7 @@ def «std::_Head_base<1, std::default_delete<llvm::orc::EPCDynamicLibrarySearchG
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<llvm::orc::LLJIT>>::_Head_base()`, libstdc++/tuple:81-82. -/
+/-- `std::_Head_base<1, std::default_delete<llvm::orc::LLJIT>>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:93-94. -/
 def «std::_Head_base<1, std::default_delete<llvm::orc::LLJIT>>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -647,7 +633,7 @@ def «std::_Head_base<1, std::default_delete<llvm::orc::LLJIT>>::_Head_base()» 
       pure ())
     pure ())
 
-/-- `std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>::default_delete(default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> &&)`, libstdc++/bits/unique_ptr.h:75-75. -/
+/-- `std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>::default_delete(default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:69-69. -/
 def «std::default_delete<llvm::orc::EPCDynamicLibrarySearchGenerator>::default_delete(default_delete<class llvm::orc::EPCDynamicLibrarySearchGenerator> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null

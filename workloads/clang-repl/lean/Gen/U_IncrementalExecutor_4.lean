@@ -8,7 +8,69 @@ set_option maxHeartbeats 4000000
 namespace Gen
 open Cpp
 
-/-- `std::_Head_base<1, llvm::StringRef &>::_Head_base(class llvm::StringRef &)`, libstdc++/tuple:193-194. -/
+/-- `std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<char *> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<char *> > &, index_sequence<0UL>)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2917-2922. -/
+def «std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<char *> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<char *> > &, index_sequence<0UL>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l___f_0 := arg args 1
+  let l___t_1 := arg args 2
+  let l_anon_2 := arg args 3
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (do let _ ← (do call Fn.«std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<char *> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<char *> &)» ([sret] ++ [(← (pure l___f_0 : M Val)), (← ((do call Fn.«std::get(tuple<class llvm::support::detail::FormatFunctor<char *> > &)» [(← (pure l___t_1 : M Val))]) : M Val))])); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `std::tuple<llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::tuple(class llvm::support::detail::FormatFunctor<const class llvm::StringRef &> &&, class llvm::support::detail::FormatFunctor<class llvm::Twine &> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2117-2121. -/
+def «std::tuple<llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::tuple(class llvm::support::detail::FormatFunctor<const class llvm::StringRef &> &&, class llvm::support::detail::FormatFunctor<class llvm::Twine &> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l___a1_0 := arg args 1
+  let l___a2_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<const class llvm::StringRef &> &&, class llvm::support::detail::FormatFunctor<class llvm::Twine &> &&)» ([m1] ++ [(← (pure l___a1_0 : M Val)), (← (pure l___a2_1 : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::tuple<llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::tuple(tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2133-2133. -/
+def «std::tuple<llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::tuple(tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::_Tuple_impl(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &&)» ([m1] ++ [(← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `std::apply(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2929-2938. -/
+def «std::apply(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l___f_0 := arg args 1
+  let l___t_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (do let _ ← (do call Fn.«std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &, index_sequence<0UL, 1UL>)» ([sret] ++ [(← (pure l___f_0 : M Val)), (← (pure l___t_1 : M Val)), (← (do let a1 ← temp 1 false; pure (); pure a1))])); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `std::_Head_base<1, llvm::StringRef &>::_Head_base(class llvm::StringRef &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:205-206. -/
 def «std::_Head_base<1, llvm::StringRef &>::_Head_base(class llvm::StringRef &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -22,7 +84,7 @@ def «std::_Head_base<1, llvm::StringRef &>::_Head_base(class llvm::StringRef &)
       pure ())
     pure ())
 
-/-- `std::__get_helper(const _Tuple_impl<0UL, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)`, libstdc++/tuple:1791-1793. -/
+/-- `std::__get_helper(const _Tuple_impl<0UL, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2432-2434. -/
 def «std::__get_helper(const _Tuple_impl<0UL, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -35,7 +97,7 @@ def «std::__get_helper(const _Tuple_impl<0UL, class llvm::orc::ExecutorProcessC
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &&)`, libstdc++/tuple:302-302. -/
+/-- `std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:324-324. -/
 def «std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -52,7 +114,7 @@ def «std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_dele
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_head(_Tuple_impl<0, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)`, libstdc++/tuple:268-269. -/
+/-- `std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_head(_Tuple_impl<0, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:290-291. -/
 def «std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_head(_Tuple_impl<0, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -65,7 +127,7 @@ def «std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_dele
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -78,7 +140,7 @@ def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::
       pure ())
     pure ())
 
-/-- `llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::assertIsChecked()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:727-732. -/
+/-- `llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
 def «llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -90,7 +152,7 @@ def «llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::assertIsChe
       pure ())
     pure ())
 
-/-- `llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::~IntrusiveRefCntPtr()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/IntrusiveRefCntPtr.h:196-196. -/
+/-- `llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::~IntrusiveRefCntPtr()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/IntrusiveRefCntPtr.h:196-196. -/
 def «llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::~IntrusiveRefCntPtr()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -102,7 +164,7 @@ def «llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::~IntrusiveRefCntPtr()» (ca
       pure ())
     pure ())
 
-/-- `llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:685-688. -/
+/-- `llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
 def «llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -110,12 +172,12 @@ def «llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getStorage(
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "storage_type *llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getStorage() [T = llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get value when an error exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!HasError && \"Cannot get value when an error exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (686 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "storage_type *llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getStorage() [T = llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getErrorStorage()`, LLVM-23.1.0-Linux-X64/include/llvm/Support/Error.h:695-698. -/
+/-- `llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
 def «llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -123,12 +185,12 @@ def «llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getErrorSto
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "error_type *llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getErrorStorage() [T = llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>]"))]) : M Val)) : M Val)
+      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Cannot get error when a value exists!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "HasError && \"Cannot get error when a value exists!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (696 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "error_type *llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::getErrorStorage() [T = llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>]"))]) : M Val)) : M Val)
       throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl()`, libstdc++/tuple:280-281. -/
+/-- `std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:302-303. -/
 def «std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -144,7 +206,7 @@ def «std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_dele
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::SimpleRemoteEPC *, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::SimpleRemoteEPC *, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &&)`, libstdc++/tuple:302-302. -/
+/-- `std::_Tuple_impl<0, llvm::orc::SimpleRemoteEPC *, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::SimpleRemoteEPC *, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:324-324. -/
 def «std::_Tuple_impl<0, llvm::orc::SimpleRemoteEPC *, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::SimpleRemoteEPC *, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -161,7 +223,7 @@ def «std::_Tuple_impl<0, llvm::orc::SimpleRemoteEPC *, std::default_delete<llvm
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::SimpleRemoteEPC *, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_M_head(_Tuple_impl<0, class llvm::orc::SimpleRemoteEPC *, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &)`, libstdc++/tuple:268-269. -/
+/-- `std::_Tuple_impl<0, llvm::orc::SimpleRemoteEPC *, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_M_head(_Tuple_impl<0, class llvm::orc::SimpleRemoteEPC *, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:290-291. -/
 def «std::_Tuple_impl<0, llvm::orc::SimpleRemoteEPC *, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_M_head(_Tuple_impl<0, class llvm::orc::SimpleRemoteEPC *, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -174,7 +236,7 @@ def «std::_Tuple_impl<0, llvm::orc::SimpleRemoteEPC *, std::default_delete<llvm
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -187,8 +249,8 @@ def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::
       pure ())
     pure ())
 
-/-- `std::_Function_base::_Base_manager<(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_create(_Any_data &, const class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &, true_type)`, libstdc++/bits/std_function.h:149-153. -/
-def «std_function.h:std::_Function_base::_Base_manager<(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_create(_Any_data &, const class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &, true_type)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::_Function_base::_Base_manager<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_create(_Any_data &, const class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &, true_type)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h:151-155. -/
+def «std_function.h:std::_Function_base::_Base_manager<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)>::_M_create(_Any_data &, const class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &, true_type)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l___dest_0 := arg args 0
@@ -202,7 +264,7 @@ def «std_function.h:std::_Function_base::_Base_manager<(lambda at llvm-project/
       pure ())
     pure ())
 
-/-- `std::_Any_data::_M_access()`, libstdc++/bits/std_function.h:89-91. -/
+/-- `std::_Any_data::_M_access()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h:91-93. -/
 def «std_function.h:std::_Any_data::_M_access() #3» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -214,7 +276,7 @@ def «std_function.h:std::_Any_data::_M_access() #3» (call : Fn → List Val �
       pure ())
     pure ())
 
-/-- `std::get(tuple<class llvm::jitlink::JITLinkMemoryManager *, struct std::default_delete<class llvm::jitlink::JITLinkMemoryManager> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class llvm::jitlink::JITLinkMemoryManager *, struct std::default_delete<class llvm::jitlink::JITLinkMemoryManager> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class llvm::jitlink::JITLinkMemoryManager *, struct std::default_delete<class llvm::jitlink::JITLinkMemoryManager> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -227,7 +289,7 @@ def «std::get(tuple<class llvm::jitlink::JITLinkMemoryManager *, struct std::de
       pure ())
     pure ())
 
-/-- `std::__uniq_ptr_impl<llvm::jitlink::JITLinkMemoryManager, std::default_delete<llvm::jitlink::JITLinkMemoryManager>>::_M_deleter()`, libstdc++/bits/unique_ptr.h:201-201. -/
+/-- `std::__uniq_ptr_impl<llvm::jitlink::JITLinkMemoryManager, std::default_delete<llvm::jitlink::JITLinkMemoryManager>>::_M_deleter()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:195-195. -/
 def «std::__uniq_ptr_impl<llvm::jitlink::JITLinkMemoryManager, std::default_delete<llvm::jitlink::JITLinkMemoryManager>>::_M_deleter()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -239,7 +301,7 @@ def «std::__uniq_ptr_impl<llvm::jitlink::JITLinkMemoryManager, std::default_del
       pure ())
     pure ())
 
-/-- `std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &)`, libstdc++/tuple:1791-1793. -/
+/-- `std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2432-2434. -/
 def «std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -252,7 +314,7 @@ def «std::__get_helper(const _Tuple_impl<0UL, class clang::IncrementalExecutor 
       pure ())
     pure ())
 
-/-- `std::tuple<clang::IncrementalExecutor *, std::default_delete<clang::IncrementalExecutor>>::tuple(tuple<class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &&)`, libstdc++/tuple:1358-1358. -/
+/-- `std::tuple<clang::IncrementalExecutor *, std::default_delete<clang::IncrementalExecutor>>::tuple(tuple<class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2133-2133. -/
 def «std::tuple<clang::IncrementalExecutor *, std::default_delete<clang::IncrementalExecutor>>::tuple(tuple<class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -267,7 +329,7 @@ def «std::tuple<clang::IncrementalExecutor *, std::default_delete<clang::Increm
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<llvm::CodeModel::Model>::_Storage<llvm::CodeModel::Model>::_Storage(const _Storage<enum llvm::CodeModel::Model> &)`, libstdc++/optional:207-207. -/
+/-- `std::_Optional_payload_base<llvm::CodeModel::Model>::_Storage<llvm::CodeModel::Model>::_Storage(const _Storage<enum llvm::CodeModel::Model> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:206-206. -/
 def «std::_Optional_payload_base<llvm::CodeModel::Model>::_Storage<llvm::CodeModel::Model>::_Storage(const _Storage<enum llvm::CodeModel::Model> &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -280,7 +342,7 @@ def «std::_Optional_payload_base<llvm::CodeModel::Model>::_Storage<llvm::CodeMo
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::OrcIncrementalExecutor> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::OrcIncrementalExecutor> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang::OrcIncrementalExecutor> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -293,7 +355,7 @@ def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class clang:
       pure ())
     pure ())
 
-/-- `std::tuple<clang::OrcIncrementalExecutor *, std::default_delete<clang::OrcIncrementalExecutor>>::tuple()`, libstdc++/tuple:1316-1319. -/
+/-- `std::tuple<clang::OrcIncrementalExecutor *, std::default_delete<clang::OrcIncrementalExecutor>>::tuple()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2089-2092. -/
 def «std::tuple<clang::OrcIncrementalExecutor *, std::default_delete<clang::OrcIncrementalExecutor>>::tuple()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -307,7 +369,7 @@ def «std::tuple<clang::OrcIncrementalExecutor *, std::default_delete<clang::Orc
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::OrcIncrementalExecutor *, std::default_delete<clang::OrcIncrementalExecutor>>::_M_head(_Tuple_impl<0, class clang::OrcIncrementalExecutor *, struct std::default_delete<class clang::OrcIncrementalExecutor> > &)`, libstdc++/tuple:268-269. -/
+/-- `std::_Tuple_impl<0, clang::OrcIncrementalExecutor *, std::default_delete<clang::OrcIncrementalExecutor>>::_M_head(_Tuple_impl<0, class clang::OrcIncrementalExecutor *, struct std::default_delete<class clang::OrcIncrementalExecutor> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:290-291. -/
 def «std::_Tuple_impl<0, clang::OrcIncrementalExecutor *, std::default_delete<clang::OrcIncrementalExecutor>>::_M_head(_Tuple_impl<0, class clang::OrcIncrementalExecutor *, struct std::default_delete<class clang::OrcIncrementalExecutor> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -320,7 +382,7 @@ def «std::_Tuple_impl<0, clang::OrcIncrementalExecutor *, std::default_delete<c
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<std::basic_string<char>>::isReferenceToRange(const void *, const void *, const void *)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:157-161. -/
+/-- `llvm::SmallVectorTemplateCommon<std::basic_string<char>>::isReferenceToRange(const void *, const void *, const void *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:157-161. -/
 def «llvm::SmallVectorTemplateCommon<std::basic_string<char>>::isReferenceToRange(const void *, const void *, const void *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -337,7 +399,7 @@ def «llvm::SmallVectorTemplateCommon<std::basic_string<char>>::isReferenceToRan
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<std::basic_string<char>>::begin()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:277-277. -/
+/-- `llvm::SmallVectorTemplateCommon<std::basic_string<char>>::begin()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:277-277. -/
 def «llvm::SmallVectorTemplateCommon<std::basic_string<char>>::begin() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -349,7 +411,7 @@ def «llvm::SmallVectorTemplateCommon<std::basic_string<char>>::begin() #2» (ca
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<std::basic_string<char>>::end()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:279-279. -/
+/-- `llvm::SmallVectorTemplateCommon<std::basic_string<char>>::end()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:279-279. -/
 def «llvm::SmallVectorTemplateCommon<std::basic_string<char>>::end() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -361,7 +423,7 @@ def «llvm::SmallVectorTemplateCommon<std::basic_string<char>>::end() #2» (call
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateBase<std::basic_string<char>>::mallocForGrow(size_t, size_t &)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:376-376. -/
+/-- `llvm::SmallVectorTemplateBase<std::basic_string<char>>::mallocForGrow(size_t, size_t &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:376-376. -/
 def «llvm::SmallVectorTemplateBase<std::basic_string<char>>::mallocForGrow(size_t, size_t &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -375,7 +437,7 @@ def «llvm::SmallVectorTemplateBase<std::basic_string<char>>::mallocForGrow(size
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateBase<std::basic_string<char>>::moveElementsForGrow(class std::basic_string<char> *)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:380-380. -/
+/-- `llvm::SmallVectorTemplateBase<std::basic_string<char>>::moveElementsForGrow(class std::basic_string<char> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:380-380. -/
 def «llvm::SmallVectorTemplateBase<std::basic_string<char>>::moveElementsForGrow(class std::basic_string<char> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -389,7 +451,7 @@ def «llvm::SmallVectorTemplateBase<std::basic_string<char>>::moveElementsForGro
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateBase<std::basic_string<char>>::takeAllocationForGrow(class std::basic_string<char> *, size_t)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:383-383. -/
+/-- `llvm::SmallVectorTemplateBase<std::basic_string<char>>::takeAllocationForGrow(class std::basic_string<char> *, size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:383-383. -/
 def «llvm::SmallVectorTemplateBase<std::basic_string<char>>::takeAllocationForGrow(class std::basic_string<char> *, size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -411,7 +473,7 @@ def «llvm::SmallVectorTemplateBase<std::basic_string<char>>::takeAllocationForG
       pure ())
     pure ())
 
-/-- `std::_Optional_payload<std::basic_string<char>, true, false, false>::_Optional_payload_base(in_place_t, class std::basic_string<char> &&)`, libstdc++/optional:399-399. -/
+/-- `std::_Optional_payload<std::basic_string<char>, true, false, false>::_Optional_payload_base(in_place_t, class std::basic_string<char> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:419-419. -/
 def «std::_Optional_payload<std::basic_string<char>, true, false, false>::_Optional_payload_base(in_place_t, class std::basic_string<char> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -427,7 +489,7 @@ def «std::_Optional_payload<std::basic_string<char>, true, false, false>::_Opti
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> &&, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> &&)`, libstdc++/tuple:290-294. -/
+/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> &&, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:312-316. -/
 def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> &&, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -445,7 +507,7 @@ def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<llvm::SmallString
       pure ())
     pure ())
 
-/-- `std::array<llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>, 2>::data()`, libstdc++/array:279-282. -/
+/-- `std::array<llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>, 2>::data()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/array:287-290. -/
 def «std::array<llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>, 2>::data()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -457,7 +519,7 @@ def «std::array<llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>
       pure ())
     pure ())
 
-/-- `std::array<llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>, 2>::size()`, libstdc++/array:185-187. -/
+/-- `std::array<llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>, 2>::size()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/array:193-195. -/
 def «std::array<llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>, 2>::size()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -469,7 +531,7 @@ def «std::array<llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &&)`, libstdc++/tuple:302-302. -/
+/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:324-324. -/
 def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -486,7 +548,7 @@ def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<llvm::SmallString
       pure ())
     pure ())
 
-/-- `std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &, index_sequence<0UL, 1UL>)`, libstdc++/tuple:2299-2304. -/
+/-- `std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &, index_sequence<0UL, 1UL>)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2917-2922. -/
 def «std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &, index_sequence<0UL, 1UL>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -497,12 +559,12 @@ def «std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm:
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (do let _ ← (do call Fn.«std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> &, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> &)» ([sret] ++ [(← (pure l___f_0 : M Val)), (← ((do call Fn.«std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &)» [(← (pure l___t_1 : M Val))]) : M Val)), (← ((do call Fn.«std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &) #2» [(← (pure l___t_1 : M Val))]) : M Val))])); pure ())
+      (do let _ ← (do call Fn.«std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> &, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> &)» ([sret] ++ [(← (pure l___f_0 : M Val)), (← ((do call Fn.«std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &> > &)» [(← (pure l___t_1 : M Val))]) : M Val)), (← ((do call Fn.«std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &> > &) #2» [(← (pure l___t_1 : M Val))]) : M Val))])); pure ())
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::__copy_move_a(const char *, const char *, char *)`, libstdc++/bits/stl_algobase.h:537-544. -/
+/-- `std::__copy_move_a(const char *, const char *, char *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_algobase.h:495-504. -/
 def «std::__copy_move_a(const char *, const char *, char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -517,7 +579,7 @@ def «std::__copy_move_a(const char *, const char *, char *)» (call : Fn → Li
       pure ())
     pure ())
 
-/-- `std::__miter_base(const char *)`, libstdc++/bits/cpp_type_traits.h:606-608. -/
+/-- `std::__miter_base(const char *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/cpp_type_traits.h:697-699. -/
 def «std::__miter_base(const char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -530,7 +592,7 @@ def «std::__miter_base(const char *)» (call : Fn → List Val → M Val) (fuel
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<class std::basic_string<char> > &&)`, libstdc++/tuple:512-515. -/
+/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<class std::basic_string<char> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:569-572. -/
 def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<class std::basic_string<char> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -545,7 +607,7 @@ def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<std::basic_string
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Tuple_impl(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &&)`, libstdc++/tuple:526-530. -/
+/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Tuple_impl(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:583-587. -/
 def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Tuple_impl(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -560,7 +622,7 @@ def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<std::basic_string
       pure ())
     pure ())
 
-/-- `std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &, index_sequence<0UL>)`, libstdc++/tuple:2299-2304. -/
+/-- `std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &, index_sequence<0UL>)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2917-2922. -/
 def «std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &, index_sequence<0UL>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -571,12 +633,12 @@ def «std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm:
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (do let _ ← (do call Fn.«std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > &)» ([sret] ++ [(← (pure l___f_0 : M Val)), (← ((do call Fn.«std::get(tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &)» [(← (pure l___t_1 : M Val))]) : M Val))])); pure ())
+      (do let _ ← (do call Fn.«std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > &)» ([sret] ++ [(← (pure l___f_0 : M Val)), (← ((do call Fn.«std::get(tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > > > &)» [(← (pure l___t_1 : M Val))]) : M Val))])); pure ())
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::LLJITBuilder *>::_M_head(_Head_base<0, class llvm::orc::LLJITBuilder *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, llvm::orc::LLJITBuilder *>::_M_head(_Head_base<0, class llvm::orc::LLJITBuilder *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, llvm::orc::LLJITBuilder *>::_M_head(_Head_base<0, class llvm::orc::LLJITBuilder *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -589,7 +651,7 @@ def «std::_Head_base<0, llvm::orc::LLJITBuilder *>::_M_head(_Head_base<0, class
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJITBuilder>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::LLJITBuilder> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJITBuilder>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::LLJITBuilder> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJITBuilder>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::LLJITBuilder> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -602,7 +664,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJITBuilder>>::_M_head
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::LLJITBuilder *, std::default_delete<llvm::orc::LLJITBuilder>>::_M_head(const _Tuple_impl<0, class llvm::orc::LLJITBuilder *, struct std::default_delete<class llvm::orc::LLJITBuilder> > &)`, libstdc++/tuple:271-272. -/
+/-- `std::_Tuple_impl<0, llvm::orc::LLJITBuilder *, std::default_delete<llvm::orc::LLJITBuilder>>::_M_head(const _Tuple_impl<0, class llvm::orc::LLJITBuilder *, struct std::default_delete<class llvm::orc::LLJITBuilder> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:293-294. -/
 def «std::_Tuple_impl<0, llvm::orc::LLJITBuilder *, std::default_delete<llvm::orc::LLJITBuilder>>::_M_head(const _Tuple_impl<0, class llvm::orc::LLJITBuilder *, struct std::default_delete<class llvm::orc::LLJITBuilder> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -615,7 +677,7 @@ def «std::_Tuple_impl<0, llvm::orc::LLJITBuilder *, std::default_delete<llvm::o
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::LLJITBuilder *, std::default_delete<llvm::orc::LLJITBuilder>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::LLJITBuilder *, struct std::default_delete<class llvm::orc::LLJITBuilder> > &&)`, libstdc++/tuple:302-302. -/
+/-- `std::_Tuple_impl<0, llvm::orc::LLJITBuilder *, std::default_delete<llvm::orc::LLJITBuilder>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::LLJITBuilder *, struct std::default_delete<class llvm::orc::LLJITBuilder> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:324-324. -/
 def «std::_Tuple_impl<0, llvm::orc::LLJITBuilder *, std::default_delete<llvm::orc::LLJITBuilder>>::_Tuple_impl(_Tuple_impl<0, class llvm::orc::LLJITBuilder *, struct std::default_delete<class llvm::orc::LLJITBuilder> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -632,7 +694,7 @@ def «std::_Tuple_impl<0, llvm::orc::LLJITBuilder *, std::default_delete<llvm::o
       pure ())
     pure ())
 
-/-- `std::tuple<llvm::jitlink::JITLinkMemoryManager *, std::default_delete<llvm::jitlink::JITLinkMemoryManager>>::tuple(class llvm::jitlink::JITLinkMemoryManager *&, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> &&)`, libstdc++/tuple:1344-1347. -/
+/-- `std::tuple<llvm::jitlink::JITLinkMemoryManager *, std::default_delete<llvm::jitlink::JITLinkMemoryManager>>::tuple(class llvm::jitlink::JITLinkMemoryManager *&, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2117-2121. -/
 def «std::tuple<llvm::jitlink::JITLinkMemoryManager *, std::default_delete<llvm::jitlink::JITLinkMemoryManager>>::tuple(class llvm::jitlink::JITLinkMemoryManager *&, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -648,7 +710,7 @@ def «std::tuple<llvm::jitlink::JITLinkMemoryManager *, std::default_delete<llvm
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::MapperJITLinkMemoryManager *, std::default_delete<llvm::orc::MapperJITLinkMemoryManager>>::_M_head(_Tuple_impl<0, class llvm::orc::MapperJITLinkMemoryManager *, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > &)`, libstdc++/tuple:268-269. -/
+/-- `std::_Tuple_impl<0, llvm::orc::MapperJITLinkMemoryManager *, std::default_delete<llvm::orc::MapperJITLinkMemoryManager>>::_M_head(_Tuple_impl<0, class llvm::orc::MapperJITLinkMemoryManager *, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:290-291. -/
 def «std::_Tuple_impl<0, llvm::orc::MapperJITLinkMemoryManager *, std::default_delete<llvm::orc::MapperJITLinkMemoryManager>>::_M_head(_Tuple_impl<0, class llvm::orc::MapperJITLinkMemoryManager *, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -661,7 +723,7 @@ def «std::_Tuple_impl<0, llvm::orc::MapperJITLinkMemoryManager *, std::default_
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -674,7 +736,7 @@ def «std::__get_helper(_Tuple_impl<1UL, struct std::default_delete<class llvm::
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::StringRef &>>::_Head_base(class llvm::support::detail::FormatFunctor<class llvm::StringRef &> &&)`, libstdc++/tuple:200-201. -/
+/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::StringRef &>>::_Head_base(class llvm::support::detail::FormatFunctor<class llvm::StringRef &> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:212-213. -/
 def «std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::StringRef &>>::_Head_base(class llvm::support::detail::FormatFunctor<class llvm::StringRef &> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -689,7 +751,7 @@ def «std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::StringRef &>
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::StringRef &>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > &&)`, libstdc++/tuple:197-197. -/
+/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::StringRef &>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:209-209. -/
 def «std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::StringRef &>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -704,7 +766,7 @@ def «std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::StringRef &>
       pure ())
     pure ())
 
-/-- `std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> &)`, libstdc++/bits/invoke.h:89-98. -/
+/-- `std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/invoke.h:91-100. -/
 def «std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -719,7 +781,7 @@ def «std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::sup
       pure ())
     pure ())
 
-/-- `std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -732,7 +794,7 @@ def «std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::Stri
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<char[]>>::_Tuple_impl()`, libstdc++/tuple:502-504. -/
+/-- `std::_Tuple_impl<1, std::default_delete<char[]>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:559-561. -/
 def «std::_Tuple_impl<1, std::default_delete<char[]>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -746,7 +808,7 @@ def «std::_Tuple_impl<1, std::default_delete<char[]>>::_Tuple_impl()» (call : 
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, char *>::_Head_base()`, libstdc++/tuple:190-191. -/
+/-- `std::_Head_base<0, char *>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:202-203. -/
 def «std::_Head_base<0, char *>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -759,7 +821,7 @@ def «std::_Head_base<0, char *>::_Head_base()» (call : Fn → List Val → M V
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, char *>::_M_head(_Head_base<0, char *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, char *>::_M_head(_Head_base<0, char *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, char *>::_M_head(_Head_base<0, char *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -772,7 +834,7 @@ def «std::_Head_base<0, char *>::_M_head(_Head_base<0, char *> &)» (call : Fn 
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<char[]>>::_M_head(_Tuple_impl<1, struct std::default_delete<char[]> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, std::default_delete<char[]>>::_M_head(_Tuple_impl<1, struct std::default_delete<char[]> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, std::default_delete<char[]>>::_M_head(_Tuple_impl<1, struct std::default_delete<char[]> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -785,7 +847,7 @@ def «std::_Tuple_impl<1, std::default_delete<char[]>>::_M_head(_Tuple_impl<1, s
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, char *>::_M_head(const _Head_base<0, char *> &)`, libstdc++/tuple:236-237. -/
+/-- `std::_Head_base<0, char *>::_M_head(const _Head_base<0, char *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
 def «std::_Head_base<0, char *>::_M_head(const _Head_base<0, char *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -798,7 +860,7 @@ def «std::_Head_base<0, char *>::_M_head(const _Head_base<0, char *> &)» (call
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::TaskDispatcher>>::_Tuple_impl(struct std::default_delete<class llvm::orc::DynamicThreadPoolTaskDispatcher> &&)`, libstdc++/tuple:512-515. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::TaskDispatcher>>::_Tuple_impl(struct std::default_delete<class llvm::orc::DynamicThreadPoolTaskDispatcher> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:569-572. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::TaskDispatcher>>::_Tuple_impl(struct std::default_delete<class llvm::orc::DynamicThreadPoolTaskDispatcher> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -813,7 +875,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::TaskDispatcher>>::_Tupl
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::TaskDispatcher *>::_Head_base(class llvm::orc::TaskDispatcher *&)`, libstdc++/tuple:200-201. -/
+/-- `std::_Head_base<0, llvm::orc::TaskDispatcher *>::_Head_base(class llvm::orc::TaskDispatcher *&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:212-213. -/
 def «std::_Head_base<0, llvm::orc::TaskDispatcher *>::_Head_base(class llvm::orc::TaskDispatcher *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -827,7 +889,7 @@ def «std::_Head_base<0, llvm::orc::TaskDispatcher *>::_Head_base(class llvm::or
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::DynamicThreadPoolTaskDispatcher> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::DynamicThreadPoolTaskDispatcher> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::DynamicThreadPoolTaskDispatcher> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -840,7 +902,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::DynamicThreadPoolTaskDi
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::DynamicThreadPoolTaskDispatcher *, std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>>::_Tuple_impl()`, libstdc++/tuple:280-281. -/
+/-- `std::_Tuple_impl<0, llvm::orc::DynamicThreadPoolTaskDispatcher *, std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:302-303. -/
 def «std::_Tuple_impl<0, llvm::orc::DynamicThreadPoolTaskDispatcher *, std::default_delete<llvm::orc::DynamicThreadPoolTaskDispatcher>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -856,7 +918,7 @@ def «std::_Tuple_impl<0, llvm::orc::DynamicThreadPoolTaskDispatcher *, std::def
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<unsigned long>::_Storage<unsigned long>::_Storage()`, libstdc++/optional:209-209. -/
+/-- `std::_Optional_payload_base<unsigned long>::_Storage<unsigned long>::_Storage()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:208-208. -/
 def «std::_Optional_payload_base<unsigned long>::_Storage<unsigned long>::_Storage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -870,7 +932,7 @@ def «std::_Optional_payload_base<unsigned long>::_Storage<unsigned long>::_Stor
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::DynamicThreadPoolTaskDispatcher *>::_M_head(_Head_base<0, class llvm::orc::DynamicThreadPoolTaskDispatcher *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, llvm::orc::DynamicThreadPoolTaskDispatcher *>::_M_head(_Head_base<0, class llvm::orc::DynamicThreadPoolTaskDispatcher *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, llvm::orc::DynamicThreadPoolTaskDispatcher *>::_M_head(_Head_base<0, class llvm::orc::DynamicThreadPoolTaskDispatcher *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -883,7 +945,7 @@ def «std::_Head_base<0, llvm::orc::DynamicThreadPoolTaskDispatcher *>::_M_head(
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::TaskDispatcher *>::_M_head(_Head_base<0, class llvm::orc::TaskDispatcher *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, llvm::orc::TaskDispatcher *>::_M_head(_Head_base<0, class llvm::orc::TaskDispatcher *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, llvm::orc::TaskDispatcher *>::_M_head(_Head_base<0, class llvm::orc::TaskDispatcher *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -896,7 +958,7 @@ def «std::_Head_base<0, llvm::orc::TaskDispatcher *>::_M_head(_Head_base<0, cla
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::TaskDispatcher>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::TaskDispatcher> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::TaskDispatcher>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::TaskDispatcher> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::TaskDispatcher>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::TaskDispatcher> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -909,7 +971,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::TaskDispatcher>>::_M_he
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<char *>>::_Head_base(class llvm::support::detail::FormatFunctor<char *> &&)`, libstdc++/tuple:200-201. -/
+/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<char *>>::_Head_base(class llvm::support::detail::FormatFunctor<char *> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:212-213. -/
 def «std::_Head_base<0, llvm::support::detail::FormatFunctor<char *>>::_Head_base(class llvm::support::detail::FormatFunctor<char *> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -924,7 +986,7 @@ def «std::_Head_base<0, llvm::support::detail::FormatFunctor<char *>>::_Head_ba
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<char *>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<char *> > &&)`, libstdc++/tuple:197-197. -/
+/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<char *>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<char *> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:209-209. -/
 def «std::_Head_base<0, llvm::support::detail::FormatFunctor<char *>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<char *> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -939,7 +1001,7 @@ def «std::_Head_base<0, llvm::support::detail::FormatFunctor<char *>>::_Head_ba
       pure ())
     pure ())
 
-/-- `std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<char *> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<char *> &)`, libstdc++/bits/invoke.h:89-98. -/
+/-- `std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<char *> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<char *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/invoke.h:91-100. -/
 def «std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<char *> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<char *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -954,7 +1016,7 @@ def «std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::sup
       pure ())
     pure ())
 
-/-- `std::get(tuple<class llvm::support::detail::FormatFunctor<char *> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class llvm::support::detail::FormatFunctor<char *> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class llvm::support::detail::FormatFunctor<char *> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -967,7 +1029,7 @@ def «std::get(tuple<class llvm::support::detail::FormatFunctor<char *> > &)» (
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<const class llvm::StringRef &> &&, class llvm::support::detail::FormatFunctor<class llvm::Twine &> &&)`, libstdc++/tuple:290-294. -/
+/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<const class llvm::StringRef &> &&, class llvm::support::detail::FormatFunctor<class llvm::Twine &> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:312-316. -/
 def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<const class llvm::StringRef &> &&, class llvm::support::detail::FormatFunctor<class llvm::Twine &> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -985,7 +1047,7 @@ def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<const llvm::Strin
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::_Tuple_impl(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &&)`, libstdc++/tuple:302-302. -/
+/-- `std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::_Tuple_impl(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:324-324. -/
 def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<const llvm::StringRef &>, llvm::support::detail::FormatFunctor<llvm::Twine &>>::_Tuple_impl(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1002,7 +1064,7 @@ def «std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<const llvm::Strin
       pure ())
     pure ())
 
-/-- `std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &, index_sequence<0UL, 1UL>)`, libstdc++/tuple:2299-2304. -/
+/-- `std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &, index_sequence<0UL, 1UL>)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2917-2922. -/
 def «std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > >::create_adapters &&, class std::tuple<class llvm::support::detail::FormatFunctor<const class llvm::StringRef &>, class llvm::support::detail::FormatFunctor<class llvm::Twine &> > &, index_sequence<0UL, 1UL>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1018,7 +1080,7 @@ def «std::__apply_impl(struct llvm::formatv_object<class std::tuple<class llvm:
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_head(const _Tuple_impl<0, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)`, libstdc++/tuple:271-272. -/
+/-- `std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_head(const _Tuple_impl<0, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:293-294. -/
 def «std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_head(const _Tuple_impl<0, class llvm::orc::ExecutorProcessControl *, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1031,7 +1093,7 @@ def «std::_Tuple_impl<0, llvm::orc::ExecutorProcessControl *, std::default_dele
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &&)`, libstdc++/tuple:526-530. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:583-587. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1046,7 +1108,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_Head_base(_Head_base<0, class llvm::orc::ExecutorProcessControl *> &&)`, libstdc++/tuple:197-197. -/
+/-- `std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_Head_base(_Head_base<0, class llvm::orc::ExecutorProcessControl *> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:209-209. -/
 def «std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_Head_base(_Head_base<0, class llvm::orc::ExecutorProcessControl *> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1060,7 +1122,7 @@ def «std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_Head_base(_Head_
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_M_head(_Head_base<0, class llvm::orc::ExecutorProcessControl *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_M_head(_Head_base<0, class llvm::orc::ExecutorProcessControl *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_M_head(_Head_base<0, class llvm::orc::ExecutorProcessControl *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1073,7 +1135,7 @@ def «std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_M_head(_Head_bas
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::ExecutorProcessControl> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1086,7 +1148,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>
       pure ())
     pure ())
 
-/-- `llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::release()`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/IntrusiveRefCntPtr.h:231-234. -/
+/-- `llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::release()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/IntrusiveRefCntPtr.h:231-234. -/
 def «llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::release()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1105,7 +1167,7 @@ def «llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::release()» (call : Fn → 
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl()`, libstdc++/tuple:502-504. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:559-561. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1119,7 +1181,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::ExecutorProcessControl>
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_Head_base()`, libstdc++/tuple:190-191. -/
+/-- `std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_Head_base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:202-203. -/
 def «std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1132,7 +1194,7 @@ def «std::_Head_base<0, llvm::orc::ExecutorProcessControl *>::_Head_base()» (c
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &&)`, libstdc++/tuple:526-530. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:583-587. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1147,7 +1209,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_Tup
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::SimpleRemoteEPC *>::_Head_base(_Head_base<0, class llvm::orc::SimpleRemoteEPC *> &&)`, libstdc++/tuple:197-197. -/
+/-- `std::_Head_base<0, llvm::orc::SimpleRemoteEPC *>::_Head_base(_Head_base<0, class llvm::orc::SimpleRemoteEPC *> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:209-209. -/
 def «std::_Head_base<0, llvm::orc::SimpleRemoteEPC *>::_Head_base(_Head_base<0, class llvm::orc::SimpleRemoteEPC *> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1161,7 +1223,7 @@ def «std::_Head_base<0, llvm::orc::SimpleRemoteEPC *>::_Head_base(_Head_base<0,
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::SimpleRemoteEPC *>::_M_head(_Head_base<0, class llvm::orc::SimpleRemoteEPC *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, llvm::orc::SimpleRemoteEPC *>::_M_head(_Head_base<0, class llvm::orc::SimpleRemoteEPC *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, llvm::orc::SimpleRemoteEPC *>::_M_head(_Head_base<0, class llvm::orc::SimpleRemoteEPC *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1174,7 +1236,7 @@ def «std::_Head_base<0, llvm::orc::SimpleRemoteEPC *>::_M_head(_Head_base<0, cl
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::SimpleRemoteEPC> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1187,8 +1249,8 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::SimpleRemoteEPC>>::_M_h
       pure ())
     pure ())
 
-/-- `clang::outOfProcessJITBuilder(const IncrementalExecutorBuilder &)::(lambda)::(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)(const class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &)`, clang/lib/Interpreter/IncrementalExecutor.cpp:351-351. -/
-def «IncrementalExecutor.cpp:clang::outOfProcessJITBuilder(const IncrementalExecutorBuilder &)::(lambda)::(lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)(const class (lambda at llvm-project/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `clang::outOfProcessJITBuilder(const IncrementalExecutorBuilder &)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)(const class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &)`, clang/lib/Interpreter/IncrementalExecutor.cpp:351-351. -/
+def «IncrementalExecutor.cpp:clang::outOfProcessJITBuilder(const IncrementalExecutorBuilder &)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11)(const class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/IncrementalExecutor.cpp:351:11) &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_anon_0 := arg args 1
@@ -1201,7 +1263,7 @@ def «IncrementalExecutor.cpp:clang::outOfProcessJITBuilder(const IncrementalExe
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::jitlink::JITLinkMemoryManager *, struct std::default_delete<class llvm::jitlink::JITLinkMemoryManager> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::jitlink::JITLinkMemoryManager *, struct std::default_delete<class llvm::jitlink::JITLinkMemoryManager> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class llvm::jitlink::JITLinkMemoryManager *, struct std::default_delete<class llvm::jitlink::JITLinkMemoryManager> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1214,7 +1276,7 @@ def «std::__get_helper(_Tuple_impl<0UL, class llvm::jitlink::JITLinkMemoryManag
       pure ())
     pure ())
 
-/-- `std::get(tuple<class llvm::jitlink::JITLinkMemoryManager *, struct std::default_delete<class llvm::jitlink::JITLinkMemoryManager> > &)`, libstdc++/tuple:1802-1804. -/
+/-- `std::get(tuple<class llvm::jitlink::JITLinkMemoryManager *, struct std::default_delete<class llvm::jitlink::JITLinkMemoryManager> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
 def «std::get(tuple<class llvm::jitlink::JITLinkMemoryManager *, struct std::default_delete<class llvm::jitlink::JITLinkMemoryManager> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1227,7 +1289,7 @@ def «std::get(tuple<class llvm::jitlink::JITLinkMemoryManager *, struct std::de
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::IncrementalExecutor *, std::default_delete<clang::IncrementalExecutor>>::_M_head(const _Tuple_impl<0, class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &)`, libstdc++/tuple:271-272. -/
+/-- `std::_Tuple_impl<0, clang::IncrementalExecutor *, std::default_delete<clang::IncrementalExecutor>>::_M_head(const _Tuple_impl<0, class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:293-294. -/
 def «std::_Tuple_impl<0, clang::IncrementalExecutor *, std::default_delete<clang::IncrementalExecutor>>::_M_head(const _Tuple_impl<0, class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1240,7 +1302,7 @@ def «std::_Tuple_impl<0, clang::IncrementalExecutor *, std::default_delete<clan
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::IncrementalExecutor *, std::default_delete<clang::IncrementalExecutor>>::_Tuple_impl(_Tuple_impl<0, class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &&)`, libstdc++/tuple:302-302. -/
+/-- `std::_Tuple_impl<0, clang::IncrementalExecutor *, std::default_delete<clang::IncrementalExecutor>>::_Tuple_impl(_Tuple_impl<0, class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:324-324. -/
 def «std::_Tuple_impl<0, clang::IncrementalExecutor *, std::default_delete<clang::IncrementalExecutor>>::_Tuple_impl(_Tuple_impl<0, class clang::IncrementalExecutor *, struct std::default_delete<class clang::IncrementalExecutor> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1257,7 +1319,7 @@ def «std::_Tuple_impl<0, clang::IncrementalExecutor *, std::default_delete<clan
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<clang::OrcIncrementalExecutor>>::_M_head(_Tuple_impl<1, struct std::default_delete<class clang::OrcIncrementalExecutor> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, std::default_delete<clang::OrcIncrementalExecutor>>::_M_head(_Tuple_impl<1, struct std::default_delete<class clang::OrcIncrementalExecutor> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, std::default_delete<clang::OrcIncrementalExecutor>>::_M_head(_Tuple_impl<1, struct std::default_delete<class clang::OrcIncrementalExecutor> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1270,7 +1332,7 @@ def «std::_Tuple_impl<1, std::default_delete<clang::OrcIncrementalExecutor>>::_
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, clang::OrcIncrementalExecutor *, std::default_delete<clang::OrcIncrementalExecutor>>::_Tuple_impl()`, libstdc++/tuple:280-281. -/
+/-- `std::_Tuple_impl<0, clang::OrcIncrementalExecutor *, std::default_delete<clang::OrcIncrementalExecutor>>::_Tuple_impl()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:302-303. -/
 def «std::_Tuple_impl<0, clang::OrcIncrementalExecutor *, std::default_delete<clang::OrcIncrementalExecutor>>::_Tuple_impl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1286,7 +1348,7 @@ def «std::_Tuple_impl<0, clang::OrcIncrementalExecutor *, std::default_delete<c
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, clang::OrcIncrementalExecutor *>::_M_head(_Head_base<0, class clang::OrcIncrementalExecutor *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, clang::OrcIncrementalExecutor *>::_M_head(_Head_base<0, class clang::OrcIncrementalExecutor *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, clang::OrcIncrementalExecutor *>::_M_head(_Head_base<0, class clang::OrcIncrementalExecutor *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1299,7 +1361,7 @@ def «std::_Head_base<0, clang::OrcIncrementalExecutor *>::_M_head(_Head_base<0,
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateBase<std::basic_string<char>>::uninitialized_move(class std::basic_string<char> *, class std::basic_string<char> *, class std::basic_string<char> *)`, LLVM-23.1.0-Linux-X64/include/llvm/ADT/SmallVector.h:358-360. -/
+/-- `llvm::SmallVectorTemplateBase<std::basic_string<char>>::uninitialized_move(class std::basic_string<char> *, class std::basic_string<char> *, class std::basic_string<char> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:358-360. -/
 def «llvm::SmallVectorTemplateBase<std::basic_string<char>>::uninitialized_move(class std::basic_string<char> *, class std::basic_string<char> *, class std::basic_string<char> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1314,7 +1376,7 @@ def «llvm::SmallVectorTemplateBase<std::basic_string<char>>::uninitialized_move
       pure ())
     pure ())
 
-/-- `std::_Optional_payload_base<std::basic_string<char>>::_Optional_payload_base(in_place_t, class std::basic_string<char> &&)`, libstdc++/optional:124-128. -/
+/-- `std::_Optional_payload_base<std::basic_string<char>>::_Optional_payload_base(in_place_t, class std::basic_string<char> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/optional:123-127. -/
 def «std::_Optional_payload_base<std::basic_string<char>>::_Optional_payload_base(in_place_t, class std::basic_string<char> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1324,14 +1386,14 @@ def «std::_Optional_payload_base<std::basic_string<char>>::_Optional_payload_ba
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«std::_Optional_payload_base<std::basic_string<char>>::_Storage<std::basic_string<char>>::_Storage(in_place_t, class std::basic_string<char> &&)» ([m1] ++ [(← (do let a2 ← temp 1 false; memcpy a2 (← (pure l___tag_0 : M Val)) 1; pure a2)), (← (pure l___args_1 : M Val))]); pure ())
+    (do let _ ← call Fn.«std::_Optional_payload_base<std::basic_string<char>>::_Storage<std::basic_string<char>>::_Storage(in_place_t, class std::basic_string<char> &&)» ([m1] ++ [(← (do let a2 ← temp 1 false; pure (); pure a2)), (← (pure l___args_1 : M Val))]); pure ())
     store (← ptrAdd this (32 : Int)) .bool (← (pure (Val.int 1) : M Val))
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> &&)`, libstdc++/tuple:512-515. -/
+/-- `std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:569-572. -/
 def «std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1346,7 +1408,7 @@ def «std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<const std::basic_
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>>::_Head_base(class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> &&)`, libstdc++/tuple:200-201. -/
+/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>>::_Head_base(class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:212-213. -/
 def «std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>>::_Head_base(class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1361,7 +1423,7 @@ def «std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::SmallString<
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(_Tuple_impl<1, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &&)`, libstdc++/tuple:526-530. -/
+/-- `std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(_Tuple_impl<1, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:583-587. -/
 def «std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<const std::basic_string<char> &>>::_Tuple_impl(_Tuple_impl<1, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1376,7 +1438,7 @@ def «std::_Tuple_impl<1, llvm::support::detail::FormatFunctor<const std::basic_
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> > &&)`, libstdc++/tuple:197-197. -/
+/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:209-209. -/
 def «std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::SmallString<256> &>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1391,7 +1453,7 @@ def «std::_Head_base<0, llvm::support::detail::FormatFunctor<llvm::SmallString<
       pure ())
     pure ())
 
-/-- `std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> &, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> &)`, libstdc++/bits/invoke.h:89-98. -/
+/-- `std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> &, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/invoke.h:91-100. -/
 def «std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &> &, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1407,8 +1469,8 @@ def «std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::sup
       pure ())
     pure ())
 
-/-- `std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &)`, libstdc++/tuple:1802-1804. -/
-def «std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
+def «std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l___t_0 := arg args 0
@@ -1416,12 +1478,12 @@ def «std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::Smal
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do call Fn.«std::__get_helper(_Tuple_impl<0UL, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &)» [(← ((do ptrAdd (← (pure l___t_0 : M Val)) (0 : Int)) : M Val))]) : M Val)))
+      throw (.ret (← ((do call Fn.«std::__get_helper(_Tuple_impl<0UL, class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &> > &)» [(← ((do ptrAdd (← (pure l___t_0 : M Val)) (0 : Int)) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &)`, libstdc++/tuple:1802-1804. -/
-def «std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
+def «std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::SmallString<256> &>, class llvm::support::detail::FormatFunctor<const class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &> > &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l___t_0 := arg args 0
@@ -1429,11 +1491,11 @@ def «std::get(tuple<class llvm::support::detail::FormatFunctor<class llvm::Smal
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do call Fn.«std::__get_helper(_Tuple_impl<1UL, class llvm::support::detail::FormatFunctor<const class std::basic_string<char> &> > &)» [(← ((do ptrAdd (← (pure l___t_0 : M Val)) (0 : Int)) : M Val))]) : M Val)))
+      throw (.ret (← ((do call Fn.«std::__get_helper(_Tuple_impl<1UL, class llvm::support::detail::FormatFunctor<const class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &> > &)» [(← ((do ptrAdd (← (pure l___t_0 : M Val)) (0 : Int)) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `std::__niter_wrap(char *const &, char *)`, libstdc++/bits/stl_algobase.h:337-339. -/
+/-- `std::__niter_wrap(char *const &, char *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator.h:3078-3082. -/
 def «std::__niter_wrap(char *const &, char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1447,7 +1509,7 @@ def «std::__niter_wrap(char *const &, char *)» (call : Fn → List Val → M V
       pure ())
     pure ())
 
-/-- `std::__copy_move_a1(const char *, const char *, char *)`, libstdc++/bits/stl_algobase.h:531-533. -/
+/-- `std::__copy_move_a1(const char *, const char *, char *)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_algobase.h:488-492. -/
 def «std::__copy_move_a1(const char *, const char *, char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1462,33 +1524,7 @@ def «std::__copy_move_a1(const char *, const char *, char *)» (call : Fn → L
       pure ())
     pure ())
 
-/-- `std::__niter_base(const char *)`, libstdc++/bits/stl_algobase.h:315-318. -/
-def «std::__niter_base(const char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l___it_0 ← param (arg args 0) .ptr "__it_0"
-    scope dtor (do
-      throw (.ret (← ((do load (← (pure l___it_0 : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `std::__niter_base(char *)`, libstdc++/bits/stl_algobase.h:315-318. -/
-def «std::__niter_base(char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l___it_0 ← param (arg args 0) .ptr "__it_0"
-    scope dtor (do
-      throw (.ret (← ((do load (← (pure l___it_0 : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Head_base(class llvm::support::detail::FormatFunctor<class std::basic_string<char> > &&)`, libstdc++/tuple:200-201. -/
+/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Head_base(class llvm::support::detail::FormatFunctor<class std::basic_string<char> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:212-213. -/
 def «std::_Head_base<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Head_base(class llvm::support::detail::FormatFunctor<class std::basic_string<char> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1503,7 +1539,7 @@ def «std::_Head_base<0, llvm::support::detail::FormatFunctor<std::basic_string<
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &&)`, libstdc++/tuple:197-197. -/
+/-- `std::_Head_base<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:209-209. -/
 def «std::_Head_base<0, llvm::support::detail::FormatFunctor<std::basic_string<char>>>::_Head_base(_Head_base<0, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1518,7 +1554,7 @@ def «std::_Head_base<0, llvm::support::detail::FormatFunctor<std::basic_string<
       pure ())
     pure ())
 
-/-- `std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > &)`, libstdc++/bits/invoke.h:89-98. -/
+/-- `std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/invoke.h:91-100. -/
 def «std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1533,8 +1569,8 @@ def «std::__invoke(struct llvm::formatv_object<class std::tuple<class llvm::sup
       pure ())
     pure ())
 
-/-- `std::get(tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &)`, libstdc++/tuple:1802-1804. -/
-def «std::get(tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `std::get(tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > > > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2443-2445. -/
+def «std::get(tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > > > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l___t_0 := arg args 0
@@ -1542,11 +1578,11 @@ def «std::get(tuple<class llvm::support::detail::FormatFunctor<class std::basic
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do call Fn.«std::__get_helper(_Tuple_impl<0UL, class llvm::support::detail::FormatFunctor<class std::basic_string<char> > > &)» [(← ((do ptrAdd (← (pure l___t_0 : M Val)) (0 : Int)) : M Val))]) : M Val)))
+      throw (.ret (← ((do call Fn.«std::__get_helper(_Tuple_impl<0UL, class llvm::support::detail::FormatFunctor<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> > > > &)» [(← ((do ptrAdd (← (pure l___t_0 : M Val)) (0 : Int)) : M Val))]) : M Val)))
       pure ())
     pure ())
 
-/-- `std::_Head_base<1, std::default_delete<llvm::orc::LLJITBuilder>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::orc::LLJITBuilder> > &)`, libstdc++/tuple:124-125. -/
+/-- `std::_Head_base<1, std::default_delete<llvm::orc::LLJITBuilder>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::orc::LLJITBuilder> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:136-137. -/
 def «std::_Head_base<1, std::default_delete<llvm::orc::LLJITBuilder>>::_M_head(_Head_base<1, struct std::default_delete<class llvm::orc::LLJITBuilder> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1559,7 +1595,7 @@ def «std::_Head_base<1, std::default_delete<llvm::orc::LLJITBuilder>>::_M_head(
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::LLJITBuilder *>::_M_head(const _Head_base<0, class llvm::orc::LLJITBuilder *> &)`, libstdc++/tuple:236-237. -/
+/-- `std::_Head_base<0, llvm::orc::LLJITBuilder *>::_M_head(const _Head_base<0, class llvm::orc::LLJITBuilder *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:248-249. -/
 def «std::_Head_base<0, llvm::orc::LLJITBuilder *>::_M_head(const _Head_base<0, class llvm::orc::LLJITBuilder *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1572,7 +1608,7 @@ def «std::_Head_base<0, llvm::orc::LLJITBuilder *>::_M_head(const _Head_base<0,
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJITBuilder>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::LLJITBuilder> > &&)`, libstdc++/tuple:526-530. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJITBuilder>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::LLJITBuilder> > &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:583-587. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJITBuilder>>::_Tuple_impl(_Tuple_impl<1, struct std::default_delete<class llvm::orc::LLJITBuilder> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1587,7 +1623,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::LLJITBuilder>>::_Tuple_
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::LLJITBuilder *>::_Head_base(_Head_base<0, class llvm::orc::LLJITBuilder *> &&)`, libstdc++/tuple:197-197. -/
+/-- `std::_Head_base<0, llvm::orc::LLJITBuilder *>::_Head_base(_Head_base<0, class llvm::orc::LLJITBuilder *> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:209-209. -/
 def «std::_Head_base<0, llvm::orc::LLJITBuilder *>::_Head_base(_Head_base<0, class llvm::orc::LLJITBuilder *> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1601,7 +1637,7 @@ def «std::_Head_base<0, llvm::orc::LLJITBuilder *>::_Head_base(_Head_base<0, cl
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<0, llvm::jitlink::JITLinkMemoryManager *, std::default_delete<llvm::jitlink::JITLinkMemoryManager>>::_Tuple_impl(class llvm::jitlink::JITLinkMemoryManager *&, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> &&)`, libstdc++/tuple:290-294. -/
+/-- `std::_Tuple_impl<0, llvm::jitlink::JITLinkMemoryManager *, std::default_delete<llvm::jitlink::JITLinkMemoryManager>>::_Tuple_impl(class llvm::jitlink::JITLinkMemoryManager *&, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> &&)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:312-316. -/
 def «std::_Tuple_impl<0, llvm::jitlink::JITLinkMemoryManager *, std::default_delete<llvm::jitlink::JITLinkMemoryManager>>::_Tuple_impl(class llvm::jitlink::JITLinkMemoryManager *&, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1619,7 +1655,7 @@ def «std::_Tuple_impl<0, llvm::jitlink::JITLinkMemoryManager *, std::default_de
       pure ())
     pure ())
 
-/-- `std::_Head_base<0, llvm::orc::MapperJITLinkMemoryManager *>::_M_head(_Head_base<0, class llvm::orc::MapperJITLinkMemoryManager *> &)`, libstdc++/tuple:233-234. -/
+/-- `std::_Head_base<0, llvm::orc::MapperJITLinkMemoryManager *>::_M_head(_Head_base<0, class llvm::orc::MapperJITLinkMemoryManager *> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:245-246. -/
 def «std::_Head_base<0, llvm::orc::MapperJITLinkMemoryManager *>::_M_head(_Head_base<0, class llvm::orc::MapperJITLinkMemoryManager *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1632,7 +1668,7 @@ def «std::_Head_base<0, llvm::orc::MapperJITLinkMemoryManager *>::_M_head(_Head
       pure ())
     pure ())
 
-/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::MapperJITLinkMemoryManager>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > &)`, libstdc++/tuple:496-497. -/
+/-- `std::_Tuple_impl<1, std::default_delete<llvm::orc::MapperJITLinkMemoryManager>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:553-554. -/
 def «std::_Tuple_impl<1, std::default_delete<llvm::orc::MapperJITLinkMemoryManager>>::_M_head(_Tuple_impl<1, struct std::default_delete<class llvm::orc::MapperJITLinkMemoryManager> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1645,7 +1681,7 @@ def «std::_Tuple_impl<1, std::default_delete<llvm::orc::MapperJITLinkMemoryMana
       pure ())
     pure ())
 
-/-- `llvm::support::detail::FormatFunctor<llvm::StringRef &>::FormatFunctor(FormatFunctor<class llvm::StringRef &> &&)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadicDetails.h:29-29. -/
+/-- `llvm::support::detail::FormatFunctor<llvm::StringRef &>::FormatFunctor(FormatFunctor<class llvm::StringRef &> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadicDetails.h:29-29. -/
 def «llvm::support::detail::FormatFunctor<llvm::StringRef &>::FormatFunctor(FormatFunctor<class llvm::StringRef &> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -1659,7 +1695,7 @@ def «llvm::support::detail::FormatFunctor<llvm::StringRef &>::FormatFunctor(For
       pure ())
     pure ())
 
-/-- `std::__invoke_impl(__invoke_other, struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> &)`, libstdc++/bits/invoke.h:59-61. -/
+/-- `std::__invoke_impl(__invoke_other, struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/invoke.h:61-63. -/
 def «std::__invoke_impl(__invoke_other, struct llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > >::create_adapters &&, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
@@ -1675,7 +1711,7 @@ def «std::__invoke_impl(__invoke_other, struct llvm::formatv_object<class std::
       pure ())
     pure ())
 
-/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > &)`, libstdc++/tuple:1786-1788. -/
+/-- `std::__get_helper(_Tuple_impl<0UL, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > &)`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/tuple:2427-2429. -/
 def «std::__get_helper(_Tuple_impl<0UL, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -1685,33 +1721,6 @@ def «std::__get_helper(_Tuple_impl<0UL, class llvm::support::detail::FormatFunc
   Cpp.body <| scope dtor (do
     scope dtor (do
       throw (.ret (← ((do call Fn.«std::_Tuple_impl<0, llvm::support::detail::FormatFunctor<llvm::StringRef &>>::_M_head(_Tuple_impl<0, class llvm::support::detail::FormatFunctor<class llvm::StringRef &> > &)» [(← (pure l___t_0 : M Val))]) : M Val)))
-      pure ())
-    pure ())
-
-/-- `std::_Head_base<1, std::default_delete<char[]>>::_Head_base()`, libstdc++/tuple:81-82. -/
-def «std::_Head_base<1, std::default_delete<char[]>>::_Head_base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let m1 ← ptrAdd this (0 : Int)
-    memset m1 0 1
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `std::_Head_base<1, std::default_delete<char[]>>::_M_head(_Head_base<1, struct std::default_delete<char[]> > &)`, libstdc++/tuple:124-125. -/
-def «std::_Head_base<1, std::default_delete<char[]>>::_M_head(_Head_base<1, struct std::default_delete<char[]> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l___b_0 := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do ptrAdd (← (pure l___b_0 : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 

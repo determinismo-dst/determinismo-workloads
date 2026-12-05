@@ -20,6 +20,29 @@ CASES = [
         "expected": "`(int) 1` printed once: `a` undeclared after %undo",
     },
     {
+        "name": "undo-does-not-clear-failed-statement",
+        "theorem": "ClangRepl.Session.undo_does_not_clear_pending",
+        "doc": "clang/test/Interpreter/fail.cpp: an input with an error runs nothing. The failed "
+               "input's statement is in CodeGen's module; `%undo` must not leave it to run with "
+               "the next input.",
+        "lines": [PRINTF, 'printf("A\\n"); 1aap = 42;', "%undo", PRINTF],
+        "control": [PRINTF, "1aap = 42;", "%undo", PRINTF],
+        "expect": lambda out, err, rc: "A" not in out,
+        "expected": "the failed input's `A` is not printed",
+    },
+    {
+        "name": "undo-after-failed-input",
+        "theorem": "ClangRepl.Session.undo_after_failed_input",
+        "doc": 'ClangRepl.rst: "The ``%undo`` command undoes the previous input." A failed input '
+               "runs nothing and declares nothing, so `%undo` after it must not remove an earlier "
+               "successful declaration.",
+        "lines": [PRINTF, "a", "%undo", 'printf("still here\\n");'],
+        "control": [PRINTF, "int x = 1;", "%undo", 'printf("still here\\n");'],
+        # `printf` must still be declared after the failed input + undo.
+        "expect": lambda out, err, rc: "still here" in out,
+        "expected": "`printf` still declared: `still here`",
+    },
+    {
         "name": "statement-before-error-runs-later",
         "theorem": "ClangRepl.Session.stmt_before_error_runs_later",
         "doc": "clang/test/Interpreter/fail.cpp: after `1aap = 42; i = 5;` (an error), "

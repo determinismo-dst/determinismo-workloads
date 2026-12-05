@@ -8,7 +8,64 @@ set_option maxHeartbeats 4000000
 namespace Gen
 open Cpp
 
-/-- `llvm::format_provider<char *>::format(char *const &, llvm::raw_ostream &, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatProviders.h:207-214. -/
+/-- `llvm::support::detail::FormatFunctor<const std::basic_string<char> &>::operator()(llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
+def «llvm::support::detail::FormatFunctor<const std::basic_string<char> &>::operator()(llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_S_0 := arg args 1
+  let l_Options_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::format_provider<std::basic_string<char>>::format(const class std::basic_string<char> &, llvm::raw_ostream &, StringRef)» [(← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)), (← (pure l_S_0 : M Val)), (← (do let a1 ← temp 16 false; memcpy a1 (← (pure l_Options_1 : M Val)) 16; pure a1))]) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::support::detail::FormatFunctor<std::basic_string<char>>::operator()(llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
+def «llvm::support::detail::FormatFunctor<std::basic_string<char>>::operator()(llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_S_0 := arg args 1
+  let l_Options_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::format_provider<std::basic_string<char>>::format(const class std::basic_string<char> &, llvm::raw_ostream &, StringRef)» [(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)), (← (pure l_S_0 : M Val)), (← (do let a1 ← temp 16 false; memcpy a1 (← (pure l_Options_1 : M Val)) 16; pure a1))]) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::format_provider<llvm::StringRef>::format(const class llvm::StringRef &, llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h:207-214. -/
+def «llvm::format_provider<llvm::StringRef>::format(const class llvm::StringRef &, llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_V_0 := arg args 0
+  let l_Stream_1 := arg args 1
+  let l_Style_2 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_N_3 ← «local» 8 "N_3"
+      store l_N_3 (.int 8 false) (← ((do load (← (gl_31 call fuel)) (.int 8 false)) : M Val))
+      scope dtor (do
+        if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::StringRef::empty()» ([(← (pure l_Style_2 : M Val))] ++ [])) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::StringRef::getAsInteger(unsigned int, unsigned long &)» ([(← (pure l_Style_2 : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (10 : Int)) : M Val)).toInt)))) : M Val)), (← (pure l_N_3 : M Val))])) : M Val))))) else pure (Val.int 0)) : M Val))) then
+          (do
+            scope dtor (do
+              let _ ← ((do if (← truthy (← ((do if (← truthy (← (pure (Val.int 0) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Style is not a valid integer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "false && \"Style is not a valid integer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (210 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static void llvm::format_provider<llvm::StringRef>::format(const T &, llvm::raw_ostream &, StringRef) [T = llvm::StringRef, Enable = void]"))]) : M Val)) : M Val)
+              pure ())
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_S_4 ← «local» 16 "S_4"
+      memcpy l_S_4 (← (pure l_V_0 : M Val)) 16
+      let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(StringRef)» ([(← (pure l_Stream_1 : M Val))] ++ [(← (do let a1 ← temp 16 false; (do let _ ← (do call Fn.«llvm::StringRef::substr(size_t, size_t)» ([(← (pure l_S_4 : M Val)), a1] ++ [(← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)), (← ((do load (← (pure l_N_3 : M Val)) (.int 8 false)) : M Val))])); pure ()); pure a1))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::format_provider<char *>::format(char *const &, llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h:207-214. -/
 def «llvm::format_provider<char *>::format(char *const &, llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -20,12 +77,12 @@ def «llvm::format_provider<char *>::format(char *const &, llvm::raw_ostream &, 
   Cpp.body <| scope dtor (do
     scope dtor (do
       let l_N_3 ← «local» 8 "N_3"
-      store l_N_3 (.int 8 false) (← ((do load (← (global "_ZN4llvm9StringRef4nposE" 8)) (.int 8 false)) : M Val))
+      store l_N_3 (.int 8 false) (← ((do load (← (gl_31 call fuel)) (.int 8 false)) : M Val))
       scope dtor (do
         if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::StringRef::empty()» ([(← (pure l_Style_2 : M Val))] ++ [])) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::StringRef::getAsInteger(unsigned int, unsigned long &)» ([(← (pure l_Style_2 : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (10 : Int)) : M Val)).toInt)))) : M Val)), (← (pure l_N_3 : M Val))])) : M Val))))) else pure (Val.int 0)) : M Val))) then
           (do
             scope dtor (do
-              let _ ← ((do if (← truthy (← ((do if (← truthy (← (pure (Val.int 0) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Style is not a valid integer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "false && \"Style is not a valid integer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static void llvm::format_provider<char *>::format(const T &, llvm::raw_ostream &, StringRef) [T = char *, Enable = void]"))]) : M Val)) : M Val)
+              let _ ← ((do if (← truthy (← ((do if (← truthy (← (pure (Val.int 0) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Style is not a valid integer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "false && \"Style is not a valid integer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (210 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static void llvm::format_provider<char *>::format(const T &, llvm::raw_ostream &, StringRef) [T = char *, Enable = void]"))]) : M Val)) : M Val)
               pure ())
             pure ())
         else
@@ -37,7 +94,7 @@ def «llvm::format_provider<char *>::format(char *const &, llvm::raw_ostream &, 
       pure ())
     pure ())
 
-/-- `llvm::support::detail::FormatFunctor<const llvm::StringRef &>::operator()(llvm::raw_ostream &, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
+/-- `llvm::support::detail::FormatFunctor<const llvm::StringRef &>::operator()(llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
 def «llvm::support::detail::FormatFunctor<const llvm::StringRef &>::operator()(llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -51,7 +108,7 @@ def «llvm::support::detail::FormatFunctor<const llvm::StringRef &>::operator()(
       pure ())
     pure ())
 
-/-- `llvm::support::detail::FormatFunctor<llvm::Twine &>::operator()(llvm::raw_ostream &, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
+/-- `llvm::support::detail::FormatFunctor<llvm::Twine &>::operator()(llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadicDetails.h:66-73. -/
 def «llvm::support::detail::FormatFunctor<llvm::Twine &>::operator()(llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
@@ -65,21 +122,19 @@ def «llvm::support::detail::FormatFunctor<llvm::Twine &>::operator()(llvm::raw_
       pure ())
     pure ())
 
-/-- `std::operator==(const move_iterator<class std::basic_string<char> *> &, const move_iterator<class std::basic_string<char> *> &)`, libstdc++/bits/stl_iterator.h:1747-1750. -/
-def «std::operator==(const move_iterator<class std::basic_string<char> *> &, const move_iterator<class std::basic_string<char> *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
+/-- `std::move_iterator<std::basic_string<char> *>::base()`, /opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_iterator.h:1527-1530. -/
+def «std::move_iterator<std::basic_string<char> *>::base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
   let sret := Val.null
-  let l___x_0 := arg args 0
-  let l___y_1 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«std::move_iterator<std::basic_string<char> *>::base()» ([(← (pure l___x_0 : M Val))] ++ [])) : M Val); let b ← ((do call Fn.«std::move_iterator<std::basic_string<char> *>::base()» ([(← (pure l___y_1 : M Val))] ++ [])) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::format_provider<llvm::SmallString<256>>::format(const class llvm::SmallString<256> &, llvm::raw_ostream &, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatProviders.h:207-214. -/
+/-- `llvm::format_provider<llvm::SmallString<256>>::format(const class llvm::SmallString<256> &, llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h:207-214. -/
 def «llvm::format_provider<llvm::SmallString<256>>::format(const class llvm::SmallString<256> &, llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -91,12 +146,12 @@ def «llvm::format_provider<llvm::SmallString<256>>::format(const class llvm::Sm
   Cpp.body <| scope dtor (do
     scope dtor (do
       let l_N_3 ← «local» 8 "N_3"
-      store l_N_3 (.int 8 false) (← ((do load (← (global "_ZN4llvm9StringRef4nposE" 8)) (.int 8 false)) : M Val))
+      store l_N_3 (.int 8 false) (← ((do load (← (gl_31 call fuel)) (.int 8 false)) : M Val))
       scope dtor (do
         if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::StringRef::empty()» ([(← (pure l_Style_2 : M Val))] ++ [])) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::StringRef::getAsInteger(unsigned int, unsigned long &)» ([(← (pure l_Style_2 : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (10 : Int)) : M Val)).toInt)))) : M Val)), (← (pure l_N_3 : M Val))])) : M Val))))) else pure (Val.int 0)) : M Val))) then
           (do
             scope dtor (do
-              let _ ← ((do if (← truthy (← ((do if (← truthy (← (pure (Val.int 0) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Style is not a valid integer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "false && \"Style is not a valid integer\"")), (← (pure (Val.int (0 : Int)) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← (strLit "static void llvm::format_provider<llvm::SmallString<256>>::format(const T &, llvm::raw_ostream &, StringRef) [T = llvm::SmallString<256>, Enable = void]"))]) : M Val)) : M Val)
+              let _ ← ((do if (← truthy (← ((do if (← truthy (← (pure (Val.int 0) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Style is not a valid integer"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "false && \"Style is not a valid integer\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (210 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "static void llvm::format_provider<llvm::SmallString<256>>::format(const T &, llvm::raw_ostream &, StringRef) [T = llvm::SmallString<256>, Enable = void]"))]) : M Val)) : M Val)
               pure ())
             pure ())
         else
@@ -108,7 +163,7 @@ def «llvm::format_provider<llvm::SmallString<256>>::format(const class llvm::Sm
       pure ())
     pure ())
 
-/-- `llvm::format_provider<llvm::Twine>::format(const Twine &, llvm::raw_ostream &, StringRef)`, LLVM-23.1.0-Linux-X64/include/llvm/Support/FormatProviders.h:222-225. -/
+/-- `llvm::format_provider<llvm::Twine>::format(const Twine &, llvm::raw_ostream &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatProviders.h:222-225. -/
 def «llvm::format_provider<llvm::Twine>::format(const Twine &, llvm::raw_ostream &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
@@ -120,18 +175,6 @@ def «llvm::format_provider<llvm::Twine>::format(const Twine &, llvm::raw_ostrea
   Cpp.body <| scope dtor (do
     scope dtor (do
       let _ ← (fullExpr dtor ((do call Fn.«llvm::format_provider<std::basic_string<char>>::format(const class std::basic_string<char> &, llvm::raw_ostream &, StringRef)» [(← ((do let t1 ← temp 32 false; (do (do let _ ← (do call (Fn.ext "_ZNK4llvm5Twine3strB5cxx11Ev") ([(← (pure l_V_0 : M Val)), t1] ++ [])); pure ()); pushTemp { obj := t1, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t1) : M Val)), (← (pure l_Stream_1 : M Val)), (← (do let a2 ← temp 16 false; memcpy a2 (← (pure l_Style_2 : M Val)) 16; pure a2))]) : M Val))
-      pure ())
-    pure ())
-
-/-- `std::move_iterator<std::basic_string<char> *>::base()`, libstdc++/bits/stl_iterator.h:1543-1546. -/
-def «std::move_iterator<std::basic_string<char> *>::base()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
       pure ())
     pure ())
 

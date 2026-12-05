@@ -6,8 +6,8 @@ tested in Lean is about the code Clang compiles, not about a reading of it.
 
 It translates all of clang-repl's own code (`clang/tools/clang-repl` and `clang/lib/Interpreter`
 with its headers, at `llvmorg-23.1.0`) and every function of the C++ standard library and of
-LLVM's ADT and Support headers that this code reaches: 4,891 functions, 274 of them clang-repl's,
-3,093 from libstdc++, 1,524 from LLVM's headers, about 100,000 lines of Lean. Everything else
+LLVM's ADT and Support headers that this code reaches: 4,946 functions, 274 of them clang-repl's,
+3,148 from libstdc++ (GCC 15.2), 1,524 from LLVM's headers, about 100,000 lines of Lean. Everything else
 (Clang's parser, Sema, CodeGen, LLVM's JIT: compiled libraries, not headers) is *external*: a call
 to it goes to a model given with the run, or stops the run.
 
@@ -61,12 +61,63 @@ What is not proved: the agreement for every sequence (the hand replica's `refcou
 transferred). That is a simulation proof over the byte-level heap, the next step; the exhaustive
 comparison above is the evidence for it so far.
 
+## Corrections found while proving
+
+The translated REPL reached its driver loop and exposed front-end/back-end corrections, now in
+`gen.py` (and the runtime templates it emits):
+
+- **Empty-class assignment.** Assigning an empty class (for example `std::allocator` in
+  `__alloc_on_move`) was lowered to a one-byte `memcpy`, which overwrites the first byte of an
+  enclosing object's pointer under the empty-base optimization. `gen.py` now emits a no-op for an
+  empty record.
+- **Named locals and `sret` as full-expression temporaries.** Clang's cleanup list contains a
+  named local and the return object alongside real temporaries. Emitting `pushTemp` for them
+  destroyed a `std::unique_ptr` before its first use and reset the line editor's
+  `std::optional<std::string>` before the driver checked it. `gen.py` skips `pushTemp` for
+  `l_*` locals and for `sret`; the scope/`pushCleanup` and the caller own those.
+- **Trivial destructors.** The front end passes `unit` where a trivial destructor has no function;
+  `callPtr` now treats that as a no-op instead of a fault.
+- **Bitfields.** A `storeBits` may be the first write to an uninitialized byte; an `undef` byte
+  now contributes zero bits instead of stopping the run.
+
+`Gen/` is regenerated from the pinned source by the fixed translator (native Clang 23.1.0,
+`--target=x86_64-unknown-linux-gnu` with libstdc++ 15.2); see the macOS recipe below.
+
+Still open in the front end: static data that Clang does not put in an initializer expression is
+handled for the constant families the REPL reaches (`std::integral_constant`'s values and the two
+`npos` constants, in `CONST_INIT`); a general constant evaluator for every header `static
+constexpr` is the next step.
+
 ## Running it
 
     R=/path/to/LLVM-23.1.0-Linux-X64 ./build-tool.sh          # the front end, against the release
     R=... S=/path/to/llvm-project OUT=ir ./extract.sh         # the resolved form of every source
     python3 gen.py ir/*.json --out ../lean/Gen                # the Lean
     cd ../lean && lake build Gen value-diff && .lake/build/bin/value-diff 4
+
+On macOS there is no 23.1.0 release archive; build Clang 23.1.0 natively and use the build tree.
+The extraction target is Linux x86_64 with libstdc++, so install a cross sysroot rather than using
+Apple's libc++:
+
+    brew install messense/macos-cross-toolchains/x86_64-unknown-linux-gnu
+    TC=/opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain
+    SYS=$TC/x86_64-unknown-linux-gnu/sysroot
+    cmake -S llvm-project/llvm -B llvm-project/build -G Ninja \
+      -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS=clang \
+      -DLLVM_TARGETS_TO_BUILD=AArch64 -DLLVM_BUILD_LLVM_DYLIB=OFF \
+      -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF
+    ninja -C llvm-project/build clang clangTooling llvm-config
+    R=llvm-project/build CXX=/usr/bin/clang++ \
+      SYSTEM_LIBS="-L/opt/homebrew/lib -lz -lzstd -lcurses -lxml2" ./build-tool.sh
+    R=llvm-project/build S=llvm-project OUT=ir \
+      EXTRA_INC="--target=x86_64-unknown-linux-gnu --sysroot=$SYS \
+        -I$TC/x86_64-unknown-linux-gnu/include/c++/15.2.0 \
+        -I$TC/x86_64-unknown-linux-gnu/include/c++/15.2.0/x86_64-unknown-linux-gnu \
+        -Illvm-project/build/tools/clang/include -Illvm-project/clang/include \
+        -Illvm-project/llvm/include -resource-dir $PWD/llvm-project/build/lib/clang/23 \
+        -Wno-invalid-constexpr -Wno-unknown-attributes -Wno-deprecated-builtins" \
+      ./extract.sh
+    python3 gen.py ir/*.json --out ../lean/Gen
 
 `../lean/Gen/coverage.json` lists every function: its file and lines, and any construct the
 generator did not translate (none at this commit).

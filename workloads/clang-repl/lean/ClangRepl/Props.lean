@@ -13,6 +13,10 @@ Each property quotes the documentation it checks:
   an input with an error runs nothing; what an input prints comes from that input.
 - `undo`: ClangRepl.rst, "The ``%undo`` command undoes the previous input." After `%undo`, the
   declared names are those declared before the previous input (blank lines are not inputs).
+- `undo-error`: a failed input ran nothing and declared nothing, so `%undo` right after it must
+  leave the lookup names as they were; it must not remove an earlier successful input.
+- `undo-pending`: a statement before an error is part of the failed input (`atomic`); `%undo`
+  must clear it too, so a later input must not run that failed statement.
 - `refcount`: ClangRepl.rst, "In case of objects, the ``Value`` class provides reference-counted
   memory management." No `Value` operation touches freed storage.
 
@@ -50,13 +54,22 @@ def isErr : Line → Bool
 def check (only : String) (lines : List String) : Option (String × String) := Id.run do
   let mut s : S := { interp := start }
   let mut lastBefore : Option (List String) := none
+  let mut prevFailed := false
+  let mut namesBeforePrev := names s.interp.lookup
+  let mut failedEffects : List String := []
+  let mut undidFailed := false
   for l in lines do
     let before := s.out.length
     let items := oracle s.interp.lookup l
     let isCode := l != undoCmd
+    let beforeNames := names s.interp.lookup
     let s' := feed oracle s l
     let new := s'.out.drop before
     let failed := new.any isErr
+    if only == "undo-error" && l == undoCmd && prevFailed &&
+        names s'.interp.lookup != namesBeforePrev then
+      return some ("undo-error",
+        s!"after a failed input, %undo changed the declarations from {namesBeforePrev} to {names s'.interp.lookup}")
     if isCode && only == "recover" && Interp.noReject items && !Interp.hasError items && failed then
       return some ("recover", s!"`{l}` is accepted by Clang but failed")
     if isCode && only == "atomic" then
@@ -64,6 +77,12 @@ def check (only : String) (lines : List String) : Option (String × String) := I
         if let .out t := o then
           if !(ownOutput items).contains t then
             return some ("atomic", s!"`{l}` printed {repr t}, which is not its own")
+    if isCode && only == "undo-pending" && !failed && undidFailed then
+      for o in new do
+        if let .out t := o then
+          if failedEffects.contains t then
+            return some ("undo-pending",
+              s!"`{l}` printed {repr t}, from a previous failed input after %undo")
     if l == undoCmd then
       if !failed then
         if let some before := lastBefore then
@@ -72,6 +91,16 @@ def check (only : String) (lines : List String) : Option (String × String) := I
       lastBefore := none
     else if l != "" && !failed then
       lastBefore := some (names s.interp.lookup)
+    prevFailed := failed
+    namesBeforePrev := beforeNames
+    if l == undoCmd then
+      if !failedEffects.isEmpty then undidFailed := true
+    else if failed then
+      failedEffects := ownOutput items
+      undidFailed := false
+    else if isCode then
+      failedEffects := []
+      undidFailed := false
     s := s'
   return none
 

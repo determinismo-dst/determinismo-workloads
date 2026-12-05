@@ -1,3 +1,4 @@
+import Diff.UndoRefine7
 import Diff.UndoRefine6
 import Diff.UndoRefine5
 import Diff.UndoRefine4
@@ -173,3 +174,4 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.spine_singleton
 #print axioms Diff.spine_cons_of_tail
 #print axioms Diff.buildNodes_spine
+#print axioms Diff.buildList_links_spine

@@ -15,9 +15,20 @@ import sys
 from cases import CASES
 
 
-def run(binary, lines):
-    p = subprocess.run([binary], input="\n".join(lines) + "\n%quit\n", capture_output=True,
-                       text=True, errors="replace", timeout=120)
+def run(binary, lines, timeout=120):
+    try:
+        p = subprocess.run([binary], input="\n".join(lines) + "\n%quit\n", capture_output=True,
+                           text=True, errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired as e:
+        # A hang is a result too: no exit code, with whatever was written so far.
+        out = e.stdout or ""
+        err = e.stderr or ""
+        if isinstance(out, bytes):
+            out = out.decode("utf-8", "replace")
+        if isinstance(err, bytes):
+            err = err.decode("utf-8", "replace")
+        out = out.replace("clang-repl...   ", "").replace("clang-repl> ", "")
+        return out, err, None
     # The line editor writes its prompts to stdout when stdin is not a terminal.
     out = p.stdout.replace("clang-repl...   ", "").replace("clang-repl> ", "")
     return out, p.stderr, p.returncode
@@ -30,8 +41,9 @@ def main():
     for c in CASES:
         if only and c["name"] not in only:
             continue
-        out, err, rc = run(binary, c["lines"])
-        cout, cerr, crc = run(binary, c["control"])
+        timeout = c.get("timeout", 120)
+        out, err, rc = run(binary, c["lines"], timeout)
+        cout, cerr, crc = run(binary, c["control"], timeout)
         ok = c["expect"](out, err, rc)
         cok = c.get("control_expect", c["expect"])(cout, cerr, crc)
         verdict = "CONTROL FAILED" if not cok else ("NOT REPRODUCED" if ok else "CONFIRMED")

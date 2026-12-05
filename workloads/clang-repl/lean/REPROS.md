@@ -161,6 +161,26 @@ x
 Seen: `(_BitInt(17)) @0x16d9e6170`, then `(int) 1`. Expected: `(_BitInt(17)) 1`, then
 `(int) 1`. Control: `(long long)x` → `(long long) 1`, then `(int) 1`.
 
+- [ ] **C26: an unclosed `{` at the end of an input hangs the REPL forever**
+  In incremental mode an input ends with `tok::annot_repl_input_end`, not `tok::eof`
+  (`PPLexerChange.cpp`). `ParseCompoundStatementBody` loops while the token is not `}` and not
+  `eof`, and `ParseStatementOrDeclaration` diagnoses `expected expression` without consuming the
+  end token, so the parser turns forever. When the error limit is reached the fatal line is printed
+  and output stops, but the loop keeps spinning at 100% CPU; `}` and `%quit` are never read
+  because the driver is still inside `ParseAndExecute`.
+
+```
+int f() {
+1
+```
+
+Seen: 19 lines `<<< inputs >>>:1:1: error: expected expression`, then
+`fatal error: too many errors emitted, stopping now [-ferror-limit=]`, then no output and no
+exit (must be killed; sampled stack in `Parser::ParseCompoundStatementBody`). Expected: the
+parse error is reported and the next input prints `(int) 1`, exit 0. Control:
+`int f() { return 1; }` then `1` → `(int) 1`, exit 0. The sibling loops for `struct S {` and
+`namespace N {` hang the same way.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -207,6 +207,22 @@ CASES = [
         "expected": "`gp()` returns 42 after undo (or a diagnostic instead of wrong code)",
     },
     {
+        "name": "unclosed-brace-hangs-repl",
+        "theorem": "ClangRepl.BraceHang.bodyRun_replEnd",
+        "doc": "An input that opens a compound statement without closing it (`int f() {`) ends at "
+               "`tok::annot_repl_input_end`. `ParseCompoundStatementBody` loops while the token "
+               "is not `}` and not `eof`, and `ParseStatementOrDeclaration` diagnoses `expected "
+               "expression` without consuming it, so the parser spins forever: 19 `expected "
+               "expression` lines, the fatal error-limit line, then 100% CPU and silence. `%quit` is never read "
+               "because the driver is still inside `ParseAndExecute`.",
+        "lines": ["int f() {", "1"],
+        "control": ["int f() { return 1; }", "1"],
+        "timeout": 3,
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the parse error is reported and the next input prints `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

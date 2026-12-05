@@ -231,3 +231,8 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.RuntimeProps.c24_undo_keeps_code
 #print axioms ClangRepl.RuntimeProps.c24_reuse_garbage
 #print axioms ClangRepl.RuntimeProps.c24_reuse_crash
+#print axioms ClangRepl.BraceHang.bodyRun_replEnd
+#print axioms ClangRepl.BraceHang.bodyRun_replEnd_ne_none
+#print axioms ClangRepl.BraceHang.spins_after_error_limit
+#print axioms ClangRepl.BraceHang.unbounded_diagnostics
+#print axioms ClangRepl.BraceHang.brace_line_action

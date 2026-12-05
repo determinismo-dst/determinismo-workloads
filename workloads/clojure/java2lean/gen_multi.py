@@ -56,6 +56,13 @@ SUITE = {
     "clojure.lang.LispReader.VarReader": {"<init>/0", "invoke/4"},
     "clojure.lang.LispReader.UnreadableReader": {"<init>/0", "invoke/4"},
     "clojure.lang.LispReader.UnmatchedDelimiterReader": {"<init>/0", "invoke/4"},
+    "clojure.lang.Compiler.LiteralExpr": {"<init>/0", "eval/0"},
+    "clojure.lang.Compiler.NilExpr": {"<init>/0", "val/0"},
+    "clojure.lang.Compiler.BooleanExpr": {"<init>/1", "val/0"},
+    "clojure.lang.Compiler.StringExpr": {"<init>/1", "val/0"},
+    "clojure.lang.Compiler.EmptyExpr": {"<init>/1", "eval/0"},
+    "clojure.lang.Compiler.KeywordExpr": {"<init>/1", "val/0"},
+    "clojure.lang.Compiler.NumberExpr": {"<init>/1", "val/0"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -224,6 +231,10 @@ class Multi:
         key = f"{owner}/{name}"
         if key == "clojure.lang.PersistentList/EMPTY":
             return "pure (Value.lst [])"
+        if key == "clojure.lang.RT/T":
+            return "pure (Value.bool true)"
+        if key == "clojure.lang.RT/F":
+            return "pure (Value.bool false)"
         if key == "clojure.lang.LispReader/THE_VAR":
             return 'pure (Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "var"), ("_hasheq", Value.long 0), ("_meta", Value.nil), ("_str", Value.nil)])' 
         if key == "clojure.lang.PersistentArrayMap/EMPTY":
@@ -298,6 +309,8 @@ class Multi:
                 return "pure Value.nil"
             if owner == "clojure.lang.LazilyPersistentVector" and name == "create":
                 return do_block(binds + [f"Clj.vecFrom {names[0]}"])
+            if owner == "clojure.lang.Compiler" and name == "registerConstant":
+                return "pure (Value.long 0)"
             self.externals.append(f"static {owner}/{name}")
             return do_block(binds + [f'Clj.externalV "unmodeled static: {owner}/{name}"'])
         if kind == "constructor":
@@ -504,6 +517,22 @@ class Multi:
         lines.extend(indent(body, 4).splitlines())
         return "\n".join(lines) + "\n"
 
+    def ordered_info(self):
+        out, seen = [], set()
+
+        def visit(ci):
+            if ci.name in seen:
+                return
+            sup = self.class_info(ci.super) if ci.super else None
+            if sup is not None:
+                visit(sup)
+            seen.add(ci.name)
+            out.append(ci)
+
+        for ci in self.info:
+            visit(ci)
+        return out
+
     def emit(self):
         lines = ["import Clj"]
         if self.class_info("clojure.lang.Var") is not None or self.ns == "KeywordGen":
@@ -528,8 +557,8 @@ class Multi:
             lines.append(f"def PersistentVector_EMPTY_NODE : Value := Value.jobj {lq(node)} [(\"edit\", Value.nil), (\"array\", Value.jarray (List.replicate 32 Value.nil))]")
             lines.append(f"def PersistentVector_EMPTY : Value := Value.jobj {lq(pv.name)} [(\"cnt\", Value.long 0), (\"shift\", Value.long 5), (\"root\", PersistentVector_EMPTY_NODE), (\"tail\", Value.jarray []), (\"_meta\", Value.nil)]")
             lines.append("")
-        # Constructors and `<Class>_new` for every translated class.
-        for ci in self.info:
+        # Constructors and `<Class>_new` for every translated class, superclasses first.
+        for ci in self.ordered_info():
             for n, m in ci.methods:
                 if m.get("constructor"):
                     lines.append(self.method_text(n, m, ci))
@@ -542,8 +571,8 @@ class Multi:
                 lines.append(f"  | {len(m['params'])} => {n} call this args")
             lines.append("  | _ => pure this")
             lines.append("")
-        # Other methods.
-        for ci in self.info:
+        # Other methods, superclasses first.
+        for ci in self.ordered_info():
             for n, m in ci.methods:
                 if not m.get("constructor"):
                     lines.append(self.method_text(n, m, ci))
@@ -662,6 +691,35 @@ class Multi:
                  '  let m3 := bindV m (fun v => call v "assoc" [Value.str "a", Value.long 7])',
                  '  row "assoc-replace-count" (bindV m3 (fun v => call v "count" []))',
                  '  row "assoc-replace-val" (bindV m3 (fun v => call v "valAt" [Value.str "a"]))']
+        return "\n".join(lines) + "\n"
+
+    def compiler_analyzer_main(self):
+        ns = self.ns
+        lines = [f"import {ns}", "import Clj.Render", "", "open Clj", "",
+                 "def run1 (r : Run Value) : String := match r with",
+                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
+                 "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
+                 "  | .ok v => f v", "  | .error e => .error e", "",
+                 "def row (label : String) (r : Run Value) : IO Unit :=",
+                 '  IO.println (label ++ " => " ++ run1 r)', "",
+                 "def main : IO Unit := do",
+                 f"  let call := {ns}.javaCall 100",
+                 '  let nilx := ' + ns + '.NilExpr_new call []',
+                 '  row "nil-eval" (bindV nilx (fun v => call v "eval" []))',
+                 '  let tru := ' + ns + '.BooleanExpr_new call [Value.bool true]',
+                 '  row "true-eval" (bindV tru (fun v => call v "eval" []))',
+                 '  let fls := ' + ns + '.BooleanExpr_new call [Value.bool false]',
+                 '  row "false-eval" (bindV fls (fun v => call v "eval" []))',
+                 '  let stx := ' + ns + '.StringExpr_new call [Value.str "hi"]',
+                 '  row "string-eval" (bindV stx (fun v => call v "eval" []))',
+                 '  let emx := ' + ns + '.EmptyExpr_new call [Value.lst []]',
+                 '  row "empty-list-eval" (bindV emx (fun v => call v "eval" []))',
+                 '  let emv := ' + ns + '.EmptyExpr_new call [Value.vec []]',
+                 '  row "empty-vector-eval" (bindV emv (fun v => call v "eval" []))',
+                 '  let kx := ' + ns + '.KeywordExpr_new call [Value.kw "a"]',
+                 '  row "keyword-eval" (bindV kx (fun v => call v "eval" []))',
+                 '  let nx := ' + ns + '.NumberExpr_new call [Value.long 42]',
+                 '  row "number-eval" (bindV nx (fun v => call v "eval" []))']
         return "\n".join(lines) + "\n"
 
     def reader_macros_main(self):
@@ -787,10 +845,11 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--ns", default="ListGen")
     ap.add_argument("--main", default=None)
-    ap.add_argument("--suite", choices=["list", "map", "vector", "var", "reader-macros"], default="list")
+    ap.add_argument("--suite", choices=["list", "map", "vector", "var", "reader-macros", "compiler-analyzer"], default="list")
     args = ap.parse_args()
     main_name = args.main or {"map": "MainMap", "vector": "MainVector",
-                              "var": "MainVar", "reader-macros": "MainReaderMacros"}.get(args.suite, "MainList")
+                              "var": "MainVar", "reader-macros": "MainReaderMacros",
+                              "compiler-analyzer": "MainCompilerAnalyzer"}.get(args.suite, "MainList")
     irs = []
     for p in args.ir:
         with open(p) as f:
@@ -801,7 +860,8 @@ def main():
         main_lean = (m.map_main() if args.suite == "map" else
                      m.vector_main() if args.suite == "vector" else
                      m.var_main() if args.suite == "var" else
-                     m.reader_macros_main() if args.suite == "reader-macros" else m.main())
+                     m.reader_macros_main() if args.suite == "reader-macros" else
+                     m.compiler_analyzer_main() if args.suite == "compiler-analyzer" else m.main())
         os.makedirs(args.out, exist_ok=True)
         with open(os.path.join(args.out, f"{args.ns}.lean"), "w") as f:
             f.write(gen)

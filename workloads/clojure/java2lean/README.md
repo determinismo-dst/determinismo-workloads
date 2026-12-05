@@ -123,6 +123,15 @@ kernel), not a mechanical translation of `Var`'s `ThreadLocal<Frame>` or `Namesp
 `ConcurrentHashMap`; the read-only Var/Namespace methods above are translated from Java. `RT`'s
 static state is still partial.
 
+## Compiler analyzer (first slice)
+
+`gen_multi.py --suite compiler-analyzer` translates the first classes of `Compiler.java`'s
+analyzer from its attributed AST: `LiteralExpr` (`eval` via virtual `val`), `NilExpr`,
+`BooleanExpr`, `StringExpr`, `KeywordExpr`, `NumberExpr` and `EmptyExpr`. The superclass-first
+ordering in the back end now handles `KeywordExpr` appearing before `LiteralExpr` in source.
+`tests/compiler_analyzer_diff.py` instantiates the real package-private classes (the runner is
+in `package clojure.lang`) and compares `eval`/`val` results: 8/8 agree.
+
 ## Not yet
 
 Interfaces beyond the translated list classes, `Vector`/`Map` (arrays, hash structures), static

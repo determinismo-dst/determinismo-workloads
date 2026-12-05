@@ -38,6 +38,9 @@ name = "VarGen"
 [[lean_lib]]
 name = "ReaderMacrosGen"
 
+[[lean_lib]]
+name = "CompilerAnalyzerGen"
+
 [[lean_exe]]
 name = "total-model"
 root = "MainTotal"
@@ -97,3 +100,7 @@ root = "MainReaderIO"
 [[lean_exe]]
 name = "reader-state-model"
 root = "MainReaderState"
+
+[[lean_exe]]
+name = "compiler-analyzer-model"
+root = "MainCompilerAnalyzer"

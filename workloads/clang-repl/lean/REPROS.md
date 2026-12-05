@@ -55,6 +55,9 @@ failed input's pending module is `Diff/Seam.lean` `c14_generated_pending_kept`.
   `Undo` removes the PTU's module (Interpreter.cpp 667-691) but the global object's destructor
   registration survives; at `Interpreter::~Interpreter` the removed JIT code is called (SIGSEGV).
   An empty user-provided destructor is enough; a trivial `struct S { int x; }` does not crash.
+  The same dangling registration appears for global arrays (`S a[2]`, SIGILL), virtual
+  destructors (SIGSEGV), and function-local statics after undoing both the function and the call
+  (SIGILL).
 
 ```
 struct S { ~S() {} }; S s;
@@ -65,6 +68,20 @@ struct S { ~S() {} }; S s;
 Seen: SIGSEGV, no `(int) 1`. Expected: the REPL survives and prints `(int) 1` (whether the
 destructor runs at undo or is discarded). Control: the same declaration without `%undo` exits 0
 and prints `(int) 1`.
+
+- [ ] **C21: a valid `thread_local` input is accepted, then the JIT cannot materialize it**
+  `thread_local int t = 1; t` parses and Sema accepts it, but materialization fails with
+  `Symbols not found: [ ___emutls_get_address ]`; the value line prints nothing. A plain `int t`
+  control works.
+
+```
+thread_local int t = 1; t
+1
+```
+
+Seen: JIT error on stdout/stderr and only `(int) 1` from the next input. Expected: `(int) 1`
+for `t`, then `(int) 1`, or a compile-time unsupported-feature diagnostic instead of a link
+failure.
 
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on

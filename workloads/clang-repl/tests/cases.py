@@ -134,6 +134,54 @@ CASES = [
         "expected": "the REPL survives and prints `(int) 1`",
     },
     {
+        "name": "undo-global-array-destructor-crash",
+        "theorem": "ClangRepl.RuntimeProps.c20_undo_creates_dangling",
+        "doc": "Same dangling-destructor class as C20, array and virtual forms: undo removes the "
+               "array's PTU but leaves its element/destructor registrations; at exit the removed "
+               "JIT code runs (SIGILL for an array, SIGSEGV for a virtual destructor).",
+        "lines": ["struct S { ~S() {} }; S a[2];", "%undo", "1"],
+        "control": ["struct S { ~S() {} }; S a[2];", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the REPL survives and prints `(int) 1`",
+    },
+    {
+        "name": "undo-virtual-destructor-crash",
+        "theorem": "ClangRepl.RuntimeProps.c20_undo_creates_dangling",
+        "doc": "C20 with a virtual destructor; the undone module's vtable/destructor is still "
+               "registered and called at interpreter destruction.",
+        "lines": ["struct S { virtual ~S() {} }; S s;", "%undo", "1"],
+        "control": ["struct S { virtual ~S() {} }; S s;", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the REPL survives and prints `(int) 1`",
+    },
+    {
+        "name": "undo-static-local-destructor-crash",
+        "theorem": "ClangRepl.RuntimeProps.c20_undo_creates_dangling",
+        "doc": "C20 through a function-local static: after `f()` constructs the static, undoing "
+               "the function declaration and the call leaves the static destructor registration "
+               "pointing at removed code (SIGILL at exit).",
+        "lines": ["struct S { ~S() {} }; int f(){ static S s; return 1; }", "f()", "%undo",
+                  "%undo", "1"],
+        "control": ["struct S { ~S() {} }; int f(){ static S s; return 1; }", "f()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.count("(int) 1") >= 2,
+        "control_expect": lambda out, err, rc: rc == 0 and out.count("(int) 1") >= 2,
+        "expected": "the REPL survives, `f()` and `1` both print `(int) 1`",
+    },
+    {
+        "name": "thread-local-jit-failure",
+        "theorem": "ClangRepl.Session.thread_local_jit_failure",
+        "doc": "A valid `thread_local` input is accepted by Sema but the JIT fails to materialize "
+               "it (`Symbols not found: [ ___emutls_get_address ]`); the value line prints nothing. "
+               "A non-thread-local control works.",
+        "lines": ["thread_local int t = 1; t", "1"],
+        "control": ["int t = 1; t", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.count("(int) 1") >= 2,
+        "control_expect": lambda out, err, rc: rc == 0 and out.count("(int) 1") >= 2,
+        "expected": "`t` prints `(int) 1`, then `(int) 1`",
+    },
+    {
         "name": "uncaught-throw-aborts-repl",
         "theorem": "ClangRepl.Session.uncaught_throw_aborts",
         "doc": "A top-level `throw` with no handler terminates the process through libc++abi "

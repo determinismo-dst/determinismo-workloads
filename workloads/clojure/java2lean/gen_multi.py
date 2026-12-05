@@ -90,7 +90,8 @@ SUITE = {
     "clojure.lang.Compiler.ThrowExpr": {"<init>/1"},
     "clojure.lang.Compiler.TryExpr": {"<init>/5", "emit/3"},
     "clojure.lang.Compiler.TryExpr.Parser": {"<init>/0", "parse/2"},
-    "clojure.lang.Compiler.LetFnExpr": {"<init>/2"},
+    "clojure.lang.Compiler.LetFnExpr": {"<init>/2", "emit/3"},
+    "clojure.lang.Compiler.TryExpr.CatchClause": {"<init>/3"},
     "clojure.lang.Compiler.DefExpr": {"<init>/8", "emit/3"},
     "clojure.lang.Compiler.LetFnExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.ThrowExpr.Parser": {"<init>/0", "parse/2"},
@@ -488,6 +489,17 @@ class Multi:
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "munge":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"pure {names[0]}"])
+        if kind in ("virtual", "interface") and name == "emit" and (
+                owner == "clojure.lang.Compiler.ObjExpr" or (e.get("recv") or {}).get("type") == "clojure.lang.Compiler.ObjExpr"):
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + ['Clj.ARun.asmInvoke "initEmit" []'])
+        if kind in ("virtual", "interface") and name == "emitLetFnInits":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + ['Clj.ARun.asmInvoke "emitLetFnInits" []'])
+        if name == "getName" and len(args) == 0 and (
+                owner == "java.lang.Class" or (e.get("recv") or {}).get("type") == "java.lang.Class"):
+            tgt = self.expr(e.get("recv"), env, ci) if e.get("recv") else "pure this"
+            return do_block([f"let r ← ({tgt})", "pure (Value.str (Clj.valueString r))"])
         if kind in ("virtual", "interface") and name == "emitVar" and len(args) == 2:
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + ['Clj.ARun.asmInvoke "emitVar" []'])
@@ -1391,6 +1403,11 @@ class Multi:
                 for n, m in ms:
                     lines.append(f"      | {len(m['params'])} => some ({n} call recv args)")
                 lines.append("      | _ => none")
+        if self.class_info("clojure.lang.Compiler.ObjExpr") is not None:
+            lines.append('  | "clojure.lang.Compiler.ObjExpr", "emit" =>')
+            lines.append('      some (Clj.ARun.asmInvoke "initEmit" [])')
+            lines.append('  | "clojure.lang.Compiler.ObjExpr", "emitLetFnInits" =>')
+            lines.append('      some (Clj.ARun.asmInvoke "emitLetFnInits" [])')
         if self.class_info("clojure.lang.Compiler.FnExpr") is not None:
             lines.append('  | "clojure.lang.Compiler.FnExpr", "eval" =>')
             lines.append('      some (pure (Value.jobj "clj.lean.FnExprClosure" [("expr", recv), ("env", Value.vec [])]))')
@@ -1572,6 +1589,26 @@ class Multi:
                  '  row "try-emit-eval" (do',
                  '    let t ← ' + ns + '.ConstantExpr_new call [Value.str "v"]',
                  '    let e ← ' + ns + '.TryExpr_new call [t, Value.vec [], Value.nil, Value.long 1, Value.long 2]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "try-catch-emit-eval" (do',
+                 '    let t ← ' + ns + '.ConstantExpr_new call [Value.str "v"]',
+                 '    let symv := Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "e")]',
+                 '    let lb ← ' + ns + '.LocalBinding_new call [Value.long 3, symv, Value.nil, Value.nil, Value.bool false, Value.nil]',
+                 '    let h ← ' + ns + '.StringExpr_new call [Value.str "h"]',
+                 '    let cc ← ' + ns + '.CatchClause_new call [Value.str "java.lang.Exception", lb, h]',
+                 '    let e ← ' + ns + '.TryExpr_new call [t, Value.vec [cc], Value.nil, Value.long 1, Value.long 2]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "letfn-emit-eval" (do',
+                 '    let init ← ' + ns + '.ObjExpr_new call [Value.nil]',
+                 '    let symv := Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "f")]',
+                 '    let lb ← ' + ns + '.LocalBinding_new call [Value.long 1, symv, Value.nil, init, Value.bool false, Value.nil]',
+                 '    let bi ← ' + ns + '.BindingInit_new call [lb, init]',
+                 '    let body ← ' + ns + '.ConstantExpr_new call [Value.str "v"]',
+                 '    let e ← ' + ns + '.LetFnExpr_new call [Value.vec [bi], body]',
                  '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
                  '    let cs ← Clj.ARun.asmCalls',
                  '    pure (Value.vec (cs.map Value.str)))',

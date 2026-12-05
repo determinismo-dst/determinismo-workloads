@@ -123,6 +123,26 @@ def main : IO Unit := do
     let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
     let cs ← Clj.ARun.asmCalls
     pure (Value.vec (cs.map Value.str)))
+  row "try-catch-emit-eval" (do
+    let t ← CompilerAnalyzeGen.ConstantExpr_new call [Value.str "v"]
+    let symv := Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "e")]
+    let lb ← CompilerAnalyzeGen.LocalBinding_new call [Value.long 3, symv, Value.nil, Value.nil, Value.bool false, Value.nil]
+    let h ← CompilerAnalyzeGen.StringExpr_new call [Value.str "h"]
+    let cc ← CompilerAnalyzeGen.CatchClause_new call [Value.str "java.lang.Exception", lb, h]
+    let e ← CompilerAnalyzeGen.TryExpr_new call [t, Value.vec [cc], Value.nil, Value.long 1, Value.long 2]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "letfn-emit-eval" (do
+    let init ← CompilerAnalyzeGen.ObjExpr_new call [Value.nil]
+    let symv := Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "f")]
+    let lb ← CompilerAnalyzeGen.LocalBinding_new call [Value.long 1, symv, Value.nil, init, Value.bool false, Value.nil]
+    let bi ← CompilerAnalyzeGen.BindingInit_new call [lb, init]
+    let body ← CompilerAnalyzeGen.ConstantExpr_new call [Value.str "v"]
+    let e ← CompilerAnalyzeGen.LetFnExpr_new call [Value.vec [bi], body]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
   row "nil-emit-eval" (do
     let e ← CompilerAnalyzeGen.NilExpr_new call []
     let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]

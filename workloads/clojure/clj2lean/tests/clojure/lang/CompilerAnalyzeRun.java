@@ -152,6 +152,11 @@ public final class CompilerAnalyzeRun {
         }
 
         @Override
+        public void visitTryCatchBlock(Label start, Label end, Label handler, String type) {
+            calls.add("visitTryCatchBlock nil nil nil " + type);
+        }
+
+        @Override
         public void visitLocalVariable(String name, String descriptor, String signature,
                                        Label start, Label end, int index) {
             calls.add("visitLocalVariable " + name + " " + descriptor + " "
@@ -181,6 +186,42 @@ public final class CompilerAnalyzeRun {
         public void emitVar(GeneratorAdapter gen, Var v) {
             calls.add("emitVar");
         }
+
+        @Override
+        public void emit(Compiler.C context, Compiler.ObjExpr objx, GeneratorAdapter gen) {
+            calls.add("initEmit");
+        }
+
+        @Override
+        public void emitLetFnInits(GeneratorAdapter gen, Compiler.ObjExpr objx, IPersistentSet letFnLocals) {
+            calls.add("emitLetFnInits");
+        }
+    }
+
+    static void emitTryCatchRow(String label) {
+        Recorder r = new Recorder();
+        RecObj objx = new RecObj(r.calls);
+        Compiler.LocalBinding lb = new Compiler.LocalBinding(
+                3, Symbol.intern("e"), null, null, false, null);
+        Compiler.TryExpr.CatchClause cc = new Compiler.TryExpr.CatchClause(
+                Exception.class, lb, new Compiler.StringExpr("h"));
+        Compiler.TryExpr e = new Compiler.TryExpr(new Compiler.ConstantExpr("v"),
+                PersistentVector.create(cc), null, 1, 2);
+        e.emit(Compiler.C.EVAL, objx, r);
+        row(label, PersistentVector.create(r.calls.toArray(new String[0])));
+    }
+
+    static void emitLetFnRow(String label) {
+        Recorder r = new Recorder();
+        RecObj init = new RecObj(r.calls);
+        RecObj objx = new RecObj(r.calls);
+        Compiler.LocalBinding lb = new Compiler.LocalBinding(
+                1, Symbol.intern("f"), null, init, false, null);
+        Compiler.LetFnExpr e = new Compiler.LetFnExpr(
+                PersistentVector.create(new Compiler.BindingInit(lb, init)),
+                new Compiler.ConstantExpr("v"));
+        e.emit(Compiler.C.EVAL, objx, r);
+        row(label, PersistentVector.create(r.calls.toArray(new String[0])));
     }
 
     static void emitRow(String label, Compiler.Expr e, Compiler.C context) {
@@ -327,6 +368,8 @@ public final class CompilerAnalyzeRun {
         Compiler.Expr tryExpr = new Compiler.TryExpr(new Compiler.ConstantExpr("v"),
                 PersistentVector.EMPTY, null, 1, 2);
         emitRow("try-emit-eval", tryExpr, Compiler.C.EVAL);
+        emitTryCatchRow("try-catch-emit-eval");
+        emitLetFnRow("letfn-emit-eval");
         emitRow("nil-emit-eval", new Compiler.NilExpr(), Compiler.C.EVAL);
         emitRow("nil-emit-statement", new Compiler.NilExpr(), Compiler.C.STATEMENT);
         emitRow("string-emit-eval", new Compiler.StringExpr("hi"), Compiler.C.EVAL);

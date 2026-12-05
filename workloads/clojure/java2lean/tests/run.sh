@@ -26,10 +26,18 @@ python3 gen.py --ir "$tmp/util.json" --out ../clj2lean/lean \
 # Symbol: the first class the reader needs, over Util's equality/hash.
 tool/run.sh "$CLOJURE_HOME/src/jvm/clojure/lang/Symbol.java" "$tmp/symbol.json"
 python3 gen.py --ir "$tmp/symbol.json" --out ../clj2lean/lean \
-  --methods '<init>/2,intern/2,intern/1,getName/0,getNamespace/0,equals/1,hashCode/0,toString/0,meta/0' \
+  --methods '<init>/2,intern/2,intern/1,getName/0,getNamespace/0,equals/1,hashCode/0,hasheq/0,toString/0,meta/0' \
   --ns SymbolGen --suite symbol --main MainSymbol
 
-(cd ../clj2lean/lean && lake build java-model util-model symbol-model)
+# Keyword: its constructor and methods over Symbol/Murmur3; the static intern table is not
+# modelled yet, so the differential constructs a Keyword from an interned Symbol.
+tool/run.sh "$CLOJURE_HOME/src/jvm/clojure/lang/Keyword.java" "$tmp/keyword.json"
+python3 gen.py --ir "$tmp/keyword.json" --out ../clj2lean/lean \
+  --methods '<init>/1,hashCode/0,hasheq/0,toString/0,getNamespace/0,getName/0' \
+  --ns KeywordGen --suite keyword --main MainKeyword
+
+(cd ../clj2lean/lean && lake build java-model util-model symbol-model keyword-model)
 CLOJURE_CP="$CLOJURE_CP" python3 tests/java_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/util_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/symbol_diff.py
+CLOJURE_CP="$CLOJURE_CP" python3 tests/keyword_diff.py

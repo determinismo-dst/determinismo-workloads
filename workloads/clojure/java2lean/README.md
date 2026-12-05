@@ -46,10 +46,12 @@ dispatch (`this.key()`), and `create` exercises `new` and constructor field writ
 ```
 java2lean: translated 6 methods of clojure.lang.MapEntry
 java2lean: translated 5 methods of clojure.lang.Util
-java2lean: translated 9 methods of clojure.lang.Symbol
+java2lean: translated 10 methods of clojure.lang.Symbol
+java2lean: translated 6 methods of clojure.lang.Keyword
 java: all 2 cases agree
 util: all 17 cases agree
-symbol: all 10 cases agree
+symbol: all 12 cases agree
+keyword: all 5 cases agree
 ```
 
 The Util slice translates `equals`, `identical`, `hash`, `hashCombine` and `isInteger`. That
@@ -59,10 +61,17 @@ control flow. The differential includes strings, longs, doubles, null, hash valu
 `hashCombine` edge values.
 
 The Symbol slice translates the constructor, both `intern` arities, `getName`, `getNamespace`,
-`equals`, `hashCode`, `toString` and `meta`. It exercises cross-module static calls into
-`Util` (`Util.equals`, `Util.hash`, `Util.hashCombine`), string operations (`indexOf`,
-`substring`, `equals`, `hashCode`), `instanceof`/casts, and a cached mutable field (`_str`). The
-differential includes both intern forms, namespaces, equality, and hash codes.
+`equals`, `hashCode`, `hasheq`, `toString` and `meta`. It exercises cross-module static calls
+into `Util` (`Util.equals`, `Util.hash`, `Util.hashCombine`), Murmur3 (`hasheq`), string
+operations (`indexOf`, `substring`, `equals`, `hashCode`), `instanceof`/casts, and a cached
+mutable field (`_str`). The differential includes both intern forms, namespaces, equality, and
+both hash forms.
+
+The Keyword slice translates the constructor, `hashCode`, `hasheq`, `toString`, `getName` and
+`getNamespace`, with cross-module virtual dispatch into Symbol and the Murmur3 hash core. The
+static intern table (a `ConcurrentHashMap` of weak references) is not modelled yet; the
+differential builds a Keyword from an interned Symbol, which is the same value `Keyword.intern`
+returns.
 
 ## Not yet
 

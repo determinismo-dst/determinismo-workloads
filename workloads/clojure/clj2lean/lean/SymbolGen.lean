@@ -58,9 +58,17 @@ def Symbol_toString (call : Value → String → List Value → Run Value) (this
                   let a0 ← (do
                     let a0 ← (Clj.jfield this "ns")
                     let a1 ← (pure (Value.str "/"))
-                    Clj.strConcat a0 a1)
+                    let x := a0
+                    let y := a1
+                    let xs ← (match x with | Value.str _ => pure x | .jobj _ _ => call x "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure x)
+                    let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure y)
+                    Clj.strConcat xs ys)
                   let a1 ← (Clj.jfield this "name")
-                  Clj.strConcat a0 a1)
+                  let x := a0
+                  let y := a1
+                  let xs ← (match x with | Value.str _ => pure x | .jobj _ _ => call x "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure x)
+                  let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure y)
+                  Clj.strConcat xs ys)
                 Clj.jset this "_str" v)
               Clj.jfield this "_str"
           else
@@ -205,6 +213,32 @@ def Symbol_hashCode (call : Value → String → List Value → Run Value) (this
         UtilGen.Util_hash call [a0])
       UtilGen.Util_hashCombine call [a0, a1]
 
+def Symbol_hasheq (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.Symbol/hasheq" args.length)
+  else
+    do
+      let c ← (do
+        let a0 ← (Clj.jfield this "_hasheq")
+        let a1 ← (pure (Value.long 0))
+        pure (Value.bool (Clj.identicalV a0 a1)))
+      let b ← Clj.asBool c
+      if b then
+        do
+          let this ← (do
+            let v ← (do
+              let a0 ← (do
+                let a0 ← (Clj.jfield this "name")
+                Clj.murmurHashUnencodedCharsV a0)
+              let a1 ← (do
+                let a0 ← (Clj.jfield this "ns")
+                UtilGen.Util_hash call [a0])
+              UtilGen.Util_hashCombine call [a0, a1])
+            Clj.jset this "_hasheq" v)
+          Clj.jfield this "_hasheq"
+      else
+        Clj.jfield this "_hasheq"
+
 def Symbol_meta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then
     .error (.arity "clojure.lang.Symbol/meta" args.length)
@@ -224,6 +258,7 @@ def javaCall (fuel : Nat) (recv : Value) (name : String) (args : List Value) : R
           | "clojure.lang.Symbol", "getName" => Symbol_getName call recv args
           | "clojure.lang.Symbol", "equals" => Symbol_equals call recv args
           | "clojure.lang.Symbol", "hashCode" => Symbol_hashCode call recv args
+          | "clojure.lang.Symbol", "hasheq" => Symbol_hasheq call recv args
           | "clojure.lang.Symbol", "meta" => Symbol_meta call recv args
           | _, "equals" =>
               match args with

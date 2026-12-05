@@ -16,7 +16,7 @@ its Java source by javac's attributed AST, lowered to Lean objects, and agrees w
 its constructor, fields, virtual calls and static factory. `clojure.lang.Util`'s kernel slice
 (`equals`, `identical`, `hash`, `hashCombine`, `isInteger`) is translated and agrees on 17
 cases, including 32-bit arithmetic, `instanceof` and virtual JDK calls. `Symbol` is translated
-over `Util` and agrees on 10 cases (interning, names/namespaces, equality, hash, string cache).
+over `Util` and agrees on 12 cases (interning, names/namespaces, equality, both hashes, string cache); `Keyword` agrees on 5 (names, hash/hasheq, printing) over Murmur3.
 That is M1; Keyword/Var/RT/collections and the reader/analyzer/compiler are next.
 
 ## The layers
@@ -38,7 +38,7 @@ That is M1; Keyword/Var/RT/collections and the reader/analyzer/compiler are next
    interfaces, virtual dispatch, arrays, exceptions and class initialization. **Done:** the front
    end and `clojure.lang.MapEntry` (fields, constructors, virtual/static calls, `new`) with a
    JVM differential. **Done:** `MapEntry` (2 cases) and `Util`'s
-   `equals`/`identical`/`hash`/`hashCombine`/`isInteger` (17 cases) and `Symbol` (10 cases).
+   `equals`/`identical`/`hash`/`hashCombine`/`isInteger` (17 cases), `Symbol` (12) and `Keyword` (5).
    **Next:** Keyword, Var/Namespace/RT and the collections, then the reader. Gate: the same public
    operations return the same values on the Lean model and on the JVM for a generated corpus.
 2. **M2 — Reader.** Translate `LispReader`, `LineNumberingPushbackReader` and the small I/O

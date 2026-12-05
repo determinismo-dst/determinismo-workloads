@@ -167,6 +167,10 @@ class Gen:
         if kind == "static":
             if owner == "clojure.lang.Util" and name in ("equals", "identical", "hash", "hashCombine", "isInteger"):
                 return do_block(binds + [f"UtilGen.Util_{name} call [{', '.join(names)}]"])
+            if owner == "clojure.lang.Murmur3" and name == "hashUnencodedChars":
+                return do_block(binds + [f"Clj.murmurHashUnencodedCharsV {names[0]}"])
+            if owner == "clojure.lang.Murmur3" and name == "hashInt":
+                return do_block(binds + [f"Clj.murmurHashIntV {names[0]}"])
             n, m = self.method(name, len(args))
             if m is not None and owner == self.cname:
                 return do_block(binds + [f"{n} [{', '.join(names)}]"])
@@ -226,7 +230,12 @@ class Gen:
                   "RIGHT_SHIFT": "Clj.intShr"}[op]
             return do_block(binds + [f"{fn} {a} {b}"])
         if op == "PLUS" and t == "java.lang.String":
-            return do_block(binds + [f"Clj.strConcat {a} {b}"])
+            # Java string concatenation calls toString on the non-string side.
+            gen = [f"let x := {a}", f"let y := {b}",
+                   "let xs ← (match x with | Value.str _ => pure x | .jobj _ _ => call x \"toString\" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then \"true\" else \"false\")) | Value.nil => pure (Value.str \"null\") | _ => pure x)",
+                   "let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y \"toString\" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then \"true\" else \"false\")) | Value.nil => pure (Value.str \"null\") | _ => pure y)",
+                   "Clj.strConcat xs ys"]
+            return do_block(binds + gen)
         raise Unsupported(f"binary {op} of type {t} at line {e.get('line')}")
 
     def unary(self, e, env):
@@ -349,8 +358,10 @@ class Gen:
 
     def emit(self):
         lines = ["import Clj"]
-        if self.ns == "SymbolGen":
+        if self.ns in ("SymbolGen",):
             lines.append("import UtilGen")
+        if self.ns == "KeywordGen":
+            lines += ["import UtilGen", "import SymbolGen"]
         lines += ["", "set_option linter.unusedVariables false", "",
                   f"namespace {self.ns}", "", "open Clj", ""]
         ctors = [(n, m) for n, m in self.methods if m.get("constructor")]
@@ -374,6 +385,8 @@ class Gen:
         lines.append("  | n + 1 =>")
         lines.append("      let call := javaCall n")
         lines.append("      match recv with")
+        if self.ns == "KeywordGen":
+            lines.append('      | .jobj "clojure.lang.Symbol" _ => SymbolGen.javaCall fuel recv name args')
         lines.append("      | .jobj cls _ =>")
         lines.append("          match cls, name with")
         for n, m in self.methods:
@@ -456,12 +469,34 @@ class Gen:
                  '  row "a-name" (bindV a (fun v => call v "getName" []))',
                  '  row "a-ns" (bindV a (fun v => call v "getNamespace" []))',
                  '  row "a-hash" (bindV a (fun v => call v "hashCode" []))',
+                 '  row "a-hasheq" (bindV a (fun v => call v "hasheq" []))',
                  '  row "a-equals-a" (bindV a (fun x => bindV a (fun y => call x "equals" [y])))',
                  '  row "a-equals-b" (bindV a (fun x => bindV b (fun y => call x "equals" [y])))',
                  '  row "nsname-toString" (bindV nsname (fun v => call v "toString" []))',
                  '  row "nsname-name" (bindV nsname (fun v => call v "getName" []))',
                  '  row "nsname-ns" (bindV nsname (fun v => call v "getNamespace" []))',
-                 '  row "nsname-hash" (bindV nsname (fun v => call v "hashCode" []))']
+                 '  row "nsname-hash" (bindV nsname (fun v => call v "hashCode" []))',
+                 '  row "nsname-hasheq" (bindV nsname (fun v => call v "hasheq" []))']
+        return "\n".join(lines) + "\n"
+
+    def keyword_main(self):
+        ns = self.ns
+        lines = [f"import {ns}", "import Clj.Render", "", "open Clj", "",
+                 "def run1 (r : Run Value) : String := match r with",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
+                 "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
+                 "  | .ok v => f v", "  | .error e => .error e", "",
+                 "def row (label : String) (r : Run Value) : IO Unit :=",
+                 '  IO.println (label ++ " => " ++ run1 r)', "",
+                 "def main : IO Unit := do",
+                 f"  let call := {ns}.javaCall 100",
+                 f'  let symR := SymbolGen.Symbol_intern_2 call [Value.str "ns", Value.str "name"]',
+                 f"  let kw := bindV symR (fun s => {ns}.Keyword_new call [s])",
+                 '  row "toString" (bindV kw (fun v => call v "toString" []))',
+                 '  row "getName" (bindV kw (fun v => call v "getName" []))',
+                 '  row "getNamespace" (bindV kw (fun v => call v "getNamespace" []))',
+                 '  row "hashCode" (bindV kw (fun v => call v "hashCode" []))',
+                 '  row "hasheq" (bindV kw (fun v => call v "hasheq" []))']
         return "\n".join(lines) + "\n"
 
     def util_main(self):
@@ -518,20 +553,23 @@ def main():
     ap.add_argument("--methods", default=None,
                     help="comma-separated name/arity list; only these methods are translated")
     ap.add_argument("--ns", default="JavaGen")
-    ap.add_argument("--suite", choices=["mapentry", "util", "symbol"], default="mapentry")
+    ap.add_argument("--suite", choices=["mapentry", "util", "symbol", "keyword"], default="mapentry")
     ap.add_argument("--main", default=None)
     args = ap.parse_args()
     with open(args.ir) as f:
         ir = json.load(f)
     only = set(args.methods.split(",")) if args.methods else None
     g = Gen(ir, only, args.ns)
-    main_name = args.main or {"util": "MainUtil", "symbol": "MainSymbol"}.get(args.suite, "MainJava")
+    main_name = args.main or {"util": "MainUtil", "symbol": "MainSymbol",
+                              "keyword": "MainKeyword"}.get(args.suite, "MainJava")
     try:
         gen = g.emit()
         if args.suite == "util":
             main_lean = g.util_main()
         elif args.suite == "symbol":
             main_lean = g.symbol_main()
+        elif args.suite == "keyword":
+            main_lean = g.keyword_main()
         else:
             main_lean = g.main([[1, "a"], [None, 2]])
         os.makedirs(args.out, exist_ok=True)

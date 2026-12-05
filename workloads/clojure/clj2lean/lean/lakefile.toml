@@ -1,6 +1,6 @@
 name = "clj2lean"
 version = "0.1.0"
-defaultTargets = ["total-model", "set-model", "java-model", "util-model", "symbol-model"]
+defaultTargets = ["total-model", "set-model", "java-model", "util-model", "symbol-model", "keyword-model"]
 
 [[lean_lib]]
 name = "Clj"
@@ -19,6 +19,9 @@ name = "UtilGen"
 
 [[lean_lib]]
 name = "SymbolGen"
+
+[[lean_lib]]
+name = "KeywordGen"
 
 [[lean_exe]]
 name = "total-model"
@@ -39,3 +42,7 @@ root = "MainUtil"
 [[lean_exe]]
 name = "symbol-model"
 root = "MainSymbol"
+
+[[lean_exe]]
+name = "keyword-model"
+root = "MainKeyword"

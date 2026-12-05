@@ -20,11 +20,13 @@ public final class SymbolRun {
         row("a-name", a.getName());
         row("a-ns", a.getNamespace());
         row("a-hash", a.hashCode());
+        row("a-hasheq", a.hasheq());
         row("a-equals-a", a.equals(a));
         row("a-equals-b", a.equals(b));
         row("nsname-toString", nsname.toString());
         row("nsname-name", nsname.getName());
         row("nsname-ns", nsname.getNamespace());
         row("nsname-hash", nsname.hashCode());
+        row("nsname-hasheq", nsname.hasheq());
     }
 }

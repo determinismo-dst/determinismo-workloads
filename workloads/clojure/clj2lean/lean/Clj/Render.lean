@@ -32,5 +32,6 @@ partial def render : Value → String
         (xs.map (fun (k, v) => render k ++ " " ++ render v)) ++ "}"
   | .closure id _ => "#<fn " ++ toString id ++ ">"
   | .jobj cls _ => "#<" ++ cls ++ ">"
+  | .jarray xs => "#array[" ++ String.intercalate " " (xs.map render) ++ "]"
 
 end Clj

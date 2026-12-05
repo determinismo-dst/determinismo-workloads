@@ -18,14 +18,15 @@ its constructor, fields, virtual calls and static factory. `clojure.lang.Util`'s
 cases, including 32-bit arithmetic, `instanceof` and virtual JDK calls. `Symbol` is translated
 over `Util` and agrees on 12 cases (interning, names/namespaces, equality, both hashes, string cache); `Keyword` agrees on 5 (names, hash/hasheq, printing) over Murmur3; the first multi-class chain
 (`Obj`/`ASeq`/`Cons`/`PersistentList`/nested `EmptyList`) agrees on 12 list operations with
-super dispatch and static `EMPTY`.
+super dispatch and static `EMPTY`; `PersistentArrayMap` agrees on 11 map operations and the small
+`PersistentVector` tail on 5, over Java arrays (new/length/get/set/clone/arraycopy).
 That is M1; Keyword/Var/RT/collections and the reader/analyzer/compiler are next.
 
 ## The layers
 
 | Layer | What it is | Where it is now |
 |---|---|---|
-| **L0 runtime** | `clojure.lang` values and Java classes: `Util`, `Numbers`, `Symbol`, `Keyword`, `Var`, `Namespace`, the persistent collections, `RT`, the reader | Clojure side hand-modeled in `Clj/Rt.lean`; Java side: `MapEntry`, `Util`, `Symbol`, `Keyword`, and the `Obj`/`ASeq`/`Cons`/`PersistentList` list chain, with super dispatch and static `EMPTY` |
+| **L0 runtime** | `clojure.lang` values and Java classes: `Util`, `Numbers`, `Symbol`, `Keyword`, `Var`, `Namespace`, the persistent collections, `RT`, the reader | Clojure side hand-modeled in `Clj/Rt.lean`; Java side: `MapEntry`, `Util`, `Symbol`, `Keyword`, the list chain, `PersistentArrayMap`, and the small-vector tail, over Java arrays |
 | **L1 reader** | `clojure.lang.LispReader` and `LineNumberingPushbackReader`: text to forms | external (real Clojure) |
 | **L2 macroexpansion** | `clojure.core` macros and `macroexpand1`; user macros | external (real Clojure) |
 | **L3 analyzer** | `Compiler.java`'s special-form parsers, `HostExpr`, `FnExpr`, `LetExpr`, `TryExpr`, etc. | external (real Clojure); its output is `clj2lean`'s IR |
@@ -41,7 +42,7 @@ That is M1; Keyword/Var/RT/collections and the reader/analyzer/compiler are next
    end and `clojure.lang.MapEntry` (fields, constructors, virtual/static calls, `new`) with a
    JVM differential. **Done:** `MapEntry` (2 cases) and `Util`'s
    `equals`/`identical`/`hash`/`hashCombine`/`isInteger` (17 cases), `Symbol` (12) and `Keyword` (5).
-   **Next:** vectors/maps, Var/Namespace/RT, then the reader. Gate: the same public operations
+   **Next:** the full vector trie and map hashing, Var/Namespace/RT, then the reader. Gate: the same public operations
    return the same values on the Lean model and on the JVM for a generated corpus.
 2. **M2 — Reader.** Translate `LispReader`, `LineNumberingPushbackReader` and the small I/O
    surface with a Lean input stream. Gate: every form in a corpus of Clojure source reads to the

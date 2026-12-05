@@ -484,6 +484,10 @@ def EmptyList_seq (call : Value → String → List Value → Run Value) (this :
 def staticField (key : String) : Option Value :=
   match key with
   | "clojure.lang.PersistentList/EMPTY" => some PersistentList_EMPTY
+  | "clojure.lang.Obj/serialVersionUID" => some (Value.long 802029099426284526)
+  | "clojure.lang.ASeq/serialVersionUID" => some (Value.long 4748650717905139299)
+  | "clojure.lang.Cons/serialVersionUID" => some (Value.long 6682587018567831263)
+  | "clojure.lang.PersistentList/serialVersionUID" => some (Value.long (-8833289659955219995))
   | _ => none
 
 def superOf : String → Option String

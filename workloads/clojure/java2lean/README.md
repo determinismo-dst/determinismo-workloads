@@ -49,11 +49,15 @@ java2lean: translated 5 methods of clojure.lang.Util
 java2lean: translated 10 methods of clojure.lang.Symbol
 java2lean: translated 6 methods of clojure.lang.Keyword
 java2lean: translated 5 classes, 37 methods of the list chain
+java2lean: translated 1 classes, 9 methods of PersistentArrayMap
+java2lean: translated 1 classes, 6 methods of PersistentVector
 java: all 2 cases agree
 util: all 17 cases agree
 symbol: all 12 cases agree
 keyword: all 5 cases agree
 list: all 12 cases agree
+map: all 11 cases agree
+vector: all 5 cases agree
 ```
 
 The Util slice translates `equals`, `identical`, `hash`, `hashCombine` and `isInteger`. That
@@ -81,6 +85,17 @@ across inheritance, super-method dispatch, constructors/super constructors, the 
 `PersistentList.EMPTY`, and `RT.count` for cons cells. It agrees on 12 cases: `first`, `count`,
 `next`, `more`, `peek`, `pop`, `empty`, `cons`, and a `Cons` over the list.
 
+**Java arrays** are now part of the runtime (`Value.jarray`): new arrays, `length`, indexed
+get/set, `clone`, `System.arraycopy`, array defaults and `instanceof` checks. Two array-backed
+collections are translated:
+
+- `PersistentArrayMap`: constructors, `count`, `containsKey`, `valAt` (with and without a
+  default), `assoc` (replace and grow), `withMeta`, `meta`; 11 cases. `indexOf` is the native
+  array scan over `equiv`; the hash-map transition for large maps is an explicit external.
+- `PersistentVector`: `adopt`, both constructors, `count`, `withMeta`, `meta`, and `nth` over the
+  small-vector tail (`adopt` + `nth` + `nth` with default); 5 cases. The >32 trie path is an
+  explicit external, not a wrong value.
+
 ## Not yet
 
 Interfaces beyond the translated list classes, `Vector`/`Map` (arrays, hash structures), static
@@ -102,8 +117,8 @@ tests/run.sh
 
 ## Order from here
 
-1. **Vectors and maps**: `PersistentVector` (arrays) and `PersistentArrayMap` (arrays, hashing),
-   on the multi-class registry the list chain established, then `Var`/`Namespace`/`RT`.
+1. **The full vector trie and map hashing** (loops, >32 vectors, hash-map transition), then
+   `Var`/`Namespace`/`RT`.
 2. `Numbers`' primitive methods (`add`/`minus`/`multiply`/`inc`/`dec`/comparisons) and the rest
    of the kernel.
 3. `LispReader` and `LineNumberingPushbackReader`.

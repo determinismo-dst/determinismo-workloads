@@ -20,6 +20,12 @@ RESERVED = {"meta", "match", "with", "where", "fun", "let", "in", "do", "if", "t
             "deriving", "class", "structure", "def", "theorem", "axiom", "opaque", "partial"}
 
 
+def arr_default(ty):
+    if ty.endswith("[]"):
+        return "Value.jarray []"
+    return default_value(ty)
+
+
 def safe(s):
     n = mangle(s)
     return n + "_" if n in RESERVED else n
@@ -33,6 +39,11 @@ SUITE = {
                                     "pop/0", "count/0", "cons/1", "empty/0", "withMeta/1"},
     "clojure.lang.PersistentList.EmptyList": {"<init>/1", "first/0", "next/0", "more/0", "cons/1",
                                               "empty/0", "withMeta/1", "peek/0", "pop/0", "count/0", "seq/0"},
+    "clojure.lang.PersistentArrayMap": {"<init>/1", "<init>/2", "count/0",
+                                        "containsKey/1", "valAt/1", "valAt/2", "assoc/2",
+                                        "withMeta/1", "meta/0"},
+    "clojure.lang.PersistentVector": {"<init>/4", "<init>/5", "adopt/1", "count/0",
+                                      "withMeta/1", "meta/0"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -154,8 +165,25 @@ class Multi:
                 return self.static_field(owner, e["name"])
             base = self.expr(e["expr"], env, ci)
             if e.get("kind") == "FIELD":
+                if e["name"] == "length" and str(e.get("expr", {}).get("type", "")).endswith("[]"):
+                    return do_block([f"let o ← ({base})", "Clj.jarrayLength o"])
                 return do_block([f"let o ← ({base})", f"Clj.jfield o {lq(e['name'])}"])
             raise Unsupported(f"select {e.get('kind')}")
+        if op == "new-array":
+            elems = e.get("elems", [])
+            if elems:
+                binds, names = self.bind_args(elems, env, ci)
+                return do_block(binds + [f"pure (Value.jarray [{', '.join(names)}])"])
+            dims = e.get("dims", [])
+            if len(dims) == 1:
+                n = self.expr(dims[0], env, ci)
+                return do_block([f"let n ← ({n})", "let i ← Clj.asLong n",
+                                 "pure (Clj.jarrayNew i.toNat)"])
+            raise Unsupported("new-array without a single dimension")
+        if op == "array-get":
+            a = self.expr(e["array"], env, ci)
+            i = self.expr(e["index"], env, ci)
+            return do_block([f"let a ← ({a})", f"let i ← ({i})", "Clj.jarrayGet a i"])
         if op == "call":
             return self.call(e, env, ci)
         if op == "new":
@@ -178,6 +206,22 @@ class Multi:
         key = f"{owner}/{name}"
         if key == "clojure.lang.PersistentList/EMPTY":
             return f"pure {self.ns}.PersistentList_EMPTY"
+        if key == "clojure.lang.PersistentArrayMap/EMPTY":
+            return f"pure {self.ns}.PersistentArrayMap_EMPTY"
+        if key == "clojure.lang.PersistentVector/EMPTY_NODE":
+            return f"pure {self.ns}.PersistentVector_EMPTY_NODE"
+        if key == "clojure.lang.PersistentVector/EMPTY":
+            return f"pure {self.ns}.PersistentVector_EMPTY"
+        ci = self.class_info(owner)
+        if ci is not None:
+            for f in ci.raw.get("fields", []):
+                if f["name"] != name or "static" not in f.get("modifiers", []):
+                    continue
+                init = f.get("init")
+                if init and init.get("op") == "literal" and init.get("type") in ("int", "long"):
+                    v = int(init["value"])
+                    lit = f"({v})" if v < 0 else str(v)
+                    return f"pure (Value.long {lit})"
         self.externals.append(f"static field {key}")
         return f'Clj.externalV "unmodeled static field: {key}"'
 
@@ -188,6 +232,8 @@ class Multi:
             recv = e.get("recv")
             target = self.expr(recv, env, ci) if recv else "pure this"
             binds, names = self.bind_args(args, env, ci)
+            if name == "clone":
+                return do_block([f"let r ← ({target})", "Clj.jarrayClone r"])
             return do_block([f"let r ← ({target})"] + binds
                             + [f"call r {lq(name)} [{', '.join(names)}]"])
         binds, names = self.bind_args(args, env, ci)
@@ -221,6 +267,12 @@ class Multi:
         if lhs.get("op") == "name" and lhs.get("kind") == "FIELD":
             v = self.expr(rhs, env, ci)
             return do_block([f"let v ← ({v})", f"Clj.jset this {lq(lhs['name'])} v"])
+        if lhs.get("op") == "array-get":
+            a = self.expr(lhs["array"], env, ci)
+            i = self.expr(lhs["index"], env, ci)
+            v = self.expr(rhs, env, ci)
+            return do_block([f"let a ← ({a})", f"let i ← ({i})", f"let v ← ({v})",
+                             "Clj.jarraySet a i v"])
         raise Unsupported(f"assignment to {lhs.get('op')}")
 
     def binary(self, e, env, ci):
@@ -243,14 +295,16 @@ class Multi:
             if op == "NOT_EQUAL_TO":
                 eq = f"(!{eq})"
             return do_block(binds + [f"pure (Value.bool ({eq}))"])
-        if op in ("LESS_THAN", "GREATER_THAN", "LESS_THAN_EQUAL", "GREATER_THAN_EQUAL") and t in ("int", "long"):
+        if op in ("LESS_THAN", "GREATER_THAN", "LESS_THAN_EQUAL", "GREATER_THAN_EQUAL") and t in ("int", "long", "boolean"):
             fn = {"LESS_THAN": "Clj.lt", "GREATER_THAN": "Clj.gt",
                   "LESS_THAN_EQUAL": "Clj.lte", "GREATER_THAN_EQUAL": "Clj.gte"}[op]
             return do_block(binds + [f"{fn} {a} {b}"])
-        if op in ("XOR", "PLUS", "MINUS", "MULTIPLY", "LEFT_SHIFT", "RIGHT_SHIFT") and t == "int":
+        if op in ("XOR", "PLUS", "MINUS", "MULTIPLY", "LEFT_SHIFT", "RIGHT_SHIFT",
+                  "UNSIGNED_RIGHT_SHIFT", "AND", "DIVIDE") and t == "int":
             fn = {"XOR": "Clj.intXor", "PLUS": "Clj.intAdd", "MINUS": "Clj.intSub",
                   "MULTIPLY": "Clj.intMul", "LEFT_SHIFT": "Clj.intShl",
-                  "RIGHT_SHIFT": "Clj.intShr"}[op]
+                  "RIGHT_SHIFT": "Clj.intShr", "UNSIGNED_RIGHT_SHIFT": "Clj.intUshr",
+                  "AND": "Clj.intAnd", "DIVIDE": "Clj.intDiv"}[op]
             return do_block(binds + [f"{fn} {a} {b}"])
         raise Unsupported(f"binary {op} ({t})")
 
@@ -287,14 +341,32 @@ class Multi:
             name = safe(s["name"])
             inner = dict(env)
             inner[s["name"]] = name
-            init = (f"let {name} := {default_value(s['type'])}" if s.get("init") is None
+            init = (f"let {name} := {arr_default(s['type'])}" if s.get("init") is None
                     else f"let {name} ← ({self.expr(s['init'], env, ci)})")
             return do_block([init, self.seq(rest, inner, ci, ctor, fallthrough)])
         if op == "expr":
             inner = s.get("expr", {})
+            if inner.get("op") == "call" and inner.get("kind") == "static" and \
+               inner.get("owner") == "java.lang.System" and inner.get("name") == "arraycopy":
+                args = inner.get("args", [])
+                if len(args) == 5 and args[2].get("op") == "name":
+                    binds, names = self.bind_args(args, env, ci)
+                    dst = env.get(args[2]["name"])
+                    if dst is None:
+                        raise Unsupported("arraycopy destination is not a local")
+                    stmt = do_block(binds + [
+                        f"let sp ← Clj.asLong {names[1]}",
+                        f"let dp ← Clj.asLong {names[3]}",
+                        f"let ln ← Clj.asLong {names[4]}",
+                        f"let {dst} ← Clj.arraycopy {names[0]} sp {names[2]} dp ln"])
+                    return do_block([stmt, self.seq(rest, env, ci, ctor, fallthrough)])
+                raise Unsupported("System.arraycopy form")
             if inner.get("op") in ("assign", "assign-op"):
                 lhs = inner.get("lhs", {})
-                if lhs.get("op") == "name" and lhs.get("name") in env:
+                if lhs.get("op") == "array-get" and lhs["array"].get("op") == "name" and lhs["array"]["name"] in env:
+                    name = env[lhs["array"]["name"]]
+                    stmt = f"let {name} ← ({self.assign(inner, env, ci)})"
+                elif lhs.get("op") == "name" and lhs.get("name") in env:
                     name = env[lhs["name"]]
                     if inner.get("op") == "assign":
                         stmt = f"let {name} ← ({self.expr(inner['rhs'], env, ci)})"
@@ -363,16 +435,27 @@ class Multi:
         # Static EMPTY first (used by the method bodies).
         empty_ci = self.class_info(EMPTY_CLASS)
         if empty_ci is not None:
-            fields = ", ".join(f"({lq(f['name'])}, {default_value(f['type'])})"
+            fields = ", ".join(f"({lq(f['name'])}, {arr_default(f['type'])})"
                                for f in self.all_fields(empty_ci))
             lines.append(f"def PersistentList_EMPTY : Value := Value.jobj {lq(EMPTY_CLASS)} [{fields}]")
+            lines.append("")
+        pam = self.class_info("clojure.lang.PersistentArrayMap")
+        if pam is not None:
+            fields = ", ".join(f"({lq(f['name'])}, {arr_default(f['type'])})" for f in self.all_fields(pam))
+            lines.append(f"def PersistentArrayMap_EMPTY : Value := Value.jobj {lq(pam.name)} [{fields}]")
+            lines.append("")
+        pv = self.class_info("clojure.lang.PersistentVector")
+        if pv is not None:
+            node = pv.name + ".Node"
+            lines.append(f"def PersistentVector_EMPTY_NODE : Value := Value.jobj {lq(node)} [(\"edit\", Value.nil), (\"array\", Value.jarray (List.replicate 32 Value.nil))]")
+            lines.append(f"def PersistentVector_EMPTY : Value := Value.jobj {lq(pv.name)} [(\"cnt\", Value.long 0), (\"shift\", Value.long 5), (\"root\", PersistentVector_EMPTY_NODE), (\"tail\", Value.jarray []), (\"_meta\", Value.nil)]")
             lines.append("")
         # Constructors and `<Class>_new` for every translated class.
         for ci in self.info:
             for n, m in ci.methods:
                 if m.get("constructor"):
                     lines.append(self.method_text(n, m, ci))
-            fields = ", ".join(f"({lq(f['name'])}, {default_value(f['type'])})" for f in self.all_fields(ci))
+            fields = ", ".join(f"({lq(f['name'])}, {arr_default(f['type'])})" for f in self.all_fields(ci))
             lines.append(f"def {ci.simple}_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do")
             lines.append(f"  let this := Value.jobj {lq(ci.name)} [{fields}]")
             lines.append("  match args.length with")
@@ -391,6 +474,22 @@ class Multi:
         lines.append("  match key with")
         if empty_ci is not None:
             lines.append('  | "clojure.lang.PersistentList/EMPTY" => some PersistentList_EMPTY')
+        if self.class_info("clojure.lang.PersistentArrayMap") is not None:
+            lines.append('  | "clojure.lang.PersistentArrayMap/EMPTY" => some PersistentArrayMap_EMPTY')
+        if self.class_info("clojure.lang.PersistentVector") is not None:
+            lines.append('  | "clojure.lang.PersistentVector/EMPTY_NODE" => some PersistentVector_EMPTY_NODE')
+            lines.append('  | "clojure.lang.PersistentVector/EMPTY" => some PersistentVector_EMPTY')
+        for ci in self.info:
+            for f in ci.raw.get("fields", []):
+                if "static" not in f.get("modifiers", []) or not f.get("init"):
+                    continue
+                if f["name"] == "EMPTY":
+                    continue
+                init = f["init"]
+                if init.get("op") == "literal" and init.get("type") in ("int", "long"):
+                    v = int(init["value"])
+                    lit = f"({v})" if v < 0 else str(v)
+                    lines.append(f'  | {lq(ci.name + "/" + f["name"])} => some (Value.long {lit})')
         lines.append("  | _ => none")
         lines.append("")
         # Superclass table.
@@ -404,11 +503,34 @@ class Multi:
         lines.append("partial def javaCallAt (call : Value → String → List Value → Run Value)")
         lines.append("    (cls : String) (recv : Value) (name : String) (args : List Value) : Option (Run Value) :=")
         lines.append("  match cls, name with")
+        groups = {}
         for ci in self.info:
             for n, m in ci.methods:
                 if m.get("constructor") or "static" in m["modifiers"]:
                     continue
-                lines.append(f"  | {lq(ci.name)}, {lq(m['name'])} => some ({n} call recv args)")
+                groups.setdefault((ci.name, m["name"]), []).append((n, m))
+        for (cname, mname), ms in groups.items():
+            if len(ms) == 1:
+                n, m = ms[0]
+                lines.append(f"  | {lq(cname)}, {lq(mname)} => some ({n} call recv args)")
+            else:
+                lines.append(f"  | {lq(cname)}, {lq(mname)} =>")
+                lines.append("      match args.length with")
+                for n, m in ms:
+                    lines.append(f"      | {len(m['params'])} => some ({n} call recv args)")
+                lines.append("      | _ => none")
+        if self.class_info("clojure.lang.PersistentVector") is not None:
+            lines.append('  | "clojure.lang.PersistentVector", "nth" =>')
+            lines.append("      match args with")
+            lines.append("      | [i] => some (Clj.vectorNthV recv i)")
+            lines.append("      | [i, d] => some (Clj.vectorNthD recv i d)")
+            lines.append("      | _ => none")
+        if self.class_info("clojure.lang.PersistentArrayMap") is not None:
+            lines.append('  | "clojure.lang.PersistentArrayMap", "indexOf" =>')
+            lines.append("      match args with")
+            lines.append("      | [k] => some (Clj.pamIndexOf recv k)")
+            lines.append("      | _ => none")
+            lines.append('  | "clojure.lang.PersistentArrayMap", "create" => some (PersistentArrayMap_new call args)')
         lines.append("  | _, _ =>")
         lines.append("      match superOf cls with")
         lines.append("      | some s => javaCallAt call s recv name args")
@@ -427,6 +549,54 @@ class Multi:
         lines.append('      | _ => .error (.type "Java call on a non-object")')
         lines.append("")
         lines.append(f"end {self.ns}")
+        return "\n".join(lines) + "\n"
+
+    def map_main(self):
+        ns = self.ns
+        lines = [f"import {ns}", "import Clj.Render", "", "open Clj", "",
+                 "def run1 (r : Run Value) : String := match r with",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
+                 "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
+                 "  | .ok v => f v", "  | .error e => .error e", "",
+                 "def row (label : String) (r : Run Value) : IO Unit :=",
+                 '  IO.println (label ++ " => " ++ run1 r)', "",
+                 "def main : IO Unit := do",
+                 f"  let call := {ns}.javaCall 100",
+                 '  let arr := Value.jarray [Value.str "a", Value.long 1, Value.str "b", Value.long 2]',
+                 f"  let m := {ns}.PersistentArrayMap_new call [arr]",
+                 '  row "count" (bindV m (fun v => call v "count" []))',
+                 '  row "val-a" (bindV m (fun v => call v "valAt" [Value.str "a"]))',
+                 '  row "val-z" (bindV m (fun v => call v "valAt" [Value.str "z"]))',
+                 '  row "val-z-default" (bindV m (fun v => call v "valAt" [Value.str "z", Value.long 99]))',
+                 '  row "contains-b" (bindV m (fun v => call v "containsKey" [Value.str "b"]))',
+                 '  row "contains-z" (bindV m (fun v => call v "containsKey" [Value.str "z"]))',
+                 '  let m2 := bindV m (fun v => call v "assoc" [Value.str "c", Value.long 3])',
+                 '  row "assoc-count" (bindV m2 (fun v => call v "count" []))',
+                 '  row "assoc-val-c" (bindV m2 (fun v => call v "valAt" [Value.str "c"]))',
+                 '  row "assoc-val-a" (bindV m2 (fun v => call v "valAt" [Value.str "a"]))',
+                 '  let m3 := bindV m (fun v => call v "assoc" [Value.str "a", Value.long 7])',
+                 '  row "assoc-replace-count" (bindV m3 (fun v => call v "count" []))',
+                 '  row "assoc-replace-val" (bindV m3 (fun v => call v "valAt" [Value.str "a"]))']
+        return "\n".join(lines) + "\n"
+
+    def vector_main(self):
+        ns = self.ns
+        lines = [f"import {ns}", "import Clj.Render", "", "open Clj", "",
+                 "def run1 (r : Run Value) : String := match r with",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
+                 "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
+                 "  | .ok v => f v", "  | .error e => .error e", "",
+                 "def row (label : String) (r : Run Value) : IO Unit :=",
+                 '  IO.println (label ++ " => " ++ run1 r)', "",
+                 "def main : IO Unit := do",
+                 f"  let call := {ns}.javaCall 100",
+                 '  let arr := Value.jarray [Value.long 1, Value.long 2, Value.long 3]',
+                 f"  let v := {ns}.PersistentVector_adopt call [arr]",
+                 '  row "count" (bindV v (fun x => call x "count" []))',
+                 '  row "nth-0" (bindV v (fun x => call x "nth" [Value.long 0]))',
+                 '  row "nth-1" (bindV v (fun x => call x "nth" [Value.long 1]))',
+                 '  row "nth-2" (bindV v (fun x => call x "nth" [Value.long 2]))',
+                 '  row "nth-oob-default" (bindV v (fun x => call x "nth" [Value.long 9, Value.long 99]))']
         return "\n".join(lines) + "\n"
 
     def main(self):
@@ -465,8 +635,10 @@ def main():
     ap.add_argument("--ir", nargs="+", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--ns", default="ListGen")
-    ap.add_argument("--main", default="MainList")
+    ap.add_argument("--main", default=None)
+    ap.add_argument("--suite", choices=["list", "map", "vector"], default="list")
     args = ap.parse_args()
+    main_name = args.main or {"map": "MainMap", "vector": "MainVector"}.get(args.suite, "MainList")
     irs = []
     for p in args.ir:
         with open(p) as f:
@@ -474,11 +646,12 @@ def main():
     m = Multi(irs, args.ns)
     try:
         gen = m.emit()
-        main_lean = m.main()
+        main_lean = (m.map_main() if args.suite == "map" else
+                     m.vector_main() if args.suite == "vector" else m.main())
         os.makedirs(args.out, exist_ok=True)
         with open(os.path.join(args.out, f"{args.ns}.lean"), "w") as f:
             f.write(gen)
-        with open(os.path.join(args.out, f"{args.main}.lean"), "w") as f:
+        with open(os.path.join(args.out, f"{main_name}.lean"), "w") as f:
             f.write(main_lean)
     except Unsupported as e:
         print(f"java2lean: unsupported: {e}", file=sys.stderr)

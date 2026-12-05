@@ -43,9 +43,21 @@ done
 python3 gen_multi.py --ir "$tmp/Obj.json" "$tmp/ASeq.json" "$tmp/Cons.json" "$tmp/PersistentList.json" \
   --out ../clj2lean/lean --ns ListGen --main MainList
 
-(cd ../clj2lean/lean && lake build java-model util-model symbol-model keyword-model list-model)
+# Maps: arrays and persistent array maps (small maps; the hash-map transition is external).
+tool/run.sh "$CLOJURE_HOME/src/jvm/clojure/lang/PersistentArrayMap.java" "$tmp/PersistentArrayMap.json"
+python3 gen_multi.py --ir "$tmp/PersistentArrayMap.json" --out ../clj2lean/lean \
+  --ns MapGen --suite map --main MainMap
+
+# Vectors: arrays and the small-vector tail (the >32 trie path is external).
+tool/run.sh "$CLOJURE_HOME/src/jvm/clojure/lang/PersistentVector.java" "$tmp/PersistentVector.json"
+python3 gen_multi.py --ir "$tmp/PersistentVector.json" --out ../clj2lean/lean \
+  --ns VectorGen --suite vector --main MainVector
+
+(cd ../clj2lean/lean && lake build java-model util-model symbol-model keyword-model list-model map-model vector-model)
 CLOJURE_CP="$CLOJURE_CP" python3 tests/java_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/util_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/symbol_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/keyword_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/list_diff.py
+CLOJURE_CP="$CLOJURE_CP" python3 tests/map_diff.py
+CLOJURE_CP="$CLOJURE_CP" python3 tests/vector_diff.py

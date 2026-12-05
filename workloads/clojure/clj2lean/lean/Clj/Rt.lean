@@ -37,6 +37,8 @@ inductive Value where
   /-- A Java object: its runtime class and its fields. This is the bridge the Java translator
   (`java2lean`) uses for Clojure's Java implementation. -/
   | jobj (cls : String) (fields : List (String × Value))
+  /-- A Java array (Object[] and primitive arrays both use Value elements). -/
+  | jarray (xs : List Value)
   deriving Repr, Inhabited
 
 inductive Err where
@@ -67,6 +69,37 @@ def jfield (o : Value) (name : String) : Run Value :=
   match o with
   | .jobj _ fs => pure (((fs.find? (fun (n, _) => n == name)).map (fun (_, v) => v)).getD Value.nil)
   | _ => .error (.type "field access on a non-object")
+
+def jget? (o : Value) (name : String) : Option Value :=
+  match o with
+  | .jobj _ fs => (fs.find? (fun (n, _) => n == name)).map (fun (_, v) => v)
+  | _ => none
+
+def jarrayLength (a : Value) : Run Value :=
+  match a with
+  | .jarray xs => pure (.long xs.length)
+  | _ => .error (.type "array length")
+
+def jarrayGet (a i : Value) : Run Value :=
+  match a, i with
+  | .jarray xs, .long n =>
+      if n < 0 || n >= (xs.length : Int) then .error (.bounds "array index") else pure (xs.getD n.toNat Value.nil)
+  | _, _ => .error (.type "array get")
+
+def jarraySet (a i v : Value) : Run Value :=
+  match a, i with
+  | .jarray xs, .long n =>
+      if n < 0 || n >= (xs.length : Int) then .error (.bounds "array set") else pure (.jarray (xs.set n.toNat v))
+  | _, _ => .error (.type "array set")
+
+def jarrayNew (n : Nat) : Value := .jarray (List.replicate n Value.nil)
+
+def jarrayFrom (xs : List Value) : Value := .jarray xs
+
+def jarrayClone (a : Value) : Run Value :=
+  match a with
+  | .jarray _ => pure a
+  | _ => .error (.type "array clone")
 
 def i32U (n : Int) : UInt32 := UInt32.ofNat (n % 4294967296).toNat
 
@@ -181,7 +214,8 @@ def isInstance (v : Value) (ty : String) : Run Bool :=
   | _ =>
       match v with
       | .jobj cls _ => pure (cls == ty)
-      | _ => .error (.external s!"unmodeled instanceof: {ty}")
+      | .jarray _ => pure (ty.endsWith "[]" || ty == "java.lang.Object")
+      | _ => pure false
 
 def jset (o : Value) (name : String) (v : Value) : Run Value :=
   match o with
@@ -239,6 +273,14 @@ def intShr (a b : Value) : Run Value := do
   let x ← asLong a
   let y ← asLong b
   pure (.long (i32 (Int.shiftRight x (y.toNat % 32))))
+def intUshr (a b : Value) : Run Value := do
+  let x ← asLong a
+  let y ← asLong b
+  pure (.long (u32I (UInt32.shiftRight (i32U x) (UInt32.ofNat (y.toNat % 32)))))
+def intDiv (a b : Value) : Run Value := do
+  let x ← asLong a
+  let y ← asLong b
+  if y == 0 then .error .divZero else pure (.long (i32 (x / y)))
 
 def strConcat (a b : Value) : Run Value :=
   match a, b with
@@ -325,6 +367,49 @@ partial def equiv (a b : Value) : Bool :=
 
 def equivV (a b : Value) : Run Value := pure (.bool (equiv a b))
 
+def vectorIndex (v i : Value) (default : Option Value) : Run Value :=
+  match v, i with
+  | .jobj _ _, .long n =>
+      match jget? v "cnt", jget? v "tail" with
+      | some (.long cnt), some (.jarray xs) =>
+          if n < 0 || n >= cnt then
+            match default with | some d => pure d | none => .error (.bounds "vector nth")
+          else if cnt <= 32 then
+            pure (xs.getD n.toNat Value.nil)
+          else
+            .error (.external "vector nth beyond the tail (trie path not modelled yet)")
+      | _, _ => .error (.type "vector without cnt/tail")
+  | _, _ => .error (.type "vector nth")
+
+def vectorNthV (v i : Value) : Run Value := vectorIndex v i none
+def vectorNthD (v i default : Value) : Run Value := vectorIndex v i (some default)
+
+partial def pamIndexOf (m key : Value) : Run Value :=
+  match m with
+  | .jobj _ fs =>
+      match fs.find? (fun (n, _) => n == "array") with
+      | some (_, .jarray xs) =>
+          let rec go (i : Nat) : Run Value :=
+            if i >= xs.length then pure (.long (-1))
+            else do
+              let k := xs.getD i Value.nil
+              let b ← pure (equiv k key)
+              if b then pure (.long i) else go (i + 2)
+          go 0
+      | _ => .error (.type "PersistentArrayMap without array")
+  | _ => .error (.type "PersistentArrayMap indexOf")
+
+def arraycopy (src : Value) (sp : Int) (dst : Value) (dp : Int) (len : Int) : Run Value :=
+  match src, dst with
+  | .jarray xs, .jarray ys =>
+      let n := len.toNat
+      let srcPart := (xs.drop sp.toNat).take n
+      let before := ys.take dp.toNat
+      let after := ys.drop (dp.toNat + n)
+      pure (.jarray (before ++ srcPart ++ after))
+  | _, _ => .error (.type "System.arraycopy")
+
+
 def identicalV (a b : Value) : Bool :=
   match a, b with
   | .nil, .nil => true
@@ -346,6 +431,7 @@ def seqList : Value → Run (List Value)
   | .lst xs => pure xs
   | .setv xs => pure xs
   | .mapv xs => pure (xs.map (fun (k, v) => .vec [k, v]))
+  | .jarray xs => pure xs
   | .str s => pure (s.toList.map (fun c => .long c.toNat))
   | _ => .error (.type "expected a sequential collection")
 
@@ -355,6 +441,7 @@ def countV : Value → Run Value
   | .lst xs => pure (.long xs.length)
   | .setv xs => pure (.long xs.length)
   | .mapv xs => pure (.long xs.length)
+  | .jarray xs => pure (.long xs.length)
   | .str s => pure (.long s.length)
   | _ => .error (.type "count")
 
@@ -383,6 +470,7 @@ def firstV : Value → Run Value
   | .setv [] => pure .nil
   | .setv (x :: _) => pure x
   | .mapv ((k, v) :: _) => pure (.vec [k, v])
+  | .jarray (x :: _) => pure x
   | .str "" => pure .nil
   | .str s => pure (.long s.front.toNat)
   | _ => .error (.type "first")
@@ -396,6 +484,8 @@ def restV : Value → Run Value
   | .setv [] => pure (.lst [])
   | .setv (_ :: xs) => pure (.lst xs)
   | .mapv xs => pure (.lst (xs.map (fun (k, v) => .vec [k, v])))
+  | .jarray [] => pure (.lst [])
+  | .jarray (_ :: xs) => pure (.lst xs)
   | _ => .error (.type "rest")
 
 def nextV : Value → Run Value
@@ -425,6 +515,7 @@ def conjV (coll x : Value) : Run Value :=
   | .nil => pure (.lst [x])
   | .vec xs => pure (.vec (xs ++ [x]))
   | .lst xs => pure (.lst (x :: xs))
+  | .jarray xs => pure (.jarray (xs ++ [x]))
   | .setv xs => if xs.any (fun y => equiv x y) then pure (.setv xs) else pure (.setv (xs ++ [x]))
   | .mapv xs =>
       match x with
@@ -490,6 +581,7 @@ def containsV (coll k : Value) : Run Value :=
       | .long n => pure (.bool (n >= 0 && n < (xs.length : Int)))
       | _ => pure (.bool false)
   | .mapv xs => pure (.bool (xs.any (fun (kk, _) => equiv kk k)))
+  | .jarray xs => match k with | .long n => pure (.bool (n >= 0 && n < (xs.length : Int))) | _ => pure (.bool false)
   | _ => .error (.type "contains?")
 
 def disjV (coll k : Value) : Run Value :=
@@ -517,11 +609,16 @@ def getV (coll k : Value) : Run Value :=
       match k with
       | .long n => if n >= 0 && n < (xs.length : Int) then pure (xs.getD n.toNat Value.nil) else pure Value.nil
       | _ => pure Value.nil
+  | .jarray xs =>
+      match k with
+      | .long n => if n >= 0 && n < (xs.length : Int) then pure (xs.getD n.toNat Value.nil) else pure Value.nil
+      | _ => pure Value.nil
   | _ => .error (.type "get")
 
 def getOrV (coll k default : Value) : Run Value :=
   match coll with
   | .mapv xs => pure ((mapFind? xs k).getD default)
+  | .jarray xs => match k with | .long n => if n >= 0 && n < (xs.length : Int) then pure (xs.getD n.toNat default) else pure default | _ => pure default
   | .nil => pure default
   | .setv xs => pure (if xs.any (fun x => equiv x k) then k else default)
   | .vec xs =>

@@ -62,13 +62,13 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:256:24: Variable name `ns` is not explicitly referenced.
+warning: Clj/CompilerState.lean:228:24: Variable name `ns` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _ns
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:290:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:282:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -370,7 +370,10 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-ℹ [47/48] Replayed Clj.ClojureProofs
+✔ [41/48] Built JavaGen (247ms)
+✔ [43/48] Built MapGen (283ms)
+✔ [45/48] Built ListGen (328ms)
+ℹ [47/48] Built Clj.ClojureProofs (280ms)
 info: Clj/ClojureProofs.lean:127:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:128:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:129:0: 'Clj.mapEntry_key_field' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -457,13 +460,13 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:256:24: Variable name `ns` is not explicitly referenced.
+warning: Clj/CompilerState.lean:228:24: Variable name `ns` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _ns
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:290:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:282:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -765,6 +768,38 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [69/140] Built GenTotal (311ms)
+✔ [72/140] Built MainJava (261ms)
+✔ [75/140] Built UtilGen (315ms)
+✔ [77/140] Built MainList (264ms)
+✔ [80/140] Built MainMap (262ms)
+✔ [83/140] Built VectorGen (295ms)
+✔ [86/140] Built «java-model»:exe (112ms)
+✔ [88/140] Built «list-model»:exe (106ms)
+✔ [89/140] Built «map-model»:exe (108ms)
+✔ [90/140] Built ReaderMacrosGen (361ms)
+✔ [93/140] Built MainTotal (213ms)
+✔ [96/140] Built MainUtil (208ms)
+✔ [99/140] Built MainVector (205ms)
+✔ [102/140] Built «total-model»:exe (105ms)
+✔ [103/140] Built GenSet (533ms)
+✔ [106/140] Built «util-model»:exe (104ms)
+✔ [107/140] Built SymbolGen (299ms)
+✔ [110/140] Built «vector-model»:exe (103ms)
+✔ [111/140] Built MainSet (219ms)
+✔ [114/140] Built «set-model»:exe (104ms)
+✔ [115/140] Built MainSymbol (214ms)
+✔ [118/140] Built MainWorld (234ms)
+✔ [121/140] Built MainReaderMacros (218ms)
+✔ [124/140] Built «symbol-model»:exe (105ms)
+✔ [125/140] Built KeywordGen (264ms)
+✔ [128/140] Built VarGen (307ms)
+✔ [131/140] Built «world-model»:exe (100ms)
+✔ [132/140] Built «reader-macros-model»:exe (101ms)
+✔ [133/140] Built MainKeyword (191ms)
+✔ [136/140] Built MainVar (185ms)
+✔ [139/140] Built «keyword-model»:exe (100ms)
+✔ [140/140] Built «var-model»:exe (98ms)
 Build completed successfully (140 jobs).
 ℹ [6/47] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -830,13 +865,13 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:256:24: Variable name `ns` is not explicitly referenced.
+warning: Clj/CompilerState.lean:228:24: Variable name `ns` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _ns
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:290:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:282:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.

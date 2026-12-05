@@ -24,8 +24,10 @@ proof modules.
 - `FnMethod.parse`, `FnMethod.emit`, `FnMethod.doEmit`, `FnMethod` getters;
 - `ObjExpr.compile`, `ObjExpr.ctorTypes`, class/field/method recording, and method-body
   assembly;
-- 87/87 analyzer/emit cases against the JVM, including the compiled class's class/field/method
-  visit sequence read back with ASM `ClassReader`.
+- 87/87 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
+  generated `Compiler.lookupVar`/`namespaceFor`/`registerVar`, and the compiled class's
+  class/field/method visit sequence read back with ASM `ClassReader`. The old hand
+  `lookupVarVWith` shortcut is gone; Namespace mapping state remains a World-backed primitive.
 
 ### Code generation
 

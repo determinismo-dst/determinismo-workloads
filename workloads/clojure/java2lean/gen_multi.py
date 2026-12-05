@@ -101,7 +101,9 @@ SUITE = {
     "clojure.lang.Compiler.LetFnExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.ThrowExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.BodyExpr.Parser": {"<init>/0", "parse/2"},
-    "clojure.lang.Compiler": {"analyze/2", "analyze/3", "analyzeSeq/3", "analyzeSymbol/1", "macroexpand1/1", "macroexpand/1", "isSpecial/1", "isMacro/1", "resolve/1", "resolveIn/3"},
+    "clojure.lang.Compiler": {"analyze/2", "analyze/3", "analyzeSeq/3", "analyzeSymbol/1", "macroexpand1/1", "macroexpand/1", "isSpecial/1", "isMacro/1", "resolve/1", "resolveIn/3",
+                              "lookupVar/2", "lookupVar/3", "namespaceFor/1", "namespaceFor/2",
+                              "registerVar/1"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -502,9 +504,6 @@ class Multi:
             return do_block(binds + [f"{fn} {names[0]} {names[1]}"])
         if kind == "static" and owner == "clojure.lang.Compiler.FnMethod" and name == "primInterface":
             return "pure Value.nil"
-        if kind == "static" and owner == "clojure.lang.Compiler" and name == "lookupVar":
-            binds, names = self.bind_args(args, env, ci)
-            return do_block(binds + [f"Clj.ARun.lookupVarVWith {names[0]} {names[1]}"])
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "checkSpecs":
             return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "registerLocal":
@@ -569,6 +568,12 @@ class Multi:
         if kind == "static" and owner == "java.lang.String" and name == "format":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + ['pure (Value.str "")'])
+        if kind == "static" and owner == "clojure.lang.Symbol" and name == "intern":
+            binds, names = self.bind_args(args, env, ci)
+            if len(names) == 1:
+                return do_block(binds + [f'pure (Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", {names[0]})])'])
+            if len(names) == 2:
+                return do_block(binds + [f'pure (Value.jobj "clojure.lang.Symbol" [("ns", {names[0]}), ("name", {names[1]})])'])
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "classWriter":
             return 'pure (Value.jobj "clojure.asm.ClassWriter" [])'
         if kind == "static" and owner == "clojure.lang.Compiler" and name in (
@@ -751,12 +756,18 @@ class Multi:
             if owner == "clojure.lang.Namespace" and name in ("getMapping", "findInternedVar") and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.nsGetMappingV r {names[0]}"])
+            if owner == "clojure.lang.Namespace" and name == "intern" and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.namespaceInternV r {names[0]}"])
+            if owner == "clojure.lang.Namespace" and name == "lookupAlias" and len(args) == 1:
+                return "pure Value.nil"
             if name == "isPrimitive" and len(args) == 0:
                 return "pure (Value.bool false)"
             if owner == "clojure.lang.Var" and name == "get" and len(args) == 0:
                 return do_block([f"let r ← ({target})", 'Clj.jfield r "root"'])
             if name == "isMacro" and len(args) == 0:
-                return do_block([f"let r ← ({target})", 'Clj.jfield r "macro"'])
+                return do_block([f"let r ← ({target})", 'let p ← Clj.jfield r "macro"',
+                                 "pure (match p with | .bool b => Value.bool b | _ => Value.bool false)"])
             if name == "isPublic" and len(args) == 0:
                 return do_block([f"let r ← ({target})", 'let p ← Clj.jfield r "isPublic"',
                                  "pure (match p with | .bool b => Value.bool b | _ => Value.bool true)"])

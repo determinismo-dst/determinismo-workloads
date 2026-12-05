@@ -39,7 +39,8 @@ translated code and the same cases on real Clojure and compares them.
   analyzed AST through `ExprEval`'s explicit `LocalBinding` frames; `macroexpand1`/`macroexpand`
   (special forms), monitor/throw parsers, `ObjExpr.compile`/`ctorTypes`, `FnMethod.doEmit`/`emit`,
   `LetFnExpr` and `TryExpr` catches, and the first `emit` methods (recorded ASM calls) bring the
-  analyzer differential to 87/87 against the JVM; a real
+  analyzer differential to 87/87 against the JVM (including generated `DefExpr.Parser`,
+  `TheVarExpr.Parser`, `Compiler.lookupVar`/`namespaceFor`/`registerVar`); a real
   class-file encoder assembles and runs nil/long/string methods on the JVM (3/3).
 - The runtime model was corrected to real JVM behavior, not documented divergences: strings are
   UTF-16 code-unit sequences (`(count "😀")` = 2), string seqs yield `Character` objects, vector

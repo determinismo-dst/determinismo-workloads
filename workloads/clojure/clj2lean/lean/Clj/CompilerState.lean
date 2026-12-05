@@ -225,34 +225,6 @@ def ARun.getCurrentNS : ARun Value := do
   let st ← get
   pure (namespaceNew (symbolNew none st.currentNSName))
 
-def ARun.lookupVarV (sym : Value) : ARun Value := do
-  let st ← get
-  let name := symNameV sym
-  let key := st.currentNSName ++ "/" ++ name
-  match wfind? st.world.vars key with
-  | some v => pure v
-  | none => pure .nil
-
-/-- `Compiler.lookupVar(sym, internNew)`: with `internNew` true, intern a fresh Var in the
-current namespace; otherwise return nil. -/
-def ARun.lookupVarVWith (sym internNew : Value) : ARun Value := do
-  let st ← get
-  let name := symNameV sym
-  let key := st.currentNSName ++ "/" ++ name
-  match wfind? st.world.vars key with
-  | some v => pure v
-  | none =>
-      let b ← Clj.asBool internNew
-      if b then do
-        let symv := match sym with
-          | .sym s => symbolNew none s
-          | _ => sym
-        let (ns, w1) ← Clj.namespaceFindOrCreate st.world (symbolNew none st.currentNSName)
-        let (v, w2) ← Clj.namespaceIntern w1 ns symv
-        set { st with world := w2 }
-        pure v
-      else pure .nil
-
 def ARun.nsGetMappingV (ns sym : Value) : ARun Value := do
   let st ← get
   let name := symNameV sym
@@ -260,6 +232,26 @@ def ARun.nsGetMappingV (ns sym : Value) : ARun Value := do
   match wfind? st.world.vars key with
   | some v => pure v
   | none => pure .nil
+
+def symValue (s : Value) : Value :=
+  match s with | .sym x => symbolNew none x | _ => s
+
+/-- `Namespace.find`: look an existing namespace up by name. -/
+def ARun.findNamespaceV (sym : Value) : ARun Value := do
+  let st ← get
+  let key := match sym with | .sym x => x | _ => symKey? sym |>.getD ""
+  match wfind? st.world.namespaces key with
+  | some ns => pure ns
+  | none => pure .nil
+
+/-- `Namespace.intern`: the real Java method mutates the namespace's mapping; the world keeps
+that mapping in `world.vars`, so this updates the world and returns the Var. -/
+def ARun.namespaceInternV (ns sym : Value) : ARun Value := do
+  let st ← get
+  let symv := symValue sym
+  let (v, w) ← Clj.namespaceIntern st.world ns symv
+  set { st with world := w }
+  pure v
 
 def ARun.err (e : Err) : ARun α := StateT.lift (.error e)
 

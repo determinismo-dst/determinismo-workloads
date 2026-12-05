@@ -26,6 +26,15 @@ theorem eval_store_int (w : World) (b off : Nat) (bl : Block) (s : Nat) (sg : Bo
   rw [eval_block_success w b (off : Int) bl s "store" hb hbl hlive hoff (by simpa using hbound)]
   simp [eval_setCells, Val.toInt, hbl, Array.set!_eq_setIfInBounds]
 
+/-- An integer store preserves every live pointer: it changes cells only. -/
+theorem store_int_ptrLiveAt (w : World) (b0 off0 : Nat) (bl0 : Block) (s : Nat) (sg : Bool)
+    (n : Int) (hb0 : b0 ≠ 0) (hbl0 : w.mem[b0]? = some bl0) (hlive0 : bl0.live = true)
+    (hoff0 : 0 ≤ (off0 : Int)) (hbound0 : off0 + s ≤ bl0.cells.size)
+    (b off m : Nat) (h : PtrLiveAt w b off m) :
+    PtrLiveAt (Eval (Cpp.store (.ptr b0 (off0 : Int)) (.int s sg) (.int n)) w).2 b off m := by
+  rw [eval_store_int w b0 off0 bl0 s sg n hb0 hbl0 hlive0 hoff0 hbound0]
+  exact PtrLiveAt_setCells w b0 off0 bl0 (Cpp.bytesOf s n) b off m hbl0 h
+
 theorem loadOpt_store_int_other (w : World) (b off : Nat) (bl : Block) (s : Nat) (sg : Bool)
     (n : Int) (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
     (hoff : 0 ≤ (off : Int)) (hbound : off + s ≤ bl.cells.size)
@@ -161,7 +170,7 @@ theorem buildList_spec (w : World) (bL oL : Nat) (tus : List Val)
     (htus : ∀ t ∈ tus, ∃ b o : Nat, t = .ptr b (o : Int) ∧ b ≠ 0) :
     ∃ w' last nodes,
       Eval (buildList (.ptr bL (oL : Int)) tus) w = (.ok (), w') ∧
-      NodesRep w' (.ptr bL (oL : Int)) (.ptr bL (oL : Int)) last nodes tus := by
+      Spine w' bL oL bL oL last nodes tus := by
   have hLcopy := hL
   have hbL : bL ≠ 0 := by rcases hL with ⟨_, hb, _, _, _⟩; exact hb
   have hvL : (match (Val.ptr bL (oL : Int)) with
@@ -222,17 +231,40 @@ theorem buildList_spec (w : World) (bL oL : Nat) (tus : List Val)
     · intro m hm
       obtain ⟨b, hb, hlive⟩ := spine.liveNodes m hm
       exact ⟨b, hb, hlive, spine.neL m hm b hb⟩
-  refine ⟨W3, last, nodes, ?_, hrep⟩
-  rw [buildList]
-  simp only [eval_bind, eval_ptrAdd_ptr']
-  rw [h1]
-  dsimp only
-  rw [show (oL : Int) + 8 = ((oL + 8 : Nat) : Int) by omega]
-  rw [h2]
-  dsimp only
-  rw [hbuild]
-  dsimp only
-  rw [show (oL : Int) + 16 = ((oL + 16 : Nat) : Int) by omega]
-  rw [h3]
+  refine ⟨W3, last, nodes, ?_, ?_⟩
+  · rw [buildList]
+    simp only [eval_bind, eval_ptrAdd_ptr']
+    rw [h1]
+    dsimp only
+    rw [show (oL : Int) + 8 = ((oL + 8 : Nat) : Int) by omega]
+    rw [h2]
+    dsimp only
+    rw [hbuild]
+    dsimp only
+    rw [show (oL : Int) + 16 = ((oL + 16 : Nat) : Int) by omega]
+    rw [h3]
+  · exact {
+      rep := hrep
+      liveL := by
+        rw [← hW3]
+        exact store_int_ptrLiveAt w1 bL (oL + 16) bl3 8 false (tus.length : Int)
+          hb3 hbl3 hlive3 (by omega) (by omega) bL oL 24 spine.liveL
+      liveP := by
+        rw [← hW3]
+        exact store_int_ptrLiveAt w1 bL (oL + 16) bl3 8 false (tus.length : Int)
+          hb3 hbl3 hlive3 (by omega) (by omega) bL oL 8
+          (by rcases spine.liveP with ⟨blP, hbP, hblP, hliveP, hboundP⟩
+              exact ⟨blP, hbP, hblP, hliveP, by omega⟩)
+      liveNodes := by
+        intro m hm
+        obtain ⟨b, hb, hlive⟩ := spine.liveNodes m hm
+        refine ⟨b, hb, ?_⟩
+        rw [← hW3]
+        exact store_int_ptrLiveAt w1 bL (oL + 16) bl3 8 false (tus.length : Int)
+          hb3 hbl3 hlive3 (by omega) (by omega) b 0 32 hlive
+      neL := spine.neL
+      neP := spine.neP
+      nodupV := spine.nodupV
+      addr := spine.addr }
 
 end Diff

@@ -116,4 +116,17 @@ theorem readList_spine (w : World) (bL oL : Nat) (last : Val) (nodes tus : List 
   exact readList_NodesRep w (.ptr bL (oL : Int)) (.ptr bL (oL : Int)) last nodes tus
     s.rep ⟨bL, oL, rfl⟩ hnodesPtr s.nodupV hprevNot hTusNorm tus.length rfl
 
+/-- Build the list, then read it back: the TUs are exactly the input list. -/
+theorem buildList_readList (w : World) (bL oL : Nat) (tus : List Val)
+    (hL : PtrLiveAt w bL oL 24)
+    (htus : ∀ t ∈ tus, ∃ b o : Nat, t = .ptr b (o : Int) ∧ b ≠ 0)
+    (hTusNorm : ∀ t ∈ tus, normPtr t = t) :
+    ∃ w' last nodes,
+      Eval (buildList (.ptr bL (oL : Int)) tus) w = (.ok (), w') ∧
+      Eval (readList (.ptr bL (oL : Int)) tus.length) w' = (.ok tus, w') ∧
+      NodesRep w' (.ptr bL (oL : Int)) (.ptr bL (oL : Int)) last nodes tus := by
+  obtain ⟨w', last, nodes, hbuild, spine⟩ := buildList_spec w bL oL tus hL htus
+  exact ⟨w', last, nodes, hbuild,
+    readList_spine w' bL oL last nodes tus spine hTusNorm, spine.rep⟩
+
 end Diff

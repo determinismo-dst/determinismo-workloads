@@ -6,23 +6,23 @@ namespace CompilerAnalyzeGen
 
 open Clj
 
-def LiteralExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def LiteralExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 0 then
-    .error (.arity "clojure.lang.Compiler.LiteralExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.LiteralExpr/<init>" args.length)
   else
     do
       let this ← (pure this)
       pure this
 
-def LiteralExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def LiteralExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.LiteralExpr" []
   match args.length with
   | 0 => LiteralExpr__init_ call this args
   | _ => pure this
 
-def KeywordExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def KeywordExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.KeywordExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.KeywordExpr/<init>" args.length)
   else
     let k := args.getD 0 Value.nil
     do
@@ -34,15 +34,15 @@ def KeywordExpr__init_ (call : Value → String → List Value → Run Value) (t
           Clj.jset this "k" v)
         pure this
 
-def KeywordExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def KeywordExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.KeywordExpr" [("k", Value.nil)]
   match args.length with
   | 1 => KeywordExpr__init_ call this args
   | _ => pure this
 
-def NumberExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def NumberExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.NumberExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.NumberExpr/<init>" args.length)
   else
     let n := args.getD 0 Value.nil
     do
@@ -58,29 +58,29 @@ def NumberExpr__init_ (call : Value → String → List Value → Run Value) (th
             Clj.jset this "id" v)
           pure this
 
-def NumberExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def NumberExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.NumberExpr" [("n", Value.nil), ("id", Value.long 0)]
   match args.length with
   | 1 => NumberExpr__init_ call this args
   | _ => pure this
 
-def ConstantExprParser__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def ConstantExprParser__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 0 then
-    .error (.arity "clojure.lang.Compiler.ConstantExpr.Parser/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.ConstantExpr.Parser/<init>" args.length)
   else
     do
       let this ← (pure this)
       pure this
 
-def ConstantExprParser_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def ConstantExprParser_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.ConstantExpr.Parser" []
   match args.length with
   | 0 => ConstantExprParser__init_ call this args
   | _ => pure this
 
-def ConstantExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def ConstantExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.ConstantExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.ConstantExpr/<init>" args.length)
   else
     let v := args.getD 0 Value.nil
     do
@@ -96,30 +96,30 @@ def ConstantExpr__init_ (call : Value → String → List Value → Run Value) (
             Clj.jset this "id" v)
           pure this
 
-def ConstantExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def ConstantExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.ConstantExpr" [("v", Value.nil), ("id", Value.long 0)]
   match args.length with
   | 1 => ConstantExpr__init_ call this args
   | _ => pure this
 
-def NilExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def NilExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 0 then
-    .error (.arity "clojure.lang.Compiler.NilExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.NilExpr/<init>" args.length)
   else
     do
       let this ← (do
         LiteralExpr__init_ call this [])
       pure this
 
-def NilExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def NilExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.NilExpr" []
   match args.length with
   | 0 => NilExpr__init_ call this args
   | _ => pure this
 
-def BooleanExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def BooleanExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.BooleanExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.BooleanExpr/<init>" args.length)
   else
     let val := args.getD 0 Value.nil
     do
@@ -131,15 +131,15 @@ def BooleanExpr__init_ (call : Value → String → List Value → Run Value) (t
           Clj.jset this "val" v)
         pure this
 
-def BooleanExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def BooleanExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool false)]
   match args.length with
   | 1 => BooleanExpr__init_ call this args
   | _ => pure this
 
-def StringExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def StringExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.StringExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.StringExpr/<init>" args.length)
   else
     let str := args.getD 0 Value.nil
     do
@@ -151,15 +151,15 @@ def StringExpr__init_ (call : Value → String → List Value → Run Value) (th
           Clj.jset this "str" v)
         pure this
 
-def StringExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def StringExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.StringExpr" [("str", Value.nil)]
   match args.length with
   | 1 => StringExpr__init_ call this args
   | _ => pure this
 
-def MetaExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def MetaExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 2 then
-    .error (.arity "clojure.lang.Compiler.MetaExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.MetaExpr/<init>" args.length)
   else
     let expr := args.getD 0 Value.nil
     let meta_ := args.getD 1 Value.nil
@@ -175,15 +175,15 @@ def MetaExpr__init_ (call : Value → String → List Value → Run Value) (this
             Clj.jset this "meta" v)
           pure this
 
-def MetaExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def MetaExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.MetaExpr" [("expr", Value.nil), ("meta", Value.nil)]
   match args.length with
   | 2 => MetaExpr__init_ call this args
   | _ => pure this
 
-def IfExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def IfExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 5 then
-    .error (.arity "clojure.lang.Compiler.IfExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.IfExpr/<init>" args.length)
   else
     let line := args.getD 0 Value.nil
     let column := args.getD 1 Value.nil
@@ -214,15 +214,15 @@ def IfExpr__init_ (call : Value → String → List Value → Run Value) (this :
                   Clj.jset this "column" v)
                 pure this
 
-def IfExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def IfExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.IfExpr" [("testExpr", Value.nil), ("thenExpr", Value.nil), ("elseExpr", Value.nil), ("line", Value.long 0), ("column", Value.long 0)]
   match args.length with
   | 5 => IfExpr__init_ call this args
   | _ => pure this
 
-def EmptyExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def EmptyExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.EmptyExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.EmptyExpr/<init>" args.length)
   else
     let coll := args.getD 0 Value.nil
     do
@@ -233,15 +233,15 @@ def EmptyExpr__init_ (call : Value → String → List Value → Run Value) (thi
           Clj.jset this "coll" v)
         pure this
 
-def EmptyExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def EmptyExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.EmptyExpr" [("coll", Value.nil)]
   match args.length with
   | 1 => EmptyExpr__init_ call this args
   | _ => pure this
 
-def ListExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def ListExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.ListExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.ListExpr/<init>" args.length)
   else
     let args_ := args.getD 0 Value.nil
     do
@@ -252,15 +252,15 @@ def ListExpr__init_ (call : Value → String → List Value → Run Value) (this
           Clj.jset this "args" v)
         pure this
 
-def ListExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def ListExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.ListExpr" [("args", Value.nil)]
   match args.length with
   | 1 => ListExpr__init_ call this args
   | _ => pure this
 
-def MapExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def MapExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.MapExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.MapExpr/<init>" args.length)
   else
     let keyvals := args.getD 0 Value.nil
     do
@@ -271,15 +271,15 @@ def MapExpr__init_ (call : Value → String → List Value → Run Value) (this 
           Clj.jset this "keyvals" v)
         pure this
 
-def MapExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def MapExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.MapExpr" [("keyvals", Value.nil)]
   match args.length with
   | 1 => MapExpr__init_ call this args
   | _ => pure this
 
-def SetExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def SetExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.SetExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.SetExpr/<init>" args.length)
   else
     let keys := args.getD 0 Value.nil
     do
@@ -290,15 +290,15 @@ def SetExpr__init_ (call : Value → String → List Value → Run Value) (this 
           Clj.jset this "keys" v)
         pure this
 
-def SetExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def SetExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.SetExpr" [("keys", Value.nil)]
   match args.length with
   | 1 => SetExpr__init_ call this args
   | _ => pure this
 
-def VectorExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def VectorExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.VectorExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.VectorExpr/<init>" args.length)
   else
     let args_ := args.getD 0 Value.nil
     do
@@ -309,15 +309,15 @@ def VectorExpr__init_ (call : Value → String → List Value → Run Value) (th
           Clj.jset this "args" v)
         pure this
 
-def VectorExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def VectorExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.VectorExpr" [("args", Value.nil)]
   match args.length with
   | 1 => VectorExpr__init_ call this args
   | _ => pure this
 
-def InvokeExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def InvokeExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 7 then
-    .error (.arity "clojure.lang.Compiler.InvokeExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.InvokeExpr/<init>" args.length)
   else
     let source := args.getD 0 Value.nil
     let line := args.getD 1 Value.nil
@@ -723,15 +723,15 @@ def InvokeExpr__init_ (call : Value → String → List Value → Run Value) (th
                             pure ()
                         pure this
 
-def InvokeExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def InvokeExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.InvokeExpr" [("fexpr", Value.nil), ("tag", Value.nil), ("args", Value.nil), ("line", Value.long 0), ("column", Value.long 0), ("tailPosition", Value.bool false), ("source", Value.nil), ("isProtocol", Value.bool false), ("isDirect", Value.bool false), ("siteIndex", Value.long 0), ("protocolOn", Value.nil), ("onMethod", Value.nil), ("jc", Value.nil)]
   match args.length with
   | 7 => InvokeExpr__init_ call this args
   | _ => pure this
 
-def ObjExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def ObjExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.ObjExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.ObjExpr/<init>" args.length)
   else
     let tag := args.getD 0 Value.nil
     do
@@ -742,15 +742,15 @@ def ObjExpr__init_ (call : Value → String → List Value → Run Value) (this 
           Clj.jset this "tag" v)
         pure this
 
-def ObjExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def ObjExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.ObjExpr" [("name", Value.nil), ("internalName", Value.nil), ("thisName", Value.nil), ("objtype", Value.nil), ("tag", Value.nil), ("closes", Value.nil), ("closesExprs", Value.nil), ("volatiles", Value.nil), ("fields", Value.nil), ("hintedFields", Value.nil), ("keywords", Value.nil), ("vars", Value.nil), ("compiledClass", Value.nil), ("line", Value.long 0), ("column", Value.long 0), ("constants", Value.nil), ("usedConstants", Value.nil), ("constantsID", Value.long 0), ("altCtorDrops", Value.long 0), ("keywordCallsites", Value.nil), ("protocolCallsites", Value.nil), ("onceOnly", Value.bool false), ("letfn", Value.bool false), ("src", Value.nil), ("opts", Value.nil), ("classMeta", Value.nil), ("canBeDirect", Value.bool false), ("loader", Value.nil), ("bytecode", Value.jarray []), ("jc", Value.nil)]
   match args.length with
   | 1 => ObjExpr__init_ call this args
   | _ => pure this
 
-def FnExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def FnExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.FnExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.FnExpr/<init>" args.length)
   else
     let tag := args.getD 0 Value.nil
     do
@@ -759,15 +759,15 @@ def FnExpr__init_ (call : Value → String → List Value → Run Value) (this :
         ObjExpr__init_ call this [a0])
       pure this
 
-def FnExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def FnExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.FnExpr" [("name", Value.nil), ("internalName", Value.nil), ("thisName", Value.nil), ("objtype", Value.nil), ("tag", Value.nil), ("closes", Value.nil), ("closesExprs", Value.nil), ("volatiles", Value.nil), ("fields", Value.nil), ("hintedFields", Value.nil), ("keywords", Value.nil), ("vars", Value.nil), ("compiledClass", Value.nil), ("line", Value.long 0), ("column", Value.long 0), ("constants", Value.nil), ("usedConstants", Value.nil), ("constantsID", Value.long 0), ("altCtorDrops", Value.long 0), ("keywordCallsites", Value.nil), ("protocolCallsites", Value.nil), ("onceOnly", Value.bool false), ("letfn", Value.bool false), ("src", Value.nil), ("opts", Value.nil), ("classMeta", Value.nil), ("canBeDirect", Value.bool false), ("loader", Value.nil), ("bytecode", Value.jarray []), ("jc", Value.nil), ("variadicMethod", Value.nil), ("methods", Value.nil), ("hasPrimSigs", Value.bool false), ("hasMeta", Value.bool false), ("hasEnclosingMethod", Value.bool false)]
   match args.length with
   | 1 => FnExpr__init_ call this args
   | _ => pure this
 
-def LocalBinding__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def LocalBinding__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 6 then
-    .error (.arity "clojure.lang.Compiler.LocalBinding/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.LocalBinding/<init>" args.length)
   else
     let num := args.getD 0 Value.nil
     let sym := args.getD 1 Value.nil
@@ -831,29 +831,29 @@ def LocalBinding__init_ (call : Value → String → List Value → Run Value) (
                           Clj.jset this "name" v)
                         pure this
 
-def LocalBinding_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def LocalBinding_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.LocalBinding" [("sym", Value.nil), ("tag", Value.nil), ("init", Value.nil), ("idx", Value.long 0), ("name", Value.nil), ("isArg", Value.bool false), ("clearPathRoot", Value.nil), ("canBeCleared", Value.bool false), ("recurMistmatch", Value.bool false), ("used", Value.bool false), ("hjc", Value.nil), ("jc", Value.nil)]
   match args.length with
   | 6 => LocalBinding__init_ call this args
   | _ => pure this
 
-def BodyExprParser__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def BodyExprParser__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 0 then
-    .error (.arity "clojure.lang.Compiler.BodyExpr.Parser/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.BodyExpr.Parser/<init>" args.length)
   else
     do
       let this ← (pure this)
       pure this
 
-def BodyExprParser_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def BodyExprParser_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.BodyExpr.Parser" []
   match args.length with
   | 0 => BodyExprParser__init_ call this args
   | _ => pure this
 
-def BodyExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def BodyExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Compiler.BodyExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.BodyExpr/<init>" args.length)
   else
     let exprs := args.getD 0 Value.nil
     do
@@ -864,15 +864,15 @@ def BodyExpr__init_ (call : Value → String → List Value → Run Value) (this
           Clj.jset this "exprs" v)
         pure this
 
-def BodyExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def BodyExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.BodyExpr" [("exprs", Value.nil)]
   match args.length with
   | 1 => BodyExpr__init_ call this args
   | _ => pure this
 
-def BindingInit__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def BindingInit__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 2 then
-    .error (.arity "clojure.lang.Compiler.BindingInit/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.BindingInit/<init>" args.length)
   else
     let binding := args.getD 0 Value.nil
     let init := args.getD 1 Value.nil
@@ -888,29 +888,29 @@ def BindingInit__init_ (call : Value → String → List Value → Run Value) (t
             Clj.jset this "init" v)
           pure this
 
-def BindingInit_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def BindingInit_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.BindingInit" [("binding", Value.nil), ("init", Value.nil)]
   match args.length with
   | 2 => BindingInit__init_ call this args
   | _ => pure this
 
-def LetExprParser__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def LetExprParser__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 0 then
-    .error (.arity "clojure.lang.Compiler.LetExpr.Parser/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.LetExpr.Parser/<init>" args.length)
   else
     do
       let this ← (pure this)
       pure this
 
-def LetExprParser_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def LetExprParser_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.LetExpr.Parser" []
   match args.length with
   | 0 => LetExprParser__init_ call this args
   | _ => pure this
 
-def LetExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def LetExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 3 then
-    .error (.arity "clojure.lang.Compiler.LetExpr/<init>" args.length)
+    ARun.err (.arity "clojure.lang.Compiler.LetExpr/<init>" args.length)
   else
     let bindingInits := args.getD 0 Value.nil
     let body := args.getD 1 Value.nil
@@ -931,33 +931,33 @@ def LetExpr__init_ (call : Value → String → List Value → Run Value) (this 
               Clj.jset this "isLoop" v)
             pure this
 
-def LetExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def LetExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler.LetExpr" [("bindingInits", Value.nil), ("body", Value.nil), ("isLoop", Value.bool false)]
   match args.length with
   | 3 => LetExpr__init_ call this args
   | _ => pure this
 
-def Compiler_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+def Compiler_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
   let this := Value.jobj "clojure.lang.Compiler" []
   match args.length with
   | _ => pure this
 
 mutual
-  partial def LiteralExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def LiteralExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.LiteralExpr/eval" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.LiteralExpr/eval" args.length)
     else
       do
         let r ← (pure this)
         call r "val" []
-  partial def KeywordExpr_val (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def KeywordExpr_val (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.KeywordExpr/val" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.KeywordExpr/val" args.length)
     else
       Clj.jfield this "k"
-  partial def NumberExpr_parse (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  partial def NumberExpr_parse (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 1 then
-      .error (.arity "clojure.lang.Compiler.NumberExpr/parse" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.NumberExpr/parse" args.length)
     else
       let form := args.getD 0 Value.nil
       do
@@ -998,14 +998,14 @@ mutual
           do
             let a0 ← (pure form)
             ConstantExpr_new call [a0]
-  partial def NumberExpr_val (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def NumberExpr_val (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.NumberExpr/val" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.NumberExpr/val" args.length)
     else
       Clj.jfield this "n"
-  partial def ConstantExprParser_parse (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def ConstantExprParser_parse (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
-      .error (.arity "clojure.lang.Compiler.ConstantExpr.Parser/parse" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.ConstantExpr.Parser/parse" args.length)
     else
       let context := args.getD 0 Value.nil
       let form := args.getD 1 Value.nil
@@ -1135,19 +1135,19 @@ mutual
                                       do
                                         let a0 ← (pure v)
                                         ConstantExpr_new call [a0]
-  partial def ConstantExpr_val (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def ConstantExpr_val (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.ConstantExpr/val" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.ConstantExpr/val" args.length)
     else
       Clj.jfield this "v"
-  partial def NilExpr_val (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def NilExpr_val (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.NilExpr/val" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.NilExpr/val" args.length)
     else
       pure Value.nil
-  partial def BooleanExpr_val (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def BooleanExpr_val (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.BooleanExpr/val" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.BooleanExpr/val" args.length)
     else
       (do
         let x ← (Clj.jfield this "val")
@@ -1156,23 +1156,23 @@ mutual
           pure (Value.bool true)
         else
           pure (Value.bool false))
-  partial def StringExpr_val (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def StringExpr_val (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.StringExpr/val" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.StringExpr/val" args.length)
     else
       Clj.jfield this "str"
-  partial def MetaExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def MetaExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.MetaExpr/eval" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.MetaExpr/eval" args.length)
     else
       do
         let r ← (do
           let r ← (Clj.jfield this "expr")
           call r "eval" [])
         pure r
-  partial def IfExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def IfExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.IfExpr/eval" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.IfExpr/eval" args.length)
     else
       do
         let t ← (do
@@ -1203,14 +1203,14 @@ mutual
             do
               let r ← (Clj.jfield this "elseExpr")
               call r "eval" []
-  partial def EmptyExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def EmptyExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.EmptyExpr/eval" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.EmptyExpr/eval" args.length)
     else
       Clj.jfield this "coll"
-  partial def ListExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def ListExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.ListExpr/eval" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.ListExpr/eval" args.length)
     else
       do
         let mut ret := (← (pure (Value.vec [])))
@@ -1246,9 +1246,9 @@ mutual
           do
             let r ← (pure ret)
             Clj.seqV r
-  partial def MapExpr_parse (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  partial def MapExpr_parse (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
-      .error (.arity "clojure.lang.Compiler.MapExpr/parse" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.MapExpr/parse" args.length)
     else
       let context := args.getD 0 Value.nil
       let form := args.getD 1 Value.nil
@@ -1486,9 +1486,9 @@ mutual
                                     pure ret
                           else
                             pure ret
-  partial def MapExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def MapExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.MapExpr/eval" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.MapExpr/eval" args.length)
     else
       do
         let mut ret := (← (do
@@ -1530,9 +1530,9 @@ mutual
           do
             let a0 ← (pure ret)
             Clj.mapFromArray a0
-  partial def SetExpr_parse (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  partial def SetExpr_parse (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
-      .error (.arity "clojure.lang.Compiler.SetExpr/parse" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.SetExpr/parse" args.length)
     else
       let context := args.getD 0 Value.nil
       let form := args.getD 1 Value.nil
@@ -1684,9 +1684,9 @@ mutual
                             ConstantExpr_new call [a0]
                     else
                       pure ret
-  partial def SetExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def SetExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.SetExpr/eval" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.SetExpr/eval" args.length)
     else
       do
         let mut ret := (← (do
@@ -1728,9 +1728,9 @@ mutual
           do
             let a0 ← (pure ret)
             Clj.setFromList a0
-  partial def VectorExpr_parse (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  partial def VectorExpr_parse (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
-      .error (.arity "clojure.lang.Compiler.VectorExpr/parse" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.VectorExpr/parse" args.length)
     else
       let context := args.getD 0 Value.nil
       let form := args.getD 1 Value.nil
@@ -1879,9 +1879,9 @@ mutual
                             ConstantExpr_new call [a0]
                     else
                       pure ret
-  partial def VectorExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def VectorExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.VectorExpr/eval" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.VectorExpr/eval" args.length)
     else
       do
         let mut ret := (← (pure (Value.vec [])))
@@ -1915,9 +1915,9 @@ mutual
                 else
                   done1 := true
           pure ret
-  partial def InvokeExpr_parse (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  partial def InvokeExpr_parse (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
-      .error (.arity "clojure.lang.Compiler.InvokeExpr/parse" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.InvokeExpr/parse" args.length)
     else
       let mut context := args.getD 0 Value.nil
       let form := args.getD 1 Value.nil
@@ -5874,9 +5874,9 @@ mutual
                                           let a5 ← (pure args_4)
                                           let a6 ← (pure tailPosition)
                                           InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
-  partial def InvokeExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def InvokeExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.InvokeExpr/eval" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.InvokeExpr/eval" args.length)
     else
       do
         let fn ← (do
@@ -5921,9 +5921,9 @@ mutual
                   pure a0)
                 Clj.seqV a0)
               Clj.invokeAnalyzed r a0
-  partial def FnExpr_parse (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  partial def FnExpr_parse (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 3 then
-      .error (.arity "clojure.lang.Compiler.FnExpr/parse" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.FnExpr/parse" args.length)
     else
       let mut context := args.getD 0 Value.nil
       let mut form := args.getD 1 Value.nil
@@ -6913,9 +6913,9 @@ mutual
                                                                                                           MetaExpr_new call [a0, a1]
                                                                                                       else
                                                                                                         pure fn
-  partial def BodyExprParser_parse (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def BodyExprParser_parse (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
-      .error (.arity "clojure.lang.Compiler.BodyExpr.Parser/parse" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.BodyExpr.Parser/parse" args.length)
     else
       let context := args.getD 0 Value.nil
       let frms := args.getD 1 Value.nil
@@ -7028,9 +7028,9 @@ mutual
                 do
                   let a0 ← (pure exprs_356)
                   BodyExpr_new call [a0]
-  partial def BodyExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def BodyExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.BodyExpr/eval" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.BodyExpr/eval" args.length)
     else
       do
         let mut ret := (← (pure Value.nil))
@@ -7051,19 +7051,19 @@ mutual
                     pure ()
                 idx1 := idx1 + 1
           pure ret
-  partial def BindingInit_binding (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def BindingInit_binding (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.BindingInit/binding" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.BindingInit/binding" args.length)
     else
       Clj.jfield this "binding"
-  partial def BindingInit_init (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def BindingInit_init (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
-      .error (.arity "clojure.lang.Compiler.BindingInit/init" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.BindingInit/init" args.length)
     else
       Clj.jfield this "init"
-  partial def LetExprParser_parse (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  partial def LetExprParser_parse (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
-      .error (.arity "clojure.lang.Compiler.LetExpr.Parser/parse" args.length)
+      ARun.err (.arity "clojure.lang.Compiler.LetExpr.Parser/parse" args.length)
     else
       let context := args.getD 0 Value.nil
       let frm := args.getD 1 Value.nil
@@ -7502,9 +7502,9 @@ mutual
                                             else
                                               done4 := true
                                       pure Value.nil
-  partial def Compiler_analyze_3 (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  partial def Compiler_analyze_3 (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 3 then
-      .error (.arity "clojure.lang.Compiler/analyze" args.length)
+      ARun.err (.arity "clojure.lang.Compiler/analyze" args.length)
     else
       let context := args.getD 0 Value.nil
       let mut form := args.getD 1 Value.nil
@@ -7775,9 +7775,9 @@ mutual
                                                                   do
                                                                     let a0 ← (pure form)
                                                                     ConstantExpr_new call [a0]
-  partial def Compiler_analyzeSeq (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  partial def Compiler_analyzeSeq (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 3 then
-      .error (.arity "clojure.lang.Compiler/analyzeSeq" args.length)
+      ARun.err (.arity "clojure.lang.Compiler/analyzeSeq" args.length)
     else
       let context := args.getD 0 Value.nil
       let form := args.getD 1 Value.nil
@@ -7984,9 +7984,9 @@ mutual
                                                 let a0 ← (pure context)
                                                 let a1 ← (pure form)
                                                 InvokeExpr_parse call [a0, a1]
-  partial def Compiler_analyze_2 (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  partial def Compiler_analyze_2 (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
-      .error (.arity "clojure.lang.Compiler/analyze" args.length)
+      ARun.err (.arity "clojure.lang.Compiler/analyze" args.length)
     else
       let context := args.getD 0 Value.nil
       let form := args.getD 1 Value.nil
@@ -8012,8 +8012,8 @@ def superOf : String → Option String
   | "clojure.lang.Compiler.FnExpr" => some "clojure.lang.Compiler.ObjExpr"
   | _ => none
 
-partial def javaCallAt (call : Value → String → List Value → Run Value)
-    (cls : String) (recv : Value) (name : String) (args : List Value) : Option (Run Value) :=
+partial def javaCallAt (call : Value → String → List Value → ARun Value)
+    (cls : String) (recv : Value) (name : String) (args : List Value) : Option (ARun Value) :=
   match cls, name with
   | "clojure.lang.Compiler.KeywordExpr", "val" => some (KeywordExpr_val call recv args)
   | "clojure.lang.Compiler.LiteralExpr", "eval" => some (LiteralExpr_eval call recv args)
@@ -8039,22 +8039,22 @@ partial def javaCallAt (call : Value → String → List Value → Run Value)
   | "clojure.lang.Compiler.FnExpr", "eval" =>
       some (match Clj.jget? recv "src" with
         | some src => Clj.fnFromSrc src
-        | none => .error (.type "FnExpr without src"))
+        | none => ARun.err (.type "FnExpr without src"))
   | _, _ =>
       match superOf cls with
       | some s => javaCallAt call s recv name args
       | none => none
 
-def javaCall (fuel : Nat) (recv : Value) (name : String) (args : List Value) : Run Value :=
+def javaCall (fuel : Nat) (recv : Value) (name : String) (args : List Value) : ARun Value :=
   match fuel with
-  | 0 => .error .fuel
+  | 0 => ARun.err .fuel
   | n + 1 =>
       let call := javaCall n
       match recv with
       | .jobj cls _ =>
           match javaCallAt call cls recv name args with
           | some r => r
-          | none => .error (.external s!"unmodeled Java method {cls}/{name}")
-      | _ => .error (.type "Java call on a non-object")
+          | none => ARun.err (.external s!"unmodeled Java method {cls}/{name}")
+      | _ => ARun.err (.type "Java call on a non-object")
 
 end CompilerAnalyzeGen

@@ -8,20 +8,18 @@ def run1 (r : Run Value) : String := match r with
   | .ok v => render v
   | .error _ => "ERR"
 
-def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with
-  | .ok v => f v
-  | .error e => .error e
+def bindV (r : ARun Value) (f : Value → ARun Value) : ARun Value := r >>= f
 
-def valOf (r : Run Value) : Value := match r with
+def valOf (r : ARun Value) : Value := match ARun.run r with
   | .ok v => v
   | .error _ => Value.nil
 
-def formOf (s : String) : Run Value := match Clj.readString s with
+def formOf (s : String) : ARun Value := match Clj.readString s with
   | .ok v => pure v
-  | .error e => .error e
+  | .error e => ARun.err e
 
-def row (label : String) (r : Run Value) : IO Unit :=
-  IO.println (label ++ " => " ++ run1 r)
+def row (label : String) (r : ARun Value) : IO Unit :=
+  IO.println (label ++ " => " ++ run1 (ARun.run r))
 
 def main : IO Unit := do
   let call := CompilerAnalyzeGen.javaCall 100

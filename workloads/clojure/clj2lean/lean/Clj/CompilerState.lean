@@ -55,6 +55,10 @@ def CState.popLoop (st : CState) : CState :=
 
 abbrev ARun (α : Type) := StateT CState Run α
 
+instance : Coe (Run α) (ARun α) := ⟨fun r => StateT.lift r⟩
+
+def ARun.err (e : Err) : ARun α := StateT.lift (.error e)
+
 def ARun.liftRun (r : Run α) : ARun α := StateT.lift r
 
 def ARun.run (m : ARun α) (st : CState := {}) : Run α :=

@@ -134,6 +134,7 @@ class Multi:
         self.info = [c["info"] for c in self.classes if "info" in c]
         self.externals = []
         self.partial_methods = False
+        self.stateful = False
         self.var_id = 0
 
     def add_all(self, raw):
@@ -932,6 +933,9 @@ class Multi:
 
     # ---------------------------------------------------------------- methods
 
+    def error_expr(self, msg):
+        return f"ARun.err {msg}" if self.stateful else f".error {msg}"
+
     def method_text(self, n, m, ci):
         self.mutables = self.collect_mutables(m.get("body")) if m.get("body") else set()
         self.loop_id = 0
@@ -940,12 +944,14 @@ class Multi:
         is_static = "static" in m["modifiers"]
         is_ctor = m.get("constructor", False)
         head = "partial def" if self.partial_methods and not is_ctor else "def"
-        sig = f"{head} {n} (call : Value → String → List Value → Run Value)"
+        rt = "ARun Value" if self.stateful else "Run Value"
+        ct = f"Value → String → List Value → {rt}"
+        sig = f"{head} {n} (call : {ct})"
         if not is_static:
             sig += " (this : Value)"
-        sig += " (args : List Value) : Run Value := do"
+        sig += f" (args : List Value) : {rt} := do"
         lines = [sig, f"  if args.length != {len(m['params'])} then",
-                 f'    .error (.arity {lq(ci.name + "/" + m["name"])} args.length)', "  else"]
+                 "    " + self.error_expr(f'(.arity {lq(ci.name + "/" + m["name"])} args.length)'), "  else"]
         env = {}
         for i, p in enumerate(m["params"]):
             nm = safe(p["name"])
@@ -1011,7 +1017,8 @@ class Multi:
                 if m.get("constructor"):
                     lines.append(self.method_text(n, m, ci))
             fields = ", ".join(f"({lq(f['name'])}, {arr_default(f['type'])})" for f in self.all_fields(ci))
-            lines.append(f"def {ci.simple}_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do")
+            rt = "ARun Value" if self.stateful else "Run Value"
+            lines.append(f"def {ci.simple}_new (call : Value → String → List Value → {rt}) (args : List Value) : {rt} := do")
             lines.append(f"  let this := Value.jobj {lq(ci.name)} [{fields}]")
             lines.append("  match args.length with")
             ctors = [(n, m) for n, m in ci.methods if m.get("constructor")]
@@ -1066,8 +1073,10 @@ class Multi:
         lines.append("  | _ => none")
         lines.append("")
         # Dispatch by class, falling back to the superclass.
-        lines.append("partial def javaCallAt (call : Value → String → List Value → Run Value)")
-        lines.append("    (cls : String) (recv : Value) (name : String) (args : List Value) : Option (Run Value) :=")
+        rt = "ARun Value" if self.stateful else "Run Value"
+        ct = f"Value → String → List Value → {rt}"
+        lines.append(f"partial def javaCallAt (call : {ct})")
+        lines.append(f"    (cls : String) (recv : Value) (name : String) (args : List Value) : Option ({rt}) :=")
         lines.append("  match cls, name with")
         groups = {}
         for ci in self.info:
@@ -1089,7 +1098,7 @@ class Multi:
             lines.append('  | "clojure.lang.Compiler.FnExpr", "eval" =>')
             lines.append('      some (match Clj.jget? recv "src" with')
             lines.append('        | some src => Clj.fnFromSrc src')
-            lines.append('        | none => .error (.type "FnExpr without src"))')
+            lines.append(f'        | none => {self.error_expr("(.type \"FnExpr without src\")")})')
         if self.class_info("clojure.lang.Var") is not None:
             lines.append('  | "clojure.lang.Var", "setMeta" =>')
             lines.append("      match args with")
@@ -1112,9 +1121,9 @@ class Multi:
         lines.append("      | some s => javaCallAt call s recv name args")
         lines.append("      | none => none")
         lines.append("")
-        lines.append("def javaCall (fuel : Nat) (recv : Value) (name : String) (args : List Value) : Run Value :=")
+        lines.append(f"def javaCall (fuel : Nat) (recv : Value) (name : String) (args : List Value) : {rt} :=")
         lines.append("  match fuel with")
-        lines.append("  | 0 => .error .fuel")
+        lines.append(f"  | 0 => {self.error_expr('.fuel')}")
         lines.append("  | n + 1 =>")
         lines.append("      let call := javaCall n")
         lines.append("      match recv with")
@@ -1123,8 +1132,8 @@ class Multi:
         lines.append("      | .jobj cls _ =>")
         lines.append("          match javaCallAt call cls recv name args with")
         lines.append("          | some r => r")
-        lines.append('          | none => .error (.external s!"unmodeled Java method {cls}/{name}")')
-        lines.append('      | _ => .error (.type "Java call on a non-object")')
+        lines.append(f'          | none => {self.error_expr("(.external s!\"unmodeled Java method {cls}/{name}\")")}')
+        lines.append(f'      | _ => {self.error_expr("(.type \"Java call on a non-object\")")}')
         lines.append("")
         lines.append(f"end {self.ns}")
         return "\n".join(lines) + "\n"
@@ -1162,14 +1171,13 @@ class Multi:
         lines = [f"import {ns}", "import Clj.Reader", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
                  '  | .ok v => render v', '  | .error _ => "ERR"', "",
-                 "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
-                 "  | .ok v => f v", "  | .error e => .error e", "",
-                 "def valOf (r : Run Value) : Value := match r with",
+                 "def bindV (r : ARun Value) (f : Value → ARun Value) : ARun Value := r >>= f", "",
+                 "def valOf (r : ARun Value) : Value := match ARun.run r with",
                  "  | .ok v => v", "  | .error _ => Value.nil", "",
-                 "def formOf (s : String) : Run Value := match Clj.readString s with",
-                 "  | .ok v => pure v", "  | .error e => .error e", "",
-                 "def row (label : String) (r : Run Value) : IO Unit :=",
-                 '  IO.println (label ++ " => " ++ run1 r)', "",
+                 "def formOf (s : String) : ARun Value := match Clj.readString s with",
+                 "  | .ok v => pure v", "  | .error e => ARun.err e", "",
+                 "def row (label : String) (r : ARun Value) : IO Unit :=",
+                 '  IO.println (label ++ " => " ++ run1 (ARun.run r))', "",
                  "def main : IO Unit := do",
                  f"  let call := {ns}.javaCall 100",
                  '  let ctx := Value.kw "EVAL"',
@@ -1405,6 +1413,7 @@ def main():
     m = Multi(irs, args.ns)
     if args.suite == "compiler-analyze":
         m.partial_methods = True
+        m.stateful = True
     try:
         gen = m.emit()
         main_lean = (m.map_main() if args.suite == "map" else

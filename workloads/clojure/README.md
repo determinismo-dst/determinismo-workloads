@@ -49,11 +49,12 @@ translated code and the same cases on real Clojure and compares them.
   operations directly with the JVM (54/54); 117 real-world laws in `Clj/RealWorldProofs.lean`
   and 48 operation laws in `Clj/RuntimeProofs.lean` pin the corrected behavior. The class-file
   encoder also handles 64-bit long constants and JVM modified UTF-8 (NUL and emoji strings);
-  `tests/bytecode_diff.py` loads and runs all 14 Lean-produced classes on the JVM, including five
+  `tests/bytecode_diff.py` loads and runs all 15 Lean-produced classes on the JVM, including five
   classes produced end-to-end by reading a form, running the translated `Compiler.analyze`, and
   lowering the analyzed literal, an identity-function class whose real method body is
   `ALOAD_1; ARETURN`, a class assembled from the translated `FnMethod.doEmit` recorder output,
-  and a class assembled from the translated `ObjExpr.compile` class structure. The analyzer
+  and a class with the recorded `__meta` field plus constructor/`meta`/`withMeta`/`<clinit>`
+  methods from `ObjExpr.compile`, cached by the modeled `DynamicClassLoader`. The analyzer
   differential also compares the compiled class's class/field/method visit sequence with the
   JVM's ClassReader (85/85).
 - Environment laws are checked separately: dynamic Var bindings are thread-local (push/pop on one

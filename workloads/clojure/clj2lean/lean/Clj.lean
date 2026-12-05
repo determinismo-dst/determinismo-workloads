@@ -9,6 +9,7 @@ import Clj.SemanticProofs
 import Clj.RealWorldProofs
 import Clj.BytecodeProofs
 import Clj.ConcurrentProofs
+import Clj.DynamicClassLoader
 import Clj.RuntimeProofs
 import Clj.Reader
 import Clj.ReaderIO

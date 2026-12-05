@@ -70,3 +70,4 @@ def main : IO Unit := do
       IO.println ("objexpr-class " ++ hex (fnMethodClassBytesNamed cls
         ["visitInsn ACONST_NULL", "returnValue"]))
   | .error _ => IO.println "objexpr-class ERR"
+  IO.println ("objexpr-methods " ++ hex (objExprClassBytes "clj/lean/Probe"))

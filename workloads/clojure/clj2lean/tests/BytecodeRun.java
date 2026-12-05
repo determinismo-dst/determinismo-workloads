@@ -29,7 +29,13 @@ public final class BytecodeRun {
                 Object inst = c.getDeclaredConstructor().newInstance();
                 v = m.invoke(inst);
             } catch (NoSuchMethodException e2) {
-                v = c.getMethod("value").invoke(null);
+                try {
+                    java.lang.reflect.Method m = c.getMethod("meta");
+                    Object inst = c.getDeclaredConstructor().newInstance();
+                    v = m.invoke(inst);
+                } catch (NoSuchMethodException e3) {
+                    v = c.getMethod("value").invoke(null);
+                }
             }
         }
         System.out.println(RT.printString(v));

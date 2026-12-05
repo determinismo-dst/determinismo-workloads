@@ -13,7 +13,7 @@ EXPECTED = {"nil": "nil", "long": "42", "str": '"hi"', "emoji": '"😀"',
             "analyzed-nil": "nil", "analyzed-long": "42",
             "analyzed-string": '"hi"', "analyzed-emoji": '"😀"',
             "analyzed-big-long": "4294967296", "fn-identity": "42",
-            "fnmethod-class": "nil", "objexpr-class": "nil"}
+            "fnmethod-class": "nil", "objexpr-class": "nil", "objexpr-methods": "nil"}
 
 
 def run(cmd, cwd):

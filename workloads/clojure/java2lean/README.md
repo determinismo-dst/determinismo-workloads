@@ -170,10 +170,11 @@ matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEn
 `Clj/ConcurrentProofs.lean` adds 14 thread-local binding and failed-read laws for the real
 multi-threaded/faulty environment. The class-file
 encoder now emits 64-bit long constants and JVM modified UTF-8, exercised by twelve JVM-loaded
-classes (14/14), five produced end-to-end through the translated analyzer, one a real
+classes (15/15), five produced end-to-end through the translated analyzer, one a real
 identity-function method body invoked with an argument, one assembled from the translated
-`FnMethod.doEmit` recorder, and one assembled from the translated `ObjExpr.compile` class
-structure.
+`FnMethod.doEmit` recorder, and one with the actual `__meta` field and
+constructor/`meta`/`withMeta`/`<clinit>` methods recorded by `ObjExpr.compile`, cached by the
+modeled `DynamicClassLoader`.
 The rest of codegen/ASM remains next.
 
 ## Not yet

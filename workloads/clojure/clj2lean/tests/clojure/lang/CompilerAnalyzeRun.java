@@ -16,7 +16,19 @@ public final class CompilerAnalyzeRun {
         }
     }
 
+    static void analyzeClass(String label, String source) {
+        try {
+            Object form = RT.readString(source);
+            Object expr = Compiler.analyze(Compiler.C.EVAL, form);
+            row(label, expr.getClass().getName().replace('$', '.'));
+        } catch (Throwable t) {
+            System.out.println(label + " => ERR");
+        }
+    }
+
     public static void main(String[] args) {
+        RT.init();
+        Var.pushThreadBindings(RT.map(Compiler.LOADER, RT.makeClassLoader()));
         analyze("nil", "nil");
         analyze("true", "true");
         analyze("false", "false");
@@ -50,5 +62,7 @@ public final class CompilerAnalyzeRun {
         Compiler.BindingInit bi = new Compiler.BindingInit(lb, new Compiler.NumberExpr(1L));
         row("binding-init-binding-name", bi.binding().name);
         row("binding-init-init-eval", bi.init().eval());
+        analyzeClass("fn-class", "(fn* [] 42)");
+        analyzeClass("let-class", "(let* [x 1] 42)");
     }
 }

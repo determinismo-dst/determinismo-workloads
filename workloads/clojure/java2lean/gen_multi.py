@@ -73,6 +73,10 @@ SUITE = {
     "clojure.lang.Compiler.MetaExpr": {"<init>/2", "eval/0"},
     "clojure.lang.Compiler.InvokeExpr": {"<init>/7", "parse/2", "eval/0"},
     "clojure.lang.Compiler.LocalBinding": {"<init>/6"},
+    "clojure.lang.Compiler.ObjExpr": {"<init>/1"},
+    "clojure.lang.Compiler.FnExpr": {"<init>/1", "parse/3"},
+    "clojure.lang.Compiler.LetExpr": {"<init>/3"},
+    "clojure.lang.Compiler.LetExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.BindingInit": {"<init>/2", "binding/0", "init/0"},
     "clojure.lang.Compiler.ConstantExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.BodyExpr.Parser": {"<init>/0", "parse/2"},
@@ -263,18 +267,25 @@ class Multi:
             return 'pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool true)])'
         if key == "clojure.lang.Compiler/FALSE_EXPR":
             return 'pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool false)])'
-        if key in ("clojure.lang.Compiler.C/EVAL", "clojure.lang.Compiler.C/EXPRESSION",
-                   "clojure.lang.Compiler.C/STATEMENT"):
+        if key.startswith("clojure.lang.Compiler.C/"):
             return f'pure (Value.kw {lq(name)})'
         if key in ("clojure.lang.Compiler/KEYWORD_CALLSITES", "clojure.lang.Compiler/PROTOCOL_CALLSITES",
-                   "clojure.lang.Compiler/SOURCE"):
+                   "clojure.lang.Compiler/SOURCE", "clojure.lang.Compiler/METHOD",
+                   "clojure.lang.Compiler/LOCAL_ENV", "clojure.lang.Compiler/NEXT_LOCAL_NUM",
+                   "clojure.lang.Compiler/KEYWORDS", "clojure.lang.Compiler/VARS",
+                   "clojure.lang.Compiler/CONSTANTS", "clojure.lang.Compiler/CONSTANT_IDS",
+                   "clojure.lang.Compiler/NO_RECUR"):
             return "pure Value.nil"
         if key == "clojure.lang.Compiler/directLinkingKey":
             return 'pure (Value.kw "direct-linking")'
         if key == "clojure.lang.Compiler/DO":
             return 'pure (Value.sym "do")'
-        if key == "clojure.lang.Compiler/FN":
-            return 'pure (Value.sym "fn")'
+        if key in ("clojure.lang.Compiler/FN", "clojure.lang.Compiler/FNONCE"):
+            return 'pure (Value.sym "fn*")'
+        if key in ("clojure.lang.Compiler/LOOP", "clojure.lang.Compiler/_AMP_"):
+            return f'pure (Value.sym {lq("loop*" if name == "LOOP" else "&")})'
+        if key == "clojure.lang.Compiler/MAX_POSITIONAL_ARITY":
+            return "pure (Value.long 20)"
         if key == "clojure.lang.RT/LINE_KEY":
             return 'pure (Value.kw "line")'
         if key == "clojure.lang.RT/COLUMN_KEY":
@@ -331,6 +342,31 @@ class Multi:
         if kind == "static" and owner in ("clojure.lang.Compiler", "clojure.lang.Compiler.InvokeExpr") and name in (
                 "getCompilerOption", "inTailCall", "shouldRegisterCallsites"):
             return "pure (Value.bool false)"
+        if owner == "clojure.asm.Type" and name in ("getObjectType", "getType"):
+            return "pure Value.nil"
+        if kind == "static" and owner == "clojure.lang.Compiler" and name == "currentNS":
+            return ('pure (Value.jobj "clojure.lang.Namespace"'
+                    ' [("name", Value.jobj "clojure.lang.Symbol"'
+                    ' [("name", Value.str "user"), ("ns", Value.nil)])])')
+        if kind == "static" and owner == "clojure.lang.RT" and name == "nextID":
+            return "pure (Value.long 0)"
+        if kind == "static" and owner == "clojure.lang.Keyword" and name == "intern":
+            return "pure (Value.kw \"kw\")"
+        if kind == "static" and owner == "clojure.lang.RT" and name == "cons":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"Clj.consV {names[0]} {names[1]}"])
+        if kind == "static" and owner == "clojure.lang.RT" and name == "conj":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"Clj.conjV {names[0]} {names[1]}"])
+        if kind == "static" and owner == "clojure.lang.RT" and name == "mapUniqueKeys":
+            return "pure (Value.mapv [])"
+        if kind == "static" and owner == "clojure.lang.Compiler.FnMethod" and name == "parse":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [
+                f"let parms ← Clj.firstV {names[1]}",
+                'pure (Value.jobj "clojure.lang.Compiler.FnMethod"'
+                ' [("reqParms", parms), ("restParm", Value.nil), ("usesThis", Value.bool false),'
+                ' ("prim", Value.nil), ("locals", Value.nil)])'])
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "tagOf":
             return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "maybePrimitiveType":
@@ -346,6 +382,8 @@ class Multi:
                     f"match {names[0]} with",
                     '  | .sym "quote" => ConstantExprParser_new call []',
                     '  | .sym "do" => BodyExprParser_new call []',
+                    '  | .sym "let*" => LetExprParser_new call []',
+                    '  | .sym "loop*" => LetExprParser_new call []',
                     "  | _ => pure Value.nil"])
             if owner in ("java.util.concurrent.atomic.AtomicReference", "java.util.concurrent.atomic.AtomicBoolean"):
                 if name in ("set", "get"):
@@ -372,6 +410,21 @@ class Multi:
                 return do_block([f"let r ← ({target})", "pure Value.nil"])
             if name == "hasJavaClass" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "pure (Value.bool true)"])
+            if name == "add" and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.conjV r {names[0]}"])
+            if name == "size" and len(args) == 0:
+                return do_block([f"let r ← ({target})", "Clj.javaCountV r"])
+            if name == "isVariadic" and len(args) == 0:
+                return do_block([f"let r ← ({target})", "let p ← Clj.jfield r \"restParm\"",
+                                 "pure (Value.bool (!Clj.identicalV p Value.nil))"])
+            if name == "compile":
+                return do_block([f"let r ← ({target})", "pure r"])
+            if name == "getCompiledClass" and len(args) == 0:
+                return do_block([f"let r ← ({target})", "pure r"])
+            if name == "replace" and len(args) == 2:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.strReplaceV r {names[0]} {names[1]}"])
             if name == "getClass" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "pure (Clj.classOfV r)"])
             if name == "intern" and len(args) == 0:
@@ -492,6 +545,8 @@ class Multi:
 
     def new_expr(self, e, env, ci):
         cls = e["class"]
+        if cls == "java.util.ArrayList":
+            return "pure (Value.vec [])"
         if cls == "java.util.concurrent.atomic.AtomicBoolean":
             binds, names = self.bind_args(e.get("args", []), env, ci)
             return do_block(binds + [f"pure {names[0]}"])
@@ -513,6 +568,11 @@ class Multi:
         if lhs.get("op") == "name" and lhs.get("kind") == "FIELD":
             v = self.expr(rhs, env, ci)
             return do_block([f"let v ← ({v})", f"Clj.jset this {lq(lhs['name'])} v"])
+        if lhs.get("op") == "select" and lhs.get("kind") == "FIELD":
+            obj = self.expr(lhs["expr"], env, ci)
+            v = self.expr(rhs, env, ci)
+            return do_block([f"let o ← ({obj})", f"let v ← ({v})",
+                             f"Clj.jset o {lq(lhs['name'])} v"])
         if lhs.get("op") == "name" and lhs.get("name") in env and lhs.get("name") in self.mutables:
             name = env[lhs["name"]]
             v = self.expr(rhs, env, ci)
@@ -556,11 +616,11 @@ class Multi:
                    "Clj.strConcat xs ys"]
             return do_block(binds + gen)
         if op in ("XOR", "PLUS", "MINUS", "MULTIPLY", "LEFT_SHIFT", "RIGHT_SHIFT",
-                  "UNSIGNED_RIGHT_SHIFT", "AND", "DIVIDE") and t == "int":
+                  "UNSIGNED_RIGHT_SHIFT", "AND", "DIVIDE", "REMAINDER") and t == "int":
             fn = {"XOR": "Clj.intXor", "PLUS": "Clj.intAdd", "MINUS": "Clj.intSub",
                   "MULTIPLY": "Clj.intMul", "LEFT_SHIFT": "Clj.intShl",
                   "RIGHT_SHIFT": "Clj.intShr", "UNSIGNED_RIGHT_SHIFT": "Clj.intUshr",
-                  "AND": "Clj.intAnd", "DIVIDE": "Clj.intDiv"}[op]
+                  "AND": "Clj.intAnd", "DIVIDE": "Clj.intDiv", "REMAINDER": "Clj.intRem"}[op]
             return do_block(binds + [f"{fn} {a} {b}"])
         raise Unsupported(f"binary {op} ({t})")
 
@@ -586,6 +646,15 @@ class Multi:
             return do_block([f"let x ← ({v})", "let n ← Clj.asLong x",
                              "pure (Value.long " + ("(Clj.i32 (-n))" if t == "int" else "(-n)") + ")"])
         raise Unsupported(f"unary {op}")
+
+    def has_control(self, node):
+        if isinstance(node, dict):
+            if node.get("op") in ("return", "throw", "break", "continue"):
+                return True
+            return any(self.has_control(v) for v in node.values())
+        if isinstance(node, list):
+            return any(self.has_control(v) for v in node)
+        return False
 
     def stmts_of(self, node):
         if node is None:
@@ -725,6 +794,12 @@ class Multi:
                             stmt = do_block([f"let v ← ({rh})", f"{name} := (← ({fn} {name} v))"])
                         else:
                             stmt = do_block([f"let v ← ({rh})", f"let {name} ← ({fn} {name} v)"])
+                elif lhs.get("op") == "select" and lhs.get("kind") == "FIELD" \
+                     and lhs.get("expr", {}).get("name") != "this":
+                    obj = self.expr(lhs["expr"], env, ci)
+                    v = self.expr(inner["rhs"], env, ci)
+                    stmt = do_block([f"let o ← ({obj})", f"let v ← ({v})",
+                                     f"let _ ← (Clj.jset o {lq(lhs['name'])} v)"])
                 elif (lhs.get("op") == "select" and lhs.get("expr", {}).get("name") == "this") or \
                      (lhs.get("op") == "name" and lhs.get("kind") == "FIELD"):
                     stmt = f"let this ← ({self.assign(inner, env, ci)})"
@@ -749,8 +824,16 @@ class Multi:
                     return []
                 return x.get("stmts", []) if x.get("op") == "block" else [x]
 
-            then = self.seq(branch(s["then"]), env, ci, ctor, tail)
-            els = self.seq(branch(s.get("else")), env, ci, ctor, tail)
+            then_stmts = branch(s["then"])
+            else_stmts = branch(s.get("else"))
+            if not self.has_control(then_stmts) and not self.has_control(else_stmts):
+                then = self.seq(then_stmts, env, ci, ctor, "pure ()")
+                els = self.seq(else_stmts, env, ci, ctor, "pure ()")
+                return do_block(pre + [f"let c ← ({cond})", "let b ← Clj.asBool c",
+                                       f"if b then\n{indent(then, 2)}\nelse\n{indent(els, 2)}",
+                                       self.seq(rest, env, ci, ctor, fallthrough)])
+            then = self.seq(then_stmts, env, ci, ctor, tail)
+            els = self.seq(else_stmts, env, ci, ctor, tail)
             return do_block(pre + [f"let c ← ({cond})", "let b ← Clj.asBool c",
                                    f"if b then\n{indent(then, 2)}\nelse\n{indent(els, 2)}"])
         if op == "for":
@@ -823,7 +906,10 @@ class Multi:
             stmts = body.get("stmts", []) if body.get("op") == "block" else [body]
             return self.seq(stmts + rest, env, ci, ctor, fallthrough)
         if op == "throw":
-            return f'Clj.externalV "Java throw at line {s.get("line")}"'
+            msg = f'Clj.externalV "Java throw at line {s.get("line")}"'
+            if self.loop_depth > 0:
+                return do_block([f"let _ ← ({msg})"])
+            return msg
         if op == "empty":
             return self.seq(rest, env, ci, ctor, fallthrough)
         raise Unsupported(f"statement {op} at line {s.get('line')}")
@@ -1100,7 +1186,9 @@ class Multi:
                  '  row "local-binding-isarg" (bindV lbr (fun lb => Clj.jfield lb "isArg"))',
                  '  let bir := bindV lbr (fun lb => ' + ns + '.BindingInit_new call [lb, num])',
                  '  row "binding-init-binding-name" (bindV bir (fun bi => bindV (call bi "binding" []) (fun lb => Clj.jfield lb "name")))',
-                 '  row "binding-init-init-eval" (bindV bir (fun bi => bindV (call bi "init" []) (fun e => call e "eval" [])))']
+                 '  row "binding-init-init-eval" (bindV bir (fun bi => bindV (call bi "init" []) (fun e => call e "eval" [])))',
+                 '  row "fn-class" (bindV (formOf "(fn* [] 42)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "let-class" (bindV (formOf "(let* [x 1] 42)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))']
         return "\n".join(lines) + "\n"
 
     def compiler_analyzer_main(self):

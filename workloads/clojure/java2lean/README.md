@@ -142,14 +142,17 @@ together with `NumberExpr.parse`, `VectorExpr.parse`, `MapExpr.parse`, `SetExpr.
 application). The differential reads 25 forms, runs `Compiler.analyze(C.EVAL, form)` and evals
 the result; it agrees 25/25, including empty collections, nested vectors/maps, a double,
 `(quote x)`, `(quote (a b))`, `(quote [1 2])`, `(do 1 2)`, `(do)`, `(:a {:a 1})`, `([1 2] 0)`,
-`({:a 1} :a)`, `(#{1 2} 1)`, and the local-frame `LocalBinding`/`BindingInit` values
-(30/30 in total). `Clj/CompilerState.lean` models locals/next-slot/method-depth with proven
+`({:a 1} :a)`, `(#{1 2} 1)`, the local-frame `LocalBinding`/`BindingInit` values, and the
+analyzed classes for `(fn* [] 42)` (`FnExpr`) and `(let* [x 1] 42)` (`InvokeExpr`) — 32/32 in
+total. A sequence-if code-generation fix keeps `FnExpr.parse` from exponentially duplicating
+its fall-through code. `Clj/CompilerState.lean` models locals/next-slot/method-depth with proven
 register/lookup laws. This exercises the `try` wrapper (success path), class identity via a
 native `classOfV`, `instanceof`, `RT.meta`/`RT.seq`, the map-entry `key`/`val` paths,
 assignment-in-condition hoisting, the special-form parser dispatch table (mapped to the
-translated quote/do parsers), and keyword/vector/map/set application. `FnExpr` and `LetExpr`
-remain next: their parsers depend on threading `FnMethod`/`registerLocal`/local-frame state
-through the generated analyzer, for which the model and binding classes are now in place.
+translated quote/do parsers), and keyword/vector/map/set application. `FnExpr.parse` and `LetExpr.Parser` are translated for
+literal bodies, but still use a stub `FnMethod.parse`; threading the real local-frame state
+through them and evaluating functions/let bodies is the next step, for which the model and
+binding classes are now in place.
 
 ## Not yet
 

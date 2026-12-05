@@ -309,6 +309,11 @@ def intUshr (a b : Value) : Run Value := do
   let x ← asLong a
   let y ← asLong b
   pure (.long (u32I (UInt32.shiftRight (i32U x) (UInt32.ofNat (y.toNat % 32)))))
+def intRem (a b : Value) : Run Value := do
+  let x ← asLong a
+  let y ← asLong b
+  if y == 0 then .error .divZero else pure (.long (x % y))
+
 def intDiv (a b : Value) : Run Value := do
   let x ← asLong a
   let y ← asLong b
@@ -770,6 +775,18 @@ def applyValue (f : Value) (args : List Value) : Option (Run Value) :=
 
 Ids 0-39 are the kernel's; `Gen` starts at 100. A var in value position becomes `.closure id [],
 which is what lets `(reduce + 0 xs)` pass `+` as a value. -/
+
+def valueString : Value → String
+  | .str s => s
+  | .long n => (Char.ofNat n.toNat).toString
+  | .kw k => k
+  | .sym s => s
+  | .bool b => if b then "true" else "false"
+  | .nil => "nil"
+  | _ => ""
+
+def strReplaceV (s old new : Value) : Run Value :=
+  pure (.str (String.intercalate (valueString new) ((valueString s).splitOn (valueString old))))
 
 def invokeValue (f : Value) (args : Value) : Run Value := do
   let xs ← seqList args

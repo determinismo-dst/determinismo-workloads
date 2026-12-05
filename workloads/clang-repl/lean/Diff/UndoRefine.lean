@@ -530,6 +530,29 @@ theorem PtrLiveAt_alloc (w : World) (n : Nat) (s : String) (b off m : Nat) (hw :
   rw [if_neg (by omega)]
   simpa [Array.getElem?_eq_getElem hw] using hbl
 
+/-- Replacing one block's cells (with the same liveness/size) preserves `PtrLiveAt`. -/
+theorem PtrLiveAt_setCells (w : World) (b0 off0 : Nat) (bl0 : Block) (cs : List Cell)
+    (b off n : Nat) (hbl0 : w.mem[b0]? = some bl0) (h : PtrLiveAt w b off n) :
+    PtrLiveAt { w with mem := w.mem.set! b0 { bl0 with cells := Cpp.setCellsGo bl0.cells off0 cs } }
+      b off n := by
+  rcases h with ⟨bl, hb, hbl, hlive, hbound⟩
+  by_cases hEq : b = b0
+  · subst b
+    have hEqBl : bl = bl0 := by
+      rw [hbl0] at hbl
+      exact (Option.some.inj hbl).symm
+    subst bl
+    refine ⟨{ bl0 with cells := Cpp.setCellsGo bl0.cells off0 cs }, hb, ?_, ?_, ?_⟩
+    · rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+      rcases Array.getElem?_eq_some_iff.mp hbl0 with ⟨hlt, _⟩
+      simp [hlt]
+    · simpa using hlive
+    · rw [setCellsGo_size]; exact hbound
+  · refine ⟨bl, hb, ?_, hlive, hbound⟩
+    rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+    have hbne : b0 ≠ b := fun hEq' => hEq hEq'.symm
+    simp [hbne, hbl]
+
 /-- A fresh allocation is a live pointer with the requested size (the world must already have
 the null block, which `World`'s default does). -/
 theorem alloc_ptrLive (w : World) (n : Nat) (s : String) (hw : 0 < w.mem.size) :
@@ -652,6 +675,63 @@ theorem loadOpt_extract_congr (w w' : World) (b off : Nat) (bl bl' : Block) (t :
   rw [dif_neg (by simp [hlive']), dif_neg (by omega : ¬ ((off : Int) < 0 ∨ off + t.size > bl'.cells.size))]
   rw [dif_neg (by simp [hlive]), dif_neg (by omega : ¬ ((off : Int) < 0 ∨ off + t.size > bl.cells.size))]
   rw [hext]
+
+theorem eval_store_ptr_offset (w : World) (b off : Nat) (bl : Block) (off' : Int)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ (off : Int)) (hbound : off + 8 ≤ bl.cells.size) :
+    Eval (Cpp.store (.ptr b (off : Int)) .ptr (.ptr 0 off')) w =
+      (.ok (), { w with mem := w.mem.set! b (show Block from
+        { bl with cells := Cpp.setCellsGo bl.cells off (Cpp.bytesOf 8 off') }) }) := by
+  simp only [Cpp.store, Ty.size]
+  rw [eval_bind]
+  rw [eval_block_success w b (off : Int) bl 8 "store" hb hbl hlive hoff (by simpa using hbound)]
+  simp [eval_setCells, hbl]
+
+theorem eval_store_ptr_int (w : World) (b off : Nat) (bl : Block) (n : Int)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ (off : Int)) (hbound : off + 8 ≤ bl.cells.size) :
+    Eval (Cpp.store (.ptr b (off : Int)) .ptr (.int n)) w =
+      (.ok (), { w with mem := w.mem.set! b (show Block from
+        { bl with cells := Cpp.setCellsGo bl.cells off (Cpp.bytesOf 8 n) }) }) := by
+  simp only [Cpp.store, Ty.size]
+  rw [eval_bind]
+  rw [eval_block_success w b (off : Int) bl 8 "store" hb hbl hlive hoff (by simpa using hbound)]
+  simp [eval_setCells, hbl]
+
+/-- Every pointer store preserves `PtrLiveAt`: it changes cells only, never liveness or size. -/
+theorem store_ptr_ptrLiveAt (w : World) (b0 off0 : Nat) (bl0 : Block) (v : Val)
+    (b off n : Nat)
+    (hb0 : b0 ≠ 0) (hbl0 : w.mem[b0]? = some bl0) (hlive0 : bl0.live = true)
+    (hoff0 : 0 ≤ (off0 : Int)) (hbound0 : off0 + 8 ≤ bl0.cells.size)
+    (h : PtrLiveAt w b off n) :
+    PtrLiveAt (Eval (Cpp.store (.ptr b0 (off0 : Int)) .ptr v) w).2 b off n := by
+  cases v with
+  | ptr b' off' =>
+    by_cases hb' : b' = 0
+    · subst hb'
+      rw [eval_store_ptr_offset w b0 off0 bl0 off' hb0 hbl0 hlive0 hoff0 hbound0]
+      exact PtrLiveAt_setCells w b0 off0 bl0 _ b off n hbl0 h
+    · rw [eval_store_ptr_frags w b0 off0 bl0 (.ptr b' off') hb0 hbl0 hlive0 hoff0 hbound0
+        (by simp [hb'])]
+      exact PtrLiveAt_setCells w b0 off0 bl0 _ b off n hbl0 h
+  | int n' =>
+    rw [eval_store_ptr_int w b0 off0 bl0 n' hb0 hbl0 hlive0 hoff0 hbound0]
+    exact PtrLiveAt_setCells w b0 off0 bl0 _ b off n hbl0 h
+  | fn name =>
+    rw [eval_store_ptr_frags w b0 off0 bl0 (.fn name) hb0 hbl0 hlive0 hoff0 hbound0 (by simp)]
+    exact PtrLiveAt_setCells w b0 off0 bl0 _ b off n hbl0 h
+  | vt cls =>
+    rw [eval_store_ptr_frags w b0 off0 bl0 (.vt cls) hb0 hbl0 hlive0 hoff0 hbound0 (by simp)]
+    exact PtrLiveAt_setCells w b0 off0 bl0 _ b off n hbl0 h
+  | flt f =>
+    rw [eval_store_ptr_frags w b0 off0 bl0 (.flt f) hb0 hbl0 hlive0 hoff0 hbound0 (by simp)]
+    exact PtrLiveAt_setCells w b0 off0 bl0 _ b off n hbl0 h
+  | undef =>
+    rw [eval_store_ptr_frags w b0 off0 bl0 .undef hb0 hbl0 hlive0 hoff0 hbound0 (by simp)]
+    exact PtrLiveAt_setCells w b0 off0 bl0 _ b off n hbl0 h
+  | unit =>
+    rw [eval_store_ptr_frags w b0 off0 bl0 .unit hb0 hbl0 hlive0 hoff0 hbound0 (by simp)]
+    exact PtrLiveAt_setCells w b0 off0 bl0 _ b off n hbl0 h
 
 /-- A fragment-pointer store in the same block leaves a disjoint load unchanged. -/
 theorem loadOpt_store_ptr_frags_frame_same (w : World) (b off : Nat) (bl : Block) (v : Val)
@@ -780,6 +860,7 @@ theorem PtrLiveAt_store_other (w : World) (b off : Nat) (bl : Block) (v : Val) (
 #print axioms PtrLiveAt_store_self
 #print axioms PtrLiveAt_store_other
 #print axioms PtrLiveAt_alloc
+#print axioms store_ptr_ptrLiveAt
 #print axioms setCellsGo_extract_frame
 #print axioms loadOpt_extract_congr
 #print axioms loadOpt_store_ptr_frags_frame_same

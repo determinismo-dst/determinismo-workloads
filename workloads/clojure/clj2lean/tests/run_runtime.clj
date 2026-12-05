@@ -27,6 +27,7 @@
 (row "get-map-entry-0" (get (first {:a 1}) 0))
 (row "assoc-nil" (assoc nil :a 1))
 (row "first-map" (first {:a 1}))
+(row "first-empty-map" (first {}))
 (row "rest-map" (rest {:a 1 :b 2}))
 (row "seq-map" (seq {:a 1}))
 (row "next-ab" (next "ab"))

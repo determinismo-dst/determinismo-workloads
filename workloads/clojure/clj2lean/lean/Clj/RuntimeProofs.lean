@@ -19,6 +19,14 @@ theorem countV_emoji_two : countV (.str "😀") = .ok (.long 2) := by
 theorem countV_ascii_three : countV (.str "abc") = .ok (.long 3) := by
   rfl
 
+theorem firstV_map_empty : firstV (.mapv []) = .ok .nil := by
+  rfl
+
+theorem firstV_map_singleton_mapEntry :
+    firstV (.mapv [(.kw "a", .long 1)]) =
+      .ok (.jobj "clojure.lang.MapEntry" [("_key", .kw "a"), ("_val", .long 1)]) := by
+  rfl
+
 theorem firstV_string_character :
     firstV (.str "ab") = .ok (.jobj "java.lang.Character" [("value", .long 97)]) := by
   rfl
@@ -249,5 +257,8 @@ theorem world_push_bindings_lookup (w : World) (k : String) (b : Value)
 #print axioms hashV_map
 #print axioms hashV_set
 #print axioms hashV_double
+
+#print axioms firstV_map_empty
+#print axioms firstV_map_singleton_mapEntry
 
 end Clj

@@ -6,6 +6,8 @@ import Clj.CompilerState
 import Clj.ExprEval
 import Clj.LanguageProofs
 import Clj.SemanticProofs
+import Clj.RealWorldProofs
+import Clj.BytecodeProofs
 import Clj.RuntimeProofs
 import Clj.Reader
 import Clj.ReaderIO

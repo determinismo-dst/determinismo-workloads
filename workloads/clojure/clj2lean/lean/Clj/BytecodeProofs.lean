@@ -1,0 +1,49 @@
+import Clj.Bytecode
+
+/-! Kernel-checked facts about the real class-file encoder.
+
+These pin the two correctness properties the earlier bug probes found broken: the high 32 bits of
+a `long` constant, and JVM modified UTF-8 (NUL as `C0 80`, supplementary characters as CESU-8
+surrogates). The encoded classes are also loaded and run on the JVM by `tests/bytecode_diff.py`. -/
+
+namespace Clj
+
+theorem classBytes_nil_magic :
+    (classBytes .nil).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
+  rfl
+
+theorem classBytes_long_magic :
+    (classBytes (.long 42)).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
+  rfl
+
+theorem cpLong_big_high_word :
+    cpLong 4294967296 = u1 5 ++ u4 1 ++ u4 0 := by
+  rfl
+
+theorem cpLong_42 :
+    cpLong 42 = u1 5 ++ u4 0 ++ u4 42 := by
+  rfl
+
+theorem utf8Bytes_ascii : utf8Bytes "hi" = [104, 105] := by
+  rfl
+
+theorem utf8Bytes_nul_modified : utf8Bytes "\x00" = [0xC0, 0x80] := by
+  rfl
+
+theorem utf8Bytes_emoji_cesu8 :
+    utf8Bytes "😀" = [0xED, 0xA0, 0xBD, 0xED, 0xB8, 0x80] := by
+  rfl
+
+theorem cpUtf8_hi_header : (cpUtf8 "hi").take 3 = [1, 0, 2] := by
+  rfl
+
+#print axioms classBytes_nil_magic
+#print axioms classBytes_long_magic
+#print axioms cpLong_big_high_word
+#print axioms cpLong_42
+#print axioms utf8Bytes_ascii
+#print axioms utf8Bytes_nul_modified
+#print axioms utf8Bytes_emoji_cesu8
+#print axioms cpUtf8_hi_header
+
+end Clj

@@ -43,6 +43,7 @@ def main : IO Unit := do
   row "get-map-entry-0" (getV (mapEntryValue (.kw "a") (.long 1)) (.long 0))
   row "assoc-nil" (assocV .nil (.kw "a") (.long 1))
   row "first-map" (firstV (.mapv [(.kw "a", .long 1)]))
+  row "first-empty-map" (firstV (.mapv []))
   row "rest-map" (restV (.mapv [(.kw "a", .long 1), (.kw "b", .long 2)]))
   row "seq-map" (seqV (.mapv [(.kw "a", .long 1)]))
   row "next-ab" (nextV (.str "ab"))

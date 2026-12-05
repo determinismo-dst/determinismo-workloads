@@ -44,9 +44,11 @@ translated code and the same cases on real Clojure and compares them.
   UTF-16 code-unit sequences (`(count "😀")` = 2), string seqs yield `Character` objects, vector
   `assoc`, list `get`, `MapEntry`/`PersistentArrayMap` lookup and update, `keys`/`vals` on empty
   maps, dynamic-binding push/pop, and `hash`/`hasheq` (Murmur3 long/string/keyword/symbol/
-  vector/list/map/set/double) now match Clojure. `tests/runtime_diff.py` compares 53 core
-  operations directly with the JVM (53/53), and 46 kernel-checked real-world laws in
-  `Clj/RuntimeProofs.lean` pin the corrected behavior.
+  vector/list/map/set/double) now match Clojure. `tests/runtime_diff.py` compares 54 core
+  operations directly with the JVM (54/54); 117 real-world laws in `Clj/RealWorldProofs.lean`
+  and 48 operation laws in `Clj/RuntimeProofs.lean` pin the corrected behavior. The class-file
+  encoder also handles 64-bit long constants and JVM modified UTF-8 (NUL and emoji strings);
+  `tests/bytecode_diff.py` loads and runs all 6 Lean-produced classes on the JVM.
 - The first reader layer (`Clj/Reader.lean`) reads a 32-form corpus (strings, longs, symbols,
   keywords, lists, vectors, maps, sets, quote, deref, comments/discard) and agrees with
   `clojure.lang.LispReader` on all 22; syntax quote, regex, characters and I/O are not modelled

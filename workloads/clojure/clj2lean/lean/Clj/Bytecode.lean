@@ -12,12 +12,25 @@ def u2 (n : Nat) : List UInt8 := [UInt8.ofNat (n / 256), UInt8.ofNat n]
 def u4 (n : Nat) : List UInt8 :=
   [UInt8.ofNat (n / 16777216), UInt8.ofNat (n / 65536), UInt8.ofNat (n / 256), UInt8.ofNat n]
 
-def utf8Bytes (s : String) : List UInt8 := s.toUTF8.toList
+/-- JVM class files use modified UTF-8: NUL is `C0 80`, and supplementary characters are
+encoded as their UTF-16 surrogate pair (CESU-8), not as a 4-byte code point. -/
+def modifiedUtf8Unit (u : Nat) : List UInt8 :=
+  if u == 0 then [0xC0, 0x80]
+  else if u < 0x80 then [UInt8.ofNat u]
+  else if u < 0x800 then
+    [UInt8.ofNat (0xC0 + u / 0x40), UInt8.ofNat (0x80 + u % 0x40)]
+  else
+    [UInt8.ofNat (0xE0 + u / 0x1000),
+     UInt8.ofNat (0x80 + (u / 0x40) % 0x40),
+     UInt8.ofNat (0x80 + u % 0x40)]
+
+def utf8Bytes (s : String) : List UInt8 :=
+  (utf16Units s).flatMap modifiedUtf8Unit
 
 def cpUtf8 (s : String) : List UInt8 := u1 1 ++ u2 (utf8Bytes s).length ++ utf8Bytes s
 def cpClass (idx : Nat) : List UInt8 := u1 7 ++ u2 idx
 def cpString (idx : Nat) : List UInt8 := u1 8 ++ u2 idx
-def cpLong (n : Nat) : List UInt8 := u1 5 ++ u4 0 ++ u4 n
+def cpLong (n : Nat) : List UInt8 := u1 5 ++ u4 (n / 4294967296) ++ u4 n
 
 inductive Lit where
   | nil

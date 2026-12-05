@@ -739,7 +739,8 @@ def firstV : Value → Run Value
   | .lst (x :: _) => pure x
   | .setv [] => pure .nil
   | .setv (x :: _) => pure x
-  | .mapv ((k, v) :: _) => pure (.vec [k, v])
+  | .mapv [] => pure .nil
+  | .mapv ((k, v) :: _) => pure (mapEntryValue k v)
   | .jarray (x :: _) => pure x
   | .str s =>
       match utf16Units s with

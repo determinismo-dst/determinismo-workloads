@@ -20,3 +20,10 @@ def main : IO Unit := do
   IO.println s!"next-local {st3.nextLocal}"
   let st4 := st3.pushMethod.pushLoop
   IO.println s!"depth {st4.methodDepth}/{st4.loopDepth}"
+  let ar := ARun.run (do
+    let _ ← ARun.registerLocal "x" false
+    let _ ← ARun.registerLocal "y" true
+    ARun.lookupLocal "y")
+  IO.println (match ar with
+    | .ok (some b) => s!"arun y@{b.idx}"
+    | _ => "arun none")

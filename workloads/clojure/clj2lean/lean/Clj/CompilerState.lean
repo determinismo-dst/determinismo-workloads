@@ -53,6 +53,25 @@ def CState.pushLoop (st : CState) : CState :=
 def CState.popLoop (st : CState) : CState :=
   { st with loopDepth := st.loopDepth - 1 }
 
+abbrev ARun (α : Type) := StateT CState Run α
+
+def ARun.liftRun (r : Run α) : ARun α := StateT.lift r
+
+def ARun.run (m : ARun α) (st : CState := {}) : Run α :=
+  Prod.fst <$> StateT.run m st
+
+def ARun.registerLocal (sym : String) (isArg : Bool)
+    (tag : Option String := none) (primitive : Option String := none) (init : Value := .nil) :
+    ARun LocalBinding := do
+  let st ← get
+  let (lb, st') := st.registerLocal sym isArg tag primitive init
+  set st'
+  pure lb
+
+def ARun.lookupLocal (sym : String) : ARun (Option LocalBinding) := do
+  let st ← get
+  pure (st.lookup sym)
+
 theorem lookup_empty (sym : String) : CState.empty.lookup sym = none := by
   simp [CState.empty, CState.lookup]
 

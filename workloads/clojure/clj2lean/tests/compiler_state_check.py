@@ -17,6 +17,7 @@ EXPECTED = [
     "lookup-shadow-x x@2 arg=false",
     "next-local 3",
     "depth 1/1",
+    "arun y@1",
 ]
 
 

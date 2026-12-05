@@ -88,9 +88,10 @@ SUITE = {
     "clojure.lang.Compiler.MonitorExitExpr": {"<init>/1"},
     "clojure.lang.Compiler.MonitorExitExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.ThrowExpr": {"<init>/1"},
-    "clojure.lang.Compiler.TryExpr": {"<init>/5"},
+    "clojure.lang.Compiler.TryExpr": {"<init>/5", "emit/3"},
     "clojure.lang.Compiler.TryExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.LetFnExpr": {"<init>/2"},
+    "clojure.lang.Compiler.DefExpr": {"<init>/8", "emit/3"},
     "clojure.lang.Compiler.LetFnExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.ThrowExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.BodyExpr.Parser": {"<init>/0", "parse/2"},
@@ -329,6 +330,16 @@ class Multi:
             return "pure (Value.long 32)"
         if key == "clojure.lang.Compiler/createTupleMethods":
             return 'pure (Value.jarray (List.replicate 33 (Value.str "create")))'
+        if key == "clojure.lang.Compiler/VAR_TYPE":
+            return 'pure (Value.str "clojure.lang.Var")'
+        if key == "clojure.lang.Compiler/IPERSISTENTMAP_TYPE":
+            return 'pure (Value.str "clojure.lang.IPersistentMap")'
+        if key == "clojure.lang.Compiler.DefExpr/setDynamicMethod":
+            return 'pure (Value.str "setDynamic")'
+        if key == "clojure.lang.Compiler.DefExpr/setMetaMethod":
+            return 'pure (Value.str "setMeta")'
+        if key == "clojure.lang.Compiler.DefExpr/bindRootMethod":
+            return 'pure (Value.str "bindRoot")'
         if key == "clojure.lang.Compiler/IFN_TYPE":
             return 'pure (Value.str "clojure.lang.IFn")'
         if key == "clojure.lang.Compiler/ARG_TYPES":
@@ -477,6 +488,9 @@ class Multi:
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "munge":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"pure {names[0]}"])
+        if kind in ("virtual", "interface") and name == "emitVar" and len(args) == 2:
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + ['Clj.ARun.asmInvoke "emitVar" []'])
         if kind in ("virtual", "interface") and name == "emitKeyword" and len(args) == 2:
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + ['Clj.ARun.asmInvoke "emitKeyword" []'])
@@ -525,6 +539,12 @@ class Multi:
                 if name == "invokeInterface":
                     binds, names = self.bind_args(args, env, ci)
                     return do_block(binds + [f'Clj.ARun.asmInvoke "invokeInterface" [{names[0]}, {names[1]}]'])
+                if name == "invokeVirtual":
+                    binds, names = self.bind_args(args, env, ci)
+                    return do_block(binds + [f'Clj.ARun.asmInvoke "invokeVirtual" [{names[0]}, {names[1]}]'])
+                if name == "push" and len(args) == 1:
+                    binds, names = self.bind_args(args, env, ci)
+                    return do_block(binds + [f'Clj.ARun.asmInvoke "push" [{names[0]}]'])
                 binds, names = self.bind_args(args, env, ci)
                 return do_block(binds + [f"Clj.ARun.asmInvoke {lq(name)} [{', '.join(names)}]"])
             if name == "valAt" and recv0.get("op") == "name" and recv0.get("name") == "specials":
@@ -615,8 +635,10 @@ class Multi:
                     "let s := Clj.valueString r", f"let t := Clj.valueString {names[0]}",
                     "pure (Value.bool (s.endsWith t))"])
             if owner == "clojure.asm.Type" and name == "getOpcode" and len(args) == 1:
-                return do_block([f"let r ← ({target})", "let t := Clj.valueString r",
-                                 'pure (if t == "java.lang.Object" then Value.str "ASTORE" else Value.str "ISTORE")'])
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [
+                    "let t := Clj.valueString r", f"let op := Clj.valueString {names[0]}",
+                    'pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE")'])
             if owner == "clojure.lang.Namespace" and name in ("getMapping", "findInternedVar") and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.nsGetMappingV r {names[0]}"])
@@ -1538,6 +1560,18 @@ class Multi:
                  '    let bi ← ' + ns + '.BindingInit_new call [lbr, n]',
                  '    let body ← ' + ns + '.StringExpr_new call [Value.str "b"]',
                  '    let e ← ' + ns + '.LetExpr_new call [Value.vec [bi], body, Value.bool false]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "def-emit-eval" (do',
+                 '    let init ← ' + ns + '.ConstantExpr_new call [Value.str "v"]',
+                 '    let e ← ' + ns + '.DefExpr_new call [Value.nil, Value.long 0, Value.long 0, Value.nil, init, Value.nil, Value.bool true, Value.bool false]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "try-emit-eval" (do',
+                 '    let t ← ' + ns + '.ConstantExpr_new call [Value.str "v"]',
+                 '    let e ← ' + ns + '.TryExpr_new call [t, Value.vec [], Value.nil, Value.long 1, Value.long 2]',
                  '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
                  '    let cs ← Clj.ARun.asmCalls',
                  '    pure (Value.vec (cs.map Value.str)))',

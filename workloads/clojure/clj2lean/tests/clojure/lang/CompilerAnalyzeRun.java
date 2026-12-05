@@ -31,6 +31,7 @@ public final class CompilerAnalyzeRun {
         if (opcode == Opcodes.POP) return "POP";
         if (opcode == Opcodes.IF_ACMPEQ) return "IF_ACMPEQ";
         if (opcode == Opcodes.ASTORE) return "ASTORE";
+        if (opcode == Opcodes.ALOAD) return "ALOAD";
         return Integer.toString(opcode);
     }
 
@@ -86,6 +87,16 @@ public final class CompilerAnalyzeRun {
         @Override
         public void invokeStatic(Type owner, Method method) {
             calls.add("invokeStatic " + owner.getClassName() + " " + method.getName());
+        }
+
+        @Override
+        public void invokeVirtual(Type owner, Method method) {
+            calls.add("invokeVirtual " + owner.getClassName() + " " + method.getName());
+        }
+
+        @Override
+        public void push(boolean value) {
+            calls.add("push " + value);
         }
 
         @Override
@@ -164,6 +175,11 @@ public final class CompilerAnalyzeRun {
         @Override
         public void emitKeyword(GeneratorAdapter gen, Keyword k) {
             calls.add("emitKeyword");
+        }
+
+        @Override
+        public void emitVar(GeneratorAdapter gen, Var v) {
+            calls.add("emitVar");
         }
     }
 
@@ -305,6 +321,12 @@ public final class CompilerAnalyzeRun {
                 PersistentVector.create(new Compiler.BindingInit(letLb, letInit)),
                 new Compiler.StringExpr("b"), false);
         emitRow("let-emit-eval", letExpr, Compiler.C.EVAL);
+        Compiler.Expr defExpr = new Compiler.DefExpr(null, 0, 0, Var.create(),
+                new Compiler.ConstantExpr("v"), null, true, false);
+        emitRow("def-emit-eval", defExpr, Compiler.C.EVAL);
+        Compiler.Expr tryExpr = new Compiler.TryExpr(new Compiler.ConstantExpr("v"),
+                PersistentVector.EMPTY, null, 1, 2);
+        emitRow("try-emit-eval", tryExpr, Compiler.C.EVAL);
         emitRow("nil-emit-eval", new Compiler.NilExpr(), Compiler.C.EVAL);
         emitRow("nil-emit-statement", new Compiler.NilExpr(), Compiler.C.STATEMENT);
         emitRow("string-emit-eval", new Compiler.StringExpr("hi"), Compiler.C.EVAL);

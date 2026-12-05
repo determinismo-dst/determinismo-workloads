@@ -8,6 +8,60 @@ namespace CompilerAnalyzeGen
 
 open Clj
 
+def DefExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
+  if args.length != 8 then
+    ARun.err (.arity "clojure.lang.Compiler.DefExpr/<init>" args.length)
+  else
+    let source := args.getD 0 Value.nil
+    let line := args.getD 1 Value.nil
+    let column := args.getD 2 Value.nil
+    let var := args.getD 3 Value.nil
+    let init := args.getD 4 Value.nil
+    let meta_ := args.getD 5 Value.nil
+    let initProvided := args.getD 6 Value.nil
+    let isDynamic := args.getD 7 Value.nil
+    do
+      let this ← (pure this)
+      do
+        let this ← (do
+          let v ← (pure source)
+          Clj.jset this "source" v)
+        do
+          let this ← (do
+            let v ← (pure line)
+            Clj.jset this "line" v)
+          do
+            let this ← (do
+              let v ← (pure column)
+              Clj.jset this "column" v)
+            do
+              let this ← (do
+                let v ← (pure var)
+                Clj.jset this "var" v)
+              do
+                let this ← (do
+                  let v ← (pure init)
+                  Clj.jset this "init" v)
+                do
+                  let this ← (do
+                    let v ← (pure meta_)
+                    Clj.jset this "meta" v)
+                  do
+                    let this ← (do
+                      let v ← (pure isDynamic)
+                      Clj.jset this "isDynamic" v)
+                    do
+                      let this ← (do
+                        let v ← (pure initProvided)
+                        Clj.jset this "initProvided" v)
+                      pure this
+
+def DefExpr_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
+  let this := Value.jobj "clojure.lang.Compiler.DefExpr" [("var", Value.nil), ("init", Value.nil), ("meta", Value.nil), ("initProvided", Value.bool false), ("isDynamic", Value.bool false), ("source", Value.nil), ("line", Value.long 0), ("column", Value.long 0)]
+  match args.length with
+  | 8 => DefExpr__init_ call this args
+  | _ => pure this
+
 def LiteralExpr__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 0 then
     ARun.err (.arity "clojure.lang.Compiler.LiteralExpr/<init>" args.length)
@@ -1194,6 +1248,131 @@ def Compiler_new (call : Value → String → List Value → ARun Value) (args :
   | _ => pure this
 
 mutual
+  partial def DefExpr_emit (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
+    if args.length != 3 then
+      ARun.err (.arity "clojure.lang.Compiler.DefExpr/emit" args.length)
+    else
+      let context := args.getD 0 Value.nil
+      let objx := args.getD 1 Value.nil
+      let gen := args.getD 2 Value.nil
+      do
+        let _ ← (do
+          let a0 ← (pure gen)
+          let a1 ← (Clj.jfield this "var")
+          Clj.ARun.asmInvoke "emitVar" [])
+        do
+          let condv51 ← (Clj.jfield this "isDynamic")
+          let condb52 ← Clj.asBool condv51
+          if condb52 then
+            do
+              let _ ← (do
+                let a0 ← (Clj.jfield this "isDynamic")
+                Clj.ARun.asmInvoke "push" [a0])
+              do
+                let _ ← (do
+                  let a0 ← (pure (Value.str "clojure.lang.Var"))
+                  let a1 ← (pure (Value.str "setDynamic"))
+                  Clj.ARun.asmInvoke "invokeVirtual" [a0, a1])
+                pure ()
+          else
+            pure ()
+          do
+            let condv61 ← (do
+              let a0 ← (Clj.jfield this "meta")
+              let a1 ← (pure Value.nil)
+              pure (Value.bool ((!Clj.identicalV a0 a1))))
+            let condb62 ← Clj.asBool condv61
+            if condb62 then
+              do
+                let condv67 ← ((do
+                  let andx63 ← (Clj.jfield this "initProvided")
+                  let andp64 ← Clj.asBool andx63
+                  if andp64 then
+                    pure (Value.bool true)
+                  else
+                    (do
+                      let andy65 ← (pure (Value.bool true))
+                      let andq66 ← Clj.asBool andy65
+                      pure (Value.bool andq66))))
+                let condb68 ← Clj.asBool condv67
+                if condb68 then
+                  do
+                    let _ ← (do
+                      Clj.ARun.asmInvoke "dup" [])
+                    do
+                      let _ ← (do
+                        let r ← (Clj.jfield this "meta")
+                        let a0 ← (pure (Value.kw "EXPRESSION"))
+                        let a1 ← (pure objx)
+                        let a2 ← (pure gen)
+                        call r "emit" [a0, a1, a2])
+                      do
+                        let _ ← (do
+                          let a0 ← (pure (Value.str "clojure.lang.IPersistentMap"))
+                          Clj.ARun.asmInvoke "checkCast" [a0])
+                        do
+                          let _ ← (do
+                            let a0 ← (pure (Value.str "clojure.lang.Var"))
+                            let a1 ← (pure (Value.str "setMeta"))
+                            Clj.ARun.asmInvoke "invokeVirtual" [a0, a1])
+                          pure ()
+                else
+                  pure ()
+                pure ()
+            else
+              pure ()
+            do
+              let condv71 ← (Clj.jfield this "initProvided")
+              let condb72 ← Clj.asBool condv71
+              if condb72 then
+                do
+                  let _ ← (do
+                    Clj.ARun.asmInvoke "dup" [])
+                  do
+                    let condv73 ← (do
+                      let x ← (Clj.jfield this "init")
+                      let b ← Clj.isInstance x "clojure.lang.Compiler.FnExpr"
+                      pure (Value.bool b))
+                    let condb74 ← Clj.asBool condv73
+                    if condb74 then
+                      do
+                        let _ ← (do
+                          let r ← (Clj.jfield this "init")
+                          let a0 ← (pure objx)
+                          let a1 ← (pure gen)
+                          call r "emitForDefn" [a0, a1])
+                        pure ()
+                    else
+                      do
+                        let _ ← (do
+                          let r ← (Clj.jfield this "init")
+                          let a0 ← (pure (Value.kw "EXPRESSION"))
+                          let a1 ← (pure objx)
+                          let a2 ← (pure gen)
+                          call r "emit" [a0, a1, a2])
+                        pure ()
+                    do
+                      let _ ← (do
+                        let a0 ← (pure (Value.str "clojure.lang.Var"))
+                        let a1 ← (pure (Value.str "bindRoot"))
+                        Clj.ARun.asmInvoke "invokeVirtual" [a0, a1])
+                      pure ()
+              else
+                pure ()
+              do
+                let condv75 ← (do
+                  let a0 ← (pure context)
+                  let a1 ← (pure (Value.kw "STATEMENT"))
+                  pure (Value.bool (Clj.identicalV a0 a1)))
+                let condb76 ← Clj.asBool condv75
+                if condb76 then
+                  do
+                    let _ ← (do
+                      Clj.ARun.asmInvoke "pop" [])
+                    pure ()
+                else
+                  pure ()
+                pure Value.nil
   partial def LiteralExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
       ARun.err (.arity "clojure.lang.Compiler.LiteralExpr/eval" args.length)
@@ -1214,12 +1393,12 @@ mutual
           let a1 ← (Clj.jfield this "k")
           Clj.ARun.asmInvoke "emitKeyword" [])
         do
-          let condv27 ← (do
+          let condv77 ← (do
             let a0 ← (pure context)
             let a1 ← (pure (Value.kw "STATEMENT"))
             pure (Value.bool (Clj.identicalV a0 a1)))
-          let condb28 ← Clj.asBool condv27
-          if condb28 then
+          let condb78 ← Clj.asBool condv77
+          if condb78 then
             do
               let _ ← (do
                 Clj.ARun.asmInvoke "pop" [])
@@ -1255,14 +1434,14 @@ mutual
               let mut done1 := false
               while !done1 do
                 do
-                  let condv29 ← (do
+                  let condv79 ← (do
                     let a0 ← (pure i)
                     let a1 ← (do
                       let r ← (pure args_)
                       Clj.javaCountV r)
                     Clj.lt a0 a1)
-                  let condb30 ← Clj.asBool condv29
-                  if condb30 then
+                  let condb80 ← Clj.asBool condv79
+                  if condb80 then
                     do
                       let _ ← (do
                         Clj.ARun.asmInvoke "dup" [])
@@ -1298,12 +1477,12 @@ mutual
       let objx := args.getD 1 Value.nil
       let gen := args.getD 2 Value.nil
       do
-        let condv31 ← (do
+        let condv81 ← (do
           let a0 ← (pure context)
           let a1 ← (pure (Value.kw "STATEMENT"))
           pure (Value.bool ((!Clj.identicalV a0 a1))))
-        let condb32 ← Clj.asBool condv31
-        if condb32 then
+        let condb82 ← Clj.asBool condv81
+        if condb82 then
           do
             let _ ← (do
               let a0 ← (pure gen)
@@ -1319,36 +1498,36 @@ mutual
     else
       let form := args.getD 0 Value.nil
       do
-        let condv41 ← ((do
-          let andx37 ← ((do
-          let andx33 ← (do
+        let condv91 ← ((do
+          let andx87 ← ((do
+          let andx83 ← (do
           let x ← (pure form)
           let b ← Clj.isInstance x "java.lang.Integer"
           pure (Value.bool b))
-          let andp34 ← Clj.asBool andx33
-          if andp34 then
+          let andp84 ← Clj.asBool andx83
+          if andp84 then
             pure (Value.bool true)
           else
             (do
-              let andy35 ← (do
+              let andy85 ← (do
           let x ← (pure form)
           let b ← Clj.isInstance x "java.lang.Double"
           pure (Value.bool b))
-              let andq36 ← Clj.asBool andy35
-              pure (Value.bool andq36))))
-          let andp38 ← Clj.asBool andx37
-          if andp38 then
+              let andq86 ← Clj.asBool andy85
+              pure (Value.bool andq86))))
+          let andp88 ← Clj.asBool andx87
+          if andp88 then
             pure (Value.bool true)
           else
             (do
-              let andy39 ← (do
+              let andy89 ← (do
           let x ← (pure form)
           let b ← Clj.isInstance x "java.lang.Long"
           pure (Value.bool b))
-              let andq40 ← Clj.asBool andy39
-              pure (Value.bool andq40))))
-        let condb42 ← Clj.asBool condv41
-        if condb42 then
+              let andq90 ← Clj.asBool andy89
+              pure (Value.bool andq90))))
+        let condb92 ← Clj.asBool condv91
+        if condb92 then
           do
             let a0 ← (pure form)
             NumberExpr_new call [a0]
@@ -1375,12 +1554,12 @@ mutual
           let a1 ← (pure (Value.long 1))
           Clj.intSub a0 a1)
         do
-          let condv67 ← (do
+          let condv117 ← (do
             let a0 ← (pure argCount)
             let a1 ← (pure (Value.long 1))
             pure (Value.bool ((!Clj.identicalV a0 a1))))
-          let condb68 ← Clj.asBool condv67
-          if condb68 then
+          let condb118 ← Clj.asBool condv117
+          if condb118 then
             do
               let exData ← (Clj.externalV "unmodeled new: clojure.lang.PersistentArrayMap")
               Clj.externalV "Java throw at line None"
@@ -1390,102 +1569,102 @@ mutual
                 let a0 ← (pure form)
                 Clj.secondV a0)
               do
-                let condv61 ← (do
+                let condv111 ← (do
                   let a0 ← (pure v)
                   let a1 ← (pure Value.nil)
                   pure (Value.bool (Clj.identicalV a0 a1)))
-                let condb62 ← Clj.asBool condv61
-                if condb62 then
+                let condb112 ← Clj.asBool condv111
+                if condb112 then
                   pure (Value.jobj "clojure.lang.Compiler.NilExpr" [])
                 else
                   do
-                    let condv63 ← (do
+                    let condv113 ← (do
                       let a0 ← (pure v)
                       let a1 ← (pure (Value.bool true))
                       pure (Value.bool (Clj.identicalV a0 a1)))
-                    let condb64 ← Clj.asBool condv63
-                    if condb64 then
+                    let condb114 ← Clj.asBool condv113
+                    if condb114 then
                       pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool true)])
                     else
                       do
-                        let condv65 ← (do
+                        let condv115 ← (do
                           let a0 ← (pure v)
                           let a1 ← (pure (Value.bool false))
                           pure (Value.bool (Clj.identicalV a0 a1)))
-                        let condb66 ← Clj.asBool condv65
-                        if condb66 then
+                        let condb116 ← Clj.asBool condv115
+                        if condb116 then
                           pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool false)])
                         else
                           do
-                            let condv43 ← (do
+                            let condv93 ← (do
                               let x ← (pure v)
                               let b ← Clj.isInstance x "java.lang.Number"
                               pure (Value.bool b))
-                            let condb44 ← Clj.asBool condv43
-                            if condb44 then
+                            let condb94 ← Clj.asBool condv93
+                            if condb94 then
                               do
                                 let a0 ← (pure v)
                                 NumberExpr_parse call [a0]
                             else
                               do
-                                let condv45 ← (do
+                                let condv95 ← (do
                                   let x ← (pure v)
                                   let b ← Clj.isInstance x "java.lang.String"
                                   pure (Value.bool b))
-                                let condb46 ← Clj.asBool condv45
-                                if condb46 then
+                                let condb96 ← Clj.asBool condv95
+                                if condb96 then
                                   do
                                     let a0 ← (pure v)
                                     StringExpr_new call [a0]
                                 else
                                   do
-                                    let condv59 ← ((do
-                                      let andx55 ← ((do
-                                      let andx47 ← (do
+                                    let condv109 ← ((do
+                                      let andx105 ← ((do
+                                      let andx97 ← (do
                                       let x ← (pure v)
                                       let b ← Clj.isInstance x "clojure.lang.IPersistentCollection"
                                       pure (Value.bool b))
-                                      let andp48 ← Clj.asBool andx47
-                                      if andp48 then
+                                      let andp98 ← Clj.asBool andx97
+                                      if andp98 then
                                         (do
-                                          let andy49 ← (do
+                                          let andy99 ← (do
                                       let a0 ← (do
                                         let r ← (pure v)
                                         Clj.javaCountV r)
                                       let a1 ← (pure (Value.long 0))
                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                          let andq50 ← Clj.asBool andy49
-                                          pure (Value.bool andq50))
+                                          let andq100 ← Clj.asBool andy99
+                                          pure (Value.bool andq100))
                                       else pure (Value.bool false)))
-                                      let andp56 ← Clj.asBool andx55
-                                      if andp56 then
+                                      let andp106 ← Clj.asBool andx105
+                                      if andp106 then
                                         (do
-                                          let andy57 ← ((do
-                                      let andx51 ← (do
+                                          let andy107 ← ((do
+                                      let andx101 ← (do
                                       let x ← (do
                                         let x ← (pure v)
                                         let b ← Clj.isInstance x "clojure.lang.IObj"
                                         pure (Value.bool b))
                                       let b ← Clj.asBool x
                                       pure (Value.bool (!b)))
-                                      let andp52 ← Clj.asBool andx51
-                                      if andp52 then
+                                      let andp102 ← Clj.asBool andx101
+                                      if andp102 then
                                         pure (Value.bool true)
                                       else
                                         (do
-                                          let andy53 ← (do
+                                          let andy103 ← (do
                                       let a0 ← (do
                                         let r ← (pure v)
                                         pure Value.nil)
                                       let a1 ← (pure Value.nil)
                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                          let andq54 ← Clj.asBool andy53
-                                          pure (Value.bool andq54))))
-                                          let andq58 ← Clj.asBool andy57
-                                          pure (Value.bool andq58))
+                                          let andq104 ← Clj.asBool andy103
+                                          pure (Value.bool andq104))))
+                                          let andq108 ← Clj.asBool andy107
+                                          pure (Value.bool andq108))
                                       else pure (Value.bool false)))
-                                    let condb60 ← Clj.asBool condv59
-                                    if condb60 then
+                                    let condb110 ← Clj.asBool condv109
+                                    if condb110 then
                                       do
                                         let a0 ← (pure v)
                                         EmptyExpr_new call [a0]
@@ -1506,12 +1685,12 @@ mutual
           let a1 ← (Clj.jfield this "id")
           Clj.ARun.asmInvoke "emitConstant" [])
         do
-          let condv69 ← (do
+          let condv119 ← (do
             let a0 ← (pure context)
             let a1 ← (pure (Value.kw "STATEMENT"))
             pure (Value.bool (Clj.identicalV a0 a1)))
-          let condb70 ← Clj.asBool condv69
-          if condb70 then
+          let condb120 ← Clj.asBool condv119
+          if condb120 then
             do
               let _ ← (do
                 Clj.ARun.asmInvoke "pop" [])
@@ -1536,12 +1715,12 @@ mutual
           let a0 ← (pure (Value.str "ACONST_NULL"))
           Clj.ARun.asmInvoke "visitInsn" [a0])
         do
-          let condv71 ← (do
+          let condv121 ← (do
             let a0 ← (pure context)
             let a1 ← (pure (Value.kw "STATEMENT"))
             pure (Value.bool (Clj.identicalV a0 a1)))
-          let condb72 ← Clj.asBool condv71
-          if condb72 then
+          let condb122 ← Clj.asBool condv121
+          if condb122 then
             do
               let _ ← (do
                 Clj.ARun.asmInvoke "pop" [])
@@ -1562,9 +1741,9 @@ mutual
       let objx := args.getD 1 Value.nil
       let gen := args.getD 2 Value.nil
       do
-        let condv75 ← (Clj.jfield this "val")
-        let condb76 ← Clj.asBool condv75
-        if condb76 then
+        let condv125 ← (Clj.jfield this "val")
+        let condb126 ← Clj.asBool condv125
+        if condb126 then
           do
             let _ ← (do
               let a0 ← (pure (Value.str "java.lang.Boolean"))
@@ -1581,12 +1760,12 @@ mutual
               Clj.ARun.asmInvoke "getStatic" [a0, a1, a2])
             pure ()
         do
-          let condv77 ← (do
+          let condv127 ← (do
             let a0 ← (pure context)
             let a1 ← (pure (Value.kw "STATEMENT"))
             pure (Value.bool (Clj.identicalV a0 a1)))
-          let condb78 ← Clj.asBool condv77
-          if condb78 then
+          let condb128 ← Clj.asBool condv127
+          if condb128 then
             do
               let _ ← (do
                 Clj.ARun.asmInvoke "pop" [])
@@ -1599,9 +1778,9 @@ mutual
       ARun.err (.arity "clojure.lang.Compiler.BooleanExpr/val" args.length)
     else
       (do
-        let condx79 ← (Clj.jfield this "val")
-        let condp80 ← Clj.asBool condx79
-        if condp80 then
+        let condx129 ← (Clj.jfield this "val")
+        let condp130 ← Clj.asBool condx129
+        if condp130 then
           pure (Value.bool true)
         else
           pure (Value.bool false))
@@ -1613,12 +1792,12 @@ mutual
       let objx := args.getD 1 Value.nil
       let gen := args.getD 2 Value.nil
       do
-        let condv81 ← (do
+        let condv131 ← (do
           let a0 ← (pure context)
           let a1 ← (pure (Value.kw "STATEMENT"))
           pure (Value.bool ((!Clj.identicalV a0 a1))))
-        let condb82 ← Clj.asBool condv81
-        if condb82 then
+        let condb132 ← Clj.asBool condv131
+        if condb132 then
           do
             let _ ← (do
               let a0 ← (Clj.jfield this "str")
@@ -1669,12 +1848,12 @@ mutual
       do
         let form ← (pure frm)
         do
-          let condv123 ← (do
+          let condv173 ← (do
             let a0 ← (pure context)
             let a1 ← (pure (Value.kw "RETURN"))
             pure (Value.bool ((!Clj.identicalV a0 a1))))
-          let condb124 ← Clj.asBool condv123
-          if condb124 then
+          let condb174 ← Clj.asBool condv173
+          if condb174 then
             do
               let a0 ← (pure context)
               let a1 ← (do
@@ -1708,57 +1887,57 @@ mutual
                               let mut done1 := false
                               while !done1 do
                                 do
-                                  let condv119 ← (do
+                                  let condv169 ← (do
                                     let a0 ← (pure fs)
                                     let a1 ← (pure Value.nil)
                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                  let condb120 ← Clj.asBool condv119
-                                  if condb120 then
+                                  let condb170 ← Clj.asBool condv169
+                                  if condb170 then
                                     do
                                       let f ← (do
                                         let r ← (pure fs)
                                         Clj.firstV r)
                                       do
                                         let op ← ((do
-                                          let condx83 ← (do
+                                          let condx133 ← (do
                                           let x ← (pure f)
                                           let b ← Clj.isInstance x "clojure.lang.ISeq"
                                           pure (Value.bool b))
-                                          let condp84 ← Clj.asBool condx83
-                                          if condp84 then
+                                          let condp134 ← Clj.asBool condx133
+                                          if condp134 then
                                             do
                                               let r ← (pure f)
                                               Clj.firstV r
                                           else
                                             pure Value.nil))
                                         do
-                                          let condv89 ← ((do
-                                            let andx85 ← (do
+                                          let condv139 ← ((do
+                                            let andx135 ← (do
                                             let x ← (do
                                               let a0 ← (pure op)
                                               let a1 ← (pure (Value.sym "catch"))
                                               Clj.equivV a0 a1)
                                             let b ← Clj.asBool x
                                             pure (Value.bool (!b)))
-                                            let andp86 ← Clj.asBool andx85
-                                            if andp86 then
+                                            let andp136 ← Clj.asBool andx135
+                                            if andp136 then
                                               (do
-                                                let andy87 ← (do
+                                                let andy137 ← (do
                                             let x ← (do
                                               let a0 ← (pure op)
                                               let a1 ← (pure (Value.sym "finally"))
                                               Clj.equivV a0 a1)
                                             let b ← Clj.asBool x
                                             pure (Value.bool (!b)))
-                                                let andq88 ← Clj.asBool andy87
-                                                pure (Value.bool andq88))
+                                                let andq138 ← Clj.asBool andy137
+                                                pure (Value.bool andq138))
                                             else pure (Value.bool false)))
-                                          let condb90 ← Clj.asBool condv89
-                                          if condb90 then
+                                          let condb140 ← Clj.asBool condv139
+                                          if condb140 then
                                             do
-                                              let condv91 ← (pure caught)
-                                              let condb92 ← Clj.asBool condv91
-                                              if condb92 then
+                                              let condv141 ← (pure caught)
+                                              let condb142 ← Clj.asBool condv141
+                                              if condb142 then
                                                 do
                                                   let _ ← (Clj.externalV "Java throw at line None")
                                               else
@@ -1774,12 +1953,12 @@ mutual
                                                     pure ()
                                           else
                                             do
-                                              let condv105 ← (do
+                                              let condv155 ← (do
                                                 let a0 ← (pure bodyExpr)
                                                 let a1 ← (pure Value.nil)
                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                              let condb106 ← Clj.asBool condv105
-                                              if condb106 then
+                                              let condb156 ← Clj.asBool condv155
+                                              if condb156 then
                                                 do
                                                   let _ ← (do
                                                     let a0 ← (do
@@ -1802,26 +1981,26 @@ mutual
                                               else
                                                 pure ()
                                               do
-                                                let condv107 ← (do
+                                                let condv157 ← (do
                                                   let a0 ← (pure op)
                                                   let a1 ← (pure (Value.sym "catch"))
                                                   Clj.equivV a0 a1)
-                                                let condb108 ← Clj.asBool condv107
-                                                if condb108 then
+                                                let condb158 ← Clj.asBool condv157
+                                                if condb158 then
                                                   do
                                                     let c ← (pure Value.nil)
                                                     do
-                                                      let condv115 ← (do
+                                                      let condv165 ← (do
                                                         let a0 ← (pure c)
                                                         let a1 ← (pure Value.nil)
                                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                                      let condb116 ← Clj.asBool condv115
-                                                      if condb116 then
+                                                      let condb166 ← Clj.asBool condv165
+                                                      if condb166 then
                                                         do
                                                           let _ ← (Clj.externalV "Java throw at line None")
                                                       else
                                                         do
-                                                          let condv113 ← (do
+                                                          let condv163 ← (do
                                                             let x ← (do
                                                               let x ← (do
                                                                 let a0 ← (pure f)
@@ -1830,8 +2009,8 @@ mutual
                                                               pure (Value.bool b))
                                                             let b ← Clj.asBool x
                                                             pure (Value.bool (!b)))
-                                                          let condb114 ← Clj.asBool condv113
-                                                          if condb114 then
+                                                          let condb164 ← Clj.asBool condv163
+                                                          if condb164 then
                                                             do
                                                               let _ ← (Clj.externalV "Java throw at line None")
                                                           else
@@ -1840,14 +2019,14 @@ mutual
                                                                 let a0 ← (pure f)
                                                                 Clj.thirdV a0)
                                                               do
-                                                                let condv111 ← (do
+                                                                let condv161 ← (do
                                                                   let a0 ← (do
                                                                     let r ← (pure sym)
                                                                     pure (Clj.symbolField r "ns"))
                                                                   let a1 ← (pure Value.nil)
                                                                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                let condb112 ← Clj.asBool condv111
-                                                                if condb112 then
+                                                                let condb162 ← Clj.asBool condv161
+                                                                if condb162 then
                                                                   do
                                                                     let _ ← (Clj.externalV "Java throw at line None")
                                                                 else
@@ -1868,14 +2047,14 @@ mutual
                                                                         let lb ← (do
                                                                           let a0 ← (pure sym)
                                                                           let a1 ← ((do
-                                                                            let condx109 ← (do
+                                                                            let condx159 ← (do
                                                                             let x ← (do
                                                                               let a0 ← (pure f)
                                                                               Clj.secondV a0)
                                                                             let b ← Clj.isInstance x "clojure.lang.Symbol"
                                                                             pure (Value.bool b))
-                                                                            let condp110 ← Clj.asBool condx109
-                                                                            if condp110 then
+                                                                            let condp160 ← Clj.asBool condx159
+                                                                            if condp160 then
                                                                               do
                                                                                 let a0 ← (pure f)
                                                                                 Clj.secondV a0
@@ -1911,14 +2090,14 @@ mutual
                                                                                 pure ()
                                                 else
                                                   do
-                                                    let condv117 ← (do
+                                                    let condv167 ← (do
                                                       let a0 ← (do
                                                         let r ← (pure fs)
                                                         Clj.nextV r)
                                                       let a1 ← (pure Value.nil)
                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                    let condb118 ← Clj.asBool condv117
-                                                    if condb118 then
+                                                    let condb168 ← Clj.asBool condv167
+                                                    if condb168 then
                                                       do
                                                         let _ ← (Clj.externalV "Java throw at line None")
                                                     else
@@ -1946,12 +2125,12 @@ mutual
                                   else
                                     done1 := true
                             do
-                              let condv121 ← (do
+                              let condv171 ← (do
                                 let a0 ← (pure bodyExpr)
                                 let a1 ← (pure Value.nil)
                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                              let condb122 ← Clj.asBool condv121
-                              if condb122 then
+                              let condb172 ← Clj.asBool condv171
+                              if condb172 then
                                 do
                                   let _ ← (do
                                     let a0 ← (do
@@ -1977,6 +2156,429 @@ mutual
                                   let a3 ← (pure retLocal)
                                   let a4 ← (pure finallyLocal)
                                   TryExpr_new call [a0, a1, a2, a3, a4]
+  partial def TryExpr_emit (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
+    if args.length != 3 then
+      ARun.err (.arity "clojure.lang.Compiler.TryExpr/emit" args.length)
+    else
+      let context := args.getD 0 Value.nil
+      let objx := args.getD 1 Value.nil
+      let gen := args.getD 2 Value.nil
+      do
+        let startTry ← (do
+          Clj.ARun.asmInvoke "newLabel" [])
+        do
+          let endTry ← (do
+            Clj.ARun.asmInvoke "newLabel" [])
+          do
+            let end_ ← (do
+              Clj.ARun.asmInvoke "newLabel" [])
+            do
+              let ret ← (do
+                Clj.ARun.asmInvoke "newLabel" [])
+              do
+                let finallyLabel ← (do
+                  Clj.ARun.asmInvoke "newLabel" [])
+                do
+                  let mut i := (← (pure (Value.long 0)))
+                  do
+                    let mut done1 := false
+                    while !done1 do
+                      do
+                        let condv175 ← (do
+                          let a0 ← (pure i)
+                          let a1 ← (do
+                            let r ← (Clj.jfield this "catchExprs")
+                            Clj.javaCountV r)
+                          Clj.lt a0 a1)
+                        let condb176 ← Clj.asBool condv175
+                        if condb176 then
+                          do
+                            let mut clause := (← (do
+                              let r ← (Clj.jfield this "catchExprs")
+                              let a0 ← (pure i)
+                              Clj.vectorNthV r a0))
+                            do
+                              do
+                                let v ← (do
+                                  Clj.ARun.asmInvoke "newLabel" [])
+                                clause := (← (Clj.jset clause "label" v))
+                              do
+                                do
+                                  let v ← (do
+                                    Clj.ARun.asmInvoke "newLabel" [])
+                                  clause := (← (Clj.jset clause "endLabel" v))
+                                do
+                                  i := (← (Clj.intAdd i (Value.long 1)))
+                                  pure ()
+                        else
+                          done1 := true
+                  do
+                    let _ ← (do
+                      let a0 ← (pure startTry)
+                      Clj.ARun.asmInvoke "mark" [])
+                    do
+                      let _ ← (do
+                        let r ← (Clj.jfield this "tryExpr")
+                        let a0 ← (pure context)
+                        let a1 ← (pure objx)
+                        let a2 ← (pure gen)
+                        call r "emit" [a0, a1, a2])
+                      do
+                        let condv355 ← (do
+                          let a0 ← (pure context)
+                          let a1 ← (pure (Value.kw "STATEMENT"))
+                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                        let condb356 ← Clj.asBool condv355
+                        if condb356 then
+                          do
+                            let _ ← (do
+                              let a0 ← (do
+                                let r ← (pure (Value.str "java.lang.Object"))
+                                let a0 ← (pure (Value.str "ISTORE"))
+                                let t := Clj.valueString r
+                                let op := Clj.valueString a0
+                                pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                              let a1 ← (Clj.jfield this "retLocal")
+                              Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
+                            pure ()
+                        else
+                          pure ()
+                        do
+                          let _ ← (do
+                            let a0 ← (pure endTry)
+                            Clj.ARun.asmInvoke "mark" [])
+                          do
+                            let condv445 ← (do
+                              let a0 ← (Clj.jfield this "finallyExpr")
+                              let a1 ← (pure Value.nil)
+                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                            let condb446 ← Clj.asBool condv445
+                            if condb446 then
+                              do
+                                let _ ← (do
+                                  let r ← (Clj.jfield this "finallyExpr")
+                                  let a0 ← (pure (Value.kw "STATEMENT"))
+                                  let a1 ← (pure objx)
+                                  let a2 ← (pure gen)
+                                  call r "emit" [a0, a1, a2])
+                                pure ()
+                            else
+                              pure ()
+                            do
+                              let _ ← (do
+                                let a0 ← (pure ret)
+                                Clj.ARun.asmInvoke "goTo" [])
+                              do
+                                let mut i_447 := (← (pure (Value.long 0)))
+                                do
+                                  let mut done53 := false
+                                  while !done53 do
+                                    do
+                                      let condv455 ← (do
+                                        let a0 ← (pure i_447)
+                                        let a1 ← (do
+                                          let r ← (Clj.jfield this "catchExprs")
+                                          Clj.javaCountV r)
+                                        Clj.lt a0 a1)
+                                      let condb456 ← Clj.asBool condv455
+                                      if condb456 then
+                                        do
+                                          let mut clause_448 := (← (do
+                                            let r ← (Clj.jfield this "catchExprs")
+                                            let a0 ← (pure i_447)
+                                            Clj.vectorNthV r a0))
+                                          do
+                                            let _ ← (do
+                                              let a0 ← (do
+                                                let o ← (pure clause_448)
+                                                Clj.jfield o "label")
+                                              Clj.ARun.asmInvoke "mark" [])
+                                            do
+                                              let _ ← (do
+                                                let a0 ← (do
+                                                  let r ← (pure (Value.str "java.lang.Object"))
+                                                  let a0 ← (pure (Value.str "ISTORE"))
+                                                  let t := Clj.valueString r
+                                                  let op := Clj.valueString a0
+                                                  pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                                let a1 ← (do
+                                                  let o ← (do
+                                                    let o ← (pure clause_448)
+                                                    Clj.jfield o "lb")
+                                                  Clj.jfield o "idx")
+                                                Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
+                                              do
+                                                let _ ← (do
+                                                  let r ← (do
+                                                    let o ← (pure clause_448)
+                                                    Clj.jfield o "handler")
+                                                  let a0 ← (pure context)
+                                                  let a1 ← (pure objx)
+                                                  let a2 ← (pure gen)
+                                                  call r "emit" [a0, a1, a2])
+                                                do
+                                                  let condv451 ← (do
+                                                    let a0 ← (pure context)
+                                                    let a1 ← (pure (Value.kw "STATEMENT"))
+                                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                  let condb452 ← Clj.asBool condv451
+                                                  if condb452 then
+                                                    do
+                                                      let _ ← (do
+                                                        let a0 ← (do
+                                                          let r ← (pure (Value.str "java.lang.Object"))
+                                                          let a0 ← (pure (Value.str "ISTORE"))
+                                                          let t := Clj.valueString r
+                                                          let op := Clj.valueString a0
+                                                          pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                                        let a1 ← (Clj.jfield this "retLocal")
+                                                        Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
+                                                      pure ()
+                                                  else
+                                                    pure ()
+                                                  do
+                                                    let _ ← (do
+                                                      let a0 ← (do
+                                                        let o ← (pure clause_448)
+                                                        Clj.jfield o "endLabel")
+                                                      Clj.ARun.asmInvoke "mark" [])
+                                                    do
+                                                      let condv453 ← (do
+                                                        let a0 ← (Clj.jfield this "finallyExpr")
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let condb454 ← Clj.asBool condv453
+                                                      if condb454 then
+                                                        do
+                                                          let _ ← (do
+                                                            let r ← (Clj.jfield this "finallyExpr")
+                                                            let a0 ← (pure (Value.kw "STATEMENT"))
+                                                            let a1 ← (pure objx)
+                                                            let a2 ← (pure gen)
+                                                            call r "emit" [a0, a1, a2])
+                                                          pure ()
+                                                      else
+                                                        pure ()
+                                                      do
+                                                        let _ ← (do
+                                                          let a0 ← (pure ret)
+                                                          Clj.ARun.asmInvoke "goTo" [])
+                                                        do
+                                                          i_447 := (← (Clj.intAdd i_447 (Value.long 1)))
+                                                          pure ()
+                                      else
+                                        done53 := true
+                                do
+                                  let condv495 ← (do
+                                    let a0 ← (Clj.jfield this "finallyExpr")
+                                    let a1 ← (pure Value.nil)
+                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                  let condb496 ← Clj.asBool condv495
+                                  if condb496 then
+                                    do
+                                      let _ ← (do
+                                        let a0 ← (pure finallyLabel)
+                                        Clj.ARun.asmInvoke "mark" [])
+                                      do
+                                        let _ ← (do
+                                          let a0 ← (do
+                                            let r ← (pure (Value.str "java.lang.Object"))
+                                            let a0 ← (pure (Value.str "ISTORE"))
+                                            let t := Clj.valueString r
+                                            let op := Clj.valueString a0
+                                            pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                          let a1 ← (Clj.jfield this "finallyLocal")
+                                          Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
+                                        do
+                                          let _ ← (do
+                                            let r ← (Clj.jfield this "finallyExpr")
+                                            let a0 ← (pure (Value.kw "STATEMENT"))
+                                            let a1 ← (pure objx)
+                                            let a2 ← (pure gen)
+                                            call r "emit" [a0, a1, a2])
+                                          do
+                                            let _ ← (do
+                                              let a0 ← (do
+                                                let r ← (pure (Value.str "java.lang.Object"))
+                                                let a0 ← (pure (Value.str "ILOAD"))
+                                                let t := Clj.valueString r
+                                                let op := Clj.valueString a0
+                                                pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                              let a1 ← (Clj.jfield this "finallyLocal")
+                                              Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
+                                            do
+                                              let _ ← (do
+                                                Clj.ARun.asmInvoke "throwException" [])
+                                              pure ()
+                                  else
+                                    pure ()
+                                  do
+                                    let _ ← (do
+                                      let a0 ← (pure ret)
+                                      Clj.ARun.asmInvoke "mark" [])
+                                    do
+                                      let condv515 ← (do
+                                        let a0 ← (pure context)
+                                        let a1 ← (pure (Value.kw "STATEMENT"))
+                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                      let condb516 ← Clj.asBool condv515
+                                      if condb516 then
+                                        do
+                                          let _ ← (do
+                                            let a0 ← (do
+                                              let r ← (pure (Value.str "java.lang.Object"))
+                                              let a0 ← (pure (Value.str "ILOAD"))
+                                              let t := Clj.valueString r
+                                              let op := Clj.valueString a0
+                                              pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                            let a1 ← (Clj.jfield this "retLocal")
+                                            Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
+                                          pure ()
+                                      else
+                                        pure ()
+                                      do
+                                        let _ ← (do
+                                          let a0 ← (pure end_)
+                                          Clj.ARun.asmInvoke "mark" [])
+                                        do
+                                          let mut i_517 := (← (pure (Value.long 0)))
+                                          do
+                                            let mut done66 := false
+                                            while !done66 do
+                                              do
+                                                let condv519 ← (do
+                                                  let a0 ← (pure i_517)
+                                                  let a1 ← (do
+                                                    let r ← (Clj.jfield this "catchExprs")
+                                                    Clj.javaCountV r)
+                                                  Clj.lt a0 a1)
+                                                let condb520 ← Clj.asBool condv519
+                                                if condb520 then
+                                                  do
+                                                    let mut clause_518 := (← (do
+                                                      let r ← (Clj.jfield this "catchExprs")
+                                                      let a0 ← (pure i_517)
+                                                      Clj.vectorNthV r a0))
+                                                    do
+                                                      let _ ← (do
+                                                        let a0 ← (pure startTry)
+                                                        let a1 ← (pure endTry)
+                                                        let a2 ← (do
+                                                          let o ← (pure clause_518)
+                                                          Clj.jfield o "label")
+                                                        let a3 ← (do
+                                                          let r ← (do
+                                                            let r ← (do
+                                                              let o ← (pure clause_518)
+                                                              Clj.jfield o "c")
+                                                            pure (Clj.symbolField r "name"))
+                                                          let a0 ← (pure (Value.long 46))
+                                                          let a1 ← (pure (Value.long 47))
+                                                          Clj.strReplaceV r a0 a1)
+                                                        Clj.ARun.asmInvoke "visitTryCatchBlock" [a0, a1, a2, a3])
+                                                      do
+                                                        i_517 := (← (Clj.intAdd i_517 (Value.long 1)))
+                                                        pure ()
+                                                else
+                                                  done66 := true
+                                          do
+                                            let condv525 ← (do
+                                              let a0 ← (Clj.jfield this "finallyExpr")
+                                              let a1 ← (pure Value.nil)
+                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                            let condb526 ← Clj.asBool condv525
+                                            if condb526 then
+                                              do
+                                                let _ ← (do
+                                                  let a0 ← (pure startTry)
+                                                  let a1 ← (pure endTry)
+                                                  let a2 ← (pure finallyLabel)
+                                                  let a3 ← (pure Value.nil)
+                                                  Clj.ARun.asmInvoke "visitTryCatchBlock" [a0, a1, a2, a3])
+                                                do
+                                                  let mut i_527 := (← (pure (Value.long 0)))
+                                                  do
+                                                    let mut done68 := false
+                                                    while !done68 do
+                                                      do
+                                                        let condv529 ← (do
+                                                          let a0 ← (pure i_527)
+                                                          let a1 ← (do
+                                                            let r ← (Clj.jfield this "catchExprs")
+                                                            Clj.javaCountV r)
+                                                          Clj.lt a0 a1)
+                                                        let condb530 ← Clj.asBool condv529
+                                                        if condb530 then
+                                                          do
+                                                            let mut clause_528 := (← (do
+                                                              let r ← (Clj.jfield this "catchExprs")
+                                                              let a0 ← (pure i_527)
+                                                              Clj.vectorNthV r a0))
+                                                            do
+                                                              let _ ← (do
+                                                                let a0 ← (do
+                                                                  let o ← (pure clause_528)
+                                                                  Clj.jfield o "label")
+                                                                let a1 ← (do
+                                                                  let o ← (pure clause_528)
+                                                                  Clj.jfield o "endLabel")
+                                                                let a2 ← (pure finallyLabel)
+                                                                let a3 ← (pure Value.nil)
+                                                                Clj.ARun.asmInvoke "visitTryCatchBlock" [a0, a1, a2, a3])
+                                                              do
+                                                                i_527 := (← (Clj.intAdd i_527 (Value.long 1)))
+                                                                pure ()
+                                                        else
+                                                          done68 := true
+                                                  pure ()
+                                            else
+                                              pure ()
+                                            do
+                                              let mut i_531 := (← (pure (Value.long 0)))
+                                              do
+                                                let mut done69 := false
+                                                while !done69 do
+                                                  do
+                                                    let condv533 ← (do
+                                                      let a0 ← (pure i_531)
+                                                      let a1 ← (do
+                                                        let r ← (Clj.jfield this "catchExprs")
+                                                        Clj.javaCountV r)
+                                                      Clj.lt a0 a1)
+                                                    let condb534 ← Clj.asBool condv533
+                                                    if condb534 then
+                                                      do
+                                                        let mut clause_532 := (← (do
+                                                          let r ← (Clj.jfield this "catchExprs")
+                                                          let a0 ← (pure i_531)
+                                                          Clj.vectorNthV r a0))
+                                                        do
+                                                          let _ ← (do
+                                                            let a0 ← (do
+                                                              let o ← (do
+                                                                let o ← (pure clause_532)
+                                                                Clj.jfield o "lb")
+                                                              Clj.jfield o "name")
+                                                            let a1 ← (pure (Value.str "Ljava/lang/Object;"))
+                                                            let a2 ← (pure Value.nil)
+                                                            let a3 ← (do
+                                                              let o ← (pure clause_532)
+                                                              Clj.jfield o "label")
+                                                            let a4 ← (do
+                                                              let o ← (pure clause_532)
+                                                              Clj.jfield o "endLabel")
+                                                            let a5 ← (do
+                                                              let o ← (do
+                                                                let o ← (pure clause_532)
+                                                                Clj.jfield o "lb")
+                                                              Clj.jfield o "idx")
+                                                            Clj.ARun.asmInvoke "visitLocalVariable" [a0, a1, a2, a3, a4, a5])
+                                                          do
+                                                            i_531 := (← (Clj.intAdd i_531 (Value.long 1)))
+                                                            pure ()
+                                                    else
+                                                      done69 := true
+                                              pure Value.nil
   partial def ThrowExprParser_parse (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
       ARun.err (.arity "clojure.lang.Compiler.ThrowExpr.Parser/parse" args.length)
@@ -1984,12 +2586,12 @@ mutual
       let context := args.getD 0 Value.nil
       let form := args.getD 1 Value.nil
       do
-        let condv125 ← (do
+        let condv535 ← (do
           let a0 ← (pure context)
           let a1 ← (pure (Value.kw "EVAL"))
           pure (Value.bool (Clj.identicalV a0 a1)))
-        let condb126 ← Clj.asBool condv125
-        if condb126 then
+        let condb536 ← Clj.asBool condv535
+        if condb536 then
           do
             let a0 ← (pure context)
             let a1 ← (do
@@ -2002,25 +2604,25 @@ mutual
             Compiler_analyze_2 call [a0, a1]
         else
           do
-            let condv127 ← (do
+            let condv537 ← (do
               let a0 ← (do
                 let a0 ← (pure form)
                 Clj.javaCountV a0)
               let a1 ← (pure (Value.long 1))
               pure (Value.bool (Clj.identicalV a0 a1)))
-            let condb128 ← Clj.asBool condv127
-            if condb128 then
+            let condb538 ← Clj.asBool condv537
+            if condb538 then
               Clj.externalV "Java throw at line None"
             else
               do
-                let condv129 ← (do
+                let condv539 ← (do
                   let a0 ← (do
                     let a0 ← (pure form)
                     Clj.javaCountV a0)
                   let a1 ← (pure (Value.long 2))
                   Clj.gt a0 a1)
-                let condb130 ← Clj.asBool condv129
-                if condb130 then
+                let condb540 ← Clj.asBool condv539
+                if condb540 then
                   Clj.externalV "Java throw at line None"
                 else
                   do
@@ -2049,25 +2651,25 @@ mutual
       do
         let form ← (pure frm)
         do
-          let condv133 ← (do
+          let condv543 ← (do
             let a0 ← (do
               let r ← (pure form)
               Clj.javaCountV r)
             let a1 ← (pure (Value.long 4))
             Clj.gt a0 a1)
-          let condb134 ← Clj.asBool condv133
-          if condb134 then
+          let condb544 ← Clj.asBool condv543
+          if condb544 then
             Clj.externalV "Java throw at line None"
           else
             do
-              let condv135 ← (do
+              let condv545 ← (do
                 let a0 ← (do
                   let r ← (pure form)
                   Clj.javaCountV r)
                 let a1 ← (pure (Value.long 3))
                 Clj.lt a0 a1)
-              let condb136 ← Clj.asBool condv135
-              if condb136 then
+              let condb546 ← Clj.asBool condv545
+              if condb546 then
                 Clj.externalV "Java throw at line None"
               else
                 do
@@ -2075,12 +2677,12 @@ mutual
                   do
                     let testexpr ← (do
                       let a0 ← ((do
-                        let condx131 ← (do
+                        let condx541 ← (do
                         let a0 ← (pure context)
                         let a1 ← (pure (Value.kw "EVAL"))
                         pure (Value.bool (Clj.identicalV a0 a1)))
-                        let condp132 ← Clj.asBool condx131
-                        if condp132 then
+                        let condp542 ← Clj.asBool condx541
+                        if condp542 then
                           pure context
                         else
                           pure (Value.kw "EXPRESSION")))
@@ -2151,22 +2753,22 @@ mutual
                   Clj.ARun.asmInvoke "mark" [])
                 Clj.ARun.asmInvoke "visitLineNumber" [a0])
               do
-                let condv147 ← ((do
-                  let andx137 ← (do
+                let condv557 ← ((do
+                  let andx547 ← (do
                   let x ← (Clj.jfield this "testExpr")
                   let b ← Clj.isInstance x "clojure.lang.Compiler.StaticMethodExpr"
                   pure (Value.bool b))
-                  let andp138 ← Clj.asBool andx137
-                  if andp138 then
+                  let andp548 ← Clj.asBool andx547
+                  if andp548 then
                     (do
-                      let andy139 ← (do
+                      let andy549 ← (do
                   let r ← (Clj.jfield this "testExpr")
                   call r "canEmitIntrinsicPredicate" [])
-                      let andq140 ← Clj.asBool andy139
-                      pure (Value.bool andq140))
+                      let andq550 ← Clj.asBool andy549
+                      pure (Value.bool andq550))
                   else pure (Value.bool false)))
-                let condb148 ← Clj.asBool condv147
-                if condb148 then
+                let condb558 ← Clj.asBool condv557
+                if condb558 then
                   do
                     let _ ← (do
                       let r ← (Clj.jfield this "testExpr")
@@ -2178,12 +2780,12 @@ mutual
                     pure ()
                 else
                   do
-                    let condv149 ← (do
+                    let condv559 ← (do
                       let a0 ← (pure Value.nil)
                       let a1 ← (pure (Value.str "boolean"))
                       pure (Value.bool (Clj.identicalV a0 a1)))
-                    let condb150 ← Clj.asBool condv149
-                    if condb150 then
+                    let condb560 ← Clj.asBool condv559
+                    if condb560 then
                       do
                         let _ ← (do
                           let r ← (Clj.jfield this "testExpr")
@@ -2226,9 +2828,9 @@ mutual
                                 pure ()
                     pure ()
                 do
-                  let condv153 ← (pure emitUnboxed)
-                  let condb154 ← Clj.asBool condv153
-                  if condb154 then
+                  let condv563 ← (pure emitUnboxed)
+                  let condb564 ← Clj.asBool condv563
+                  if condb564 then
                     do
                       let _ ← (do
                         let r ← (Clj.jfield this "thenExpr")
@@ -2262,9 +2864,9 @@ mutual
                             let a0 ← (pure falseLabel)
                             Clj.ARun.asmInvoke "mark" [])
                           do
-                            let condv155 ← (pure emitUnboxed)
-                            let condb156 ← Clj.asBool condv155
-                            if condb156 then
+                            let condv565 ← (pure emitUnboxed)
+                            let condb566 ← Clj.asBool condv565
+                            if condb566 then
                               do
                                 let _ ← (do
                                   let r ← (Clj.jfield this "elseExpr")
@@ -2312,23 +2914,23 @@ mutual
           let r ← (Clj.jfield this "testExpr")
           call r "eval" [])
         do
-          let condv161 ← ((do
-            let andx157 ← (do
+          let condv571 ← ((do
+            let andx567 ← (do
             let a0 ← (pure t)
             let a1 ← (pure Value.nil)
             pure (Value.bool ((!Clj.identicalV a0 a1))))
-            let andp158 ← Clj.asBool andx157
-            if andp158 then
+            let andp568 ← Clj.asBool andx567
+            if andp568 then
               (do
-                let andy159 ← (do
+                let andy569 ← (do
             let a0 ← (pure t)
             let a1 ← (pure (Value.bool false))
             pure (Value.bool ((!Clj.identicalV a0 a1))))
-                let andq160 ← Clj.asBool andy159
-                pure (Value.bool andq160))
+                let andq570 ← Clj.asBool andy569
+                pure (Value.bool andq570))
             else pure (Value.bool false)))
-          let condb162 ← Clj.asBool condv161
-          if condb162 then
+          let condb572 ← Clj.asBool condv571
+          if condb572 then
             do
               let r ← (Clj.jfield this "thenExpr")
               call r "eval" []
@@ -2344,12 +2946,12 @@ mutual
       let objx := args.getD 1 Value.nil
       let gen := args.getD 2 Value.nil
       do
-        let condv165 ← (do
+        let condv575 ← (do
           let x ← (Clj.jfield this "coll")
           let b ← Clj.isInstance x "clojure.lang.IPersistentList"
           pure (Value.bool b))
-        let condb166 ← Clj.asBool condv165
-        if condb166 then
+        let condb576 ← Clj.asBool condv575
+        if condb576 then
           do
             let _ ← (do
               let a0 ← (pure (Value.str "clojure.lang.PersistentList"))
@@ -2357,12 +2959,12 @@ mutual
               let a2 ← (pure (Value.str "clojure.lang.PersistentList$EmptyList"))
               Clj.ARun.asmInvoke "getStatic" [a0, a1, a2])
             do
-              let condv163 ← (do
+              let condv573 ← (do
                 let a0 ← (pure context)
                 let a1 ← (pure (Value.kw "STATEMENT"))
                 pure (Value.bool (Clj.identicalV a0 a1)))
-              let condb164 ← Clj.asBool condv163
-              if condb164 then
+              let condb574 ← Clj.asBool condv573
+              if condb574 then
                 do
                   let _ ← (do
                     Clj.ARun.asmInvoke "pop" [])
@@ -2372,12 +2974,12 @@ mutual
               pure Value.nil
         else
           do
-            let condv167 ← (do
+            let condv577 ← (do
               let x ← (Clj.jfield this "coll")
               let b ← Clj.isInstance x "clojure.lang.IPersistentVector"
               pure (Value.bool b))
-            let condb168 ← Clj.asBool condv167
-            if condb168 then
+            let condb578 ← Clj.asBool condv577
+            if condb578 then
               do
                 let _ ← (do
                   let a0 ← (pure (Value.str "clojure.lang.PersistentVector"))
@@ -2385,12 +2987,12 @@ mutual
                   let a2 ← (pure (Value.str "clojure.lang.PersistentVector"))
                   Clj.ARun.asmInvoke "getStatic" [a0, a1, a2])
                 do
-                  let condv163 ← (do
+                  let condv573 ← (do
                     let a0 ← (pure context)
                     let a1 ← (pure (Value.kw "STATEMENT"))
                     pure (Value.bool (Clj.identicalV a0 a1)))
-                  let condb164 ← Clj.asBool condv163
-                  if condb164 then
+                  let condb574 ← Clj.asBool condv573
+                  if condb574 then
                     do
                       let _ ← (do
                         Clj.ARun.asmInvoke "pop" [])
@@ -2400,12 +3002,12 @@ mutual
                   pure Value.nil
             else
               do
-                let condv169 ← (do
+                let condv579 ← (do
                   let x ← (Clj.jfield this "coll")
                   let b ← Clj.isInstance x "clojure.lang.IPersistentMap"
                   pure (Value.bool b))
-                let condb170 ← Clj.asBool condv169
-                if condb170 then
+                let condb580 ← Clj.asBool condv579
+                if condb580 then
                   do
                     let _ ← (do
                       let a0 ← (pure (Value.str "clojure.lang.PersistentArrayMap"))
@@ -2413,12 +3015,12 @@ mutual
                       let a2 ← (pure (Value.str "clojure.lang.PersistentArrayMap"))
                       Clj.ARun.asmInvoke "getStatic" [a0, a1, a2])
                     do
-                      let condv163 ← (do
+                      let condv573 ← (do
                         let a0 ← (pure context)
                         let a1 ← (pure (Value.kw "STATEMENT"))
                         pure (Value.bool (Clj.identicalV a0 a1)))
-                      let condb164 ← Clj.asBool condv163
-                      if condb164 then
+                      let condb574 ← Clj.asBool condv573
+                      if condb574 then
                         do
                           let _ ← (do
                             Clj.ARun.asmInvoke "pop" [])
@@ -2428,12 +3030,12 @@ mutual
                       pure Value.nil
                 else
                   do
-                    let condv171 ← (do
+                    let condv581 ← (do
                       let x ← (Clj.jfield this "coll")
                       let b ← Clj.isInstance x "clojure.lang.IPersistentSet"
                       pure (Value.bool b))
-                    let condb172 ← Clj.asBool condv171
-                    if condb172 then
+                    let condb582 ← Clj.asBool condv581
+                    if condb582 then
                       do
                         let _ ← (do
                           let a0 ← (pure (Value.str "clojure.lang.PersistentHashSet"))
@@ -2441,12 +3043,12 @@ mutual
                           let a2 ← (pure (Value.str "clojure.lang.PersistentHashSet"))
                           Clj.ARun.asmInvoke "getStatic" [a0, a1, a2])
                         do
-                          let condv163 ← (do
+                          let condv573 ← (do
                             let a0 ← (pure context)
                             let a1 ← (pure (Value.kw "STATEMENT"))
                             pure (Value.bool (Clj.identicalV a0 a1)))
-                          let condb164 ← Clj.asBool condv163
-                          if condb164 then
+                          let condb574 ← Clj.asBool condv573
+                          if condb574 then
                             do
                               let _ ← (do
                                 Clj.ARun.asmInvoke "pop" [])
@@ -2480,12 +3082,12 @@ mutual
             let a1 ← (pure (Value.str "arrayToList"))
             Clj.ARun.asmInvoke "invokeStatic" [a0, a1])
           do
-            let condv173 ← (do
+            let condv583 ← (do
               let a0 ← (pure context)
               let a1 ← (pure (Value.kw "STATEMENT"))
               pure (Value.bool (Clj.identicalV a0 a1)))
-            let condb174 ← Clj.asBool condv173
-            if condb174 then
+            let condb584 ← Clj.asBool condv583
+            if condb584 then
               do
                 let _ ← (do
                   Clj.ARun.asmInvoke "pop" [])
@@ -2505,14 +3107,14 @@ mutual
             let mut done1 := false
             while !done1 do
               do
-                let condv175 ← (do
+                let condv585 ← (do
                   let a0 ← (pure i)
                   let a1 ← (do
                     let r ← (Clj.jfield this "args")
                     Clj.javaCountV r)
                   Clj.lt a0 a1)
-                let condb176 ← Clj.asBool condv175
-                if condb176 then
+                let condb586 ← Clj.asBool condv585
+                if condb586 then
                   do
                     ret := (← (do
                       let r ← (pure ret)
@@ -2550,37 +3152,37 @@ mutual
                 let mut done1 := false
                 while !done1 do
                   do
-                    let condv181 ← (do
+                    let condv591 ← (do
                       let a0 ← (pure i)
                       let a1 ← (do
                         let r ← (Clj.jfield this "keyvals")
                         Clj.javaCountV r)
                       Clj.lt a0 a1)
-                    let condb182 ← Clj.asBool condv181
-                    if condb182 then
+                    let condb592 ← Clj.asBool condv591
+                    if condb592 then
                       do
                         let k ← (do
                           let r ← (Clj.jfield this "keyvals")
                           let a0 ← (pure i)
                           Clj.vectorNthV r a0)
                         do
-                          let condv177 ← (do
+                          let condv587 ← (do
                             let x ← (pure k)
                             let b ← Clj.isInstance x "clojure.lang.Compiler.LiteralExpr"
                             pure (Value.bool b))
-                          let condb178 ← Clj.asBool condv177
-                          if condb178 then
+                          let condb588 ← Clj.asBool condv587
+                          if condb588 then
                             do
                               let kval ← (do
                                 let r ← (pure k)
                                 call r "eval" [])
                               do
-                                let condv179 ← (do
+                                let condv589 ← (do
                                   let r ← (pure constantKeys)
                                   let a0 ← (pure kval)
                                   Clj.containsV r a0)
-                                let condb180 ← Clj.asBool condv179
-                                if condb180 then
+                                let condb590 ← Clj.asBool condv589
+                                if condb590 then
                                   do
                                     allConstantKeysUnique := (← (pure (Value.bool false)))
                                     pure ()
@@ -2610,31 +3212,31 @@ mutual
                   let a2 ← (pure gen)
                   MethodExpr_emitArgsAsArray call [a0, a1, a2])
                 do
-                  let condv193 ← ((do
-                    let andx187 ← ((do
-                    let andx183 ← (pure allKeysConstant)
-                    let andp184 ← Clj.asBool andx183
-                    if andp184 then
+                  let condv603 ← ((do
+                    let andx597 ← ((do
+                    let andx593 ← (pure allKeysConstant)
+                    let andp594 ← Clj.asBool andx593
+                    if andp594 then
                       (do
-                        let andy185 ← (pure allConstantKeysUnique)
-                        let andq186 ← Clj.asBool andy185
-                        pure (Value.bool andq186))
+                        let andy595 ← (pure allConstantKeysUnique)
+                        let andq596 ← Clj.asBool andy595
+                        pure (Value.bool andq596))
                     else pure (Value.bool false)))
-                    let andp188 ← Clj.asBool andx187
-                    if andp188 then
+                    let andp598 ← Clj.asBool andx597
+                    if andp598 then
                       pure (Value.bool true)
                     else
                       (do
-                        let andy189 ← (do
+                        let andy599 ← (do
                     let a0 ← (do
                       let r ← (Clj.jfield this "keyvals")
                       Clj.javaCountV r)
                     let a1 ← (pure (Value.long 2))
                     Clj.lte a0 a1)
-                        let andq190 ← Clj.asBool andy189
-                        pure (Value.bool andq190))))
-                  let condb194 ← Clj.asBool condv193
-                  if condb194 then
+                        let andq600 ← Clj.asBool andy599
+                        pure (Value.bool andq600))))
+                  let condb604 ← Clj.asBool condv603
+                  if condb604 then
                     do
                       let _ ← (do
                         let a0 ← (pure (Value.str "clojure.lang.RT"))
@@ -2649,12 +3251,12 @@ mutual
                         Clj.ARun.asmInvoke "invokeStatic" [a0, a1])
                       pure ()
                   do
-                    let condv195 ← (do
+                    let condv605 ← (do
                       let a0 ← (pure context)
                       let a1 ← (pure (Value.kw "STATEMENT"))
                       pure (Value.bool (Clj.identicalV a0 a1)))
-                    let condb196 ← Clj.asBool condv195
-                    if condb196 then
+                    let condb606 ← Clj.asBool condv605
+                    if condb606 then
                       do
                         let _ ← (do
                           Clj.ARun.asmInvoke "pop" [])
@@ -2686,12 +3288,12 @@ mutual
                     let mut done1 := false
                     while !done1 do
                       do
-                        let condv209 ← (do
+                        let condv619 ← (do
                           let a0 ← (pure s)
                           let a1 ← (pure Value.nil)
                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                        let condb210 ← Clj.asBool condv209
-                        if condb210 then
+                        let condb620 ← Clj.asBool condv619
+                        if condb620 then
                           do
                             let e ← (do
                               let r ← (pure s)
@@ -2699,12 +3301,12 @@ mutual
                             do
                               let k ← (do
                                 let a0 ← ((do
-                                  let condx197 ← (do
+                                  let condx607 ← (do
                                   let a0 ← (pure context)
                                   let a1 ← (pure (Value.kw "EVAL"))
                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                  let condp198 ← Clj.asBool condx197
-                                  if condp198 then
+                                  let condp608 ← Clj.asBool condx607
+                                  if condp608 then
                                     pure context
                                   else
                                     pure (Value.kw "EXPRESSION")))
@@ -2715,12 +3317,12 @@ mutual
                               do
                                 let v ← (do
                                   let a0 ← ((do
-                                    let condx199 ← (do
+                                    let condx609 ← (do
                                     let a0 ← (pure context)
                                     let a1 ← (pure (Value.kw "EVAL"))
                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                    let condp200 ← Clj.asBool condx199
-                                    if condp200 then
+                                    let condp610 ← Clj.asBool condx609
+                                    if condp610 then
                                       pure context
                                     else
                                       pure (Value.kw "EXPRESSION")))
@@ -2739,23 +3341,23 @@ mutual
                                       let a0 ← (pure v)
                                       Clj.conjV r a0))
                                     do
-                                      let condv203 ← (do
+                                      let condv613 ← (do
                                         let x ← (pure k)
                                         let b ← Clj.isInstance x "clojure.lang.Compiler.LiteralExpr"
                                         pure (Value.bool b))
-                                      let condb204 ← Clj.asBool condv203
-                                      if condb204 then
+                                      let condb614 ← Clj.asBool condv613
+                                      if condb614 then
                                         do
                                           let kval ← (do
                                             let r ← (pure k)
                                             call r "eval" [])
                                           do
-                                            let condv205 ← (do
+                                            let condv615 ← (do
                                               let r ← (pure constantKeys)
                                               let a0 ← (pure kval)
                                               Clj.containsV r a0)
-                                            let condb206 ← Clj.asBool condv205
-                                            if condb206 then
+                                            let condb616 ← Clj.asBool condv615
+                                            if condb616 then
                                               do
                                                 allConstantKeysUnique := (← (pure (Value.bool false)))
                                                 pure ()
@@ -2772,15 +3374,15 @@ mutual
                                           keysConstant := (← (pure (Value.bool false)))
                                           pure ()
                                       do
-                                        let condv207 ← (do
+                                        let condv617 ← (do
                                           let x ← (do
                                             let x ← (pure v)
                                             let b ← Clj.isInstance x "clojure.lang.Compiler.LiteralExpr"
                                             pure (Value.bool b))
                                           let b ← Clj.asBool x
                                           pure (Value.bool (!b)))
-                                        let condb208 ← Clj.asBool condv207
-                                        if condb208 then
+                                        let condb618 ← Clj.asBool condv617
+                                        if condb618 then
                                           do
                                             valsConstant := (← (pure (Value.bool false)))
                                             pure ()
@@ -2798,35 +3400,35 @@ mutual
                       let a0 ← (pure keyvals)
                       MapExpr_new call [a0])
                     do
-                      let condv215 ← ((do
-                        let andx211 ← (do
+                      let condv625 ← ((do
+                        let andx621 ← (do
                         let x ← (pure form)
                         let b ← Clj.isInstance x "clojure.lang.IObj"
                         pure (Value.bool b))
-                        let andp212 ← Clj.asBool andx211
-                        if andp212 then
+                        let andp622 ← Clj.asBool andx621
+                        if andp622 then
                           (do
-                            let andy213 ← (do
+                            let andy623 ← (do
                         let a0 ← (do
                           let r ← (pure form)
                           pure Value.nil)
                         let a1 ← (pure Value.nil)
                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                            let andq214 ← Clj.asBool andy213
-                            pure (Value.bool andq214))
+                            let andq624 ← Clj.asBool andy623
+                            pure (Value.bool andq624))
                         else pure (Value.bool false)))
-                      let condb216 ← Clj.asBool condv215
-                      if condb216 then
+                      let condb626 ← Clj.asBool condv625
+                      if condb626 then
                         do
                           let a0 ← (pure ret)
                           let a1 ← (do
                             let a0 ← ((do
-                              let condx217 ← (do
+                              let condx627 ← (do
                               let a0 ← (pure context)
                               let a1 ← (pure (Value.kw "EVAL"))
                               pure (Value.bool (Clj.identicalV a0 a1)))
-                              let condp218 ← Clj.asBool condx217
-                              if condp218 then
+                              let condp628 ← Clj.asBool condx627
+                              if condp628 then
                                 pure context
                               else
                                 pure (Value.kw "EXPRESSION")))
@@ -2837,22 +3439,22 @@ mutual
                           MetaExpr_new call [a0, a1]
                       else
                         do
-                          let condv219 ← (pure keysConstant)
-                          let condb220 ← Clj.asBool condv219
-                          if condb220 then
+                          let condv629 ← (pure keysConstant)
+                          let condb630 ← Clj.asBool condv629
+                          if condb630 then
                             do
-                              let condv225 ← (do
+                              let condv635 ← (do
                                 let x ← (pure allConstantKeysUnique)
                                 let b ← Clj.asBool x
                                 pure (Value.bool (!b)))
-                              let condb226 ← Clj.asBool condv225
-                              if condb226 then
+                              let condb636 ← Clj.asBool condv635
+                              if condb636 then
                                 Clj.externalV "Java throw at line None"
                               else
                                 do
-                                  let condv221 ← (pure valsConstant)
-                                  let condb222 ← Clj.asBool condv221
-                                  if condb222 then
+                                  let condv631 ← (pure valsConstant)
+                                  let condb632 ← Clj.asBool condv631
+                                  if condb632 then
                                     do
                                       let mut m := (← (pure (Value.mapv [])))
                                       do
@@ -2861,14 +3463,14 @@ mutual
                                           let mut done2 := false
                                           while !done2 do
                                             do
-                                              let condv223 ← (do
+                                              let condv633 ← (do
                                                 let a0 ← (pure i)
                                                 let a1 ← (do
                                                   let r ← (pure keyvals)
                                                   Clj.javaCountV r)
                                                 Clj.lt a0 a1)
-                                              let condb224 ← Clj.asBool condv223
-                                              if condb224 then
+                                              let condb634 ← Clj.asBool condv633
+                                              if condb634 then
                                                 do
                                                   m := (← (do
                                                     let r ← (pure m)
@@ -2919,14 +3521,14 @@ mutual
             let mut done1 := false
             while !done1 do
               do
-                let condv227 ← (do
+                let condv637 ← (do
                   let a0 ← (pure i)
                   let a1 ← (do
                     let r ← (Clj.jfield this "keyvals")
                     Clj.javaCountV r)
                   Clj.lt a0 a1)
-                let condb228 ← Clj.asBool condv227
-                if condb228 then
+                let condb638 ← Clj.asBool condv637
+                if condb638 then
                   do
                     ret := (← (do
                       let a ← (pure ret)
@@ -2965,12 +3567,12 @@ mutual
             let a1 ← (pure (Value.str "set"))
             Clj.ARun.asmInvoke "invokeStatic" [a0, a1])
           do
-            let condv229 ← (do
+            let condv639 ← (do
               let a0 ← (pure context)
               let a1 ← (pure (Value.kw "STATEMENT"))
               pure (Value.bool (Clj.identicalV a0 a1)))
-            let condb230 ← Clj.asBool condv229
-            if condb230 then
+            let condb640 ← Clj.asBool condv639
+            if condb640 then
               do
                 let _ ← (do
                   Clj.ARun.asmInvoke "pop" [])
@@ -2996,12 +3598,12 @@ mutual
               let mut done1 := false
               while !done1 do
                 do
-                  let condv235 ← (do
+                  let condv645 ← (do
                     let a0 ← (pure s)
                     let a1 ← (pure Value.nil)
                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                  let condb236 ← Clj.asBool condv235
-                  if condb236 then
+                  let condb646 ← Clj.asBool condv645
+                  if condb646 then
                     do
                       let e ← (do
                         let r ← (pure s)
@@ -3009,12 +3611,12 @@ mutual
                       do
                         let expr ← (do
                           let a0 ← ((do
-                            let condx231 ← (do
+                            let condx641 ← (do
                             let a0 ← (pure context)
                             let a1 ← (pure (Value.kw "EVAL"))
                             pure (Value.bool (Clj.identicalV a0 a1)))
-                            let condp232 ← Clj.asBool condx231
-                            if condp232 then
+                            let condp642 ← Clj.asBool condx641
+                            if condp642 then
                               pure context
                             else
                               pure (Value.kw "EXPRESSION")))
@@ -3026,15 +3628,15 @@ mutual
                             let a0 ← (pure expr)
                             Clj.conjV r a0))
                           do
-                            let condv233 ← (do
+                            let condv643 ← (do
                               let x ← (do
                                 let x ← (pure expr)
                                 let b ← Clj.isInstance x "clojure.lang.Compiler.LiteralExpr"
                                 pure (Value.bool b))
                               let b ← Clj.asBool x
                               pure (Value.bool (!b)))
-                            let condb234 ← Clj.asBool condv233
-                            if condb234 then
+                            let condb644 ← Clj.asBool condv643
+                            if condb644 then
                               do
                                 constant := (← (pure (Value.bool false)))
                                 pure ()
@@ -3052,35 +3654,35 @@ mutual
                 let a0 ← (pure keys)
                 SetExpr_new call [a0])
               do
-                let condv241 ← ((do
-                  let andx237 ← (do
+                let condv651 ← ((do
+                  let andx647 ← (do
                   let x ← (pure form)
                   let b ← Clj.isInstance x "clojure.lang.IObj"
                   pure (Value.bool b))
-                  let andp238 ← Clj.asBool andx237
-                  if andp238 then
+                  let andp648 ← Clj.asBool andx647
+                  if andp648 then
                     (do
-                      let andy239 ← (do
+                      let andy649 ← (do
                   let a0 ← (do
                     let r ← (pure form)
                     pure Value.nil)
                   let a1 ← (pure Value.nil)
                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                      let andq240 ← Clj.asBool andy239
-                      pure (Value.bool andq240))
+                      let andq650 ← Clj.asBool andy649
+                      pure (Value.bool andq650))
                   else pure (Value.bool false)))
-                let condb242 ← Clj.asBool condv241
-                if condb242 then
+                let condb652 ← Clj.asBool condv651
+                if condb652 then
                   do
                     let a0 ← (pure ret)
                     let a1 ← (do
                       let a0 ← ((do
-                        let condx243 ← (do
+                        let condx653 ← (do
                         let a0 ← (pure context)
                         let a1 ← (pure (Value.kw "EVAL"))
                         pure (Value.bool (Clj.identicalV a0 a1)))
-                        let condp244 ← Clj.asBool condx243
-                        if condp244 then
+                        let condp654 ← Clj.asBool condx653
+                        if condp654 then
                           pure context
                         else
                           pure (Value.kw "EXPRESSION")))
@@ -3091,9 +3693,9 @@ mutual
                     MetaExpr_new call [a0, a1]
                 else
                   do
-                    let condv245 ← (pure constant)
-                    let condb246 ← Clj.asBool condv245
-                    if condb246 then
+                    let condv655 ← (pure constant)
+                    let condb656 ← Clj.asBool condv655
+                    if condb656 then
                       do
                         let mut set := (← (pure (Value.setv [])))
                         do
@@ -3102,14 +3704,14 @@ mutual
                             let mut done2 := false
                             while !done2 do
                               do
-                                let condv247 ← (do
+                                let condv657 ← (do
                                   let a0 ← (pure i)
                                   let a1 ← (do
                                     let r ← (pure keys)
                                     Clj.javaCountV r)
                                   Clj.lt a0 a1)
-                                let condb248 ← Clj.asBool condv247
-                                if condb248 then
+                                let condb658 ← Clj.asBool condv657
+                                if condb658 then
                                   do
                                     let ve ← (do
                                       let r ← (pure keys)
@@ -3149,14 +3751,14 @@ mutual
             let mut done1 := false
             while !done1 do
               do
-                let condv249 ← (do
+                let condv659 ← (do
                   let a0 ← (pure i)
                   let a1 ← (do
                     let r ← (Clj.jfield this "keys")
                     Clj.javaCountV r)
                   Clj.lt a0 a1)
-                let condb250 ← Clj.asBool condv249
-                if condb250 then
+                let condb660 ← Clj.asBool condv659
+                if condb660 then
                   do
                     ret := (← (do
                       let a ← (pure ret)
@@ -3184,28 +3786,28 @@ mutual
       let objx := args.getD 1 Value.nil
       let gen := args.getD 2 Value.nil
       do
-        let condv253 ← (do
+        let condv663 ← (do
           let a0 ← (do
             let r ← (Clj.jfield this "args")
             Clj.javaCountV r)
           let a1 ← (pure (Value.long 32))
           Clj.lte a0 a1)
-        let condb254 ← Clj.asBool condv253
-        if condb254 then
+        let condb664 ← Clj.asBool condv663
+        if condb664 then
           do
             let mut i := (← (pure (Value.long 0)))
             do
               let mut done1 := false
               while !done1 do
                 do
-                  let condv255 ← (do
+                  let condv665 ← (do
                     let a0 ← (pure i)
                     let a1 ← (do
                       let r ← (Clj.jfield this "args")
                       Clj.javaCountV r)
                     Clj.lt a0 a1)
-                  let condb256 ← Clj.asBool condv255
-                  if condb256 then
+                  let condb666 ← Clj.asBool condv665
+                  if condb666 then
                     do
                       let _ ← (do
                         let r ← (do
@@ -3246,12 +3848,12 @@ mutual
                 Clj.ARun.asmInvoke "invokeStatic" [a0, a1])
               pure ()
         do
-          let condv257 ← (do
+          let condv667 ← (do
             let a0 ← (pure context)
             let a1 ← (pure (Value.kw "STATEMENT"))
             pure (Value.bool (Clj.identicalV a0 a1)))
-          let condb258 ← Clj.asBool condv257
-          if condb258 then
+          let condb668 ← Clj.asBool condv667
+          if condb668 then
             do
               let _ ← (do
                 Clj.ARun.asmInvoke "pop" [])
@@ -3275,23 +3877,23 @@ mutual
               let mut done1 := false
               while !done1 do
                 do
-                  let condv263 ← (do
+                  let condv673 ← (do
                     let a0 ← (pure i)
                     let a1 ← (do
                       let r ← (pure form)
                       Clj.javaCountV r)
                     Clj.lt a0 a1)
-                  let condb264 ← Clj.asBool condv263
-                  if condb264 then
+                  let condb674 ← Clj.asBool condv673
+                  if condb674 then
                     do
                       let v ← (do
                         let a0 ← ((do
-                          let condx259 ← (do
+                          let condx669 ← (do
                           let a0 ← (pure context)
                           let a1 ← (pure (Value.kw "EVAL"))
                           pure (Value.bool (Clj.identicalV a0 a1)))
-                          let condp260 ← Clj.asBool condx259
-                          if condp260 then
+                          let condp670 ← Clj.asBool condx669
+                          if condp670 then
                             pure context
                           else
                             pure (Value.kw "EXPRESSION")))
@@ -3306,15 +3908,15 @@ mutual
                           let a0 ← (pure v)
                           Clj.conjV r a0))
                         do
-                          let condv261 ← (do
+                          let condv671 ← (do
                             let x ← (do
                               let x ← (pure v)
                               let b ← Clj.isInstance x "clojure.lang.Compiler.LiteralExpr"
                               pure (Value.bool b))
                             let b ← Clj.asBool x
                             pure (Value.bool (!b)))
-                          let condb262 ← Clj.asBool condv261
-                          if condb262 then
+                          let condb672 ← Clj.asBool condv671
+                          if condb672 then
                             do
                               constant := (← (pure (Value.bool false)))
                               pure ()
@@ -3330,35 +3932,35 @@ mutual
                 let a0 ← (pure args)
                 VectorExpr_new call [a0])
               do
-                let condv269 ← ((do
-                  let andx265 ← (do
+                let condv679 ← ((do
+                  let andx675 ← (do
                   let x ← (pure form)
                   let b ← Clj.isInstance x "clojure.lang.IObj"
                   pure (Value.bool b))
-                  let andp266 ← Clj.asBool andx265
-                  if andp266 then
+                  let andp676 ← Clj.asBool andx675
+                  if andp676 then
                     (do
-                      let andy267 ← (do
+                      let andy677 ← (do
                   let a0 ← (do
                     let r ← (pure form)
                     pure Value.nil)
                   let a1 ← (pure Value.nil)
                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                      let andq268 ← Clj.asBool andy267
-                      pure (Value.bool andq268))
+                      let andq678 ← Clj.asBool andy677
+                      pure (Value.bool andq678))
                   else pure (Value.bool false)))
-                let condb270 ← Clj.asBool condv269
-                if condb270 then
+                let condb680 ← Clj.asBool condv679
+                if condb680 then
                   do
                     let a0 ← (pure ret)
                     let a1 ← (do
                       let a0 ← ((do
-                        let condx271 ← (do
+                        let condx681 ← (do
                         let a0 ← (pure context)
                         let a1 ← (pure (Value.kw "EVAL"))
                         pure (Value.bool (Clj.identicalV a0 a1)))
-                        let condp272 ← Clj.asBool condx271
-                        if condp272 then
+                        let condp682 ← Clj.asBool condx681
+                        if condp682 then
                           pure context
                         else
                           pure (Value.kw "EXPRESSION")))
@@ -3369,29 +3971,29 @@ mutual
                     MetaExpr_new call [a0, a1]
                 else
                   do
-                    let condv273 ← (pure constant)
-                    let condb274 ← Clj.asBool condv273
-                    if condb274 then
+                    let condv683 ← (pure constant)
+                    let condb684 ← Clj.asBool condv683
+                    if condb684 then
                       do
                         let mut rv := (← (pure (Value.vec [])))
                         do
-                          let mut i_275 := (← (pure (Value.long 0)))
+                          let mut i_685 := (← (pure (Value.long 0)))
                           do
                             let mut done2 := false
                             while !done2 do
                               do
-                                let condv276 ← (do
-                                  let a0 ← (pure i_275)
+                                let condv686 ← (do
+                                  let a0 ← (pure i_685)
                                   let a1 ← (do
                                     let r ← (pure args)
                                     Clj.javaCountV r)
                                   Clj.lt a0 a1)
-                                let condb277 ← Clj.asBool condv276
-                                if condb277 then
+                                let condb687 ← Clj.asBool condv686
+                                if condb687 then
                                   do
                                     let ve ← (do
                                       let r ← (pure args)
-                                      let a0 ← (pure i_275)
+                                      let a0 ← (pure i_685)
                                       Clj.vectorNthV r a0)
                                     do
                                       rv := (← (do
@@ -3401,7 +4003,7 @@ mutual
                                           call r "val" [])
                                         Clj.conjV r a0))
                                       do
-                                        i_275 := (← (Clj.intAdd i_275 (Value.long 1)))
+                                        i_685 := (← (Clj.intAdd i_685 (Value.long 1)))
                                         pure ()
                                 else
                                   done2 := true
@@ -3422,14 +4024,14 @@ mutual
             let mut done1 := false
             while !done1 do
               do
-                let condv278 ← (do
+                let condv688 ← (do
                   let a0 ← (pure i)
                   let a1 ← (do
                     let r ← (Clj.jfield this "args")
                     Clj.javaCountV r)
                   Clj.lt a0 a1)
-                let condb279 ← Clj.asBool condv278
-                if condb279 then
+                let condb689 ← Clj.asBool condv688
+                if condb689 then
                   do
                     ret := (← (do
                       let r ← (pure ret)
@@ -3460,7 +4062,7 @@ mutual
           let mut done1 := false
           while !done1 do
             do
-              let condv280 ← (do
+              let condv690 ← (do
                 let a0 ← (pure i)
                 let a1 ← (do
                   let a0 ← (pure (Value.long 20))
@@ -3469,8 +4071,8 @@ mutual
                     Clj.javaCountV r)
                   Clj.minV a0 a1)
                 Clj.lt a0 a1)
-              let condb281 ← Clj.asBool condv280
-              if condb281 then
+              let condb691 ← Clj.asBool condv690
+              if condb691 then
                 do
                   let e ← (do
                     let r ← (Clj.jfield this "args")
@@ -3489,40 +4091,40 @@ mutual
               else
                 done1 := true
         do
-          let condv288 ← (do
+          let condv698 ← (do
             let a0 ← (do
               let r ← (Clj.jfield this "args")
               Clj.javaCountV r)
             let a1 ← (pure (Value.long 20))
             Clj.gt a0 a1)
-          let condb289 ← Clj.asBool condv288
-          if condb289 then
+          let condb699 ← Clj.asBool condv698
+          if condb699 then
             do
               let mut restArgs := (← (pure (Value.vec [])))
               do
-                let mut i_290 := (← (pure (Value.long 20)))
+                let mut i_700 := (← (pure (Value.long 20)))
                 do
                   let mut done2 := false
                   while !done2 do
                     do
-                      let condv291 ← (do
-                        let a0 ← (pure i_290)
+                      let condv701 ← (do
+                        let a0 ← (pure i_700)
                         let a1 ← (do
                           let r ← (Clj.jfield this "args")
                           Clj.javaCountV r)
                         Clj.lt a0 a1)
-                      let condb292 ← Clj.asBool condv291
-                      if condb292 then
+                      let condb702 ← Clj.asBool condv701
+                      if condb702 then
                         do
                           restArgs := (← (do
                             let r ← (pure restArgs)
                             let a0 ← (do
                               let r ← (Clj.jfield this "args")
-                              let a0 ← (pure i_290)
+                              let a0 ← (pure i_700)
                               Clj.vectorNthV r a0)
                             Clj.conjV r a0))
                           do
-                            i_290 := (← (Clj.intAdd i_290 (Value.long 1)))
+                            i_700 := (← (Clj.intAdd i_700 (Value.long 1)))
                             pure ()
                       else
                         done2 := true
@@ -3542,22 +4144,22 @@ mutual
                 Clj.ARun.asmInvoke "mark" [])
               Clj.ARun.asmInvoke "visitLineNumber" [a0])
             do
-              let condv297 ← ((do
-                let andx293 ← (Clj.jfield this "tailPosition")
-                let andp294 ← Clj.asBool andx293
-                if andp294 then
+              let condv707 ← ((do
+                let andx703 ← (Clj.jfield this "tailPosition")
+                let andp704 ← Clj.asBool andx703
+                if andp704 then
                   (do
-                    let andy295 ← (do
+                    let andy705 ← (do
                 let x ← (do
                   let o ← (pure objx)
                   Clj.jfield o "canBeDirect")
                 let b ← Clj.asBool x
                 pure (Value.bool (!b)))
-                    let andq296 ← Clj.asBool andy295
-                    pure (Value.bool andq296))
+                    let andq706 ← Clj.asBool andy705
+                    pure (Value.bool andq706))
                 else pure (Value.bool false)))
-              let condb298 ← Clj.asBool condv297
-              if condb298 then
+              let condb708 ← Clj.asBool condv707
+              if condb708 then
                 do
                   let method ← (Clj.ARun.getMethod)
                   do
@@ -3597,9 +4199,9 @@ mutual
       let objx := args.getD 1 Value.nil
       let gen := args.getD 2 Value.nil
       do
-        let condv301 ← (Clj.jfield this "isProtocol")
-        let condb302 ← Clj.asBool condv301
-        if condb302 then
+        let condv711 ← (Clj.jfield this "isProtocol")
+        let condb712 ← Clj.asBool condv711
+        if condb712 then
           do
             let _ ← (do
               let a0 ← (Clj.jfield this "line")
@@ -3642,12 +4244,12 @@ mutual
                     call r "emitArgsAndCall" [a0, a1, a2, a3])
                   pure ()
         do
-          let condv303 ← (do
+          let condv713 ← (do
             let a0 ← (pure context)
             let a1 ← (pure (Value.kw "STATEMENT"))
             pure (Value.bool (Clj.identicalV a0 a1)))
-          let condb304 ← Clj.asBool condv303
-          if condb304 then
+          let condb714 ← Clj.asBool condv713
+          if condb714 then
             do
               let _ ← (do
                 Clj.ARun.asmInvoke "pop" [])
@@ -3664,12 +4266,12 @@ mutual
       do
         let tailPosition ← (pure (Value.bool false))
         do
-          let condv379 ← (do
+          let condv789 ← (do
             let a0 ← (pure context)
             let a1 ← (pure (Value.kw "EVAL"))
             pure (Value.bool ((!Clj.identicalV a0 a1))))
-          let condb380 ← Clj.asBool condv379
-          if condb380 then
+          let condb790 ← Clj.asBool condv789
+          if condb790 then
             do
               context := (← (pure (Value.kw "EXPRESSION")))
               pure ()
@@ -3683,38 +4285,38 @@ mutual
                 Clj.firstV r)
               Compiler_analyze_2 call [a0, a1])
             do
-              let condv451 ← ((do
-                let andx385 ← ((do
-                let andx381 ← (do
+              let condv861 ← ((do
+                let andx795 ← ((do
+                let andx791 ← (do
                 let x ← (pure fexpr)
                 let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                 pure (Value.bool b))
-                let andp382 ← Clj.asBool andx381
-                if andp382 then
+                let andp792 ← Clj.asBool andx791
+                if andp792 then
                   (do
-                    let andy383 ← (do
+                    let andy793 ← (do
                 let r ← (do
                   let o ← (pure fexpr)
                   Clj.jfield o "var")
                 let a0 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/INSTANCE")
                 Clj.equivV r a0)
-                    let andq384 ← Clj.asBool andy383
-                    pure (Value.bool andq384))
+                    let andq794 ← Clj.asBool andy793
+                    pure (Value.bool andq794))
                 else pure (Value.bool false)))
-                let andp386 ← Clj.asBool andx385
-                if andp386 then
+                let andp796 ← Clj.asBool andx795
+                if andp796 then
                   (do
-                    let andy387 ← (do
+                    let andy797 ← (do
                 let a0 ← (do
                   let a0 ← (pure form)
                   Clj.javaCountV a0)
                 let a1 ← (pure (Value.long 3))
                 pure (Value.bool (Clj.identicalV a0 a1)))
-                    let andq388 ← Clj.asBool andy387
-                    pure (Value.bool andq388))
+                    let andq798 ← Clj.asBool andy797
+                    pure (Value.bool andq798))
                 else pure (Value.bool false)))
-              let condb452 ← Clj.asBool condv451
-              if condb452 then
+              let condb862 ← Clj.asBool condv861
+              if condb862 then
                 do
                   let sexpr ← (do
                     let a0 ← (pure (Value.kw "EXPRESSION"))
@@ -3723,69 +4325,69 @@ mutual
                       Clj.secondV a0)
                     Compiler_analyze_2 call [a0, a1])
                   do
-                    let condv453 ← (do
+                    let condv863 ← (do
                       let x ← (pure sexpr)
                       let b ← Clj.isInstance x "clojure.lang.Compiler.ConstantExpr"
                       pure (Value.bool b))
-                    let condb454 ← Clj.asBool condv453
-                    if condb454 then
+                    let condb864 ← Clj.asBool condv863
+                    if condb864 then
                       do
                         let val ← (do
                           let r ← (pure sexpr)
                           call r "val" [])
                         do
-                          let condv455 ← (do
+                          let condv865 ← (do
                             let x ← (pure val)
                             let b ← Clj.isInstance x "java.lang.Class"
                             pure (Value.bool b))
-                          let condb456 ← Clj.asBool condv455
-                          if condb456 then
+                          let condb866 ← Clj.asBool condv865
+                          if condb866 then
                             Clj.externalV "unmodeled new: clojure.lang.Compiler.InstanceOfExpr"
                           else
                             do
-                              let condv437 ← ((do
-                                let andx393 ← ((do
-                                let andx389 ← (do
+                              let condv847 ← ((do
+                                let andx803 ← ((do
+                                let andx799 ← (do
                                 let a0 ← (pure (Value.bool false))
                                 pure (Value.bool (Clj.truthy a0)))
-                                let andp390 ← Clj.asBool andx389
-                                if andp390 then
+                                let andp800 ← Clj.asBool andx799
+                                if andp800 then
                                   (do
-                                    let andy391 ← (do
+                                    let andy801 ← (do
                                 let x ← (pure fexpr)
                                 let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                                 pure (Value.bool b))
-                                    let andq392 ← Clj.asBool andy391
-                                    pure (Value.bool andq392))
+                                    let andq802 ← Clj.asBool andy801
+                                    pure (Value.bool andq802))
                                 else pure (Value.bool false)))
-                                let andp394 ← Clj.asBool andx393
-                                if andp394 then
+                                let andp804 ← Clj.asBool andx803
+                                if andp804 then
                                   (do
-                                    let andy395 ← (do
+                                    let andy805 ← (do
                                 let a0 ← (pure context)
                                 let a1 ← (pure (Value.kw "EVAL"))
                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                    let andq396 ← Clj.asBool andy395
-                                    pure (Value.bool andq396))
+                                    let andq806 ← Clj.asBool andy805
+                                    pure (Value.bool andq806))
                                 else pure (Value.bool false)))
-                              let condb438 ← Clj.asBool condv437
-                              if condb438 then
+                              let condb848 ← Clj.asBool condv847
+                              if condb848 then
                                 do
                                   let v ← (do
                                     let o ← (pure fexpr)
                                     Clj.jfield o "var")
                                   do
-                                    let condv443 ← ((do
-                                      let andx439 ← (do
+                                    let condv853 ← ((do
+                                      let andx849 ← (do
                                       let x ← (do
                                         let r ← (pure v)
                                         call r "isDynamic" [])
                                       let b ← Clj.asBool x
                                       pure (Value.bool (!b)))
-                                      let andp440 ← Clj.asBool andx439
-                                      if andp440 then
+                                      let andp850 ← Clj.asBool andx849
+                                      if andp850 then
                                         (do
-                                          let andy441 ← (do
+                                          let andy851 ← (do
                                       let x ← (do
                                         let a0 ← (do
                                           let a0 ← (do
@@ -3797,11 +4399,11 @@ mutual
                                         pure (Value.bool (Clj.truthy a0)))
                                       let b ← Clj.asBool x
                                       pure (Value.bool (!b)))
-                                          let andq442 ← Clj.asBool andy441
-                                          pure (Value.bool andq442))
+                                          let andq852 ← Clj.asBool andy851
+                                          pure (Value.bool andq852))
                                       else pure (Value.bool false)))
-                                    let condb444 ← Clj.asBool condv443
-                                    if condb444 then
+                                    let condb854 ← Clj.asBool condv853
+                                    if condb854 then
                                       do
                                         let formtag ← (pure Value.nil)
                                         do
@@ -3832,53 +4434,53 @@ mutual
                                                       let a0 ← (pure form)
                                                       Clj.nextV a0)
                                                     let a2 ← ((do
-                                                      let condx447 ← (do
+                                                      let condx857 ← (do
                                                       let a0 ← (pure formtag)
                                                       let a1 ← (pure Value.nil)
                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                      let condp448 ← Clj.asBool condx447
-                                                      if condp448 then
+                                                      let condp858 ← Clj.asBool condx857
+                                                      if condp858 then
                                                         pure formtag
                                                       else
                                                         (do
-                                                          let condx445 ← (do
+                                                          let condx855 ← (do
                                                           let a0 ← (pure sigtag)
                                                           let a1 ← (pure Value.nil)
                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                          let condp446 ← Clj.asBool condx445
-                                                          if condp446 then
+                                                          let condp856 ← Clj.asBool condx855
+                                                          if condp856 then
                                                             pure sigtag
                                                           else
                                                             pure vtag)))
                                                     let a3 ← (pure tailPosition)
                                                     Clj.externalV "unmodeled static: clojure.lang.Compiler.StaticInvokeExpr/parse")
                                                   do
-                                                    let condv449 ← (do
+                                                    let condv859 ← (do
                                                       let a0 ← (pure ret)
                                                       let a1 ← (pure Value.nil)
                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                    let condb450 ← Clj.asBool condv449
-                                                    if condb450 then
+                                                    let condb860 ← Clj.asBool condv859
+                                                    if condb860 then
                                                       pure ret
                                                     else
                                                       do
-                                                        let condv427 ← ((do
-                                                          let andx397 ← (do
+                                                        let condv837 ← ((do
+                                                          let andx807 ← (do
                                                           let x ← (pure fexpr)
                                                           let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                                                           pure (Value.bool b))
-                                                          let andp398 ← Clj.asBool andx397
-                                                          if andp398 then
+                                                          let andp808 ← Clj.asBool andx807
+                                                          if andp808 then
                                                             (do
-                                                              let andy399 ← (do
+                                                              let andy809 ← (do
                                                           let a0 ← (pure context)
                                                           let a1 ← (pure (Value.kw "EVAL"))
                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                              let andq400 ← Clj.asBool andy399
-                                                              pure (Value.bool andq400))
+                                                              let andq810 ← Clj.asBool andy809
+                                                              pure (Value.bool andq810))
                                                           else pure (Value.bool false)))
-                                                        let condb428 ← Clj.asBool condv427
-                                                        if condb428 then
+                                                        let condb838 ← Clj.asBool condv837
+                                                        if condb838 then
                                                           do
                                                             let v ← (do
                                                               let o ← (pure fexpr)
@@ -3895,41 +4497,41 @@ mutual
                                                                     Clj.nextV r)
                                                                   Clj.javaCountV a0)
                                                                 do
-                                                                  let mut s_429 := (← (do
+                                                                  let mut s_839 := (← (do
                                                                     let a0 ← (pure arglists)
                                                                     Clj.seqV a0))
                                                                   do
                                                                     let mut done4 := false
                                                                     while !done4 do
                                                                       do
-                                                                        let condv435 ← (do
-                                                                          let a0 ← (pure s_429)
+                                                                        let condv845 ← (do
+                                                                          let a0 ← (pure s_839)
                                                                           let a1 ← (pure Value.nil)
                                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                        let condb436 ← Clj.asBool condv435
-                                                                        if condb436 then
+                                                                        let condb846 ← Clj.asBool condv845
+                                                                        if condb846 then
                                                                           do
-                                                                            let mut args_430 := (← (do
-                                                                              let r ← (pure s_429)
+                                                                            let mut args_840 := (← (do
+                                                                              let r ← (pure s_839)
                                                                               Clj.firstV r))
                                                                             do
-                                                                              let condv431 ← (do
+                                                                              let condv841 ← (do
                                                                                 let a0 ← (do
-                                                                                  let r ← (pure args_430)
+                                                                                  let r ← (pure args_840)
                                                                                   Clj.javaCountV r)
                                                                                 let a1 ← (pure arity)
                                                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                              let condb432 ← Clj.asBool condv431
-                                                                              if condb432 then
+                                                                              let condb842 ← Clj.asBool condv841
+                                                                              if condb842 then
                                                                                 do
                                                                                   let primc ← (pure Value.nil)
                                                                                   do
-                                                                                    let condv433 ← (do
+                                                                                    let condv843 ← (do
                                                                                       let a0 ← (pure primc)
                                                                                       let a1 ← (pure Value.nil)
                                                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                    let condb434 ← Clj.asBool condv433
-                                                                                    if condb434 then
+                                                                                    let condb844 ← Clj.asBool condv843
+                                                                                    if condb844 then
                                                                                       do
                                                                                         let meta_ ← (do
                                                                                           let a0 ← (do
@@ -3945,40 +4547,40 @@ mutual
                                                                                         let _ ← (Clj.externalV "Java break")
                                                                               else
                                                                                 do
-                                                                                  s_429 := (← (do
-                                                                                    let r ← (pure s_429)
+                                                                                  s_839 := (← (do
+                                                                                    let r ← (pure s_839)
                                                                                     Clj.nextV r))
                                                                                   pure ()
                                                                         else
                                                                           done4 := true
                                                                   do
-                                                                    let condv425 ← ((do
-                                                                      let andx405 ← ((do
-                                                                      let andx401 ← (do
+                                                                    let condv835 ← ((do
+                                                                      let andx815 ← ((do
+                                                                      let andx811 ← (do
                                                                       let x ← (pure fexpr)
                                                                       let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                                                       pure (Value.bool b))
-                                                                      let andp402 ← Clj.asBool andx401
-                                                                      if andp402 then
+                                                                      let andp812 ← Clj.asBool andx811
+                                                                      if andp812 then
                                                                         (do
-                                                                          let andy403 ← (do
+                                                                          let andy813 ← (do
                                                                       let a0 ← (do
                                                                         let a0 ← (pure form)
                                                                         Clj.javaCountV a0)
                                                                       let a1 ← (pure (Value.long 2))
                                                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                          let andq404 ← Clj.asBool andy403
-                                                                          pure (Value.bool andq404))
+                                                                          let andq814 ← Clj.asBool andy813
+                                                                          pure (Value.bool andq814))
                                                                       else pure (Value.bool false)))
-                                                                      let andp406 ← Clj.asBool andx405
-                                                                      if andp406 then
+                                                                      let andp816 ← Clj.asBool andx815
+                                                                      if andp816 then
                                                                         (do
-                                                                          let andy407 ← (pure (Value.bool false))
-                                                                          let andq408 ← Clj.asBool andy407
-                                                                          pure (Value.bool andq408))
+                                                                          let andy817 ← (pure (Value.bool false))
+                                                                          let andq818 ← Clj.asBool andy817
+                                                                          pure (Value.bool andq818))
                                                                       else pure (Value.bool false)))
-                                                                    let condb426 ← Clj.asBool condv425
-                                                                    if condb426 then
+                                                                    let condb836 ← Clj.asBool condv835
+                                                                    if condb836 then
                                                                       do
                                                                         let target ← (do
                                                                           let a0 ← (pure context)
@@ -3989,9 +4591,9 @@ mutual
                                                                         Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                                                     else
                                                                       do
-                                                                        let mut args_409 := (← (pure (Value.vec [])))
+                                                                        let mut args_819 := (← (pure (Value.vec [])))
                                                                         do
-                                                                          let mut s_410 := (← (do
+                                                                          let mut s_820 := (← (do
                                                                             let a0 ← (do
                                                                               let r ← (pure form)
                                                                               Clj.nextV r)
@@ -4000,80 +4602,80 @@ mutual
                                                                             let mut done3 := false
                                                                             while !done3 do
                                                                               do
-                                                                                let condv411 ← (do
-                                                                                  let a0 ← (pure s_410)
+                                                                                let condv821 ← (do
+                                                                                  let a0 ← (pure s_820)
                                                                                   let a1 ← (pure Value.nil)
                                                                                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                let condb412 ← Clj.asBool condv411
-                                                                                if condb412 then
+                                                                                let condb822 ← Clj.asBool condv821
+                                                                                if condb822 then
                                                                                   do
-                                                                                    args_409 := (← (do
-                                                                                      let r ← (pure args_409)
+                                                                                    args_819 := (← (do
+                                                                                      let r ← (pure args_819)
                                                                                       let a0 ← (do
                                                                                         let a0 ← (pure context)
                                                                                         let a1 ← (do
-                                                                                          let r ← (pure s_410)
+                                                                                          let r ← (pure s_820)
                                                                                           Clj.firstV r)
                                                                                         Compiler_analyze_2 call [a0, a1])
                                                                                       Clj.conjV r a0))
                                                                                     do
-                                                                                      s_410 := (← (do
-                                                                                        let r ← (pure s_410)
+                                                                                      s_820 := (← (do
+                                                                                        let r ← (pure s_820)
                                                                                         Clj.nextV r))
                                                                                       pure ()
                                                                                 else
                                                                                   done3 := true
                                                                           do
-                                                                            let condv421 ← (do
+                                                                            let condv831 ← (do
                                                                               let x ← (pure fexpr)
                                                                               let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                                               pure (Value.bool b))
-                                                                            let condb422 ← Clj.asBool condv421
-                                                                            if condb422 then
+                                                                            let condb832 ← Clj.asBool condv831
+                                                                            if condb832 then
                                                                               do
-                                                                                let condv423 ← (do
+                                                                                let condv833 ← (do
                                                                                   let a0 ← (do
-                                                                                    let a0 ← (pure args_409)
+                                                                                    let a0 ← (pure args_819)
                                                                                     Clj.javaCountV a0)
                                                                                   let a1 ← (pure (Value.long 0))
                                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                let condb424 ← Clj.asBool condv423
-                                                                                if condb424 then
+                                                                                let condb834 ← Clj.asBool condv833
+                                                                                if condb834 then
                                                                                   pure fexpr
                                                                                 else
                                                                                   Clj.externalV "Java throw at line None"
                                                                             else
                                                                               do
-                                                                                let condv413 ← (do
+                                                                                let condv823 ← (do
                                                                                   let x ← (pure fexpr)
                                                                                   let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                                                   pure (Value.bool b))
-                                                                                let condb414 ← Clj.asBool condv413
-                                                                                if condb414 then
+                                                                                let condb824 ← Clj.asBool condv823
+                                                                                if condb824 then
                                                                                   do
                                                                                     let qmexpr ← (pure fexpr)
                                                                                     do
-                                                                                      let condv419 ← ((do
-                                                                                        let andx415 ← (do
+                                                                                      let condv829 ← ((do
+                                                                                        let andx825 ← (do
                                                                                         let a0 ← (do
                                                                                           let o ← (pure qmexpr)
                                                                                           Clj.jfield o "kind")
                                                                                         let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                        let andp416 ← Clj.asBool andx415
-                                                                                        if andp416 then
+                                                                                        let andp826 ← Clj.asBool andx825
+                                                                                        if andp826 then
                                                                                           (do
-                                                                                            let andy417 ← (do
+                                                                                            let andy827 ← (do
                                                                                         let a0 ← (do
-                                                                                          let a0 ← (pure args_409)
+                                                                                          let a0 ← (pure args_819)
                                                                                           Clj.javaCountV a0)
                                                                                         let a1 ← (pure (Value.long 0))
                                                                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                            let andq418 ← Clj.asBool andy417
-                                                                                            pure (Value.bool andq418))
+                                                                                            let andq828 ← Clj.asBool andy827
+                                                                                            pure (Value.bool andq828))
                                                                                         else pure (Value.bool false)))
-                                                                                      let condb420 ← Clj.asBool condv419
-                                                                                      if condb420 then
+                                                                                      let condb830 ← Clj.asBool condv829
+                                                                                      if condb830 then
                                                                                         Clj.externalV "Java throw at line None"
                                                                                       else
                                                                                         do
@@ -4085,7 +4687,7 @@ mutual
                                                                                           let a3 ← (pure (Value.long 0))
                                                                                           let a4 ← (pure Value.nil)
                                                                                           let a5 ← (pure tailPosition)
-                                                                                          let a6 ← (pure args_409)
+                                                                                          let a6 ← (pure args_819)
                                                                                           Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                                                 else
                                                                                   do
@@ -4096,38 +4698,38 @@ mutual
                                                                                     let a2 ← (pure (Value.long 0))
                                                                                     let a3 ← (pure Value.nil)
                                                                                     let a4 ← (pure fexpr)
-                                                                                    let a5 ← (pure args_409)
+                                                                                    let a5 ← (pure args_819)
                                                                                     let a6 ← (pure tailPosition)
                                                                                     InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                                                         else
                                                           do
-                                                            let condv425 ← ((do
-                                                              let andx405 ← ((do
-                                                              let andx401 ← (do
+                                                            let condv835 ← ((do
+                                                              let andx815 ← ((do
+                                                              let andx811 ← (do
                                                               let x ← (pure fexpr)
                                                               let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                                               pure (Value.bool b))
-                                                              let andp402 ← Clj.asBool andx401
-                                                              if andp402 then
+                                                              let andp812 ← Clj.asBool andx811
+                                                              if andp812 then
                                                                 (do
-                                                                  let andy403 ← (do
+                                                                  let andy813 ← (do
                                                               let a0 ← (do
                                                                 let a0 ← (pure form)
                                                                 Clj.javaCountV a0)
                                                               let a1 ← (pure (Value.long 2))
                                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                  let andq404 ← Clj.asBool andy403
-                                                                  pure (Value.bool andq404))
+                                                                  let andq814 ← Clj.asBool andy813
+                                                                  pure (Value.bool andq814))
                                                               else pure (Value.bool false)))
-                                                              let andp406 ← Clj.asBool andx405
-                                                              if andp406 then
+                                                              let andp816 ← Clj.asBool andx815
+                                                              if andp816 then
                                                                 (do
-                                                                  let andy407 ← (pure (Value.bool false))
-                                                                  let andq408 ← Clj.asBool andy407
-                                                                  pure (Value.bool andq408))
+                                                                  let andy817 ← (pure (Value.bool false))
+                                                                  let andq818 ← Clj.asBool andy817
+                                                                  pure (Value.bool andq818))
                                                               else pure (Value.bool false)))
-                                                            let condb426 ← Clj.asBool condv425
-                                                            if condb426 then
+                                                            let condb836 ← Clj.asBool condv835
+                                                            if condb836 then
                                                               do
                                                                 let target ← (do
                                                                   let a0 ← (pure context)
@@ -4138,9 +4740,9 @@ mutual
                                                                 Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                                             else
                                                               do
-                                                                let mut args_409 := (← (pure (Value.vec [])))
+                                                                let mut args_819 := (← (pure (Value.vec [])))
                                                                 do
-                                                                  let mut s_410 := (← (do
+                                                                  let mut s_820 := (← (do
                                                                     let a0 ← (do
                                                                       let r ← (pure form)
                                                                       Clj.nextV r)
@@ -4149,80 +4751,80 @@ mutual
                                                                     let mut done3 := false
                                                                     while !done3 do
                                                                       do
-                                                                        let condv411 ← (do
-                                                                          let a0 ← (pure s_410)
+                                                                        let condv821 ← (do
+                                                                          let a0 ← (pure s_820)
                                                                           let a1 ← (pure Value.nil)
                                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                        let condb412 ← Clj.asBool condv411
-                                                                        if condb412 then
+                                                                        let condb822 ← Clj.asBool condv821
+                                                                        if condb822 then
                                                                           do
-                                                                            args_409 := (← (do
-                                                                              let r ← (pure args_409)
+                                                                            args_819 := (← (do
+                                                                              let r ← (pure args_819)
                                                                               let a0 ← (do
                                                                                 let a0 ← (pure context)
                                                                                 let a1 ← (do
-                                                                                  let r ← (pure s_410)
+                                                                                  let r ← (pure s_820)
                                                                                   Clj.firstV r)
                                                                                 Compiler_analyze_2 call [a0, a1])
                                                                               Clj.conjV r a0))
                                                                             do
-                                                                              s_410 := (← (do
-                                                                                let r ← (pure s_410)
+                                                                              s_820 := (← (do
+                                                                                let r ← (pure s_820)
                                                                                 Clj.nextV r))
                                                                               pure ()
                                                                         else
                                                                           done3 := true
                                                                   do
-                                                                    let condv421 ← (do
+                                                                    let condv831 ← (do
                                                                       let x ← (pure fexpr)
                                                                       let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                                       pure (Value.bool b))
-                                                                    let condb422 ← Clj.asBool condv421
-                                                                    if condb422 then
+                                                                    let condb832 ← Clj.asBool condv831
+                                                                    if condb832 then
                                                                       do
-                                                                        let condv423 ← (do
+                                                                        let condv833 ← (do
                                                                           let a0 ← (do
-                                                                            let a0 ← (pure args_409)
+                                                                            let a0 ← (pure args_819)
                                                                             Clj.javaCountV a0)
                                                                           let a1 ← (pure (Value.long 0))
                                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                        let condb424 ← Clj.asBool condv423
-                                                                        if condb424 then
+                                                                        let condb834 ← Clj.asBool condv833
+                                                                        if condb834 then
                                                                           pure fexpr
                                                                         else
                                                                           Clj.externalV "Java throw at line None"
                                                                     else
                                                                       do
-                                                                        let condv413 ← (do
+                                                                        let condv823 ← (do
                                                                           let x ← (pure fexpr)
                                                                           let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                                           pure (Value.bool b))
-                                                                        let condb414 ← Clj.asBool condv413
-                                                                        if condb414 then
+                                                                        let condb824 ← Clj.asBool condv823
+                                                                        if condb824 then
                                                                           do
                                                                             let qmexpr ← (pure fexpr)
                                                                             do
-                                                                              let condv419 ← ((do
-                                                                                let andx415 ← (do
+                                                                              let condv829 ← ((do
+                                                                                let andx825 ← (do
                                                                                 let a0 ← (do
                                                                                   let o ← (pure qmexpr)
                                                                                   Clj.jfield o "kind")
                                                                                 let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                let andp416 ← Clj.asBool andx415
-                                                                                if andp416 then
+                                                                                let andp826 ← Clj.asBool andx825
+                                                                                if andp826 then
                                                                                   (do
-                                                                                    let andy417 ← (do
+                                                                                    let andy827 ← (do
                                                                                 let a0 ← (do
-                                                                                  let a0 ← (pure args_409)
+                                                                                  let a0 ← (pure args_819)
                                                                                   Clj.javaCountV a0)
                                                                                 let a1 ← (pure (Value.long 0))
                                                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                    let andq418 ← Clj.asBool andy417
-                                                                                    pure (Value.bool andq418))
+                                                                                    let andq828 ← Clj.asBool andy827
+                                                                                    pure (Value.bool andq828))
                                                                                 else pure (Value.bool false)))
-                                                                              let condb420 ← Clj.asBool condv419
-                                                                              if condb420 then
+                                                                              let condb830 ← Clj.asBool condv829
+                                                                              if condb830 then
                                                                                 Clj.externalV "Java throw at line None"
                                                                               else
                                                                                 do
@@ -4234,7 +4836,7 @@ mutual
                                                                                   let a3 ← (pure (Value.long 0))
                                                                                   let a4 ← (pure Value.nil)
                                                                                   let a5 ← (pure tailPosition)
-                                                                                  let a6 ← (pure args_409)
+                                                                                  let a6 ← (pure args_819)
                                                                                   Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                                         else
                                                                           do
@@ -4245,28 +4847,28 @@ mutual
                                                                             let a2 ← (pure (Value.long 0))
                                                                             let a3 ← (pure Value.nil)
                                                                             let a4 ← (pure fexpr)
-                                                                            let a5 ← (pure args_409)
+                                                                            let a5 ← (pure args_819)
                                                                             let a6 ← (pure tailPosition)
                                                                             InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                                     else
                                       do
-                                        let condv427 ← ((do
-                                          let andx397 ← (do
+                                        let condv837 ← ((do
+                                          let andx807 ← (do
                                           let x ← (pure fexpr)
                                           let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                                           pure (Value.bool b))
-                                          let andp398 ← Clj.asBool andx397
-                                          if andp398 then
+                                          let andp808 ← Clj.asBool andx807
+                                          if andp808 then
                                             (do
-                                              let andy399 ← (do
+                                              let andy809 ← (do
                                           let a0 ← (pure context)
                                           let a1 ← (pure (Value.kw "EVAL"))
                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                              let andq400 ← Clj.asBool andy399
-                                              pure (Value.bool andq400))
+                                              let andq810 ← Clj.asBool andy809
+                                              pure (Value.bool andq810))
                                           else pure (Value.bool false)))
-                                        let condb428 ← Clj.asBool condv427
-                                        if condb428 then
+                                        let condb838 ← Clj.asBool condv837
+                                        if condb838 then
                                           do
                                             let v ← (do
                                               let o ← (pure fexpr)
@@ -4283,41 +4885,41 @@ mutual
                                                     Clj.nextV r)
                                                   Clj.javaCountV a0)
                                                 do
-                                                  let mut s_429 := (← (do
+                                                  let mut s_839 := (← (do
                                                     let a0 ← (pure arglists)
                                                     Clj.seqV a0))
                                                   do
                                                     let mut done4 := false
                                                     while !done4 do
                                                       do
-                                                        let condv435 ← (do
-                                                          let a0 ← (pure s_429)
+                                                        let condv845 ← (do
+                                                          let a0 ← (pure s_839)
                                                           let a1 ← (pure Value.nil)
                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                        let condb436 ← Clj.asBool condv435
-                                                        if condb436 then
+                                                        let condb846 ← Clj.asBool condv845
+                                                        if condb846 then
                                                           do
-                                                            let mut args_430 := (← (do
-                                                              let r ← (pure s_429)
+                                                            let mut args_840 := (← (do
+                                                              let r ← (pure s_839)
                                                               Clj.firstV r))
                                                             do
-                                                              let condv431 ← (do
+                                                              let condv841 ← (do
                                                                 let a0 ← (do
-                                                                  let r ← (pure args_430)
+                                                                  let r ← (pure args_840)
                                                                   Clj.javaCountV r)
                                                                 let a1 ← (pure arity)
                                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                                              let condb432 ← Clj.asBool condv431
-                                                              if condb432 then
+                                                              let condb842 ← Clj.asBool condv841
+                                                              if condb842 then
                                                                 do
                                                                   let primc ← (pure Value.nil)
                                                                   do
-                                                                    let condv433 ← (do
+                                                                    let condv843 ← (do
                                                                       let a0 ← (pure primc)
                                                                       let a1 ← (pure Value.nil)
                                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                    let condb434 ← Clj.asBool condv433
-                                                                    if condb434 then
+                                                                    let condb844 ← Clj.asBool condv843
+                                                                    if condb844 then
                                                                       do
                                                                         let meta_ ← (do
                                                                           let a0 ← (do
@@ -4333,40 +4935,40 @@ mutual
                                                                         let _ ← (Clj.externalV "Java break")
                                                               else
                                                                 do
-                                                                  s_429 := (← (do
-                                                                    let r ← (pure s_429)
+                                                                  s_839 := (← (do
+                                                                    let r ← (pure s_839)
                                                                     Clj.nextV r))
                                                                   pure ()
                                                         else
                                                           done4 := true
                                                   do
-                                                    let condv425 ← ((do
-                                                      let andx405 ← ((do
-                                                      let andx401 ← (do
+                                                    let condv835 ← ((do
+                                                      let andx815 ← ((do
+                                                      let andx811 ← (do
                                                       let x ← (pure fexpr)
                                                       let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                                       pure (Value.bool b))
-                                                      let andp402 ← Clj.asBool andx401
-                                                      if andp402 then
+                                                      let andp812 ← Clj.asBool andx811
+                                                      if andp812 then
                                                         (do
-                                                          let andy403 ← (do
+                                                          let andy813 ← (do
                                                       let a0 ← (do
                                                         let a0 ← (pure form)
                                                         Clj.javaCountV a0)
                                                       let a1 ← (pure (Value.long 2))
                                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                                          let andq404 ← Clj.asBool andy403
-                                                          pure (Value.bool andq404))
+                                                          let andq814 ← Clj.asBool andy813
+                                                          pure (Value.bool andq814))
                                                       else pure (Value.bool false)))
-                                                      let andp406 ← Clj.asBool andx405
-                                                      if andp406 then
+                                                      let andp816 ← Clj.asBool andx815
+                                                      if andp816 then
                                                         (do
-                                                          let andy407 ← (pure (Value.bool false))
-                                                          let andq408 ← Clj.asBool andy407
-                                                          pure (Value.bool andq408))
+                                                          let andy817 ← (pure (Value.bool false))
+                                                          let andq818 ← Clj.asBool andy817
+                                                          pure (Value.bool andq818))
                                                       else pure (Value.bool false)))
-                                                    let condb426 ← Clj.asBool condv425
-                                                    if condb426 then
+                                                    let condb836 ← Clj.asBool condv835
+                                                    if condb836 then
                                                       do
                                                         let target ← (do
                                                           let a0 ← (pure context)
@@ -4377,9 +4979,9 @@ mutual
                                                         Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                                     else
                                                       do
-                                                        let mut args_409 := (← (pure (Value.vec [])))
+                                                        let mut args_819 := (← (pure (Value.vec [])))
                                                         do
-                                                          let mut s_410 := (← (do
+                                                          let mut s_820 := (← (do
                                                             let a0 ← (do
                                                               let r ← (pure form)
                                                               Clj.nextV r)
@@ -4388,80 +4990,80 @@ mutual
                                                             let mut done3 := false
                                                             while !done3 do
                                                               do
-                                                                let condv411 ← (do
-                                                                  let a0 ← (pure s_410)
+                                                                let condv821 ← (do
+                                                                  let a0 ← (pure s_820)
                                                                   let a1 ← (pure Value.nil)
                                                                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                let condb412 ← Clj.asBool condv411
-                                                                if condb412 then
+                                                                let condb822 ← Clj.asBool condv821
+                                                                if condb822 then
                                                                   do
-                                                                    args_409 := (← (do
-                                                                      let r ← (pure args_409)
+                                                                    args_819 := (← (do
+                                                                      let r ← (pure args_819)
                                                                       let a0 ← (do
                                                                         let a0 ← (pure context)
                                                                         let a1 ← (do
-                                                                          let r ← (pure s_410)
+                                                                          let r ← (pure s_820)
                                                                           Clj.firstV r)
                                                                         Compiler_analyze_2 call [a0, a1])
                                                                       Clj.conjV r a0))
                                                                     do
-                                                                      s_410 := (← (do
-                                                                        let r ← (pure s_410)
+                                                                      s_820 := (← (do
+                                                                        let r ← (pure s_820)
                                                                         Clj.nextV r))
                                                                       pure ()
                                                                 else
                                                                   done3 := true
                                                           do
-                                                            let condv421 ← (do
+                                                            let condv831 ← (do
                                                               let x ← (pure fexpr)
                                                               let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                               pure (Value.bool b))
-                                                            let condb422 ← Clj.asBool condv421
-                                                            if condb422 then
+                                                            let condb832 ← Clj.asBool condv831
+                                                            if condb832 then
                                                               do
-                                                                let condv423 ← (do
+                                                                let condv833 ← (do
                                                                   let a0 ← (do
-                                                                    let a0 ← (pure args_409)
+                                                                    let a0 ← (pure args_819)
                                                                     Clj.javaCountV a0)
                                                                   let a1 ← (pure (Value.long 0))
                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                let condb424 ← Clj.asBool condv423
-                                                                if condb424 then
+                                                                let condb834 ← Clj.asBool condv833
+                                                                if condb834 then
                                                                   pure fexpr
                                                                 else
                                                                   Clj.externalV "Java throw at line None"
                                                             else
                                                               do
-                                                                let condv413 ← (do
+                                                                let condv823 ← (do
                                                                   let x ← (pure fexpr)
                                                                   let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                                   pure (Value.bool b))
-                                                                let condb414 ← Clj.asBool condv413
-                                                                if condb414 then
+                                                                let condb824 ← Clj.asBool condv823
+                                                                if condb824 then
                                                                   do
                                                                     let qmexpr ← (pure fexpr)
                                                                     do
-                                                                      let condv419 ← ((do
-                                                                        let andx415 ← (do
+                                                                      let condv829 ← ((do
+                                                                        let andx825 ← (do
                                                                         let a0 ← (do
                                                                           let o ← (pure qmexpr)
                                                                           Clj.jfield o "kind")
                                                                         let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                        let andp416 ← Clj.asBool andx415
-                                                                        if andp416 then
+                                                                        let andp826 ← Clj.asBool andx825
+                                                                        if andp826 then
                                                                           (do
-                                                                            let andy417 ← (do
+                                                                            let andy827 ← (do
                                                                         let a0 ← (do
-                                                                          let a0 ← (pure args_409)
+                                                                          let a0 ← (pure args_819)
                                                                           Clj.javaCountV a0)
                                                                         let a1 ← (pure (Value.long 0))
                                                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                            let andq418 ← Clj.asBool andy417
-                                                                            pure (Value.bool andq418))
+                                                                            let andq828 ← Clj.asBool andy827
+                                                                            pure (Value.bool andq828))
                                                                         else pure (Value.bool false)))
-                                                                      let condb420 ← Clj.asBool condv419
-                                                                      if condb420 then
+                                                                      let condb830 ← Clj.asBool condv829
+                                                                      if condb830 then
                                                                         Clj.externalV "Java throw at line None"
                                                                       else
                                                                         do
@@ -4473,7 +5075,7 @@ mutual
                                                                           let a3 ← (pure (Value.long 0))
                                                                           let a4 ← (pure Value.nil)
                                                                           let a5 ← (pure tailPosition)
-                                                                          let a6 ← (pure args_409)
+                                                                          let a6 ← (pure args_819)
                                                                           Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                                 else
                                                                   do
@@ -4484,38 +5086,38 @@ mutual
                                                                     let a2 ← (pure (Value.long 0))
                                                                     let a3 ← (pure Value.nil)
                                                                     let a4 ← (pure fexpr)
-                                                                    let a5 ← (pure args_409)
+                                                                    let a5 ← (pure args_819)
                                                                     let a6 ← (pure tailPosition)
                                                                     InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                                         else
                                           do
-                                            let condv425 ← ((do
-                                              let andx405 ← ((do
-                                              let andx401 ← (do
+                                            let condv835 ← ((do
+                                              let andx815 ← ((do
+                                              let andx811 ← (do
                                               let x ← (pure fexpr)
                                               let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                               pure (Value.bool b))
-                                              let andp402 ← Clj.asBool andx401
-                                              if andp402 then
+                                              let andp812 ← Clj.asBool andx811
+                                              if andp812 then
                                                 (do
-                                                  let andy403 ← (do
+                                                  let andy813 ← (do
                                               let a0 ← (do
                                                 let a0 ← (pure form)
                                                 Clj.javaCountV a0)
                                               let a1 ← (pure (Value.long 2))
                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                                  let andq404 ← Clj.asBool andy403
-                                                  pure (Value.bool andq404))
+                                                  let andq814 ← Clj.asBool andy813
+                                                  pure (Value.bool andq814))
                                               else pure (Value.bool false)))
-                                              let andp406 ← Clj.asBool andx405
-                                              if andp406 then
+                                              let andp816 ← Clj.asBool andx815
+                                              if andp816 then
                                                 (do
-                                                  let andy407 ← (pure (Value.bool false))
-                                                  let andq408 ← Clj.asBool andy407
-                                                  pure (Value.bool andq408))
+                                                  let andy817 ← (pure (Value.bool false))
+                                                  let andq818 ← Clj.asBool andy817
+                                                  pure (Value.bool andq818))
                                               else pure (Value.bool false)))
-                                            let condb426 ← Clj.asBool condv425
-                                            if condb426 then
+                                            let condb836 ← Clj.asBool condv835
+                                            if condb836 then
                                               do
                                                 let target ← (do
                                                   let a0 ← (pure context)
@@ -4526,9 +5128,9 @@ mutual
                                                 Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                             else
                                               do
-                                                let mut args_409 := (← (pure (Value.vec [])))
+                                                let mut args_819 := (← (pure (Value.vec [])))
                                                 do
-                                                  let mut s_410 := (← (do
+                                                  let mut s_820 := (← (do
                                                     let a0 ← (do
                                                       let r ← (pure form)
                                                       Clj.nextV r)
@@ -4537,80 +5139,80 @@ mutual
                                                     let mut done3 := false
                                                     while !done3 do
                                                       do
-                                                        let condv411 ← (do
-                                                          let a0 ← (pure s_410)
+                                                        let condv821 ← (do
+                                                          let a0 ← (pure s_820)
                                                           let a1 ← (pure Value.nil)
                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                        let condb412 ← Clj.asBool condv411
-                                                        if condb412 then
+                                                        let condb822 ← Clj.asBool condv821
+                                                        if condb822 then
                                                           do
-                                                            args_409 := (← (do
-                                                              let r ← (pure args_409)
+                                                            args_819 := (← (do
+                                                              let r ← (pure args_819)
                                                               let a0 ← (do
                                                                 let a0 ← (pure context)
                                                                 let a1 ← (do
-                                                                  let r ← (pure s_410)
+                                                                  let r ← (pure s_820)
                                                                   Clj.firstV r)
                                                                 Compiler_analyze_2 call [a0, a1])
                                                               Clj.conjV r a0))
                                                             do
-                                                              s_410 := (← (do
-                                                                let r ← (pure s_410)
+                                                              s_820 := (← (do
+                                                                let r ← (pure s_820)
                                                                 Clj.nextV r))
                                                               pure ()
                                                         else
                                                           done3 := true
                                                   do
-                                                    let condv421 ← (do
+                                                    let condv831 ← (do
                                                       let x ← (pure fexpr)
                                                       let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                       pure (Value.bool b))
-                                                    let condb422 ← Clj.asBool condv421
-                                                    if condb422 then
+                                                    let condb832 ← Clj.asBool condv831
+                                                    if condb832 then
                                                       do
-                                                        let condv423 ← (do
+                                                        let condv833 ← (do
                                                           let a0 ← (do
-                                                            let a0 ← (pure args_409)
+                                                            let a0 ← (pure args_819)
                                                             Clj.javaCountV a0)
                                                           let a1 ← (pure (Value.long 0))
                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                        let condb424 ← Clj.asBool condv423
-                                                        if condb424 then
+                                                        let condb834 ← Clj.asBool condv833
+                                                        if condb834 then
                                                           pure fexpr
                                                         else
                                                           Clj.externalV "Java throw at line None"
                                                     else
                                                       do
-                                                        let condv413 ← (do
+                                                        let condv823 ← (do
                                                           let x ← (pure fexpr)
                                                           let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                           pure (Value.bool b))
-                                                        let condb414 ← Clj.asBool condv413
-                                                        if condb414 then
+                                                        let condb824 ← Clj.asBool condv823
+                                                        if condb824 then
                                                           do
                                                             let qmexpr ← (pure fexpr)
                                                             do
-                                                              let condv419 ← ((do
-                                                                let andx415 ← (do
+                                                              let condv829 ← ((do
+                                                                let andx825 ← (do
                                                                 let a0 ← (do
                                                                   let o ← (pure qmexpr)
                                                                   Clj.jfield o "kind")
                                                                 let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                let andp416 ← Clj.asBool andx415
-                                                                if andp416 then
+                                                                let andp826 ← Clj.asBool andx825
+                                                                if andp826 then
                                                                   (do
-                                                                    let andy417 ← (do
+                                                                    let andy827 ← (do
                                                                 let a0 ← (do
-                                                                  let a0 ← (pure args_409)
+                                                                  let a0 ← (pure args_819)
                                                                   Clj.javaCountV a0)
                                                                 let a1 ← (pure (Value.long 0))
                                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                    let andq418 ← Clj.asBool andy417
-                                                                    pure (Value.bool andq418))
+                                                                    let andq828 ← Clj.asBool andy827
+                                                                    pure (Value.bool andq828))
                                                                 else pure (Value.bool false)))
-                                                              let condb420 ← Clj.asBool condv419
-                                                              if condb420 then
+                                                              let condb830 ← Clj.asBool condv829
+                                                              if condb830 then
                                                                 Clj.externalV "Java throw at line None"
                                                               else
                                                                 do
@@ -4622,7 +5224,7 @@ mutual
                                                                   let a3 ← (pure (Value.long 0))
                                                                   let a4 ← (pure Value.nil)
                                                                   let a5 ← (pure tailPosition)
-                                                                  let a6 ← (pure args_409)
+                                                                  let a6 ← (pure args_819)
                                                                   Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                         else
                                                           do
@@ -4633,28 +5235,28 @@ mutual
                                                             let a2 ← (pure (Value.long 0))
                                                             let a3 ← (pure Value.nil)
                                                             let a4 ← (pure fexpr)
-                                                            let a5 ← (pure args_409)
+                                                            let a5 ← (pure args_819)
                                                             let a6 ← (pure tailPosition)
                                                             InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                               else
                                 do
-                                  let condv427 ← ((do
-                                    let andx397 ← (do
+                                  let condv837 ← ((do
+                                    let andx807 ← (do
                                     let x ← (pure fexpr)
                                     let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                                     pure (Value.bool b))
-                                    let andp398 ← Clj.asBool andx397
-                                    if andp398 then
+                                    let andp808 ← Clj.asBool andx807
+                                    if andp808 then
                                       (do
-                                        let andy399 ← (do
+                                        let andy809 ← (do
                                     let a0 ← (pure context)
                                     let a1 ← (pure (Value.kw "EVAL"))
                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                        let andq400 ← Clj.asBool andy399
-                                        pure (Value.bool andq400))
+                                        let andq810 ← Clj.asBool andy809
+                                        pure (Value.bool andq810))
                                     else pure (Value.bool false)))
-                                  let condb428 ← Clj.asBool condv427
-                                  if condb428 then
+                                  let condb838 ← Clj.asBool condv837
+                                  if condb838 then
                                     do
                                       let v ← (do
                                         let o ← (pure fexpr)
@@ -4671,41 +5273,41 @@ mutual
                                               Clj.nextV r)
                                             Clj.javaCountV a0)
                                           do
-                                            let mut s_429 := (← (do
+                                            let mut s_839 := (← (do
                                               let a0 ← (pure arglists)
                                               Clj.seqV a0))
                                             do
                                               let mut done4 := false
                                               while !done4 do
                                                 do
-                                                  let condv435 ← (do
-                                                    let a0 ← (pure s_429)
+                                                  let condv845 ← (do
+                                                    let a0 ← (pure s_839)
                                                     let a1 ← (pure Value.nil)
                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                  let condb436 ← Clj.asBool condv435
-                                                  if condb436 then
+                                                  let condb846 ← Clj.asBool condv845
+                                                  if condb846 then
                                                     do
-                                                      let mut args_430 := (← (do
-                                                        let r ← (pure s_429)
+                                                      let mut args_840 := (← (do
+                                                        let r ← (pure s_839)
                                                         Clj.firstV r))
                                                       do
-                                                        let condv431 ← (do
+                                                        let condv841 ← (do
                                                           let a0 ← (do
-                                                            let r ← (pure args_430)
+                                                            let r ← (pure args_840)
                                                             Clj.javaCountV r)
                                                           let a1 ← (pure arity)
                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                        let condb432 ← Clj.asBool condv431
-                                                        if condb432 then
+                                                        let condb842 ← Clj.asBool condv841
+                                                        if condb842 then
                                                           do
                                                             let primc ← (pure Value.nil)
                                                             do
-                                                              let condv433 ← (do
+                                                              let condv843 ← (do
                                                                 let a0 ← (pure primc)
                                                                 let a1 ← (pure Value.nil)
                                                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                              let condb434 ← Clj.asBool condv433
-                                                              if condb434 then
+                                                              let condb844 ← Clj.asBool condv843
+                                                              if condb844 then
                                                                 do
                                                                   let meta_ ← (do
                                                                     let a0 ← (do
@@ -4721,40 +5323,40 @@ mutual
                                                                   let _ ← (Clj.externalV "Java break")
                                                         else
                                                           do
-                                                            s_429 := (← (do
-                                                              let r ← (pure s_429)
+                                                            s_839 := (← (do
+                                                              let r ← (pure s_839)
                                                               Clj.nextV r))
                                                             pure ()
                                                   else
                                                     done4 := true
                                             do
-                                              let condv425 ← ((do
-                                                let andx405 ← ((do
-                                                let andx401 ← (do
+                                              let condv835 ← ((do
+                                                let andx815 ← ((do
+                                                let andx811 ← (do
                                                 let x ← (pure fexpr)
                                                 let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                                 pure (Value.bool b))
-                                                let andp402 ← Clj.asBool andx401
-                                                if andp402 then
+                                                let andp812 ← Clj.asBool andx811
+                                                if andp812 then
                                                   (do
-                                                    let andy403 ← (do
+                                                    let andy813 ← (do
                                                 let a0 ← (do
                                                   let a0 ← (pure form)
                                                   Clj.javaCountV a0)
                                                 let a1 ← (pure (Value.long 2))
                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                                    let andq404 ← Clj.asBool andy403
-                                                    pure (Value.bool andq404))
+                                                    let andq814 ← Clj.asBool andy813
+                                                    pure (Value.bool andq814))
                                                 else pure (Value.bool false)))
-                                                let andp406 ← Clj.asBool andx405
-                                                if andp406 then
+                                                let andp816 ← Clj.asBool andx815
+                                                if andp816 then
                                                   (do
-                                                    let andy407 ← (pure (Value.bool false))
-                                                    let andq408 ← Clj.asBool andy407
-                                                    pure (Value.bool andq408))
+                                                    let andy817 ← (pure (Value.bool false))
+                                                    let andq818 ← Clj.asBool andy817
+                                                    pure (Value.bool andq818))
                                                 else pure (Value.bool false)))
-                                              let condb426 ← Clj.asBool condv425
-                                              if condb426 then
+                                              let condb836 ← Clj.asBool condv835
+                                              if condb836 then
                                                 do
                                                   let target ← (do
                                                     let a0 ← (pure context)
@@ -4765,9 +5367,9 @@ mutual
                                                   Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                               else
                                                 do
-                                                  let mut args_409 := (← (pure (Value.vec [])))
+                                                  let mut args_819 := (← (pure (Value.vec [])))
                                                   do
-                                                    let mut s_410 := (← (do
+                                                    let mut s_820 := (← (do
                                                       let a0 ← (do
                                                         let r ← (pure form)
                                                         Clj.nextV r)
@@ -4776,80 +5378,80 @@ mutual
                                                       let mut done3 := false
                                                       while !done3 do
                                                         do
-                                                          let condv411 ← (do
-                                                            let a0 ← (pure s_410)
+                                                          let condv821 ← (do
+                                                            let a0 ← (pure s_820)
                                                             let a1 ← (pure Value.nil)
                                                             pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                          let condb412 ← Clj.asBool condv411
-                                                          if condb412 then
+                                                          let condb822 ← Clj.asBool condv821
+                                                          if condb822 then
                                                             do
-                                                              args_409 := (← (do
-                                                                let r ← (pure args_409)
+                                                              args_819 := (← (do
+                                                                let r ← (pure args_819)
                                                                 let a0 ← (do
                                                                   let a0 ← (pure context)
                                                                   let a1 ← (do
-                                                                    let r ← (pure s_410)
+                                                                    let r ← (pure s_820)
                                                                     Clj.firstV r)
                                                                   Compiler_analyze_2 call [a0, a1])
                                                                 Clj.conjV r a0))
                                                               do
-                                                                s_410 := (← (do
-                                                                  let r ← (pure s_410)
+                                                                s_820 := (← (do
+                                                                  let r ← (pure s_820)
                                                                   Clj.nextV r))
                                                                 pure ()
                                                           else
                                                             done3 := true
                                                     do
-                                                      let condv421 ← (do
+                                                      let condv831 ← (do
                                                         let x ← (pure fexpr)
                                                         let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                         pure (Value.bool b))
-                                                      let condb422 ← Clj.asBool condv421
-                                                      if condb422 then
+                                                      let condb832 ← Clj.asBool condv831
+                                                      if condb832 then
                                                         do
-                                                          let condv423 ← (do
+                                                          let condv833 ← (do
                                                             let a0 ← (do
-                                                              let a0 ← (pure args_409)
+                                                              let a0 ← (pure args_819)
                                                               Clj.javaCountV a0)
                                                             let a1 ← (pure (Value.long 0))
                                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                          let condb424 ← Clj.asBool condv423
-                                                          if condb424 then
+                                                          let condb834 ← Clj.asBool condv833
+                                                          if condb834 then
                                                             pure fexpr
                                                           else
                                                             Clj.externalV "Java throw at line None"
                                                       else
                                                         do
-                                                          let condv413 ← (do
+                                                          let condv823 ← (do
                                                             let x ← (pure fexpr)
                                                             let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                             pure (Value.bool b))
-                                                          let condb414 ← Clj.asBool condv413
-                                                          if condb414 then
+                                                          let condb824 ← Clj.asBool condv823
+                                                          if condb824 then
                                                             do
                                                               let qmexpr ← (pure fexpr)
                                                               do
-                                                                let condv419 ← ((do
-                                                                  let andx415 ← (do
+                                                                let condv829 ← ((do
+                                                                  let andx825 ← (do
                                                                   let a0 ← (do
                                                                     let o ← (pure qmexpr)
                                                                     Clj.jfield o "kind")
                                                                   let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                  let andp416 ← Clj.asBool andx415
-                                                                  if andp416 then
+                                                                  let andp826 ← Clj.asBool andx825
+                                                                  if andp826 then
                                                                     (do
-                                                                      let andy417 ← (do
+                                                                      let andy827 ← (do
                                                                   let a0 ← (do
-                                                                    let a0 ← (pure args_409)
+                                                                    let a0 ← (pure args_819)
                                                                     Clj.javaCountV a0)
                                                                   let a1 ← (pure (Value.long 0))
                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                      let andq418 ← Clj.asBool andy417
-                                                                      pure (Value.bool andq418))
+                                                                      let andq828 ← Clj.asBool andy827
+                                                                      pure (Value.bool andq828))
                                                                   else pure (Value.bool false)))
-                                                                let condb420 ← Clj.asBool condv419
-                                                                if condb420 then
+                                                                let condb830 ← Clj.asBool condv829
+                                                                if condb830 then
                                                                   Clj.externalV "Java throw at line None"
                                                                 else
                                                                   do
@@ -4861,7 +5463,7 @@ mutual
                                                                     let a3 ← (pure (Value.long 0))
                                                                     let a4 ← (pure Value.nil)
                                                                     let a5 ← (pure tailPosition)
-                                                                    let a6 ← (pure args_409)
+                                                                    let a6 ← (pure args_819)
                                                                     Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                           else
                                                             do
@@ -4872,38 +5474,38 @@ mutual
                                                               let a2 ← (pure (Value.long 0))
                                                               let a3 ← (pure Value.nil)
                                                               let a4 ← (pure fexpr)
-                                                              let a5 ← (pure args_409)
+                                                              let a5 ← (pure args_819)
                                                               let a6 ← (pure tailPosition)
                                                               InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                                   else
                                     do
-                                      let condv425 ← ((do
-                                        let andx405 ← ((do
-                                        let andx401 ← (do
+                                      let condv835 ← ((do
+                                        let andx815 ← ((do
+                                        let andx811 ← (do
                                         let x ← (pure fexpr)
                                         let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                         pure (Value.bool b))
-                                        let andp402 ← Clj.asBool andx401
-                                        if andp402 then
+                                        let andp812 ← Clj.asBool andx811
+                                        if andp812 then
                                           (do
-                                            let andy403 ← (do
+                                            let andy813 ← (do
                                         let a0 ← (do
                                           let a0 ← (pure form)
                                           Clj.javaCountV a0)
                                         let a1 ← (pure (Value.long 2))
                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                            let andq404 ← Clj.asBool andy403
-                                            pure (Value.bool andq404))
+                                            let andq814 ← Clj.asBool andy813
+                                            pure (Value.bool andq814))
                                         else pure (Value.bool false)))
-                                        let andp406 ← Clj.asBool andx405
-                                        if andp406 then
+                                        let andp816 ← Clj.asBool andx815
+                                        if andp816 then
                                           (do
-                                            let andy407 ← (pure (Value.bool false))
-                                            let andq408 ← Clj.asBool andy407
-                                            pure (Value.bool andq408))
+                                            let andy817 ← (pure (Value.bool false))
+                                            let andq818 ← Clj.asBool andy817
+                                            pure (Value.bool andq818))
                                         else pure (Value.bool false)))
-                                      let condb426 ← Clj.asBool condv425
-                                      if condb426 then
+                                      let condb836 ← Clj.asBool condv835
+                                      if condb836 then
                                         do
                                           let target ← (do
                                             let a0 ← (pure context)
@@ -4914,9 +5516,9 @@ mutual
                                           Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                       else
                                         do
-                                          let mut args_409 := (← (pure (Value.vec [])))
+                                          let mut args_819 := (← (pure (Value.vec [])))
                                           do
-                                            let mut s_410 := (← (do
+                                            let mut s_820 := (← (do
                                               let a0 ← (do
                                                 let r ← (pure form)
                                                 Clj.nextV r)
@@ -4925,80 +5527,80 @@ mutual
                                               let mut done3 := false
                                               while !done3 do
                                                 do
-                                                  let condv411 ← (do
-                                                    let a0 ← (pure s_410)
+                                                  let condv821 ← (do
+                                                    let a0 ← (pure s_820)
                                                     let a1 ← (pure Value.nil)
                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                  let condb412 ← Clj.asBool condv411
-                                                  if condb412 then
+                                                  let condb822 ← Clj.asBool condv821
+                                                  if condb822 then
                                                     do
-                                                      args_409 := (← (do
-                                                        let r ← (pure args_409)
+                                                      args_819 := (← (do
+                                                        let r ← (pure args_819)
                                                         let a0 ← (do
                                                           let a0 ← (pure context)
                                                           let a1 ← (do
-                                                            let r ← (pure s_410)
+                                                            let r ← (pure s_820)
                                                             Clj.firstV r)
                                                           Compiler_analyze_2 call [a0, a1])
                                                         Clj.conjV r a0))
                                                       do
-                                                        s_410 := (← (do
-                                                          let r ← (pure s_410)
+                                                        s_820 := (← (do
+                                                          let r ← (pure s_820)
                                                           Clj.nextV r))
                                                         pure ()
                                                   else
                                                     done3 := true
                                             do
-                                              let condv421 ← (do
+                                              let condv831 ← (do
                                                 let x ← (pure fexpr)
                                                 let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                 pure (Value.bool b))
-                                              let condb422 ← Clj.asBool condv421
-                                              if condb422 then
+                                              let condb832 ← Clj.asBool condv831
+                                              if condb832 then
                                                 do
-                                                  let condv423 ← (do
+                                                  let condv833 ← (do
                                                     let a0 ← (do
-                                                      let a0 ← (pure args_409)
+                                                      let a0 ← (pure args_819)
                                                       Clj.javaCountV a0)
                                                     let a1 ← (pure (Value.long 0))
                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                  let condb424 ← Clj.asBool condv423
-                                                  if condb424 then
+                                                  let condb834 ← Clj.asBool condv833
+                                                  if condb834 then
                                                     pure fexpr
                                                   else
                                                     Clj.externalV "Java throw at line None"
                                               else
                                                 do
-                                                  let condv413 ← (do
+                                                  let condv823 ← (do
                                                     let x ← (pure fexpr)
                                                     let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                     pure (Value.bool b))
-                                                  let condb414 ← Clj.asBool condv413
-                                                  if condb414 then
+                                                  let condb824 ← Clj.asBool condv823
+                                                  if condb824 then
                                                     do
                                                       let qmexpr ← (pure fexpr)
                                                       do
-                                                        let condv419 ← ((do
-                                                          let andx415 ← (do
+                                                        let condv829 ← ((do
+                                                          let andx825 ← (do
                                                           let a0 ← (do
                                                             let o ← (pure qmexpr)
                                                             Clj.jfield o "kind")
                                                           let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                          let andp416 ← Clj.asBool andx415
-                                                          if andp416 then
+                                                          let andp826 ← Clj.asBool andx825
+                                                          if andp826 then
                                                             (do
-                                                              let andy417 ← (do
+                                                              let andy827 ← (do
                                                           let a0 ← (do
-                                                            let a0 ← (pure args_409)
+                                                            let a0 ← (pure args_819)
                                                             Clj.javaCountV a0)
                                                           let a1 ← (pure (Value.long 0))
                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                              let andq418 ← Clj.asBool andy417
-                                                              pure (Value.bool andq418))
+                                                              let andq828 ← Clj.asBool andy827
+                                                              pure (Value.bool andq828))
                                                           else pure (Value.bool false)))
-                                                        let condb420 ← Clj.asBool condv419
-                                                        if condb420 then
+                                                        let condb830 ← Clj.asBool condv829
+                                                        if condb830 then
                                                           Clj.externalV "Java throw at line None"
                                                         else
                                                           do
@@ -5010,7 +5612,7 @@ mutual
                                                             let a3 ← (pure (Value.long 0))
                                                             let a4 ← (pure Value.nil)
                                                             let a5 ← (pure tailPosition)
-                                                            let a6 ← (pure args_409)
+                                                            let a6 ← (pure args_819)
                                                             Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                   else
                                                     do
@@ -5021,54 +5623,54 @@ mutual
                                                       let a2 ← (pure (Value.long 0))
                                                       let a3 ← (pure Value.nil)
                                                       let a4 ← (pure fexpr)
-                                                      let a5 ← (pure args_409)
+                                                      let a5 ← (pure args_819)
                                                       let a6 ← (pure tailPosition)
                                                       InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                     else
                       do
-                        let condv437 ← ((do
-                          let andx393 ← ((do
-                          let andx389 ← (do
+                        let condv847 ← ((do
+                          let andx803 ← ((do
+                          let andx799 ← (do
                           let a0 ← (pure (Value.bool false))
                           pure (Value.bool (Clj.truthy a0)))
-                          let andp390 ← Clj.asBool andx389
-                          if andp390 then
+                          let andp800 ← Clj.asBool andx799
+                          if andp800 then
                             (do
-                              let andy391 ← (do
+                              let andy801 ← (do
                           let x ← (pure fexpr)
                           let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                           pure (Value.bool b))
-                              let andq392 ← Clj.asBool andy391
-                              pure (Value.bool andq392))
+                              let andq802 ← Clj.asBool andy801
+                              pure (Value.bool andq802))
                           else pure (Value.bool false)))
-                          let andp394 ← Clj.asBool andx393
-                          if andp394 then
+                          let andp804 ← Clj.asBool andx803
+                          if andp804 then
                             (do
-                              let andy395 ← (do
+                              let andy805 ← (do
                           let a0 ← (pure context)
                           let a1 ← (pure (Value.kw "EVAL"))
                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                              let andq396 ← Clj.asBool andy395
-                              pure (Value.bool andq396))
+                              let andq806 ← Clj.asBool andy805
+                              pure (Value.bool andq806))
                           else pure (Value.bool false)))
-                        let condb438 ← Clj.asBool condv437
-                        if condb438 then
+                        let condb848 ← Clj.asBool condv847
+                        if condb848 then
                           do
                             let v ← (do
                               let o ← (pure fexpr)
                               Clj.jfield o "var")
                             do
-                              let condv443 ← ((do
-                                let andx439 ← (do
+                              let condv853 ← ((do
+                                let andx849 ← (do
                                 let x ← (do
                                   let r ← (pure v)
                                   call r "isDynamic" [])
                                 let b ← Clj.asBool x
                                 pure (Value.bool (!b)))
-                                let andp440 ← Clj.asBool andx439
-                                if andp440 then
+                                let andp850 ← Clj.asBool andx849
+                                if andp850 then
                                   (do
-                                    let andy441 ← (do
+                                    let andy851 ← (do
                                 let x ← (do
                                   let a0 ← (do
                                     let a0 ← (do
@@ -5080,11 +5682,11 @@ mutual
                                   pure (Value.bool (Clj.truthy a0)))
                                 let b ← Clj.asBool x
                                 pure (Value.bool (!b)))
-                                    let andq442 ← Clj.asBool andy441
-                                    pure (Value.bool andq442))
+                                    let andq852 ← Clj.asBool andy851
+                                    pure (Value.bool andq852))
                                 else pure (Value.bool false)))
-                              let condb444 ← Clj.asBool condv443
-                              if condb444 then
+                              let condb854 ← Clj.asBool condv853
+                              if condb854 then
                                 do
                                   let formtag ← (pure Value.nil)
                                   do
@@ -5115,53 +5717,53 @@ mutual
                                                 let a0 ← (pure form)
                                                 Clj.nextV a0)
                                               let a2 ← ((do
-                                                let condx447 ← (do
+                                                let condx857 ← (do
                                                 let a0 ← (pure formtag)
                                                 let a1 ← (pure Value.nil)
                                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                let condp448 ← Clj.asBool condx447
-                                                if condp448 then
+                                                let condp858 ← Clj.asBool condx857
+                                                if condp858 then
                                                   pure formtag
                                                 else
                                                   (do
-                                                    let condx445 ← (do
+                                                    let condx855 ← (do
                                                     let a0 ← (pure sigtag)
                                                     let a1 ← (pure Value.nil)
                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                    let condp446 ← Clj.asBool condx445
-                                                    if condp446 then
+                                                    let condp856 ← Clj.asBool condx855
+                                                    if condp856 then
                                                       pure sigtag
                                                     else
                                                       pure vtag)))
                                               let a3 ← (pure tailPosition)
                                               Clj.externalV "unmodeled static: clojure.lang.Compiler.StaticInvokeExpr/parse")
                                             do
-                                              let condv449 ← (do
+                                              let condv859 ← (do
                                                 let a0 ← (pure ret)
                                                 let a1 ← (pure Value.nil)
                                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                              let condb450 ← Clj.asBool condv449
-                                              if condb450 then
+                                              let condb860 ← Clj.asBool condv859
+                                              if condb860 then
                                                 pure ret
                                               else
                                                 do
-                                                  let condv427 ← ((do
-                                                    let andx397 ← (do
+                                                  let condv837 ← ((do
+                                                    let andx807 ← (do
                                                     let x ← (pure fexpr)
                                                     let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                                                     pure (Value.bool b))
-                                                    let andp398 ← Clj.asBool andx397
-                                                    if andp398 then
+                                                    let andp808 ← Clj.asBool andx807
+                                                    if andp808 then
                                                       (do
-                                                        let andy399 ← (do
+                                                        let andy809 ← (do
                                                     let a0 ← (pure context)
                                                     let a1 ← (pure (Value.kw "EVAL"))
                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                        let andq400 ← Clj.asBool andy399
-                                                        pure (Value.bool andq400))
+                                                        let andq810 ← Clj.asBool andy809
+                                                        pure (Value.bool andq810))
                                                     else pure (Value.bool false)))
-                                                  let condb428 ← Clj.asBool condv427
-                                                  if condb428 then
+                                                  let condb838 ← Clj.asBool condv837
+                                                  if condb838 then
                                                     do
                                                       let v ← (do
                                                         let o ← (pure fexpr)
@@ -5178,41 +5780,41 @@ mutual
                                                               Clj.nextV r)
                                                             Clj.javaCountV a0)
                                                           do
-                                                            let mut s_429 := (← (do
+                                                            let mut s_839 := (← (do
                                                               let a0 ← (pure arglists)
                                                               Clj.seqV a0))
                                                             do
                                                               let mut done4 := false
                                                               while !done4 do
                                                                 do
-                                                                  let condv435 ← (do
-                                                                    let a0 ← (pure s_429)
+                                                                  let condv845 ← (do
+                                                                    let a0 ← (pure s_839)
                                                                     let a1 ← (pure Value.nil)
                                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                  let condb436 ← Clj.asBool condv435
-                                                                  if condb436 then
+                                                                  let condb846 ← Clj.asBool condv845
+                                                                  if condb846 then
                                                                     do
-                                                                      let mut args_430 := (← (do
-                                                                        let r ← (pure s_429)
+                                                                      let mut args_840 := (← (do
+                                                                        let r ← (pure s_839)
                                                                         Clj.firstV r))
                                                                       do
-                                                                        let condv431 ← (do
+                                                                        let condv841 ← (do
                                                                           let a0 ← (do
-                                                                            let r ← (pure args_430)
+                                                                            let r ← (pure args_840)
                                                                             Clj.javaCountV r)
                                                                           let a1 ← (pure arity)
                                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                        let condb432 ← Clj.asBool condv431
-                                                                        if condb432 then
+                                                                        let condb842 ← Clj.asBool condv841
+                                                                        if condb842 then
                                                                           do
                                                                             let primc ← (pure Value.nil)
                                                                             do
-                                                                              let condv433 ← (do
+                                                                              let condv843 ← (do
                                                                                 let a0 ← (pure primc)
                                                                                 let a1 ← (pure Value.nil)
                                                                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                              let condb434 ← Clj.asBool condv433
-                                                                              if condb434 then
+                                                                              let condb844 ← Clj.asBool condv843
+                                                                              if condb844 then
                                                                                 do
                                                                                   let meta_ ← (do
                                                                                     let a0 ← (do
@@ -5228,40 +5830,40 @@ mutual
                                                                                   let _ ← (Clj.externalV "Java break")
                                                                         else
                                                                           do
-                                                                            s_429 := (← (do
-                                                                              let r ← (pure s_429)
+                                                                            s_839 := (← (do
+                                                                              let r ← (pure s_839)
                                                                               Clj.nextV r))
                                                                             pure ()
                                                                   else
                                                                     done4 := true
                                                             do
-                                                              let condv425 ← ((do
-                                                                let andx405 ← ((do
-                                                                let andx401 ← (do
+                                                              let condv835 ← ((do
+                                                                let andx815 ← ((do
+                                                                let andx811 ← (do
                                                                 let x ← (pure fexpr)
                                                                 let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                                                 pure (Value.bool b))
-                                                                let andp402 ← Clj.asBool andx401
-                                                                if andp402 then
+                                                                let andp812 ← Clj.asBool andx811
+                                                                if andp812 then
                                                                   (do
-                                                                    let andy403 ← (do
+                                                                    let andy813 ← (do
                                                                 let a0 ← (do
                                                                   let a0 ← (pure form)
                                                                   Clj.javaCountV a0)
                                                                 let a1 ← (pure (Value.long 2))
                                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                    let andq404 ← Clj.asBool andy403
-                                                                    pure (Value.bool andq404))
+                                                                    let andq814 ← Clj.asBool andy813
+                                                                    pure (Value.bool andq814))
                                                                 else pure (Value.bool false)))
-                                                                let andp406 ← Clj.asBool andx405
-                                                                if andp406 then
+                                                                let andp816 ← Clj.asBool andx815
+                                                                if andp816 then
                                                                   (do
-                                                                    let andy407 ← (pure (Value.bool false))
-                                                                    let andq408 ← Clj.asBool andy407
-                                                                    pure (Value.bool andq408))
+                                                                    let andy817 ← (pure (Value.bool false))
+                                                                    let andq818 ← Clj.asBool andy817
+                                                                    pure (Value.bool andq818))
                                                                 else pure (Value.bool false)))
-                                                              let condb426 ← Clj.asBool condv425
-                                                              if condb426 then
+                                                              let condb836 ← Clj.asBool condv835
+                                                              if condb836 then
                                                                 do
                                                                   let target ← (do
                                                                     let a0 ← (pure context)
@@ -5272,9 +5874,9 @@ mutual
                                                                   Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                                               else
                                                                 do
-                                                                  let mut args_409 := (← (pure (Value.vec [])))
+                                                                  let mut args_819 := (← (pure (Value.vec [])))
                                                                   do
-                                                                    let mut s_410 := (← (do
+                                                                    let mut s_820 := (← (do
                                                                       let a0 ← (do
                                                                         let r ← (pure form)
                                                                         Clj.nextV r)
@@ -5283,80 +5885,80 @@ mutual
                                                                       let mut done3 := false
                                                                       while !done3 do
                                                                         do
-                                                                          let condv411 ← (do
-                                                                            let a0 ← (pure s_410)
+                                                                          let condv821 ← (do
+                                                                            let a0 ← (pure s_820)
                                                                             let a1 ← (pure Value.nil)
                                                                             pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                          let condb412 ← Clj.asBool condv411
-                                                                          if condb412 then
+                                                                          let condb822 ← Clj.asBool condv821
+                                                                          if condb822 then
                                                                             do
-                                                                              args_409 := (← (do
-                                                                                let r ← (pure args_409)
+                                                                              args_819 := (← (do
+                                                                                let r ← (pure args_819)
                                                                                 let a0 ← (do
                                                                                   let a0 ← (pure context)
                                                                                   let a1 ← (do
-                                                                                    let r ← (pure s_410)
+                                                                                    let r ← (pure s_820)
                                                                                     Clj.firstV r)
                                                                                   Compiler_analyze_2 call [a0, a1])
                                                                                 Clj.conjV r a0))
                                                                               do
-                                                                                s_410 := (← (do
-                                                                                  let r ← (pure s_410)
+                                                                                s_820 := (← (do
+                                                                                  let r ← (pure s_820)
                                                                                   Clj.nextV r))
                                                                                 pure ()
                                                                           else
                                                                             done3 := true
                                                                     do
-                                                                      let condv421 ← (do
+                                                                      let condv831 ← (do
                                                                         let x ← (pure fexpr)
                                                                         let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                                         pure (Value.bool b))
-                                                                      let condb422 ← Clj.asBool condv421
-                                                                      if condb422 then
+                                                                      let condb832 ← Clj.asBool condv831
+                                                                      if condb832 then
                                                                         do
-                                                                          let condv423 ← (do
+                                                                          let condv833 ← (do
                                                                             let a0 ← (do
-                                                                              let a0 ← (pure args_409)
+                                                                              let a0 ← (pure args_819)
                                                                               Clj.javaCountV a0)
                                                                             let a1 ← (pure (Value.long 0))
                                                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                          let condb424 ← Clj.asBool condv423
-                                                                          if condb424 then
+                                                                          let condb834 ← Clj.asBool condv833
+                                                                          if condb834 then
                                                                             pure fexpr
                                                                           else
                                                                             Clj.externalV "Java throw at line None"
                                                                       else
                                                                         do
-                                                                          let condv413 ← (do
+                                                                          let condv823 ← (do
                                                                             let x ← (pure fexpr)
                                                                             let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                                             pure (Value.bool b))
-                                                                          let condb414 ← Clj.asBool condv413
-                                                                          if condb414 then
+                                                                          let condb824 ← Clj.asBool condv823
+                                                                          if condb824 then
                                                                             do
                                                                               let qmexpr ← (pure fexpr)
                                                                               do
-                                                                                let condv419 ← ((do
-                                                                                  let andx415 ← (do
+                                                                                let condv829 ← ((do
+                                                                                  let andx825 ← (do
                                                                                   let a0 ← (do
                                                                                     let o ← (pure qmexpr)
                                                                                     Clj.jfield o "kind")
                                                                                   let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                  let andp416 ← Clj.asBool andx415
-                                                                                  if andp416 then
+                                                                                  let andp826 ← Clj.asBool andx825
+                                                                                  if andp826 then
                                                                                     (do
-                                                                                      let andy417 ← (do
+                                                                                      let andy827 ← (do
                                                                                   let a0 ← (do
-                                                                                    let a0 ← (pure args_409)
+                                                                                    let a0 ← (pure args_819)
                                                                                     Clj.javaCountV a0)
                                                                                   let a1 ← (pure (Value.long 0))
                                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                      let andq418 ← Clj.asBool andy417
-                                                                                      pure (Value.bool andq418))
+                                                                                      let andq828 ← Clj.asBool andy827
+                                                                                      pure (Value.bool andq828))
                                                                                   else pure (Value.bool false)))
-                                                                                let condb420 ← Clj.asBool condv419
-                                                                                if condb420 then
+                                                                                let condb830 ← Clj.asBool condv829
+                                                                                if condb830 then
                                                                                   Clj.externalV "Java throw at line None"
                                                                                 else
                                                                                   do
@@ -5368,7 +5970,7 @@ mutual
                                                                                     let a3 ← (pure (Value.long 0))
                                                                                     let a4 ← (pure Value.nil)
                                                                                     let a5 ← (pure tailPosition)
-                                                                                    let a6 ← (pure args_409)
+                                                                                    let a6 ← (pure args_819)
                                                                                     Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                                           else
                                                                             do
@@ -5379,38 +5981,38 @@ mutual
                                                                               let a2 ← (pure (Value.long 0))
                                                                               let a3 ← (pure Value.nil)
                                                                               let a4 ← (pure fexpr)
-                                                                              let a5 ← (pure args_409)
+                                                                              let a5 ← (pure args_819)
                                                                               let a6 ← (pure tailPosition)
                                                                               InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                                                   else
                                                     do
-                                                      let condv425 ← ((do
-                                                        let andx405 ← ((do
-                                                        let andx401 ← (do
+                                                      let condv835 ← ((do
+                                                        let andx815 ← ((do
+                                                        let andx811 ← (do
                                                         let x ← (pure fexpr)
                                                         let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                                         pure (Value.bool b))
-                                                        let andp402 ← Clj.asBool andx401
-                                                        if andp402 then
+                                                        let andp812 ← Clj.asBool andx811
+                                                        if andp812 then
                                                           (do
-                                                            let andy403 ← (do
+                                                            let andy813 ← (do
                                                         let a0 ← (do
                                                           let a0 ← (pure form)
                                                           Clj.javaCountV a0)
                                                         let a1 ← (pure (Value.long 2))
                                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                                            let andq404 ← Clj.asBool andy403
-                                                            pure (Value.bool andq404))
+                                                            let andq814 ← Clj.asBool andy813
+                                                            pure (Value.bool andq814))
                                                         else pure (Value.bool false)))
-                                                        let andp406 ← Clj.asBool andx405
-                                                        if andp406 then
+                                                        let andp816 ← Clj.asBool andx815
+                                                        if andp816 then
                                                           (do
-                                                            let andy407 ← (pure (Value.bool false))
-                                                            let andq408 ← Clj.asBool andy407
-                                                            pure (Value.bool andq408))
+                                                            let andy817 ← (pure (Value.bool false))
+                                                            let andq818 ← Clj.asBool andy817
+                                                            pure (Value.bool andq818))
                                                         else pure (Value.bool false)))
-                                                      let condb426 ← Clj.asBool condv425
-                                                      if condb426 then
+                                                      let condb836 ← Clj.asBool condv835
+                                                      if condb836 then
                                                         do
                                                           let target ← (do
                                                             let a0 ← (pure context)
@@ -5421,9 +6023,9 @@ mutual
                                                           Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                                       else
                                                         do
-                                                          let mut args_409 := (← (pure (Value.vec [])))
+                                                          let mut args_819 := (← (pure (Value.vec [])))
                                                           do
-                                                            let mut s_410 := (← (do
+                                                            let mut s_820 := (← (do
                                                               let a0 ← (do
                                                                 let r ← (pure form)
                                                                 Clj.nextV r)
@@ -5432,80 +6034,80 @@ mutual
                                                               let mut done3 := false
                                                               while !done3 do
                                                                 do
-                                                                  let condv411 ← (do
-                                                                    let a0 ← (pure s_410)
+                                                                  let condv821 ← (do
+                                                                    let a0 ← (pure s_820)
                                                                     let a1 ← (pure Value.nil)
                                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                  let condb412 ← Clj.asBool condv411
-                                                                  if condb412 then
+                                                                  let condb822 ← Clj.asBool condv821
+                                                                  if condb822 then
                                                                     do
-                                                                      args_409 := (← (do
-                                                                        let r ← (pure args_409)
+                                                                      args_819 := (← (do
+                                                                        let r ← (pure args_819)
                                                                         let a0 ← (do
                                                                           let a0 ← (pure context)
                                                                           let a1 ← (do
-                                                                            let r ← (pure s_410)
+                                                                            let r ← (pure s_820)
                                                                             Clj.firstV r)
                                                                           Compiler_analyze_2 call [a0, a1])
                                                                         Clj.conjV r a0))
                                                                       do
-                                                                        s_410 := (← (do
-                                                                          let r ← (pure s_410)
+                                                                        s_820 := (← (do
+                                                                          let r ← (pure s_820)
                                                                           Clj.nextV r))
                                                                         pure ()
                                                                   else
                                                                     done3 := true
                                                             do
-                                                              let condv421 ← (do
+                                                              let condv831 ← (do
                                                                 let x ← (pure fexpr)
                                                                 let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                                 pure (Value.bool b))
-                                                              let condb422 ← Clj.asBool condv421
-                                                              if condb422 then
+                                                              let condb832 ← Clj.asBool condv831
+                                                              if condb832 then
                                                                 do
-                                                                  let condv423 ← (do
+                                                                  let condv833 ← (do
                                                                     let a0 ← (do
-                                                                      let a0 ← (pure args_409)
+                                                                      let a0 ← (pure args_819)
                                                                       Clj.javaCountV a0)
                                                                     let a1 ← (pure (Value.long 0))
                                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                  let condb424 ← Clj.asBool condv423
-                                                                  if condb424 then
+                                                                  let condb834 ← Clj.asBool condv833
+                                                                  if condb834 then
                                                                     pure fexpr
                                                                   else
                                                                     Clj.externalV "Java throw at line None"
                                                               else
                                                                 do
-                                                                  let condv413 ← (do
+                                                                  let condv823 ← (do
                                                                     let x ← (pure fexpr)
                                                                     let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                                     pure (Value.bool b))
-                                                                  let condb414 ← Clj.asBool condv413
-                                                                  if condb414 then
+                                                                  let condb824 ← Clj.asBool condv823
+                                                                  if condb824 then
                                                                     do
                                                                       let qmexpr ← (pure fexpr)
                                                                       do
-                                                                        let condv419 ← ((do
-                                                                          let andx415 ← (do
+                                                                        let condv829 ← ((do
+                                                                          let andx825 ← (do
                                                                           let a0 ← (do
                                                                             let o ← (pure qmexpr)
                                                                             Clj.jfield o "kind")
                                                                           let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                          let andp416 ← Clj.asBool andx415
-                                                                          if andp416 then
+                                                                          let andp826 ← Clj.asBool andx825
+                                                                          if andp826 then
                                                                             (do
-                                                                              let andy417 ← (do
+                                                                              let andy827 ← (do
                                                                           let a0 ← (do
-                                                                            let a0 ← (pure args_409)
+                                                                            let a0 ← (pure args_819)
                                                                             Clj.javaCountV a0)
                                                                           let a1 ← (pure (Value.long 0))
                                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                              let andq418 ← Clj.asBool andy417
-                                                                              pure (Value.bool andq418))
+                                                                              let andq828 ← Clj.asBool andy827
+                                                                              pure (Value.bool andq828))
                                                                           else pure (Value.bool false)))
-                                                                        let condb420 ← Clj.asBool condv419
-                                                                        if condb420 then
+                                                                        let condb830 ← Clj.asBool condv829
+                                                                        if condb830 then
                                                                           Clj.externalV "Java throw at line None"
                                                                         else
                                                                           do
@@ -5517,7 +6119,7 @@ mutual
                                                                             let a3 ← (pure (Value.long 0))
                                                                             let a4 ← (pure Value.nil)
                                                                             let a5 ← (pure tailPosition)
-                                                                            let a6 ← (pure args_409)
+                                                                            let a6 ← (pure args_819)
                                                                             Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                                   else
                                                                     do
@@ -5528,28 +6130,28 @@ mutual
                                                                       let a2 ← (pure (Value.long 0))
                                                                       let a3 ← (pure Value.nil)
                                                                       let a4 ← (pure fexpr)
-                                                                      let a5 ← (pure args_409)
+                                                                      let a5 ← (pure args_819)
                                                                       let a6 ← (pure tailPosition)
                                                                       InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                               else
                                 do
-                                  let condv427 ← ((do
-                                    let andx397 ← (do
+                                  let condv837 ← ((do
+                                    let andx807 ← (do
                                     let x ← (pure fexpr)
                                     let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                                     pure (Value.bool b))
-                                    let andp398 ← Clj.asBool andx397
-                                    if andp398 then
+                                    let andp808 ← Clj.asBool andx807
+                                    if andp808 then
                                       (do
-                                        let andy399 ← (do
+                                        let andy809 ← (do
                                     let a0 ← (pure context)
                                     let a1 ← (pure (Value.kw "EVAL"))
                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                        let andq400 ← Clj.asBool andy399
-                                        pure (Value.bool andq400))
+                                        let andq810 ← Clj.asBool andy809
+                                        pure (Value.bool andq810))
                                     else pure (Value.bool false)))
-                                  let condb428 ← Clj.asBool condv427
-                                  if condb428 then
+                                  let condb838 ← Clj.asBool condv837
+                                  if condb838 then
                                     do
                                       let v ← (do
                                         let o ← (pure fexpr)
@@ -5566,41 +6168,41 @@ mutual
                                               Clj.nextV r)
                                             Clj.javaCountV a0)
                                           do
-                                            let mut s_429 := (← (do
+                                            let mut s_839 := (← (do
                                               let a0 ← (pure arglists)
                                               Clj.seqV a0))
                                             do
                                               let mut done4 := false
                                               while !done4 do
                                                 do
-                                                  let condv435 ← (do
-                                                    let a0 ← (pure s_429)
+                                                  let condv845 ← (do
+                                                    let a0 ← (pure s_839)
                                                     let a1 ← (pure Value.nil)
                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                  let condb436 ← Clj.asBool condv435
-                                                  if condb436 then
+                                                  let condb846 ← Clj.asBool condv845
+                                                  if condb846 then
                                                     do
-                                                      let mut args_430 := (← (do
-                                                        let r ← (pure s_429)
+                                                      let mut args_840 := (← (do
+                                                        let r ← (pure s_839)
                                                         Clj.firstV r))
                                                       do
-                                                        let condv431 ← (do
+                                                        let condv841 ← (do
                                                           let a0 ← (do
-                                                            let r ← (pure args_430)
+                                                            let r ← (pure args_840)
                                                             Clj.javaCountV r)
                                                           let a1 ← (pure arity)
                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                        let condb432 ← Clj.asBool condv431
-                                                        if condb432 then
+                                                        let condb842 ← Clj.asBool condv841
+                                                        if condb842 then
                                                           do
                                                             let primc ← (pure Value.nil)
                                                             do
-                                                              let condv433 ← (do
+                                                              let condv843 ← (do
                                                                 let a0 ← (pure primc)
                                                                 let a1 ← (pure Value.nil)
                                                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                              let condb434 ← Clj.asBool condv433
-                                                              if condb434 then
+                                                              let condb844 ← Clj.asBool condv843
+                                                              if condb844 then
                                                                 do
                                                                   let meta_ ← (do
                                                                     let a0 ← (do
@@ -5616,40 +6218,40 @@ mutual
                                                                   let _ ← (Clj.externalV "Java break")
                                                         else
                                                           do
-                                                            s_429 := (← (do
-                                                              let r ← (pure s_429)
+                                                            s_839 := (← (do
+                                                              let r ← (pure s_839)
                                                               Clj.nextV r))
                                                             pure ()
                                                   else
                                                     done4 := true
                                             do
-                                              let condv425 ← ((do
-                                                let andx405 ← ((do
-                                                let andx401 ← (do
+                                              let condv835 ← ((do
+                                                let andx815 ← ((do
+                                                let andx811 ← (do
                                                 let x ← (pure fexpr)
                                                 let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                                 pure (Value.bool b))
-                                                let andp402 ← Clj.asBool andx401
-                                                if andp402 then
+                                                let andp812 ← Clj.asBool andx811
+                                                if andp812 then
                                                   (do
-                                                    let andy403 ← (do
+                                                    let andy813 ← (do
                                                 let a0 ← (do
                                                   let a0 ← (pure form)
                                                   Clj.javaCountV a0)
                                                 let a1 ← (pure (Value.long 2))
                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                                    let andq404 ← Clj.asBool andy403
-                                                    pure (Value.bool andq404))
+                                                    let andq814 ← Clj.asBool andy813
+                                                    pure (Value.bool andq814))
                                                 else pure (Value.bool false)))
-                                                let andp406 ← Clj.asBool andx405
-                                                if andp406 then
+                                                let andp816 ← Clj.asBool andx815
+                                                if andp816 then
                                                   (do
-                                                    let andy407 ← (pure (Value.bool false))
-                                                    let andq408 ← Clj.asBool andy407
-                                                    pure (Value.bool andq408))
+                                                    let andy817 ← (pure (Value.bool false))
+                                                    let andq818 ← Clj.asBool andy817
+                                                    pure (Value.bool andq818))
                                                 else pure (Value.bool false)))
-                                              let condb426 ← Clj.asBool condv425
-                                              if condb426 then
+                                              let condb836 ← Clj.asBool condv835
+                                              if condb836 then
                                                 do
                                                   let target ← (do
                                                     let a0 ← (pure context)
@@ -5660,9 +6262,9 @@ mutual
                                                   Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                               else
                                                 do
-                                                  let mut args_409 := (← (pure (Value.vec [])))
+                                                  let mut args_819 := (← (pure (Value.vec [])))
                                                   do
-                                                    let mut s_410 := (← (do
+                                                    let mut s_820 := (← (do
                                                       let a0 ← (do
                                                         let r ← (pure form)
                                                         Clj.nextV r)
@@ -5671,80 +6273,80 @@ mutual
                                                       let mut done3 := false
                                                       while !done3 do
                                                         do
-                                                          let condv411 ← (do
-                                                            let a0 ← (pure s_410)
+                                                          let condv821 ← (do
+                                                            let a0 ← (pure s_820)
                                                             let a1 ← (pure Value.nil)
                                                             pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                          let condb412 ← Clj.asBool condv411
-                                                          if condb412 then
+                                                          let condb822 ← Clj.asBool condv821
+                                                          if condb822 then
                                                             do
-                                                              args_409 := (← (do
-                                                                let r ← (pure args_409)
+                                                              args_819 := (← (do
+                                                                let r ← (pure args_819)
                                                                 let a0 ← (do
                                                                   let a0 ← (pure context)
                                                                   let a1 ← (do
-                                                                    let r ← (pure s_410)
+                                                                    let r ← (pure s_820)
                                                                     Clj.firstV r)
                                                                   Compiler_analyze_2 call [a0, a1])
                                                                 Clj.conjV r a0))
                                                               do
-                                                                s_410 := (← (do
-                                                                  let r ← (pure s_410)
+                                                                s_820 := (← (do
+                                                                  let r ← (pure s_820)
                                                                   Clj.nextV r))
                                                                 pure ()
                                                           else
                                                             done3 := true
                                                     do
-                                                      let condv421 ← (do
+                                                      let condv831 ← (do
                                                         let x ← (pure fexpr)
                                                         let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                         pure (Value.bool b))
-                                                      let condb422 ← Clj.asBool condv421
-                                                      if condb422 then
+                                                      let condb832 ← Clj.asBool condv831
+                                                      if condb832 then
                                                         do
-                                                          let condv423 ← (do
+                                                          let condv833 ← (do
                                                             let a0 ← (do
-                                                              let a0 ← (pure args_409)
+                                                              let a0 ← (pure args_819)
                                                               Clj.javaCountV a0)
                                                             let a1 ← (pure (Value.long 0))
                                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                          let condb424 ← Clj.asBool condv423
-                                                          if condb424 then
+                                                          let condb834 ← Clj.asBool condv833
+                                                          if condb834 then
                                                             pure fexpr
                                                           else
                                                             Clj.externalV "Java throw at line None"
                                                       else
                                                         do
-                                                          let condv413 ← (do
+                                                          let condv823 ← (do
                                                             let x ← (pure fexpr)
                                                             let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                             pure (Value.bool b))
-                                                          let condb414 ← Clj.asBool condv413
-                                                          if condb414 then
+                                                          let condb824 ← Clj.asBool condv823
+                                                          if condb824 then
                                                             do
                                                               let qmexpr ← (pure fexpr)
                                                               do
-                                                                let condv419 ← ((do
-                                                                  let andx415 ← (do
+                                                                let condv829 ← ((do
+                                                                  let andx825 ← (do
                                                                   let a0 ← (do
                                                                     let o ← (pure qmexpr)
                                                                     Clj.jfield o "kind")
                                                                   let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                  let andp416 ← Clj.asBool andx415
-                                                                  if andp416 then
+                                                                  let andp826 ← Clj.asBool andx825
+                                                                  if andp826 then
                                                                     (do
-                                                                      let andy417 ← (do
+                                                                      let andy827 ← (do
                                                                   let a0 ← (do
-                                                                    let a0 ← (pure args_409)
+                                                                    let a0 ← (pure args_819)
                                                                     Clj.javaCountV a0)
                                                                   let a1 ← (pure (Value.long 0))
                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                      let andq418 ← Clj.asBool andy417
-                                                                      pure (Value.bool andq418))
+                                                                      let andq828 ← Clj.asBool andy827
+                                                                      pure (Value.bool andq828))
                                                                   else pure (Value.bool false)))
-                                                                let condb420 ← Clj.asBool condv419
-                                                                if condb420 then
+                                                                let condb830 ← Clj.asBool condv829
+                                                                if condb830 then
                                                                   Clj.externalV "Java throw at line None"
                                                                 else
                                                                   do
@@ -5756,7 +6358,7 @@ mutual
                                                                     let a3 ← (pure (Value.long 0))
                                                                     let a4 ← (pure Value.nil)
                                                                     let a5 ← (pure tailPosition)
-                                                                    let a6 ← (pure args_409)
+                                                                    let a6 ← (pure args_819)
                                                                     Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                           else
                                                             do
@@ -5767,38 +6369,38 @@ mutual
                                                               let a2 ← (pure (Value.long 0))
                                                               let a3 ← (pure Value.nil)
                                                               let a4 ← (pure fexpr)
-                                                              let a5 ← (pure args_409)
+                                                              let a5 ← (pure args_819)
                                                               let a6 ← (pure tailPosition)
                                                               InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                                   else
                                     do
-                                      let condv425 ← ((do
-                                        let andx405 ← ((do
-                                        let andx401 ← (do
+                                      let condv835 ← ((do
+                                        let andx815 ← ((do
+                                        let andx811 ← (do
                                         let x ← (pure fexpr)
                                         let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                         pure (Value.bool b))
-                                        let andp402 ← Clj.asBool andx401
-                                        if andp402 then
+                                        let andp812 ← Clj.asBool andx811
+                                        if andp812 then
                                           (do
-                                            let andy403 ← (do
+                                            let andy813 ← (do
                                         let a0 ← (do
                                           let a0 ← (pure form)
                                           Clj.javaCountV a0)
                                         let a1 ← (pure (Value.long 2))
                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                            let andq404 ← Clj.asBool andy403
-                                            pure (Value.bool andq404))
+                                            let andq814 ← Clj.asBool andy813
+                                            pure (Value.bool andq814))
                                         else pure (Value.bool false)))
-                                        let andp406 ← Clj.asBool andx405
-                                        if andp406 then
+                                        let andp816 ← Clj.asBool andx815
+                                        if andp816 then
                                           (do
-                                            let andy407 ← (pure (Value.bool false))
-                                            let andq408 ← Clj.asBool andy407
-                                            pure (Value.bool andq408))
+                                            let andy817 ← (pure (Value.bool false))
+                                            let andq818 ← Clj.asBool andy817
+                                            pure (Value.bool andq818))
                                         else pure (Value.bool false)))
-                                      let condb426 ← Clj.asBool condv425
-                                      if condb426 then
+                                      let condb836 ← Clj.asBool condv835
+                                      if condb836 then
                                         do
                                           let target ← (do
                                             let a0 ← (pure context)
@@ -5809,9 +6411,9 @@ mutual
                                           Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                       else
                                         do
-                                          let mut args_409 := (← (pure (Value.vec [])))
+                                          let mut args_819 := (← (pure (Value.vec [])))
                                           do
-                                            let mut s_410 := (← (do
+                                            let mut s_820 := (← (do
                                               let a0 ← (do
                                                 let r ← (pure form)
                                                 Clj.nextV r)
@@ -5820,80 +6422,80 @@ mutual
                                               let mut done3 := false
                                               while !done3 do
                                                 do
-                                                  let condv411 ← (do
-                                                    let a0 ← (pure s_410)
+                                                  let condv821 ← (do
+                                                    let a0 ← (pure s_820)
                                                     let a1 ← (pure Value.nil)
                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                  let condb412 ← Clj.asBool condv411
-                                                  if condb412 then
+                                                  let condb822 ← Clj.asBool condv821
+                                                  if condb822 then
                                                     do
-                                                      args_409 := (← (do
-                                                        let r ← (pure args_409)
+                                                      args_819 := (← (do
+                                                        let r ← (pure args_819)
                                                         let a0 ← (do
                                                           let a0 ← (pure context)
                                                           let a1 ← (do
-                                                            let r ← (pure s_410)
+                                                            let r ← (pure s_820)
                                                             Clj.firstV r)
                                                           Compiler_analyze_2 call [a0, a1])
                                                         Clj.conjV r a0))
                                                       do
-                                                        s_410 := (← (do
-                                                          let r ← (pure s_410)
+                                                        s_820 := (← (do
+                                                          let r ← (pure s_820)
                                                           Clj.nextV r))
                                                         pure ()
                                                   else
                                                     done3 := true
                                             do
-                                              let condv421 ← (do
+                                              let condv831 ← (do
                                                 let x ← (pure fexpr)
                                                 let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                 pure (Value.bool b))
-                                              let condb422 ← Clj.asBool condv421
-                                              if condb422 then
+                                              let condb832 ← Clj.asBool condv831
+                                              if condb832 then
                                                 do
-                                                  let condv423 ← (do
+                                                  let condv833 ← (do
                                                     let a0 ← (do
-                                                      let a0 ← (pure args_409)
+                                                      let a0 ← (pure args_819)
                                                       Clj.javaCountV a0)
                                                     let a1 ← (pure (Value.long 0))
                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                  let condb424 ← Clj.asBool condv423
-                                                  if condb424 then
+                                                  let condb834 ← Clj.asBool condv833
+                                                  if condb834 then
                                                     pure fexpr
                                                   else
                                                     Clj.externalV "Java throw at line None"
                                               else
                                                 do
-                                                  let condv413 ← (do
+                                                  let condv823 ← (do
                                                     let x ← (pure fexpr)
                                                     let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                     pure (Value.bool b))
-                                                  let condb414 ← Clj.asBool condv413
-                                                  if condb414 then
+                                                  let condb824 ← Clj.asBool condv823
+                                                  if condb824 then
                                                     do
                                                       let qmexpr ← (pure fexpr)
                                                       do
-                                                        let condv419 ← ((do
-                                                          let andx415 ← (do
+                                                        let condv829 ← ((do
+                                                          let andx825 ← (do
                                                           let a0 ← (do
                                                             let o ← (pure qmexpr)
                                                             Clj.jfield o "kind")
                                                           let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                          let andp416 ← Clj.asBool andx415
-                                                          if andp416 then
+                                                          let andp826 ← Clj.asBool andx825
+                                                          if andp826 then
                                                             (do
-                                                              let andy417 ← (do
+                                                              let andy827 ← (do
                                                           let a0 ← (do
-                                                            let a0 ← (pure args_409)
+                                                            let a0 ← (pure args_819)
                                                             Clj.javaCountV a0)
                                                           let a1 ← (pure (Value.long 0))
                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                              let andq418 ← Clj.asBool andy417
-                                                              pure (Value.bool andq418))
+                                                              let andq828 ← Clj.asBool andy827
+                                                              pure (Value.bool andq828))
                                                           else pure (Value.bool false)))
-                                                        let condb420 ← Clj.asBool condv419
-                                                        if condb420 then
+                                                        let condb830 ← Clj.asBool condv829
+                                                        if condb830 then
                                                           Clj.externalV "Java throw at line None"
                                                         else
                                                           do
@@ -5905,7 +6507,7 @@ mutual
                                                             let a3 ← (pure (Value.long 0))
                                                             let a4 ← (pure Value.nil)
                                                             let a5 ← (pure tailPosition)
-                                                            let a6 ← (pure args_409)
+                                                            let a6 ← (pure args_819)
                                                             Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                   else
                                                     do
@@ -5916,28 +6518,28 @@ mutual
                                                       let a2 ← (pure (Value.long 0))
                                                       let a3 ← (pure Value.nil)
                                                       let a4 ← (pure fexpr)
-                                                      let a5 ← (pure args_409)
+                                                      let a5 ← (pure args_819)
                                                       let a6 ← (pure tailPosition)
                                                       InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                         else
                           do
-                            let condv427 ← ((do
-                              let andx397 ← (do
+                            let condv837 ← ((do
+                              let andx807 ← (do
                               let x ← (pure fexpr)
                               let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                               pure (Value.bool b))
-                              let andp398 ← Clj.asBool andx397
-                              if andp398 then
+                              let andp808 ← Clj.asBool andx807
+                              if andp808 then
                                 (do
-                                  let andy399 ← (do
+                                  let andy809 ← (do
                               let a0 ← (pure context)
                               let a1 ← (pure (Value.kw "EVAL"))
                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                  let andq400 ← Clj.asBool andy399
-                                  pure (Value.bool andq400))
+                                  let andq810 ← Clj.asBool andy809
+                                  pure (Value.bool andq810))
                               else pure (Value.bool false)))
-                            let condb428 ← Clj.asBool condv427
-                            if condb428 then
+                            let condb838 ← Clj.asBool condv837
+                            if condb838 then
                               do
                                 let v ← (do
                                   let o ← (pure fexpr)
@@ -5954,41 +6556,41 @@ mutual
                                         Clj.nextV r)
                                       Clj.javaCountV a0)
                                     do
-                                      let mut s_429 := (← (do
+                                      let mut s_839 := (← (do
                                         let a0 ← (pure arglists)
                                         Clj.seqV a0))
                                       do
                                         let mut done4 := false
                                         while !done4 do
                                           do
-                                            let condv435 ← (do
-                                              let a0 ← (pure s_429)
+                                            let condv845 ← (do
+                                              let a0 ← (pure s_839)
                                               let a1 ← (pure Value.nil)
                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                            let condb436 ← Clj.asBool condv435
-                                            if condb436 then
+                                            let condb846 ← Clj.asBool condv845
+                                            if condb846 then
                                               do
-                                                let mut args_430 := (← (do
-                                                  let r ← (pure s_429)
+                                                let mut args_840 := (← (do
+                                                  let r ← (pure s_839)
                                                   Clj.firstV r))
                                                 do
-                                                  let condv431 ← (do
+                                                  let condv841 ← (do
                                                     let a0 ← (do
-                                                      let r ← (pure args_430)
+                                                      let r ← (pure args_840)
                                                       Clj.javaCountV r)
                                                     let a1 ← (pure arity)
                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                  let condb432 ← Clj.asBool condv431
-                                                  if condb432 then
+                                                  let condb842 ← Clj.asBool condv841
+                                                  if condb842 then
                                                     do
                                                       let primc ← (pure Value.nil)
                                                       do
-                                                        let condv433 ← (do
+                                                        let condv843 ← (do
                                                           let a0 ← (pure primc)
                                                           let a1 ← (pure Value.nil)
                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                        let condb434 ← Clj.asBool condv433
-                                                        if condb434 then
+                                                        let condb844 ← Clj.asBool condv843
+                                                        if condb844 then
                                                           do
                                                             let meta_ ← (do
                                                               let a0 ← (do
@@ -6004,40 +6606,40 @@ mutual
                                                             let _ ← (Clj.externalV "Java break")
                                                   else
                                                     do
-                                                      s_429 := (← (do
-                                                        let r ← (pure s_429)
+                                                      s_839 := (← (do
+                                                        let r ← (pure s_839)
                                                         Clj.nextV r))
                                                       pure ()
                                             else
                                               done4 := true
                                       do
-                                        let condv425 ← ((do
-                                          let andx405 ← ((do
-                                          let andx401 ← (do
+                                        let condv835 ← ((do
+                                          let andx815 ← ((do
+                                          let andx811 ← (do
                                           let x ← (pure fexpr)
                                           let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                           pure (Value.bool b))
-                                          let andp402 ← Clj.asBool andx401
-                                          if andp402 then
+                                          let andp812 ← Clj.asBool andx811
+                                          if andp812 then
                                             (do
-                                              let andy403 ← (do
+                                              let andy813 ← (do
                                           let a0 ← (do
                                             let a0 ← (pure form)
                                             Clj.javaCountV a0)
                                           let a1 ← (pure (Value.long 2))
                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                              let andq404 ← Clj.asBool andy403
-                                              pure (Value.bool andq404))
+                                              let andq814 ← Clj.asBool andy813
+                                              pure (Value.bool andq814))
                                           else pure (Value.bool false)))
-                                          let andp406 ← Clj.asBool andx405
-                                          if andp406 then
+                                          let andp816 ← Clj.asBool andx815
+                                          if andp816 then
                                             (do
-                                              let andy407 ← (pure (Value.bool false))
-                                              let andq408 ← Clj.asBool andy407
-                                              pure (Value.bool andq408))
+                                              let andy817 ← (pure (Value.bool false))
+                                              let andq818 ← Clj.asBool andy817
+                                              pure (Value.bool andq818))
                                           else pure (Value.bool false)))
-                                        let condb426 ← Clj.asBool condv425
-                                        if condb426 then
+                                        let condb836 ← Clj.asBool condv835
+                                        if condb836 then
                                           do
                                             let target ← (do
                                               let a0 ← (pure context)
@@ -6048,9 +6650,9 @@ mutual
                                             Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                         else
                                           do
-                                            let mut args_409 := (← (pure (Value.vec [])))
+                                            let mut args_819 := (← (pure (Value.vec [])))
                                             do
-                                              let mut s_410 := (← (do
+                                              let mut s_820 := (← (do
                                                 let a0 ← (do
                                                   let r ← (pure form)
                                                   Clj.nextV r)
@@ -6059,80 +6661,80 @@ mutual
                                                 let mut done3 := false
                                                 while !done3 do
                                                   do
-                                                    let condv411 ← (do
-                                                      let a0 ← (pure s_410)
+                                                    let condv821 ← (do
+                                                      let a0 ← (pure s_820)
                                                       let a1 ← (pure Value.nil)
                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                    let condb412 ← Clj.asBool condv411
-                                                    if condb412 then
+                                                    let condb822 ← Clj.asBool condv821
+                                                    if condb822 then
                                                       do
-                                                        args_409 := (← (do
-                                                          let r ← (pure args_409)
+                                                        args_819 := (← (do
+                                                          let r ← (pure args_819)
                                                           let a0 ← (do
                                                             let a0 ← (pure context)
                                                             let a1 ← (do
-                                                              let r ← (pure s_410)
+                                                              let r ← (pure s_820)
                                                               Clj.firstV r)
                                                             Compiler_analyze_2 call [a0, a1])
                                                           Clj.conjV r a0))
                                                         do
-                                                          s_410 := (← (do
-                                                            let r ← (pure s_410)
+                                                          s_820 := (← (do
+                                                            let r ← (pure s_820)
                                                             Clj.nextV r))
                                                           pure ()
                                                     else
                                                       done3 := true
                                               do
-                                                let condv421 ← (do
+                                                let condv831 ← (do
                                                   let x ← (pure fexpr)
                                                   let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                   pure (Value.bool b))
-                                                let condb422 ← Clj.asBool condv421
-                                                if condb422 then
+                                                let condb832 ← Clj.asBool condv831
+                                                if condb832 then
                                                   do
-                                                    let condv423 ← (do
+                                                    let condv833 ← (do
                                                       let a0 ← (do
-                                                        let a0 ← (pure args_409)
+                                                        let a0 ← (pure args_819)
                                                         Clj.javaCountV a0)
                                                       let a1 ← (pure (Value.long 0))
                                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                                    let condb424 ← Clj.asBool condv423
-                                                    if condb424 then
+                                                    let condb834 ← Clj.asBool condv833
+                                                    if condb834 then
                                                       pure fexpr
                                                     else
                                                       Clj.externalV "Java throw at line None"
                                                 else
                                                   do
-                                                    let condv413 ← (do
+                                                    let condv823 ← (do
                                                       let x ← (pure fexpr)
                                                       let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                       pure (Value.bool b))
-                                                    let condb414 ← Clj.asBool condv413
-                                                    if condb414 then
+                                                    let condb824 ← Clj.asBool condv823
+                                                    if condb824 then
                                                       do
                                                         let qmexpr ← (pure fexpr)
                                                         do
-                                                          let condv419 ← ((do
-                                                            let andx415 ← (do
+                                                          let condv829 ← ((do
+                                                            let andx825 ← (do
                                                             let a0 ← (do
                                                               let o ← (pure qmexpr)
                                                               Clj.jfield o "kind")
                                                             let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                            let andp416 ← Clj.asBool andx415
-                                                            if andp416 then
+                                                            let andp826 ← Clj.asBool andx825
+                                                            if andp826 then
                                                               (do
-                                                                let andy417 ← (do
+                                                                let andy827 ← (do
                                                             let a0 ← (do
-                                                              let a0 ← (pure args_409)
+                                                              let a0 ← (pure args_819)
                                                               Clj.javaCountV a0)
                                                             let a1 ← (pure (Value.long 0))
                                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                let andq418 ← Clj.asBool andy417
-                                                                pure (Value.bool andq418))
+                                                                let andq828 ← Clj.asBool andy827
+                                                                pure (Value.bool andq828))
                                                             else pure (Value.bool false)))
-                                                          let condb420 ← Clj.asBool condv419
-                                                          if condb420 then
+                                                          let condb830 ← Clj.asBool condv829
+                                                          if condb830 then
                                                             Clj.externalV "Java throw at line None"
                                                           else
                                                             do
@@ -6144,7 +6746,7 @@ mutual
                                                               let a3 ← (pure (Value.long 0))
                                                               let a4 ← (pure Value.nil)
                                                               let a5 ← (pure tailPosition)
-                                                              let a6 ← (pure args_409)
+                                                              let a6 ← (pure args_819)
                                                               Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                     else
                                                       do
@@ -6155,38 +6757,38 @@ mutual
                                                         let a2 ← (pure (Value.long 0))
                                                         let a3 ← (pure Value.nil)
                                                         let a4 ← (pure fexpr)
-                                                        let a5 ← (pure args_409)
+                                                        let a5 ← (pure args_819)
                                                         let a6 ← (pure tailPosition)
                                                         InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                             else
                               do
-                                let condv425 ← ((do
-                                  let andx405 ← ((do
-                                  let andx401 ← (do
+                                let condv835 ← ((do
+                                  let andx815 ← ((do
+                                  let andx811 ← (do
                                   let x ← (pure fexpr)
                                   let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                   pure (Value.bool b))
-                                  let andp402 ← Clj.asBool andx401
-                                  if andp402 then
+                                  let andp812 ← Clj.asBool andx811
+                                  if andp812 then
                                     (do
-                                      let andy403 ← (do
+                                      let andy813 ← (do
                                   let a0 ← (do
                                     let a0 ← (pure form)
                                     Clj.javaCountV a0)
                                   let a1 ← (pure (Value.long 2))
                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                      let andq404 ← Clj.asBool andy403
-                                      pure (Value.bool andq404))
+                                      let andq814 ← Clj.asBool andy813
+                                      pure (Value.bool andq814))
                                   else pure (Value.bool false)))
-                                  let andp406 ← Clj.asBool andx405
-                                  if andp406 then
+                                  let andp816 ← Clj.asBool andx815
+                                  if andp816 then
                                     (do
-                                      let andy407 ← (pure (Value.bool false))
-                                      let andq408 ← Clj.asBool andy407
-                                      pure (Value.bool andq408))
+                                      let andy817 ← (pure (Value.bool false))
+                                      let andq818 ← Clj.asBool andy817
+                                      pure (Value.bool andq818))
                                   else pure (Value.bool false)))
-                                let condb426 ← Clj.asBool condv425
-                                if condb426 then
+                                let condb836 ← Clj.asBool condv835
+                                if condb836 then
                                   do
                                     let target ← (do
                                       let a0 ← (pure context)
@@ -6197,9 +6799,9 @@ mutual
                                     Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                 else
                                   do
-                                    let mut args_409 := (← (pure (Value.vec [])))
+                                    let mut args_819 := (← (pure (Value.vec [])))
                                     do
-                                      let mut s_410 := (← (do
+                                      let mut s_820 := (← (do
                                         let a0 ← (do
                                           let r ← (pure form)
                                           Clj.nextV r)
@@ -6208,80 +6810,80 @@ mutual
                                         let mut done3 := false
                                         while !done3 do
                                           do
-                                            let condv411 ← (do
-                                              let a0 ← (pure s_410)
+                                            let condv821 ← (do
+                                              let a0 ← (pure s_820)
                                               let a1 ← (pure Value.nil)
                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                            let condb412 ← Clj.asBool condv411
-                                            if condb412 then
+                                            let condb822 ← Clj.asBool condv821
+                                            if condb822 then
                                               do
-                                                args_409 := (← (do
-                                                  let r ← (pure args_409)
+                                                args_819 := (← (do
+                                                  let r ← (pure args_819)
                                                   let a0 ← (do
                                                     let a0 ← (pure context)
                                                     let a1 ← (do
-                                                      let r ← (pure s_410)
+                                                      let r ← (pure s_820)
                                                       Clj.firstV r)
                                                     Compiler_analyze_2 call [a0, a1])
                                                   Clj.conjV r a0))
                                                 do
-                                                  s_410 := (← (do
-                                                    let r ← (pure s_410)
+                                                  s_820 := (← (do
+                                                    let r ← (pure s_820)
                                                     Clj.nextV r))
                                                   pure ()
                                             else
                                               done3 := true
                                       do
-                                        let condv421 ← (do
+                                        let condv831 ← (do
                                           let x ← (pure fexpr)
                                           let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                           pure (Value.bool b))
-                                        let condb422 ← Clj.asBool condv421
-                                        if condb422 then
+                                        let condb832 ← Clj.asBool condv831
+                                        if condb832 then
                                           do
-                                            let condv423 ← (do
+                                            let condv833 ← (do
                                               let a0 ← (do
-                                                let a0 ← (pure args_409)
+                                                let a0 ← (pure args_819)
                                                 Clj.javaCountV a0)
                                               let a1 ← (pure (Value.long 0))
                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                            let condb424 ← Clj.asBool condv423
-                                            if condb424 then
+                                            let condb834 ← Clj.asBool condv833
+                                            if condb834 then
                                               pure fexpr
                                             else
                                               Clj.externalV "Java throw at line None"
                                         else
                                           do
-                                            let condv413 ← (do
+                                            let condv823 ← (do
                                               let x ← (pure fexpr)
                                               let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                               pure (Value.bool b))
-                                            let condb414 ← Clj.asBool condv413
-                                            if condb414 then
+                                            let condb824 ← Clj.asBool condv823
+                                            if condb824 then
                                               do
                                                 let qmexpr ← (pure fexpr)
                                                 do
-                                                  let condv419 ← ((do
-                                                    let andx415 ← (do
+                                                  let condv829 ← ((do
+                                                    let andx825 ← (do
                                                     let a0 ← (do
                                                       let o ← (pure qmexpr)
                                                       Clj.jfield o "kind")
                                                     let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                    let andp416 ← Clj.asBool andx415
-                                                    if andp416 then
+                                                    let andp826 ← Clj.asBool andx825
+                                                    if andp826 then
                                                       (do
-                                                        let andy417 ← (do
+                                                        let andy827 ← (do
                                                     let a0 ← (do
-                                                      let a0 ← (pure args_409)
+                                                      let a0 ← (pure args_819)
                                                       Clj.javaCountV a0)
                                                     let a1 ← (pure (Value.long 0))
                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                        let andq418 ← Clj.asBool andy417
-                                                        pure (Value.bool andq418))
+                                                        let andq828 ← Clj.asBool andy827
+                                                        pure (Value.bool andq828))
                                                     else pure (Value.bool false)))
-                                                  let condb420 ← Clj.asBool condv419
-                                                  if condb420 then
+                                                  let condb830 ← Clj.asBool condv829
+                                                  if condb830 then
                                                     Clj.externalV "Java throw at line None"
                                                   else
                                                     do
@@ -6293,7 +6895,7 @@ mutual
                                                       let a3 ← (pure (Value.long 0))
                                                       let a4 ← (pure Value.nil)
                                                       let a5 ← (pure tailPosition)
-                                                      let a6 ← (pure args_409)
+                                                      let a6 ← (pure args_819)
                                                       Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                             else
                                               do
@@ -6304,54 +6906,54 @@ mutual
                                                 let a2 ← (pure (Value.long 0))
                                                 let a3 ← (pure Value.nil)
                                                 let a4 ← (pure fexpr)
-                                                let a5 ← (pure args_409)
+                                                let a5 ← (pure args_819)
                                                 let a6 ← (pure tailPosition)
                                                 InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
               else
                 do
-                  let condv437 ← ((do
-                    let andx393 ← ((do
-                    let andx389 ← (do
+                  let condv847 ← ((do
+                    let andx803 ← ((do
+                    let andx799 ← (do
                     let a0 ← (pure (Value.bool false))
                     pure (Value.bool (Clj.truthy a0)))
-                    let andp390 ← Clj.asBool andx389
-                    if andp390 then
+                    let andp800 ← Clj.asBool andx799
+                    if andp800 then
                       (do
-                        let andy391 ← (do
+                        let andy801 ← (do
                     let x ← (pure fexpr)
                     let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                     pure (Value.bool b))
-                        let andq392 ← Clj.asBool andy391
-                        pure (Value.bool andq392))
+                        let andq802 ← Clj.asBool andy801
+                        pure (Value.bool andq802))
                     else pure (Value.bool false)))
-                    let andp394 ← Clj.asBool andx393
-                    if andp394 then
+                    let andp804 ← Clj.asBool andx803
+                    if andp804 then
                       (do
-                        let andy395 ← (do
+                        let andy805 ← (do
                     let a0 ← (pure context)
                     let a1 ← (pure (Value.kw "EVAL"))
                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                        let andq396 ← Clj.asBool andy395
-                        pure (Value.bool andq396))
+                        let andq806 ← Clj.asBool andy805
+                        pure (Value.bool andq806))
                     else pure (Value.bool false)))
-                  let condb438 ← Clj.asBool condv437
-                  if condb438 then
+                  let condb848 ← Clj.asBool condv847
+                  if condb848 then
                     do
                       let v ← (do
                         let o ← (pure fexpr)
                         Clj.jfield o "var")
                       do
-                        let condv443 ← ((do
-                          let andx439 ← (do
+                        let condv853 ← ((do
+                          let andx849 ← (do
                           let x ← (do
                             let r ← (pure v)
                             call r "isDynamic" [])
                           let b ← Clj.asBool x
                           pure (Value.bool (!b)))
-                          let andp440 ← Clj.asBool andx439
-                          if andp440 then
+                          let andp850 ← Clj.asBool andx849
+                          if andp850 then
                             (do
-                              let andy441 ← (do
+                              let andy851 ← (do
                           let x ← (do
                             let a0 ← (do
                               let a0 ← (do
@@ -6363,11 +6965,11 @@ mutual
                             pure (Value.bool (Clj.truthy a0)))
                           let b ← Clj.asBool x
                           pure (Value.bool (!b)))
-                              let andq442 ← Clj.asBool andy441
-                              pure (Value.bool andq442))
+                              let andq852 ← Clj.asBool andy851
+                              pure (Value.bool andq852))
                           else pure (Value.bool false)))
-                        let condb444 ← Clj.asBool condv443
-                        if condb444 then
+                        let condb854 ← Clj.asBool condv853
+                        if condb854 then
                           do
                             let formtag ← (pure Value.nil)
                             do
@@ -6398,53 +7000,53 @@ mutual
                                           let a0 ← (pure form)
                                           Clj.nextV a0)
                                         let a2 ← ((do
-                                          let condx447 ← (do
+                                          let condx857 ← (do
                                           let a0 ← (pure formtag)
                                           let a1 ← (pure Value.nil)
                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                          let condp448 ← Clj.asBool condx447
-                                          if condp448 then
+                                          let condp858 ← Clj.asBool condx857
+                                          if condp858 then
                                             pure formtag
                                           else
                                             (do
-                                              let condx445 ← (do
+                                              let condx855 ← (do
                                               let a0 ← (pure sigtag)
                                               let a1 ← (pure Value.nil)
                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                              let condp446 ← Clj.asBool condx445
-                                              if condp446 then
+                                              let condp856 ← Clj.asBool condx855
+                                              if condp856 then
                                                 pure sigtag
                                               else
                                                 pure vtag)))
                                         let a3 ← (pure tailPosition)
                                         Clj.externalV "unmodeled static: clojure.lang.Compiler.StaticInvokeExpr/parse")
                                       do
-                                        let condv449 ← (do
+                                        let condv859 ← (do
                                           let a0 ← (pure ret)
                                           let a1 ← (pure Value.nil)
                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                        let condb450 ← Clj.asBool condv449
-                                        if condb450 then
+                                        let condb860 ← Clj.asBool condv859
+                                        if condb860 then
                                           pure ret
                                         else
                                           do
-                                            let condv427 ← ((do
-                                              let andx397 ← (do
+                                            let condv837 ← ((do
+                                              let andx807 ← (do
                                               let x ← (pure fexpr)
                                               let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                                               pure (Value.bool b))
-                                              let andp398 ← Clj.asBool andx397
-                                              if andp398 then
+                                              let andp808 ← Clj.asBool andx807
+                                              if andp808 then
                                                 (do
-                                                  let andy399 ← (do
+                                                  let andy809 ← (do
                                               let a0 ← (pure context)
                                               let a1 ← (pure (Value.kw "EVAL"))
                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                  let andq400 ← Clj.asBool andy399
-                                                  pure (Value.bool andq400))
+                                                  let andq810 ← Clj.asBool andy809
+                                                  pure (Value.bool andq810))
                                               else pure (Value.bool false)))
-                                            let condb428 ← Clj.asBool condv427
-                                            if condb428 then
+                                            let condb838 ← Clj.asBool condv837
+                                            if condb838 then
                                               do
                                                 let v ← (do
                                                   let o ← (pure fexpr)
@@ -6461,41 +7063,41 @@ mutual
                                                         Clj.nextV r)
                                                       Clj.javaCountV a0)
                                                     do
-                                                      let mut s_429 := (← (do
+                                                      let mut s_839 := (← (do
                                                         let a0 ← (pure arglists)
                                                         Clj.seqV a0))
                                                       do
                                                         let mut done4 := false
                                                         while !done4 do
                                                           do
-                                                            let condv435 ← (do
-                                                              let a0 ← (pure s_429)
+                                                            let condv845 ← (do
+                                                              let a0 ← (pure s_839)
                                                               let a1 ← (pure Value.nil)
                                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                            let condb436 ← Clj.asBool condv435
-                                                            if condb436 then
+                                                            let condb846 ← Clj.asBool condv845
+                                                            if condb846 then
                                                               do
-                                                                let mut args_430 := (← (do
-                                                                  let r ← (pure s_429)
+                                                                let mut args_840 := (← (do
+                                                                  let r ← (pure s_839)
                                                                   Clj.firstV r))
                                                                 do
-                                                                  let condv431 ← (do
+                                                                  let condv841 ← (do
                                                                     let a0 ← (do
-                                                                      let r ← (pure args_430)
+                                                                      let r ← (pure args_840)
                                                                       Clj.javaCountV r)
                                                                     let a1 ← (pure arity)
                                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                  let condb432 ← Clj.asBool condv431
-                                                                  if condb432 then
+                                                                  let condb842 ← Clj.asBool condv841
+                                                                  if condb842 then
                                                                     do
                                                                       let primc ← (pure Value.nil)
                                                                       do
-                                                                        let condv433 ← (do
+                                                                        let condv843 ← (do
                                                                           let a0 ← (pure primc)
                                                                           let a1 ← (pure Value.nil)
                                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                        let condb434 ← Clj.asBool condv433
-                                                                        if condb434 then
+                                                                        let condb844 ← Clj.asBool condv843
+                                                                        if condb844 then
                                                                           do
                                                                             let meta_ ← (do
                                                                               let a0 ← (do
@@ -6511,40 +7113,40 @@ mutual
                                                                             let _ ← (Clj.externalV "Java break")
                                                                   else
                                                                     do
-                                                                      s_429 := (← (do
-                                                                        let r ← (pure s_429)
+                                                                      s_839 := (← (do
+                                                                        let r ← (pure s_839)
                                                                         Clj.nextV r))
                                                                       pure ()
                                                             else
                                                               done4 := true
                                                       do
-                                                        let condv425 ← ((do
-                                                          let andx405 ← ((do
-                                                          let andx401 ← (do
+                                                        let condv835 ← ((do
+                                                          let andx815 ← ((do
+                                                          let andx811 ← (do
                                                           let x ← (pure fexpr)
                                                           let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                                           pure (Value.bool b))
-                                                          let andp402 ← Clj.asBool andx401
-                                                          if andp402 then
+                                                          let andp812 ← Clj.asBool andx811
+                                                          if andp812 then
                                                             (do
-                                                              let andy403 ← (do
+                                                              let andy813 ← (do
                                                           let a0 ← (do
                                                             let a0 ← (pure form)
                                                             Clj.javaCountV a0)
                                                           let a1 ← (pure (Value.long 2))
                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                              let andq404 ← Clj.asBool andy403
-                                                              pure (Value.bool andq404))
+                                                              let andq814 ← Clj.asBool andy813
+                                                              pure (Value.bool andq814))
                                                           else pure (Value.bool false)))
-                                                          let andp406 ← Clj.asBool andx405
-                                                          if andp406 then
+                                                          let andp816 ← Clj.asBool andx815
+                                                          if andp816 then
                                                             (do
-                                                              let andy407 ← (pure (Value.bool false))
-                                                              let andq408 ← Clj.asBool andy407
-                                                              pure (Value.bool andq408))
+                                                              let andy817 ← (pure (Value.bool false))
+                                                              let andq818 ← Clj.asBool andy817
+                                                              pure (Value.bool andq818))
                                                           else pure (Value.bool false)))
-                                                        let condb426 ← Clj.asBool condv425
-                                                        if condb426 then
+                                                        let condb836 ← Clj.asBool condv835
+                                                        if condb836 then
                                                           do
                                                             let target ← (do
                                                               let a0 ← (pure context)
@@ -6555,9 +7157,9 @@ mutual
                                                             Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                                         else
                                                           do
-                                                            let mut args_409 := (← (pure (Value.vec [])))
+                                                            let mut args_819 := (← (pure (Value.vec [])))
                                                             do
-                                                              let mut s_410 := (← (do
+                                                              let mut s_820 := (← (do
                                                                 let a0 ← (do
                                                                   let r ← (pure form)
                                                                   Clj.nextV r)
@@ -6566,80 +7168,80 @@ mutual
                                                                 let mut done3 := false
                                                                 while !done3 do
                                                                   do
-                                                                    let condv411 ← (do
-                                                                      let a0 ← (pure s_410)
+                                                                    let condv821 ← (do
+                                                                      let a0 ← (pure s_820)
                                                                       let a1 ← (pure Value.nil)
                                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                    let condb412 ← Clj.asBool condv411
-                                                                    if condb412 then
+                                                                    let condb822 ← Clj.asBool condv821
+                                                                    if condb822 then
                                                                       do
-                                                                        args_409 := (← (do
-                                                                          let r ← (pure args_409)
+                                                                        args_819 := (← (do
+                                                                          let r ← (pure args_819)
                                                                           let a0 ← (do
                                                                             let a0 ← (pure context)
                                                                             let a1 ← (do
-                                                                              let r ← (pure s_410)
+                                                                              let r ← (pure s_820)
                                                                               Clj.firstV r)
                                                                             Compiler_analyze_2 call [a0, a1])
                                                                           Clj.conjV r a0))
                                                                         do
-                                                                          s_410 := (← (do
-                                                                            let r ← (pure s_410)
+                                                                          s_820 := (← (do
+                                                                            let r ← (pure s_820)
                                                                             Clj.nextV r))
                                                                           pure ()
                                                                     else
                                                                       done3 := true
                                                               do
-                                                                let condv421 ← (do
+                                                                let condv831 ← (do
                                                                   let x ← (pure fexpr)
                                                                   let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                                   pure (Value.bool b))
-                                                                let condb422 ← Clj.asBool condv421
-                                                                if condb422 then
+                                                                let condb832 ← Clj.asBool condv831
+                                                                if condb832 then
                                                                   do
-                                                                    let condv423 ← (do
+                                                                    let condv833 ← (do
                                                                       let a0 ← (do
-                                                                        let a0 ← (pure args_409)
+                                                                        let a0 ← (pure args_819)
                                                                         Clj.javaCountV a0)
                                                                       let a1 ← (pure (Value.long 0))
                                                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                    let condb424 ← Clj.asBool condv423
-                                                                    if condb424 then
+                                                                    let condb834 ← Clj.asBool condv833
+                                                                    if condb834 then
                                                                       pure fexpr
                                                                     else
                                                                       Clj.externalV "Java throw at line None"
                                                                 else
                                                                   do
-                                                                    let condv413 ← (do
+                                                                    let condv823 ← (do
                                                                       let x ← (pure fexpr)
                                                                       let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                                       pure (Value.bool b))
-                                                                    let condb414 ← Clj.asBool condv413
-                                                                    if condb414 then
+                                                                    let condb824 ← Clj.asBool condv823
+                                                                    if condb824 then
                                                                       do
                                                                         let qmexpr ← (pure fexpr)
                                                                         do
-                                                                          let condv419 ← ((do
-                                                                            let andx415 ← (do
+                                                                          let condv829 ← ((do
+                                                                            let andx825 ← (do
                                                                             let a0 ← (do
                                                                               let o ← (pure qmexpr)
                                                                               Clj.jfield o "kind")
                                                                             let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                            let andp416 ← Clj.asBool andx415
-                                                                            if andp416 then
+                                                                            let andp826 ← Clj.asBool andx825
+                                                                            if andp826 then
                                                                               (do
-                                                                                let andy417 ← (do
+                                                                                let andy827 ← (do
                                                                             let a0 ← (do
-                                                                              let a0 ← (pure args_409)
+                                                                              let a0 ← (pure args_819)
                                                                               Clj.javaCountV a0)
                                                                             let a1 ← (pure (Value.long 0))
                                                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                let andq418 ← Clj.asBool andy417
-                                                                                pure (Value.bool andq418))
+                                                                                let andq828 ← Clj.asBool andy827
+                                                                                pure (Value.bool andq828))
                                                                             else pure (Value.bool false)))
-                                                                          let condb420 ← Clj.asBool condv419
-                                                                          if condb420 then
+                                                                          let condb830 ← Clj.asBool condv829
+                                                                          if condb830 then
                                                                             Clj.externalV "Java throw at line None"
                                                                           else
                                                                             do
@@ -6651,7 +7253,7 @@ mutual
                                                                               let a3 ← (pure (Value.long 0))
                                                                               let a4 ← (pure Value.nil)
                                                                               let a5 ← (pure tailPosition)
-                                                                              let a6 ← (pure args_409)
+                                                                              let a6 ← (pure args_819)
                                                                               Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                                     else
                                                                       do
@@ -6662,38 +7264,38 @@ mutual
                                                                         let a2 ← (pure (Value.long 0))
                                                                         let a3 ← (pure Value.nil)
                                                                         let a4 ← (pure fexpr)
-                                                                        let a5 ← (pure args_409)
+                                                                        let a5 ← (pure args_819)
                                                                         let a6 ← (pure tailPosition)
                                                                         InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                                             else
                                               do
-                                                let condv425 ← ((do
-                                                  let andx405 ← ((do
-                                                  let andx401 ← (do
+                                                let condv835 ← ((do
+                                                  let andx815 ← ((do
+                                                  let andx811 ← (do
                                                   let x ← (pure fexpr)
                                                   let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                                   pure (Value.bool b))
-                                                  let andp402 ← Clj.asBool andx401
-                                                  if andp402 then
+                                                  let andp812 ← Clj.asBool andx811
+                                                  if andp812 then
                                                     (do
-                                                      let andy403 ← (do
+                                                      let andy813 ← (do
                                                   let a0 ← (do
                                                     let a0 ← (pure form)
                                                     Clj.javaCountV a0)
                                                   let a1 ← (pure (Value.long 2))
                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                      let andq404 ← Clj.asBool andy403
-                                                      pure (Value.bool andq404))
+                                                      let andq814 ← Clj.asBool andy813
+                                                      pure (Value.bool andq814))
                                                   else pure (Value.bool false)))
-                                                  let andp406 ← Clj.asBool andx405
-                                                  if andp406 then
+                                                  let andp816 ← Clj.asBool andx815
+                                                  if andp816 then
                                                     (do
-                                                      let andy407 ← (pure (Value.bool false))
-                                                      let andq408 ← Clj.asBool andy407
-                                                      pure (Value.bool andq408))
+                                                      let andy817 ← (pure (Value.bool false))
+                                                      let andq818 ← Clj.asBool andy817
+                                                      pure (Value.bool andq818))
                                                   else pure (Value.bool false)))
-                                                let condb426 ← Clj.asBool condv425
-                                                if condb426 then
+                                                let condb836 ← Clj.asBool condv835
+                                                if condb836 then
                                                   do
                                                     let target ← (do
                                                       let a0 ← (pure context)
@@ -6704,9 +7306,9 @@ mutual
                                                     Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                                 else
                                                   do
-                                                    let mut args_409 := (← (pure (Value.vec [])))
+                                                    let mut args_819 := (← (pure (Value.vec [])))
                                                     do
-                                                      let mut s_410 := (← (do
+                                                      let mut s_820 := (← (do
                                                         let a0 ← (do
                                                           let r ← (pure form)
                                                           Clj.nextV r)
@@ -6715,80 +7317,80 @@ mutual
                                                         let mut done3 := false
                                                         while !done3 do
                                                           do
-                                                            let condv411 ← (do
-                                                              let a0 ← (pure s_410)
+                                                            let condv821 ← (do
+                                                              let a0 ← (pure s_820)
                                                               let a1 ← (pure Value.nil)
                                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                            let condb412 ← Clj.asBool condv411
-                                                            if condb412 then
+                                                            let condb822 ← Clj.asBool condv821
+                                                            if condb822 then
                                                               do
-                                                                args_409 := (← (do
-                                                                  let r ← (pure args_409)
+                                                                args_819 := (← (do
+                                                                  let r ← (pure args_819)
                                                                   let a0 ← (do
                                                                     let a0 ← (pure context)
                                                                     let a1 ← (do
-                                                                      let r ← (pure s_410)
+                                                                      let r ← (pure s_820)
                                                                       Clj.firstV r)
                                                                     Compiler_analyze_2 call [a0, a1])
                                                                   Clj.conjV r a0))
                                                                 do
-                                                                  s_410 := (← (do
-                                                                    let r ← (pure s_410)
+                                                                  s_820 := (← (do
+                                                                    let r ← (pure s_820)
                                                                     Clj.nextV r))
                                                                   pure ()
                                                             else
                                                               done3 := true
                                                       do
-                                                        let condv421 ← (do
+                                                        let condv831 ← (do
                                                           let x ← (pure fexpr)
                                                           let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                           pure (Value.bool b))
-                                                        let condb422 ← Clj.asBool condv421
-                                                        if condb422 then
+                                                        let condb832 ← Clj.asBool condv831
+                                                        if condb832 then
                                                           do
-                                                            let condv423 ← (do
+                                                            let condv833 ← (do
                                                               let a0 ← (do
-                                                                let a0 ← (pure args_409)
+                                                                let a0 ← (pure args_819)
                                                                 Clj.javaCountV a0)
                                                               let a1 ← (pure (Value.long 0))
                                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                                            let condb424 ← Clj.asBool condv423
-                                                            if condb424 then
+                                                            let condb834 ← Clj.asBool condv833
+                                                            if condb834 then
                                                               pure fexpr
                                                             else
                                                               Clj.externalV "Java throw at line None"
                                                         else
                                                           do
-                                                            let condv413 ← (do
+                                                            let condv823 ← (do
                                                               let x ← (pure fexpr)
                                                               let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                               pure (Value.bool b))
-                                                            let condb414 ← Clj.asBool condv413
-                                                            if condb414 then
+                                                            let condb824 ← Clj.asBool condv823
+                                                            if condb824 then
                                                               do
                                                                 let qmexpr ← (pure fexpr)
                                                                 do
-                                                                  let condv419 ← ((do
-                                                                    let andx415 ← (do
+                                                                  let condv829 ← ((do
+                                                                    let andx825 ← (do
                                                                     let a0 ← (do
                                                                       let o ← (pure qmexpr)
                                                                       Clj.jfield o "kind")
                                                                     let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                    let andp416 ← Clj.asBool andx415
-                                                                    if andp416 then
+                                                                    let andp826 ← Clj.asBool andx825
+                                                                    if andp826 then
                                                                       (do
-                                                                        let andy417 ← (do
+                                                                        let andy827 ← (do
                                                                     let a0 ← (do
-                                                                      let a0 ← (pure args_409)
+                                                                      let a0 ← (pure args_819)
                                                                       Clj.javaCountV a0)
                                                                     let a1 ← (pure (Value.long 0))
                                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                        let andq418 ← Clj.asBool andy417
-                                                                        pure (Value.bool andq418))
+                                                                        let andq828 ← Clj.asBool andy827
+                                                                        pure (Value.bool andq828))
                                                                     else pure (Value.bool false)))
-                                                                  let condb420 ← Clj.asBool condv419
-                                                                  if condb420 then
+                                                                  let condb830 ← Clj.asBool condv829
+                                                                  if condb830 then
                                                                     Clj.externalV "Java throw at line None"
                                                                   else
                                                                     do
@@ -6800,7 +7402,7 @@ mutual
                                                                       let a3 ← (pure (Value.long 0))
                                                                       let a4 ← (pure Value.nil)
                                                                       let a5 ← (pure tailPosition)
-                                                                      let a6 ← (pure args_409)
+                                                                      let a6 ← (pure args_819)
                                                                       Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                             else
                                                               do
@@ -6811,28 +7413,28 @@ mutual
                                                                 let a2 ← (pure (Value.long 0))
                                                                 let a3 ← (pure Value.nil)
                                                                 let a4 ← (pure fexpr)
-                                                                let a5 ← (pure args_409)
+                                                                let a5 ← (pure args_819)
                                                                 let a6 ← (pure tailPosition)
                                                                 InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                         else
                           do
-                            let condv427 ← ((do
-                              let andx397 ← (do
+                            let condv837 ← ((do
+                              let andx807 ← (do
                               let x ← (pure fexpr)
                               let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                               pure (Value.bool b))
-                              let andp398 ← Clj.asBool andx397
-                              if andp398 then
+                              let andp808 ← Clj.asBool andx807
+                              if andp808 then
                                 (do
-                                  let andy399 ← (do
+                                  let andy809 ← (do
                               let a0 ← (pure context)
                               let a1 ← (pure (Value.kw "EVAL"))
                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                  let andq400 ← Clj.asBool andy399
-                                  pure (Value.bool andq400))
+                                  let andq810 ← Clj.asBool andy809
+                                  pure (Value.bool andq810))
                               else pure (Value.bool false)))
-                            let condb428 ← Clj.asBool condv427
-                            if condb428 then
+                            let condb838 ← Clj.asBool condv837
+                            if condb838 then
                               do
                                 let v ← (do
                                   let o ← (pure fexpr)
@@ -6849,41 +7451,41 @@ mutual
                                         Clj.nextV r)
                                       Clj.javaCountV a0)
                                     do
-                                      let mut s_429 := (← (do
+                                      let mut s_839 := (← (do
                                         let a0 ← (pure arglists)
                                         Clj.seqV a0))
                                       do
                                         let mut done4 := false
                                         while !done4 do
                                           do
-                                            let condv435 ← (do
-                                              let a0 ← (pure s_429)
+                                            let condv845 ← (do
+                                              let a0 ← (pure s_839)
                                               let a1 ← (pure Value.nil)
                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                            let condb436 ← Clj.asBool condv435
-                                            if condb436 then
+                                            let condb846 ← Clj.asBool condv845
+                                            if condb846 then
                                               do
-                                                let mut args_430 := (← (do
-                                                  let r ← (pure s_429)
+                                                let mut args_840 := (← (do
+                                                  let r ← (pure s_839)
                                                   Clj.firstV r))
                                                 do
-                                                  let condv431 ← (do
+                                                  let condv841 ← (do
                                                     let a0 ← (do
-                                                      let r ← (pure args_430)
+                                                      let r ← (pure args_840)
                                                       Clj.javaCountV r)
                                                     let a1 ← (pure arity)
                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                  let condb432 ← Clj.asBool condv431
-                                                  if condb432 then
+                                                  let condb842 ← Clj.asBool condv841
+                                                  if condb842 then
                                                     do
                                                       let primc ← (pure Value.nil)
                                                       do
-                                                        let condv433 ← (do
+                                                        let condv843 ← (do
                                                           let a0 ← (pure primc)
                                                           let a1 ← (pure Value.nil)
                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                        let condb434 ← Clj.asBool condv433
-                                                        if condb434 then
+                                                        let condb844 ← Clj.asBool condv843
+                                                        if condb844 then
                                                           do
                                                             let meta_ ← (do
                                                               let a0 ← (do
@@ -6899,40 +7501,40 @@ mutual
                                                             let _ ← (Clj.externalV "Java break")
                                                   else
                                                     do
-                                                      s_429 := (← (do
-                                                        let r ← (pure s_429)
+                                                      s_839 := (← (do
+                                                        let r ← (pure s_839)
                                                         Clj.nextV r))
                                                       pure ()
                                             else
                                               done4 := true
                                       do
-                                        let condv425 ← ((do
-                                          let andx405 ← ((do
-                                          let andx401 ← (do
+                                        let condv835 ← ((do
+                                          let andx815 ← ((do
+                                          let andx811 ← (do
                                           let x ← (pure fexpr)
                                           let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                           pure (Value.bool b))
-                                          let andp402 ← Clj.asBool andx401
-                                          if andp402 then
+                                          let andp812 ← Clj.asBool andx811
+                                          if andp812 then
                                             (do
-                                              let andy403 ← (do
+                                              let andy813 ← (do
                                           let a0 ← (do
                                             let a0 ← (pure form)
                                             Clj.javaCountV a0)
                                           let a1 ← (pure (Value.long 2))
                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                              let andq404 ← Clj.asBool andy403
-                                              pure (Value.bool andq404))
+                                              let andq814 ← Clj.asBool andy813
+                                              pure (Value.bool andq814))
                                           else pure (Value.bool false)))
-                                          let andp406 ← Clj.asBool andx405
-                                          if andp406 then
+                                          let andp816 ← Clj.asBool andx815
+                                          if andp816 then
                                             (do
-                                              let andy407 ← (pure (Value.bool false))
-                                              let andq408 ← Clj.asBool andy407
-                                              pure (Value.bool andq408))
+                                              let andy817 ← (pure (Value.bool false))
+                                              let andq818 ← Clj.asBool andy817
+                                              pure (Value.bool andq818))
                                           else pure (Value.bool false)))
-                                        let condb426 ← Clj.asBool condv425
-                                        if condb426 then
+                                        let condb836 ← Clj.asBool condv835
+                                        if condb836 then
                                           do
                                             let target ← (do
                                               let a0 ← (pure context)
@@ -6943,9 +7545,9 @@ mutual
                                             Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                         else
                                           do
-                                            let mut args_409 := (← (pure (Value.vec [])))
+                                            let mut args_819 := (← (pure (Value.vec [])))
                                             do
-                                              let mut s_410 := (← (do
+                                              let mut s_820 := (← (do
                                                 let a0 ← (do
                                                   let r ← (pure form)
                                                   Clj.nextV r)
@@ -6954,80 +7556,80 @@ mutual
                                                 let mut done3 := false
                                                 while !done3 do
                                                   do
-                                                    let condv411 ← (do
-                                                      let a0 ← (pure s_410)
+                                                    let condv821 ← (do
+                                                      let a0 ← (pure s_820)
                                                       let a1 ← (pure Value.nil)
                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                    let condb412 ← Clj.asBool condv411
-                                                    if condb412 then
+                                                    let condb822 ← Clj.asBool condv821
+                                                    if condb822 then
                                                       do
-                                                        args_409 := (← (do
-                                                          let r ← (pure args_409)
+                                                        args_819 := (← (do
+                                                          let r ← (pure args_819)
                                                           let a0 ← (do
                                                             let a0 ← (pure context)
                                                             let a1 ← (do
-                                                              let r ← (pure s_410)
+                                                              let r ← (pure s_820)
                                                               Clj.firstV r)
                                                             Compiler_analyze_2 call [a0, a1])
                                                           Clj.conjV r a0))
                                                         do
-                                                          s_410 := (← (do
-                                                            let r ← (pure s_410)
+                                                          s_820 := (← (do
+                                                            let r ← (pure s_820)
                                                             Clj.nextV r))
                                                           pure ()
                                                     else
                                                       done3 := true
                                               do
-                                                let condv421 ← (do
+                                                let condv831 ← (do
                                                   let x ← (pure fexpr)
                                                   let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                                   pure (Value.bool b))
-                                                let condb422 ← Clj.asBool condv421
-                                                if condb422 then
+                                                let condb832 ← Clj.asBool condv831
+                                                if condb832 then
                                                   do
-                                                    let condv423 ← (do
+                                                    let condv833 ← (do
                                                       let a0 ← (do
-                                                        let a0 ← (pure args_409)
+                                                        let a0 ← (pure args_819)
                                                         Clj.javaCountV a0)
                                                       let a1 ← (pure (Value.long 0))
                                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                                    let condb424 ← Clj.asBool condv423
-                                                    if condb424 then
+                                                    let condb834 ← Clj.asBool condv833
+                                                    if condb834 then
                                                       pure fexpr
                                                     else
                                                       Clj.externalV "Java throw at line None"
                                                 else
                                                   do
-                                                    let condv413 ← (do
+                                                    let condv823 ← (do
                                                       let x ← (pure fexpr)
                                                       let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                       pure (Value.bool b))
-                                                    let condb414 ← Clj.asBool condv413
-                                                    if condb414 then
+                                                    let condb824 ← Clj.asBool condv823
+                                                    if condb824 then
                                                       do
                                                         let qmexpr ← (pure fexpr)
                                                         do
-                                                          let condv419 ← ((do
-                                                            let andx415 ← (do
+                                                          let condv829 ← ((do
+                                                            let andx825 ← (do
                                                             let a0 ← (do
                                                               let o ← (pure qmexpr)
                                                               Clj.jfield o "kind")
                                                             let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                            let andp416 ← Clj.asBool andx415
-                                                            if andp416 then
+                                                            let andp826 ← Clj.asBool andx825
+                                                            if andp826 then
                                                               (do
-                                                                let andy417 ← (do
+                                                                let andy827 ← (do
                                                             let a0 ← (do
-                                                              let a0 ← (pure args_409)
+                                                              let a0 ← (pure args_819)
                                                               Clj.javaCountV a0)
                                                             let a1 ← (pure (Value.long 0))
                                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                let andq418 ← Clj.asBool andy417
-                                                                pure (Value.bool andq418))
+                                                                let andq828 ← Clj.asBool andy827
+                                                                pure (Value.bool andq828))
                                                             else pure (Value.bool false)))
-                                                          let condb420 ← Clj.asBool condv419
-                                                          if condb420 then
+                                                          let condb830 ← Clj.asBool condv829
+                                                          if condb830 then
                                                             Clj.externalV "Java throw at line None"
                                                           else
                                                             do
@@ -7039,7 +7641,7 @@ mutual
                                                               let a3 ← (pure (Value.long 0))
                                                               let a4 ← (pure Value.nil)
                                                               let a5 ← (pure tailPosition)
-                                                              let a6 ← (pure args_409)
+                                                              let a6 ← (pure args_819)
                                                               Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                                     else
                                                       do
@@ -7050,38 +7652,38 @@ mutual
                                                         let a2 ← (pure (Value.long 0))
                                                         let a3 ← (pure Value.nil)
                                                         let a4 ← (pure fexpr)
-                                                        let a5 ← (pure args_409)
+                                                        let a5 ← (pure args_819)
                                                         let a6 ← (pure tailPosition)
                                                         InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                             else
                               do
-                                let condv425 ← ((do
-                                  let andx405 ← ((do
-                                  let andx401 ← (do
+                                let condv835 ← ((do
+                                  let andx815 ← ((do
+                                  let andx811 ← (do
                                   let x ← (pure fexpr)
                                   let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                   pure (Value.bool b))
-                                  let andp402 ← Clj.asBool andx401
-                                  if andp402 then
+                                  let andp812 ← Clj.asBool andx811
+                                  if andp812 then
                                     (do
-                                      let andy403 ← (do
+                                      let andy813 ← (do
                                   let a0 ← (do
                                     let a0 ← (pure form)
                                     Clj.javaCountV a0)
                                   let a1 ← (pure (Value.long 2))
                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                      let andq404 ← Clj.asBool andy403
-                                      pure (Value.bool andq404))
+                                      let andq814 ← Clj.asBool andy813
+                                      pure (Value.bool andq814))
                                   else pure (Value.bool false)))
-                                  let andp406 ← Clj.asBool andx405
-                                  if andp406 then
+                                  let andp816 ← Clj.asBool andx815
+                                  if andp816 then
                                     (do
-                                      let andy407 ← (pure (Value.bool false))
-                                      let andq408 ← Clj.asBool andy407
-                                      pure (Value.bool andq408))
+                                      let andy817 ← (pure (Value.bool false))
+                                      let andq818 ← Clj.asBool andy817
+                                      pure (Value.bool andq818))
                                   else pure (Value.bool false)))
-                                let condb426 ← Clj.asBool condv425
-                                if condb426 then
+                                let condb836 ← Clj.asBool condv835
+                                if condb836 then
                                   do
                                     let target ← (do
                                       let a0 ← (pure context)
@@ -7092,9 +7694,9 @@ mutual
                                     Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                 else
                                   do
-                                    let mut args_409 := (← (pure (Value.vec [])))
+                                    let mut args_819 := (← (pure (Value.vec [])))
                                     do
-                                      let mut s_410 := (← (do
+                                      let mut s_820 := (← (do
                                         let a0 ← (do
                                           let r ← (pure form)
                                           Clj.nextV r)
@@ -7103,80 +7705,80 @@ mutual
                                         let mut done3 := false
                                         while !done3 do
                                           do
-                                            let condv411 ← (do
-                                              let a0 ← (pure s_410)
+                                            let condv821 ← (do
+                                              let a0 ← (pure s_820)
                                               let a1 ← (pure Value.nil)
                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                            let condb412 ← Clj.asBool condv411
-                                            if condb412 then
+                                            let condb822 ← Clj.asBool condv821
+                                            if condb822 then
                                               do
-                                                args_409 := (← (do
-                                                  let r ← (pure args_409)
+                                                args_819 := (← (do
+                                                  let r ← (pure args_819)
                                                   let a0 ← (do
                                                     let a0 ← (pure context)
                                                     let a1 ← (do
-                                                      let r ← (pure s_410)
+                                                      let r ← (pure s_820)
                                                       Clj.firstV r)
                                                     Compiler_analyze_2 call [a0, a1])
                                                   Clj.conjV r a0))
                                                 do
-                                                  s_410 := (← (do
-                                                    let r ← (pure s_410)
+                                                  s_820 := (← (do
+                                                    let r ← (pure s_820)
                                                     Clj.nextV r))
                                                   pure ()
                                             else
                                               done3 := true
                                       do
-                                        let condv421 ← (do
+                                        let condv831 ← (do
                                           let x ← (pure fexpr)
                                           let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                           pure (Value.bool b))
-                                        let condb422 ← Clj.asBool condv421
-                                        if condb422 then
+                                        let condb832 ← Clj.asBool condv831
+                                        if condb832 then
                                           do
-                                            let condv423 ← (do
+                                            let condv833 ← (do
                                               let a0 ← (do
-                                                let a0 ← (pure args_409)
+                                                let a0 ← (pure args_819)
                                                 Clj.javaCountV a0)
                                               let a1 ← (pure (Value.long 0))
                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                            let condb424 ← Clj.asBool condv423
-                                            if condb424 then
+                                            let condb834 ← Clj.asBool condv833
+                                            if condb834 then
                                               pure fexpr
                                             else
                                               Clj.externalV "Java throw at line None"
                                         else
                                           do
-                                            let condv413 ← (do
+                                            let condv823 ← (do
                                               let x ← (pure fexpr)
                                               let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                               pure (Value.bool b))
-                                            let condb414 ← Clj.asBool condv413
-                                            if condb414 then
+                                            let condb824 ← Clj.asBool condv823
+                                            if condb824 then
                                               do
                                                 let qmexpr ← (pure fexpr)
                                                 do
-                                                  let condv419 ← ((do
-                                                    let andx415 ← (do
+                                                  let condv829 ← ((do
+                                                    let andx825 ← (do
                                                     let a0 ← (do
                                                       let o ← (pure qmexpr)
                                                       Clj.jfield o "kind")
                                                     let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                    let andp416 ← Clj.asBool andx415
-                                                    if andp416 then
+                                                    let andp826 ← Clj.asBool andx825
+                                                    if andp826 then
                                                       (do
-                                                        let andy417 ← (do
+                                                        let andy827 ← (do
                                                     let a0 ← (do
-                                                      let a0 ← (pure args_409)
+                                                      let a0 ← (pure args_819)
                                                       Clj.javaCountV a0)
                                                     let a1 ← (pure (Value.long 0))
                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                        let andq418 ← Clj.asBool andy417
-                                                        pure (Value.bool andq418))
+                                                        let andq828 ← Clj.asBool andy827
+                                                        pure (Value.bool andq828))
                                                     else pure (Value.bool false)))
-                                                  let condb420 ← Clj.asBool condv419
-                                                  if condb420 then
+                                                  let condb830 ← Clj.asBool condv829
+                                                  if condb830 then
                                                     Clj.externalV "Java throw at line None"
                                                   else
                                                     do
@@ -7188,7 +7790,7 @@ mutual
                                                       let a3 ← (pure (Value.long 0))
                                                       let a4 ← (pure Value.nil)
                                                       let a5 ← (pure tailPosition)
-                                                      let a6 ← (pure args_409)
+                                                      let a6 ← (pure args_819)
                                                       Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                             else
                                               do
@@ -7199,28 +7801,28 @@ mutual
                                                 let a2 ← (pure (Value.long 0))
                                                 let a3 ← (pure Value.nil)
                                                 let a4 ← (pure fexpr)
-                                                let a5 ← (pure args_409)
+                                                let a5 ← (pure args_819)
                                                 let a6 ← (pure tailPosition)
                                                 InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                   else
                     do
-                      let condv427 ← ((do
-                        let andx397 ← (do
+                      let condv837 ← ((do
+                        let andx807 ← (do
                         let x ← (pure fexpr)
                         let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
                         pure (Value.bool b))
-                        let andp398 ← Clj.asBool andx397
-                        if andp398 then
+                        let andp808 ← Clj.asBool andx807
+                        if andp808 then
                           (do
-                            let andy399 ← (do
+                            let andy809 ← (do
                         let a0 ← (pure context)
                         let a1 ← (pure (Value.kw "EVAL"))
                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                            let andq400 ← Clj.asBool andy399
-                            pure (Value.bool andq400))
+                            let andq810 ← Clj.asBool andy809
+                            pure (Value.bool andq810))
                         else pure (Value.bool false)))
-                      let condb428 ← Clj.asBool condv427
-                      if condb428 then
+                      let condb838 ← Clj.asBool condv837
+                      if condb838 then
                         do
                           let v ← (do
                             let o ← (pure fexpr)
@@ -7237,41 +7839,41 @@ mutual
                                   Clj.nextV r)
                                 Clj.javaCountV a0)
                               do
-                                let mut s_429 := (← (do
+                                let mut s_839 := (← (do
                                   let a0 ← (pure arglists)
                                   Clj.seqV a0))
                                 do
                                   let mut done4 := false
                                   while !done4 do
                                     do
-                                      let condv435 ← (do
-                                        let a0 ← (pure s_429)
+                                      let condv845 ← (do
+                                        let a0 ← (pure s_839)
                                         let a1 ← (pure Value.nil)
                                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                      let condb436 ← Clj.asBool condv435
-                                      if condb436 then
+                                      let condb846 ← Clj.asBool condv845
+                                      if condb846 then
                                         do
-                                          let mut args_430 := (← (do
-                                            let r ← (pure s_429)
+                                          let mut args_840 := (← (do
+                                            let r ← (pure s_839)
                                             Clj.firstV r))
                                           do
-                                            let condv431 ← (do
+                                            let condv841 ← (do
                                               let a0 ← (do
-                                                let r ← (pure args_430)
+                                                let r ← (pure args_840)
                                                 Clj.javaCountV r)
                                               let a1 ← (pure arity)
                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                            let condb432 ← Clj.asBool condv431
-                                            if condb432 then
+                                            let condb842 ← Clj.asBool condv841
+                                            if condb842 then
                                               do
                                                 let primc ← (pure Value.nil)
                                                 do
-                                                  let condv433 ← (do
+                                                  let condv843 ← (do
                                                     let a0 ← (pure primc)
                                                     let a1 ← (pure Value.nil)
                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                  let condb434 ← Clj.asBool condv433
-                                                  if condb434 then
+                                                  let condb844 ← Clj.asBool condv843
+                                                  if condb844 then
                                                     do
                                                       let meta_ ← (do
                                                         let a0 ← (do
@@ -7287,40 +7889,40 @@ mutual
                                                       let _ ← (Clj.externalV "Java break")
                                             else
                                               do
-                                                s_429 := (← (do
-                                                  let r ← (pure s_429)
+                                                s_839 := (← (do
+                                                  let r ← (pure s_839)
                                                   Clj.nextV r))
                                                 pure ()
                                       else
                                         done4 := true
                                 do
-                                  let condv425 ← ((do
-                                    let andx405 ← ((do
-                                    let andx401 ← (do
+                                  let condv835 ← ((do
+                                    let andx815 ← ((do
+                                    let andx811 ← (do
                                     let x ← (pure fexpr)
                                     let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                                     pure (Value.bool b))
-                                    let andp402 ← Clj.asBool andx401
-                                    if andp402 then
+                                    let andp812 ← Clj.asBool andx811
+                                    if andp812 then
                                       (do
-                                        let andy403 ← (do
+                                        let andy813 ← (do
                                     let a0 ← (do
                                       let a0 ← (pure form)
                                       Clj.javaCountV a0)
                                     let a1 ← (pure (Value.long 2))
                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                        let andq404 ← Clj.asBool andy403
-                                        pure (Value.bool andq404))
+                                        let andq814 ← Clj.asBool andy813
+                                        pure (Value.bool andq814))
                                     else pure (Value.bool false)))
-                                    let andp406 ← Clj.asBool andx405
-                                    if andp406 then
+                                    let andp816 ← Clj.asBool andx815
+                                    if andp816 then
                                       (do
-                                        let andy407 ← (pure (Value.bool false))
-                                        let andq408 ← Clj.asBool andy407
-                                        pure (Value.bool andq408))
+                                        let andy817 ← (pure (Value.bool false))
+                                        let andq818 ← Clj.asBool andy817
+                                        pure (Value.bool andq818))
                                     else pure (Value.bool false)))
-                                  let condb426 ← Clj.asBool condv425
-                                  if condb426 then
+                                  let condb836 ← Clj.asBool condv835
+                                  if condb836 then
                                     do
                                       let target ← (do
                                         let a0 ← (pure context)
@@ -7331,9 +7933,9 @@ mutual
                                       Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                                   else
                                     do
-                                      let mut args_409 := (← (pure (Value.vec [])))
+                                      let mut args_819 := (← (pure (Value.vec [])))
                                       do
-                                        let mut s_410 := (← (do
+                                        let mut s_820 := (← (do
                                           let a0 ← (do
                                             let r ← (pure form)
                                             Clj.nextV r)
@@ -7342,80 +7944,80 @@ mutual
                                           let mut done3 := false
                                           while !done3 do
                                             do
-                                              let condv411 ← (do
-                                                let a0 ← (pure s_410)
+                                              let condv821 ← (do
+                                                let a0 ← (pure s_820)
                                                 let a1 ← (pure Value.nil)
                                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                              let condb412 ← Clj.asBool condv411
-                                              if condb412 then
+                                              let condb822 ← Clj.asBool condv821
+                                              if condb822 then
                                                 do
-                                                  args_409 := (← (do
-                                                    let r ← (pure args_409)
+                                                  args_819 := (← (do
+                                                    let r ← (pure args_819)
                                                     let a0 ← (do
                                                       let a0 ← (pure context)
                                                       let a1 ← (do
-                                                        let r ← (pure s_410)
+                                                        let r ← (pure s_820)
                                                         Clj.firstV r)
                                                       Compiler_analyze_2 call [a0, a1])
                                                     Clj.conjV r a0))
                                                   do
-                                                    s_410 := (← (do
-                                                      let r ← (pure s_410)
+                                                    s_820 := (← (do
+                                                      let r ← (pure s_820)
                                                       Clj.nextV r))
                                                     pure ()
                                               else
                                                 done3 := true
                                         do
-                                          let condv421 ← (do
+                                          let condv831 ← (do
                                             let x ← (pure fexpr)
                                             let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                             pure (Value.bool b))
-                                          let condb422 ← Clj.asBool condv421
-                                          if condb422 then
+                                          let condb832 ← Clj.asBool condv831
+                                          if condb832 then
                                             do
-                                              let condv423 ← (do
+                                              let condv833 ← (do
                                                 let a0 ← (do
-                                                  let a0 ← (pure args_409)
+                                                  let a0 ← (pure args_819)
                                                   Clj.javaCountV a0)
                                                 let a1 ← (pure (Value.long 0))
                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                              let condb424 ← Clj.asBool condv423
-                                              if condb424 then
+                                              let condb834 ← Clj.asBool condv833
+                                              if condb834 then
                                                 pure fexpr
                                               else
                                                 Clj.externalV "Java throw at line None"
                                           else
                                             do
-                                              let condv413 ← (do
+                                              let condv823 ← (do
                                                 let x ← (pure fexpr)
                                                 let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                                 pure (Value.bool b))
-                                              let condb414 ← Clj.asBool condv413
-                                              if condb414 then
+                                              let condb824 ← Clj.asBool condv823
+                                              if condb824 then
                                                 do
                                                   let qmexpr ← (pure fexpr)
                                                   do
-                                                    let condv419 ← ((do
-                                                      let andx415 ← (do
+                                                    let condv829 ← ((do
+                                                      let andx825 ← (do
                                                       let a0 ← (do
                                                         let o ← (pure qmexpr)
                                                         Clj.jfield o "kind")
                                                       let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                                      let andp416 ← Clj.asBool andx415
-                                                      if andp416 then
+                                                      let andp826 ← Clj.asBool andx825
+                                                      if andp826 then
                                                         (do
-                                                          let andy417 ← (do
+                                                          let andy827 ← (do
                                                       let a0 ← (do
-                                                        let a0 ← (pure args_409)
+                                                        let a0 ← (pure args_819)
                                                         Clj.javaCountV a0)
                                                       let a1 ← (pure (Value.long 0))
                                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                                          let andq418 ← Clj.asBool andy417
-                                                          pure (Value.bool andq418))
+                                                          let andq828 ← Clj.asBool andy827
+                                                          pure (Value.bool andq828))
                                                       else pure (Value.bool false)))
-                                                    let condb420 ← Clj.asBool condv419
-                                                    if condb420 then
+                                                    let condb830 ← Clj.asBool condv829
+                                                    if condb830 then
                                                       Clj.externalV "Java throw at line None"
                                                     else
                                                       do
@@ -7427,7 +8029,7 @@ mutual
                                                         let a3 ← (pure (Value.long 0))
                                                         let a4 ← (pure Value.nil)
                                                         let a5 ← (pure tailPosition)
-                                                        let a6 ← (pure args_409)
+                                                        let a6 ← (pure args_819)
                                                         Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                               else
                                                 do
@@ -7438,38 +8040,38 @@ mutual
                                                   let a2 ← (pure (Value.long 0))
                                                   let a3 ← (pure Value.nil)
                                                   let a4 ← (pure fexpr)
-                                                  let a5 ← (pure args_409)
+                                                  let a5 ← (pure args_819)
                                                   let a6 ← (pure tailPosition)
                                                   InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
                       else
                         do
-                          let condv425 ← ((do
-                            let andx405 ← ((do
-                            let andx401 ← (do
+                          let condv835 ← ((do
+                            let andx815 ← ((do
+                            let andx811 ← (do
                             let x ← (pure fexpr)
                             let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
                             pure (Value.bool b))
-                            let andp402 ← Clj.asBool andx401
-                            if andp402 then
+                            let andp812 ← Clj.asBool andx811
+                            if andp812 then
                               (do
-                                let andy403 ← (do
+                                let andy813 ← (do
                             let a0 ← (do
                               let a0 ← (pure form)
                               Clj.javaCountV a0)
                             let a1 ← (pure (Value.long 2))
                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                let andq404 ← Clj.asBool andy403
-                                pure (Value.bool andq404))
+                                let andq814 ← Clj.asBool andy813
+                                pure (Value.bool andq814))
                             else pure (Value.bool false)))
-                            let andp406 ← Clj.asBool andx405
-                            if andp406 then
+                            let andp816 ← Clj.asBool andx815
+                            if andp816 then
                               (do
-                                let andy407 ← (pure (Value.bool false))
-                                let andq408 ← Clj.asBool andy407
-                                pure (Value.bool andq408))
+                                let andy817 ← (pure (Value.bool false))
+                                let andq818 ← Clj.asBool andy817
+                                pure (Value.bool andq818))
                             else pure (Value.bool false)))
-                          let condb426 ← Clj.asBool condv425
-                          if condb426 then
+                          let condb836 ← Clj.asBool condv835
+                          if condb836 then
                             do
                               let target ← (do
                                 let a0 ← (pure context)
@@ -7480,9 +8082,9 @@ mutual
                               Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
                           else
                             do
-                              let mut args_409 := (← (pure (Value.vec [])))
+                              let mut args_819 := (← (pure (Value.vec [])))
                               do
-                                let mut s_410 := (← (do
+                                let mut s_820 := (← (do
                                   let a0 ← (do
                                     let r ← (pure form)
                                     Clj.nextV r)
@@ -7491,80 +8093,80 @@ mutual
                                   let mut done3 := false
                                   while !done3 do
                                     do
-                                      let condv411 ← (do
-                                        let a0 ← (pure s_410)
+                                      let condv821 ← (do
+                                        let a0 ← (pure s_820)
                                         let a1 ← (pure Value.nil)
                                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                      let condb412 ← Clj.asBool condv411
-                                      if condb412 then
+                                      let condb822 ← Clj.asBool condv821
+                                      if condb822 then
                                         do
-                                          args_409 := (← (do
-                                            let r ← (pure args_409)
+                                          args_819 := (← (do
+                                            let r ← (pure args_819)
                                             let a0 ← (do
                                               let a0 ← (pure context)
                                               let a1 ← (do
-                                                let r ← (pure s_410)
+                                                let r ← (pure s_820)
                                                 Clj.firstV r)
                                               Compiler_analyze_2 call [a0, a1])
                                             Clj.conjV r a0))
                                           do
-                                            s_410 := (← (do
-                                              let r ← (pure s_410)
+                                            s_820 := (← (do
+                                              let r ← (pure s_820)
                                               Clj.nextV r))
                                             pure ()
                                       else
                                         done3 := true
                                 do
-                                  let condv421 ← (do
+                                  let condv831 ← (do
                                     let x ← (pure fexpr)
                                     let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
                                     pure (Value.bool b))
-                                  let condb422 ← Clj.asBool condv421
-                                  if condb422 then
+                                  let condb832 ← Clj.asBool condv831
+                                  if condb832 then
                                     do
-                                      let condv423 ← (do
+                                      let condv833 ← (do
                                         let a0 ← (do
-                                          let a0 ← (pure args_409)
+                                          let a0 ← (pure args_819)
                                           Clj.javaCountV a0)
                                         let a1 ← (pure (Value.long 0))
                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                      let condb424 ← Clj.asBool condv423
-                                      if condb424 then
+                                      let condb834 ← Clj.asBool condv833
+                                      if condb834 then
                                         pure fexpr
                                       else
                                         Clj.externalV "Java throw at line None"
                                   else
                                     do
-                                      let condv413 ← (do
+                                      let condv823 ← (do
                                         let x ← (pure fexpr)
                                         let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
                                         pure (Value.bool b))
-                                      let condb414 ← Clj.asBool condv413
-                                      if condb414 then
+                                      let condb824 ← Clj.asBool condv823
+                                      if condb824 then
                                         do
                                           let qmexpr ← (pure fexpr)
                                           do
-                                            let condv419 ← ((do
-                                              let andx415 ← (do
+                                            let condv829 ← ((do
+                                              let andx825 ← (do
                                               let a0 ← (do
                                                 let o ← (pure qmexpr)
                                                 Clj.jfield o "kind")
                                               let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                              let andp416 ← Clj.asBool andx415
-                                              if andp416 then
+                                              let andp826 ← Clj.asBool andx825
+                                              if andp826 then
                                                 (do
-                                                  let andy417 ← (do
+                                                  let andy827 ← (do
                                               let a0 ← (do
-                                                let a0 ← (pure args_409)
+                                                let a0 ← (pure args_819)
                                                 Clj.javaCountV a0)
                                               let a1 ← (pure (Value.long 0))
                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                                  let andq418 ← Clj.asBool andy417
-                                                  pure (Value.bool andq418))
+                                                  let andq828 ← Clj.asBool andy827
+                                                  pure (Value.bool andq828))
                                               else pure (Value.bool false)))
-                                            let condb420 ← Clj.asBool condv419
-                                            if condb420 then
+                                            let condb830 ← Clj.asBool condv829
+                                            if condb830 then
                                               Clj.externalV "Java throw at line None"
                                             else
                                               do
@@ -7576,7 +8178,7 @@ mutual
                                                 let a3 ← (pure (Value.long 0))
                                                 let a4 ← (pure Value.nil)
                                                 let a5 ← (pure tailPosition)
-                                                let a6 ← (pure args_409)
+                                                let a6 ← (pure args_819)
                                                 Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
                                       else
                                         do
@@ -7587,7 +8189,7 @@ mutual
                                           let a2 ← (pure (Value.long 0))
                                           let a3 ← (pure Value.nil)
                                           let a4 ← (pure fexpr)
-                                          let a5 ← (pure args_409)
+                                          let a5 ← (pure args_819)
                                           let a6 ← (pure tailPosition)
                                           InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
   partial def InvokeExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
@@ -7606,14 +8208,14 @@ mutual
               let mut done1 := false
               while !done1 do
                 do
-                  let condv457 ← (do
+                  let condv867 ← (do
                     let a0 ← (pure i)
                     let a1 ← (do
                       let r ← (Clj.jfield this "args")
                       Clj.javaCountV r)
                     Clj.lt a0 a1)
-                  let condb458 ← Clj.asBool condv457
-                  if condb458 then
+                  let condb868 ← Clj.asBool condv867
+                  if condb868 then
                     do
                       argvs := (← (do
                         let r ← (pure argvs)
@@ -7651,12 +8253,12 @@ mutual
             let a0 ← (pure Value.nil)
             FnExpr_new call [a0]))
           do
-            let condv2655 ← (do
+            let condv3065 ← (do
               let a0 ← (pure context)
               let a1 ← (pure (Value.kw "LETFN_EXPRESSION"))
               pure (Value.bool (Clj.identicalV a0 a1)))
-            let condb2656 ← Clj.asBool condv2655
-            if condb2656 then
+            let condb3066 ← Clj.asBool condv3065
+            if condb3066 then
               do
                 do
                   let v ← (pure (Value.bool true))
@@ -7687,7 +8289,7 @@ mutual
                           pure (Value.bool ((!Clj.identicalV a0 a1))))
                         fn := (← (Clj.jset fn "hasEnclosingMethod" v))
                       do
-                        let condv3758 ← (do
+                        let condv4168 ← (do
                           let a0 ← (do
                             let r ← (do
                               let r ← (pure form)
@@ -7695,8 +8297,8 @@ mutual
                             pure Value.nil)
                           let a1 ← (pure Value.nil)
                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                        let condb3759 ← Clj.asBool condv3758
-                        if condb3759 then
+                        let condb4169 ← Clj.asBool condv4168
+                        if condb4169 then
                           do
                             do
                               let v ← (do
@@ -7712,12 +8314,12 @@ mutual
                         do
                           let basename ← (do
                             let a0 ← ((do
-                              let condx3760 ← (do
+                              let condx4170 ← (do
                               let a0 ← (pure enclosingMethod)
                               let a1 ← (pure Value.nil)
                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                              let condp3761 ← Clj.asBool condx3760
-                              if condp3761 then
+                              let condp4171 ← Clj.asBool condx4170
+                              if condp4171 then
                                 do
                                   let o ← (do
                                     let o ← (pure enclosingMethod)
@@ -7738,25 +8340,25 @@ mutual
                             let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure y)
                             Clj.strConcat xs ys)
                           do
-                            let mut nm_3762 := (← (pure Value.nil))
+                            let mut nm_4172 := (← (pure Value.nil))
                             do
-                              let condv4309 ← (do
+                              let condv4719 ← (do
                                 let x ← (do
                                   let a0 ← (pure form)
                                   Clj.secondV a0)
                                 let b ← Clj.isInstance x "clojure.lang.Symbol"
                                 pure (Value.bool b))
-                              let condb4310 ← Clj.asBool condv4309
-                              if condb4310 then
+                              let condb4720 ← Clj.asBool condv4719
+                              if condb4720 then
                                 do
-                                  nm_3762 := (← (do
+                                  nm_4172 := (← (do
                                     let a0 ← (pure form)
                                     Clj.secondV a0))
                                   do
                                     name := (← (do
                                       let a0 ← (do
                                         let a0 ← (do
-                                          let r ← (pure nm_3762)
+                                          let r ← (pure nm_4172)
                                           pure (Clj.symbolField r "name"))
                                         let a1 ← (pure (Value.str "__"))
                                         let x := a0
@@ -7773,12 +8375,12 @@ mutual
                                     pure ()
                               else
                                 do
-                                  let condv4311 ← (do
+                                  let condv4721 ← (do
                                     let a0 ← (pure name)
                                     let a1 ← (pure Value.nil)
                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                  let condb4312 ← Clj.asBool condv4311
-                                  if condb4312 then
+                                  let condb4722 ← Clj.asBool condv4721
+                                  if condb4722 then
                                     do
                                       name := (← (do
                                         let a0 ← (pure (Value.str "fn__"))
@@ -7791,12 +8393,12 @@ mutual
                                       pure ()
                                   else
                                     do
-                                      let condv4313 ← (do
+                                      let condv4723 ← (do
                                         let a0 ← (pure enclosingMethod)
                                         let a1 ← (pure Value.nil)
                                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                      let condb4314 ← Clj.asBool condv4313
-                                      if condb4314 then
+                                      let condb4724 ← Clj.asBool condv4723
+                                      if condb4724 then
                                         do
                                           do
                                             let v ← (do
@@ -7868,16 +8470,16 @@ mutual
                                               pure (Value.mapv [(a0, a1), (a2, a3), (a4, a5), (a6, a7), (a8, a9), (a10, a11), (a12, a13)]))
                                             Clj.ARun.pushBindingsV a0)
                                           do
-                                            let condv4587 ← (do
-                                              let a0 ← (pure nm_3762)
+                                            let condv4997 ← (do
+                                              let a0 ← (pure nm_4172)
                                               let a1 ← (pure Value.nil)
                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                            let condb4588 ← Clj.asBool condv4587
-                                            if condb4588 then
+                                            let condb4998 ← Clj.asBool condv4997
+                                            if condb4998 then
                                               do
                                                 do
                                                   let v ← (do
-                                                    let r ← (pure nm_3762)
+                                                    let r ← (pure nm_4172)
                                                     pure (Clj.symbolField r "name"))
                                                   fn := (← (Clj.jset fn "thisName" v))
                                                 do
@@ -7893,14 +8495,14 @@ mutual
                                             else
                                               pure ()
                                             do
-                                              let condv4724 ← (do
+                                              let condv5134 ← (do
                                                 let x ← (do
                                                   let a0 ← (pure form)
                                                   Clj.secondV a0)
                                                 let b ← Clj.isInstance x "clojure.lang.IPersistentVector"
                                                 pure (Value.bool b))
-                                              let condb4725 ← Clj.asBool condv4724
-                                              if condb4725 then
+                                              let condb5135 ← Clj.asBool condv5134
+                                              if condb5135 then
                                                 do
                                                   form := (← (do
                                                     let a0 ← (pure (Value.sym "fn*"))
@@ -7920,7 +8522,7 @@ mutual
                                                     let v ← (pure (Value.long 0))
                                                     fn := (← (Clj.jset fn "column" v))
                                                   do
-                                                    let mut methodArray_4726 := (← (do
+                                                    let mut methodArray_5136 := (← (do
                                                       let n ← (do
                                                         let a0 ← (pure (Value.long 20))
                                                         let a1 ← (pure (Value.long 1))
@@ -7928,67 +8530,67 @@ mutual
                                                       let i ← Clj.asLong n
                                                       pure (Clj.jarrayNew i.toNat)))
                                                     do
-                                                      let mut variadicMethod_4727 := (← (pure Value.nil))
+                                                      let mut variadicMethod_5137 := (← (pure Value.nil))
                                                       do
-                                                        let mut usesThis_4728 := (← (pure (Value.bool false)))
+                                                        let mut usesThis_5138 := (← (pure (Value.bool false)))
                                                         do
-                                                          let mut s_4729 := (← (do
+                                                          let mut s_5139 := (← (do
                                                             let a0 ← (pure form)
                                                             Clj.nextV a0))
                                                           do
                                                             let mut done218 := false
                                                             while !done218 do
                                                               do
-                                                                let condv4748 ← (do
-                                                                  let a0 ← (pure s_4729)
+                                                                let condv5158 ← (do
+                                                                  let a0 ← (pure s_5139)
                                                                   let a1 ← (pure Value.nil)
                                                                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                let condb4749 ← Clj.asBool condv4748
-                                                                if condb4749 then
+                                                                let condb5159 ← Clj.asBool condv5158
+                                                                if condb5159 then
                                                                   do
                                                                     let f ← (do
                                                                       let a0 ← (pure fn)
                                                                       let a1 ← (do
-                                                                        let a0 ← (pure s_4729)
+                                                                        let a0 ← (pure s_5139)
                                                                         Clj.firstV a0)
                                                                       let a2 ← (pure rettag)
                                                                       FnMethod_parse call [a0, a1, a2])
                                                                     do
-                                                                      let condv4738 ← (do
+                                                                      let condv5148 ← (do
                                                                         let o ← (pure f)
                                                                         Clj.jfield o "usesThis")
-                                                                      let condb4739 ← Clj.asBool condv4738
-                                                                      if condb4739 then
+                                                                      let condb5149 ← Clj.asBool condv5148
+                                                                      if condb5149 then
                                                                         do
-                                                                          usesThis_4728 := (← (pure (Value.bool true)))
+                                                                          usesThis_5138 := (← (pure (Value.bool true)))
                                                                           pure ()
                                                                       else
                                                                         pure ()
                                                                       do
-                                                                        let condv4742 ← (do
+                                                                        let condv5152 ← (do
                                                                           let r ← (pure f)
                                                                           let p ← Clj.jfield r "restParm"
                                                                           pure (Value.bool (!Clj.identicalV p Value.nil)))
-                                                                        let condb4743 ← Clj.asBool condv4742
-                                                                        if condb4743 then
+                                                                        let condb5153 ← Clj.asBool condv5152
+                                                                        if condb5153 then
                                                                           do
-                                                                            let condv4744 ← (do
-                                                                              let a0 ← (pure variadicMethod_4727)
+                                                                            let condv5154 ← (do
+                                                                              let a0 ← (pure variadicMethod_5137)
                                                                               let a1 ← (pure Value.nil)
                                                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                            let condb4745 ← Clj.asBool condv4744
-                                                                            if condb4745 then
+                                                                            let condb5155 ← Clj.asBool condv5154
+                                                                            if condb5155 then
                                                                               do
-                                                                                variadicMethod_4727 := (← (pure f))
+                                                                                variadicMethod_5137 := (← (pure f))
                                                                                 do
-                                                                                  let condv4740 ← (do
+                                                                                  let condv5150 ← (do
                                                                                     let a0 ← (do
                                                                                       let o ← (pure f)
                                                                                       Clj.jfield o "prim")
                                                                                     let a1 ← (pure Value.nil)
                                                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                  let condb4741 ← Clj.asBool condv4740
-                                                                                  if condb4741 then
+                                                                                  let condb5151 ← Clj.asBool condv5150
+                                                                                  if condb5151 then
                                                                                     do
                                                                                       let _ ← (do
                                                                                         let r ← (pure prims)
@@ -8000,8 +8602,8 @@ mutual
                                                                                   else
                                                                                     pure ()
                                                                                   do
-                                                                                    s_4729 := (← (do
-                                                                                      let a0 ← (pure s_4729)
+                                                                                    s_5139 := (← (do
+                                                                                      let a0 ← (pure s_5139)
                                                                                       Clj.nextV a0))
                                                                                     pure ()
                                                                             else
@@ -8009,9 +8611,9 @@ mutual
                                                                                 let _ ← (Clj.externalV "Java throw at line None")
                                                                         else
                                                                           do
-                                                                            let condv4746 ← (do
+                                                                            let condv5156 ← (do
                                                                               let a0 ← (do
-                                                                                let a ← (pure methodArray_4726)
+                                                                                let a ← (pure methodArray_5136)
                                                                                 let i ← (do
                                                                                   let r ← (do
                                                                                     let o ← (pure f)
@@ -8020,11 +8622,11 @@ mutual
                                                                                 Clj.jarrayGet a i)
                                                                               let a1 ← (pure Value.nil)
                                                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                            let condb4747 ← Clj.asBool condv4746
-                                                                            if condb4747 then
+                                                                            let condb5157 ← Clj.asBool condv5156
+                                                                            if condb5157 then
                                                                               do
-                                                                                methodArray_4726 := (← (do
-                                                                                  let a ← (pure methodArray_4726)
+                                                                                methodArray_5136 := (← (do
+                                                                                  let a ← (pure methodArray_5136)
                                                                                   let i ← (do
                                                                                     let r ← (do
                                                                                       let o ← (pure f)
@@ -8033,14 +8635,14 @@ mutual
                                                                                   let v ← (pure f)
                                                                                   Clj.jarraySet a i v))
                                                                                 do
-                                                                                  let condv4740 ← (do
+                                                                                  let condv5150 ← (do
                                                                                     let a0 ← (do
                                                                                       let o ← (pure f)
                                                                                       Clj.jfield o "prim")
                                                                                     let a1 ← (pure Value.nil)
                                                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                  let condb4741 ← Clj.asBool condv4740
-                                                                                  if condb4741 then
+                                                                                  let condb5151 ← Clj.asBool condv5150
+                                                                                  if condb5151 then
                                                                                     do
                                                                                       let _ ← (do
                                                                                         let r ← (pure prims)
@@ -8052,8 +8654,8 @@ mutual
                                                                                   else
                                                                                     pure ()
                                                                                   do
-                                                                                    s_4729 := (← (do
-                                                                                      let a0 ← (pure s_4729)
+                                                                                    s_5139 := (← (do
+                                                                                      let a0 ← (pure s_5139)
                                                                                       Clj.nextV a0))
                                                                                     pure ()
                                                                             else
@@ -8062,17 +8664,17 @@ mutual
                                                                 else
                                                                   done218 := true
                                                           do
-                                                            let condv4854 ← (do
-                                                              let a0 ← (pure variadicMethod_4727)
+                                                            let condv5264 ← (do
+                                                              let a0 ← (pure variadicMethod_5137)
                                                               let a1 ← (pure Value.nil)
                                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                            let condb4855 ← Clj.asBool condv4854
-                                                            if condb4855 then
+                                                            let condb5265 ← Clj.asBool condv5264
+                                                            if condb5265 then
                                                               do
-                                                                let mut i_4856 := (← (do
+                                                                let mut i_5266 := (← (do
                                                                   let a0 ← (do
                                                                     let r ← (do
-                                                                      let o ← (pure variadicMethod_4727)
+                                                                      let o ← (pure variadicMethod_5137)
                                                                       Clj.jfield o "reqParms")
                                                                     Clj.javaCountV r)
                                                                   let a1 ← (pure (Value.long 1))
@@ -8081,44 +8683,44 @@ mutual
                                                                   let mut done224 := false
                                                                   while !done224 do
                                                                     do
-                                                                      let condv4859 ← (do
-                                                                        let a0 ← (pure i_4856)
+                                                                      let condv5269 ← (do
+                                                                        let a0 ← (pure i_5266)
                                                                         let a1 ← (pure (Value.long 20))
                                                                         Clj.lte a0 a1)
-                                                                      let condb4860 ← Clj.asBool condv4859
-                                                                      if condb4860 then
+                                                                      let condb5270 ← Clj.asBool condv5269
+                                                                      if condb5270 then
                                                                         do
-                                                                          let condv4857 ← (do
+                                                                          let condv5267 ← (do
                                                                             let a0 ← (do
-                                                                              let a ← (pure methodArray_4726)
-                                                                              let i ← (pure i_4856)
+                                                                              let a ← (pure methodArray_5136)
+                                                                              let i ← (pure i_5266)
                                                                               Clj.jarrayGet a i)
                                                                             let a1 ← (pure Value.nil)
                                                                             pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                          let condb4858 ← Clj.asBool condv4857
-                                                                          if condb4858 then
+                                                                          let condb5268 ← Clj.asBool condv5267
+                                                                          if condb5268 then
                                                                             do
                                                                               let _ ← (Clj.externalV "Java throw at line None")
                                                                           else
                                                                             do
-                                                                              i_4856 := (← (Clj.intAdd i_4856 (Value.long 1)))
+                                                                              i_5266 := (← (Clj.intAdd i_5266 (Value.long 1)))
                                                                               pure ()
                                                                       else
                                                                         done224 := true
                                                                 do
                                                                   do
                                                                     let v ← ((do
-                                                                      let andx4754 ← ((do
-                                                                      let andx4750 ← (do
+                                                                      let andx5164 ← ((do
+                                                                      let andx5160 ← (do
                                                                       let x ← (do
                                                                         let o ← (pure fn)
                                                                         Clj.jfield o "hasEnclosingMethod")
                                                                       let b ← Clj.asBool x
                                                                       pure (Value.bool (!b)))
-                                                                      let andp4751 ← Clj.asBool andx4750
-                                                                      if andp4751 then
+                                                                      let andp5161 ← Clj.asBool andx5160
+                                                                      if andp5161 then
                                                                         (do
-                                                                          let andy4752 ← (do
+                                                                          let andy5162 ← (do
                                                                       let a0 ← (do
                                                                         let r ← (do
                                                                           let o ← (pure fn)
@@ -8126,100 +8728,100 @@ mutual
                                                                         Clj.javaCountV r)
                                                                       let a1 ← (pure (Value.long 0))
                                                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                          let andq4753 ← Clj.asBool andy4752
-                                                                          pure (Value.bool andq4753))
+                                                                          let andq5163 ← Clj.asBool andy5162
+                                                                          pure (Value.bool andq5163))
                                                                       else pure (Value.bool false)))
-                                                                      let andp4755 ← Clj.asBool andx4754
-                                                                      if andp4755 then
+                                                                      let andp5165 ← Clj.asBool andx5164
+                                                                      if andp5165 then
                                                                         (do
-                                                                          let andy4756 ← (do
-                                                                      let x ← (pure usesThis_4728)
+                                                                          let andy5166 ← (do
+                                                                      let x ← (pure usesThis_5138)
                                                                       let b ← Clj.asBool x
                                                                       pure (Value.bool (!b)))
-                                                                          let andq4757 ← Clj.asBool andy4756
-                                                                          pure (Value.bool andq4757))
+                                                                          let andq5167 ← Clj.asBool andy5166
+                                                                          pure (Value.bool andq5167))
                                                                       else pure (Value.bool false)))
                                                                     fn := (← (Clj.jset fn "canBeDirect" v))
                                                                   do
-                                                                    let mut methods_4758 := (← (pure Value.nil))
+                                                                    let mut methods_5168 := (← (pure Value.nil))
                                                                     do
-                                                                      let mut i_4759 := (← (pure (Value.long 0)))
+                                                                      let mut i_5169 := (← (pure (Value.long 0)))
                                                                       do
                                                                         let mut done219 := false
                                                                         while !done219 do
                                                                           do
-                                                                            let condv4762 ← (do
-                                                                              let a0 ← (pure i_4759)
+                                                                            let condv5172 ← (do
+                                                                              let a0 ← (pure i_5169)
                                                                               let a1 ← (do
-                                                                                let o ← (pure methodArray_4726)
+                                                                                let o ← (pure methodArray_5136)
                                                                                 Clj.jarrayLength o)
                                                                               Clj.lt a0 a1)
-                                                                            let condb4763 ← Clj.asBool condv4762
-                                                                            if condb4763 then
+                                                                            let condb5173 ← Clj.asBool condv5172
+                                                                            if condb5173 then
                                                                               do
-                                                                                let condv4760 ← (do
+                                                                                let condv5170 ← (do
                                                                                   let a0 ← (do
-                                                                                    let a ← (pure methodArray_4726)
-                                                                                    let i ← (pure i_4759)
+                                                                                    let a ← (pure methodArray_5136)
+                                                                                    let i ← (pure i_5169)
                                                                                     Clj.jarrayGet a i)
                                                                                   let a1 ← (pure Value.nil)
                                                                                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                let condb4761 ← Clj.asBool condv4760
-                                                                                if condb4761 then
+                                                                                let condb5171 ← Clj.asBool condv5170
+                                                                                if condb5171 then
                                                                                   do
-                                                                                    methods_4758 := (← (do
-                                                                                      let a0 ← (pure methods_4758)
+                                                                                    methods_5168 := (← (do
+                                                                                      let a0 ← (pure methods_5168)
                                                                                       let a1 ← (do
-                                                                                        let a ← (pure methodArray_4726)
-                                                                                        let i ← (pure i_4759)
+                                                                                        let a ← (pure methodArray_5136)
+                                                                                        let i ← (pure i_5169)
                                                                                         Clj.jarrayGet a i)
                                                                                       Clj.conjV a0 a1))
                                                                                     pure ()
                                                                                 else
                                                                                   pure ()
                                                                                 do
-                                                                                  i_4759 := (← (Clj.intAdd i_4759 (Value.long 1)))
+                                                                                  i_5169 := (← (Clj.intAdd i_5169 (Value.long 1)))
                                                                                   pure ()
                                                                             else
                                                                               done219 := true
                                                                       do
-                                                                        let condv4808 ← (do
-                                                                          let a0 ← (pure variadicMethod_4727)
+                                                                        let condv5218 ← (do
+                                                                          let a0 ← (pure variadicMethod_5137)
                                                                           let a1 ← (pure Value.nil)
                                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                        let condb4809 ← Clj.asBool condv4808
-                                                                        if condb4809 then
+                                                                        let condb5219 ← Clj.asBool condv5218
+                                                                        if condb5219 then
                                                                           do
-                                                                            methods_4758 := (← (do
-                                                                              let a0 ← (pure methods_4758)
-                                                                              let a1 ← (pure variadicMethod_4727)
+                                                                            methods_5168 := (← (do
+                                                                              let a0 ← (pure methods_5168)
+                                                                              let a1 ← (pure variadicMethod_5137)
                                                                               Clj.conjV a0 a1))
                                                                             pure ()
                                                                         else
                                                                           pure ()
                                                                         do
-                                                                          let condv4829 ← (do
+                                                                          let condv5239 ← (do
                                                                             let o ← (pure fn)
                                                                             Clj.jfield o "canBeDirect")
-                                                                          let condb4830 ← Clj.asBool condv4829
-                                                                          if condb4830 then
+                                                                          let condb5240 ← Clj.asBool condv5239
+                                                                          if condb5240 then
                                                                             do
                                                                               do
-                                                                                let srcv ← (pure methods_4758)
+                                                                                let srcv ← (pure methods_5168)
                                                                                 let xs223 ← Clj.seqList srcv
                                                                                 let mut idx223 := 0
                                                                                 while idx223 < xs223.length do
                                                                                   do
                                                                                     let fm := xs223.getD idx223 Value.nil
                                                                                     do
-                                                                                      let condv4831 ← (do
+                                                                                      let condv5241 ← (do
                                                                                         let a0 ← (do
                                                                                           let o ← (pure fm)
                                                                                           Clj.jfield o "locals")
                                                                                         let a1 ← (pure Value.nil)
                                                                                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                      let condb4832 ← Clj.asBool condv4831
-                                                                                      if condb4832 then
+                                                                                      let condb5242 ← Clj.asBool condv5241
+                                                                                      if condb5242 then
                                                                                         do
                                                                                           do
                                                                                             let srcv ← (do
@@ -8233,11 +8835,11 @@ mutual
                                                                                               do
                                                                                                 let mut lb := xs222.getD idx222 Value.nil
                                                                                                 do
-                                                                                                  let condv4833 ← (do
+                                                                                                  let condv5243 ← (do
                                                                                                     let o ← (pure lb)
                                                                                                     Clj.jfield o "isArg")
-                                                                                                  let condb4834 ← Clj.asBool condv4833
-                                                                                                  if condb4834 then
+                                                                                                  let condb5244 ← Clj.asBool condv5243
+                                                                                                  if condb5244 then
                                                                                                     do
                                                                                                       do
                                                                                                         let v ← (pure (Value.long 1))
@@ -8257,11 +8859,11 @@ mutual
                                                                             pure ()
                                                                           do
                                                                             do
-                                                                              let v ← (pure methods_4758)
+                                                                              let v ← (pure methods_5168)
                                                                               fn := (← (Clj.jset fn "methods" v))
                                                                             do
                                                                               do
-                                                                                let v ← (pure variadicMethod_4727)
+                                                                                let v ← (pure variadicMethod_5137)
                                                                                 fn := (← (Clj.jset fn "variadicMethod" v))
                                                                               do
                                                                                 do
@@ -8307,20 +8909,20 @@ mutual
                                                                                                 Clj.gt a0 a1)
                                                                                               fn := (← (Clj.jset fn "hasPrimSigs" v))
                                                                                             do
-                                                                                              let mut fmeta_4835 := (← (pure Value.nil))
+                                                                                              let mut fmeta_5245 := (← (pure Value.nil))
                                                                                               do
-                                                                                                let condv4844 ← (do
-                                                                                                  let a0 ← (pure fmeta_4835)
+                                                                                                let condv5254 ← (do
+                                                                                                  let a0 ← (pure fmeta_5245)
                                                                                                   let a1 ← (pure Value.nil)
                                                                                                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                                let condb4845 ← Clj.asBool condv4844
-                                                                                                if condb4845 then
+                                                                                                let condb5255 ← Clj.asBool condv5254
+                                                                                                if condb5255 then
                                                                                                   do
-                                                                                                    fmeta_4835 := (← (do
+                                                                                                    fmeta_5245 := (← (do
                                                                                                       let r ← (do
                                                                                                         let r ← (do
                                                                                                           let r ← (do
-                                                                                                            let r ← (pure fmeta_4835)
+                                                                                                            let r ← (pure fmeta_5245)
                                                                                                             let a0 ← (pure (Value.kw "line"))
                                                                                                             call r "without" [a0])
                                                                                                           let a0 ← (pure (Value.kw "column"))
@@ -8336,7 +8938,7 @@ mutual
                                                                                                   do
                                                                                                     let v ← (do
                                                                                                       let a0 ← (do
-                                                                                                        let a0 ← (pure fmeta_4835)
+                                                                                                        let a0 ← (pure fmeta_5245)
                                                                                                         Clj.javaCountV a0)
                                                                                                       let a1 ← (pure (Value.long 0))
                                                                                                       Clj.gt a0 a1)
@@ -8350,25 +8952,25 @@ mutual
                                                                                                         let r ← (pure fn)
                                                                                                         pure r)
                                                                                                       do
-                                                                                                        let condv4850 ← (do
+                                                                                                        let condv5260 ← (do
                                                                                                           let o ← (pure fn)
                                                                                                           Clj.jfield o "hasMeta")
-                                                                                                        let condb4851 ← Clj.asBool condv4850
-                                                                                                        if condb4851 then
+                                                                                                        let condb5261 ← Clj.asBool condv5260
+                                                                                                        if condb5261 then
                                                                                                           do
                                                                                                             let a0 ← (pure fn)
                                                                                                             let a1 ← (do
                                                                                                               let a0 ← ((do
-                                                                                                                let condx4852 ← (do
+                                                                                                                let condx5262 ← (do
                                                                                                                 let a0 ← (pure context)
                                                                                                                 let a1 ← (pure (Value.kw "EVAL"))
                                                                                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                                                let condp4853 ← Clj.asBool condx4852
-                                                                                                                if condp4853 then
+                                                                                                                let condp5263 ← Clj.asBool condx5262
+                                                                                                                if condp5263 then
                                                                                                                   pure context
                                                                                                                 else
                                                                                                                   pure (Value.kw "EXPRESSION")))
-                                                                                                              let a1 ← (pure fmeta_4835)
+                                                                                                              let a1 ← (pure fmeta_5245)
                                                                                                               MapExpr_parse call [a0, a1])
                                                                                                             MetaExpr_new call [a0, a1]
                                                                                                         else
@@ -8377,17 +8979,17 @@ mutual
                                                               do
                                                                 do
                                                                   let v ← ((do
-                                                                    let andx4754 ← ((do
-                                                                    let andx4750 ← (do
+                                                                    let andx5164 ← ((do
+                                                                    let andx5160 ← (do
                                                                     let x ← (do
                                                                       let o ← (pure fn)
                                                                       Clj.jfield o "hasEnclosingMethod")
                                                                     let b ← Clj.asBool x
                                                                     pure (Value.bool (!b)))
-                                                                    let andp4751 ← Clj.asBool andx4750
-                                                                    if andp4751 then
+                                                                    let andp5161 ← Clj.asBool andx5160
+                                                                    if andp5161 then
                                                                       (do
-                                                                        let andy4752 ← (do
+                                                                        let andy5162 ← (do
                                                                     let a0 ← (do
                                                                       let r ← (do
                                                                         let o ← (pure fn)
@@ -8395,100 +8997,100 @@ mutual
                                                                       Clj.javaCountV r)
                                                                     let a1 ← (pure (Value.long 0))
                                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                        let andq4753 ← Clj.asBool andy4752
-                                                                        pure (Value.bool andq4753))
+                                                                        let andq5163 ← Clj.asBool andy5162
+                                                                        pure (Value.bool andq5163))
                                                                     else pure (Value.bool false)))
-                                                                    let andp4755 ← Clj.asBool andx4754
-                                                                    if andp4755 then
+                                                                    let andp5165 ← Clj.asBool andx5164
+                                                                    if andp5165 then
                                                                       (do
-                                                                        let andy4756 ← (do
-                                                                    let x ← (pure usesThis_4728)
+                                                                        let andy5166 ← (do
+                                                                    let x ← (pure usesThis_5138)
                                                                     let b ← Clj.asBool x
                                                                     pure (Value.bool (!b)))
-                                                                        let andq4757 ← Clj.asBool andy4756
-                                                                        pure (Value.bool andq4757))
+                                                                        let andq5167 ← Clj.asBool andy5166
+                                                                        pure (Value.bool andq5167))
                                                                     else pure (Value.bool false)))
                                                                   fn := (← (Clj.jset fn "canBeDirect" v))
                                                                 do
-                                                                  let mut methods_4758 := (← (pure Value.nil))
+                                                                  let mut methods_5168 := (← (pure Value.nil))
                                                                   do
-                                                                    let mut i_4759 := (← (pure (Value.long 0)))
+                                                                    let mut i_5169 := (← (pure (Value.long 0)))
                                                                     do
                                                                       let mut done219 := false
                                                                       while !done219 do
                                                                         do
-                                                                          let condv4762 ← (do
-                                                                            let a0 ← (pure i_4759)
+                                                                          let condv5172 ← (do
+                                                                            let a0 ← (pure i_5169)
                                                                             let a1 ← (do
-                                                                              let o ← (pure methodArray_4726)
+                                                                              let o ← (pure methodArray_5136)
                                                                               Clj.jarrayLength o)
                                                                             Clj.lt a0 a1)
-                                                                          let condb4763 ← Clj.asBool condv4762
-                                                                          if condb4763 then
+                                                                          let condb5173 ← Clj.asBool condv5172
+                                                                          if condb5173 then
                                                                             do
-                                                                              let condv4760 ← (do
+                                                                              let condv5170 ← (do
                                                                                 let a0 ← (do
-                                                                                  let a ← (pure methodArray_4726)
-                                                                                  let i ← (pure i_4759)
+                                                                                  let a ← (pure methodArray_5136)
+                                                                                  let i ← (pure i_5169)
                                                                                   Clj.jarrayGet a i)
                                                                                 let a1 ← (pure Value.nil)
                                                                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                              let condb4761 ← Clj.asBool condv4760
-                                                                              if condb4761 then
+                                                                              let condb5171 ← Clj.asBool condv5170
+                                                                              if condb5171 then
                                                                                 do
-                                                                                  methods_4758 := (← (do
-                                                                                    let a0 ← (pure methods_4758)
+                                                                                  methods_5168 := (← (do
+                                                                                    let a0 ← (pure methods_5168)
                                                                                     let a1 ← (do
-                                                                                      let a ← (pure methodArray_4726)
-                                                                                      let i ← (pure i_4759)
+                                                                                      let a ← (pure methodArray_5136)
+                                                                                      let i ← (pure i_5169)
                                                                                       Clj.jarrayGet a i)
                                                                                     Clj.conjV a0 a1))
                                                                                   pure ()
                                                                               else
                                                                                 pure ()
                                                                               do
-                                                                                i_4759 := (← (Clj.intAdd i_4759 (Value.long 1)))
+                                                                                i_5169 := (← (Clj.intAdd i_5169 (Value.long 1)))
                                                                                 pure ()
                                                                           else
                                                                             done219 := true
                                                                     do
-                                                                      let condv4808 ← (do
-                                                                        let a0 ← (pure variadicMethod_4727)
+                                                                      let condv5218 ← (do
+                                                                        let a0 ← (pure variadicMethod_5137)
                                                                         let a1 ← (pure Value.nil)
                                                                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                      let condb4809 ← Clj.asBool condv4808
-                                                                      if condb4809 then
+                                                                      let condb5219 ← Clj.asBool condv5218
+                                                                      if condb5219 then
                                                                         do
-                                                                          methods_4758 := (← (do
-                                                                            let a0 ← (pure methods_4758)
-                                                                            let a1 ← (pure variadicMethod_4727)
+                                                                          methods_5168 := (← (do
+                                                                            let a0 ← (pure methods_5168)
+                                                                            let a1 ← (pure variadicMethod_5137)
                                                                             Clj.conjV a0 a1))
                                                                           pure ()
                                                                       else
                                                                         pure ()
                                                                       do
-                                                                        let condv4829 ← (do
+                                                                        let condv5239 ← (do
                                                                           let o ← (pure fn)
                                                                           Clj.jfield o "canBeDirect")
-                                                                        let condb4830 ← Clj.asBool condv4829
-                                                                        if condb4830 then
+                                                                        let condb5240 ← Clj.asBool condv5239
+                                                                        if condb5240 then
                                                                           do
                                                                             do
-                                                                              let srcv ← (pure methods_4758)
+                                                                              let srcv ← (pure methods_5168)
                                                                               let xs223 ← Clj.seqList srcv
                                                                               let mut idx223 := 0
                                                                               while idx223 < xs223.length do
                                                                                 do
                                                                                   let fm := xs223.getD idx223 Value.nil
                                                                                   do
-                                                                                    let condv4831 ← (do
+                                                                                    let condv5241 ← (do
                                                                                       let a0 ← (do
                                                                                         let o ← (pure fm)
                                                                                         Clj.jfield o "locals")
                                                                                       let a1 ← (pure Value.nil)
                                                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                    let condb4832 ← Clj.asBool condv4831
-                                                                                    if condb4832 then
+                                                                                    let condb5242 ← Clj.asBool condv5241
+                                                                                    if condb5242 then
                                                                                       do
                                                                                         do
                                                                                           let srcv ← (do
@@ -8502,11 +9104,11 @@ mutual
                                                                                             do
                                                                                               let mut lb := xs222.getD idx222 Value.nil
                                                                                               do
-                                                                                                let condv4833 ← (do
+                                                                                                let condv5243 ← (do
                                                                                                   let o ← (pure lb)
                                                                                                   Clj.jfield o "isArg")
-                                                                                                let condb4834 ← Clj.asBool condv4833
-                                                                                                if condb4834 then
+                                                                                                let condb5244 ← Clj.asBool condv5243
+                                                                                                if condb5244 then
                                                                                                   do
                                                                                                     do
                                                                                                       let v ← (pure (Value.long 1))
@@ -8526,11 +9128,11 @@ mutual
                                                                           pure ()
                                                                         do
                                                                           do
-                                                                            let v ← (pure methods_4758)
+                                                                            let v ← (pure methods_5168)
                                                                             fn := (← (Clj.jset fn "methods" v))
                                                                           do
                                                                             do
-                                                                              let v ← (pure variadicMethod_4727)
+                                                                              let v ← (pure variadicMethod_5137)
                                                                               fn := (← (Clj.jset fn "variadicMethod" v))
                                                                             do
                                                                               do
@@ -8576,20 +9178,20 @@ mutual
                                                                                               Clj.gt a0 a1)
                                                                                             fn := (← (Clj.jset fn "hasPrimSigs" v))
                                                                                           do
-                                                                                            let mut fmeta_4835 := (← (pure Value.nil))
+                                                                                            let mut fmeta_5245 := (← (pure Value.nil))
                                                                                             do
-                                                                                              let condv4844 ← (do
-                                                                                                let a0 ← (pure fmeta_4835)
+                                                                                              let condv5254 ← (do
+                                                                                                let a0 ← (pure fmeta_5245)
                                                                                                 let a1 ← (pure Value.nil)
                                                                                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                              let condb4845 ← Clj.asBool condv4844
-                                                                                              if condb4845 then
+                                                                                              let condb5255 ← Clj.asBool condv5254
+                                                                                              if condb5255 then
                                                                                                 do
-                                                                                                  fmeta_4835 := (← (do
+                                                                                                  fmeta_5245 := (← (do
                                                                                                     let r ← (do
                                                                                                       let r ← (do
                                                                                                         let r ← (do
-                                                                                                          let r ← (pure fmeta_4835)
+                                                                                                          let r ← (pure fmeta_5245)
                                                                                                           let a0 ← (pure (Value.kw "line"))
                                                                                                           call r "without" [a0])
                                                                                                         let a0 ← (pure (Value.kw "column"))
@@ -8605,7 +9207,7 @@ mutual
                                                                                                 do
                                                                                                   let v ← (do
                                                                                                     let a0 ← (do
-                                                                                                      let a0 ← (pure fmeta_4835)
+                                                                                                      let a0 ← (pure fmeta_5245)
                                                                                                       Clj.javaCountV a0)
                                                                                                     let a1 ← (pure (Value.long 0))
                                                                                                     Clj.gt a0 a1)
@@ -8619,25 +9221,25 @@ mutual
                                                                                                       let r ← (pure fn)
                                                                                                       pure r)
                                                                                                     do
-                                                                                                      let condv4850 ← (do
+                                                                                                      let condv5260 ← (do
                                                                                                         let o ← (pure fn)
                                                                                                         Clj.jfield o "hasMeta")
-                                                                                                      let condb4851 ← Clj.asBool condv4850
-                                                                                                      if condb4851 then
+                                                                                                      let condb5261 ← Clj.asBool condv5260
+                                                                                                      if condb5261 then
                                                                                                         do
                                                                                                           let a0 ← (pure fn)
                                                                                                           let a1 ← (do
                                                                                                             let a0 ← ((do
-                                                                                                              let condx4852 ← (do
+                                                                                                              let condx5262 ← (do
                                                                                                               let a0 ← (pure context)
                                                                                                               let a1 ← (pure (Value.kw "EVAL"))
                                                                                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                                              let condp4853 ← Clj.asBool condx4852
-                                                                                                              if condp4853 then
+                                                                                                              let condp5263 ← Clj.asBool condx5262
+                                                                                                              if condp5263 then
                                                                                                                 pure context
                                                                                                               else
                                                                                                                 pure (Value.kw "EXPRESSION")))
-                                                                                                            let a1 ← (pure fmeta_4835)
+                                                                                                            let a1 ← (pure fmeta_5245)
                                                                                                             MapExpr_parse call [a0, a1])
                                                                                                           MetaExpr_new call [a0, a1]
                                                                                                       else
@@ -8702,14 +9304,14 @@ mutual
                           let v ← (pure Value.nil)
                           method := (← (Clj.jset method "prim" v))
                         do
-                          let condv6015 ← (do
+                          let condv6425 ← (do
                             let a0 ← (do
                               let o ← (pure method)
                               Clj.jfield o "prim")
                             let a1 ← (pure Value.nil)
                             pure (Value.bool ((!Clj.identicalV a0 a1))))
-                          let condb6016 ← Clj.asBool condv6015
-                          if condb6016 then
+                          let condb6426 ← Clj.asBool condv6425
+                          if condb6426 then
                             do
                               do
                                 let v ← (do
@@ -8724,12 +9326,12 @@ mutual
                           else
                             pure ()
                           do
-                            let condv6595 ← (do
+                            let condv7005 ← (do
                               let x ← (pure rettag)
                               let b ← Clj.isInstance x "java.lang.String"
                               pure (Value.bool b))
-                            let condb6596 ← Clj.asBool condv6595
-                            if condb6596 then
+                            let condb7006 ← Clj.asBool condv7005
+                            if condb7006 then
                               do
                                 rettag := (← (do
                                   let a0 ← (pure Value.nil)
@@ -8739,53 +9341,53 @@ mutual
                             else
                               pure ()
                             do
-                              let condv6885 ← (do
+                              let condv7295 ← (do
                                 let x ← (do
                                   let x ← (pure rettag)
                                   let b ← Clj.isInstance x "clojure.lang.Symbol"
                                   pure (Value.bool b))
                                 let b ← Clj.asBool x
                                 pure (Value.bool (!b)))
-                              let condb6886 ← Clj.asBool condv6885
-                              if condb6886 then
+                              let condb7296 ← Clj.asBool condv7295
+                              if condb7296 then
                                 do
                                   rettag := (← (pure Value.nil))
                                   pure ()
                               else
                                 pure ()
                               do
-                                let condv7027 ← (do
+                                let condv7437 ← (do
                                   let a0 ← (pure rettag)
                                   let a1 ← (pure Value.nil)
                                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                let condb7028 ← Clj.asBool condv7027
-                                if condb7028 then
+                                let condb7438 ← Clj.asBool condv7437
+                                if condb7438 then
                                   do
                                     let retstr ← (do
                                       let r ← (pure rettag)
                                       pure (Clj.symbolField r "name"))
                                     do
-                                      let condv7033 ← (do
+                                      let condv7443 ← (do
                                         let x ← ((do
-                                          let andx7029 ← (do
+                                          let andx7439 ← (do
                                           let r ← (pure retstr)
                                           let a0 ← (pure (Value.str "long"))
                                           Clj.equivV r a0)
-                                          let andp7030 ← Clj.asBool andx7029
-                                          if andp7030 then
+                                          let andp7440 ← Clj.asBool andx7439
+                                          if andp7440 then
                                             pure (Value.bool true)
                                           else
                                             (do
-                                              let andy7031 ← (do
+                                              let andy7441 ← (do
                                           let r ← (pure retstr)
                                           let a0 ← (pure (Value.str "double"))
                                           Clj.equivV r a0)
-                                              let andq7032 ← Clj.asBool andy7031
-                                              pure (Value.bool andq7032))))
+                                              let andq7442 ← Clj.asBool andy7441
+                                              pure (Value.bool andq7442))))
                                         let b ← Clj.asBool x
                                         pure (Value.bool (!b)))
-                                      let condb7034 ← Clj.asBool condv7033
-                                      if condb7034 then
+                                      let condb7444 ← Clj.asBool condv7443
+                                      if condb7444 then
                                         do
                                           rettag := (← (pure Value.nil))
                                           pure ()
@@ -8799,46 +9401,46 @@ mutual
                                     let v ← (pure Value.nil)
                                     method := (← (Clj.jset method "retClass" v))
                                   do
-                                    let condv7167 ← (pure (Value.bool false))
-                                    let condb7168 ← Clj.asBool condv7167
-                                    if condb7168 then
+                                    let condv7577 ← (pure (Value.bool false))
+                                    let condb7578 ← Clj.asBool condv7577
+                                    if condb7578 then
                                       do
-                                        let condv7173 ← (do
+                                        let condv7583 ← (do
                                           let x ← ((do
-                                            let andx7169 ← (do
+                                            let andx7579 ← (do
                                             let a0 ← (do
                                               let o ← (pure method)
                                               Clj.jfield o "retClass")
                                             let a1 ← (pure (Value.str "double"))
                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                            let andp7170 ← Clj.asBool andx7169
-                                            if andp7170 then
+                                            let andp7580 ← Clj.asBool andx7579
+                                            if andp7580 then
                                               pure (Value.bool true)
                                             else
                                               (do
-                                                let andy7171 ← (do
+                                                let andy7581 ← (do
                                             let a0 ← (do
                                               let o ← (pure method)
                                               Clj.jfield o "retClass")
                                             let a1 ← (pure (Value.str "long"))
                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                let andq7172 ← Clj.asBool andy7171
-                                                pure (Value.bool andq7172))))
+                                                let andq7582 ← Clj.asBool andy7581
+                                                pure (Value.bool andq7582))))
                                           let b ← Clj.asBool x
                                           pure (Value.bool (!b)))
-                                        let condb7174 ← Clj.asBool condv7173
-                                        if condb7174 then
+                                        let condb7584 ← Clj.asBool condv7583
+                                        if condb7584 then
                                           Clj.externalV "Java throw at line None"
                                         else
                                           do
-                                            let condv7100 ← (do
+                                            let condv7510 ← (do
                                               let a0 ← (do
                                                 let o ← (pure objx)
                                                 Clj.jfield o "thisName")
                                               let a1 ← (pure Value.nil)
                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                            let condb7101 ← Clj.asBool condv7100
-                                            if condb7101 then
+                                            let condb7511 ← Clj.asBool condv7510
+                                            if condb7511 then
                                               do
                                                 let _ ← (do
                                                   let a0 ← (do
@@ -8856,171 +9458,171 @@ mutual
                                                 let _ ← (Clj.ARun.getAndIncLocalNum)
                                                 pure ()
                                             do
-                                              let mut state_7102 := (← (pure (Value.kw "REQ")))
+                                              let mut state_7512 := (← (pure (Value.kw "REQ")))
                                               do
-                                                let mut argLocals_7103 := (← (pure (Value.vec [])))
+                                                let mut argLocals_7513 := (← (pure (Value.vec [])))
                                                 do
                                                   let argtypes ← (pure (Value.vec []))
                                                   do
                                                     let argclasses ← (pure (Value.vec []))
                                                     do
-                                                      let mut i_7104 := (← (pure (Value.long 0)))
+                                                      let mut i_7514 := (← (pure (Value.long 0)))
                                                       do
                                                         let mut done63 := false
                                                         while !done63 do
                                                           do
-                                                            let condv7152 ← (do
-                                                              let a0 ← (pure i_7104)
+                                                            let condv7562 ← (do
+                                                              let a0 ← (pure i_7514)
                                                               let a1 ← (do
                                                                 let r ← (pure parms)
                                                                 Clj.javaCountV r)
                                                               Clj.lt a0 a1)
-                                                            let condb7153 ← Clj.asBool condv7152
-                                                            if condb7153 then
+                                                            let condb7563 ← Clj.asBool condv7562
+                                                            if condb7563 then
                                                               do
-                                                                let condv7150 ← (do
+                                                                let condv7560 ← (do
                                                                   let x ← (do
                                                                     let x ← (do
                                                                       let r ← (pure parms)
-                                                                      let a0 ← (pure i_7104)
+                                                                      let a0 ← (pure i_7514)
                                                                       Clj.vectorNthV r a0)
                                                                     let b ← Clj.isInstance x "clojure.lang.Symbol"
                                                                     pure (Value.bool b))
                                                                   let b ← Clj.asBool x
                                                                   pure (Value.bool (!b)))
-                                                                let condb7151 ← Clj.asBool condv7150
-                                                                if condb7151 then
+                                                                let condb7561 ← Clj.asBool condv7560
+                                                                if condb7561 then
                                                                   do
                                                                     let _ ← (Clj.externalV "Java throw at line None")
                                                                 else
                                                                   do
                                                                     let p ← (do
                                                                       let r ← (pure parms)
-                                                                      let a0 ← (pure i_7104)
+                                                                      let a0 ← (pure i_7514)
                                                                       Clj.vectorNthV r a0)
                                                                     do
-                                                                      let condv7148 ← (do
+                                                                      let condv7558 ← (do
                                                                         let a0 ← (do
                                                                           let r ← (pure p)
                                                                           pure (Clj.symbolField r "ns"))
                                                                         let a1 ← (pure Value.nil)
                                                                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                      let condb7149 ← Clj.asBool condv7148
-                                                                      if condb7149 then
+                                                                      let condb7559 ← Clj.asBool condv7558
+                                                                      if condb7559 then
                                                                         do
                                                                           let _ ← (Clj.externalV "Java throw at line None")
                                                                       else
                                                                         do
-                                                                          let condv7105 ← (do
+                                                                          let condv7515 ← (do
                                                                             let r ← (pure p)
                                                                             let a0 ← (pure (Value.sym "&"))
                                                                             Clj.equivV r a0)
-                                                                          let condb7106 ← Clj.asBool condv7105
-                                                                          if condb7106 then
+                                                                          let condb7516 ← Clj.asBool condv7515
+                                                                          if condb7516 then
                                                                             do
-                                                                              let condv7107 ← (do
-                                                                                let a0 ← (pure state_7102)
+                                                                              let condv7517 ← (do
+                                                                                let a0 ← (pure state_7512)
                                                                                 let a1 ← (pure (Value.kw "REQ"))
                                                                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                              let condb7108 ← Clj.asBool condv7107
-                                                                              if condb7108 then
+                                                                              let condb7518 ← Clj.asBool condv7517
+                                                                              if condb7518 then
                                                                                 do
-                                                                                  state_7102 := (← (pure (Value.kw "REST")))
+                                                                                  state_7512 := (← (pure (Value.kw "REST")))
                                                                                   do
-                                                                                    i_7104 := (← (Clj.intAdd i_7104 (Value.long 1)))
+                                                                                    i_7514 := (← (Clj.intAdd i_7514 (Value.long 1)))
                                                                                     pure ()
                                                                               else
                                                                                 do
                                                                                   let _ ← (Clj.externalV "Java throw at line None")
                                                                           else
                                                                             do
-                                                                              let mut pc_7109 := (← (pure Value.nil))
+                                                                              let mut pc_7519 := (← (pure Value.nil))
                                                                               do
-                                                                                let condv7146 ← ((do
-                                                                                  let andx7114 ← (pure (Value.bool false))
-                                                                                  let andp7115 ← Clj.asBool andx7114
-                                                                                  if andp7115 then
+                                                                                let condv7556 ← ((do
+                                                                                  let andx7524 ← (pure (Value.bool false))
+                                                                                  let andp7525 ← Clj.asBool andx7524
+                                                                                  if andp7525 then
                                                                                     (do
-                                                                                      let andy7116 ← (do
+                                                                                      let andy7526 ← (do
                                                                                   let x ← ((do
-                                                                                    let andx7110 ← (do
-                                                                                    let a0 ← (pure pc_7109)
+                                                                                    let andx7520 ← (do
+                                                                                    let a0 ← (pure pc_7519)
                                                                                     let a1 ← (pure (Value.str "double"))
                                                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                    let andp7111 ← Clj.asBool andx7110
-                                                                                    if andp7111 then
+                                                                                    let andp7521 ← Clj.asBool andx7520
+                                                                                    if andp7521 then
                                                                                       pure (Value.bool true)
                                                                                     else
                                                                                       (do
-                                                                                        let andy7112 ← (do
-                                                                                    let a0 ← (pure pc_7109)
+                                                                                        let andy7522 ← (do
+                                                                                    let a0 ← (pure pc_7519)
                                                                                     let a1 ← (pure (Value.str "long"))
                                                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                        let andq7113 ← Clj.asBool andy7112
-                                                                                        pure (Value.bool andq7113))))
+                                                                                        let andq7523 ← Clj.asBool andy7522
+                                                                                        pure (Value.bool andq7523))))
                                                                                   let b ← Clj.asBool x
                                                                                   pure (Value.bool (!b)))
-                                                                                      let andq7117 ← Clj.asBool andy7116
-                                                                                      pure (Value.bool andq7117))
+                                                                                      let andq7527 ← Clj.asBool andy7526
+                                                                                      pure (Value.bool andq7527))
                                                                                   else pure (Value.bool false)))
-                                                                                let condb7147 ← Clj.asBool condv7146
-                                                                                if condb7147 then
+                                                                                let condb7557 ← Clj.asBool condv7556
+                                                                                if condb7557 then
                                                                                   do
                                                                                     let _ ← (Clj.externalV "Java throw at line None")
                                                                                 else
                                                                                   do
-                                                                                    let condv7144 ← ((do
-                                                                                      let andx7118 ← (do
-                                                                                      let a0 ← (pure state_7102)
+                                                                                    let condv7554 ← ((do
+                                                                                      let andx7528 ← (do
+                                                                                      let a0 ← (pure state_7512)
                                                                                       let a1 ← (pure (Value.kw "REST"))
                                                                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                      let andp7119 ← Clj.asBool andx7118
-                                                                                      if andp7119 then
+                                                                                      let andp7529 ← Clj.asBool andx7528
+                                                                                      if andp7529 then
                                                                                         (do
-                                                                                          let andy7120 ← (do
+                                                                                          let andy7530 ← (do
                                                                                       let a0 ← (pure Value.nil)
                                                                                       let a1 ← (pure Value.nil)
                                                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                          let andq7121 ← Clj.asBool andy7120
-                                                                                          pure (Value.bool andq7121))
+                                                                                          let andq7531 ← Clj.asBool andy7530
+                                                                                          pure (Value.bool andq7531))
                                                                                       else pure (Value.bool false)))
-                                                                                    let condb7145 ← Clj.asBool condv7144
-                                                                                    if condb7145 then
+                                                                                    let condb7555 ← Clj.asBool condv7554
+                                                                                    if condb7555 then
                                                                                       do
                                                                                         let _ ← (Clj.externalV "Java throw at line None")
                                                                                     else
                                                                                       do
-                                                                                        let condv7142 ← ((do
-                                                                                          let andx7122 ← (do
-                                                                                          let a0 ← (pure state_7102)
+                                                                                        let condv7552 ← ((do
+                                                                                          let andx7532 ← (do
+                                                                                          let a0 ← (pure state_7512)
                                                                                           let a1 ← (pure (Value.kw "REST"))
                                                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                          let andp7123 ← Clj.asBool andx7122
-                                                                                          if andp7123 then
+                                                                                          let andp7533 ← Clj.asBool andx7532
+                                                                                          if andp7533 then
                                                                                             (do
-                                                                                              let andy7124 ← (do
+                                                                                              let andy7534 ← (do
                                                                                           let a0 ← (do
                                                                                             let o ← (pure method)
                                                                                             Clj.jfield o "prim")
                                                                                           let a1 ← (pure Value.nil)
                                                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                              let andq7125 ← Clj.asBool andy7124
-                                                                                              pure (Value.bool andq7125))
+                                                                                              let andq7535 ← Clj.asBool andy7534
+                                                                                              pure (Value.bool andq7535))
                                                                                           else pure (Value.bool false)))
-                                                                                        let condb7143 ← Clj.asBool condv7142
-                                                                                        if condb7143 then
+                                                                                        let condb7553 ← Clj.asBool condv7552
+                                                                                        if condb7553 then
                                                                                           do
                                                                                             let _ ← (Clj.externalV "Java throw at line None")
                                                                                         else
                                                                                           do
-                                                                                            let condv7133 ← (do
-                                                                                              let a0 ← (pure state_7102)
+                                                                                            let condv7543 ← (do
+                                                                                              let a0 ← (pure state_7512)
                                                                                               let a1 ← (pure (Value.kw "REST"))
                                                                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                            let condb7134 ← Clj.asBool condv7133
-                                                                                            if condb7134 then
+                                                                                            let condb7544 ← Clj.asBool condv7543
+                                                                                            if condb7544 then
                                                                                               do
-                                                                                                pc_7109 := (← (pure (Value.str "clojure.lang.ISeq")))
+                                                                                                pc_7519 := (← (pure (Value.str "clojure.lang.ISeq")))
                                                                                                 pure ()
                                                                                             else
                                                                                               pure ()
@@ -9032,13 +9634,13 @@ mutual
                                                                                               do
                                                                                                 let _ ← (do
                                                                                                   let r ← (pure argclasses)
-                                                                                                  let a0 ← (pure pc_7109)
+                                                                                                  let a0 ← (pure pc_7519)
                                                                                                   Clj.conjV r a0)
                                                                                                 do
                                                                                                   let lb ← ((do
-                                                                                                    let condx7137 ← (pure (Value.bool false))
-                                                                                                    let condp7138 ← Clj.asBool condx7137
-                                                                                                    if condp7138 then
+                                                                                                    let condx7547 ← (pure (Value.bool false))
+                                                                                                    let condp7548 ← Clj.asBool condx7547
+                                                                                                    if condp7548 then
                                                                                                       do
                                                                                                         let a0 ← (pure p)
                                                                                                         let a1 ← (pure Value.nil)
@@ -9049,12 +9651,12 @@ mutual
                                                                                                       do
                                                                                                         let a0 ← (pure p)
                                                                                                         let a1 ← ((do
-                                                                                                          let condx7135 ← (do
-                                                                                                          let a0 ← (pure state_7102)
+                                                                                                          let condx7545 ← (do
+                                                                                                          let a0 ← (pure state_7512)
                                                                                                           let a1 ← (pure (Value.kw "REST"))
                                                                                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                                          let condp7136 ← Clj.asBool condx7135
-                                                                                                          if condp7136 then
+                                                                                                          let condp7546 ← Clj.asBool condx7545
+                                                                                                          if condp7546 then
                                                                                                             Clj.externalV "unmodeled static field: clojure.lang.Compiler/ISEQ"
                                                                                                           else
                                                                                                             pure Value.nil))
@@ -9062,15 +9664,15 @@ mutual
                                                                                                         let a3 ← (pure (Value.bool true))
                                                                                                         Clj.ARun.registerLocalV a0 a1 a2 a3))
                                                                                                   do
-                                                                                                    argLocals_7103 := (← (do
-                                                                                                      let r ← (pure argLocals_7103)
+                                                                                                    argLocals_7513 := (← (do
+                                                                                                      let r ← (pure argLocals_7513)
                                                                                                       let a0 ← (pure lb)
                                                                                                       Clj.conjV r a0))
                                                                                                     do
-                                                                                                      let switchv7139 ← (pure state_7102)
-                                                                                                      let labelv7140 ← (pure (Value.kw "REST"))
-                                                                                                      let labelv7141 ← (pure (Value.kw "REQ"))
-                                                                                                      if Clj.identicalV switchv7139 labelv7141 then
+                                                                                                      let switchv7549 ← (pure state_7512)
+                                                                                                      let labelv7550 ← (pure (Value.kw "REST"))
+                                                                                                      let labelv7551 ← (pure (Value.kw "REQ"))
+                                                                                                      if Clj.identicalV switchv7549 labelv7551 then
                                                                                                         do
                                                                                                           do
                                                                                                             let v ← (do
@@ -9082,13 +9684,13 @@ mutual
                                                                                                             method := (← (Clj.jset method "reqParms" v))
                                                                                                           pure ()
                                                                                                       else
-                                                                                                        if Clj.identicalV switchv7139 labelv7140 then
+                                                                                                        if Clj.identicalV switchv7549 labelv7550 then
                                                                                                           do
                                                                                                             do
                                                                                                               let v ← (pure lb)
                                                                                                               method := (← (Clj.jset method "restParm" v))
                                                                                                             do
-                                                                                                              state_7102 := (← (pure (Value.kw "DONE")))
+                                                                                                              state_7512 := (← (pure (Value.kw "DONE")))
                                                                                                               pure ()
                                                                                                         else
                                                                                                           if false then
@@ -9096,15 +9698,15 @@ mutual
                                                                                                               let _ ← (Clj.externalV "Java throw at line None")
                                                                                                           else
                                                                                                             do
-                                                                                                              i_7104 := (← (Clj.intAdd i_7104 (Value.long 1)))
+                                                                                                              i_7514 := (← (Clj.intAdd i_7514 (Value.long 1)))
                                                                                                               pure ()
                                                                                                       do
-                                                                                                        i_7104 := (← (Clj.intAdd i_7104 (Value.long 1)))
+                                                                                                        i_7514 := (← (Clj.intAdd i_7514 (Value.long 1)))
                                                                                                         pure ()
                                                             else
                                                               done63 := true
                                                       do
-                                                        let condv7165 ← (do
+                                                        let condv7575 ← (do
                                                           let a0 ← (do
                                                             let r ← (do
                                                               let o ← (pure method)
@@ -9112,17 +9714,17 @@ mutual
                                                             Clj.javaCountV r)
                                                           let a1 ← (pure (Value.long 20))
                                                           Clj.gt a0 a1)
-                                                        let condb7166 ← Clj.asBool condv7165
-                                                        if condb7166 then
+                                                        let condb7576 ← Clj.asBool condv7575
+                                                        if condb7576 then
                                                           Clj.externalV "Java throw at line None"
                                                         else
                                                           do
                                                             let _ ← (do
-                                                              let a0 ← (pure argLocals_7103)
+                                                              let a0 ← (pure argLocals_7513)
                                                               pure Value.nil)
                                                             do
                                                               do
-                                                                let v ← (pure argLocals_7103)
+                                                                let v ← (pure argLocals_7513)
                                                                 method := (← (Clj.jset method "argLocals" v))
                                                               do
                                                                 do
@@ -9137,66 +9739,66 @@ mutual
                                                                       Clj.toArrayV r)
                                                                     method := (← (Clj.jset method "argclasses" v))
                                                                   do
-                                                                    let condv7154 ← (do
+                                                                    let condv7564 ← (do
                                                                       let a0 ← (do
                                                                         let o ← (pure method)
                                                                         Clj.jfield o "prim")
                                                                       let a1 ← (pure Value.nil)
                                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                    let condb7155 ← Clj.asBool condv7154
-                                                                    if condb7155 then
+                                                                    let condb7565 ← Clj.asBool condv7564
+                                                                    if condb7565 then
                                                                       do
-                                                                        let mut i_7156 := (← (pure (Value.long 0)))
+                                                                        let mut i_7566 := (← (pure (Value.long 0)))
                                                                         do
                                                                           let mut done64 := false
                                                                           while !done64 do
                                                                             do
-                                                                              let condv7163 ← (do
-                                                                                let a0 ← (pure i_7156)
+                                                                              let condv7573 ← (do
+                                                                                let a0 ← (pure i_7566)
                                                                                 let a1 ← (do
                                                                                   let o ← (do
                                                                                     let o ← (pure method)
                                                                                     Clj.jfield o "argclasses")
                                                                                   Clj.jarrayLength o)
                                                                                 Clj.lt a0 a1)
-                                                                              let condb7164 ← Clj.asBool condv7163
-                                                                              if condb7164 then
+                                                                              let condb7574 ← Clj.asBool condv7573
+                                                                              if condb7574 then
                                                                                 do
-                                                                                  let condv7161 ← ((do
-                                                                                    let andx7157 ← (do
+                                                                                  let condv7571 ← ((do
+                                                                                    let andx7567 ← (do
                                                                                     let a0 ← (do
                                                                                       let a ← (do
                                                                                         let o ← (pure method)
                                                                                         Clj.jfield o "argclasses")
-                                                                                      let i ← (pure i_7156)
+                                                                                      let i ← (pure i_7566)
                                                                                       Clj.jarrayGet a i)
                                                                                     let a1 ← (pure (Value.str "long"))
                                                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                    let andp7158 ← Clj.asBool andx7157
-                                                                                    if andp7158 then
+                                                                                    let andp7568 ← Clj.asBool andx7567
+                                                                                    if andp7568 then
                                                                                       pure (Value.bool true)
                                                                                     else
                                                                                       (do
-                                                                                        let andy7159 ← (do
+                                                                                        let andy7569 ← (do
                                                                                     let a0 ← (do
                                                                                       let a ← (do
                                                                                         let o ← (pure method)
                                                                                         Clj.jfield o "argclasses")
-                                                                                      let i ← (pure i_7156)
+                                                                                      let i ← (pure i_7566)
                                                                                       Clj.jarrayGet a i)
                                                                                     let a1 ← (pure (Value.str "double"))
                                                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                        let andq7160 ← Clj.asBool andy7159
-                                                                                        pure (Value.bool andq7160))))
-                                                                                  let condb7162 ← Clj.asBool condv7161
-                                                                                  if condb7162 then
+                                                                                        let andq7570 ← Clj.asBool andy7569
+                                                                                        pure (Value.bool andq7570))))
+                                                                                  let condb7572 ← Clj.asBool condv7571
+                                                                                  if condb7572 then
                                                                                     do
                                                                                       let _ ← (Clj.ARun.getAndIncLocalNum)
                                                                                       pure ()
                                                                                   else
                                                                                     pure ()
                                                                                   do
-                                                                                    i_7156 := (← (Clj.intAdd i_7156 (Value.long 1)))
+                                                                                    i_7566 := (← (Clj.intAdd i_7566 (Value.long 1)))
                                                                                     pure ()
                                                                               else
                                                                                 done64 := true
@@ -9219,14 +9821,14 @@ mutual
                                           let v ← (pure (Value.str "java.lang.Object"))
                                           method := (← (Clj.jset method "retClass" v))
                                         do
-                                          let condv7100 ← (do
+                                          let condv7510 ← (do
                                             let a0 ← (do
                                               let o ← (pure objx)
                                               Clj.jfield o "thisName")
                                             let a1 ← (pure Value.nil)
                                             pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                          let condb7101 ← Clj.asBool condv7100
-                                          if condb7101 then
+                                          let condb7511 ← Clj.asBool condv7510
+                                          if condb7511 then
                                             do
                                               let _ ← (do
                                                 let a0 ← (do
@@ -9244,171 +9846,171 @@ mutual
                                               let _ ← (Clj.ARun.getAndIncLocalNum)
                                               pure ()
                                           do
-                                            let mut state_7102 := (← (pure (Value.kw "REQ")))
+                                            let mut state_7512 := (← (pure (Value.kw "REQ")))
                                             do
-                                              let mut argLocals_7103 := (← (pure (Value.vec [])))
+                                              let mut argLocals_7513 := (← (pure (Value.vec [])))
                                               do
                                                 let argtypes ← (pure (Value.vec []))
                                                 do
                                                   let argclasses ← (pure (Value.vec []))
                                                   do
-                                                    let mut i_7104 := (← (pure (Value.long 0)))
+                                                    let mut i_7514 := (← (pure (Value.long 0)))
                                                     do
                                                       let mut done63 := false
                                                       while !done63 do
                                                         do
-                                                          let condv7152 ← (do
-                                                            let a0 ← (pure i_7104)
+                                                          let condv7562 ← (do
+                                                            let a0 ← (pure i_7514)
                                                             let a1 ← (do
                                                               let r ← (pure parms)
                                                               Clj.javaCountV r)
                                                             Clj.lt a0 a1)
-                                                          let condb7153 ← Clj.asBool condv7152
-                                                          if condb7153 then
+                                                          let condb7563 ← Clj.asBool condv7562
+                                                          if condb7563 then
                                                             do
-                                                              let condv7150 ← (do
+                                                              let condv7560 ← (do
                                                                 let x ← (do
                                                                   let x ← (do
                                                                     let r ← (pure parms)
-                                                                    let a0 ← (pure i_7104)
+                                                                    let a0 ← (pure i_7514)
                                                                     Clj.vectorNthV r a0)
                                                                   let b ← Clj.isInstance x "clojure.lang.Symbol"
                                                                   pure (Value.bool b))
                                                                 let b ← Clj.asBool x
                                                                 pure (Value.bool (!b)))
-                                                              let condb7151 ← Clj.asBool condv7150
-                                                              if condb7151 then
+                                                              let condb7561 ← Clj.asBool condv7560
+                                                              if condb7561 then
                                                                 do
                                                                   let _ ← (Clj.externalV "Java throw at line None")
                                                               else
                                                                 do
                                                                   let p ← (do
                                                                     let r ← (pure parms)
-                                                                    let a0 ← (pure i_7104)
+                                                                    let a0 ← (pure i_7514)
                                                                     Clj.vectorNthV r a0)
                                                                   do
-                                                                    let condv7148 ← (do
+                                                                    let condv7558 ← (do
                                                                       let a0 ← (do
                                                                         let r ← (pure p)
                                                                         pure (Clj.symbolField r "ns"))
                                                                       let a1 ← (pure Value.nil)
                                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                    let condb7149 ← Clj.asBool condv7148
-                                                                    if condb7149 then
+                                                                    let condb7559 ← Clj.asBool condv7558
+                                                                    if condb7559 then
                                                                       do
                                                                         let _ ← (Clj.externalV "Java throw at line None")
                                                                     else
                                                                       do
-                                                                        let condv7105 ← (do
+                                                                        let condv7515 ← (do
                                                                           let r ← (pure p)
                                                                           let a0 ← (pure (Value.sym "&"))
                                                                           Clj.equivV r a0)
-                                                                        let condb7106 ← Clj.asBool condv7105
-                                                                        if condb7106 then
+                                                                        let condb7516 ← Clj.asBool condv7515
+                                                                        if condb7516 then
                                                                           do
-                                                                            let condv7107 ← (do
-                                                                              let a0 ← (pure state_7102)
+                                                                            let condv7517 ← (do
+                                                                              let a0 ← (pure state_7512)
                                                                               let a1 ← (pure (Value.kw "REQ"))
                                                                               pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                            let condb7108 ← Clj.asBool condv7107
-                                                                            if condb7108 then
+                                                                            let condb7518 ← Clj.asBool condv7517
+                                                                            if condb7518 then
                                                                               do
-                                                                                state_7102 := (← (pure (Value.kw "REST")))
+                                                                                state_7512 := (← (pure (Value.kw "REST")))
                                                                                 do
-                                                                                  i_7104 := (← (Clj.intAdd i_7104 (Value.long 1)))
+                                                                                  i_7514 := (← (Clj.intAdd i_7514 (Value.long 1)))
                                                                                   pure ()
                                                                             else
                                                                               do
                                                                                 let _ ← (Clj.externalV "Java throw at line None")
                                                                         else
                                                                           do
-                                                                            let mut pc_7109 := (← (pure Value.nil))
+                                                                            let mut pc_7519 := (← (pure Value.nil))
                                                                             do
-                                                                              let condv7146 ← ((do
-                                                                                let andx7114 ← (pure (Value.bool false))
-                                                                                let andp7115 ← Clj.asBool andx7114
-                                                                                if andp7115 then
+                                                                              let condv7556 ← ((do
+                                                                                let andx7524 ← (pure (Value.bool false))
+                                                                                let andp7525 ← Clj.asBool andx7524
+                                                                                if andp7525 then
                                                                                   (do
-                                                                                    let andy7116 ← (do
+                                                                                    let andy7526 ← (do
                                                                                 let x ← ((do
-                                                                                  let andx7110 ← (do
-                                                                                  let a0 ← (pure pc_7109)
+                                                                                  let andx7520 ← (do
+                                                                                  let a0 ← (pure pc_7519)
                                                                                   let a1 ← (pure (Value.str "double"))
                                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                  let andp7111 ← Clj.asBool andx7110
-                                                                                  if andp7111 then
+                                                                                  let andp7521 ← Clj.asBool andx7520
+                                                                                  if andp7521 then
                                                                                     pure (Value.bool true)
                                                                                   else
                                                                                     (do
-                                                                                      let andy7112 ← (do
-                                                                                  let a0 ← (pure pc_7109)
+                                                                                      let andy7522 ← (do
+                                                                                  let a0 ← (pure pc_7519)
                                                                                   let a1 ← (pure (Value.str "long"))
                                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                      let andq7113 ← Clj.asBool andy7112
-                                                                                      pure (Value.bool andq7113))))
+                                                                                      let andq7523 ← Clj.asBool andy7522
+                                                                                      pure (Value.bool andq7523))))
                                                                                 let b ← Clj.asBool x
                                                                                 pure (Value.bool (!b)))
-                                                                                    let andq7117 ← Clj.asBool andy7116
-                                                                                    pure (Value.bool andq7117))
+                                                                                    let andq7527 ← Clj.asBool andy7526
+                                                                                    pure (Value.bool andq7527))
                                                                                 else pure (Value.bool false)))
-                                                                              let condb7147 ← Clj.asBool condv7146
-                                                                              if condb7147 then
+                                                                              let condb7557 ← Clj.asBool condv7556
+                                                                              if condb7557 then
                                                                                 do
                                                                                   let _ ← (Clj.externalV "Java throw at line None")
                                                                               else
                                                                                 do
-                                                                                  let condv7144 ← ((do
-                                                                                    let andx7118 ← (do
-                                                                                    let a0 ← (pure state_7102)
+                                                                                  let condv7554 ← ((do
+                                                                                    let andx7528 ← (do
+                                                                                    let a0 ← (pure state_7512)
                                                                                     let a1 ← (pure (Value.kw "REST"))
                                                                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                    let andp7119 ← Clj.asBool andx7118
-                                                                                    if andp7119 then
+                                                                                    let andp7529 ← Clj.asBool andx7528
+                                                                                    if andp7529 then
                                                                                       (do
-                                                                                        let andy7120 ← (do
+                                                                                        let andy7530 ← (do
                                                                                     let a0 ← (pure Value.nil)
                                                                                     let a1 ← (pure Value.nil)
                                                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                        let andq7121 ← Clj.asBool andy7120
-                                                                                        pure (Value.bool andq7121))
+                                                                                        let andq7531 ← Clj.asBool andy7530
+                                                                                        pure (Value.bool andq7531))
                                                                                     else pure (Value.bool false)))
-                                                                                  let condb7145 ← Clj.asBool condv7144
-                                                                                  if condb7145 then
+                                                                                  let condb7555 ← Clj.asBool condv7554
+                                                                                  if condb7555 then
                                                                                     do
                                                                                       let _ ← (Clj.externalV "Java throw at line None")
                                                                                   else
                                                                                     do
-                                                                                      let condv7142 ← ((do
-                                                                                        let andx7122 ← (do
-                                                                                        let a0 ← (pure state_7102)
+                                                                                      let condv7552 ← ((do
+                                                                                        let andx7532 ← (do
+                                                                                        let a0 ← (pure state_7512)
                                                                                         let a1 ← (pure (Value.kw "REST"))
                                                                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                        let andp7123 ← Clj.asBool andx7122
-                                                                                        if andp7123 then
+                                                                                        let andp7533 ← Clj.asBool andx7532
+                                                                                        if andp7533 then
                                                                                           (do
-                                                                                            let andy7124 ← (do
+                                                                                            let andy7534 ← (do
                                                                                         let a0 ← (do
                                                                                           let o ← (pure method)
                                                                                           Clj.jfield o "prim")
                                                                                         let a1 ← (pure Value.nil)
                                                                                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                            let andq7125 ← Clj.asBool andy7124
-                                                                                            pure (Value.bool andq7125))
+                                                                                            let andq7535 ← Clj.asBool andy7534
+                                                                                            pure (Value.bool andq7535))
                                                                                         else pure (Value.bool false)))
-                                                                                      let condb7143 ← Clj.asBool condv7142
-                                                                                      if condb7143 then
+                                                                                      let condb7553 ← Clj.asBool condv7552
+                                                                                      if condb7553 then
                                                                                         do
                                                                                           let _ ← (Clj.externalV "Java throw at line None")
                                                                                       else
                                                                                         do
-                                                                                          let condv7133 ← (do
-                                                                                            let a0 ← (pure state_7102)
+                                                                                          let condv7543 ← (do
+                                                                                            let a0 ← (pure state_7512)
                                                                                             let a1 ← (pure (Value.kw "REST"))
                                                                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                          let condb7134 ← Clj.asBool condv7133
-                                                                                          if condb7134 then
+                                                                                          let condb7544 ← Clj.asBool condv7543
+                                                                                          if condb7544 then
                                                                                             do
-                                                                                              pc_7109 := (← (pure (Value.str "clojure.lang.ISeq")))
+                                                                                              pc_7519 := (← (pure (Value.str "clojure.lang.ISeq")))
                                                                                               pure ()
                                                                                           else
                                                                                             pure ()
@@ -9420,13 +10022,13 @@ mutual
                                                                                             do
                                                                                               let _ ← (do
                                                                                                 let r ← (pure argclasses)
-                                                                                                let a0 ← (pure pc_7109)
+                                                                                                let a0 ← (pure pc_7519)
                                                                                                 Clj.conjV r a0)
                                                                                               do
                                                                                                 let lb ← ((do
-                                                                                                  let condx7137 ← (pure (Value.bool false))
-                                                                                                  let condp7138 ← Clj.asBool condx7137
-                                                                                                  if condp7138 then
+                                                                                                  let condx7547 ← (pure (Value.bool false))
+                                                                                                  let condp7548 ← Clj.asBool condx7547
+                                                                                                  if condp7548 then
                                                                                                     do
                                                                                                       let a0 ← (pure p)
                                                                                                       let a1 ← (pure Value.nil)
@@ -9437,12 +10039,12 @@ mutual
                                                                                                     do
                                                                                                       let a0 ← (pure p)
                                                                                                       let a1 ← ((do
-                                                                                                        let condx7135 ← (do
-                                                                                                        let a0 ← (pure state_7102)
+                                                                                                        let condx7545 ← (do
+                                                                                                        let a0 ← (pure state_7512)
                                                                                                         let a1 ← (pure (Value.kw "REST"))
                                                                                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                                        let condp7136 ← Clj.asBool condx7135
-                                                                                                        if condp7136 then
+                                                                                                        let condp7546 ← Clj.asBool condx7545
+                                                                                                        if condp7546 then
                                                                                                           Clj.externalV "unmodeled static field: clojure.lang.Compiler/ISEQ"
                                                                                                         else
                                                                                                           pure Value.nil))
@@ -9450,15 +10052,15 @@ mutual
                                                                                                       let a3 ← (pure (Value.bool true))
                                                                                                       Clj.ARun.registerLocalV a0 a1 a2 a3))
                                                                                                 do
-                                                                                                  argLocals_7103 := (← (do
-                                                                                                    let r ← (pure argLocals_7103)
+                                                                                                  argLocals_7513 := (← (do
+                                                                                                    let r ← (pure argLocals_7513)
                                                                                                     let a0 ← (pure lb)
                                                                                                     Clj.conjV r a0))
                                                                                                   do
-                                                                                                    let switchv7139 ← (pure state_7102)
-                                                                                                    let labelv7140 ← (pure (Value.kw "REST"))
-                                                                                                    let labelv7141 ← (pure (Value.kw "REQ"))
-                                                                                                    if Clj.identicalV switchv7139 labelv7141 then
+                                                                                                    let switchv7549 ← (pure state_7512)
+                                                                                                    let labelv7550 ← (pure (Value.kw "REST"))
+                                                                                                    let labelv7551 ← (pure (Value.kw "REQ"))
+                                                                                                    if Clj.identicalV switchv7549 labelv7551 then
                                                                                                       do
                                                                                                         do
                                                                                                           let v ← (do
@@ -9470,13 +10072,13 @@ mutual
                                                                                                           method := (← (Clj.jset method "reqParms" v))
                                                                                                         pure ()
                                                                                                     else
-                                                                                                      if Clj.identicalV switchv7139 labelv7140 then
+                                                                                                      if Clj.identicalV switchv7549 labelv7550 then
                                                                                                         do
                                                                                                           do
                                                                                                             let v ← (pure lb)
                                                                                                             method := (← (Clj.jset method "restParm" v))
                                                                                                           do
-                                                                                                            state_7102 := (← (pure (Value.kw "DONE")))
+                                                                                                            state_7512 := (← (pure (Value.kw "DONE")))
                                                                                                             pure ()
                                                                                                       else
                                                                                                         if false then
@@ -9484,15 +10086,15 @@ mutual
                                                                                                             let _ ← (Clj.externalV "Java throw at line None")
                                                                                                         else
                                                                                                           do
-                                                                                                            i_7104 := (← (Clj.intAdd i_7104 (Value.long 1)))
+                                                                                                            i_7514 := (← (Clj.intAdd i_7514 (Value.long 1)))
                                                                                                             pure ()
                                                                                                     do
-                                                                                                      i_7104 := (← (Clj.intAdd i_7104 (Value.long 1)))
+                                                                                                      i_7514 := (← (Clj.intAdd i_7514 (Value.long 1)))
                                                                                                       pure ()
                                                           else
                                                             done63 := true
                                                     do
-                                                      let condv7165 ← (do
+                                                      let condv7575 ← (do
                                                         let a0 ← (do
                                                           let r ← (do
                                                             let o ← (pure method)
@@ -9500,17 +10102,17 @@ mutual
                                                           Clj.javaCountV r)
                                                         let a1 ← (pure (Value.long 20))
                                                         Clj.gt a0 a1)
-                                                      let condb7166 ← Clj.asBool condv7165
-                                                      if condb7166 then
+                                                      let condb7576 ← Clj.asBool condv7575
+                                                      if condb7576 then
                                                         Clj.externalV "Java throw at line None"
                                                       else
                                                         do
                                                           let _ ← (do
-                                                            let a0 ← (pure argLocals_7103)
+                                                            let a0 ← (pure argLocals_7513)
                                                             pure Value.nil)
                                                           do
                                                             do
-                                                              let v ← (pure argLocals_7103)
+                                                              let v ← (pure argLocals_7513)
                                                               method := (← (Clj.jset method "argLocals" v))
                                                             do
                                                               do
@@ -9525,66 +10127,66 @@ mutual
                                                                     Clj.toArrayV r)
                                                                   method := (← (Clj.jset method "argclasses" v))
                                                                 do
-                                                                  let condv7154 ← (do
+                                                                  let condv7564 ← (do
                                                                     let a0 ← (do
                                                                       let o ← (pure method)
                                                                       Clj.jfield o "prim")
                                                                     let a1 ← (pure Value.nil)
                                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                  let condb7155 ← Clj.asBool condv7154
-                                                                  if condb7155 then
+                                                                  let condb7565 ← Clj.asBool condv7564
+                                                                  if condb7565 then
                                                                     do
-                                                                      let mut i_7156 := (← (pure (Value.long 0)))
+                                                                      let mut i_7566 := (← (pure (Value.long 0)))
                                                                       do
                                                                         let mut done64 := false
                                                                         while !done64 do
                                                                           do
-                                                                            let condv7163 ← (do
-                                                                              let a0 ← (pure i_7156)
+                                                                            let condv7573 ← (do
+                                                                              let a0 ← (pure i_7566)
                                                                               let a1 ← (do
                                                                                 let o ← (do
                                                                                   let o ← (pure method)
                                                                                   Clj.jfield o "argclasses")
                                                                                 Clj.jarrayLength o)
                                                                               Clj.lt a0 a1)
-                                                                            let condb7164 ← Clj.asBool condv7163
-                                                                            if condb7164 then
+                                                                            let condb7574 ← Clj.asBool condv7573
+                                                                            if condb7574 then
                                                                               do
-                                                                                let condv7161 ← ((do
-                                                                                  let andx7157 ← (do
+                                                                                let condv7571 ← ((do
+                                                                                  let andx7567 ← (do
                                                                                   let a0 ← (do
                                                                                     let a ← (do
                                                                                       let o ← (pure method)
                                                                                       Clj.jfield o "argclasses")
-                                                                                    let i ← (pure i_7156)
+                                                                                    let i ← (pure i_7566)
                                                                                     Clj.jarrayGet a i)
                                                                                   let a1 ← (pure (Value.str "long"))
                                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                  let andp7158 ← Clj.asBool andx7157
-                                                                                  if andp7158 then
+                                                                                  let andp7568 ← Clj.asBool andx7567
+                                                                                  if andp7568 then
                                                                                     pure (Value.bool true)
                                                                                   else
                                                                                     (do
-                                                                                      let andy7159 ← (do
+                                                                                      let andy7569 ← (do
                                                                                   let a0 ← (do
                                                                                     let a ← (do
                                                                                       let o ← (pure method)
                                                                                       Clj.jfield o "argclasses")
-                                                                                    let i ← (pure i_7156)
+                                                                                    let i ← (pure i_7566)
                                                                                     Clj.jarrayGet a i)
                                                                                   let a1 ← (pure (Value.str "double"))
                                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                      let andq7160 ← Clj.asBool andy7159
-                                                                                      pure (Value.bool andq7160))))
-                                                                                let condb7162 ← Clj.asBool condv7161
-                                                                                if condb7162 then
+                                                                                      let andq7570 ← Clj.asBool andy7569
+                                                                                      pure (Value.bool andq7570))))
+                                                                                let condb7572 ← Clj.asBool condv7571
+                                                                                if condb7572 then
                                                                                   do
                                                                                     let _ ← (Clj.ARun.getAndIncLocalNum)
                                                                                     pure ()
                                                                                 else
                                                                                   pure ()
                                                                                 do
-                                                                                  i_7156 := (← (Clj.intAdd i_7156 (Value.long 1)))
+                                                                                  i_7566 := (← (Clj.intAdd i_7566 (Value.long 1)))
                                                                                   pure ()
                                                                             else
                                                                               done64 := true
@@ -9610,14 +10212,14 @@ mutual
       do
         let mut forms := (← (pure frms))
         do
-          let condv7189 ← (do
+          let condv7599 ← (do
             let a0 ← (do
               let a0 ← (pure forms)
               Clj.firstV a0)
             let a1 ← (pure (Value.sym "do"))
             Clj.equivV a0 a1)
-          let condb7190 ← Clj.asBool condv7189
-          if condb7190 then
+          let condb7600 ← Clj.asBool condv7599
+          if condb7600 then
             do
               forms := (← (do
                 let a0 ← (pure forms)
@@ -9626,51 +10228,51 @@ mutual
           else
             pure ()
           do
-            let mut exprs_7191 := (← (pure (Value.vec [])))
+            let mut exprs_7601 := (← (pure (Value.vec [])))
             do
               do
                 let mut done2 := false
                 while !done2 do
                   do
-                    let condv7202 ← (do
+                    let condv7612 ← (do
                       let a0 ← (pure forms)
                       let a1 ← (pure Value.nil)
                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                    let condb7203 ← Clj.asBool condv7202
-                    if condb7203 then
+                    let condb7613 ← Clj.asBool condv7612
+                    if condb7613 then
                       do
                         let e ← ((do
-                          let condx7200 ← ((do
-                          let andx7196 ← (do
+                          let condx7610 ← ((do
+                          let andx7606 ← (do
                           let a0 ← (pure context)
                           let a1 ← (pure (Value.kw "EVAL"))
                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                          let andp7197 ← Clj.asBool andx7196
-                          if andp7197 then
+                          let andp7607 ← Clj.asBool andx7606
+                          if andp7607 then
                             (do
-                              let andy7198 ← ((do
-                          let andx7192 ← (do
+                              let andy7608 ← ((do
+                          let andx7602 ← (do
                           let a0 ← (pure context)
                           let a1 ← (pure (Value.kw "STATEMENT"))
                           pure (Value.bool (Clj.identicalV a0 a1)))
-                          let andp7193 ← Clj.asBool andx7192
-                          if andp7193 then
+                          let andp7603 ← Clj.asBool andx7602
+                          if andp7603 then
                             pure (Value.bool true)
                           else
                             (do
-                              let andy7194 ← (do
+                              let andy7604 ← (do
                           let a0 ← (do
                             let r ← (pure forms)
                             Clj.nextV r)
                           let a1 ← (pure Value.nil)
                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                              let andq7195 ← Clj.asBool andy7194
-                              pure (Value.bool andq7195))))
-                              let andq7199 ← Clj.asBool andy7198
-                              pure (Value.bool andq7199))
+                              let andq7605 ← Clj.asBool andy7604
+                              pure (Value.bool andq7605))))
+                              let andq7609 ← Clj.asBool andy7608
+                              pure (Value.bool andq7609))
                           else pure (Value.bool false)))
-                          let condp7201 ← Clj.asBool condx7200
-                          if condp7201 then
+                          let condp7611 ← Clj.asBool condx7610
+                          if condp7611 then
                             do
                               let a0 ← (pure (Value.kw "STATEMENT"))
                               let a1 ← (do
@@ -9685,8 +10287,8 @@ mutual
                                 Clj.firstV r)
                               Compiler_analyze_2 call [a0, a1]))
                         do
-                          exprs_7191 := (← (do
-                            let r ← (pure exprs_7191)
+                          exprs_7601 := (← (do
+                            let r ← (pure exprs_7601)
                             let a0 ← (pure e)
                             Clj.conjV r a0))
                           do
@@ -9697,24 +10299,24 @@ mutual
                     else
                       done2 := true
               do
-                let condv7204 ← (do
+                let condv7614 ← (do
                   let a0 ← (do
-                    let r ← (pure exprs_7191)
+                    let r ← (pure exprs_7601)
                     Clj.javaCountV r)
                   let a1 ← (pure (Value.long 0))
                   pure (Value.bool (Clj.identicalV a0 a1)))
-                let condb7205 ← Clj.asBool condv7204
-                if condb7205 then
+                let condb7615 ← Clj.asBool condv7614
+                if condb7615 then
                   do
-                    exprs_7191 := (← (do
-                      let r ← (pure exprs_7191)
+                    exprs_7601 := (← (do
+                      let r ← (pure exprs_7601)
                       let a0 ← (pure (Value.jobj "clojure.lang.Compiler.NilExpr" []))
                       Clj.conjV r a0))
                     pure ()
                 else
                   pure ()
                 do
-                  let a0 ← (pure exprs_7191)
+                  let a0 ← (pure exprs_7601)
                   BodyExpr_new call [a0]
   partial def BodyExpr_emit (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 3 then
@@ -9729,7 +10331,7 @@ mutual
           let mut done1 := false
           while !done1 do
             do
-              let condv7206 ← (do
+              let condv7616 ← (do
                 let a0 ← (pure i)
                 let a1 ← (do
                   let a0 ← (do
@@ -9738,8 +10340,8 @@ mutual
                   let a1 ← (pure (Value.long 1))
                   Clj.intSub a0 a1)
                 Clj.lt a0 a1)
-              let condb7207 ← Clj.asBool condv7206
-              if condb7207 then
+              let condb7617 ← Clj.asBool condv7616
+              if condb7617 then
                 do
                   let e ← (do
                     let r ← (Clj.jfield this "exprs")
@@ -9817,7 +10419,7 @@ mutual
       do
         let form ← (pure frm)
         do
-          let condv7222 ← (do
+          let condv7632 ← (do
             let x ← (do
               let x ← (do
                 let a0 ← (pure form)
@@ -9826,8 +10428,8 @@ mutual
               pure (Value.bool b))
             let b ← Clj.asBool x
             pure (Value.bool (!b)))
-          let condb7223 ← Clj.asBool condv7222
-          if condb7223 then
+          let condb7633 ← Clj.asBool condv7632
+          if condb7633 then
             Clj.externalV "Java throw at line None"
           else
             do
@@ -9835,7 +10437,7 @@ mutual
                 let a0 ← (pure form)
                 Clj.secondV a0)
               do
-                let condv7220 ← (do
+                let condv7630 ← (do
                   let a0 ← (do
                     let a0 ← (do
                       let r ← (pure bindings)
@@ -9844,8 +10446,8 @@ mutual
                     Clj.intRem a0 a1)
                   let a1 ← (pure (Value.long 0))
                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                let condb7221 ← Clj.asBool condv7220
-                if condb7221 then
+                let condb7631 ← Clj.asBool condv7630
+                if condb7631 then
                   Clj.externalV "Java throw at line None"
                 else
                   do
@@ -9855,12 +10457,12 @@ mutual
                         Clj.nextV a0)
                       Clj.nextV a0)
                     do
-                      let condv7218 ← (do
+                      let condv7628 ← (do
                         let a0 ← (pure context)
                         let a1 ← (pure (Value.kw "EVAL"))
                         pure (Value.bool (Clj.identicalV a0 a1)))
-                      let condb7219 ← Clj.asBool condv7218
-                      if condb7219 then
+                      let condb7629 ← Clj.asBool condv7628
+                      if condb7629 then
                         do
                           let a0 ← (pure context)
                           let a1 ← (do
@@ -9891,16 +10493,16 @@ mutual
                                   let mut done1 := false
                                   while !done1 do
                                     do
-                                      let condv7212 ← (do
+                                      let condv7622 ← (do
                                         let a0 ← (pure i)
                                         let a1 ← (do
                                           let r ← (pure bindings)
                                           Clj.javaCountV r)
                                         Clj.lt a0 a1)
-                                      let condb7213 ← Clj.asBool condv7212
-                                      if condb7213 then
+                                      let condb7623 ← Clj.asBool condv7622
+                                      if condb7623 then
                                         do
-                                          let condv7210 ← (do
+                                          let condv7620 ← (do
                                             let x ← (do
                                               let x ← (do
                                                 let r ← (pure bindings)
@@ -9910,8 +10512,8 @@ mutual
                                               pure (Value.bool b))
                                             let b ← Clj.asBool x
                                             pure (Value.bool (!b)))
-                                          let condb7211 ← Clj.asBool condv7210
-                                          if condb7211 then
+                                          let condb7621 ← Clj.asBool condv7620
+                                          if condb7621 then
                                             do
                                               let _ ← (Clj.externalV "Java throw at line None")
                                           else
@@ -9921,14 +10523,14 @@ mutual
                                                 let a0 ← (pure i)
                                                 Clj.vectorNthV r a0)
                                               do
-                                                let condv7208 ← (do
+                                                let condv7618 ← (do
                                                   let a0 ← (do
                                                     let r ← (pure sym)
                                                     pure (Clj.symbolField r "ns"))
                                                   let a1 ← (pure Value.nil)
                                                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                let condb7209 ← Clj.asBool condv7208
-                                                if condb7209 then
+                                                let condb7619 ← Clj.asBool condv7618
+                                                if condb7619 then
                                                   do
                                                     let _ ← (Clj.externalV "Java throw at line None")
                                                 else
@@ -9958,23 +10560,23 @@ mutual
                                 do
                                   let mut bindingInits := (← (pure (Value.vec [])))
                                   do
-                                    let mut i_7214 := (← (pure (Value.long 0)))
+                                    let mut i_7624 := (← (pure (Value.long 0)))
                                     do
                                       let mut done2 := false
                                       while !done2 do
                                         do
-                                          let condv7216 ← (do
-                                            let a0 ← (pure i_7214)
+                                          let condv7626 ← (do
+                                            let a0 ← (pure i_7624)
                                             let a1 ← (do
                                               let r ← (pure bindings)
                                               Clj.javaCountV r)
                                             Clj.lt a0 a1)
-                                          let condb7217 ← Clj.asBool condv7216
-                                          if condb7217 then
+                                          let condb7627 ← Clj.asBool condv7626
+                                          if condb7627 then
                                             do
                                               let sym ← (do
                                                 let r ← (pure bindings)
-                                                let a0 ← (pure i_7214)
+                                                let a0 ← (pure i_7624)
                                                 Clj.vectorNthV r a0)
                                               do
                                                 let init ← (do
@@ -9982,7 +10584,7 @@ mutual
                                                   let a1 ← (do
                                                     let r ← (pure bindings)
                                                     let a0 ← (do
-                                                      let a0 ← (pure i_7214)
+                                                      let a0 ← (pure i_7624)
                                                       let a1 ← (pure (Value.long 1))
                                                       Clj.intAdd a0 a1)
                                                     Clj.vectorNthV r a0)
@@ -9991,20 +10593,20 @@ mutual
                                                     pure (Clj.symbolField r "name"))
                                                   Compiler_analyze_3 call [a0, a1, a2])
                                                 do
-                                                  let mut lb_7215 := (← (do
+                                                  let mut lb_7625 := (← (do
                                                     let r ← (pure lbs)
                                                     let a0 ← (do
-                                                      let a0 ← (pure i_7214)
+                                                      let a0 ← (pure i_7624)
                                                       let a1 ← (pure (Value.long 2))
                                                       Clj.intDiv a0 a1)
                                                     Clj.vectorNthV r a0))
                                                   do
                                                     do
                                                       let v ← (pure init)
-                                                      lb_7215 := (← (Clj.jset lb_7215 "init" v))
+                                                      lb_7625 := (← (Clj.jset lb_7625 "init" v))
                                                     do
                                                       let bi ← (do
-                                                        let a0 ← (pure lb_7215)
+                                                        let a0 ← (pure lb_7625)
                                                         let a1 ← (pure init)
                                                         BindingInit_new call [a0, a1])
                                                       do
@@ -10015,7 +10617,7 @@ mutual
                                                         do
                                                           do
                                                             let v ← (pure (Value.long 2))
-                                                            i_7214 := (← (Clj.intAdd i_7214 v))
+                                                            i_7624 := (← (Clj.intAdd i_7624 v))
                                                           pure ()
                                           else
                                             done2 := true
@@ -10044,7 +10646,7 @@ mutual
             let a0 ← (pure (Value.sym "loop*"))
             Clj.equivV r a0)
           do
-            let condv7373 ← (do
+            let condv7783 ← (do
               let x ← (do
                 let x ← (do
                   let a0 ← (pure form)
@@ -10053,8 +10655,8 @@ mutual
                 pure (Value.bool b))
               let b ← Clj.asBool x
               pure (Value.bool (!b)))
-            let condb7374 ← Clj.asBool condv7373
-            if condb7374 then
+            let condb7784 ← Clj.asBool condv7783
+            if condb7784 then
               Clj.externalV "Java throw at line None"
             else
               do
@@ -10062,7 +10664,7 @@ mutual
                   let a0 ← (pure form)
                   Clj.secondV a0)
                 do
-                  let condv7371 ← (do
+                  let condv7781 ← (do
                     let a0 ← (do
                       let a0 ← (do
                         let r ← (pure bindings)
@@ -10071,8 +10673,8 @@ mutual
                       Clj.intRem a0 a1)
                     let a1 ← (pure (Value.long 0))
                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                  let condb7372 ← Clj.asBool condv7371
-                  if condb7372 then
+                  let condb7782 ← Clj.asBool condv7781
+                  if condb7782 then
                     Clj.externalV "Java throw at line None"
                   else
                     do
@@ -10082,32 +10684,32 @@ mutual
                           Clj.nextV a0)
                         Clj.nextV a0)
                       do
-                        let condv7369 ← ((do
-                          let andx7228 ← (do
+                        let condv7779 ← ((do
+                          let andx7638 ← (do
                           let a0 ← (pure context)
                           let a1 ← (pure (Value.kw "EVAL"))
                           pure (Value.bool (Clj.identicalV a0 a1)))
-                          let andp7229 ← Clj.asBool andx7228
-                          if andp7229 then
+                          let andp7639 ← Clj.asBool andx7638
+                          if andp7639 then
                             pure (Value.bool true)
                           else
                             (do
-                              let andy7230 ← ((do
-                          let andx7224 ← (do
+                              let andy7640 ← ((do
+                          let andx7634 ← (do
                           let a0 ← (pure context)
                           let a1 ← (pure (Value.kw "EXPRESSION"))
                           pure (Value.bool (Clj.identicalV a0 a1)))
-                          let andp7225 ← Clj.asBool andx7224
-                          if andp7225 then
+                          let andp7635 ← Clj.asBool andx7634
+                          if andp7635 then
                             (do
-                              let andy7226 ← (pure isLoop)
-                              let andq7227 ← Clj.asBool andy7226
-                              pure (Value.bool andq7227))
+                              let andy7636 ← (pure isLoop)
+                              let andq7637 ← Clj.asBool andy7636
+                              pure (Value.bool andq7637))
                           else pure (Value.bool false)))
-                              let andq7231 ← Clj.asBool andy7230
-                              pure (Value.bool andq7231))))
-                        let condb7370 ← Clj.asBool condv7369
-                        if condb7370 then
+                              let andq7641 ← Clj.asBool andy7640
+                              pure (Value.bool andq7641))))
+                        let condb7780 ← Clj.asBool condv7779
+                        if condb7780 then
                           do
                             let a0 ← (pure context)
                             let a1 ← (do
@@ -10137,7 +10739,7 @@ mutual
                                       let mut done1 := false
                                       while !done1 do
                                         do
-                                          let condv7232 ← (do
+                                          let condv7642 ← (do
                                             let a0 ← (pure i)
                                             let a1 ← (do
                                               let a0 ← (do
@@ -10146,8 +10748,8 @@ mutual
                                               let a1 ← (pure (Value.long 2))
                                               Clj.intDiv a0 a1)
                                             Clj.lt a0 a1)
-                                          let condb7233 ← Clj.asBool condv7232
-                                          if condb7233 then
+                                          let condb7643 ← Clj.asBool condv7642
+                                          if condb7643 then
                                             do
                                               recurMismatches := (← (do
                                                 let r ← (pure recurMismatches)
@@ -10164,9 +10766,9 @@ mutual
                                         let mut result2 := Value.nil
                                         while !done2 do
                                           do
-                                            let condv7367 ← (pure (Value.bool true))
-                                            let condb7368 ← Clj.asBool condv7367
-                                            if !done2 && condb7368 then
+                                            let condv7777 ← (pure (Value.bool true))
+                                            let condb7778 ← Clj.asBool condv7777
+                                            if !done2 && condb7778 then
                                               do
                                                 let mut dynamicBindings := (← (do
                                                   let a0 ← (pure (Value.kw "LOCAL_ENV"))
@@ -10189,9 +10791,9 @@ mutual
                                                         do
                                                           let clearpath ← (pure (Value.jobj "clojure.lang.Compiler.PathNode" []))
                                                           do
-                                                            let condv7297 ← (pure isLoop)
-                                                            let condb7298 ← Clj.asBool condv7297
-                                                            if condb7298 then
+                                                            let condv7707 ← (pure isLoop)
+                                                            let condb7708 ← Clj.asBool condv7707
+                                                            if condb7708 then
                                                               do
                                                                 dynamicBindings := (← (do
                                                                   let r ← (pure dynamicBindings)
@@ -10206,73 +10808,73 @@ mutual
                                                                 let a0 ← (pure dynamicBindings)
                                                                 Clj.ARun.pushBindingsV a0)
                                                               do
-                                                                let mut bindingInits_7299 := (← (pure (Value.vec [])))
+                                                                let mut bindingInits_7709 := (← (pure (Value.vec [])))
                                                                 do
-                                                                  let mut loopLocals_7300 := (← (pure (Value.vec [])))
+                                                                  let mut loopLocals_7710 := (← (pure (Value.vec [])))
                                                                   do
-                                                                    let mut i_7301 := (← (pure (Value.long 0)))
+                                                                    let mut i_7711 := (← (pure (Value.long 0)))
                                                                     do
                                                                       let mut done4 := false
                                                                       while !done4 do
                                                                         do
-                                                                          let condv7335 ← (do
-                                                                            let a0 ← (pure i_7301)
+                                                                          let condv7745 ← (do
+                                                                            let a0 ← (pure i_7711)
                                                                             let a1 ← (do
                                                                               let r ← (pure bindings)
                                                                               Clj.javaCountV r)
                                                                             Clj.lt a0 a1)
-                                                                          let condb7336 ← Clj.asBool condv7335
-                                                                          if condb7336 then
+                                                                          let condb7746 ← Clj.asBool condv7745
+                                                                          if condb7746 then
                                                                             do
-                                                                              let condv7333 ← (do
+                                                                              let condv7743 ← (do
                                                                                 let x ← (do
                                                                                   let x ← (do
                                                                                     let r ← (pure bindings)
-                                                                                    let a0 ← (pure i_7301)
+                                                                                    let a0 ← (pure i_7711)
                                                                                     Clj.vectorNthV r a0)
                                                                                   let b ← Clj.isInstance x "clojure.lang.Symbol"
                                                                                   pure (Value.bool b))
                                                                                 let b ← Clj.asBool x
                                                                                 pure (Value.bool (!b)))
-                                                                              let condb7334 ← Clj.asBool condv7333
-                                                                              if condb7334 then
+                                                                              let condb7744 ← Clj.asBool condv7743
+                                                                              if condb7744 then
                                                                                 do
                                                                                   let _ ← (Clj.externalV "Java throw at line None")
                                                                               else
                                                                                 do
                                                                                   let sym ← (do
                                                                                     let r ← (pure bindings)
-                                                                                    let a0 ← (pure i_7301)
+                                                                                    let a0 ← (pure i_7711)
                                                                                     Clj.vectorNthV r a0)
                                                                                   do
-                                                                                    let condv7331 ← (do
+                                                                                    let condv7741 ← (do
                                                                                       let a0 ← (do
                                                                                         let r ← (pure sym)
                                                                                         pure (Clj.symbolField r "ns"))
                                                                                       let a1 ← (pure Value.nil)
                                                                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                    let condb7332 ← Clj.asBool condv7331
-                                                                                    if condb7332 then
+                                                                                    let condb7742 ← Clj.asBool condv7741
+                                                                                    if condb7742 then
                                                                                       do
                                                                                         let _ ← (Clj.externalV "Java throw at line None")
                                                                                     else
                                                                                       do
-                                                                                        let condv7329 ← (do
+                                                                                        let condv7739 ← (do
                                                                                           let r ← (pure sym)
                                                                                           let a0 ← (pure (Value.sym "&"))
                                                                                           Clj.equivV r a0)
-                                                                                        let condb7330 ← Clj.asBool condv7329
-                                                                                        if condb7330 then
+                                                                                        let condb7740 ← Clj.asBool condv7739
+                                                                                        if condb7740 then
                                                                                           do
                                                                                             let _ ← (Clj.externalV "Java throw at line None")
                                                                                         else
                                                                                           do
-                                                                                            let mut init_7302 := (← (do
+                                                                                            let mut init_7712 := (← (do
                                                                                               let a0 ← (pure (Value.kw "EXPRESSION"))
                                                                                               let a1 ← (do
                                                                                                 let r ← (pure bindings)
                                                                                                 let a0 ← (do
-                                                                                                  let a0 ← (pure i_7301)
+                                                                                                  let a0 ← (pure i_7711)
                                                                                                   let a1 ← (pure (Value.long 1))
                                                                                                   Clj.intAdd a0 a1)
                                                                                                 Clj.vectorNthV r a0)
@@ -10281,42 +10883,42 @@ mutual
                                                                                                 pure (Clj.symbolField r "name"))
                                                                                               Compiler_analyze_3 call [a0, a1, a2]))
                                                                                             do
-                                                                                              let condv7309 ← (pure isLoop)
-                                                                                              let condb7310 ← Clj.asBool condv7309
-                                                                                              if condb7310 then
+                                                                                              let condv7719 ← (pure isLoop)
+                                                                                              let condb7720 ← Clj.asBool condv7719
+                                                                                              if condb7720 then
                                                                                                 do
-                                                                                                  let condv7315 ← ((do
-                                                                                                    let andx7311 ← (do
+                                                                                                  let condv7725 ← ((do
+                                                                                                    let andx7721 ← (do
                                                                                                     let a0 ← (pure recurMismatches)
                                                                                                     let a1 ← (pure Value.nil)
                                                                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                                                                    let andp7312 ← Clj.asBool andx7311
-                                                                                                    if andp7312 then
+                                                                                                    let andp7722 ← Clj.asBool andx7721
+                                                                                                    if andp7722 then
                                                                                                       (do
-                                                                                                        let andy7313 ← (do
+                                                                                                        let andy7723 ← (do
                                                                                                     let a0 ← (do
                                                                                                       let r ← (pure recurMismatches)
                                                                                                       let a0 ← (do
-                                                                                                        let a0 ← (pure i_7301)
+                                                                                                        let a0 ← (pure i_7711)
                                                                                                         let a1 ← (pure (Value.long 2))
                                                                                                         Clj.intDiv a0 a1)
                                                                                                       Clj.vectorNthV r a0)
                                                                                                     pure (Value.bool (Clj.truthy a0)))
-                                                                                                        let andq7314 ← Clj.asBool andy7313
-                                                                                                        pure (Value.bool andq7314))
+                                                                                                        let andq7724 ← Clj.asBool andy7723
+                                                                                                        pure (Value.bool andq7724))
                                                                                                     else pure (Value.bool false)))
-                                                                                                  let condb7316 ← Clj.asBool condv7315
-                                                                                                  if condb7316 then
+                                                                                                  let condb7726 ← Clj.asBool condv7725
+                                                                                                  if condb7726 then
                                                                                                     do
-                                                                                                      init_7302 := (← (Clj.externalV "unmodeled new: clojure.lang.Compiler.StaticMethodExpr"))
+                                                                                                      init_7712 := (← (Clj.externalV "unmodeled new: clojure.lang.Compiler.StaticMethodExpr"))
                                                                                                       do
-                                                                                                        let condv7317 ← (do
+                                                                                                        let condv7727 ← (do
                                                                                                           let a0 ← (do
                                                                                                             let r ← (Clj.externalV "unmodeled static field: clojure.lang.RT/WARN_ON_REFLECTION")
                                                                                                             pure Value.nil)
                                                                                                           pure (Value.bool (Clj.truthy a0)))
-                                                                                                        let condb7318 ← Clj.asBool condv7317
-                                                                                                        if condb7318 then
+                                                                                                        let condb7728 ← Clj.asBool condv7727
+                                                                                                        if condb7728 then
                                                                                                           do
                                                                                                             let _ ← (do
                                                                                                               let r ← (do
@@ -10336,25 +10938,25 @@ mutual
                                                                                                         pure ()
                                                                                                   else
                                                                                                     do
-                                                                                                      let condv7319 ← (do
+                                                                                                      let condv7729 ← (do
                                                                                                         let a0 ← (pure Value.nil)
                                                                                                         let a1 ← (pure (Value.str "int"))
                                                                                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                                      let condb7320 ← Clj.asBool condv7319
-                                                                                                      if condb7320 then
+                                                                                                      let condb7730 ← Clj.asBool condv7729
+                                                                                                      if condb7730 then
                                                                                                         do
-                                                                                                          init_7302 := (← (Clj.externalV "unmodeled new: clojure.lang.Compiler.StaticMethodExpr"))
+                                                                                                          init_7712 := (← (Clj.externalV "unmodeled new: clojure.lang.Compiler.StaticMethodExpr"))
                                                                                                           pure ()
                                                                                                       else
                                                                                                         do
-                                                                                                          let condv7321 ← (do
+                                                                                                          let condv7731 ← (do
                                                                                                             let a0 ← (pure Value.nil)
                                                                                                             let a1 ← (pure (Value.str "float"))
                                                                                                             pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                                          let condb7322 ← Clj.asBool condv7321
-                                                                                                          if condb7322 then
+                                                                                                          let condb7732 ← Clj.asBool condv7731
+                                                                                                          if condb7732 then
                                                                                                             do
-                                                                                                              init_7302 := (← (Clj.externalV "unmodeled new: clojure.lang.Compiler.StaticMethodExpr"))
+                                                                                                              init_7712 := (← (Clj.externalV "unmodeled new: clojure.lang.Compiler.StaticMethodExpr"))
                                                                                                               pure ()
                                                                                                           else
                                                                                                             pure ()
@@ -10364,9 +10966,9 @@ mutual
                                                                                               else
                                                                                                 pure ()
                                                                                               do
-                                                                                                let condv7325 ← (pure isLoop)
-                                                                                                let condb7326 ← Clj.asBool condv7325
-                                                                                                if condb7326 then
+                                                                                                let condv7735 ← (pure isLoop)
+                                                                                                let condb7736 ← Clj.asBool condv7735
+                                                                                                if condb7736 then
                                                                                                   do
                                                                                                     let _ ← (do
                                                                                                       let a0 ← (do
@@ -10385,26 +10987,26 @@ mutual
                                                                                                   let lb ← (do
                                                                                                     let a0 ← (pure sym)
                                                                                                     let a1 ← (pure Value.nil)
-                                                                                                    let a2 ← (pure init_7302)
+                                                                                                    let a2 ← (pure init_7712)
                                                                                                     let a3 ← (pure (Value.bool false))
                                                                                                     Clj.ARun.registerLocalV a0 a1 a2 a3)
                                                                                                   do
                                                                                                     let bi ← (do
                                                                                                       let a0 ← (pure lb)
-                                                                                                      let a1 ← (pure init_7302)
+                                                                                                      let a1 ← (pure init_7712)
                                                                                                       BindingInit_new call [a0, a1])
                                                                                                     do
-                                                                                                      bindingInits_7299 := (← (do
-                                                                                                        let r ← (pure bindingInits_7299)
+                                                                                                      bindingInits_7709 := (← (do
+                                                                                                        let r ← (pure bindingInits_7709)
                                                                                                         let a0 ← (pure bi)
                                                                                                         Clj.conjV r a0))
                                                                                                       do
-                                                                                                        let condv7327 ← (pure isLoop)
-                                                                                                        let condb7328 ← Clj.asBool condv7327
-                                                                                                        if condb7328 then
+                                                                                                        let condv7737 ← (pure isLoop)
+                                                                                                        let condb7738 ← Clj.asBool condv7737
+                                                                                                        if condb7738 then
                                                                                                           do
-                                                                                                            loopLocals_7300 := (← (do
-                                                                                                              let r ← (pure loopLocals_7300)
+                                                                                                            loopLocals_7710 := (← (do
+                                                                                                              let r ← (pure loopLocals_7710)
                                                                                                               let a0 ← (pure lb)
                                                                                                               Clj.conjV r a0))
                                                                                                             pure ()
@@ -10413,37 +11015,37 @@ mutual
                                                                                                         do
                                                                                                           do
                                                                                                             let v ← (pure (Value.long 2))
-                                                                                                            i_7301 := (← (Clj.intAdd i_7301 v))
+                                                                                                            i_7711 := (← (Clj.intAdd i_7711 v))
                                                                                                           pure ()
                                                                           else
                                                                             done4 := true
                                                                     do
-                                                                      let condv7351 ← (pure isLoop)
-                                                                      let condb7352 ← Clj.asBool condv7351
-                                                                      if condb7352 then
+                                                                      let condv7761 ← (pure isLoop)
+                                                                      let condb7762 ← Clj.asBool condv7761
+                                                                      if condb7762 then
                                                                         do
                                                                           let _ ← (do
-                                                                            let a0 ← (pure loopLocals_7300)
+                                                                            let a0 ← (pure loopLocals_7710)
                                                                             pure Value.nil)
                                                                           pure ()
                                                                       else
                                                                         pure ()
                                                                       do
-                                                                        let mut bodyExpr_7353 := Value.nil
+                                                                        let mut bodyExpr_7763 := Value.nil
                                                                         do
-                                                                          let mut moreMismatches_7354 := (← (pure (Value.bool false)))
+                                                                          let mut moreMismatches_7764 := (← (pure (Value.bool false)))
                                                                           do
-                                                                            let condv7359 ← (pure isLoop)
-                                                                            let condb7360 ← Clj.asBool condv7359
-                                                                            if condb7360 then
+                                                                            let condv7769 ← (pure isLoop)
+                                                                            let condb7770 ← Clj.asBool condv7769
+                                                                            if condb7770 then
                                                                               do
                                                                                 let methodReturnContext ← ((do
-                                                                                  let condx7361 ← (do
+                                                                                  let condx7771 ← (do
                                                                                   let a0 ← (pure context)
                                                                                   let a1 ← (pure (Value.kw "RETURN"))
                                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
-                                                                                  let condp7362 ← Clj.asBool condx7361
-                                                                                  if condp7362 then
+                                                                                  let condp7772 ← Clj.asBool condx7771
+                                                                                  if condp7772 then
                                                                                     do
                                                                                       let r ← (pure (Value.kw "METHOD_RETURN_CONTEXT"))
                                                                                       pure Value.nil
@@ -10466,29 +11068,29 @@ mutual
                                                                             else
                                                                               pure ()
                                                                             do
-                                                                              bodyExpr_7353 := (← (do
+                                                                              bodyExpr_7763 := (← (do
                                                                                 let r ← (do
                                                                                   BodyExprParser_new call [])
                                                                                 let a0 ← ((do
-                                                                                  let condx7363 ← (pure isLoop)
-                                                                                  let condp7364 ← Clj.asBool condx7363
-                                                                                  if condp7364 then
+                                                                                  let condx7773 ← (pure isLoop)
+                                                                                  let condp7774 ← Clj.asBool condx7773
+                                                                                  if condp7774 then
                                                                                     pure (Value.kw "RETURN")
                                                                                   else
                                                                                     pure context))
                                                                                 let a1 ← (pure body)
                                                                                 call r "parse" [a0, a1]))
                                                                               do
-                                                                                let condv7365 ← (do
-                                                                                  let x ← (pure moreMismatches_7354)
+                                                                                let condv7775 ← (do
+                                                                                  let x ← (pure moreMismatches_7764)
                                                                                   let b ← Clj.asBool x
                                                                                   pure (Value.bool (!b)))
-                                                                                let condb7366 ← Clj.asBool condv7365
-                                                                                if condb7366 then
+                                                                                let condb7776 ← Clj.asBool condv7775
+                                                                                if condb7776 then
                                                                                   do
                                                                                     result2 := (← (do
-                                                                                      let a0 ← (pure bindingInits_7299)
-                                                                                      let a1 ← (pure bodyExpr_7353)
+                                                                                      let a0 ← (pure bindingInits_7709)
+                                                                                      let a1 ← (pure bodyExpr_7763)
                                                                                       let a2 ← (pure isLoop)
                                                                                       LetExpr_new call [a0, a1, a2]))
                                                                                     done2 := true
@@ -10514,14 +11116,14 @@ mutual
             let mut done1 := false
             while !done1 do
               do
-                let condv7391 ← (do
+                let condv7801 ← (do
                   let a0 ← (pure i)
                   let a1 ← (do
                     let r ← (Clj.jfield this "bindingInits")
                     Clj.javaCountV r)
                   Clj.lt a0 a1)
-                let condb7392 ← Clj.asBool condv7391
-                if condb7392 then
+                let condb7802 ← Clj.asBool condv7801
+                if condb7802 then
                   do
                     let bi ← (do
                       let r ← (Clj.jfield this "bindingInits")
@@ -10530,12 +11132,12 @@ mutual
                     do
                       let primc ← (pure Value.nil)
                       do
-                        let condv7375 ← (do
+                        let condv7785 ← (do
                           let a0 ← (pure primc)
                           let a1 ← (pure Value.nil)
                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                        let condb7376 ← Clj.asBool condv7375
-                        if condb7376 then
+                        let condb7786 ← Clj.asBool condv7785
+                        if condb7786 then
                           do
                             let _ ← (do
                               let r ← (do
@@ -10549,8 +11151,10 @@ mutual
                               let _ ← (do
                                 let a0 ← (do
                                   let r ← (pure Value.nil)
+                                  let a0 ← (pure (Value.str "ISTORE"))
                                   let t := Clj.valueString r
-                                  pure (if t == "java.lang.Object" then Value.str "ASTORE" else Value.str "ISTORE"))
+                                  let op := Clj.valueString a0
+                                  pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
                                 let a1 ← (do
                                   let o ← (do
                                     let o ← (pure bi)
@@ -10562,12 +11166,12 @@ mutual
                           do
                             let bindingClass ← (pure Value.nil)
                             do
-                              let condv7383 ← (do
+                              let condv7793 ← (do
                                 let x ← (pure (Value.bool false))
                                 let b ← Clj.asBool x
                                 pure (Value.bool (!b)))
-                              let condb7384 ← Clj.asBool condv7383
-                              if condb7384 then
+                              let condb7794 ← Clj.asBool condv7793
+                              if condb7794 then
                                 do
                                   let _ ← (do
                                     let r ← (do
@@ -10581,8 +11185,8 @@ mutual
                               else
                                 pure ()
                               do
-                                let condv7389 ← ((do
-                                  let andx7385 ← (do
+                                let condv7799 ← ((do
+                                  let andx7795 ← (do
                                   let x ← (do
                                     let o ← (do
                                       let o ← (pure bi)
@@ -10590,19 +11194,19 @@ mutual
                                     Clj.jfield o "used")
                                   let b ← Clj.asBool x
                                   pure (Value.bool (!b)))
-                                  let andp7386 ← Clj.asBool andx7385
-                                  if andp7386 then
+                                  let andp7796 ← Clj.asBool andx7795
+                                  if andp7796 then
                                     (do
-                                      let andy7387 ← (do
+                                      let andy7797 ← (do
                                   let o ← (do
                                     let o ← (pure bi)
                                     Clj.jfield o "binding")
                                   Clj.jfield o "canBeCleared")
-                                      let andq7388 ← Clj.asBool andy7387
-                                      pure (Value.bool andq7388))
+                                      let andq7798 ← Clj.asBool andy7797
+                                      pure (Value.bool andq7798))
                                   else pure (Value.bool false)))
-                                let condb7390 ← Clj.asBool condv7389
-                                if condb7390 then
+                                let condb7800 ← Clj.asBool condv7799
+                                if condb7800 then
                                   do
                                     let _ ← (do
                                       Clj.ARun.asmInvoke "pop" [])
@@ -10612,8 +11216,10 @@ mutual
                                     let _ ← (do
                                       let a0 ← (do
                                         let r ← (pure (Value.str "java.lang.Object"))
+                                        let a0 ← (pure (Value.str "ISTORE"))
                                         let t := Clj.valueString r
-                                        pure (if t == "java.lang.Object" then Value.str "ASTORE" else Value.str "ISTORE"))
+                                        let op := Clj.valueString a0
+                                        pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
                                       let a1 ← (do
                                         let o ← (do
                                           let o ← (pure bi)
@@ -10638,9 +11244,9 @@ mutual
             let loopLabel ← (do
               Clj.ARun.asmInvoke "mark" [])
             do
-              let condv7401 ← (Clj.jfield this "isLoop")
-              let condb7402 ← Clj.asBool condv7401
-              if condb7402 then
+              let condv7811 ← (Clj.jfield this "isLoop")
+              let condb7812 ← Clj.asBool condv7811
+              if condb7812 then
                 do
                   let _ ← (do
                     let a0 ← (do
@@ -10649,9 +11255,9 @@ mutual
                       pure (Value.mapv [(a0, a1)]))
                     Clj.ARun.pushBindingsV a0)
                   do
-                    let condv7403 ← (pure emitUnboxed)
-                    let condb7404 ← Clj.asBool condv7403
-                    if condb7404 then
+                    let condv7813 ← (pure emitUnboxed)
+                    let condb7814 ← Clj.asBool condv7813
+                    if condb7814 then
                       do
                         let _ ← (do
                           let r ← (Clj.jfield this "body")
@@ -10672,9 +11278,9 @@ mutual
                     pure ()
               else
                 do
-                  let condv7405 ← (pure emitUnboxed)
-                  let condb7406 ← Clj.asBool condv7405
-                  if condb7406 then
+                  let condv7815 ← (pure emitUnboxed)
+                  let condb7816 ← Clj.asBool condv7815
+                  if condb7816 then
                     do
                       let _ ← (do
                         let r ← (Clj.jfield this "body")
@@ -10697,57 +11303,57 @@ mutual
                 let end_ ← (do
                   Clj.ARun.asmInvoke "mark" [])
                 do
-                  let mut bis_7407 := (← (do
+                  let mut bis_7817 := (← (do
                     let r ← (Clj.jfield this "bindingInits")
                     Clj.seqV r))
                   do
                     let mut done3 := false
                     while !done3 do
                       do
-                        let condv7415 ← (do
-                          let a0 ← (pure bis_7407)
+                        let condv7825 ← (do
+                          let a0 ← (pure bis_7817)
                           let a1 ← (pure Value.nil)
                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                        let condb7416 ← Clj.asBool condv7415
-                        if condb7416 then
+                        let condb7826 ← Clj.asBool condv7825
+                        if condb7826 then
                           do
                             let bi ← (do
-                              let r ← (pure bis_7407)
+                              let r ← (pure bis_7817)
                               Clj.firstV r)
                             do
-                              let mut lname_7408 := (← (do
+                              let mut lname_7818 := (← (do
                                 let o ← (do
                                   let o ← (pure bi)
                                   Clj.jfield o "binding")
                                 Clj.jfield o "name"))
                               do
-                                let condv7411 ← (do
-                                  let r ← (pure lname_7408)
+                                let condv7821 ← (do
+                                  let r ← (pure lname_7818)
                                   let a0 ← (pure (Value.str "__auto__"))
                                   let s := Clj.valueString r
                                   let t := Clj.valueString a0
                                   pure (Value.bool (s.endsWith t)))
-                                let condb7412 ← Clj.asBool condv7411
-                                if condb7412 then
+                                let condb7822 ← Clj.asBool condv7821
+                                if condb7822 then
                                   do
                                     do
                                       let v ← (pure (Value.long 0))
-                                      lname_7408 := (← (Clj.strConcat lname_7408 v))
+                                      lname_7818 := (← (Clj.strConcat lname_7818 v))
                                     pure ()
                                 else
                                   pure ()
                                 do
                                   let primc ← (pure Value.nil)
                                   do
-                                    let condv7413 ← (do
+                                    let condv7823 ← (do
                                       let a0 ← (pure primc)
                                       let a1 ← (pure Value.nil)
                                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                    let condb7414 ← Clj.asBool condv7413
-                                    if condb7414 then
+                                    let condb7824 ← Clj.asBool condv7823
+                                    if condb7824 then
                                       do
                                         let _ ← (do
-                                          let a0 ← (pure lname_7408)
+                                          let a0 ← (pure lname_7818)
                                           let a1 ← (do
                                             let a0 ← (pure primc)
                                             Clj.externalV "unmodeled static: clojure.asm.Type/getDescriptor")
@@ -10767,7 +11373,7 @@ mutual
                                     else
                                       do
                                         let _ ← (do
-                                          let a0 ← (pure lname_7408)
+                                          let a0 ← (pure lname_7818)
                                           let a1 ← (pure (Value.str "Ljava/lang/Object;"))
                                           let a2 ← (pure Value.nil)
                                           let a3 ← (do
@@ -10783,8 +11389,8 @@ mutual
                                           Clj.ARun.asmInvoke "visitLocalVariable" [a0, a1, a2, a3, a4, a5])
                                         pure ()
                                     do
-                                      bis_7407 := (← (do
-                                        let r ← (pure bis_7407)
+                                      bis_7817 := (← (do
+                                        let r ← (pure bis_7817)
                                         Clj.nextV r))
                                       pure ()
                         else
@@ -10814,12 +11420,12 @@ mutual
       let mut form := args.getD 1 Value.nil
       let name := args.getD 2 Value.nil
       do
-        let condv7461 ← (do
+        let condv7871 ← (do
           let x ← (pure form)
           let b ← Clj.isInstance x "clojure.lang.LazySeq"
           pure (Value.bool b))
-        let condb7462 ← Clj.asBool condv7461
-        if condb7462 then
+        let condb7872 ← Clj.asBool condv7871
+        if condb7872 then
           do
             let mform ← (pure form)
             do
@@ -10827,12 +11433,12 @@ mutual
                 let a0 ← (pure form)
                 Clj.seqV a0))
               do
-                let condv7463 ← (do
+                let condv7873 ← (do
                   let a0 ← (pure form)
                   let a1 ← (pure Value.nil)
                   pure (Value.bool (Clj.identicalV a0 a1)))
-                let condb7464 ← Clj.asBool condv7463
-                if condb7464 then
+                let condb7874 ← Clj.asBool condv7873
+                if condb7874 then
                   do
                     form := (← (pure (Value.lst [])))
                     pure ()
@@ -10846,30 +11452,30 @@ mutual
         else
           pure ()
         do
-          let condv7504 ← (do
+          let condv7914 ← (do
             let a0 ← (pure form)
             let a1 ← (pure Value.nil)
             pure (Value.bool (Clj.identicalV a0 a1)))
-          let condb7505 ← Clj.asBool condv7504
-          if condb7505 then
+          let condb7915 ← Clj.asBool condv7914
+          if condb7915 then
             pure (Value.jobj "clojure.lang.Compiler.NilExpr" [])
           else
             do
-              let condv7506 ← (do
+              let condv7916 ← (do
                 let a0 ← (pure form)
                 let a1 ← (pure (Value.bool true))
                 pure (Value.bool (Clj.identicalV a0 a1)))
-              let condb7507 ← Clj.asBool condv7506
-              if condb7507 then
+              let condb7917 ← Clj.asBool condv7916
+              if condb7917 then
                 pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool true)])
               else
                 do
-                  let condv7508 ← (do
+                  let condv7918 ← (do
                     let a0 ← (pure form)
                     let a1 ← (pure (Value.bool false))
                     pure (Value.bool (Clj.identicalV a0 a1)))
-                  let condb7509 ← Clj.asBool condv7508
-                  if condb7509 then
+                  let condb7919 ← Clj.asBool condv7918
+                  if condb7919 then
                     pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool false)])
                   else
                     do
@@ -10877,45 +11483,45 @@ mutual
                         let r ← (pure form)
                         pure (Clj.classOfV r))
                       do
-                        let condv7465 ← (do
+                        let condv7875 ← (do
                           let a0 ← (pure fclass)
                           let a1 ← (pure (Value.str "clojure.lang.Symbol"))
                           pure (Value.bool (Clj.identicalV a0 a1)))
-                        let condb7466 ← Clj.asBool condv7465
-                        if condb7466 then
+                        let condb7876 ← Clj.asBool condv7875
+                        if condb7876 then
                           do
                             let a0 ← (pure form)
                             Compiler_analyzeSymbol call [a0]
                         else
                           do
-                            let condv7467 ← (do
+                            let condv7877 ← (do
                               let a0 ← (pure fclass)
                               let a1 ← (pure (Value.str "clojure.lang.Keyword"))
                               pure (Value.bool (Clj.identicalV a0 a1)))
-                            let condb7468 ← Clj.asBool condv7467
-                            if condb7468 then
+                            let condb7878 ← Clj.asBool condv7877
+                            if condb7878 then
                               do
                                 let a0 ← (pure form)
                                 KeywordExpr_new call [a0]
                             else
                               do
-                                let condv7469 ← (do
+                                let condv7879 ← (do
                                   let x ← (pure form)
                                   let b ← Clj.isInstance x "java.lang.Number"
                                   pure (Value.bool b))
-                                let condb7470 ← Clj.asBool condv7469
-                                if condb7470 then
+                                let condb7880 ← Clj.asBool condv7879
+                                if condb7880 then
                                   do
                                     let a0 ← (pure form)
                                     NumberExpr_parse call [a0]
                                 else
                                   do
-                                    let condv7471 ← (do
+                                    let condv7881 ← (do
                                       let a0 ← (pure fclass)
                                       let a1 ← (pure (Value.str "java.lang.String"))
                                       pure (Value.bool (Clj.identicalV a0 a1)))
-                                    let condb7472 ← Clj.asBool condv7471
-                                    if condb7472 then
+                                    let condb7882 ← Clj.asBool condv7881
+                                    if condb7882 then
                                       do
                                         let a0 ← (do
                                           let r ← (pure form)
@@ -10923,75 +11529,75 @@ mutual
                                         StringExpr_new call [a0]
                                     else
                                       do
-                                        let condv7485 ← ((do
-                                          let andx7481 ← ((do
-                                          let andx7477 ← ((do
-                                          let andx7473 ← (do
+                                        let condv7895 ← ((do
+                                          let andx7891 ← ((do
+                                          let andx7887 ← ((do
+                                          let andx7883 ← (do
                                           let x ← (pure form)
                                           let b ← Clj.isInstance x "clojure.lang.IPersistentCollection"
                                           pure (Value.bool b))
-                                          let andp7474 ← Clj.asBool andx7473
-                                          if andp7474 then
+                                          let andp7884 ← Clj.asBool andx7883
+                                          if andp7884 then
                                             (do
-                                              let andy7475 ← (do
+                                              let andy7885 ← (do
                                           let x ← (do
                                             let x ← (pure form)
                                             let b ← Clj.isInstance x "clojure.lang.IRecord"
                                             pure (Value.bool b))
                                           let b ← Clj.asBool x
                                           pure (Value.bool (!b)))
-                                              let andq7476 ← Clj.asBool andy7475
-                                              pure (Value.bool andq7476))
+                                              let andq7886 ← Clj.asBool andy7885
+                                              pure (Value.bool andq7886))
                                           else pure (Value.bool false)))
-                                          let andp7478 ← Clj.asBool andx7477
-                                          if andp7478 then
+                                          let andp7888 ← Clj.asBool andx7887
+                                          if andp7888 then
                                             (do
-                                              let andy7479 ← (do
+                                              let andy7889 ← (do
                                           let x ← (do
                                             let x ← (pure form)
                                             let b ← Clj.isInstance x "clojure.lang.IType"
                                             pure (Value.bool b))
                                           let b ← Clj.asBool x
                                           pure (Value.bool (!b)))
-                                              let andq7480 ← Clj.asBool andy7479
-                                              pure (Value.bool andq7480))
+                                              let andq7890 ← Clj.asBool andy7889
+                                              pure (Value.bool andq7890))
                                           else pure (Value.bool false)))
-                                          let andp7482 ← Clj.asBool andx7481
-                                          if andp7482 then
+                                          let andp7892 ← Clj.asBool andx7891
+                                          if andp7892 then
                                             (do
-                                              let andy7483 ← (do
+                                              let andy7893 ← (do
                                           let a0 ← (do
                                             let r ← (pure form)
                                             Clj.javaCountV r)
                                           let a1 ← (pure (Value.long 0))
                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                              let andq7484 ← Clj.asBool andy7483
-                                              pure (Value.bool andq7484))
+                                              let andq7894 ← Clj.asBool andy7893
+                                              pure (Value.bool andq7894))
                                           else pure (Value.bool false)))
-                                        let condb7486 ← Clj.asBool condv7485
-                                        if condb7486 then
+                                        let condb7896 ← Clj.asBool condv7895
+                                        if condb7896 then
                                           do
-                                            let mut ret_7487 := (← (do
+                                            let mut ret_7897 := (← (do
                                               let a0 ← (pure form)
                                               EmptyExpr_new call [a0]))
                                             do
-                                              let condv7488 ← (do
+                                              let condv7898 ← (do
                                                 let a0 ← (pure Value.nil)
                                                 let a1 ← (pure Value.nil)
                                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                              let condb7489 ← Clj.asBool condv7488
-                                              if condb7489 then
+                                              let condb7899 ← Clj.asBool condv7898
+                                              if condb7899 then
                                                 do
-                                                  ret_7487 := (← (do
-                                                    let a0 ← (pure ret_7487)
+                                                  ret_7897 := (← (do
+                                                    let a0 ← (pure ret_7897)
                                                     let a1 ← (do
                                                       let a0 ← ((do
-                                                        let condx7490 ← (do
+                                                        let condx7900 ← (do
                                                         let a0 ← (pure context)
                                                         let a1 ← (pure (Value.kw "EVAL"))
                                                         pure (Value.bool (Clj.identicalV a0 a1)))
-                                                        let condp7491 ← Clj.asBool condx7490
-                                                        if condp7491 then
+                                                        let condp7901 ← Clj.asBool condx7900
+                                                        if condp7901 then
                                                           pure context
                                                         else
                                                           pure (Value.kw "EXPRESSION")))
@@ -11003,15 +11609,15 @@ mutual
                                                   pure ()
                                               else
                                                 pure ()
-                                              pure ret_7487
+                                              pure ret_7897
                                         else
                                           do
-                                            let condv7492 ← (do
+                                            let condv7902 ← (do
                                               let x ← (pure form)
                                               let b ← Clj.isInstance x "clojure.lang.ISeq"
                                               pure (Value.bool b))
-                                            let condb7493 ← Clj.asBool condv7492
-                                            if condb7493 then
+                                            let condb7903 ← Clj.asBool condv7902
+                                            if condb7903 then
                                               do
                                                 let a0 ← (pure context)
                                                 let a1 ← (pure form)
@@ -11019,58 +11625,58 @@ mutual
                                                 Compiler_analyzeSeq call [a0, a1, a2]
                                             else
                                               do
-                                                let condv7494 ← (do
+                                                let condv7904 ← (do
                                                   let x ← (pure form)
                                                   let b ← Clj.isInstance x "clojure.lang.IPersistentVector"
                                                   pure (Value.bool b))
-                                                let condb7495 ← Clj.asBool condv7494
-                                                if condb7495 then
+                                                let condb7905 ← Clj.asBool condv7904
+                                                if condb7905 then
                                                   do
                                                     let a0 ← (pure context)
                                                     let a1 ← (pure form)
                                                     VectorExpr_parse call [a0, a1]
                                                 else
                                                   do
-                                                    let condv7496 ← (do
+                                                    let condv7906 ← (do
                                                       let x ← (pure form)
                                                       let b ← Clj.isInstance x "clojure.lang.IRecord"
                                                       pure (Value.bool b))
-                                                    let condb7497 ← Clj.asBool condv7496
-                                                    if condb7497 then
+                                                    let condb7907 ← Clj.asBool condv7906
+                                                    if condb7907 then
                                                       do
                                                         let a0 ← (pure form)
                                                         ConstantExpr_new call [a0]
                                                     else
                                                       do
-                                                        let condv7498 ← (do
+                                                        let condv7908 ← (do
                                                           let x ← (pure form)
                                                           let b ← Clj.isInstance x "clojure.lang.IType"
                                                           pure (Value.bool b))
-                                                        let condb7499 ← Clj.asBool condv7498
-                                                        if condb7499 then
+                                                        let condb7909 ← Clj.asBool condv7908
+                                                        if condb7909 then
                                                           do
                                                             let a0 ← (pure form)
                                                             ConstantExpr_new call [a0]
                                                         else
                                                           do
-                                                            let condv7500 ← (do
+                                                            let condv7910 ← (do
                                                               let x ← (pure form)
                                                               let b ← Clj.isInstance x "clojure.lang.IPersistentMap"
                                                               pure (Value.bool b))
-                                                            let condb7501 ← Clj.asBool condv7500
-                                                            if condb7501 then
+                                                            let condb7911 ← Clj.asBool condv7910
+                                                            if condb7911 then
                                                               do
                                                                 let a0 ← (pure context)
                                                                 let a1 ← (pure form)
                                                                 MapExpr_parse call [a0, a1]
                                                             else
                                                               do
-                                                                let condv7502 ← (do
+                                                                let condv7912 ← (do
                                                                   let x ← (pure form)
                                                                   let b ← Clj.isInstance x "clojure.lang.IPersistentSet"
                                                                   pure (Value.bool b))
-                                                                let condb7503 ← Clj.asBool condv7502
-                                                                if condb7503 then
+                                                                let condb7913 ← Clj.asBool condv7912
+                                                                if condb7913 then
                                                                   do
                                                                     let a0 ← (pure context)
                                                                     let a1 ← (pure form)
@@ -11091,23 +11697,23 @@ mutual
         do
           let mut column := (← (pure (Value.long 0)))
           do
-            let condv7546 ← ((do
-              let andx7510 ← (do
+            let condv7956 ← ((do
+              let andx7920 ← (do
               let a0 ← (pure Value.nil)
               let a1 ← (pure Value.nil)
               pure (Value.bool ((!Clj.identicalV a0 a1))))
-              let andp7511 ← Clj.asBool andx7510
-              if andp7511 then
+              let andp7921 ← Clj.asBool andx7920
+              if andp7921 then
                 (do
-                  let andy7512 ← (do
+                  let andy7922 ← (do
               let r ← (pure Value.nil)
               let a0 ← (pure (Value.kw "line"))
               Clj.containsV r a0)
-                  let andq7513 ← Clj.asBool andy7512
-                  pure (Value.bool andq7513))
+                  let andq7923 ← Clj.asBool andy7922
+                  pure (Value.bool andq7923))
               else pure (Value.bool false)))
-            let condb7547 ← Clj.asBool condv7546
-            if condb7547 then
+            let condb7957 ← Clj.asBool condv7956
+            if condb7957 then
               do
                 line := (← (do
                   let r ← (pure Value.nil)
@@ -11117,23 +11723,23 @@ mutual
             else
               pure ()
             do
-              let condv7566 ← ((do
-                let andx7548 ← (do
+              let condv7976 ← ((do
+                let andx7958 ← (do
                 let a0 ← (pure Value.nil)
                 let a1 ← (pure Value.nil)
                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                let andp7549 ← Clj.asBool andx7548
-                if andp7549 then
+                let andp7959 ← Clj.asBool andx7958
+                if andp7959 then
                   (do
-                    let andy7550 ← (do
+                    let andy7960 ← (do
                 let r ← (pure Value.nil)
                 let a0 ← (pure (Value.kw "column"))
                 Clj.containsV r a0)
-                    let andq7551 ← Clj.asBool andy7550
-                    pure (Value.bool andq7551))
+                    let andq7961 ← Clj.asBool andy7960
+                    pure (Value.bool andq7961))
                 else pure (Value.bool false)))
-              let condb7567 ← Clj.asBool condv7566
-              if condb7567 then
+              let condb7977 ← Clj.asBool condv7976
+              if condb7977 then
                 do
                   column := (← (do
                     let r ← (pure Value.nil)
@@ -11152,18 +11758,18 @@ mutual
                     pure (Value.mapv [(a0, a1), (a2, a3)]))
                   Clj.ARun.pushBindingsV a0)
                 do
-                  let mut op_7568 := (← (pure Value.nil))
+                  let mut op_7978 := (← (pure Value.nil))
                   do
                     let me ← (do
                       let a0 ← (pure form)
                       Compiler_macroexpand1 call [a0])
                     do
-                      let condv7580 ← (do
+                      let condv7990 ← (do
                         let a0 ← (pure me)
                         let a1 ← (pure form)
                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                      let condb7581 ← Clj.asBool condv7580
-                      if condb7581 then
+                      let condb7991 ← Clj.asBool condv7990
+                      if condb7991 then
                         do
                           let a0 ← (pure context)
                           let a1 ← (pure me)
@@ -11171,27 +11777,27 @@ mutual
                           Compiler_analyze_3 call [a0, a1, a2]
                       else
                         do
-                          op_7568 := (← (do
+                          op_7978 := (← (do
                             let a0 ← (pure form)
                             Clj.firstV a0))
                           do
-                            let condv7578 ← (do
-                              let a0 ← (pure op_7568)
+                            let condv7988 ← (do
+                              let a0 ← (pure op_7978)
                               let a1 ← (pure Value.nil)
                               pure (Value.bool (Clj.identicalV a0 a1)))
-                            let condb7579 ← Clj.asBool condv7578
-                            if condb7579 then
+                            let condb7989 ← Clj.asBool condv7988
+                            if condb7989 then
                               Clj.externalV "Java throw at line None"
                             else
                               do
                                 let inline ← (pure Value.nil)
                                 do
-                                  let condv7574 ← (do
+                                  let condv7984 ← (do
                                     let a0 ← (pure inline)
                                     let a1 ← (pure Value.nil)
                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                  let condb7575 ← Clj.asBool condv7574
-                                  if condb7575 then
+                                  let condb7985 ← Clj.asBool condv7984
+                                  if condb7985 then
                                     do
                                       let iform ← (do
                                         let r ← (pure inline)
@@ -11200,12 +11806,12 @@ mutual
                                           Clj.nextV a0)
                                         Clj.xInvokeAnalyzed r a0)
                                       do
-                                        let condv7576 ← (do
+                                        let condv7986 ← (do
                                           let a0 ← (pure iform)
                                           let a1 ← (pure Value.nil)
                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                        let condb7577 ← Clj.asBool condv7576
-                                        if condb7577 then
+                                        let condb7987 ← Clj.asBool condv7986
+                                        if condb7987 then
                                           do
                                             let a0 ← (pure context)
                                             let a1 ← (do
@@ -11215,14 +11821,14 @@ mutual
                                             Compiler_analyze_2 call [a0, a1]
                                         else
                                           do
-                                            let mut p_7569 := Value.nil
+                                            let mut p_7979 := Value.nil
                                             do
-                                              let condv7570 ← (do
-                                                let r ← (pure op_7568)
+                                              let condv7980 ← (do
+                                                let r ← (pure op_7978)
                                                 let a0 ← (pure (Value.sym "fn*"))
                                                 Clj.equivV r a0)
-                                              let condb7571 ← Clj.asBool condv7570
-                                              if condb7571 then
+                                              let condb7981 ← Clj.asBool condv7980
+                                              if condb7981 then
                                                 do
                                                   let a0 ← (pure context)
                                                   let a1 ← (pure form)
@@ -11230,8 +11836,8 @@ mutual
                                                   FnExpr_parse call [a0, a1, a2]
                                               else
                                                 do
-                                                  p_7569 := (← (do
-                                                    let a0 ← (pure op_7568)
+                                                  p_7979 := (← (do
+                                                    let a0 ← (pure op_7978)
                                                     match a0 with
                                                       | .sym "quote" => ConstantExprParser_new call []
                                                       | .sym "do" => BodyExprParser_new call []
@@ -11244,14 +11850,14 @@ mutual
                                                       | .sym "try" => TryExprParser_new call []
                                                       | .sym "letfn*" => LetFnExprParser_new call []
                                                       | _ => pure Value.nil))
-                                                  let condv7572 ← (do
-                                                    let a0 ← (pure p_7569)
+                                                  let condv7982 ← (do
+                                                    let a0 ← (pure p_7979)
                                                     let a1 ← (pure Value.nil)
                                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                                  let condb7573 ← Clj.asBool condv7572
-                                                  if condb7573 then
+                                                  let condb7983 ← Clj.asBool condv7982
+                                                  if condb7983 then
                                                     do
-                                                      let r ← (pure p_7569)
+                                                      let r ← (pure p_7979)
                                                       let a0 ← (pure context)
                                                       let a1 ← (pure form)
                                                       call r "parse" [a0, a1]
@@ -11262,14 +11868,14 @@ mutual
                                                       InvokeExpr_parse call [a0, a1]
                                   else
                                     do
-                                      let mut p_7569 := Value.nil
+                                      let mut p_7979 := Value.nil
                                       do
-                                        let condv7570 ← (do
-                                          let r ← (pure op_7568)
+                                        let condv7980 ← (do
+                                          let r ← (pure op_7978)
                                           let a0 ← (pure (Value.sym "fn*"))
                                           Clj.equivV r a0)
-                                        let condb7571 ← Clj.asBool condv7570
-                                        if condb7571 then
+                                        let condb7981 ← Clj.asBool condv7980
+                                        if condb7981 then
                                           do
                                             let a0 ← (pure context)
                                             let a1 ← (pure form)
@@ -11277,8 +11883,8 @@ mutual
                                             FnExpr_parse call [a0, a1, a2]
                                         else
                                           do
-                                            p_7569 := (← (do
-                                              let a0 ← (pure op_7568)
+                                            p_7979 := (← (do
+                                              let a0 ← (pure op_7978)
                                               match a0 with
                                                 | .sym "quote" => ConstantExprParser_new call []
                                                 | .sym "do" => BodyExprParser_new call []
@@ -11291,14 +11897,14 @@ mutual
                                                 | .sym "try" => TryExprParser_new call []
                                                 | .sym "letfn*" => LetFnExprParser_new call []
                                                 | _ => pure Value.nil))
-                                            let condv7572 ← (do
-                                              let a0 ← (pure p_7569)
+                                            let condv7982 ← (do
+                                              let a0 ← (pure p_7979)
                                               let a1 ← (pure Value.nil)
                                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                            let condb7573 ← Clj.asBool condv7572
-                                            if condb7573 then
+                                            let condb7983 ← Clj.asBool condv7982
+                                            if condb7983 then
                                               do
-                                                let r ← (pure p_7569)
+                                                let r ← (pure p_7979)
                                                 let a0 ← (pure context)
                                                 let a1 ← (pure form)
                                                 call r "parse" [a0, a1]
@@ -11315,37 +11921,37 @@ mutual
       let sym := args.getD 1 Value.nil
       let allowPrivate := args.getD 2 Value.nil
       do
-        let condv7582 ← (do
+        let condv7992 ← (do
           let a0 ← (do
             let r ← (pure sym)
             pure (Clj.symbolField r "ns"))
           let a1 ← (pure Value.nil)
           pure (Value.bool ((!Clj.identicalV a0 a1))))
-        let condb7583 ← Clj.asBool condv7582
-        if condb7583 then
+        let condb7993 ← Clj.asBool condv7992
+        if condb7993 then
           do
             let ns ← (do
               let a0 ← (pure n)
               let a1 ← (pure sym)
               Clj.externalV "unmodeled static: clojure.lang.Compiler/namespaceFor")
             do
-              let condv7596 ← (do
+              let condv8006 ← (do
                 let a0 ← (pure ns)
                 let a1 ← (pure Value.nil)
                 pure (Value.bool (Clj.identicalV a0 a1)))
-              let condb7597 ← Clj.asBool condv7596
-              if condb7597 then
+              let condb8007 ← Clj.asBool condv8006
+              if condb8007 then
                 do
                   let ac ← (do
                     let a0 ← (pure sym)
                     Clj.externalV "unmodeled static: clojure.lang.Compiler.HostExpr/maybeArrayClass")
                   do
-                    let condv7598 ← (do
+                    let condv8008 ← (do
                       let a0 ← (pure ac)
                       let a1 ← (pure Value.nil)
                       pure (Value.bool ((!Clj.identicalV a0 a1))))
-                    let condb7599 ← Clj.asBool condv7598
-                    if condb7599 then
+                    let condb8009 ← Clj.asBool condv8008
+                    if condb8009 then
                       pure ac
                     else
                       Clj.externalV "Java throw at line None"
@@ -11360,55 +11966,55 @@ mutual
                       Clj.externalV "unmodeled static: clojure.lang.Symbol/intern")
                     Clj.ARun.nsGetMappingV r a0)
                   do
-                    let condv7584 ← (do
+                    let condv7994 ← (do
                       let a0 ← (pure v)
                       let a1 ← (pure Value.nil)
                       pure (Value.bool (Clj.identicalV a0 a1)))
-                    let condb7585 ← Clj.asBool condv7584
-                    if condb7585 then
+                    let condb7995 ← Clj.asBool condv7994
+                    if condb7995 then
                       Clj.externalV "Java throw at line None"
                     else
                       do
-                        let condv7594 ← ((do
-                          let andx7590 ← ((do
-                          let andx7586 ← (do
+                        let condv8004 ← ((do
+                          let andx8000 ← ((do
+                          let andx7996 ← (do
                           let a0 ← (do
                             let o ← (pure v)
                             Clj.jfield o "ns")
                           let a1 ← (Clj.ARun.getCurrentNS)
                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                          let andp7587 ← Clj.asBool andx7586
-                          if andp7587 then
+                          let andp7997 ← Clj.asBool andx7996
+                          if andp7997 then
                             (do
-                              let andy7588 ← (do
+                              let andy7998 ← (do
                           let x ← (do
                             let r ← (pure v)
                             let p ← Clj.jfield r "isPublic"
                             pure (match p with | .bool b => Value.bool b | _ => Value.bool true))
                           let b ← Clj.asBool x
                           pure (Value.bool (!b)))
-                              let andq7589 ← Clj.asBool andy7588
-                              pure (Value.bool andq7589))
+                              let andq7999 ← Clj.asBool andy7998
+                              pure (Value.bool andq7999))
                           else pure (Value.bool false)))
-                          let andp7591 ← Clj.asBool andx7590
-                          if andp7591 then
+                          let andp8001 ← Clj.asBool andx8000
+                          if andp8001 then
                             (do
-                              let andy7592 ← (do
+                              let andy8002 ← (do
                           let x ← (pure allowPrivate)
                           let b ← Clj.asBool x
                           pure (Value.bool (!b)))
-                              let andq7593 ← Clj.asBool andy7592
-                              pure (Value.bool andq7593))
+                              let andq8003 ← Clj.asBool andy8002
+                              pure (Value.bool andq8003))
                           else pure (Value.bool false)))
-                        let condb7595 ← Clj.asBool condv7594
-                        if condb7595 then
+                        let condb8005 ← Clj.asBool condv8004
+                        if condb8005 then
                           Clj.externalV "Java throw at line None"
                         else
                           pure v
         else
           do
-            let condv7604 ← ((do
-              let andx7600 ← (do
+            let condv8014 ← ((do
+              let andx8010 ← (do
               let a0 ← (do
                 let r ← (do
                   let r ← (pure sym)
@@ -11418,12 +12024,12 @@ mutual
                 pure (Value.long (Clj.stringIndexOfChar (Clj.valueString r) i)))
               let a1 ← (pure (Value.long 0))
               Clj.gt a0 a1)
-              let andp7601 ← Clj.asBool andx7600
-              if andp7601 then
+              let andp8011 ← Clj.asBool andx8010
+              if andp8011 then
                 pure (Value.bool true)
               else
                 (do
-                  let andy7602 ← (do
+                  let andy8012 ← (do
               let a0 ← (do
                 let r ← (do
                   let r ← (pure sym)
@@ -11433,10 +12039,10 @@ mutual
                 pure (Value.long (Clj.stringCharAt (Clj.valueString r) i)))
               let a1 ← (pure (Value.long 91))
               pure (Value.bool (Clj.identicalV a0 a1)))
-                  let andq7603 ← Clj.asBool andy7602
-                  pure (Value.bool andq7603))))
-            let condb7605 ← Clj.asBool condv7604
-            if condb7605 then
+                  let andq8013 ← Clj.asBool andy8012
+                  pure (Value.bool andq8013))))
+            let condb8015 ← Clj.asBool condv8014
+            if condb8015 then
               do
                 let a0 ← (do
                   let r ← (pure sym)
@@ -11444,32 +12050,32 @@ mutual
                 Clj.externalV "unmodeled static: clojure.lang.RT/classForName"
             else
               do
-                let condv7606 ← (do
+                let condv8016 ← (do
                   let r ← (pure sym)
                   let a0 ← (pure (Value.sym "ns"))
                   Clj.equivV r a0)
-                let condb7607 ← Clj.asBool condv7606
-                if condb7607 then
+                let condb8017 ← Clj.asBool condv8016
+                if condb8017 then
                   Clj.externalV "unmodeled static field: clojure.lang.RT/NS_VAR"
                 else
                   do
-                    let condv7608 ← (do
+                    let condv8018 ← (do
                       let r ← (pure sym)
                       let a0 ← (pure (Value.sym "in-ns"))
                       Clj.equivV r a0)
-                    let condb7609 ← Clj.asBool condv7608
-                    if condb7609 then
+                    let condb8019 ← Clj.asBool condv8018
+                    if condb8019 then
                       Clj.externalV "unmodeled static field: clojure.lang.RT/IN_NS_VAR"
                     else
                       do
-                        let condv7614 ← (do
+                        let condv8024 ← (do
                           let a0 ← (pure sym)
                           let a1 ← (do
                             let r ← (pure (Value.jobj "clojure.lang.Var" []))
                             Clj.jfield r "root")
                           Clj.equivV a0 a1)
-                        let condb7615 ← Clj.asBool condv7614
-                        if condb7615 then
+                        let condb8025 ← Clj.asBool condv8024
+                        if condb8025 then
                           do
                             let r ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/COMPILE_STUB_CLASS")
                             Clj.jfield r "root"
@@ -11480,20 +12086,20 @@ mutual
                               let a0 ← (pure sym)
                               Clj.ARun.nsGetMappingV r a0)
                             do
-                              let condv7610 ← (do
+                              let condv8020 ← (do
                                 let a0 ← (pure o)
                                 let a1 ← (pure Value.nil)
                                 pure (Value.bool (Clj.identicalV a0 a1)))
-                              let condb7611 ← Clj.asBool condv7610
-                              if condb7611 then
+                              let condb8021 ← Clj.asBool condv8020
+                              if condb8021 then
                                 do
-                                  let condv7612 ← (do
+                                  let condv8022 ← (do
                                     let a0 ← (do
                                       let r ← (Clj.externalV "unmodeled static field: clojure.lang.RT/ALLOW_UNRESOLVED_VARS")
                                       pure Value.nil)
                                     pure (Value.bool (Clj.truthy a0)))
-                                  let condb7613 ← Clj.asBool condv7612
-                                  if condb7613 then
+                                  let condb8023 ← Clj.asBool condv8022
+                                  if condb8023 then
                                     pure sym
                                   else
                                     Clj.externalV "Java throw at line None"
@@ -11525,54 +12131,54 @@ mutual
     else
       let op := args.getD 0 Value.nil
       do
-        let condv7640 ← ((do
-          let andx7616 ← (do
+        let condv8050 ← ((do
+          let andx8026 ← (do
           let x ← (pure op)
           let b ← Clj.isInstance x "clojure.lang.Symbol"
           pure (Value.bool b))
-          let andp7617 ← Clj.asBool andx7616
-          if andp7617 then
+          let andp8027 ← Clj.asBool andx8026
+          if andp8027 then
             (do
-              let andy7618 ← (do
+              let andy8028 ← (do
           let a0 ← (do
             let a0 ← (pure op)
             Clj.ARun.referenceLocalV a0)
           let a1 ← (pure Value.nil)
           pure (Value.bool ((!Clj.identicalV a0 a1))))
-              let andq7619 ← Clj.asBool andy7618
-              pure (Value.bool andq7619))
+              let andq8029 ← Clj.asBool andy8028
+              pure (Value.bool andq8029))
           else pure (Value.bool false)))
-        let condb7641 ← Clj.asBool condv7640
-        if condb7641 then
+        let condb8051 ← Clj.asBool condv8050
+        if condb8051 then
           pure Value.nil
         else
           do
-            let condv7624 ← ((do
-              let andx7620 ← (do
+            let condv8034 ← ((do
+              let andx8030 ← (do
               let x ← (pure op)
               let b ← Clj.isInstance x "clojure.lang.Symbol"
               pure (Value.bool b))
-              let andp7621 ← Clj.asBool andx7620
-              if andp7621 then
+              let andp8031 ← Clj.asBool andx8030
+              if andp8031 then
                 pure (Value.bool true)
               else
                 (do
-                  let andy7622 ← (do
+                  let andy8032 ← (do
               let x ← (pure op)
               let b ← Clj.isInstance x "clojure.lang.Var"
               pure (Value.bool b))
-                  let andq7623 ← Clj.asBool andy7622
-                  pure (Value.bool andq7623))))
-            let condb7625 ← Clj.asBool condv7624
-            if condb7625 then
+                  let andq8033 ← Clj.asBool andy8032
+                  pure (Value.bool andq8033))))
+            let condb8035 ← Clj.asBool condv8034
+            if condb8035 then
               do
                 let v ← ((do
-                  let condx7626 ← (do
+                  let condx8036 ← (do
                   let x ← (pure op)
                   let b ← Clj.isInstance x "clojure.lang.Var"
                   pure (Value.bool b))
-                  let condp7627 ← Clj.asBool condx7626
-                  if condp7627 then
+                  let condp8037 ← Clj.asBool condx8036
+                  if condp8037 then
                     pure op
                   else
                     do
@@ -11581,45 +12187,45 @@ mutual
                       let a2 ← (pure (Value.bool false))
                       Clj.ARun.lookupVarV a0))
                 do
-                  let condv7632 ← ((do
-                    let andx7628 ← (do
+                  let condv8042 ← ((do
+                    let andx8038 ← (do
                     let a0 ← (pure v)
                     let a1 ← (pure Value.nil)
                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                    let andp7629 ← Clj.asBool andx7628
-                    if andp7629 then
+                    let andp8039 ← Clj.asBool andx8038
+                    if andp8039 then
                       (do
-                        let andy7630 ← (do
+                        let andy8040 ← (do
                     let r ← (pure v)
                     Clj.jfield r "macro")
-                        let andq7631 ← Clj.asBool andy7630
-                        pure (Value.bool andq7631))
+                        let andq8041 ← Clj.asBool andy8040
+                        pure (Value.bool andq8041))
                     else pure (Value.bool false)))
-                  let condb7633 ← Clj.asBool condv7632
-                  if condb7633 then
+                  let condb8043 ← Clj.asBool condv8042
+                  if condb8043 then
                     do
-                      let condv7638 ← ((do
-                        let andx7634 ← (do
+                      let condv8048 ← ((do
+                        let andx8044 ← (do
                         let a0 ← (do
                           let o ← (pure v)
                           Clj.jfield o "ns")
                         let a1 ← (Clj.ARun.getCurrentNS)
                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                        let andp7635 ← Clj.asBool andx7634
-                        if andp7635 then
+                        let andp8045 ← Clj.asBool andx8044
+                        if andp8045 then
                           (do
-                            let andy7636 ← (do
+                            let andy8046 ← (do
                         let x ← (do
                           let r ← (pure v)
                           let p ← Clj.jfield r "isPublic"
                           pure (match p with | .bool b => Value.bool b | _ => Value.bool true))
                         let b ← Clj.asBool x
                         pure (Value.bool (!b)))
-                            let andq7637 ← Clj.asBool andy7636
-                            pure (Value.bool andq7637))
+                            let andq8047 ← Clj.asBool andy8046
+                            pure (Value.bool andq8047))
                         else pure (Value.bool false)))
-                      let condb7639 ← Clj.asBool condv7638
-                      if condb7639 then
+                      let condb8049 ← Clj.asBool condv8048
+                      if condb8049 then
                         Clj.externalV "Java throw at line None"
                       else
                         pure v
@@ -11633,12 +12239,12 @@ mutual
     else
       let x := args.getD 0 Value.nil
       do
-        let condv7642 ← (do
+        let condv8052 ← (do
           let x ← (pure x)
           let b ← Clj.isInstance x "clojure.lang.ISeq"
           pure (Value.bool b))
-        let condb7643 ← Clj.asBool condv7642
-        if condb7643 then
+        let condb8053 ← Clj.asBool condv8052
+        if condb8053 then
           do
             let form ← (pure x)
             do
@@ -11646,11 +12252,11 @@ mutual
                 let a0 ← (pure form)
                 Clj.firstV a0)
               do
-                let condv7666 ← (do
+                let condv8076 ← (do
                   let a0 ← (pure op)
                   Compiler_isSpecial call [a0])
-                let condb7667 ← Clj.asBool condv7666
-                if condb7667 then
+                let condb8077 ← Clj.asBool condv8076
+                if condb8077 then
                   pure x
                 else
                   do
@@ -11658,12 +12264,12 @@ mutual
                       let a0 ← (pure op)
                       Compiler_isMacro call [a0])
                     do
-                      let condv7644 ← (do
+                      let condv8054 ← (do
                         let a0 ← (pure v)
                         let a1 ← (pure Value.nil)
                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                      let condb7645 ← Clj.asBool condv7644
-                      if condb7645 then
+                      let condb8055 ← Clj.asBool condv8054
+                      if condb8055 then
                         do
                           let _ ← (pure Value.nil)
                           do
@@ -11684,25 +12290,25 @@ mutual
                               do
                                 let tag ← (pure Value.nil)
                                 do
-                                  let condv7650 ← ((do
-                                    let andx7646 ← (do
+                                  let condv8060 ← ((do
+                                    let andx8056 ← (do
                                     let a0 ← (pure tag)
                                     pure (Value.bool (Clj.truthy a0)))
-                                    let andp7647 ← Clj.asBool andx7646
-                                    if andp7647 then
+                                    let andp8057 ← Clj.asBool andx8056
+                                    if andp8057 then
                                       (do
-                                        let andy7648 ← (do
+                                        let andy8058 ← (do
                                     let x ← (do
                                       let r ← (pure tag)
                                       let a0 ← (pure Value.nil)
                                       Clj.equivV r a0)
                                     let b ← Clj.asBool x
                                     pure (Value.bool (!b)))
-                                        let andq7649 ← Clj.asBool andy7648
-                                        pure (Value.bool andq7649))
+                                        let andq8059 ← Clj.asBool andy8058
+                                        pure (Value.bool andq8059))
                                     else pure (Value.bool false)))
-                                  let condb7651 ← Clj.asBool condv7650
-                                  if condb7651 then
+                                  let condb8061 ← Clj.asBool condv8060
+                                  if condb8061 then
                                     do
                                       exp := (← (do
                                         let r ← (do
@@ -11716,12 +12322,12 @@ mutual
                                   pure exp
                       else
                         do
-                          let condv7652 ← (do
+                          let condv8062 ← (do
                             let x ← (pure op)
                             let b ← Clj.isInstance x "clojure.lang.Symbol"
                             pure (Value.bool b))
-                          let condb7653 ← Clj.asBool condv7652
-                          if condb7653 then
+                          let condb8063 ← Clj.asBool condv8062
+                          if condb8063 then
                             do
                               let sym ← (pure op)
                               do
@@ -11729,8 +12335,8 @@ mutual
                                   let r ← (pure sym)
                                   pure (Clj.symbolField r "name"))
                                 do
-                                  let condv7658 ← ((do
-                                    let andx7654 ← (do
+                                  let condv8068 ← ((do
+                                    let andx8064 ← (do
                                     let a0 ← (do
                                       let r ← (do
                                         let r ← (pure sym)
@@ -11740,29 +12346,29 @@ mutual
                                       pure (Value.long (Clj.stringCharAt (Clj.valueString r) i)))
                                     let a1 ← (pure (Value.long 46))
                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                    let andp7655 ← Clj.asBool andx7654
-                                    if andp7655 then
+                                    let andp8065 ← Clj.asBool andx8064
+                                    if andp8065 then
                                       (do
-                                        let andy7656 ← (do
+                                        let andy8066 ← (do
                                     let a0 ← (do
                                       let r ← (pure sym)
                                       pure (Clj.symbolField r "ns"))
                                     let a1 ← (pure Value.nil)
                                     pure (Value.bool (Clj.identicalV a0 a1)))
-                                        let andq7657 ← Clj.asBool andy7656
-                                        pure (Value.bool andq7657))
+                                        let andq8067 ← Clj.asBool andy8066
+                                        pure (Value.bool andq8067))
                                     else pure (Value.bool false)))
-                                  let condb7659 ← Clj.asBool condv7658
-                                  if condb7659 then
+                                  let condb8069 ← Clj.asBool condv8068
+                                  if condb8069 then
                                     do
-                                      let condv7662 ← (do
+                                      let condv8072 ← (do
                                         let a0 ← (do
                                           let a0 ← (pure form)
                                           Clj.externalV "unmodeled static: clojure.lang.RT/length")
                                         let a1 ← (pure (Value.long 2))
                                         Clj.lt a0 a1)
-                                      let condb7663 ← Clj.asBool condv7662
-                                      if condb7663 then
+                                      let condb8073 ← Clj.asBool condv8072
+                                      if condb8073 then
                                         Clj.externalV "Java throw at line None"
                                       else
                                         do
@@ -11777,12 +12383,12 @@ mutual
                                               let a0 ← (pure form)
                                               Clj.secondV a0))
                                             do
-                                              let condv7660 ← (do
+                                              let condv8070 ← (do
                                                 let a0 ← (pure Value.nil)
                                                 let a1 ← (pure Value.nil)
                                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                              let condb7661 ← Clj.asBool condv7660
-                                              if condb7661 then
+                                              let condb8071 ← Clj.asBool condv8070
+                                              if condb8071 then
                                                 do
                                                   target := (← (do
                                                     let r ← (do
@@ -11814,7 +12420,7 @@ mutual
                                         let i ← Clj.asLong a0
                                         pure (Value.long (Clj.stringLastIndexOf (Clj.valueString r) i)))
                                       do
-                                        let condv7664 ← (do
+                                        let condv8074 ← (do
                                           let a0 ← (pure idx)
                                           let a1 ← (do
                                             let a0 ← (do
@@ -11823,8 +12429,8 @@ mutual
                                             let a1 ← (pure (Value.long 1))
                                             Clj.intSub a0 a1)
                                           pure (Value.bool (Clj.identicalV a0 a1)))
-                                        let condb7665 ← Clj.asBool condv7664
-                                        if condb7665 then
+                                        let condb8075 ← Clj.asBool condv8074
+                                        if condb8075 then
                                           do
                                             let a0 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/NEW")
                                             let a1 ← (do
@@ -11854,12 +12460,12 @@ mutual
           let a0 ← (pure form)
           Compiler_macroexpand1 call [a0])
         do
-          let condv7668 ← (do
+          let condv8078 ← (do
             let a0 ← (pure exf)
             let a1 ← (pure form)
             pure (Value.bool ((!Clj.identicalV a0 a1))))
-          let condb7669 ← Clj.asBool condv7668
-          if condb7669 then
+          let condb8079 ← Clj.asBool condv8078
+          if condb8079 then
             do
               let a0 ← (pure exf)
               Compiler_macroexpand call [a0]
@@ -11873,25 +12479,25 @@ mutual
       do
         let tag ← (pure Value.nil)
         do
-          let condv7680 ← (do
+          let condv8090 ← (do
             let a0 ← (do
               let r ← (pure sym)
               pure (Clj.symbolField r "ns"))
             let a1 ← (pure Value.nil)
             pure (Value.bool (Clj.identicalV a0 a1)))
-          let condb7681 ← Clj.asBool condv7680
-          if condb7681 then
+          let condb8091 ← Clj.asBool condv8090
+          if condb8091 then
             do
               let b ← (do
                 let a0 ← (pure sym)
                 Clj.ARun.referenceLocalV a0)
               do
-                let condv7682 ← (do
+                let condv8092 ← (do
                   let a0 ← (pure b)
                   let a1 ← (pure Value.nil)
                   pure (Value.bool ((!Clj.identicalV a0 a1))))
-                let condb7683 ← Clj.asBool condv7682
-                if condb7683 then
+                let condb8093 ← Clj.asBool condv8092
+                if condb8093 then
                   do
                     let a0 ← (pure b)
                     let a1 ← (pure tag)
@@ -11902,27 +12508,27 @@ mutual
                       let a0 ← (pure sym)
                       Compiler_resolve call [a0])
                     do
-                      let condv7670 ← (do
+                      let condv8080 ← (do
                         let x ← (pure o)
                         let b ← Clj.isInstance x "clojure.lang.Var"
                         pure (Value.bool b))
-                      let condb7671 ← Clj.asBool condv7670
-                      if condb7671 then
+                      let condb8081 ← Clj.asBool condv8080
+                      if condb8081 then
                         do
                           let v ← (pure o)
                           do
-                            let condv7674 ← (do
+                            let condv8084 ← (do
                               let a0 ← (do
                                 let a0 ← (pure v)
                                 Compiler_isMacro call [a0])
                               let a1 ← (pure Value.nil)
                               pure (Value.bool ((!Clj.identicalV a0 a1))))
-                            let condb7675 ← Clj.asBool condv7674
-                            if condb7675 then
+                            let condb8085 ← Clj.asBool condv8084
+                            if condb8085 then
                               Clj.externalV "Java throw at line None"
                             else
                               do
-                                let condv7672 ← (do
+                                let condv8082 ← (do
                                   let a0 ← (do
                                     let a0 ← (do
                                       let r ← (pure v)
@@ -11930,8 +12536,8 @@ mutual
                                     let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/CONST_KEY")
                                     Clj.getV a0 a1)
                                   pure (Value.bool (Clj.truthy a0)))
-                                let condb7673 ← Clj.asBool condv7672
-                                if condb7673 then
+                                let condb8083 ← Clj.asBool condv8082
+                                if condb8083 then
                                   do
                                     let a0 ← (pure (Value.kw "EXPRESSION"))
                                     let a1 ← (do
@@ -11949,39 +12555,39 @@ mutual
                                     Clj.externalV "unmodeled new: clojure.lang.Compiler.VarExpr"
                       else
                         do
-                          let condv7676 ← (do
+                          let condv8086 ← (do
                             let x ← (pure o)
                             let b ← Clj.isInstance x "java.lang.Class"
                             pure (Value.bool b))
-                          let condb7677 ← Clj.asBool condv7676
-                          if condb7677 then
+                          let condb8087 ← Clj.asBool condv8086
+                          if condb8087 then
                             do
                               let a0 ← (pure o)
                               ConstantExpr_new call [a0]
                           else
                             do
-                              let condv7678 ← (do
+                              let condv8088 ← (do
                                 let x ← (pure o)
                                 let b ← Clj.isInstance x "clojure.lang.Symbol"
                                 pure (Value.bool b))
-                              let condb7679 ← Clj.asBool condv7678
-                              if condb7679 then
+                              let condb8089 ← Clj.asBool condv8088
+                              if condb8089 then
                                 Clj.externalV "unmodeled new: clojure.lang.Compiler.UnresolvedVarExpr"
                               else
                                 Clj.externalV "Java throw at line None"
           else
             do
-              let condv7688 ← ((do
-                let andx7684 ← (do
+              let condv8098 ← ((do
+                let andx8094 ← (do
                 let a0 ← (do
                   let a0 ← (pure sym)
                   Clj.externalV "unmodeled static: clojure.lang.Compiler/namespaceFor")
                 let a1 ← (pure Value.nil)
                 pure (Value.bool (Clj.identicalV a0 a1)))
-                let andp7685 ← Clj.asBool andx7684
-                if andp7685 then
+                let andp8095 ← Clj.asBool andx8094
+                if andp8095 then
                   (do
-                    let andy7686 ← (do
+                    let andy8096 ← (do
                 let x ← (do
                   let a0 ← (do
                     let r ← (pure sym)
@@ -11989,11 +12595,11 @@ mutual
                   Clj.externalV "unmodeled static: clojure.lang.Util/isPosDigit")
                 let b ← Clj.asBool x
                 pure (Value.bool (!b)))
-                    let andq7687 ← Clj.asBool andy7686
-                    pure (Value.bool andq7687))
+                    let andq8097 ← Clj.asBool andy8096
+                    pure (Value.bool andq8097))
                 else pure (Value.bool false)))
-              let condb7689 ← Clj.asBool condv7688
-              if condb7689 then
+              let condb8099 ← Clj.asBool condv8098
+              if condb8099 then
                 do
                   let nsSym ← (do
                     let a0 ← (do
@@ -12003,14 +12609,14 @@ mutual
                   do
                     let c ← (pure Value.nil)
                     do
-                      let condv7690 ← (do
+                      let condv8100 ← (do
                         let a0 ← (pure c)
                         let a1 ← (pure Value.nil)
                         pure (Value.bool ((!Clj.identicalV a0 a1))))
-                      let condb7691 ← Clj.asBool condv7690
-                      if condb7691 then
+                      let condb8101 ← Clj.asBool condv8100
+                      if condb8101 then
                         do
-                          let condv7692 ← (do
+                          let condv8102 ← (do
                             let a0 ← (do
                               let a0 ← (pure c)
                               let a1 ← (do
@@ -12020,8 +12626,8 @@ mutual
                               Clj.externalV "unmodeled static: clojure.lang.Reflector/getField")
                             let a1 ← (pure Value.nil)
                             pure (Value.bool ((!Clj.identicalV a0 a1))))
-                          let condb7693 ← Clj.asBool condv7692
-                          if condb7693 then
+                          let condb8103 ← Clj.asBool condv8102
+                          if condb8103 then
                             do
                               let maybeOverloads ← (do
                                 let a0 ← (pure c)
@@ -12031,11 +12637,11 @@ mutual
                                 let a2 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/STATIC")
                                 Clj.externalV "unmodeled static: clojure.lang.Compiler.QualifiedMethodExpr/methodOverloads")
                               do
-                                let condv7694 ← (do
+                                let condv8104 ← (do
                                   let r ← (pure maybeOverloads)
                                   Clj.listEmptyV r)
-                                let condb7695 ← Clj.asBool condv7694
-                                if condb7695 then
+                                let condb8105 ← Clj.asBool condv8104
+                                if condb8105 then
                                   Clj.externalV "unmodeled new: clojure.lang.Compiler.StaticFieldExpr"
                                 else
                                   Clj.externalV "unmodeled new: clojure.lang.Compiler.QualifiedMethodExpr"
@@ -12047,27 +12653,27 @@ mutual
                             let a0 ← (pure sym)
                             Compiler_resolve call [a0])
                           do
-                            let condv7670 ← (do
+                            let condv8080 ← (do
                               let x ← (pure o)
                               let b ← Clj.isInstance x "clojure.lang.Var"
                               pure (Value.bool b))
-                            let condb7671 ← Clj.asBool condv7670
-                            if condb7671 then
+                            let condb8081 ← Clj.asBool condv8080
+                            if condb8081 then
                               do
                                 let v ← (pure o)
                                 do
-                                  let condv7674 ← (do
+                                  let condv8084 ← (do
                                     let a0 ← (do
                                       let a0 ← (pure v)
                                       Compiler_isMacro call [a0])
                                     let a1 ← (pure Value.nil)
                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
-                                  let condb7675 ← Clj.asBool condv7674
-                                  if condb7675 then
+                                  let condb8085 ← Clj.asBool condv8084
+                                  if condb8085 then
                                     Clj.externalV "Java throw at line None"
                                   else
                                     do
-                                      let condv7672 ← (do
+                                      let condv8082 ← (do
                                         let a0 ← (do
                                           let a0 ← (do
                                             let r ← (pure v)
@@ -12075,8 +12681,8 @@ mutual
                                           let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/CONST_KEY")
                                           Clj.getV a0 a1)
                                         pure (Value.bool (Clj.truthy a0)))
-                                      let condb7673 ← Clj.asBool condv7672
-                                      if condb7673 then
+                                      let condb8083 ← Clj.asBool condv8082
+                                      if condb8083 then
                                         do
                                           let a0 ← (pure (Value.kw "EXPRESSION"))
                                           let a1 ← (do
@@ -12094,23 +12700,23 @@ mutual
                                           Clj.externalV "unmodeled new: clojure.lang.Compiler.VarExpr"
                             else
                               do
-                                let condv7676 ← (do
+                                let condv8086 ← (do
                                   let x ← (pure o)
                                   let b ← Clj.isInstance x "java.lang.Class"
                                   pure (Value.bool b))
-                                let condb7677 ← Clj.asBool condv7676
-                                if condb7677 then
+                                let condb8087 ← Clj.asBool condv8086
+                                if condb8087 then
                                   do
                                     let a0 ← (pure o)
                                     ConstantExpr_new call [a0]
                                 else
                                   do
-                                    let condv7678 ← (do
+                                    let condv8088 ← (do
                                       let x ← (pure o)
                                       let b ← Clj.isInstance x "clojure.lang.Symbol"
                                       pure (Value.bool b))
-                                    let condb7679 ← Clj.asBool condv7678
-                                    if condb7679 then
+                                    let condb8089 ← Clj.asBool condv8088
+                                    if condb8089 then
                                       Clj.externalV "unmodeled new: clojure.lang.Compiler.UnresolvedVarExpr"
                                     else
                                       Clj.externalV "Java throw at line None"
@@ -12120,27 +12726,27 @@ mutual
                     let a0 ← (pure sym)
                     Compiler_resolve call [a0])
                   do
-                    let condv7670 ← (do
+                    let condv8080 ← (do
                       let x ← (pure o)
                       let b ← Clj.isInstance x "clojure.lang.Var"
                       pure (Value.bool b))
-                    let condb7671 ← Clj.asBool condv7670
-                    if condb7671 then
+                    let condb8081 ← Clj.asBool condv8080
+                    if condb8081 then
                       do
                         let v ← (pure o)
                         do
-                          let condv7674 ← (do
+                          let condv8084 ← (do
                             let a0 ← (do
                               let a0 ← (pure v)
                               Compiler_isMacro call [a0])
                             let a1 ← (pure Value.nil)
                             pure (Value.bool ((!Clj.identicalV a0 a1))))
-                          let condb7675 ← Clj.asBool condv7674
-                          if condb7675 then
+                          let condb8085 ← Clj.asBool condv8084
+                          if condb8085 then
                             Clj.externalV "Java throw at line None"
                           else
                             do
-                              let condv7672 ← (do
+                              let condv8082 ← (do
                                 let a0 ← (do
                                   let a0 ← (do
                                     let r ← (pure v)
@@ -12148,8 +12754,8 @@ mutual
                                   let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/CONST_KEY")
                                   Clj.getV a0 a1)
                                 pure (Value.bool (Clj.truthy a0)))
-                              let condb7673 ← Clj.asBool condv7672
-                              if condb7673 then
+                              let condb8083 ← Clj.asBool condv8082
+                              if condb8083 then
                                 do
                                   let a0 ← (pure (Value.kw "EXPRESSION"))
                                   let a1 ← (do
@@ -12167,23 +12773,23 @@ mutual
                                   Clj.externalV "unmodeled new: clojure.lang.Compiler.VarExpr"
                     else
                       do
-                        let condv7676 ← (do
+                        let condv8086 ← (do
                           let x ← (pure o)
                           let b ← Clj.isInstance x "java.lang.Class"
                           pure (Value.bool b))
-                        let condb7677 ← Clj.asBool condv7676
-                        if condb7677 then
+                        let condb8087 ← Clj.asBool condv8086
+                        if condb8087 then
                           do
                             let a0 ← (pure o)
                             ConstantExpr_new call [a0]
                         else
                           do
-                            let condv7678 ← (do
+                            let condv8088 ← (do
                               let x ← (pure o)
                               let b ← Clj.isInstance x "clojure.lang.Symbol"
                               pure (Value.bool b))
-                            let condb7679 ← Clj.asBool condv7678
-                            if condb7679 then
+                            let condb8089 ← Clj.asBool condv8088
+                            if condb8089 then
                               Clj.externalV "unmodeled new: clojure.lang.Compiler.UnresolvedVarExpr"
                             else
                               Clj.externalV "Java throw at line None"
@@ -12218,6 +12824,7 @@ def superOf : String → Option String
 partial def javaCallAt (call : Value → String → List Value → ARun Value)
     (cls : String) (recv : Value) (name : String) (args : List Value) : Option (ARun Value) :=
   match cls, name with
+  | "clojure.lang.Compiler.DefExpr", "emit" => some (DefExpr_emit call recv args)
   | "clojure.lang.Compiler.KeywordExpr", "val" => some (KeywordExpr_val call recv args)
   | "clojure.lang.Compiler.KeywordExpr", "emit" => some (KeywordExpr_emit call recv args)
   | "clojure.lang.Compiler.LiteralExpr", "eval" => some (LiteralExpr_eval call recv args)
@@ -12234,6 +12841,7 @@ partial def javaCallAt (call : Value → String → List Value → ARun Value)
   | "clojure.lang.Compiler.StringExpr", "emit" => some (StringExpr_emit call recv args)
   | "clojure.lang.Compiler.MonitorEnterExpr.Parser", "parse" => some (MonitorEnterExprParser_parse call recv args)
   | "clojure.lang.Compiler.MonitorExitExpr.Parser", "parse" => some (MonitorExitExprParser_parse call recv args)
+  | "clojure.lang.Compiler.TryExpr", "emit" => some (TryExpr_emit call recv args)
   | "clojure.lang.Compiler.TryExpr.Parser", "parse" => some (TryExprParser_parse call recv args)
   | "clojure.lang.Compiler.ThrowExpr.Parser", "parse" => some (ThrowExprParser_parse call recv args)
   | "clojure.lang.Compiler.MetaExpr", "eval" => some (MetaExpr_eval call recv args)

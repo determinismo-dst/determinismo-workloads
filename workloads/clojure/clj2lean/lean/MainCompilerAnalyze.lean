@@ -111,6 +111,18 @@ def main : IO Unit := do
     let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
     let cs ← Clj.ARun.asmCalls
     pure (Value.vec (cs.map Value.str)))
+  row "def-emit-eval" (do
+    let init ← CompilerAnalyzeGen.ConstantExpr_new call [Value.str "v"]
+    let e ← CompilerAnalyzeGen.DefExpr_new call [Value.nil, Value.long 0, Value.long 0, Value.nil, init, Value.nil, Value.bool true, Value.bool false]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "try-emit-eval" (do
+    let t ← CompilerAnalyzeGen.ConstantExpr_new call [Value.str "v"]
+    let e ← CompilerAnalyzeGen.TryExpr_new call [t, Value.vec [], Value.nil, Value.long 1, Value.long 2]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
   row "nil-emit-eval" (do
     let e ← CompilerAnalyzeGen.NilExpr_new call []
     let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]

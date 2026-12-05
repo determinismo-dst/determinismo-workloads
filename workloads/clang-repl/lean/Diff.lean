@@ -2,6 +2,7 @@ import Diff.Value
 import Diff.Print
 import Diff.Undo
 import Diff.UndoRefine3
+import Diff.UndoRefine4
 import Diff.ListProps
 import Diff.InterpProps
 import Diff.MoreUndoProps

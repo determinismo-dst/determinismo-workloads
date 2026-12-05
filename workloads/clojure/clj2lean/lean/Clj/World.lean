@@ -56,9 +56,11 @@ def varKey? (v : Value) : Option String :=
   | _, _ => none
 
 def namespaceNew (name : Value) : Value :=
+  let key := (symKey? name).getD ""
   .jobj "clojure.lang.Namespace"
     [("name", name),
-     ("mappings", .jobj "java.util.concurrent.atomic.AtomicReference" [("value", .mapv [])]),
+     ("mappings", .jobj "java.util.concurrent.atomic.AtomicReference"
+        [("value", .mapv []), ("owner", .str key)]),
      ("aliases", .mapv [])]
 
 def namespaceMappings (ns : Value) : Value :=

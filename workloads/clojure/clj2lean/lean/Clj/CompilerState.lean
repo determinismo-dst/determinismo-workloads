@@ -30,6 +30,7 @@ structure CState where
   method : Value := .nil
   asmCalls : List String := []
   constants : List Value := []
+  nsMappings : List (String × Value) := []
   classVisits : List String := []
   classMethods : List String := []
   world : World := {}
@@ -214,9 +215,34 @@ def ARun.getCurrentNS : ARun Value := do
   | some ns => pure ns
   | none =>
       let ns := namespaceNew (symbolNew none st.currentNSName)
+      set { st with nsMappings := st.nsMappings ++ [(st.currentNSName, Value.mapv [])] }
       set { st with world := { st.world with
         namespaces := st.world.namespaces ++ [(st.currentNSName, ns)] } }
       pure ns
+
+def cellOwner (cell : Value) : String :=
+  match jget? cell "owner" with
+  | some (.str s) => s
+  | _ => ""
+
+def ARun.atomicGet (cell : Value) : ARun Value := do
+  let st ← get
+  pure ((wfind? st.nsMappings (cellOwner cell)).getD (.mapv []))
+
+def ARun.atomicSet (cell v : Value) : ARun Value := do
+  let st ← get
+  let key := cellOwner cell
+  set { st with nsMappings := wassoc st.nsMappings key v }
+  pure .nil
+
+def ARun.atomicCompareAndSet (cell expected new : Value) : ARun Value := do
+  let st ← get
+  let key := cellOwner cell
+  let cur := (wfind? st.nsMappings key).getD (.mapv [])
+  if equiv cur expected then
+    set { st with nsMappings := wassoc st.nsMappings key new }
+    pure (.bool true)
+  else pure (.bool false)
 
 def ARun.addMacro (name : String) (expansion : Value) : ARun Value := do
   let st ← get
@@ -231,46 +257,13 @@ def ARun.addMacro (name : String) (expansion : Value) : ARun Value := do
   let map := namespaceMappings nsV
   let map' ← Clj.assocV map symV v4
   let cell ← jset nsV "mappings"
-    (.jobj "java.util.concurrent.atomic.AtomicReference" [("value", map')])
+    (.jobj "java.util.concurrent.atomic.AtomicReference"
+      [("value", map'), ("owner", .str st.currentNSName)])
+  set { st with nsMappings := wassoc st.nsMappings st.currentNSName map' }
   set { st with world := { st.world with
     vars := wassoc st.world.vars key v4
     namespaces := wassoc st.world.namespaces st.currentNSName cell } }
   pure v4
-
-def ARun.nsGetMappingV (ns sym : Value) : ARun Value := do
-  let st ← get
-  let name := symNameV sym
-  let key := st.currentNSName ++ "/" ++ name
-  match wfind? st.world.vars key with
-  | some v => pure v
-  | none => pure .nil
-
-def symValue (s : Value) : Value :=
-  match s with | .sym x => symbolNew none x | _ => s
-
-/-- `Namespace.find`: look an existing namespace up by name. -/
-def ARun.findNamespaceV (sym : Value) : ARun Value := do
-  let st ← get
-  let key := match sym with | .sym x => x | _ => symKey? sym |>.getD ""
-  match wfind? st.world.namespaces key with
-  | some ns => pure ns
-  | none => pure .nil
-
-/-- `Namespace.intern`: the real Java method mutates the namespace's mapping; the world keeps
-that mapping in `world.vars`, so this updates the world and returns the Var. -/
-def ARun.namespaceInternV (ns sym : Value) : ARun Value := do
-  let st ← get
-  let symv := symValue sym
-  let (v, w) ← Clj.namespaceIntern st.world ns symv
-  let map := namespaceMappings ns
-  let map' ← Clj.assocV map symv v
-  let cell ← Clj.jset ns "mappings"
-    (.jobj "java.util.concurrent.atomic.AtomicReference" [("value", map')])
-  let w := match nsKey? ns with
-    | some k => { w with namespaces := wassoc w.namespaces k cell }
-    | none => w
-  set { st with world := w }
-  pure v
 
 def ARun.err (e : Err) : ARun α := StateT.lift (.error e)
 

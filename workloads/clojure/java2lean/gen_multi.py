@@ -48,7 +48,8 @@ SUITE = {
                          "get/0", "hasRoot/0", "isDynamic/0", "setDynamic/0", "setDynamic/1",
                          "toString/0"},
     "clojure.lang.Namespace": {"<init>/1", "getName/0", "toString/0",
-                                "getMapping/1", "findInternedVar/1"},
+                                "getMapping/1", "findInternedVar/1", "intern/1",
+                                "getMappings/0", "isInternedMapping/2", "checkReplacement/3"},
     "clojure.lang.LispReader.WrappingReader": {"<init>/1", "invoke/4"},
     "clojure.lang.LispReader.VectorReader": {"<init>/0", "invoke/4"},
     "clojure.lang.LispReader.ListReader": {"<init>/0", "invoke/4"},
@@ -672,10 +673,17 @@ class Multi:
                     "  | _ => pure Value.nil"])
             if owner == "java.util.concurrent.atomic.AtomicReference":
                 tgt = self.expr(e.get("recv"), env, ci) if e.get("recv") else "pure this"
+                binds, names = self.bind_args(args, env, ci)
+                if self.ns == "CompilerAnalyzeGen":
+                    if name == "get" and len(args) == 0:
+                        return do_block([f"let r ← ({tgt})", "Clj.ARun.atomicGet r"])
+                    if name == "set" and len(args) == 1:
+                        return do_block([f"let r ← ({tgt})"] + binds + [f"Clj.ARun.atomicSet r {names[0]}"])
+                    if name == "compareAndSet" and len(args) == 2:
+                        return do_block([f"let r ← ({tgt})"] + binds + [f"Clj.ARun.atomicCompareAndSet r {names[0]} {names[1]}"])
                 if name == "get" and len(args) == 0:
                     return do_block([f"let r ← ({tgt})", 'Clj.jfield r "value"'])
                 if name == "set" and len(args) == 1:
-                    binds, names = self.bind_args(args, env, ci)
                     return do_block([f"let r ← ({tgt})"] + binds + [f'Clj.jset r "value" {names[0]}'])
             if owner == "java.util.concurrent.atomic.AtomicBoolean":
                 if name in ("set", "get"):
@@ -705,8 +713,7 @@ class Multi:
             if name == "deref" and len(args) == 0 and fld in (
                     "LINE_BEFORE", "LINE_AFTER", "COLUMN_BEFORE", "COLUMN_AFTER", "COMPILE_FILES"):
                 return target
-            if name == "deref" and len(args) == 0 and self.class_info(owner) is None \
-               and self.class_info((e.get("recv") or {}).get("type", "")) is None:
+            if name == "deref" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "pure Value.nil"])
             if name == "hasJavaClass" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "pure (Value.bool true)"])
@@ -769,9 +776,6 @@ class Multi:
                     return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.nsGetMappingV r {names[0]}"])
                 fn_name = "Namespace_getMapping" if name == "getMapping" else "Namespace_findInternedVar"
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.liftRun (VarGen.{fn_name} (VarGen.javaCall 100) r [{names[0]}])"])
-            if owner == "clojure.lang.Namespace" and name == "intern" and len(args) == 1:
-                binds, names = self.bind_args(args, env, ci)
-                return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.namespaceInternV r {names[0]}"])
             if owner == "clojure.lang.Namespace" and name == "lookupAlias" and len(args) == 1:
                 return "pure Value.nil"
             if name == "isPrimitive" and len(args) == 0:
@@ -817,7 +821,7 @@ class Multi:
             if name == "assoc" and len(args) == 2 and self.class_info((e.get("recv") or {}).get("type", "")) is None:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.assocV r {names[0]} {names[1]}"])
-            if name == "equals" and len(args) == 1 and self.class_info((e.get("recv") or {}).get("type", "")) is None:
+            if name == "equals" and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.equivV r {names[0]}"])
             if name == "count":
@@ -1315,17 +1319,35 @@ class Multi:
             self.loop_depth -= 1
             if returns:
                 self.loop_return_stack.pop()
-            cond = self.expr(s["cond"], env, ci)
+            cond_ir = s["cond"]
+            pre = []
+            if cond_ir.get("op") == "binary" and cond_ir.get("operator") in ("EQUAL_TO", "NOT_EQUAL_TO"):
+                left, right = cond_ir.get("left"), cond_ir.get("right")
+                if left and left.get("op") == "assign":
+                    lhs = left.get("lhs") or {}
+                    if lhs.get("op") == "name" and lhs.get("name") in env and lhs.get("name") in self.mutables:
+                        nm = env[lhs["name"]]
+                        val = self.expr(left.get("rhs"), env, ci)
+                        rv = self.expr(right, env, ci)
+                        pre.append(f"{nm} := (← ({val}))")
+                        cmp = "!" if cond_ir.get("operator") == "NOT_EQUAL_TO" else ""
+                        cond = f"(do\n  let r ← ({rv})\n  pure (Value.bool ({cmp}Clj.identicalV {nm} r)))"
+                    else:
+                        cond = self.expr(cond_ir, env, ci)
+                else:
+                    cond = self.expr(cond_ir, env, ci)
+            else:
+                cond = self.expr(cond_ir, env, ci)
             cv, bv = self.tmp("condv"), self.tmp("condb")
             if returns:
-                while_body = do_block([
+                while_body = do_block(pre + [
                     f"let {cv} ← ({cond})", f"let {bv} ← Clj.asBool {cv}",
                     f"if !{done} && {bv} then\n{indent(body, 2)}\nelse\n  {done} := true"])
                 loop = do_block([f"let mut {done} := false", f"let mut {result} := Value.nil",
                                  f"while !{done} do\n{indent(while_body, 2)}"])
                 return do_block([loop,
                                  f"if {done} then pure {result} else {self.seq(rest, env, ci, ctor, fallthrough)}"])
-            while_body = do_block([
+            while_body = do_block(pre + [
                 f"let {cv} ← ({cond})", f"let {bv} ← Clj.asBool {cv}",
                 f"if {bv} then\n{indent(body, 2)}\nelse\n  {done} := true"])
             loop = do_block([f"let mut {done} := false",

@@ -28,8 +28,10 @@ proof modules.
   generated `Compiler.lookupVar`/`namespaceFor`/`registerVar`, generated
   `Namespace.getMapping`/`findInternedVar`, and the compiled class's
   class/field/method visit sequence read back with ASM `ClassReader`. The old hand
-  `lookupVarVWith` shortcut is gone; `Namespace.intern` still updates the World-backed mapping
-  primitive after the generated read paths.
+  `lookupVarVWith` and the World-backed `namespaceInternV`/`nsGetMappingV` shortcuts are gone.
+  Namespace mappings are modeled as an `AtomicReference` cell whose `get`/`set`/
+  `compareAndSet` are `CState` operations; `Namespace.intern` now runs from the generated ARun
+  method.
 
 ### Code generation
 
@@ -45,7 +47,7 @@ proof modules.
 
 ### Proofs
 
-299 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+302 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -58,6 +60,7 @@ proof modules.
 | `Clj/BytecodeProofs.lean` | 21 class-file encoder laws |
 | `Clj/ConcurrentProofs.lean` | 14 thread-local binding and failed-read laws |
 | `Clj/DynamicClassLoader.lean` | 5 loader laws |
+| `Clj/AtomicProofs.lean` | 3 mapping-cell laws |
 | `Clj/ClojureProofs.lean` | 19 translated-Java method laws (MapEntry, PersistentList, PersistentArrayMap) |
 
 ## Replica defects found and fixed (not upstream Clojure bugs)

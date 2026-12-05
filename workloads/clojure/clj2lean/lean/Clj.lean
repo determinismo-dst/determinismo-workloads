@@ -10,6 +10,7 @@ import Clj.RealWorldProofs
 import Clj.Bytecode
 import Clj.Classfile
 import Clj.BytecodeProofs
+import Clj.AtomicProofs
 import Clj.ConcurrentProofs
 import Clj.DynamicClassLoader
 import Clj.RuntimeProofs

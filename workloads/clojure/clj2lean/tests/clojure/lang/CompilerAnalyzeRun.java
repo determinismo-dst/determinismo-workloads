@@ -4,6 +4,7 @@ import clojure.asm.ClassWriter;
 import clojure.asm.Opcodes;
 import clojure.asm.Type;
 import clojure.asm.commons.GeneratorAdapter;
+import clojure.asm.commons.Method;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +59,31 @@ public final class CompilerAnalyzeRun {
         public void getStatic(Type owner, String name, Type type) {
             calls.add("getStatic " + owner.getClassName() + " " + name + " " + type.getClassName());
         }
+
+        @Override
+        public void push(int value) {
+            calls.add("push " + value);
+        }
+
+        @Override
+        public void newArray(Type type) {
+            calls.add("newArray " + type.getClassName());
+        }
+
+        @Override
+        public void dup() {
+            calls.add("dup");
+        }
+
+        @Override
+        public void arrayStore(Type type) {
+            calls.add("arrayStore " + type.getClassName());
+        }
+
+        @Override
+        public void invokeStatic(Type owner, Method method) {
+            calls.add("invokeStatic " + owner.getClassName() + " " + method.getName());
+        }
     }
 
     static class RecObj extends Compiler.ObjExpr {
@@ -81,7 +107,7 @@ public final class CompilerAnalyzeRun {
 
     static void emitRow(String label, Compiler.Expr e, Compiler.C context) {
         Recorder r = new Recorder();
-        e.emit(context, null, r);
+        e.emit(context, new RecObj(r.calls), r);
         row(label, PersistentVector.create(r.calls.toArray(new String[0])));
     }
 
@@ -210,5 +236,18 @@ public final class CompilerAnalyzeRun {
         emitEmptyRow("empty-vector-emit-statement", PersistentVector.EMPTY, Compiler.C.STATEMENT);
         emitEmptyRow("empty-map-emit-eval", PersistentArrayMap.EMPTY, Compiler.C.EVAL);
         emitEmptyRow("empty-set-emit-eval", PersistentHashSet.EMPTY, Compiler.C.EVAL);
+        Compiler.Expr listExpr = new Compiler.ListExpr(PersistentVector.create(
+                new Compiler.StringExpr("a"), new Compiler.NumberExpr(1L)));
+        emitRow("list-emit-eval", listExpr, Compiler.C.EVAL);
+        emitRow("list-emit-statement", listExpr, Compiler.C.STATEMENT);
+        Compiler.Expr vectorExpr = new Compiler.VectorExpr(PersistentVector.create(
+                new Compiler.StringExpr("a"), new Compiler.NumberExpr(1L)));
+        emitRow("vector-emit-eval", vectorExpr, Compiler.C.EVAL);
+        emitRow("vector-emit-statement", vectorExpr, Compiler.C.STATEMENT);
+        Compiler.Expr mapExpr = new Compiler.MapExpr(PersistentVector.create(
+                new Compiler.KeywordExpr(Keyword.intern("a")), new Compiler.NumberExpr(1L)));
+        emitRow("map-emit-eval", mapExpr, Compiler.C.EVAL);
+        Compiler.Expr setExpr = new Compiler.SetExpr(PersistentVector.create(new Compiler.NumberExpr(1L)));
+        emitRow("set-emit-eval", setExpr, Compiler.C.EVAL);
     }
 }

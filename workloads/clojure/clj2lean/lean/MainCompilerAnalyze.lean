@@ -160,3 +160,44 @@ def main : IO Unit := do
     let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
     let cs ← Clj.ARun.asmCalls
     pure (Value.vec (cs.map Value.str)))
+  row "list-emit-eval" (do
+    let s ← CompilerAnalyzeGen.StringExpr_new call [Value.str "a"]
+    let n ← CompilerAnalyzeGen.NumberExpr_new call [Value.long 1]
+    let e ← CompilerAnalyzeGen.ListExpr_new call [Value.vec [s, n]]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "list-emit-statement" (do
+    let s ← CompilerAnalyzeGen.StringExpr_new call [Value.str "a"]
+    let n ← CompilerAnalyzeGen.NumberExpr_new call [Value.long 1]
+    let e ← CompilerAnalyzeGen.ListExpr_new call [Value.vec [s, n]]
+    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "vector-emit-eval" (do
+    let s ← CompilerAnalyzeGen.StringExpr_new call [Value.str "a"]
+    let n ← CompilerAnalyzeGen.NumberExpr_new call [Value.long 1]
+    let e ← CompilerAnalyzeGen.VectorExpr_new call [Value.vec [s, n]]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "vector-emit-statement" (do
+    let s ← CompilerAnalyzeGen.StringExpr_new call [Value.str "a"]
+    let n ← CompilerAnalyzeGen.NumberExpr_new call [Value.long 1]
+    let e ← CompilerAnalyzeGen.VectorExpr_new call [Value.vec [s, n]]
+    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "map-emit-eval" (do
+    let k ← CompilerAnalyzeGen.KeywordExpr_new call [Value.kw "a"]
+    let n ← CompilerAnalyzeGen.NumberExpr_new call [Value.long 1]
+    let e ← CompilerAnalyzeGen.MapExpr_new call [Value.vec [k, n]]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "set-emit-eval" (do
+    let n ← CompilerAnalyzeGen.NumberExpr_new call [Value.long 1]
+    let e ← CompilerAnalyzeGen.SetExpr_new call [Value.vec [n]]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))

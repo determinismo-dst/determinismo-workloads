@@ -549,6 +549,25 @@ theorem loadOpt_store_ptr_frags (w : World) (b off : Nat) (bl : Block) (v : Val)
   rw [loadOpt_setCells w b off bl _ hb hbl hlive hlen hbound]
   exact loadVal_ptr_frags v hv
 
+/-- Writes that stop before `j` (or start after it) leave cell `j` untouched. -/
+theorem setCellsGo_high (a : Array Cell) (off : Nat) (cs : List Cell) (j : Nat)
+    (hj : j < off ∨ off + cs.length ≤ j) :
+    (Cpp.setCellsGo a off cs)[j]? = a[j]? := by
+  induction cs generalizing a off with
+  | nil => rfl
+  | cons c cs ih =>
+    simp only [Cpp.setCellsGo, List.length_cons] at hj ⊢
+    have hj' : j < off + 1 ∨ (off + 1) + cs.length ≤ j := by
+      rcases hj with h | h
+      · left; omega
+      · right; omega
+    rw [ih (a.set! off c) (off + 1) hj']
+    rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+    have hne : off ≠ j := by
+      rintro rfl
+      rcases hj with h | h <;> omega
+    simp [hne]
+
 /-- A pure load at a pointer depends only on its block's entry. -/
 theorem loadOpt_ptr_congr (w w' : World) (b : Nat) (off : Int) (t : Ty)
     (h : w'.mem[b]? = w.mem[b]?) : loadOpt w' (.ptr b off) t = loadOpt w (.ptr b off) t := by
@@ -578,5 +597,6 @@ theorem loadOpt_store_ptr_frags_other (w : World) (b off : Nat) (bl : Block) (v 
 #print axioms setCellsGo_extract
 #print axioms loadOpt_store_ptr_frags
 #print axioms loadOpt_store_ptr_frags_other
+#print axioms setCellsGo_high
 
 end Diff

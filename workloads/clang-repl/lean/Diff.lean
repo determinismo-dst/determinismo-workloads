@@ -24,6 +24,7 @@ import Diff.UndoRefine22
 import Diff.UndoRefine23
 import Diff.UndoRefine24
 import Diff.UndoRefine25
+import Diff.UndoRefine26
 import Diff.ListProps
 import Diff.InterpProps
 import Diff.MoreUndoProps

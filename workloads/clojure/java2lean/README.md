@@ -146,7 +146,8 @@ the result; it agrees 25/25, including empty collections, nested vectors/maps, a
 analyzed classes for `(fn* [] 42)` (`FnExpr`) and `(let* [x 1] 42)` (`InvokeExpr`), and the
 evaluation of `((fn* [] 42))` → 42, `(let* [x 1] x)` → 1, `((fn* [x] x) 7)` → 7,
 `((fn* [x y] x) 1 2)` → 1, `(let* [x 1 y 2] y)` → 2 and `(let* [x 1] (if x 2 3))` → 2 —
-38/38 in total. Function/let
+plus macroexpand1/macroexpand on special forms, monitor-enter/monitor-exit/throw parsers, and
+the recorded ASM calls of NilExpr.emit/StringExpr.emit — 50/50 in total. Function/let
 evaluation uses `Clj/ExprEval.lean`, which executes the analyzed AST with explicit
 `LocalBinding` frames (Body/If/Let/Invoke/Fn/FnMethod/LocalBindingExpr). A sequence-if code-generation fix keeps `FnExpr.parse` from exponentially duplicating
 its fall-through code. `Clj/CompilerState.lean` models locals/next-slot/method-depth with proven

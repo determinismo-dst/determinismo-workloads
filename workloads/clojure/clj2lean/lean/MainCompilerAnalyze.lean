@@ -67,3 +67,31 @@ def main : IO Unit := do
   row "fn-two-params" (bindV (formOf "((fn* [x y] x) 1 2)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))
   row "let-two-bindings" (bindV (formOf "(let* [x 1 y 2] y)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))
   row "let-if" (bindV (formOf "(let* [x 1] (if x 2 3))") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))
+  row "macroexpand1-quote" (bindV (formOf "(quote x)") (fun f => CompilerAnalyzeGen.Compiler_macroexpand1 call [f]))
+  row "macroexpand1-do" (bindV (formOf "(do 1 2)") (fun f => CompilerAnalyzeGen.Compiler_macroexpand1 call [f]))
+  row "macroexpand1-number" (bindV (formOf "42") (fun f => CompilerAnalyzeGen.Compiler_macroexpand1 call [f]))
+  row "macroexpand1-vector" (bindV (formOf "[1 2]") (fun f => CompilerAnalyzeGen.Compiler_macroexpand1 call [f]))
+  row "macroexpand-quote" (bindV (formOf "(quote x)") (fun f => CompilerAnalyzeGen.Compiler_macroexpand call [f]))
+  row "monitor-enter-class" (bindV (formOf "(monitor-enter 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
+  row "monitor-exit-class" (bindV (formOf "(monitor-exit 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
+  row "throw-class" (bindV (formOf "(throw 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
+  row "nil-emit-eval" (do
+    let e ← CompilerAnalyzeGen.NilExpr_new call []
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "nil-emit-statement" (do
+    let e ← CompilerAnalyzeGen.NilExpr_new call []
+    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "string-emit-eval" (do
+    let e ← CompilerAnalyzeGen.StringExpr_new call [Value.str "hi"]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "string-emit-statement" (do
+    let e ← CompilerAnalyzeGen.StringExpr_new call [Value.str "hi"]
+    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))

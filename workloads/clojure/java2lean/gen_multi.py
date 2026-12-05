@@ -57,9 +57,9 @@ SUITE = {
     "clojure.lang.LispReader.UnreadableReader": {"<init>/0", "invoke/4"},
     "clojure.lang.LispReader.UnmatchedDelimiterReader": {"<init>/0", "invoke/4"},
     "clojure.lang.Compiler.LiteralExpr": {"<init>/0", "eval/0"},
-    "clojure.lang.Compiler.NilExpr": {"<init>/0", "val/0"},
+    "clojure.lang.Compiler.NilExpr": {"<init>/0", "val/0", "emit/3"},
     "clojure.lang.Compiler.BooleanExpr": {"<init>/1", "val/0"},
-    "clojure.lang.Compiler.StringExpr": {"<init>/1", "val/0"},
+    "clojure.lang.Compiler.StringExpr": {"<init>/1", "val/0", "emit/3"},
     "clojure.lang.Compiler.EmptyExpr": {"<init>/1", "eval/0"},
     "clojure.lang.Compiler.KeywordExpr": {"<init>/1", "val/0"},
     "clojure.lang.Compiler.NumberExpr": {"<init>/1", "val/0", "parse/1"},
@@ -82,8 +82,14 @@ SUITE = {
     "clojure.lang.Compiler.BindingInit": {"<init>/2", "binding/0", "init/0"},
     "clojure.lang.Compiler.ConstantExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.IfExpr.Parser": {"<init>/0", "parse/2"},
+    "clojure.lang.Compiler.MonitorEnterExpr": {"<init>/1"},
+    "clojure.lang.Compiler.MonitorEnterExpr.Parser": {"<init>/0", "parse/2"},
+    "clojure.lang.Compiler.MonitorExitExpr": {"<init>/1"},
+    "clojure.lang.Compiler.MonitorExitExpr.Parser": {"<init>/0", "parse/2"},
+    "clojure.lang.Compiler.ThrowExpr": {"<init>/1"},
+    "clojure.lang.Compiler.ThrowExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.BodyExpr.Parser": {"<init>/0", "parse/2"},
-    "clojure.lang.Compiler": {"analyze/2", "analyze/3", "analyzeSeq/3", "analyzeSymbol/1"},
+    "clojure.lang.Compiler": {"analyze/2", "analyze/3", "analyzeSeq/3", "analyzeSymbol/1", "macroexpand1/1", "macroexpand/1", "isSpecial/1"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -274,6 +280,8 @@ class Multi:
             return 'pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool true)])'
         if key == "clojure.lang.Compiler/FALSE_EXPR":
             return 'pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool false)])'
+        if key.startswith("clojure.asm.Opcodes/"):
+            return f'pure (Value.str {lq(name)})'
         if key.startswith("clojure.lang.Compiler.PSTATE/"):
             return f'pure (Value.kw {lq(name)})'
         if key.startswith("clojure.lang.Compiler.C/"):
@@ -286,6 +294,12 @@ class Multi:
             return "pure Value.nil"
         if key == "clojure.lang.Compiler/directLinkingKey":
             return 'pure (Value.kw "direct-linking")'
+        if key == "clojure.lang.Compiler/specials":
+            syms = ["quote", "do", "if", "let*", "loop*", "fn*", "def", "var", "set!", "new",
+                    ".", "throw", "try", "monitor-enter", "monitor-exit", "import", "reify",
+                    "deftype*", "case*", "letfn*", "recur"]
+            pairs = ", ".join(f'(Value.sym {lq(x)}, Value.nil)' for x in syms)
+            return f'pure (Value.mapv [{pairs}])'
         if key == "clojure.lang.Compiler/LINE":
             return 'pure (Value.kw "line")'
         if key == "clojure.lang.Compiler/COLUMN":
@@ -419,6 +433,11 @@ class Multi:
                     "METHOD_RETURN_CONTEXT"):
                 binds, names = self.bind_args(args, env, ci)
                 return do_block(binds + ["pure Value.nil"])
+            if "GeneratorAdapter" in ((e.get("recv") or {}).get("type", "") or "") \
+               or owner in ("clojure.asm.commons.GeneratorAdapter", "clojure.asm.MethodVisitor",
+                            "clojure.asm.commons.LocalVariablesSorter"):
+                binds, names = self.bind_args(args, env, ci)
+                return do_block(binds + [f"Clj.ARun.asmInvoke {lq(name)} [{', '.join(names)}]"])
             if name == "valAt" and recv0.get("op") == "name" and recv0.get("name") == "specials":
                 binds, names = self.bind_args(args, env, ci)
                 return do_block(binds + [
@@ -428,6 +447,9 @@ class Multi:
                     '  | .sym "let*" => LetExprParser_new call []',
                     '  | .sym "loop*" => LetExprParser_new call []',
                     '  | .sym "if" => IfExprParser_new call []',
+                    '  | .sym "monitor-enter" => MonitorEnterExprParser_new call []',
+                    '  | .sym "monitor-exit" => MonitorExitExprParser_new call []',
+                    '  | .sym "throw" => ThrowExprParser_new call []',
                     "  | _ => pure Value.nil"])
             if owner in ("java.util.concurrent.atomic.AtomicReference", "java.util.concurrent.atomic.AtomicBoolean"):
                 if name in ("set", "get"):
@@ -1330,7 +1352,35 @@ class Multi:
                  '  row "fn-param" (bindV (formOf "((fn* [x] x) 7)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
                  '  row "fn-two-params" (bindV (formOf "((fn* [x y] x) 1 2)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
                  '  row "let-two-bindings" (bindV (formOf "(let* [x 1 y 2] y)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
-                 '  row "let-if" (bindV (formOf "(let* [x 1] (if x 2 3))") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))']
+                 '  row "let-if" (bindV (formOf "(let* [x 1] (if x 2 3))") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "macroexpand1-quote" (bindV (formOf "(quote x)") (fun f => ' + ns + '.Compiler_macroexpand1 call [f]))',
+                 '  row "macroexpand1-do" (bindV (formOf "(do 1 2)") (fun f => ' + ns + '.Compiler_macroexpand1 call [f]))',
+                 '  row "macroexpand1-number" (bindV (formOf "42") (fun f => ' + ns + '.Compiler_macroexpand1 call [f]))',
+                 '  row "macroexpand1-vector" (bindV (formOf "[1 2]") (fun f => ' + ns + '.Compiler_macroexpand1 call [f]))',
+                 '  row "macroexpand-quote" (bindV (formOf "(quote x)") (fun f => ' + ns + '.Compiler_macroexpand call [f]))',
+                 '  row "monitor-enter-class" (bindV (formOf "(monitor-enter 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "monitor-exit-class" (bindV (formOf "(monitor-exit 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "throw-class" (bindV (formOf "(throw 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "nil-emit-eval" (do',
+                 '    let e ← ' + ns + '.NilExpr_new call []',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "nil-emit-statement" (do',
+                 '    let e ← ' + ns + '.NilExpr_new call []',
+                 '    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "string-emit-eval" (do',
+                 '    let e ← ' + ns + '.StringExpr_new call [Value.str "hi"]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "string-emit-statement" (do',
+                 '    let e ← ' + ns + '.StringExpr_new call [Value.str "hi"]',
+                 '    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))']
         return "\n".join(lines) + "\n"
 
     def compiler_analyzer_main(self):

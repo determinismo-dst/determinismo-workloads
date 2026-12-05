@@ -1,5 +1,12 @@
 package clojure.lang;
 
+import clojure.asm.ClassWriter;
+import clojure.asm.Opcodes;
+import clojure.asm.commons.GeneratorAdapter;
+
+import java.util.ArrayList;
+import java.util.List;
+
 /** The JVM side of the mechanically translated Compiler.analyze literal/collection paths. */
 public final class CompilerAnalyzeRun {
     static void row(String label, Object v) {
@@ -11,6 +18,59 @@ public final class CompilerAnalyzeRun {
             Object form = RT.readString(source);
             Compiler.Expr expr = Compiler.analyze(Compiler.C.EVAL, form);
             row(label, expr.eval());
+        } catch (Throwable t) {
+            System.out.println(label + " => ERR");
+        }
+    }
+
+    static String opcodeName(int opcode) {
+        if (opcode == Opcodes.ACONST_NULL) return "ACONST_NULL";
+        if (opcode == Opcodes.POP) return "POP";
+        return Integer.toString(opcode);
+    }
+
+    static class Recorder extends GeneratorAdapter {
+        final List<String> calls = new ArrayList<>();
+
+        Recorder() {
+            super(Opcodes.ASM9,
+                    new ClassWriter(0).visitMethod(Opcodes.ACC_PUBLIC, "x", "()V", null, null),
+                    Opcodes.ACC_PUBLIC, "x", "()V");
+        }
+
+        @Override
+        public void visitInsn(int opcode) {
+            calls.add("visitInsn " + opcodeName(opcode));
+        }
+
+        @Override
+        public void pop() {
+            calls.add("pop");
+        }
+
+        @Override
+        public void push(String s) {
+            calls.add("push " + s);
+        }
+    }
+
+    static void emitRow(String label, Compiler.Expr e, Compiler.C context) {
+        Recorder r = new Recorder();
+        e.emit(context, null, r);
+        row(label, PersistentVector.create(r.calls.toArray(new String[0])));
+    }
+
+    static void macroexpand1(String label, String source) {
+        try {
+            row(label, Compiler.macroexpand1(RT.readString(source)));
+        } catch (Throwable t) {
+            System.out.println(label + " => ERR");
+        }
+    }
+
+    static void macroexpand(String label, String source) {
+        try {
+            row(label, Compiler.macroexpand(RT.readString(source)));
         } catch (Throwable t) {
             System.out.println(label + " => ERR");
         }
@@ -70,5 +130,17 @@ public final class CompilerAnalyzeRun {
         analyze("fn-two-params", "((fn* [x y] x) 1 2)");
         analyze("let-two-bindings", "(let* [x 1 y 2] y)");
         analyze("let-if", "(let* [x 1] (if x 2 3))");
+        macroexpand1("macroexpand1-quote", "(quote x)");
+        macroexpand1("macroexpand1-do", "(do 1 2)");
+        macroexpand1("macroexpand1-number", "42");
+        macroexpand1("macroexpand1-vector", "[1 2]");
+        macroexpand("macroexpand-quote", "(quote x)");
+        analyzeClass("monitor-enter-class", "(monitor-enter 1)");
+        analyzeClass("monitor-exit-class", "(monitor-exit 1)");
+        analyzeClass("throw-class", "(throw 1)");
+        emitRow("nil-emit-eval", new Compiler.NilExpr(), Compiler.C.EVAL);
+        emitRow("nil-emit-statement", new Compiler.NilExpr(), Compiler.C.STATEMENT);
+        emitRow("string-emit-eval", new Compiler.StringExpr("hi"), Compiler.C.EVAL);
+        emitRow("string-emit-statement", new Compiler.StringExpr("hi"), Compiler.C.STATEMENT);
     }
 }

@@ -27,6 +27,7 @@ structure CState where
   methodDepth : Nat := 0
   loopDepth : Nat := 0
   method : Value := .nil
+  asmCalls : List String := []
   deriving Repr, Inhabited
 
 def CState.empty : CState := {}
@@ -123,6 +124,25 @@ def ARun.getLocalEnv : ARun Value := do
 def ARun.hasLocals : ARun Value := do
   let st ← get
   pure (.bool (!st.locals.isEmpty))
+
+def argString : Value → String
+  | .str s => s
+  | .long n => toString n
+  | .kw k => k
+  | .sym s => s
+  | .bool b => if b then "true" else "false"
+  | .nil => "nil"
+  | _ => "?"
+
+def ARun.asmInvoke (op : String) (args : List Value) : ARun Value := do
+  let st ← get
+  let call := op ++ (if args.isEmpty then "" else " " ++ String.intercalate " " (args.map argString))
+  set { st with asmCalls := st.asmCalls ++ [call] }
+  pure .nil
+
+def ARun.asmCalls : ARun (List String) := do
+  let st ← get
+  pure st.asmCalls
 
 def ARun.pushBindingsV (m : Value) : ARun Value := do
   let pairs := match m with

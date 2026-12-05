@@ -230,3 +230,9 @@ Round 9 (all use ecs_mini(); none was run in round 9):
                   deliver OnAdd (ChildOf, p) and the forwarded OnAdd of p's
                   Tag again; ChildOf storage is the control). Default debug
                   build.
+  F63             range_new_id_made_alive_before_range.c (make_alive(9001)
+                  with a range [5000, 6000] active, then a range [9000,
+                  10000] created and activated: the second ecs_new asserts
+                  "already in use"; in a release build it returns the alive
+                  9001. The range created before make_alive is the control).
+                  Default debug build and -DNDEBUG.

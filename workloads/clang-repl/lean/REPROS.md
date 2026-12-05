@@ -261,6 +261,23 @@ an #include directive`, then `(int) 1`, exit 0. Expected: the declaration is acc
 `(int) 1`. Native control: `clang++ -std=c++20 -fsyntax-only` on a file containing
 `export module M;` succeeds.
 
+- [ ] **C31: a module interface spanning PTUs re-emits `__ZGIW1M`**
+  After the module declaration, the module purview persists in the shared `Sema`; every later
+  PTU is code-generated as part of module M and emits the same module initializer. The JIT
+  accepts the first definition and rejects each subsequent one.
+
+```
+export module M;
+int f(){ return 1; }
+1
+```
+
+With `-Xcc -std=c++20`: seen the C30 include error, then
+`error: In incr_module_2, duplicate definition of symbol '__ZGIW1M'`, exit 0. The third input
+is what makes the JIT materialize the second PTU's module initializer; two inputs alone do not
+report the duplicate. A fourth PTU adds the same error for `incr_module_3`. Expected: one module initializer (or one PTU per module
+interface). Control: two non-module PTUs (`int f(){...}`, `1`) produce no duplicate.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

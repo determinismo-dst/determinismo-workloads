@@ -269,3 +269,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.ModuleDecl.first_ptu_rejects
 #print axioms ClangRepl.ModuleDecl.module_allowed_in_main
 #print axioms ClangRepl.ModuleDecl.module_line_action
+#print axioms ClangRepl.ModuleDecl.moduleInitSymbol_M
+#print axioms ClangRepl.ModuleDecl.first_init_ok
+#print axioms ClangRepl.ModuleDecl.duplicate_init_rejected
+#print axioms ClangRepl.ModuleDecl.single_module_ptu_ok
+#print axioms ClangRepl.ModuleDecl.two_module_ptus_duplicate
+#print axioms ClangRepl.ModuleDecl.two_plain_ptus_ok

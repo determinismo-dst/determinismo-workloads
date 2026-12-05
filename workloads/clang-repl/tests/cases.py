@@ -354,6 +354,24 @@ CASES = [
         "expected": "`export module M;` is accepted (no include-directive error) and the next input prints `(int) 1`",
     },
     {
+        "name": "module-init-duplicate-across-ptus",
+        "theorem": "ClangRepl.ModuleDecl.two_module_ptus_duplicate",
+        "doc": "After a module-declaration PTU, the module purview persists in the shared Sema; "
+               "every later PTU is code-generated as part of module M and emits the module "
+               "initializer `__ZGIW1M` again. The JIT accepts the first definition and rejects "
+               "the next: `In incr_module_2, duplicate definition of symbol '__ZGIW1M'`. This is "
+               "independent of the C30 include-stack rejection: even a plain `int f` PTU triggers "
+               "it. A single module PTU, and any number of non-module PTUs, are fine.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ["export module M;", "int f(){ return 1; }", "1"],
+        "control": ["int f(){ return 1; }", "1"],
+        "expect": lambda out, err, rc: rc == 0
+                    and "duplicate definition of symbol '__ZGIW1M'" not in err,
+        "control_expect": lambda out, err, rc: rc == 0
+                    and "duplicate definition of symbol '__ZGIW1M'" not in err,
+        "expected": "no duplicate module initializer across PTUs",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

@@ -77,4 +77,67 @@ theorem module_line_action :
       .act (.parseAndExecute "export module M;".toList) := by
   decide
 
+/-! ## C31: a module interface spanning PTUs re-emits `__ZGIW1M`
+
+After the module declaration, the module purview persists in the shared `Sema`; every later
+PTU is code-generated as part of module M and emits the same module initializer. The JIT's
+symbol table accepts the first definition and rejects the rest:
+
+```
+error: In incr_module_2, duplicate definition of symbol '__ZGIW1M'
+```
+
+This is independent of the C30 include-stack rejection: even a plain `int f(){...}` PTU after
+`export module M;` re-emits the symbol. A single PTU, or multiple non-module PTUs, is fine. -/
+
+/-- The Itanium name of the module initializer for a module name. -/
+def moduleInitSymbol (name : String) : String :=
+  "__ZGIW" ++ toString name.length ++ name
+
+theorem moduleInitSymbol_M : moduleInitSymbol "M" = "__ZGIW1M" := by
+  decide
+
+/-- The JIT's duplicate-symbol diagnostic. -/
+def dupError (s : String) : String :=
+  "duplicate definition of symbol '" ++ s ++ "'"
+
+/-- Insert a symbol into the JIT's symbol table. -/
+def insertSymbol (syms : List String) (s : String) : Except String (List String) :=
+  if s ∈ syms then .error (dupError s) else .ok (s :: syms)
+
+/-- Insert all symbols a PTU defines. -/
+def insertAll (syms : List String) : List String → Except String (List String)
+  | [] => .ok syms
+  | s :: rest =>
+    match insertSymbol syms s with
+    | .error e => .error e
+    | .ok syms' => insertAll syms' rest
+
+/-- Run a sequence of PTUs, each with the symbols it defines. -/
+def runPtus (syms : List String) : List (List String) → Except String (List String)
+  | [] => .ok syms
+  | defs :: rest =>
+    match insertAll syms defs with
+    | .error e => .error e
+    | .ok syms' => runPtus syms' rest
+
+/-- The first module initializer is accepted. -/
+theorem first_init_ok : insertSymbol [] "__ZGIW1M" = .ok ["__ZGIW1M"] := rfl
+
+/-- The second definition of the same module initializer is rejected. -/
+theorem duplicate_init_rejected :
+    insertSymbol ["__ZGIW1M"] "__ZGIW1M" = .error (dupError "__ZGIW1M") := rfl
+
+/-- A single module PTU is fine. -/
+theorem single_module_ptu_ok :
+    runPtus [] [["__ZGIW1M"]] = .ok ["__ZGIW1M"] := rfl
+
+/-- Two module-purview PTUs with the same initializer fail. -/
+theorem two_module_ptus_duplicate :
+    runPtus [] [["__ZGIW1M"], ["__ZGIW1M"]] =
+      .error (dupError "__ZGIW1M") := rfl
+
+/-- Multiple non-module PTUs define no module initializer and are fine. -/
+theorem two_plain_ptus_ok : runPtus [] [[], []] = .ok [] := rfl
+
 end ClangRepl.ModuleDecl

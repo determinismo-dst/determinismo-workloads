@@ -12,7 +12,8 @@ EXPECTED = {"nil": "nil", "long": "42", "str": '"hi"', "emoji": '"😀"',
             "nul": '"\u0000"', "big-long": "4294967296",
             "analyzed-nil": "nil", "analyzed-long": "42",
             "analyzed-string": '"hi"', "analyzed-emoji": '"😀"',
-            "analyzed-big-long": "4294967296", "fn-identity": "42"}
+            "analyzed-big-long": "4294967296", "fn-identity": "42",
+            "fnmethod-class": "nil"}
 
 
 def run(cmd, cwd):

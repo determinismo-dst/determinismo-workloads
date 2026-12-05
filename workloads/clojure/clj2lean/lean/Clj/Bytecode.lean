@@ -93,4 +93,32 @@ def fnIdentityClassBytes : List UInt8 :=
   u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 12 ++ cp ++
   u2 0x0021 ++ u2 2 ++ u2 4 ++ u2 0 ++ u2 0 ++ u2 2 ++ ctor ++ inv ++ u2 0
 
+/-- Decode the subset of recorded ASM calls the translated `FnMethod.doEmit` currently emits. -/
+def opcodeFromAsmCall (call : String) : Option UInt8 :=
+  if call == "visitInsn ACONST_NULL" then some 0x01
+  else if call == "returnValue" then some 0xB0
+  else none
+
+def codeFromAsmCalls (calls : List String) : List UInt8 :=
+  calls.filterMap opcodeFromAsmCall
+
+/-- Assemble a real class directly from the translated `FnMethod.doEmit` recorder output: a
+constructor and `invoke()Ljava/lang/Object;` whose code is the recorded body instructions. -/
+def fnMethodClassBytes (calls : List String) : List UInt8 :=
+  let code := codeFromAsmCalls calls
+  let cp := cpUtf8 "clj/lean/FnMethod" ++ cpClass 1 ++
+            cpUtf8 "java/lang/Object" ++ cpClass 3 ++
+            cpUtf8 "<init>" ++ cpUtf8 "()V" ++ cpUtf8 "Code" ++
+            cpUtf8 "invoke" ++ cpUtf8 "()Ljava/lang/Object;" ++
+            cpNameAndType 5 6 ++ cpMethodref 4 10
+  let ctorCode := [0x2A, 0xB7, 0x00, 0x0B, 0xB1]
+  let ctorAttr := u2 7 ++ u4 (12 + ctorCode.length) ++ u2 1 ++ u2 1 ++
+                  u4 ctorCode.length ++ ctorCode ++ u2 0 ++ u2 0
+  let ctor := u2 0x0001 ++ u2 5 ++ u2 6 ++ u2 1 ++ ctorAttr
+  let bodyAttr := u2 7 ++ u4 (12 + code.length) ++ u2 1 ++ u2 1 ++
+                  u4 code.length ++ code ++ u2 0 ++ u2 0
+  let body := u2 0x0001 ++ u2 8 ++ u2 9 ++ u2 1 ++ bodyAttr
+  u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 12 ++ cp ++
+  u2 0x0021 ++ u2 2 ++ u2 4 ++ u2 0 ++ u2 0 ++ u2 2 ++ ctor ++ body ++ u2 0
+
 end Clj

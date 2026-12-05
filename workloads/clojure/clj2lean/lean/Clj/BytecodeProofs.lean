@@ -50,6 +50,17 @@ theorem utf8Bytes_emoji_cesu8 :
     utf8Bytes "😀" = [0xED, 0xA0, 0xBD, 0xED, 0xB8, 0x80] := by
   rfl
 
+theorem codeFromAsmCalls_nilBody :
+    codeFromAsmCalls
+      ["visitCode", "mark", "visitLineNumber 1", "visitInsn ACONST_NULL", "mark",
+       "visitLocalVariable this Ljava/lang/Object; nil nil nil 0", "returnValue",
+       "endMethod"] = [0x01, 0xB0] := by
+  rfl
+
+theorem fnMethodClass_magic (calls : List String) :
+    (fnMethodClassBytes calls).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
+  rfl
+
 theorem fnIdentityInvokeCode_exact : fnIdentityInvokeCode = [0x2B, 0xB0] := by
   rfl
 
@@ -73,6 +84,8 @@ theorem cpUtf8_hi_header : (cpUtf8 "hi").take 3 = [1, 0, 2] := by
 #print axioms utf8Bytes_ascii
 #print axioms utf8Bytes_nul_modified
 #print axioms utf8Bytes_emoji_cesu8
+#print axioms codeFromAsmCalls_nilBody
+#print axioms fnMethodClass_magic
 #print axioms fnIdentityInvokeCode_exact
 #print axioms fnIdentityClass_magic
 #print axioms fnIdentityClass_length

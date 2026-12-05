@@ -38,3 +38,16 @@ def main : IO Unit := do
   emitAnalyzed "analyzed-emoji" "\"😀\""
   emitAnalyzed "analyzed-big-long" "4294967296"
   IO.println ("fn-identity " ++ hex fnIdentityClassBytes)
+  let call := CompilerAnalyzeGen.javaCall 1000
+  let body := Value.jobj "clojure.lang.Compiler.BodyExpr"
+    [("exprs", Value.vec [Value.jobj "clojure.lang.Compiler.NilExpr" []])]
+  let fm := Value.jobj "clojure.lang.Compiler.FnMethod"
+    [("line", Value.long 1), ("restParm", Value.nil), ("prim", Value.nil),
+     ("retClass", Value.nil), ("reqParms", Value.vec []), ("argLocals", Value.vec []),
+     ("body", body)]
+  match ARun.run (do
+      let _ ← CompilerAnalyzeGen.FnMethod_doEmit call fm
+        [Value.nil, Value.jobj "clojure.asm.ClassVisitor" []]
+      Clj.ARun.asmCalls) with
+  | .ok calls => IO.println ("fnmethod-class " ++ hex (fnMethodClassBytes calls))
+  | .error _ => IO.println "fnmethod-class ERR"

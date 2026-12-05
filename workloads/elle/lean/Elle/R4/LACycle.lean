@@ -16,9 +16,11 @@ open Elle Elle.R4 Elle.ListAppend
 variable {h : History} {flip : Bool} {fx : Fx} {p : Pre} {I : Interp}
 
 /-- The extra graphs the theorem covers: none, the process graph (with or without D3's `:info`
-edges), the real-time graph (with or without them). -/
+edges), the real-time graph (with or without them), and the service's per-key real-time graph
+(as written, or as deployed). -/
 def ExtraOK (e : Extra) : Prop :=
-  e = .none ∨ e = .process ∨ e = .processInfo ∨ e = .realtime ∨ e = .realtimeNoInfo
+  e = .none ∨ e = .process ∨ e = .processInfo ∨ e = .realtime ∨ e = .realtimeNoInfo ∨
+    e = .realtimePerKey ∨ e = .realtimePerKeyFixed
 
 theorem hist_at (hwf : WF h) (hp : preprocess h flip fx = .ok p) {o : Op} (ho : o ∈ p.possible) :
     p.hist[o.index]? = some o := by
@@ -94,12 +96,14 @@ theorem src_com (hwf : WF h) (hp : preprocess h flip fx = .ok p) (hu : unInfoOf 
         obtain ⟨oa, _, _, hoa, hoka, _⟩ := reader_read hwf hp hra
         exact hI.okCom x oa hoa hoka
   · have hok : ∃ ox, h[x]? = some ox ∧ ox.type = .ok := by
-      rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
+      rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
         List.not_mem_nil] at han
       · subst han; exact processGraph_src_ok hwf _ hpair
       · subst han; exact processGraph_src_ok hwf _ hpair
       · subst han; exact realtimeGraph_src_ok hwf _ hpair
       · subst han; exact realtimeGraph_src_ok hwf _ hpair
+      · subst han; exact realtimePerKeyGraph_src_ok hwf _ hpair
+      · subst han; exact realtimePerKeyGraph_src_ok hwf _ hpair
     obtain ⟨ox, hox, hok⟩ := hok
     exact hI.okCom x ox hox hok
 
@@ -123,6 +127,22 @@ theorem realtimeGraph_explain {noInfo : Bool} {a b : Nat} {s : Step}
     s.type = "realtime" ∧ ∃ oa ob ib, h[a]? = some oa ∧ h[b]? = some ob ∧
       invocation h (pairIndex h) ob = some ib ∧ oa.index < ib.index := by
   unfold realtimeGraph at hs
+  simp only [Id.run, bind, pure] at hs
+  split at hs
+  · rename_i oa ob hoa hob
+    split at hs
+    · rename_i ib hib
+      split at hs
+      · rename_i hc; cases hs; exact ⟨rfl, oa, ob, ib, hoa, hob, hib, hc⟩
+      · cases hs
+    · cases hs
+  · cases hs
+
+theorem realtimePerKeyGraph_explain {fixed : Bool} {a b : Nat} {s : Step}
+    (hs : (realtimePerKeyGraph h fixed).explain a b = some s) :
+    s.type = "realtime" ∧ ∃ oa ob ib, h[a]? = some oa ∧ h[b]? = some ob ∧
+      invocation h (pairIndex h) ob = some ib ∧ oa.index < ib.index := by
+  unfold realtimePerKeyGraph at hs
   simp only [Id.run, bind, pure] at hs
   split at hs
   · rename_i oa ob hoa hob
@@ -166,7 +186,7 @@ theorem step_lift (hwf : WF h) (hp : preprocess h flip fx = .ok p) (hu : unInfoO
         exact absurd hg (graph_explain_complete hwf hp hpair)
       · exact h1
     obtain ⟨ob, hob, hobt⟩ := com_op hI hb
-    rcases he with rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
+    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [extraAnalysesOf, List.mem_singleton,
         List.not_mem_nil, List.findSome?_cons, List.findSome?_nil] at hpx hs
     all_goals subst hpx
     · obtain ⟨oa, hoa, hok⟩ := processGraph_src_ok hwf _ hpair
@@ -196,6 +216,20 @@ theorem step_lift (hwf : WF h) (hp : preprocess h flip fx = .ok p) (hu : unInfoO
       have hs' : (realtimeGraph h true).explain a b = some s := by
         cases hx : (realtimeGraph h true).explain a b <;> rw [hx] at hs <;> simp_all
       obtain ⟨ht, oa', ob', ib, hoa', hob', hinv, hlt⟩ := realtimeGraph_explain hs'
+      rw [hoa] at hoa'; cases hoa'; rw [hob] at hob'; cases hob'
+      obtain ⟨hlt', hne⟩ := lt_invIdx_of_realtime hwf hoa hob hobt hinv hlt
+      exact Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, hne, ⟨oa, hoa, hok⟩, hb, hlt'⟩)))
+    · obtain ⟨oa, hoa, hok⟩ := realtimePerKeyGraph_src_ok hwf _ hpair
+      have hs' : (realtimePerKeyGraph h).explain a b = some s := by
+        cases hx : (realtimePerKeyGraph h).explain a b <;> rw [hx] at hs <;> simp_all
+      obtain ⟨ht, oa', ob', ib, hoa', hob', hinv, hlt⟩ := realtimePerKeyGraph_explain hs'
+      rw [hoa] at hoa'; cases hoa'; rw [hob] at hob'; cases hob'
+      obtain ⟨hlt', hne⟩ := lt_invIdx_of_realtime hwf hoa hob hobt hinv hlt
+      exact Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, hne, ⟨oa, hoa, hok⟩, hb, hlt'⟩)))
+    · obtain ⟨oa, hoa, hok⟩ := realtimePerKeyGraph_src_ok hwf _ hpair
+      have hs' : (realtimePerKeyGraph h true).explain a b = some s := by
+        cases hx : (realtimePerKeyGraph h true).explain a b <;> rw [hx] at hs <;> simp_all
+      obtain ⟨ht, oa', ob', ib, hoa', hob', hinv, hlt⟩ := realtimePerKeyGraph_explain hs'
       rw [hoa] at hoa'; cases hoa'; rw [hob] at hob'; cases hob'
       obtain ⟨hlt', hne⟩ := lt_invIdx_of_realtime hwf hoa hob hobt hinv hlt
       exact Or.inr (Or.inr (Or.inr (Or.inr ⟨ht, hne, ⟨oa, hoa, hok⟩, hb, hlt'⟩)))

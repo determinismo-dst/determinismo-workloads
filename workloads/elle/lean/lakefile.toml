@@ -30,3 +30,7 @@ root = "Main4"
 [[lean_exe]]
 name = "elle-r5"
 root = "Main5"
+
+[[lean_exe]]
+name = "elle-r6"
+root = "Main6"

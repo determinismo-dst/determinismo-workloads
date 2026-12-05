@@ -32,6 +32,25 @@ How rounds are run, findings confirmed and fixes verified: [METHODOLOGY.md](../.
   D7 and D8 (no interpretation). D12's refinement (`fixD12b`) checked safe and proved to rename
   with the values. No new disagreement. Left: the cycle search's completeness, rw-register's and
   closed predicate's proofs, no-exception. [REPORT-4.md](REPORT-4.md).
+- **Round 5**, proofs: the cycle search (`bfsSearch`, bfs.clj) as total functions, proved to
+  return cycles of the graph it searched and to terminate (each nested search has fewer edges),
+  and a timed-out search's fallback cycle proved a cycle too. So Theorem 1 holds for every cycle
+  list-append's check reports (`analyze_cycle_clean`), timeouts included, with no assumption about
+  the search left. And list-append's check throws no exception on well-formed histories with
+  unique appends and D8's fix (`analyze_noThrow`). Checked against round 1's `partial def`s on 33.6
+  million searches. Theorem 1 for every cycle rw-register's check reports, with upstream's
+  defaults and with D6's, D1's and D13's fixes (`rr_analyze_clean`): in every clean
+  interpretation that agrees with the version graphs, proved sound from the initial state and,
+  where the database keeps what the options assume, `:transaction-order`, `:wfr-keys?`,
+  `:sequential-keys?` and `:linearizable-keys?` (`rr_analyze_cycle_clean_all`). With D13's fix, stepping over versions
+  only `:info` ops wrote is proved sound, and reads are assumed to see only committed writes; so
+  Theorem 1 holds for the deployed service's register and list-append checks, every
+  model, strict-serializable-per-key's per-key real-time graph included (`rr_deployed_claim`,
+  `la_deployed_claim`). A read-skew
+  witness shows the hypotheses hold together. And rw-register's check throws no exception
+  (`rr_check_noThrow`, `rr_deployed_judge`). Left: the search's completeness, D13's fix with
+  the transaction-order and keys sources, the per-key DSG, and closed predicate.
+  [REPORT-5.md](REPORT-5.md).
 
 ## What the real Elle said
 
@@ -69,7 +88,7 @@ With [elan](https://github.com/leanprover/elan) installed (it takes the Lean ver
 `lean-toolchain`; Lake fetches determinismo's Lean library at the commit `lakefile.toml` pins):
 
 ```sh
-lake build Elle elle-search
+lake build Elle elle-search elle-r6
 lake exe elle-search explore la read=cuts txns=5 mops=3 keys=2 threads=3 seeds=5000
 runner/batch.sh runner/batch1.txt   # round 1's searches, one per line, into results/
 ```

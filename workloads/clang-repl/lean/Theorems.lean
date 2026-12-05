@@ -1,3 +1,4 @@
+import Diff.UndoRefine9
 import Diff.UndoRefine8
 import Diff.UndoRefine7
 import Diff.UndoRefine6
@@ -182,3 +183,4 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.readList_NodesRep
 #print axioms Diff.readList_spine
 #print axioms Diff.buildList_readList
+#print axioms Diff.unhook_singleton

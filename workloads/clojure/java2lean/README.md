@@ -168,9 +168,10 @@ matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEn
 `tests/runtime_diff.py` checks 54 core operations against the JVM (54/54), and
 `Clj/RealWorldProofs.lean`/`Clj/RuntimeProofs.lean` prove 165 corresponding laws. The class-file
 encoder now emits 64-bit long constants and JVM modified UTF-8, exercised by twelve JVM-loaded
-classes (13/13), five produced end-to-end through the translated analyzer, one a real
-identity-function method body invoked with an argument, and one assembled directly from the
-translated `FnMethod.doEmit` recorder output.
+classes (14/14), five produced end-to-end through the translated analyzer, one a real
+identity-function method body invoked with an argument, one assembled from the translated
+`FnMethod.doEmit` recorder, and one assembled from the translated `ObjExpr.compile` class
+structure.
 The rest of codegen/ASM remains next.
 
 ## Not yet

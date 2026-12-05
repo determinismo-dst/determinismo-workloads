@@ -73,7 +73,7 @@ SUITE = {
     "clojure.lang.Compiler.MetaExpr": {"<init>/2", "eval/0"},
     "clojure.lang.Compiler.InvokeExpr": {"<init>/7", "parse/2", "eval/0", "emit/3", "emitArgsAndCall/4"},
     "clojure.lang.Compiler.LocalBinding": {"<init>/6"},
-    "clojure.lang.Compiler.ObjExpr": {"<init>/1"},
+    "clojure.lang.Compiler.ObjExpr": {"<init>/1", "compile/3", "ctorTypes/0"},
     "clojure.lang.Compiler.FnExpr": {"<init>/1", "parse/3"},
     "clojure.lang.Compiler.LetExpr": {"<init>/3", "emit/3", "doEmit/4"},
     "clojure.lang.Compiler.LetExpr.Parser": {"<init>/0", "parse/2"},
@@ -381,6 +381,25 @@ class Multi:
             return f'pure (Value.kw {lq(name)})'
         if key in ("clojure.lang.Compiler/LOOP", "clojure.lang.Compiler/_AMP_"):
             return f'pure (Value.sym {lq("loop*" if name == "LOOP" else "&")})'
+        if key == "clojure.asm.Type/VOID_TYPE":
+            return 'pure (Value.str "void")'
+        if key == "clojure.lang.Compiler.ObjExpr/voidctor":
+            return 'pure (Value.jobj "clojure.asm.commons.Method" [])'
+        if key in ("clojure.lang.Compiler/SYMBOL_TYPE", "clojure.lang.Compiler/CLASS_TYPE",
+                   "clojure.lang.Compiler.ObjExpr/KEYWORD_LOOKUPSITE_TYPE",
+                   "clojure.lang.Compiler.ObjExpr/ILOOKUP_THUNK_TYPE"):
+            return f'pure (Value.str {lq(key.split("/")[-1])})'
+        if key == "clojure.lang.Compiler/loadNs":
+            return 'pure (Value.kw "load-ns")'
+        if key == "clojure.lang.Compiler/JVM_BYTECODE_VERSION":
+            return "pure (Value.long 52)"
+        if key in ("clojure.lang.Compiler/LINE_BEFORE", "clojure.lang.Compiler/LINE_AFTER",
+                   "clojure.lang.Compiler/COLUMN_BEFORE", "clojure.lang.Compiler/COLUMN_AFTER"):
+            return "pure (Value.long 0)"
+        if key in ("clojure.lang.Compiler/SOURCE", "clojure.lang.Compiler/SOURCE_PATH"):
+            return "pure Value.nil"
+        if key == "clojure.lang.Compiler/COMPILE_FILES":
+            return "pure (Value.bool false)"
         if key == "clojure.lang.Compiler/LOOP_LABEL":
             return "pure Value.nil"
         if key == "clojure.lang.Compiler/EXCEPTION_TYPES":
@@ -515,6 +534,41 @@ class Multi:
         if kind in ("virtual", "interface") and name == "emitConstant" and len(args) == 2:
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + ['Clj.ARun.asmInvoke "emitConstant" []'])
+        if kind in ("virtual", "interface") and name == "getDescriptor" and len(args) == 0:
+            tgt = self.expr(e.get("recv"), env, ci) if e.get("recv") else "pure this"
+            return do_block([f"let r ← ({tgt})", "pure r"])
+        if kind == "static" and owner == "clojure.lang.RT" and name == "keys":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"Clj.keysV {names[0]}"])
+        if kind == "static" and owner == "clojure.lang.RT" and name == "vector":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"pure (Value.vec [{', '.join(names)}])"])
+        if kind == "static" and owner == "clojure.asm.commons.Method" and name == "getMethod":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"pure {names[0]}"])
+        if kind == "static" and owner == "java.lang.String" and name == "format":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + ['pure (Value.str "")'])
+        if kind == "static" and owner == "clojure.lang.Compiler" and name == "classWriter":
+            return 'pure (Value.jobj "clojure.asm.ClassWriter" [])'
+        if kind == "static" and owner == "clojure.lang.Compiler" and name in ("addAnnotation", "writeClassFile"):
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + ["pure Value.nil"])
+        if kind in ("virtual", "interface") and owner in (
+                "clojure.asm.ClassVisitor", "clojure.asm.ClassWriter"):
+            binds, names = self.bind_args(args, env, ci)
+            if name == "visit":
+                return do_block(binds + [f'let _ ← Clj.ARun.classVisit {" ".join(names)}',
+                                         'pure ()'])
+            if name == "visitField":
+                return do_block(binds + [f'let _ ← Clj.ARun.classVisitField {" ".join(names)}',
+                                         'pure (Value.jobj "clojure.asm.FieldVisitor" [])'])
+            if name == "visitEnd":
+                return do_block(binds + ['let _ ← Clj.ARun.classVisitEnd',
+                                         'pure ()'])
+            if name == "toByteArray":
+                return do_block(binds + ['let _ ← Clj.ARun.asmInvoke "classToByteArray" []',
+                                         'pure (Value.str "BYTES")'])
         if kind in ("virtual", "interface"):
             recv0 = e.get("recv") or {}
             fld = recv0.get("name") if recv0.get("op") == "name" and recv0.get("kind") == "FIELD" else (
@@ -600,6 +654,10 @@ class Multi:
             if name == "applyTo" and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.xInvokeAnalyzed r {names[0]}"])
+            if name == "deref" and len(args) == 0 and fld in (
+                    "SOURCE", "SOURCE_PATH", "LINE_BEFORE", "LINE_AFTER",
+                    "COLUMN_BEFORE", "COLUMN_AFTER", "COMPILE_FILES"):
+                return target
             if name == "deref" and len(args) == 0 and self.class_info(owner) is None \
                and self.class_info((e.get("recv") or {}).get("type", "")) is None:
                 return do_block([f"let r ← ({target})", "pure Value.nil"])
@@ -801,7 +859,8 @@ class Multi:
             return "pure (Value.mapv [])"
         if cls == "clojure.asm.commons.GeneratorAdapter":
             binds, names = self.bind_args(e.get("args", []), env, ci)
-            return do_block(binds + ['pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])'])
+            return do_block(binds + [f'let _ ← Clj.ARun.classMethod {names[1]}',
+                                     'pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])'])
         if cls == "clojure.asm.commons.Method":
             binds, names = self.bind_args(e.get("args", []), env, ci)
             return do_block(binds + [f"pure {names[0]}"])
@@ -890,10 +949,22 @@ class Multi:
             if isinstance(x, dict) and x.get("op") == "select" and x.get("kind") == "FIELD":
                 return x.get("name")
             return None
-        if t == "int" and op in ("PLUS", "XOR", "AND", "MINUS"):
-            ln, rn = opcode_name(left), opcode_name(right)
-            if ln and rn and (ln.startswith("ACC_") or rn.startswith("ACC_")):
-                return f'pure (Value.str {lq(ln + "+" + rn)})'
+        def acc_expr(x):
+            if isinstance(x, dict) and x.get("op") == "name" and x.get("kind") == "FIELD":
+                n = x.get("name") or ""
+                return n if n.startswith("ACC_") else None
+            if isinstance(x, dict) and x.get("op") == "select" and x.get("kind") == "FIELD":
+                n = x.get("name") or ""
+                return n if n.startswith("ACC_") else None
+            if isinstance(x, dict) and x.get("op") == "binary" and x.get("operator") == "PLUS":
+                a, b = acc_expr(x.get("left")), acc_expr(x.get("right"))
+                if a and b:
+                    return a + "+" + b
+            return None
+        if t == "int" and op == "PLUS":
+            acc = acc_expr(e)
+            if acc:
+                return f'pure (Value.str {lq(acc)})'
         if op in ("XOR", "PLUS", "MINUS", "MULTIPLY", "LEFT_SHIFT", "RIGHT_SHIFT",
                   "UNSIGNED_RIGHT_SHIFT", "AND", "DIVIDE", "REMAINDER") and t == "int":
             fn = {"XOR": "Clj.intXor", "PLUS": "Clj.intAdd", "MINUS": "Clj.intSub",
@@ -1423,6 +1494,13 @@ class Multi:
                     lines.append(f"      | {len(m['params'])} => some ({n} call recv args)")
                 lines.append("      | _ => none")
         if self.class_info("clojure.lang.Compiler.ObjExpr") is not None:
+            for helper, val in (("supportsMeta", "Value.bool true"), ("isDeftype", "Value.bool false"),
+                                ("isVolatile", "Value.bool false"), ("isMutable", "Value.bool false")):
+                lines.append(f'  | "clojure.lang.Compiler.ObjExpr", "{helper}" =>')
+                lines.append(f'      some (pure ({val}))')
+            for helper in ("emitStatics", "emitMethods", "emitConstants", "emitKeywordCallsites"):
+                lines.append(f'  | "clojure.lang.Compiler.ObjExpr", "{helper}" =>')
+                lines.append('      some (pure Value.nil)')
             lines.append('  | "clojure.lang.Compiler.ObjExpr", "emit" =>')
             lines.append('      some (Clj.ARun.asmInvoke "initEmit" [])')
             lines.append('  | "clojure.lang.Compiler.ObjExpr", "emitLetFnInits" =>')
@@ -1633,6 +1711,12 @@ class Multi:
                  '    let _ ← call fm "emit" [fm, Value.jobj "clojure.asm.ClassVisitor" []]',
                  '    let cs ← Clj.ARun.asmCalls',
                  '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "objexpr-structure" (do',
+                 '    let o := Value.jobj "clojure.lang.Compiler.ObjExpr" [("name", Value.str "clj.lean.Probe"), ("internalName", Value.str "clj/lean/Probe"), ("objtype", Value.str "clj/lean/Probe"), ("line", Value.long 1), ("column", Value.long 1), ("closes", Value.mapv []), ("closesExprs", Value.vec []), ("fields", Value.nil), ("constants", Value.vec []), ("usedConstants", Value.setv []), ("keywordCallsites", Value.vec []), ("protocolCallsites", Value.vec []), ("opts", Value.mapv []), ("src", Value.nil), ("classMeta", Value.nil), ("altCtorDrops", Value.long 0), ("letfn", Value.bool false), ("onceOnly", Value.bool false), ("isStatic", Value.bool false), ("hasMeta", Value.bool false)]',
+                 '    let _ ← call o "compile" [Value.str "java/lang/Object", Value.jarray [], Value.bool false]',
+                 '    let vs ← Clj.ARun.classVisits',
+                 '    let ms ← Clj.ARun.classMethods',
+                 '    pure (Value.vec ((vs ++ ms).map Value.str)))',
                  '  row "letfn-emit-eval" (do',
                  '    let init ← ' + ns + '.ObjExpr_new call [Value.nil]',
                  '    let symv := Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "f")]',

@@ -104,9 +104,9 @@ def codeFromAsmCalls (calls : List String) : List UInt8 :=
 
 /-- Assemble a real class directly from the translated `FnMethod.doEmit` recorder output: a
 constructor and `invoke()Ljava/lang/Object;` whose code is the recorded body instructions. -/
-def fnMethodClassBytes (calls : List String) : List UInt8 :=
+def fnMethodClassBytesNamed (className : String) (calls : List String) : List UInt8 :=
   let code := codeFromAsmCalls calls
-  let cp := cpUtf8 "clj/lean/FnMethod" ++ cpClass 1 ++
+  let cp := cpUtf8 className ++ cpClass 1 ++
             cpUtf8 "java/lang/Object" ++ cpClass 3 ++
             cpUtf8 "<init>" ++ cpUtf8 "()V" ++ cpUtf8 "Code" ++
             cpUtf8 "invoke" ++ cpUtf8 "()Ljava/lang/Object;" ++
@@ -120,5 +120,13 @@ def fnMethodClassBytes (calls : List String) : List UInt8 :=
   let body := u2 0x0001 ++ u2 8 ++ u2 9 ++ u2 1 ++ bodyAttr
   u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 12 ++ cp ++
   u2 0x0021 ++ u2 2 ++ u2 4 ++ u2 0 ++ u2 0 ++ u2 2 ++ ctor ++ body ++ u2 0
+
+def fnMethodClassBytes (calls : List String) : List UInt8 :=
+  fnMethodClassBytesNamed "clj/lean/FnMethod" calls
+
+/-- The class name recorded by `ObjExpr.compile`'s first `CLASS name super` visit. -/
+def classNameFromVisits : List String → String
+  | visit :: _ => (visit.splitOn " ").getD 1 "clj/lean/Obj"
+  | [] => "clj/lean/Obj"
 
 end Clj

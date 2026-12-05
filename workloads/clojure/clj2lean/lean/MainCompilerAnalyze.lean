@@ -145,6 +145,12 @@ def main : IO Unit := do
     let _ ← call fm "emit" [fm, Value.jobj "clojure.asm.ClassVisitor" []]
     let cs ← Clj.ARun.asmCalls
     pure (Value.vec (cs.map Value.str)))
+  row "objexpr-structure" (do
+    let o := Value.jobj "clojure.lang.Compiler.ObjExpr" [("name", Value.str "clj.lean.Probe"), ("internalName", Value.str "clj/lean/Probe"), ("objtype", Value.str "clj/lean/Probe"), ("line", Value.long 1), ("column", Value.long 1), ("closes", Value.mapv []), ("closesExprs", Value.vec []), ("fields", Value.nil), ("constants", Value.vec []), ("usedConstants", Value.setv []), ("keywordCallsites", Value.vec []), ("protocolCallsites", Value.vec []), ("opts", Value.mapv []), ("src", Value.nil), ("classMeta", Value.nil), ("altCtorDrops", Value.long 0), ("letfn", Value.bool false), ("onceOnly", Value.bool false), ("isStatic", Value.bool false), ("hasMeta", Value.bool false)]
+    let _ ← call o "compile" [Value.str "java/lang/Object", Value.jarray [], Value.bool false]
+    let vs ← Clj.ARun.classVisits
+    let ms ← Clj.ARun.classMethods
+    pure (Value.vec ((vs ++ ms).map Value.str)))
   row "letfn-emit-eval" (do
     let init ← CompilerAnalyzeGen.ObjExpr_new call [Value.nil]
     let symv := Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "f")]

@@ -61,6 +61,10 @@ theorem fnMethodClass_magic (calls : List String) :
     (fnMethodClassBytes calls).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
   rfl
 
+theorem fnMethodClassBytesNamed_magic (name : String) (calls : List String) :
+    (fnMethodClassBytesNamed name calls).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
+  rfl
+
 theorem fnIdentityInvokeCode_exact : fnIdentityInvokeCode = [0x2B, 0xB0] := by
   rfl
 
@@ -84,6 +88,7 @@ theorem cpUtf8_hi_header : (cpUtf8 "hi").take 3 = [1, 0, 2] := by
 #print axioms utf8Bytes_ascii
 #print axioms utf8Bytes_nul_modified
 #print axioms utf8Bytes_emoji_cesu8
+#print axioms fnMethodClassBytesNamed_magic
 #print axioms codeFromAsmCalls_nilBody
 #print axioms fnMethodClass_magic
 #print axioms fnIdentityInvokeCode_exact

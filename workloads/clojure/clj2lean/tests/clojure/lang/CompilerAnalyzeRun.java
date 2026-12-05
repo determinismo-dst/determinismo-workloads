@@ -272,6 +272,49 @@ public final class CompilerAnalyzeRun {
         }
     }
 
+    static void objexprStructureRow(String label) throws Exception {
+        Compiler.ObjExpr o = new Compiler.ObjExpr(null);
+        o.name = "clj.lean.Probe";
+        o.internalName = "clj/lean/Probe";
+        o.objtype = Type.getObjectType(o.internalName);
+        o.line = 1;
+        o.column = 1;
+        o.closes = PersistentHashMap.EMPTY;
+        o.closesExprs = PersistentVector.EMPTY;
+        o.constants = PersistentVector.EMPTY;
+        o.usedConstants = PersistentHashSet.EMPTY;
+        o.keywordCallsites = PersistentVector.EMPTY;
+        o.protocolCallsites = PersistentVector.EMPTY;
+        o.opts = PersistentArrayMap.EMPTY;
+        o.compile("java/lang/Object", new String[0], false);
+        java.lang.reflect.Field f = Compiler.ObjExpr.class.getDeclaredField("bytecode");
+        f.setAccessible(true);
+        byte[] b = (byte[]) f.get(o);
+        List<String> out = new ArrayList<>();
+        new clojure.asm.ClassReader(b).accept(new clojure.asm.ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public void visit(int version, int access, String name, String signature,
+                              String superName, String[] interfaces) {
+                out.add("CLASS " + name + " " + superName);
+            }
+
+            @Override
+            public clojure.asm.FieldVisitor visitField(int access, String name, String descriptor,
+                                                       String signature, Object value) {
+                out.add("FIELD " + name);
+                return null;
+            }
+
+            @Override
+            public clojure.asm.MethodVisitor visitMethod(int access, String name, String descriptor,
+                                                         String signature, String[] exceptions) {
+                out.add("METHOD " + name);
+                return null;
+            }
+        }, 0);
+        row(label, PersistentVector.create(out.toArray(new String[0])));
+    }
+
     static void emitFnMethodRow(String label) {
         Recorder r = new Recorder();
         Compiler.FnMethod fm = new Compiler.FnMethod(null, null);
@@ -384,7 +427,7 @@ public final class CompilerAnalyzeRun {
         }
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         RT.init();
         Var.pushThreadBindings(RT.map(Compiler.LOADER, RT.makeClassLoader()));
         Compiler.eval(RT.readString("(defmacro my-macro [x] 42)"));
@@ -461,6 +504,7 @@ public final class CompilerAnalyzeRun {
         emitTryCatchRow("try-catch-emit-eval");
         emitFnMethodRow("fnmethod-doemit");
         emitFnMethodDispatchRow("fnmethod-emit");
+        objexprStructureRow("objexpr-structure");
         emitLetFnRow("letfn-emit-eval");
         emitRow("nil-emit-eval", new Compiler.NilExpr(), Compiler.C.EVAL);
         emitRow("nil-emit-statement", new Compiler.NilExpr(), Compiler.C.STATEMENT);

@@ -51,3 +51,22 @@ def main : IO Unit := do
       Clj.ARun.asmCalls) with
   | .ok calls => IO.println ("fnmethod-class " ++ hex (fnMethodClassBytes calls))
   | .error _ => IO.println "fnmethod-class ERR"
+  let obj := Value.jobj "clojure.lang.Compiler.ObjExpr"
+    [("name", Value.str "clj.lean.Probe"), ("internalName", Value.str "clj/lean/Probe"),
+     ("objtype", Value.str "clj/lean/Probe"), ("line", Value.long 1), ("column", Value.long 1),
+     ("closes", Value.mapv []), ("closesExprs", Value.vec []), ("fields", Value.nil),
+     ("constants", Value.vec []), ("usedConstants", Value.setv []),
+     ("keywordCallsites", Value.vec []), ("protocolCallsites", Value.vec []),
+     ("opts", Value.mapv []), ("src", Value.nil), ("classMeta", Value.nil),
+     ("altCtorDrops", Value.long 0), ("letfn", Value.bool false),
+     ("onceOnly", Value.bool false), ("isStatic", Value.bool false),
+     ("hasMeta", Value.bool false)]
+  match ARun.run (do
+      let _ ← CompilerAnalyzeGen.ObjExpr_compile call obj
+        [Value.str "java/lang/Object", Value.jarray [], Value.bool false]
+      Clj.ARun.classVisits) with
+  | .ok visits =>
+      let cls := classNameFromVisits visits
+      IO.println ("objexpr-class " ++ hex (fnMethodClassBytesNamed cls
+        ["visitInsn ACONST_NULL", "returnValue"]))
+  | .error _ => IO.println "objexpr-class ERR"

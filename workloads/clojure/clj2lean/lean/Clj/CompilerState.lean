@@ -29,6 +29,8 @@ structure CState where
   loopDepth : Nat := 0
   method : Value := .nil
   asmCalls : List String := []
+  classVisits : List String := []
+  classMethods : List String := []
   world : World := {}
   currentNSName : String := "user"
   deriving Repr, Inhabited
@@ -146,6 +148,40 @@ def ARun.asmInvoke (op : String) (args : List Value) : ARun Value := do
 def ARun.asmCalls : ARun (List String) := do
   let st ← get
   pure st.asmCalls
+
+def methodNameOf (v : Value) : String :=
+  let s := argString v
+  let before := (s.splitOn "(").headD s
+  let parts := before.splitOn " "
+  match parts.reverse.find? (fun p => !p.isEmpty) with
+  | some name => name
+  | none => before
+
+def ARun.classVisit (version access name sig super interfaces : Value) : ARun Value := do
+  let st ← get
+  let line := "CLASS " ++ argString name ++ " " ++ argString super
+  set { st with classVisits := st.classVisits ++ [line] }
+  pure .nil
+
+def ARun.classVisitField (access name desc sig value : Value) : ARun Value := do
+  let st ← get
+  set { st with classVisits := st.classVisits ++ ["FIELD " ++ argString name] }
+  pure .nil
+
+def ARun.classVisitEnd : ARun Value := pure .nil
+
+def ARun.classMethod (m : Value) : ARun Value := do
+  let st ← get
+  set { st with classMethods := st.classMethods ++ ["METHOD " ++ methodNameOf m] }
+  pure .nil
+
+def ARun.classVisits : ARun (List String) := do
+  let st ← get
+  pure st.classVisits
+
+def ARun.classMethods : ARun (List String) := do
+  let st ← get
+  pure st.classMethods
 
 def ARun.pushBindingsV (m : Value) : ARun Value := do
   let pairs := match m with

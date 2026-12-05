@@ -48,6 +48,9 @@ inductive PV where
   /-- A `char *`: `none` is a null pointer; `some none` an address that does not hold a string
   (not mapped); `some (some s)` a C string. -/
   | charPtr (p : Option (Option String))
+  /-- A scalar `wchar_t`/`char16_t`/`char32_t` (`BuiltinType` kind 467/458/459). The generated
+  `SetValueNoAlloc` switch has no case for these, so printing one aborts. -/
+  | wideChar (kind : Nat)
   /-- A `char` array, all its elements. -/
   | charArray (elems : List Char)
   /-- Any other pointer or object: its address. -/
@@ -121,6 +124,8 @@ def dataToString : PV → Printed
   -- 234, 260-263: `std::nullptr_t` is a builtin type with no case in the switch. (The branch
   -- that returns `"nullptr\n"`, 324-325, comes after and is never reached.)
   | .nullptr => .text "{ error: unknown builtin type '505 '}"
+  -- InterpreterValuePrinter.cpp 649-730: no WChar/Char16/Char32 case, `llvm_unreachable`.
+  | .wideChar _ => .crash
   | .charPtr p => charPtrToString p
   | .charArray es =>
     -- 194-199: a `char` array whose last element is '\0' is printed as the C string at its start.
@@ -140,6 +145,13 @@ def print (ty : String) (v : PV) : Printed :=
     | .crash => .crash
 
 /-! ## Theorems -/
+
+/-- **A scalar `wchar_t`/`char16_t`/`char32_t` aborts the REPL**: the generated
+`__clang_Interpreter_SetValueNoAlloc` switch has no case for those builtin kinds and reaches
+`llvm_unreachable("unknown type kind!")` (InterpreterValuePrinter.cpp 649-730). C15. -/
+theorem print_wideChar_crash :
+    print "wchar_t" (.wideChar 467) = .crash := by
+  decide
 
 /-- **`nullptr` prints an error in place of its value** (234, 260-263): `std::nullptr_t` is a
 builtin type, so the builtin dispatch takes it before the `isNullPtrType` branch (324-325) and its

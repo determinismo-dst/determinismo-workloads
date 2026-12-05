@@ -86,6 +86,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Value.dtorEvents_small
 
 -- Print.lean
+#print axioms ClangRepl.Print.print_wideChar_crash
 #print axioms ClangRepl.Print.print_nullptr
 #print axioms ClangRepl.Print.print_int
 #print axioms ClangRepl.Print.longDouble_mismatched

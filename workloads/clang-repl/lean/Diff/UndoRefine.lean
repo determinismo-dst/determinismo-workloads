@@ -1,0 +1,411 @@
+import Diff.Undo
+
+/-!
+# A refinement attempt for the generated `Interpreter::Undo`
+
+This file is the first half of the arbitrary-PTU-list refinement of
+`Gen.«clang::Interpreter::Undo(unsigned int)»`.  It contains, all checked by Lean's kernel and
+without `sorry`, `admit`, new axioms or `native_decide`:
+
+* a small semantic calculus for the `M = ExceptT Sig (StateM World)` monad (`Eval` and its
+  `pure`/`bind`/`get`/`set`/`modify`/`tryCatch`/`map` rules), used to execute generated code
+  symbolically;
+* the generated-code lemmas `eval_block_success` (a successful `block`) and
+  `eval_load_int_success` (a successful integer load), plus a frame lemma for reads that only
+  depend on `World.mem`;
+* `gen_size_spec` and `gen_size_spec_loadOpt`: the generated
+  `std::list<PartialTranslationUnit>::size()` returns the 8-byte value stored at `header + 16`,
+  for every fuel `k+1` and every header block (not just concrete sizes), the latter stated
+  directly with the pure `loadOpt` used by `ListRep`;
+* a pure `loadOpt` derived from `Cpp.load`, the `Chain`/`ListRep` predicates for the fake
+  libstdc++ list (header next/prev/size, node next/prev, TU at node+16), and their structural
+  consequences (`last_next`, `first_prev`, `size_eq`, ...);
+* the pure specification `undoN` of removing the last `n` PTUs, with `undoN_append_last`.
+
+The remaining half is the *refinement* from the generated code to `ListRep`: `buildList` must be
+shown to establish `ListRep`, `readList` to read it back, and the generated
+`pop_back`/`_M_erase`/`_M_unhook`/`Undo(1)` to carry `ListRep (tus ++ [t])` to `ListRep tus`.
+These need the store-after-load/frame lemmas for `Cpp.setCells` (the `Array` fold of byte/fragment
+writes) that are not finished here; consequently no theorem in this file claims the arbitrary-list
+generated `Undo` result yet.  What is below is a complete, placeholder-free slice of the proof.
+-/
+
+namespace Diff
+
+open Cpp Gen
+
+set_option maxHeartbeats 8000000
+
+/-! ## Evaluating `M` -/
+
+/-- Run an `M` computation on a world, keeping both the result and the final world. -/
+abbrev Eval {α : Type} (m : M α) (w : World) : Except Sig α × World := m.run w
+
+@[simp] theorem id_bind_apply {α β : Type} (a : α) (f : α → Id β) : (a >>= f : Id β) = f a := rfl
+@[simp] theorem id_pure_eq {α : Type} (a : α) : (pure a : Id α) = a := rfl
+@[simp] theorem stateT_pure_apply {σ α : Type} (a : α) (s : σ) :
+    (pure a : StateT σ Id α) s = (a, s) := rfl
+@[simp] theorem stateT_bind_apply {σ : Type} {m : Type → Type} [Monad m] {α β : Type}
+    (x : StateT σ m α) (f : α → StateT σ m β) (s : σ) :
+    (x >>= f) s = (x s >>= fun p => f p.1 p.2) := rfl
+
+@[simp] theorem eval_pure {α : Type} (a : α) (w : World) :
+    Eval (pure a : M α) w = (.ok a, w) := rfl
+
+@[simp] theorem eval_bind {α β : Type} (x : M α) (f : α → M β) (w : World) :
+    Eval (x >>= f) w = match Eval x w with
+      | (.ok a, w') => Eval (f a) w'
+      | (.error e, w') => (.error e, w') := by
+  unfold Eval
+  rw [ExceptT.run_bind]
+  rw [stateT_bind_apply]
+  cases h : (ExceptT.run x) w with
+  | mk r w' =>
+    cases r with
+    | ok a => rfl
+    | error e => rfl
+
+@[simp] theorem eval_throw {α : Type} (e : Sig) (w : World) :
+    Eval (throw e : M α) w = (.error e, w) := rfl
+
+@[simp] theorem eval_fault {α : Type} (msg : String) (w : World) :
+    Eval (fault msg : M α) w = (.error (.fault msg), w) := rfl
+
+@[simp] theorem eval_get (w : World) : Eval (get : M World) w = (.ok w, w) := rfl
+
+@[simp] theorem eval_set (s : World) (w : World) : Eval (set s : M Unit) w = (.ok (), s) := rfl
+
+@[simp] theorem eval_modify (f : World → World) (w : World) :
+    Eval (modify f : M Unit) w = (.ok (), f w) := rfl
+
+@[simp] theorem eval_modifyGet {α : Type} (f : World → α × World) (w : World) :
+    Eval (modifyGet f : M α) w = (match f w with | (a, s) => (.ok a, s)) := rfl
+
+@[simp] theorem eval_tryCatch {α : Type} (x : M α) (h : Sig → M α) (w : World) :
+    Eval (tryCatch x h) w = match Eval x w with
+      | (.ok a, w') => (.ok a, w')
+      | (.error e, w') => Eval (h e) w' := by
+  change (ExceptT.run (ExceptT.tryCatch x h)) w = match x w with
+    | (.ok a, w') => (.ok a, w')
+    | (.error e, w') => Eval (h e) w'
+  rw [ExceptT.tryCatch]
+  simp only [ExceptT.run, ExceptT.mk]
+  rw [stateT_bind_apply]
+  cases hx : x w with
+  | mk r w' =>
+    cases r with
+    | ok a => simp
+    | error e => rfl
+
+@[simp] theorem eval_map {α β : Type} (f : α → β) (x : M α) (w : World) :
+    Eval (f <$> x) w = (match Eval x w with
+      | (.ok a, w') => (.ok (f a), w')
+      | (.error e, w') => (.error e, w')) := by
+  change (ExceptT.run (ExceptT.map f x)) w = match x w with
+    | (.ok a, w') => (.ok (f a), w')
+    | (.error e, w') => (.error e, w')
+  rw [ExceptT.map]
+  simp only [ExceptT.run, ExceptT.mk]
+  rw [stateT_bind_apply]
+  cases hx : x w with
+  | mk r w' =>
+    cases r with
+    | ok a => simp
+    | error e => rfl
+
+@[simp] theorem eval_runCleanups_nil (dtor : String → Val → M Unit) (w : World) :
+    Eval (Cpp.runCleanups dtor []) w = (.ok (), w) := rfl
+
+/-! ## Heap reads and a generated-code lemma -/
+
+/-- A successful `block` at a live block, with the offset in range. -/
+theorem eval_block_success (w : World) (b : Nat) (off : Int) (bl : Block) (n : Nat) (why : String)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ off) (hbound : off.toNat + n ≤ bl.cells.size) :
+    Eval (Cpp.block (.ptr b off) n why) w = (.ok (b, off.toNat, bl), w) := by
+  have hno : ¬ (off < 0 ∨ bl.cells.size < off.toNat + n) := by omega
+  simp [Cpp.block, hbl, hb, hlive, hno]
+
+/-- A successful integer load: if the bytes at `off` decode to `n`, the generated `load` returns
+`Val.int (wrap s sg n)` and leaves the world unchanged. -/
+theorem eval_load_int_success (w : World) (b : Nat) (off : Int) (bl : Block) (s : Nat) (sg : Bool) (n : Int)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ off) (hbound : off.toNat + s ≤ bl.cells.size)
+    (hdec : Cpp.decode ((bl.cells.extract off.toNat (off.toNat + s)).toList) = some n) :
+    Eval (Cpp.load (.ptr b off) (.int s sg)) w = (.ok (.int (Cpp.wrap s sg n)), w) := by
+  rw [Cpp.load]
+  simp only [eval_bind, Ty.size]
+  rw [eval_block_success w b off bl s "load" hb hbl hlive hoff hbound]
+  have htake : (bl.cells.extract off.toNat (off.toNat + s)).toList =
+      List.take s (List.drop off.toNat bl.cells.toList) := by
+    simp [Array.toList_extract, List.extract_eq_take_drop]
+  rw [htake] at hdec
+  simp [hdec]
+
+/-- Reads that only depend on `World.mem` give the same value in worlds with the same memory.  This
+is what lets a proof about the logical heap ignore the scope frames the generated code pushes. -/
+theorem eval_load_int_fst_sameMem (w w' : World) (hm : w.mem = w'.mem)
+    (b : Nat) (off : Int) (bl : Block) (s : Nat) (sg : Bool) (n : Int)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ off) (hbound : off.toNat + s ≤ bl.cells.size)
+    (hdec : Cpp.decode ((bl.cells.extract off.toNat (off.toNat + s)).toList) = some n) :
+    (Eval (Cpp.load (.ptr b off) (.int s sg)) w).1 = (Eval (Cpp.load (.ptr b off) (.int s sg)) w').1 := by
+  have hbl' : w'.mem[b]? = some bl := by rw [← hm]; exact hbl
+  rw [eval_load_int_success w b off bl s sg n hb hbl hlive hoff hbound hdec,
+      eval_load_int_success w' b off bl s sg n hb hbl' hlive hoff hbound hdec]
+
+/-! ## The generated `size()` -/
+
+@[simp] theorem run_succ_size (ext) (fuel : Nat) (args : List Val) :
+    Gen.run ext (fuel + 1) Fn.«std::list<clang::PartialTranslationUnit>::size()» args =
+      Gen.«std::list<clang::PartialTranslationUnit>::size()» (Gen.run ext fuel) fuel args := rfl
+
+@[simp] theorem run_succ_get_size (ext) (fuel : Nat) (args : List Val) :
+    Gen.run ext (fuel + 1)
+      Fn.«std::_List_base<clang::PartialTranslationUnit, std::allocator<clang::PartialTranslationUnit>>::_M_get_size()» args =
+      Gen.«std::_List_base<clang::PartialTranslationUnit, std::allocator<clang::PartialTranslationUnit>>::_M_get_size()»
+        (Gen.run ext fuel) fuel args := rfl
+
+/-- **The generated `std::list<PartialTranslationUnit>::size()` on an arbitrary header.**  The
+generated code reads 8 bytes at `header + 16`; if they decode to `n`, the result is
+`Val.int (wrap 8 false n)`.  The fuel is `k+1` so the nested `_M_get_size` call has a successor
+to reduce. -/
+theorem gen_size_spec (k : Nat) (w : World) (b : Nat) (off : Int) (bl : Block) (n : Int)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ off + 16) (hbound : (off + 16).toNat + 8 ≤ bl.cells.size)
+    (hdec : Cpp.decode ((bl.cells.extract (off + 16).toNat ((off + 16).toNat + 8)).toList) = some n) :
+    (Eval (Gen.«std::list<clang::PartialTranslationUnit>::size()» (Gen.run undoExt (k + 1)) (k + 1) [.ptr b off]) w).1 =
+      .ok (.int (Cpp.wrap 8 false n)) := by
+  have hblS : ({ w with scopes := [] :: [] :: [] :: [] :: w.scopes }).mem[b]? = some bl := by
+    simpa using hbl
+  simp [Gen.«std::list<clang::PartialTranslationUnit>::size()»,
+    Gen.«std::_List_base<clang::PartialTranslationUnit, std::allocator<clang::PartialTranslationUnit>>::_M_get_size()»,
+    Cpp.body, Cpp.scope, Cpp.truthy, Cpp.arg, Cpp.ptrAdd]
+  rw [eval_load_int_success ({ w with scopes := [] :: [] :: [] :: [] :: w.scopes }) b (off + 16) bl 8 false n
+    hb hblS hlive hoff hbound hdec]
+  simp
+
+/-! ## A pure view of the fake libstdc++ list -/
+
+/-- Pure pointer arithmetic, the read-only companion of `Cpp.ptrAdd`. -/
+def vAdd : Val → Int → Val
+  | .ptr b o, n => .ptr b (o + n)
+  | v, _ => v
+
+/-- The pure counterpart of the value part of `Cpp.load`: `none` means the load would fault or
+the bytes are not a value of the requested type (the latter is enough for the list fields, which
+are integers and pointers). -/
+def loadVal : Ty → List Cell → Option Val
+  | .int s sg, cs => (Cpp.decode cs).map (fun n => .int (Cpp.wrap s sg n))
+  | .bool, cs => (Cpp.decode cs).map (fun n => Cpp.ofBool (n != 0))
+  | .ptr, cs =>
+    match cs with
+    | .frag v 0 8 :: rest =>
+      if rest.length == 7 && (rest.zipIdx.all fun x => match x.fst with
+          | .frag _ j 8 => j == x.snd + 1 | _ => false) then some v else none
+    | _ => (Cpp.decode cs).map (fun n => .ptr 0 n)
+  | .flt _, cs => match cs with
+    | .frag v 0 _ :: _ => some v
+    | _ => none
+  | .bytes _, _ => none
+  | .void, _ => some .unit
+
+/-- A pure load: the value `Cpp.load` would return, or `none` if it would fault (or if the cells do
+not decode to the requested type).  This is the read function `ListRep` is stated with. -/
+def loadOpt (w : World) (p : Val) (t : Ty) : Option Val :=
+  match p with
+  | .ptr b off =>
+    if _ : b = 0 then none
+    else match w.mem[b]? with
+      | none => none
+      | some bl =>
+        if _ : bl.live = false then none
+        else if _ : off < 0 ∨ off.toNat + t.size > bl.cells.size then none
+        else loadVal t ((bl.cells.extract off.toNat (off.toNat + t.size)).toList)
+  | _ => none
+
+/-- The node links of the fake list, from a first node to a last node.  The header's `next` and
+`prev` are kept in `ListRep`; this predicate is only the `next`/`prev` chain inside the nodes. -/
+def Chain (w : World) (lst first last : Val) : List Val → Prop
+  | [] => first = lst ∧ last = lst
+  | [n] => first = n ∧ last = n ∧ loadOpt w n .ptr = some lst ∧
+      loadOpt w (vAdd n 8) .ptr = some lst
+  | n :: m :: rest =>
+      first = n ∧ loadOpt w n .ptr = some m ∧ loadOpt w (vAdd m 8) .ptr = some n ∧
+      loadOpt w (vAdd n 8) .ptr = some lst ∧ Chain w lst m last (m :: rest)
+
+namespace Chain
+
+theorem last_next {w : World} {lst first last : Val} {ns : List Val}
+    (h : Chain w lst first last ns) (hne : ns ≠ []) : loadOpt w last .ptr = some lst := by
+  induction ns generalizing first last with
+  | nil => simp at hne
+  | cons n ns ih =>
+    cases ns with
+    | nil => rw [h.2.1]; exact h.2.2.1
+    | cons m rest =>
+      exact ih h.2.2.2.2 (by simp)
+
+theorem first_prev {w : World} {lst first last : Val} {ns : List Val}
+    (h : Chain w lst first last ns) (hne : ns ≠ []) : loadOpt w (vAdd first 8) .ptr = some lst := by
+  induction ns generalizing first last with
+  | nil => simp at hne
+  | cons n ns ih =>
+    cases ns with
+    | nil => rw [h.1]; exact h.2.2.2
+    | cons m rest => rw [h.1]; exact h.2.2.2.1
+
+end Chain
+
+/-- The list layout of `Diff/Undo.lean`: a header `lst` with `next`, `prev` and `size` at
+`+0`, `+8`, `+16`, and `nodes` with `next`, `prev` and the TU pointer at `+0`, `+8`, `+16`.
+`tus` is the list of TU pointers in order. -/
+structure ListRep (w : World) (lst : Val) (tus : List Val) : Type where
+  nodes : List Val
+  first : Val
+  last : Val
+  chain : Chain w lst first last nodes
+  len : nodes.length = tus.length
+  tus_eq : ∀ i (hi : i < tus.length),
+    loadOpt w (vAdd (nodes.get ⟨i, by rw [len]; exact hi⟩) 16) .ptr = some (tus.get ⟨i, hi⟩)
+  hnext : loadOpt w lst .ptr = some first
+  hprev : loadOpt w (vAdd lst 8) .ptr = some last
+  hsize : loadOpt w (vAdd lst 16) (.int 8 false) = some (.int tus.length)
+
+namespace ListRep
+
+variable {w : World} {lst : Val} {tus : List Val}
+
+theorem nodes_length (r : ListRep w lst tus) : r.nodes.length = tus.length := r.len
+
+theorem size_eq (r : ListRep w lst tus) :
+    loadOpt w (vAdd lst 16) (.int 8 false) = some (.int tus.length) := r.hsize
+
+theorem nodes_ne_nil_of_tus_ne_nil (r : ListRep w lst tus) (h : tus ≠ []) : r.nodes ≠ [] := by
+  intro hn
+  apply h
+  have hlen : tus.length = 0 := by rw [← r.len, hn]; rfl
+  exact List.eq_nil_of_length_eq_zero hlen
+
+theorem last_next (r : ListRep w lst tus) (hne : r.nodes ≠ []) :
+    loadOpt w r.last .ptr = some lst := r.chain.last_next hne
+
+theorem first_prev (r : ListRep w lst tus) (hne : r.nodes ≠ []) :
+    loadOpt w (vAdd r.first 8) .ptr = some lst := r.chain.first_prev hne
+
+end ListRep
+
+/-- `loadOpt` and the generated integer load agree: if `loadOpt` sees `v` at `p`, the generated
+`load` returns `v`.  This is the bridge a `ListRep` proof uses for the list's size and the saved
+`InitPTUSize`. -/
+theorem eval_load_int_of_loadOpt (w : World) (b : Nat) (off : Int) (s : Nat) (sg : Bool) (v : Val)
+    (h : loadOpt w (.ptr b off) (.int s sg) = some v) :
+    (Eval (Cpp.load (.ptr b off) (.int s sg)) w).1 = .ok v := by
+  by_cases hb : b = 0
+  · simp [loadOpt, hb] at h
+  · cases hmem : w.mem[b]? with
+    | none => simp [loadOpt, hb, hmem] at h
+    | some bl =>
+      by_cases hl : bl.live = false
+      · simp [loadOpt, hb, hmem, hl] at h
+      · by_cases hbnd : off < 0 ∨ bl.cells.size < off.toNat + (Ty.int s sg).size
+        · simp [loadOpt, hb, hmem, hl, hbnd] at h
+        · simp [loadOpt, hb, hmem, hl, hbnd, loadVal, Option.map_eq_some_iff] at h
+          obtain ⟨a, hdec, hv⟩ := h
+          subst hv
+          have hlive : bl.live = true := by simpa using hl
+          have hoff : 0 ≤ off := by omega
+          have hbound' : off.toNat + s ≤ bl.cells.size := by
+            have : ¬ (off < 0 ∨ bl.cells.size < off.toNat + s) := by simpa [Ty.size] using hbnd
+            omega
+          have htake : (bl.cells.extract off.toNat (off.toNat + s)).toList =
+              List.take s (List.drop off.toNat bl.cells.toList) := by
+            simp [Array.toList_extract, List.extract_eq_take_drop]
+          have hdec' : Cpp.decode ((bl.cells.extract off.toNat (off.toNat + s)).toList) = some a := by
+            rw [htake]
+            simpa [Ty.size] using hdec
+          rw [eval_load_int_success w b off bl s sg a hb hmem hlive hoff hbound' hdec']
+
+
+/-- Unfolding `loadOpt` for an integer load: if it succeeds, it gives a live block, an in-range
+offset, the decoded integer and the wrapped result.  This is the fact package used to move between
+the pure `ListRep` and the generated `load`. -/
+theorem loadOpt_int_exists (w : World) (p : Val) (s : Nat) (sg : Bool) (v : Val)
+    (h : loadOpt w p (.int s sg) = some v) :
+    ∃ b off bl n, p = .ptr b off ∧ w.mem[b]? = some bl ∧ bl.live = true ∧
+      0 ≤ off ∧ off.toNat + s ≤ bl.cells.size ∧
+      Cpp.decode ((bl.cells.extract off.toNat (off.toNat + s)).toList) = some n ∧
+      v = .int (Cpp.wrap s sg n) := by
+  cases p with
+  | ptr b off =>
+    by_cases hb : b = 0
+    · simp [loadOpt, hb] at h
+    · cases hmem : w.mem[b]? with
+      | none => simp [loadOpt, hb, hmem] at h
+      | some bl =>
+        by_cases hl : bl.live = false
+        · simp [loadOpt, hb, hmem, hl] at h
+        · by_cases hbnd : off < 0 ∨ bl.cells.size < off.toNat + (Ty.int s sg).size
+          · simp [loadOpt, hb, hmem, hl, hbnd] at h
+          · simp [loadOpt, hb, hmem, hl, hbnd, loadVal, Option.map_eq_some_iff] at h
+            obtain ⟨a, hdec, hv⟩ := h
+            refine ⟨b, off, bl, a, rfl, hmem, ?_, ?_, ?_, ?_, hv.symm⟩
+            · simpa using hl
+            · omega
+            · have : ¬ (off < 0 ∨ bl.cells.size < off.toNat + s) := by simpa [Ty.size] using hbnd
+              omega
+            · have htake : (bl.cells.extract off.toNat (off.toNat + s)).toList =
+                  List.take s (List.drop off.toNat bl.cells.toList) := by
+                simp [Array.toList_extract, List.extract_eq_take_drop]
+              rw [htake]
+              simpa [Ty.size] using hdec
+  | int v => simp [loadOpt] at h
+  | flt f => simp [loadOpt] at h
+  | fn name => simp [loadOpt] at h
+  | vt cls => simp [loadOpt] at h
+  | undef => simp [loadOpt] at h
+  | unit => simp [loadOpt] at h
+
+/-- `wrap 8 false` is idempotent (the size field's value is already wrapped). -/
+theorem wrap8_false_idem (v : Int) : Cpp.wrap 8 false (Cpp.wrap 8 false v) = Cpp.wrap 8 false v := by
+  simp [Cpp.wrap]
+
+/-- **The generated `size()` seen through `ListRep`**: if the pure load of the header's size field
+is `some (.int n)`, the generated `size()` returns `wrap 8 false n`. -/
+theorem gen_size_spec_loadOpt (k : Nat) (w : World) (b : Nat) (off : Int) (n : Int)
+    (hb : b ≠ 0) (h : loadOpt w (.ptr b (off + 16)) (.int 8 false) = some (.int n)) :
+    (Eval (Gen.«std::list<clang::PartialTranslationUnit>::size()» (Gen.run undoExt (k + 1)) (k + 1) [.ptr b off]) w).1 =
+      .ok (.int (Cpp.wrap 8 false n)) := by
+  obtain ⟨b', off', bl, n', hp, hbl, hlive, hoff, hbound, hdec, hv⟩ :=
+    loadOpt_int_exists w (.ptr b (off + 16)) 8 false (.int n) h
+  cases hp
+  cases hv
+  rw [wrap8_false_idem]
+  exact gen_size_spec k w b off bl n' hb hbl hlive hoff hbound hdec
+
+/-! ## The pure specification of removing the last `n` PTUs -/
+
+/-- Remove the last `n` elements (the shape of the generated `Undo`'s loop). -/
+def undoN : Nat → List α → List α
+  | 0, l => l
+  | _n + 1, [] => []
+  | n + 1, l => undoN n l.dropLast
+
+/-- **Removing `n+1` PTUs from `tus ++ [t]` removes `t` and then `n` more**: the pure
+specification the generated `Undo(n+1)` has to refine. -/
+theorem undoN_append_last (n : Nat) (tus : List α) (t : α) :
+    undoN (n + 1) (tus ++ [t]) = undoN n tus := by
+  induction n generalizing tus with
+  | zero => simp [undoN]
+  | succ n ih => simp [undoN]
+
+/-! ## Axiom check -/
+
+#print axioms eval_load_int_of_loadOpt
+#print axioms gen_size_spec_loadOpt
+#print axioms gen_size_spec
+#print axioms ListRep.last_next
+#print axioms ListRep.size_eq
+#print axioms undoN_append_last
+
+end Diff

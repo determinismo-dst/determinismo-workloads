@@ -121,6 +121,17 @@ CASES = [
         "expected": "a `char16_t` value prints, then `(int) 1`",
     },
     {
+        "name": "float16-print-silent",
+        "theorem": "ClangRepl.Print.print_half_silent",
+        "doc": "A value line for `_Float16` (and `__bf16`) produces no output at all, while "
+               "casting to float prints. `__fp16` is different: it aborts (C15).",
+        "lines": ["_Float16 h = 1;", "h", "1"],
+        "control": ["_Float16 h = 1;", "(float)h", "1"],
+        "expect": lambda out, err, rc: rc == 0 and len([l for l in out.splitlines() if l.strip()]) >= 2,
+        "control_expect": lambda out, err, rc: rc == 0 and "(float) 1.0f" in out and "(int) 1" in out,
+        "expected": "a value line for `h`, then `(int) 1`",
+    },
+    {
         "name": "fp16-print-crashes",
         "theorem": "ClangRepl.Print.print_fp16_crash",
         "doc": "Same SetValueNoAlloc switch: `__fp16` has no case and hits "

@@ -55,6 +55,8 @@ inductive PV where
   | int128
   /-- A scalar `__fp16`; also absent from the switch. -/
   | fp16
+  /-- A scalar `_Float16`/`__bf16`; it is not printed at all in this release. -/
+  | half
   /-- A `char` array, all its elements. -/
   | charArray (elems : List Char)
   /-- Any other pointer or object: its address. -/
@@ -106,6 +108,8 @@ inductive Printed where
   /-- Undefined output: a conversion read an argument of another type. -/
   | garbage
   | crash
+  /-- The value line prints nothing at all (not even a newline), as `_Float16`/`__bf16` do. -/
+  | silent
   deriving Repr, DecidableEq
 
 /-- `CharPtrToString` (163-170): `"0"` for null, else the C string in quotes. -/
@@ -133,6 +137,7 @@ def dataToString : PV → Printed
   | .wideChar _ => .crash
   | .int128 => .crash
   | .fp16 => .crash
+  | .half => .silent
   | .charPtr p => charPtrToString p
   | .charArray es =>
     -- 194-199: a `char` array whose last element is '\0' is printed as the C string at its start.
@@ -150,8 +155,15 @@ def print (ty : String) (v : PV) : Printed :=
     | .text d => .text ("(" ++ ty ++ ") " ++ d ++ "\n")
     | .garbage => .garbage
     | .crash => .crash
+    | .silent => .silent
 
 /-! ## Theorems -/
+
+/-- **_Float16/__bf16 value printing is silent**: the line produces no output at all, unlike
+the aborting `__fp16`; `(float)h` does print (C17). -/
+theorem print_half_silent :
+    print "_Float16" .half = .silent := by
+  decide
 
 /-- **A scalar `__fp16` aborts the REPL** for the same missing-switch-case reason (C15). -/
 theorem print_fp16_crash :

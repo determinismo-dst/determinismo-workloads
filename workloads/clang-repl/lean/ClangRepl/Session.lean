@@ -91,6 +91,7 @@ def render : Out V → List Line
     | .text t => [.out t]
     | .garbage => [.out ("(" ++ ty ++ ") <garbage>\n")]
     | .crash => [.crash]
+    | .silent => []
   | .error e => [.err ("error: " ++ e)]
 
 /-- One action of the driver (ClangRepl.cpp 390-418). -/

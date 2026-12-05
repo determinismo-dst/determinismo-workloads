@@ -67,6 +67,20 @@ Seen: crash (SIGTRAP, no output). Expected: the `wchar_t` value, then `(int) 1`.
 `Int128` or `Half` case). Control: `wchar_t w = 65; (int)w` → `(int) 65`, then `(int) 1`; for `__int128`,
 `(__int128)x = 1; (long long)x` → `(long long) 1`.
 
+- [ ] **C17: `_Float16`/`__bf16` value lines print nothing at all**
+  A scalar value line for `_Float16` (and `__bf16`) produces no output, not even an error; casting
+  to `float` prints. `__fp16` is different and aborts (C15). Found by the real-binary builtin-type
+  battery.
+
+```
+_Float16 h = 1;
+h
+1
+```
+
+Seen: only `(int) 1`. Expected: a value line for `h`, then `(int) 1`. Control:
+`(float)h` → `(float) 1.0f`, then `(int) 1`.
+
 - [ ] **C16: an immediately invoked global-scope lambda crashes CodeGen's mangler**
   (stack: `CodeGenModule::getMangledName` → `ItaniumMangleContextImpl::mangleCXXName` →
   `CXXNameMangler::manglePrefix` recursion, then SIGSEGV). Assigning the lambda first works.

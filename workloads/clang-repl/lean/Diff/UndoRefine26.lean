@@ -110,4 +110,16 @@ theorem erase_unhook_sem_live (w : World) (bL oL bN : Nat) (L : Val)
   dsimp only
   exact he
 
+theorem lastOr_mem_or (d : Val) (l : List Val) : lastOr d l = d ∨ lastOr d l ∈ l := by
+  induction l with
+  | nil => exact Or.inl rfl
+  | cons x xs ih =>
+    cases xs with
+    | nil => exact Or.inr (by simp [lastOr])
+    | cons y ys =>
+      change lastOr d (y :: ys) = d ∨ lastOr d (y :: ys) ∈ x :: y :: ys
+      rcases ih with h | h
+      · exact Or.inl h
+      · exact Or.inr (List.mem_cons_of_mem x h)
+
 end Diff

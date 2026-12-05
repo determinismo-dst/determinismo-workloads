@@ -223,3 +223,4 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.unhook_PtrLiveAt_other
 #print axioms Diff.NodesRep.lastLinks_any
 #print axioms Diff.erase_unhook_sem_live
+#print axioms Diff.lastOr_mem_or

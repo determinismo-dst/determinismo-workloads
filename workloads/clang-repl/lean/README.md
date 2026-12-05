@@ -116,6 +116,10 @@ backslash continuation, `%` commands, `ParseAndExecute`) on char buffers, and pr
 - `driver_define_continuation`: `#define TWO \` and the next line become one input,
   `#define TWO \n2`.
 
+It also proves `reduced_help`, `reduced_lib_noarg` and `reduced_bad_percent`, and
+`reduced_refines_blank` / `reduced_refines_undo` / `reduced_refines_define`: the reduced driver's
+log maps back to exactly `ClangRepl.actions` for the three scripts.
+
 `Diff/Driver.lean` still runs the full translated `Gen.«main(int, const char **)»` on a line
 script as `runScriptFull`, an executable cross-check; it is not used by a proof. Kernel reduction
 over that `main` does not fit in memory, which is why the reduced translation carries the three

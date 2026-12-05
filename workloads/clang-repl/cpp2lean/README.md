@@ -88,6 +88,14 @@ handled for the constant families the REPL reaches (`std::integral_constant`'s v
 `npos` constants, in `CONST_INIT`); a general constant evaluator for every header `static
 constexpr` is the next step.
 
+## The reduced driver
+
+`reduced/ReducedDriver.cpp` is a reduced copy of `ClangRepl.cpp`'s line loop (trim, backslash
+continuation, `%` commands, `ParseAndExecute`) on char buffers, with the line editor and
+interpreter external. `gen.py --namespace ReducedGen` translates it into `../lean/GenReduced`, so
+`Diff/Reduced.lean` can prove the driver's action sequence by the kernel without reducing the
+whole translated `main`.
+
 ## Running it
 
     R=/path/to/LLVM-23.1.0-Linux-X64 ./build-tool.sh          # the front end, against the release

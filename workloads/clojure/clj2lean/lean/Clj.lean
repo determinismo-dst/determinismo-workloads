@@ -5,5 +5,6 @@ import Clj.World
 import Clj.CompilerState
 import Clj.ExprEval
 import Clj.LanguageProofs
+import Clj.SemanticProofs
 import Clj.Reader
 import Clj.ReaderIO

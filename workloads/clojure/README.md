@@ -38,7 +38,8 @@ translated code and the same cases on real Clojure and compares them.
   function/let forms analyze through the `ARun`/`CState` local-frame path and evaluate from the
   analyzed AST through `ExprEval`'s explicit `LocalBinding` frames; `macroexpand1`/`macroexpand`
   (special forms), monitor/throw parsers and the first `emit` methods (recorded ASM calls) bring
-  the analyzer differential to 80/80 against the JVM.
+  the analyzer differential to 80/80 against the JVM; a real class-file encoder assembles and
+  runs nil/long/string methods on the JVM (3/3).
 - The first reader layer (`Clj/Reader.lean`) reads a 32-form corpus (strings, longs, symbols,
   keywords, lists, vectors, maps, sets, quote, deref, comments/discard) and agrees with
   `clojure.lang.LispReader` on all 22; syntax quote, regex, characters and I/O are not modelled

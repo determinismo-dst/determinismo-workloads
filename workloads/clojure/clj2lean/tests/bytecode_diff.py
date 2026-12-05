@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Run the Lean-emitted JVM class files and compare their results."""
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEAN = os.path.join(ROOT, "lean", ".lake", "build", "bin", "bytecode-model")
+TESTS = os.path.join(ROOT, "tests")
+JAVA_RUN = os.path.join(TESTS, "BytecodeRun.java")
+EXPECTED = {"nil": "nil", "long": "42", "str": '"hi"'}
+
+
+def run(cmd, cwd):
+    p = subprocess.run(cmd, cwd=cwd, text=True, capture_output=True)
+    if p.returncode != 0:
+        sys.stderr.write(p.stdout + p.stderr)
+        raise SystemExit(f"command failed ({p.returncode}): {' '.join(cmd)}")
+    return p.stdout
+
+
+def main():
+    cp = os.environ.get("CLOJURE_CP")
+    if not cp:
+        raise SystemExit("set CLOJURE_CP to the pinned Clojure classpath")
+    if not os.path.exists(LEAN):
+        raise SystemExit(f"missing {LEAN}; build the bytecode-model target")
+    out = os.path.join(TESTS, "classes")
+    os.makedirs(out, exist_ok=True)
+    subprocess.run(["javac", "-cp", cp, "-d", out, JAVA_RUN], cwd=ROOT, check=True)
+
+    lines = run([LEAN], ROOT).splitlines()
+    for line in lines:
+        label, hexbytes = line.split(" ", 1)
+        got = run(["java", "-cp", cp + os.pathsep + out, "BytecodeRun", hexbytes], ROOT).strip()
+        if got != EXPECTED[label]:
+            print(f"{label}: got {got!r}, expected {EXPECTED[label]!r}")
+            return 1
+    print(f"bytecode: all {len(lines)} classes ran on the JVM")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

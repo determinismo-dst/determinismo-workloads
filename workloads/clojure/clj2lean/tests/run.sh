@@ -36,3 +36,4 @@ python3 tests/reader_state_diff.py
 python3 tests/compiler_analyzer_diff.py
 python3 tests/compiler_analyze_diff.py
 python3 tests/compiler_state_check.py
+python3 tests/bytecode_diff.py

@@ -1,0 +1,24 @@
+import clojure.lang.RT;
+
+/** Loads bytes produced by the Lean class-file encoder and invokes clj.lean.Lit.value. */
+public final class BytecodeRun {
+    static final class Loader extends ClassLoader {
+        Class<?> define(byte[] bytes) {
+            return defineClass(null, bytes, 0, bytes.length);
+        }
+    }
+
+    static byte[] hex(String s) {
+        byte[] out = new byte[s.length() / 2];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = (byte) Integer.parseInt(s.substring(i * 2, i * 2 + 2), 16);
+        }
+        return out;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Class<?> c = new Loader().define(hex(args[0]));
+        Object v = c.getMethod("value").invoke(null);
+        System.out.println(RT.printString(v));
+    }
+}

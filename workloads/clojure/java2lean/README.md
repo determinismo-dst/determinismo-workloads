@@ -160,7 +160,10 @@ analyzer/`javaCall` run in `ARun`. `METHOD`/`LOCAL_ENV`/`NEXT_LOCAL_NUM`, `regis
 `FnMethod.parse` is mechanically translated as well: the back end lowers `switch` over the
 `PSTATE` enum, registers parameters through `CState`, and analyzes the body. Local-variable
 let/parameter analysis goes through the state path, and evaluation now runs from the analyzed
-AST with local frames; bytecode/ASM emission is the next step.
+AST with local frames. A first real-bytecode path is `Clj/Bytecode.lean`: it emits a valid
+`clj/lean/Lit.class` whose static `value()` returns nil, a long or a string, and
+`tests/bytecode_diff.py` loads and runs those classes on the JVM (3/3). The rest of codegen/ASM
+remains next.
 
 ## Not yet
 

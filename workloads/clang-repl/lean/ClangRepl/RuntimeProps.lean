@@ -116,6 +116,59 @@ theorem c20_exit_runs_dangling :
     (Life.undo (Life.register ({ ptus := [], dtors := [] } : Life) 1)).exitDtors = [1] := by
   rfl
 
+/-! ## C20 variants: array, virtual, static-local registrations -/
+
+inductive DtorSite where
+  | scalar
+  | array
+  | virtual
+  | staticLocal
+  deriving Repr, DecidableEq
+
+structure Registration where
+  ptu : Nat
+  site : DtorSite
+  deriving Repr, DecidableEq
+
+/-- A PTU list plus every registered destructor site (one per element for an array). -/
+structure Lifecycle where
+  ptus : List Nat := []
+  regs : List Registration := []
+  deriving Repr, DecidableEq
+
+def Lifecycle.register (l : Lifecycle) (p : Nat) (site : DtorSite) : Lifecycle :=
+  { l with regs := l.regs ++ [{ ptu := p, site := site }] }
+
+def Lifecycle.registerN (l : Lifecycle) (p n : Nat) (site : DtorSite) : Lifecycle :=
+  { l with regs := l.regs ++ List.replicate n { ptu := p, site := site } }
+
+def Lifecycle.undo (l : Lifecycle) : Lifecycle :=
+  { l with ptus := l.ptus.dropLast }
+
+def Lifecycle.dangling (l : Lifecycle) : Bool :=
+  l.regs.any fun r => !l.ptus.contains r.ptu
+
+/-- The scalar case (C20): one dangling registration after undo. -/
+theorem c20_scalar_variant :
+    (Lifecycle.undo (({ ptus := [], regs := [] } : Lifecycle).register 1 .scalar)).dangling = true := by
+  decide
+
+/-- A global array: an element destructor is registered per element. -/
+theorem c20_array_variant :
+    (Lifecycle.undo (({ ptus := [], regs := [] } : Lifecycle).registerN 1 2 .array)).dangling = true := by
+  decide
+
+/-- A virtual destructor registration is left behind too. -/
+theorem c20_virtual_variant :
+    (Lifecycle.undo (({ ptus := [], regs := [] } : Lifecycle).register 1 .virtual)).dangling = true := by
+  decide
+
+/-- A function-local static destructor is owned by the function's PTU; undoing the function
+leaves the registration dangling. -/
+theorem c20_static_local_variant :
+    (Lifecycle.undo (({ ptus := [], regs := [] } : Lifecycle).register 1 .staticLocal)).dangling = true := by
+  decide
+
 /-! ## C21: `thread_local` materialization -/
 
 inductive Materialize where

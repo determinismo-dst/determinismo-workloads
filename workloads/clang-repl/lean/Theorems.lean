@@ -151,3 +151,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.RuntimeProps.c20_exit_runs_dangling
 #print axioms ClangRepl.RuntimeProps.c21_thread_local_missing
 #print axioms ClangRepl.RuntimeProps.c21_plain_local_ok
+#print axioms ClangRepl.RuntimeProps.c20_scalar_variant
+#print axioms ClangRepl.RuntimeProps.c20_array_variant
+#print axioms ClangRepl.RuntimeProps.c20_virtual_variant
+#print axioms ClangRepl.RuntimeProps.c20_static_local_variant

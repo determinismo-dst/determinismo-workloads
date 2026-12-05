@@ -66,5 +66,9 @@ public final class CompilerAnalyzeRun {
         analyzeClass("let-class", "(let* [x 1] 42)");
         analyze("fn-eval", "((fn* [] 42))");
         analyze("let-eval", "(let* [x 1] x)");
+        analyze("fn-param", "((fn* [x] x) 7)");
+        analyze("fn-two-params", "((fn* [x y] x) 1 2)");
+        analyze("let-two-bindings", "(let* [x 1 y 2] y)");
+        analyze("let-if", "(let* [x 1] (if x 2 3))");
     }
 }

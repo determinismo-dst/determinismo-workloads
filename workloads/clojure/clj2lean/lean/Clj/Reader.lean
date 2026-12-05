@@ -238,6 +238,123 @@ def readString (s : String) : Except Err Value := do
   let (v, _) ← readForm.run { chars := s.toList, pos := 0 }
   pure v
 
+partial def commentReaderMacro : RM Unit := do
+  let c ← rpeek
+  match c with
+  | none => pure ()
+  | some ch =>
+      if ch == '\n' || ch == '\r' then do
+        rbump
+        pure ()
+      else do
+        rbump
+        commentReaderMacro
+
+def digitVal? (ch : Char) (base : Nat) : Option Nat :=
+  let d := ch.toNat
+  if d >= 48 && d <= 57 then
+    let v := d - 48
+    if v < base then some v else none
+  else if d >= 97 && d <= 122 then
+    let v := d - 97 + 10
+    if v < base then some v else none
+  else if d >= 65 && d <= 90 then
+    let v := d - 65 + 10
+    if v < base then some v else none
+  else none
+
+def isMacroChar (ch : Char) : Bool :=
+  match ch with
+  | '"' | ';' | '\'' | '@' | '^' | '`' | '~' | '(' | ')' | '[' | ']'
+  | '{' | '}' | '\\' | '%' | '#' => true
+  | _ => false
+
+def runread : RM Unit := do
+  let s ← get
+  if s.pos > 0 then set { s with pos := s.pos - 1 }
+
+partial def readUnicodeChar (uc : Nat) (base : Nat) (length : Nat) (exact : Bool) (i : Nat) : RM Nat := do
+  if i >= length then pure uc
+  else
+    let c ← rpeek
+    match c with
+    | none => do
+        if exact then rthrow "Invalid character length" else pure uc
+    | some ch =>
+        if ch.isWhitespace || isMacroChar ch then do
+          if exact then rthrow "Invalid character length"
+          else pure uc
+        else
+          match digitVal? ch base with
+          | none => rthrow "Invalid digit"
+          | some d => do
+              rbump
+              readUnicodeChar (uc * base + d) base length exact (i + 1)
+
+partial def stringReaderMacro (acc : List Char) : RM Value := do
+  let c ← rpeek
+  match c with
+  | none => rthrow "EOF while reading string"
+  | some '"' => do
+      rbump
+      pure (.str (String.ofList acc.reverse))
+  | some '\\' => do
+      rbump
+      let e ← rpeek
+      match e with
+      | none => rthrow "EOF while reading string"
+      | some 'u' => do
+          rbump
+          let d ← rpeek
+          match d with
+          | none => rthrow "Invalid unicode escape"
+          | some dc =>
+              match digitVal? dc 16 with
+              | none => rthrow "Invalid unicode escape"
+              | some n => do
+                  rbump
+                  let uc ← readUnicodeChar n 16 4 true 1
+                  stringReaderMacro (Char.ofNat uc :: acc)
+      | some ch => do
+          rbump
+          match ch with
+          | 'n' => stringReaderMacro ('\n' :: acc)
+          | 't' => stringReaderMacro ('\t' :: acc)
+          | 'r' => stringReaderMacro ('\r' :: acc)
+          | '"' => stringReaderMacro ('"' :: acc)
+          | '\\' => stringReaderMacro ('\\' :: acc)
+          | 'b' => stringReaderMacro (Char.ofNat 8 :: acc)
+          | 'f' => stringReaderMacro (Char.ofNat 12 :: acc)
+          | _ =>
+              match digitVal? ch 8 with
+              | none => rthrow s!"Unsupported escape character: \\{ch}"
+              | some n => do
+                  let uc ← readUnicodeChar n 8 3 false 1
+                  if uc > 255 then rthrow "Octal escape sequence must be in range [0, 377]."
+                  else stringReaderMacro (Char.ofNat uc :: acc)
+  | some ch => do
+      rbump
+      stringReaderMacro (ch :: acc)
+
+def readFormOrNil : RM Value := do
+  skipWs
+  let c ← rpeek
+  match c with
+  | none => pure .nil
+  | some _ => readForm
+
+def metaReaderMacro : RM Value := do
+  let m ← readForm
+  let ok := match m with
+    | .sym _ | .str _ | .kw _ | .vec _ | .mapv _ => true
+    | _ => false
+  if !ok then rthrow "Metadata must be Symbol,Keyword,String,Vector or Map"
+  readForm
+
+def runOn (s : String) (m : RM Value) : Except Err Value := do
+  let (v, _) ← m.run { chars := s.toList, pos := 0 }
+  pure v
+
 def readerText? (r : Value) : Option String :=
   match jget? r "text" with
   | some (.str s) => some s

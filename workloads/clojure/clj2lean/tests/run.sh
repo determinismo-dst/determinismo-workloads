@@ -32,3 +32,4 @@ python3 tests/diff.py --lean lean/.lake/build/bin/set-model \
 python3 tests/reader_diff.py
 python3 tests/reader_macros_diff.py
 python3 tests/reader_io_diff.py
+python3 tests/reader_state_diff.py

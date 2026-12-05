@@ -124,9 +124,18 @@ keywords, characters, ratios, regex literals, lists, vectors, maps, sets, quote,
 quote, `#_` discard and metadata — read from a string. `tests/reader_diff.py` runs a 32-form corpus through it and through
 `clojure.lang.LispReader`, comparing `pr-str`/render output: all 32 agree.
 
-It is a model of the reader's form layer, not yet the mechanical translation of `LispReader`'s
-inner reader macros, regex matchers or `PushbackReader`/line-numbering I/O. Syntax quote, reader conditionals, the inner reader-macro classes and
-`PushbackReader`/line-numbering I/O are still refused/next; the form layer above them is modelled.
+Ten `LispReader` inner macro classes are translated mechanically by `java2lean/gen_multi.py`
+(`WrappingReader`, `VectorReader`, `ListReader`, `MapReader`, `SetReader`, `VarReader`,
+`UnreadableReader`, `UnmatchedDelimiterReader` and the stateful `StringReader`/`CommentReader`/
+`MetaReader` models); `tests/reader_macros_diff.py` checks eight against the JVM and
+`tests/reader_state_diff.py` checks the stateful string/comment/meta behavior on 10 cases
+(escapes, unicode, octal, invalid escapes and EOF). `lean/Clj/ReaderIO.lean` models
+`LineNumberingPushbackReader` read/unread, line/column, `_atLineStart`/`_prev` and capture;
+`tests/reader_io_diff.py` agrees on 7 checks.
+
+The remaining inner macros (`DispatchReader`, syntax quote, reader conditionals, namespaced
+maps), regex matchers and a mechanical `PushbackReader` are still refused/next; the form layer
+above them is modelled.
 
 ## The first theorems
 

@@ -118,4 +118,16 @@ theorem reduced_define_continuation :
     reducedRun ["#define TWO \\", "2", "%quit"] = some ["run:#define TWO \n2"] := by
   decide +kernel
 
+/-- `%help` is recognized as a command (the reduced driver logs `help`). -/
+theorem reduced_help : reducedRun ["%help", "%quit"] = some ["help"] := by
+  decide +kernel
+
+/-- A bare `%lib` is recognized as the no-argument form. -/
+theorem reduced_lib_noarg : reducedRun ["%lib", "%quit"] = some ["lib-noarg"] := by
+  decide +kernel
+
+/-- A `%` command that is not one of the known ones is rejected. -/
+theorem reduced_bad_percent : reducedRun ["%nope", "%quit"] = some ["bad"] := by
+  decide +kernel
+
 end Diff

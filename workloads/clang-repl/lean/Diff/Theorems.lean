@@ -132,6 +132,9 @@ theorem gen_refines_cases :
 #print axioms driver_blank
 #print axioms driver_undo
 #print axioms driver_define_continuation
+#print axioms reduced_help
+#print axioms reduced_lib_noarg
+#print axioms reduced_bad_percent
 
 -- Undo.lean: the translated `Interpreter::Undo` on a real libstdc++ list
 #print axioms gen_undo_empty_error

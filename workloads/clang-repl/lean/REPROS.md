@@ -51,7 +51,7 @@ failed input's pending module is `Diff/Seam.lean` `c14_generated_pending_kept`.
 
 ## Crashes
 
-- [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` aborts the REPL**
+- [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches
   `llvm_unreachable("unknown type kind!")`). Found by a real-binary printing battery; the control
@@ -62,8 +62,10 @@ wchar_t w = 65; w
 1
 ```
 
-Seen: crash (SIGTRAP, no output). Expected: the `wchar_t` value, then `(int) 1`. `char16_t` and
-`char32_t` are the same. Control: `wchar_t w = 65; (int)w` → `(int) 65`, then `(int) 1`.
+Seen: crash (SIGTRAP, no output). Expected: the `wchar_t` value, then `(int) 1`. `char16_t`,
+`char32_t`, `__int128` and `unsigned __int128` are the same (the switch also has no `Int128`
+case). Control: `wchar_t w = 65; (int)w` → `(int) 65`, then `(int) 1`; for `__int128`,
+`(__int128)x = 1; (long long)x` → `(long long) 1`.
 
 - [ ] **C16: an immediately invoked global-scope lambda crashes CodeGen's mangler**
   (stack: `CodeGenModule::getMangledName` → `ItaniumMangleContextImpl::mangleCXXName` →

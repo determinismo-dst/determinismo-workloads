@@ -121,6 +121,18 @@ CASES = [
         "expected": "a `char16_t` value prints, then `(int) 1`",
     },
     {
+        "name": "int128-print-crashes",
+        "theorem": "ClangRepl.Print.print_int128_crash",
+        "doc": "Same SetValueNoAlloc switch: `__int128`/`unsigned __int128` have no case and hit "
+               "llvm_unreachable(\"unknown type kind!\"). Casting to long long goes through a "
+               "supported type and prints.",
+        "lines": ["__int128 x = 1; x", "1"],
+        "control": ["__int128 x = 1; (long long)x", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(long long) 1" in out and "(int) 1" in out,
+        "expected": "an `__int128` value prints, then `(int) 1`",
+    },
+    {
         "name": "immediate-lambda-call-crashes",
         "theorem": "ClangRepl.Session.immediate_lambda_crash",
         "doc": "A global-scope lambda invoked immediately (`[]{ return 1; }()`) crashes in Clang's "

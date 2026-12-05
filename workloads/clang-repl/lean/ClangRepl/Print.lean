@@ -51,6 +51,8 @@ inductive PV where
   /-- A scalar `wchar_t`/`char16_t`/`char32_t` (`BuiltinType` kind 467/458/459). The generated
   `SetValueNoAlloc` switch has no case for these, so printing one aborts. -/
   | wideChar (kind : Nat)
+  /-- A scalar `__int128`/`unsigned __int128`; also absent from the switch. -/
+  | int128
   /-- A `char` array, all its elements. -/
   | charArray (elems : List Char)
   /-- Any other pointer or object: its address. -/
@@ -124,8 +126,10 @@ def dataToString : PV → Printed
   -- 234, 260-263: `std::nullptr_t` is a builtin type with no case in the switch. (The branch
   -- that returns `"nullptr\n"`, 324-325, comes after and is never reached.)
   | .nullptr => .text "{ error: unknown builtin type '505 '}"
-  -- InterpreterValuePrinter.cpp 649-730: no WChar/Char16/Char32 case, `llvm_unreachable`.
+  -- InterpreterValuePrinter.cpp 649-730: no WChar/Char16/Char32/Int128 case,
+  -- `llvm_unreachable("unknown type kind!")`.
   | .wideChar _ => .crash
+  | .int128 => .crash
   | .charPtr p => charPtrToString p
   | .charArray es =>
     -- 194-199: a `char` array whose last element is '\0' is printed as the C string at its start.
@@ -145,6 +149,12 @@ def print (ty : String) (v : PV) : Printed :=
     | .crash => .crash
 
 /-! ## Theorems -/
+
+/-- **A scalar `__int128`/`unsigned __int128` aborts the REPL** for the same missing-switch-case
+reason (C15). -/
+theorem print_int128_crash :
+    print "__int128" .int128 = .crash := by
+  decide
 
 /-- **A scalar `wchar_t`/`char16_t`/`char32_t` aborts the REPL**: the generated
 `__clang_Interpreter_SetValueNoAlloc` switch has no case for those builtin kinds and reaches

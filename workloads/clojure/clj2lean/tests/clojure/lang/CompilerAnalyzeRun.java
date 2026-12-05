@@ -2,6 +2,7 @@ package clojure.lang;
 
 import clojure.asm.ClassWriter;
 import clojure.asm.Opcodes;
+import clojure.asm.Type;
 import clojure.asm.commons.GeneratorAdapter;
 
 import java.util.ArrayList;
@@ -52,11 +53,65 @@ public final class CompilerAnalyzeRun {
         public void push(String s) {
             calls.add("push " + s);
         }
+
+        @Override
+        public void getStatic(Type owner, String name, Type type) {
+            calls.add("getStatic " + owner.getClassName() + " " + name + " " + type.getClassName());
+        }
+    }
+
+    static class RecObj extends Compiler.ObjExpr {
+        final List<String> calls;
+
+        RecObj(List<String> calls) {
+            super(null);
+            this.calls = calls;
+        }
+
+        @Override
+        public void emitConstant(GeneratorAdapter gen, int id) {
+            calls.add("emitConstant");
+        }
+
+        @Override
+        public void emitKeyword(GeneratorAdapter gen, Keyword k) {
+            calls.add("emitKeyword");
+        }
     }
 
     static void emitRow(String label, Compiler.Expr e, Compiler.C context) {
         Recorder r = new Recorder();
         e.emit(context, null, r);
+        row(label, PersistentVector.create(r.calls.toArray(new String[0])));
+    }
+
+    static void emitBooleanRow(String label, boolean v, Compiler.C context) {
+        Recorder r = new Recorder();
+        new Compiler.BooleanExpr(v).emit(context, null, r);
+        row(label, PersistentVector.create(r.calls.toArray(new String[0])));
+    }
+
+    static void emitNumberRow(String label, long n, Compiler.C context) {
+        Recorder r = new Recorder();
+        new Compiler.NumberExpr(n).emit(context, new RecObj(r.calls), r);
+        row(label, PersistentVector.create(r.calls.toArray(new String[0])));
+    }
+
+    static void emitKeywordRow(String label, Compiler.C context) {
+        Recorder r = new Recorder();
+        new Compiler.KeywordExpr(Keyword.intern("a")).emit(context, new RecObj(r.calls), r);
+        row(label, PersistentVector.create(r.calls.toArray(new String[0])));
+    }
+
+    static void emitConstantRow(String label, Object v, Compiler.C context) {
+        Recorder r = new Recorder();
+        new Compiler.ConstantExpr(v).emit(context, new RecObj(r.calls), r);
+        row(label, PersistentVector.create(r.calls.toArray(new String[0])));
+    }
+
+    static void emitEmptyRow(String label, Object coll, Compiler.C context) {
+        Recorder r = new Recorder();
+        new Compiler.EmptyExpr(coll).emit(context, null, r);
         row(label, PersistentVector.create(r.calls.toArray(new String[0])));
     }
 
@@ -142,5 +197,18 @@ public final class CompilerAnalyzeRun {
         emitRow("nil-emit-statement", new Compiler.NilExpr(), Compiler.C.STATEMENT);
         emitRow("string-emit-eval", new Compiler.StringExpr("hi"), Compiler.C.EVAL);
         emitRow("string-emit-statement", new Compiler.StringExpr("hi"), Compiler.C.STATEMENT);
+        emitBooleanRow("bool-true-emit-eval", true, Compiler.C.EVAL);
+        emitBooleanRow("bool-true-emit-statement", true, Compiler.C.STATEMENT);
+        emitBooleanRow("bool-false-emit-eval", false, Compiler.C.EVAL);
+        emitNumberRow("number-emit-eval", 1L, Compiler.C.EVAL);
+        emitNumberRow("number-emit-expression", 1L, Compiler.C.EXPRESSION);
+        emitNumberRow("number-emit-statement", 1L, Compiler.C.STATEMENT);
+        emitKeywordRow("keyword-emit-eval", Compiler.C.EVAL);
+        emitKeywordRow("keyword-emit-statement", Compiler.C.STATEMENT);
+        emitConstantRow("constant-emit-eval", 7L, Compiler.C.EVAL);
+        emitEmptyRow("empty-list-emit-eval", PersistentList.EMPTY, Compiler.C.EVAL);
+        emitEmptyRow("empty-vector-emit-statement", PersistentVector.EMPTY, Compiler.C.STATEMENT);
+        emitEmptyRow("empty-map-emit-eval", PersistentArrayMap.EMPTY, Compiler.C.EVAL);
+        emitEmptyRow("empty-set-emit-eval", PersistentHashSet.EMPTY, Compiler.C.EVAL);
     }
 }

@@ -95,3 +95,68 @@ def main : IO Unit := do
     let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
     let cs ← Clj.ARun.asmCalls
     pure (Value.vec (cs.map Value.str)))
+  row "bool-true-emit-eval" (do
+    let e ← CompilerAnalyzeGen.BooleanExpr_new call [Value.bool true]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "bool-true-emit-statement" (do
+    let e ← CompilerAnalyzeGen.BooleanExpr_new call [Value.bool true]
+    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "bool-false-emit-eval" (do
+    let e ← CompilerAnalyzeGen.BooleanExpr_new call [Value.bool false]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "number-emit-eval" (do
+    let e ← CompilerAnalyzeGen.NumberExpr_new call [Value.long 1]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "number-emit-expression" (do
+    let e ← CompilerAnalyzeGen.NumberExpr_new call [Value.long 1]
+    let _ ← call e "emit" [Value.kw "EXPRESSION", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "number-emit-statement" (do
+    let e ← CompilerAnalyzeGen.NumberExpr_new call [Value.long 1]
+    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "keyword-emit-eval" (do
+    let e ← CompilerAnalyzeGen.KeywordExpr_new call [Value.kw "a"]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "keyword-emit-statement" (do
+    let e ← CompilerAnalyzeGen.KeywordExpr_new call [Value.kw "a"]
+    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "constant-emit-eval" (do
+    let e ← CompilerAnalyzeGen.ConstantExpr_new call [Value.long 7]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "empty-list-emit-eval" (do
+    let e ← CompilerAnalyzeGen.EmptyExpr_new call [Value.lst []]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "empty-vector-emit-statement" (do
+    let e ← CompilerAnalyzeGen.EmptyExpr_new call [Value.vec []]
+    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "empty-map-emit-eval" (do
+    let e ← CompilerAnalyzeGen.EmptyExpr_new call [Value.mapv []]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "empty-set-emit-eval" (do
+    let e ← CompilerAnalyzeGen.EmptyExpr_new call [Value.setv []]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))

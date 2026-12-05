@@ -58,18 +58,18 @@ SUITE = {
     "clojure.lang.LispReader.UnmatchedDelimiterReader": {"<init>/0", "invoke/4"},
     "clojure.lang.Compiler.LiteralExpr": {"<init>/0", "eval/0"},
     "clojure.lang.Compiler.NilExpr": {"<init>/0", "val/0", "emit/3"},
-    "clojure.lang.Compiler.BooleanExpr": {"<init>/1", "val/0"},
+    "clojure.lang.Compiler.BooleanExpr": {"<init>/1", "val/0", "emit/3"},
     "clojure.lang.Compiler.StringExpr": {"<init>/1", "val/0", "emit/3"},
-    "clojure.lang.Compiler.EmptyExpr": {"<init>/1", "eval/0"},
-    "clojure.lang.Compiler.KeywordExpr": {"<init>/1", "val/0"},
-    "clojure.lang.Compiler.NumberExpr": {"<init>/1", "val/0", "parse/1"},
+    "clojure.lang.Compiler.EmptyExpr": {"<init>/1", "eval/0", "emit/3"},
+    "clojure.lang.Compiler.KeywordExpr": {"<init>/1", "val/0", "emit/3"},
+    "clojure.lang.Compiler.NumberExpr": {"<init>/1", "val/0", "parse/1", "emit/3"},
     "clojure.lang.Compiler.IfExpr": {"<init>/5", "eval/0"},
     "clojure.lang.Compiler.ListExpr": {"<init>/1", "eval/0"},
     "clojure.lang.Compiler.MapExpr": {"<init>/1", "eval/0", "parse/2"},
     "clojure.lang.Compiler.SetExpr": {"<init>/1", "eval/0", "parse/2"},
     "clojure.lang.Compiler.VectorExpr": {"<init>/1", "eval/0", "parse/2"},
     "clojure.lang.Compiler.BodyExpr": {"<init>/1", "eval/0"},
-    "clojure.lang.Compiler.ConstantExpr": {"<init>/1", "val/0"},
+    "clojure.lang.Compiler.ConstantExpr": {"<init>/1", "val/0", "emit/3"},
     "clojure.lang.Compiler.MetaExpr": {"<init>/2", "eval/0"},
     "clojure.lang.Compiler.InvokeExpr": {"<init>/7", "parse/2", "eval/0"},
     "clojure.lang.Compiler.LocalBinding": {"<init>/6"},
@@ -294,6 +294,18 @@ class Multi:
             return "pure Value.nil"
         if key == "clojure.lang.Compiler/directLinkingKey":
             return 'pure (Value.kw "direct-linking")'
+        if name in ("LIST_TYPE", "EMPTY_LIST_TYPE", "VECTOR_TYPE", "IVECTOR_TYPE", "TUPLE_TYPE",
+                    "HASHMAP_TYPE", "HASHSET_TYPE"):
+            vals = {"LIST_TYPE": "clojure.lang.PersistentList",
+                    "EMPTY_LIST_TYPE": "clojure.lang.PersistentList$EmptyList",
+                    "VECTOR_TYPE": "clojure.lang.PersistentVector",
+                    "IVECTOR_TYPE": "clojure.lang.IPersistentVector",
+                    "TUPLE_TYPE": "clojure.lang.Tuple",
+                    "HASHMAP_TYPE": "clojure.lang.PersistentArrayMap",
+                    "HASHSET_TYPE": "clojure.lang.PersistentHashSet"}
+            return f'pure (Value.str {lq(vals[name])})'
+        if key == "clojure.lang.Compiler/BOOLEAN_OBJECT_TYPE":
+            return 'pure (Value.str "java.lang.Boolean")'
         if key == "clojure.lang.Compiler/specials":
             syms = ["quote", "do", "if", "let*", "loop*", "fn*", "def", "var", "set!", "new",
                     ".", "throw", "try", "monitor-enter", "monitor-exit", "import", "reify",
@@ -415,6 +427,12 @@ class Multi:
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "munge":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"pure {names[0]}"])
+        if kind in ("virtual", "interface") and name == "emitKeyword" and len(args) == 2:
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + ['Clj.ARun.asmInvoke "emitKeyword" []'])
+        if kind in ("virtual", "interface") and name == "emitConstant" and len(args) == 2:
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + ['Clj.ARun.asmInvoke "emitConstant" []'])
         if kind in ("virtual", "interface"):
             recv0 = e.get("recv") or {}
             fld = recv0.get("name") if recv0.get("op") == "name" and recv0.get("kind") == "FIELD" else None
@@ -1379,6 +1397,71 @@ class Multi:
                  '  row "string-emit-statement" (do',
                  '    let e ← ' + ns + '.StringExpr_new call [Value.str "hi"]',
                  '    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "bool-true-emit-eval" (do',
+                 '    let e ← ' + ns + '.BooleanExpr_new call [Value.bool true]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "bool-true-emit-statement" (do',
+                 '    let e ← ' + ns + '.BooleanExpr_new call [Value.bool true]',
+                 '    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "bool-false-emit-eval" (do',
+                 '    let e ← ' + ns + '.BooleanExpr_new call [Value.bool false]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "number-emit-eval" (do',
+                 '    let e ← ' + ns + '.NumberExpr_new call [Value.long 1]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "number-emit-expression" (do',
+                 '    let e ← ' + ns + '.NumberExpr_new call [Value.long 1]',
+                 '    let _ ← call e "emit" [Value.kw "EXPRESSION", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "number-emit-statement" (do',
+                 '    let e ← ' + ns + '.NumberExpr_new call [Value.long 1]',
+                 '    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "keyword-emit-eval" (do',
+                 '    let e ← ' + ns + '.KeywordExpr_new call [Value.kw "a"]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "keyword-emit-statement" (do',
+                 '    let e ← ' + ns + '.KeywordExpr_new call [Value.kw "a"]',
+                 '    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "constant-emit-eval" (do',
+                 '    let e ← ' + ns + '.ConstantExpr_new call [Value.long 7]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "empty-list-emit-eval" (do',
+                 '    let e ← ' + ns + '.EmptyExpr_new call [Value.lst []]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "empty-vector-emit-statement" (do',
+                 '    let e ← ' + ns + '.EmptyExpr_new call [Value.vec []]',
+                 '    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "empty-map-emit-eval" (do',
+                 '    let e ← ' + ns + '.EmptyExpr_new call [Value.mapv []]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "empty-set-emit-eval" (do',
+                 '    let e ← ' + ns + '.EmptyExpr_new call [Value.setv []]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
                  '    let cs ← Clj.ARun.asmCalls',
                  '    pure (Value.vec (cs.map Value.str)))']
         return "\n".join(lines) + "\n"

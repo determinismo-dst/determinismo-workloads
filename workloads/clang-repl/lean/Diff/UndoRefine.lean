@@ -549,6 +549,24 @@ theorem loadOpt_store_ptr_frags (w : World) (b off : Nat) (bl : Block) (v : Val)
   rw [loadOpt_setCells w b off bl _ hb hbl hlive hlen hbound]
   exact loadVal_ptr_frags v hv
 
+/-- A pure load at a pointer depends only on its block's entry. -/
+theorem loadOpt_ptr_congr (w w' : World) (b : Nat) (off : Int) (t : Ty)
+    (h : w'.mem[b]? = w.mem[b]?) : loadOpt w' (.ptr b off) t = loadOpt w (.ptr b off) t := by
+  cases t <;> simp [loadOpt, h]
+
+/-- **A fragment-pointer store in block `b` does not change a load in another block.** -/
+theorem loadOpt_store_ptr_frags_other (w : World) (b off : Nat) (bl : Block) (v : Val)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ (off : Int)) (hbound : off + 8 ≤ bl.cells.size)
+    (hv : (match v with | .ptr 0 _ => False | .int _ => False | _ => True))
+    (b' : Nat) (off' : Int) (t : Ty) (hne : b' ≠ b) :
+    loadOpt (Eval (Cpp.store (.ptr b (off : Int)) .ptr v) w).2 (.ptr b' off') t =
+      loadOpt w (.ptr b' off') t := by
+  rw [eval_store_ptr_frags w b off bl v hb hbl hlive hoff hbound hv]
+  apply loadOpt_ptr_congr
+  rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+  simp [show b ≠ b' by omega]
+
 /-! ## Axiom check -/
 
 #print axioms eval_load_int_of_loadOpt
@@ -559,5 +577,6 @@ theorem loadOpt_store_ptr_frags (w : World) (b off : Nat) (bl : Block) (v : Val)
 #print axioms undoN_append_last
 #print axioms setCellsGo_extract
 #print axioms loadOpt_store_ptr_frags
+#print axioms loadOpt_store_ptr_frags_other
 
 end Diff

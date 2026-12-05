@@ -79,6 +79,8 @@ the searched sequence:
 - `undo_one_ptus`: `Undo(1)` on a state with a user PTU removes the last PTU.
 - `undo_after_error_ptus`: hence **C13 for every failed input**: after the failure,
   `(undo s' 1).1.ptus = s.ptus.dropLast`.
+- `undoN_ptus`, `undo_ptus`: **`Undo(n)` removes exactly the last `n` PTUs for every `n`** when
+  `n` is within the effective size; the remaining list is `s.ptus.take (s.ptus.length - n)`.
 - `parseItems_stmt_error_pending`, `parse_error_pending`, `iparse_error_pending`: a statement
   before a parse error is already in `pending`, and a failed parse preserves it.
 - `undoN_pending`, `undo_pending`: `Undo` never touches `pending`; C14's concrete

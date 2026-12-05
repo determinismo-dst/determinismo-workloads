@@ -68,14 +68,14 @@ SUITE = {
     "clojure.lang.Compiler.MapExpr": {"<init>/1", "eval/0", "parse/2", "emit/3"},
     "clojure.lang.Compiler.SetExpr": {"<init>/1", "eval/0", "parse/2", "emit/3"},
     "clojure.lang.Compiler.VectorExpr": {"<init>/1", "eval/0", "parse/2", "emit/3"},
-    "clojure.lang.Compiler.BodyExpr": {"<init>/1", "eval/0"},
+    "clojure.lang.Compiler.BodyExpr": {"<init>/1", "eval/0", "emit/3"},
     "clojure.lang.Compiler.ConstantExpr": {"<init>/1", "val/0", "emit/3"},
     "clojure.lang.Compiler.MetaExpr": {"<init>/2", "eval/0"},
     "clojure.lang.Compiler.InvokeExpr": {"<init>/7", "parse/2", "eval/0", "emit/3", "emitArgsAndCall/4"},
     "clojure.lang.Compiler.LocalBinding": {"<init>/6"},
     "clojure.lang.Compiler.ObjExpr": {"<init>/1"},
     "clojure.lang.Compiler.FnExpr": {"<init>/1", "parse/3"},
-    "clojure.lang.Compiler.LetExpr": {"<init>/3"},
+    "clojure.lang.Compiler.LetExpr": {"<init>/3", "emit/3", "doEmit/4"},
     "clojure.lang.Compiler.LetExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.MethodExpr": {"emitArgsAsArray/3"},
     "clojure.lang.Compiler.ObjMethod": {"<init>/2"},
@@ -445,6 +445,10 @@ class Multi:
             binds, names = self.bind_args(args, env, ci)
             pairs = [f"({names[i]}, {names[i+1]})" for i in range(0, len(names) - 1, 2)]
             return do_block(binds + [f"pure (Value.mapv [{', '.join(pairs)}])"])
+        if owner == "clojure.lang.Compiler.HostExpr" and name == "maybeClass":
+            return "pure Value.nil"
+        if owner == "clojure.lang.Compiler.FISupport" and name == "maybeEmitFIAdapter":
+            return "pure (Value.bool false)"
         if owner == "java.lang.Math" and name in ("min", "max"):
             binds, names = self.bind_args(args, env, ci)
             fn = "Clj.minV" if name == "min" else "Clj.maxV"
@@ -599,6 +603,20 @@ class Multi:
             if name in ("getNamespace", "getName") and len(args) == 0:
                 fld = "ns" if name == "getNamespace" else "name"
                 return do_block([f"let r ← ({target})", f"pure (Clj.symbolField r {lq(fld)})"])
+            if owner == "java.util.HashMap" and name == "put" and len(args) == 2:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.assocV r {names[0]} {names[1]}"])
+            if owner == "java.util.HashMap" and name == "get" and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.getV r {names[0]}"])
+            if name == "endsWith" and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [
+                    "let s := Clj.valueString r", f"let t := Clj.valueString {names[0]}",
+                    "pure (Value.bool (s.endsWith t))"])
+            if owner == "clojure.asm.Type" and name == "getOpcode" and len(args) == 1:
+                return do_block([f"let r ← ({target})", "let t := Clj.valueString r",
+                                 'pure (if t == "java.lang.Object" then Value.str "ASTORE" else Value.str "ISTORE")'])
             if owner == "clojure.lang.Namespace" and name in ("getMapping", "findInternedVar") and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.nsGetMappingV r {names[0]}"])
@@ -649,7 +667,8 @@ class Multi:
             if name == "cons" and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.conjV r {names[0]}"])
-            if name == "seq" and len(args) == 0 and owner == "clojure.lang.Seqable" \
+            if name == "seq" and len(args) == 0 and owner in (
+                    "clojure.lang.Seqable", "clojure.lang.IPersistentVector", "clojure.lang.PersistentVector") \
                and (e.get("recv") or {}).get("type") in ("clojure.lang.IPersistentVector",
                                                           "clojure.lang.PersistentVector") \
                and self.class_info("clojure.lang.PersistentVector") is None:
@@ -738,7 +757,7 @@ class Multi:
         cls = e["class"]
         if cls == "java.util.ArrayList":
             return "pure (Value.vec [])"
-        if cls == "java.util.IdentityHashMap":
+        if cls in ("java.util.IdentityHashMap", "java.util.HashMap"):
             return "pure (Value.mapv [])"
         if cls == "clojure.asm.commons.Method":
             binds, names = self.bind_args(e.get("args", []), env, ci)
@@ -1497,6 +1516,31 @@ class Multi:
                  '    let _ ← Clj.ARun.addMacro "my-macro" (Value.long 42)',
                  '    let v ← ' + ns + '.Compiler_resolve call [Value.sym "my-macro"]',
                  '    pure (Clj.classOfV v))',
+                 '  row "body-emit-eval" (do',
+                 '    let a ← ' + ns + '.StringExpr_new call [Value.str "a"]',
+                 '    let b ← ' + ns + '.StringExpr_new call [Value.str "b"]',
+                 '    let e ← ' + ns + '.BodyExpr_new call [Value.vec [a, b]]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "body-emit-statement" (do',
+                 '    let a ← ' + ns + '.StringExpr_new call [Value.str "a"]',
+                 '    let b ← ' + ns + '.StringExpr_new call [Value.str "b"]',
+                 '    let e ← ' + ns + '.BodyExpr_new call [Value.vec [a, b]]',
+                 '    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "let-emit-eval" (do',
+                 '    let n ← ' + ns + '.ConstantExpr_new call [Value.str "v"]',
+                 '    let symv := Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "x")]',
+                 '    let lbr ← ' + ns + '.LocalBinding_new call [Value.long 1, symv, Value.nil, n, Value.bool false, Value.nil]',
+                 '    let lbr ← Clj.jset lbr "canBeCleared" (Value.bool true)',
+                 '    let bi ← ' + ns + '.BindingInit_new call [lbr, n]',
+                 '    let body ← ' + ns + '.StringExpr_new call [Value.str "b"]',
+                 '    let e ← ' + ns + '.LetExpr_new call [Value.vec [bi], body, Value.bool false]',
+                 '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
                  '  row "nil-emit-eval" (do',
                  '    let e ← ' + ns + '.NilExpr_new call []',
                  '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',

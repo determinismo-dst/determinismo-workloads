@@ -86,6 +86,31 @@ def main : IO Unit := do
     let _ ← Clj.ARun.addMacro "my-macro" (Value.long 42)
     let v ← CompilerAnalyzeGen.Compiler_resolve call [Value.sym "my-macro"]
     pure (Clj.classOfV v))
+  row "body-emit-eval" (do
+    let a ← CompilerAnalyzeGen.StringExpr_new call [Value.str "a"]
+    let b ← CompilerAnalyzeGen.StringExpr_new call [Value.str "b"]
+    let e ← CompilerAnalyzeGen.BodyExpr_new call [Value.vec [a, b]]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "body-emit-statement" (do
+    let a ← CompilerAnalyzeGen.StringExpr_new call [Value.str "a"]
+    let b ← CompilerAnalyzeGen.StringExpr_new call [Value.str "b"]
+    let e ← CompilerAnalyzeGen.BodyExpr_new call [Value.vec [a, b]]
+    let _ ← call e "emit" [Value.kw "STATEMENT", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "let-emit-eval" (do
+    let n ← CompilerAnalyzeGen.ConstantExpr_new call [Value.str "v"]
+    let symv := Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "x")]
+    let lbr ← CompilerAnalyzeGen.LocalBinding_new call [Value.long 1, symv, Value.nil, n, Value.bool false, Value.nil]
+    let lbr ← Clj.jset lbr "canBeCleared" (Value.bool true)
+    let bi ← CompilerAnalyzeGen.BindingInit_new call [lbr, n]
+    let body ← CompilerAnalyzeGen.StringExpr_new call [Value.str "b"]
+    let e ← CompilerAnalyzeGen.LetExpr_new call [Value.vec [bi], body, Value.bool false]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
   row "nil-emit-eval" (do
     let e ← CompilerAnalyzeGen.NilExpr_new call []
     let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]

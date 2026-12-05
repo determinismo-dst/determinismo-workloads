@@ -30,6 +30,7 @@ public final class CompilerAnalyzeRun {
         if (opcode == Opcodes.ACONST_NULL) return "ACONST_NULL";
         if (opcode == Opcodes.POP) return "POP";
         if (opcode == Opcodes.IF_ACMPEQ) return "IF_ACMPEQ";
+        if (opcode == Opcodes.ASTORE) return "ASTORE";
         return Integer.toString(opcode);
     }
 
@@ -132,6 +133,18 @@ public final class CompilerAnalyzeRun {
         @Override
         public void invokeInterface(Type owner, Method method) {
             calls.add("invokeInterface " + owner.getClassName() + " " + method.getName());
+        }
+
+        @Override
+        public void visitVarInsn(int opcode, int var) {
+            calls.add("visitVarInsn " + opcodeName(opcode) + " " + var);
+        }
+
+        @Override
+        public void visitLocalVariable(String name, String descriptor, String signature,
+                                       Label start, Label end, int index) {
+            calls.add("visitLocalVariable " + name + " " + descriptor + " "
+                    + (signature == null ? "nil" : signature) + " nil nil " + index);
         }
     }
 
@@ -281,6 +294,17 @@ public final class CompilerAnalyzeRun {
         analyzeClass("letfn-class", "(letfn* [f (fn* [] 42)] (f))");
         analyze("user-macro", "(my-macro 1)");
         resolveRow("resolve-class", "my-macro");
+        Compiler.Expr bodyExpr = new Compiler.BodyExpr(PersistentVector.create(
+                new Compiler.StringExpr("a"), new Compiler.StringExpr("b")));
+        emitRow("body-emit-eval", bodyExpr, Compiler.C.EVAL);
+        emitRow("body-emit-statement", bodyExpr, Compiler.C.STATEMENT);
+        Compiler.Expr letInit = new Compiler.ConstantExpr("v");
+        Compiler.LocalBinding letLb = new Compiler.LocalBinding(
+                1, Symbol.intern("x"), null, letInit, false, null);
+        Compiler.Expr letExpr = new Compiler.LetExpr(
+                PersistentVector.create(new Compiler.BindingInit(letLb, letInit)),
+                new Compiler.StringExpr("b"), false);
+        emitRow("let-emit-eval", letExpr, Compiler.C.EVAL);
         emitRow("nil-emit-eval", new Compiler.NilExpr(), Compiler.C.EVAL);
         emitRow("nil-emit-statement", new Compiler.NilExpr(), Compiler.C.STATEMENT);
         emitRow("string-emit-eval", new Compiler.StringExpr("hi"), Compiler.C.EVAL);

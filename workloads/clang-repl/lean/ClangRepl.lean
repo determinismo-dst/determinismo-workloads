@@ -9,3 +9,4 @@ import ClangRepl.RuntimeProps
 import ClangRepl.BraceHang
 import ClangRepl.TopLevelReturn
 import ClangRepl.NamespaceRecovery
+import ClangRepl.ModuleDecl

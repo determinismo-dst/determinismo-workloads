@@ -15,10 +15,10 @@ import sys
 from cases import CASES
 
 
-def run(binary, lines, timeout=120):
+def run(binary, lines, timeout=120, args=None):
     try:
-        p = subprocess.run([binary], input="\n".join(lines) + "\n%quit\n", capture_output=True,
-                           text=True, errors="replace", timeout=timeout)
+        p = subprocess.run([binary] + (args or []), input="\n".join(lines) + "\n%quit\n",
+                           capture_output=True, text=True, errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired as e:
         # A hang is a result too: no exit code, with whatever was written so far.
         out = e.stdout or ""
@@ -42,8 +42,9 @@ def main():
         if only and c["name"] not in only:
             continue
         timeout = c.get("timeout", 120)
-        out, err, rc = run(binary, c["lines"], timeout)
-        cout, cerr, crc = run(binary, c["control"], timeout)
+        args = c.get("args", [])
+        out, err, rc = run(binary, c["lines"], timeout, args)
+        cout, cerr, crc = run(binary, c["control"], timeout, args)
         ok = c["expect"](out, err, rc)
         cok = c.get("control_expect", c["expect"])(cout, cerr, crc)
         verdict = "CONTROL FAILED" if not cok else ("NOT REPRODUCED" if ok else "CONFIRMED")

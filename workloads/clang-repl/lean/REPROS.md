@@ -242,6 +242,25 @@ Seen: SIGSEGV (exit -11; stack in `Sema::forRedeclarationInCurContext` from
 `Sema::HandleDeclarator`), no diagnostic, no stdout. Expected: a diagnostic and `(int) 1`.
 Control: `namespace N { 42 }` → diagnostic, then `(int) 1`, exit 0.
 
+- [ ] **C30: every incremental PTU is an included file, so `export module M;` is rejected**
+  `Preprocessor::EnterSourceFileWithLexer` pushes the current lexer onto `IncludeMacroStack`
+  whenever a new file is entered while one is current. `IncrementalParser::Parse` enters each
+  PTU while the previous one is still at `annot_repl_input_end`, so the stack is never empty;
+  even the first PTU is entered on top of `<<< inputs >>>`. `PPDirectives.cpp:4452` then rejects
+  a module declaration whenever the stack is non-empty. A real main file (empty stack) accepts
+  the same line. A second module-purview PTU also emits `__ZGIW1M`, producing a duplicate
+  symbol.
+
+```
+export module M;
+1
+```
+
+With `-Xcc -std=c++20`: seen `input_line_1:1:8: error: module declaration must not come from
+an #include directive`, then `(int) 1`, exit 0. Expected: the declaration is accepted, then
+`(int) 1`. Native control: `clang++ -std=c++20 -fsyntax-only` on a file containing
+`export module M;` succeeds.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

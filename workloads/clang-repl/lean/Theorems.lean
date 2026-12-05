@@ -264,3 +264,8 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.NamespaceRecovery.ns_decl_ok
 #print axioms ClangRepl.NamespaceRecovery.stmt_has_no_context
 #print axioms ClangRepl.NamespaceRecovery.ns_stmt_line_action
+#print axioms ClangRepl.ModuleDecl.ptu_include_stack_nonempty
+#print axioms ClangRepl.ModuleDecl.module_rejected_in_ptu
+#print axioms ClangRepl.ModuleDecl.first_ptu_rejects
+#print axioms ClangRepl.ModuleDecl.module_allowed_in_main
+#print axioms ClangRepl.ModuleDecl.module_line_action

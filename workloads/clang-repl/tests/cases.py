@@ -336,6 +336,24 @@ CASES = [
         "expected": "the invalid namespace statement is diagnosed and the next input prints `(int) 1`",
     },
     {
+        "name": "module-declaration-rejected-as-include",
+        "theorem": "ClangRepl.ModuleDecl.module_rejected_in_ptu",
+        "doc": "With `-std=c++20`, `export module M;` is rejected as a module declaration from an "
+               "`#include`. Every incremental input is entered while the previous lexer is still "
+               "current, so `Preprocessor::EnterSourceFileWithLexer` pushes it onto "
+               "`IncludeMacroStack`; `PPDirectives.cpp:4452` rejects the module declaration "
+               "whenever that stack is non-empty. A real main file (empty stack) accepts the "
+               "same line. A later module-purview PTU also emits `__ZGIW1M` again, so the JIT "
+               "reports a duplicate.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ["export module M;", "1"],
+        "control": ["int x = 1;", "x", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "must not come from an #include" not in err
+                    and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "`export module M;` is accepted (no include-directive error) and the next input prints `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

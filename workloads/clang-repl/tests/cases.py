@@ -121,6 +121,19 @@ CASES = [
         "expected": "a `char16_t` value prints, then `(int) 1`",
     },
     {
+        "name": "undo-global-destructor-crash",
+        "theorem": "ClangRepl.Session.undo_global_destructor",
+        "doc": "Undo pops the PTU and removes its module, but the global object's destructor "
+               "registration survives; at interpreter destruction the removed JIT code is called "
+               "(SIGSEGV in Interpreter::~Interpreter). A trivial destructor (struct S { int x; }) "
+               "does not crash.",
+        "lines": ["struct S { ~S() {} }; S s;", "%undo", "1"],
+        "control": ["struct S { ~S() {} }; S s;", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the REPL survives and prints `(int) 1`",
+    },
+    {
         "name": "uncaught-throw-aborts-repl",
         "theorem": "ClangRepl.Session.uncaught_throw_aborts",
         "doc": "A top-level `throw` with no handler terminates the process through libc++abi "

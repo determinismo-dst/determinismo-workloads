@@ -51,6 +51,21 @@ failed input's pending module is `Diff/Seam.lean` `c14_generated_pending_kept`.
 
 ## Crashes
 
+- [ ] **C20: `%undo` after a global object with a non-trivial destructor crashes at exit**
+  `Undo` removes the PTU's module (Interpreter.cpp 667-691) but the global object's destructor
+  registration survives; at `Interpreter::~Interpreter` the removed JIT code is called (SIGSEGV).
+  An empty user-provided destructor is enough; a trivial `struct S { int x; }` does not crash.
+
+```
+struct S { ~S() {} }; S s;
+%undo
+1
+```
+
+Seen: SIGSEGV, no `(int) 1`. Expected: the REPL survives and prints `(int) 1` (whether the
+destructor runs at undo or is discarded). Control: the same declaration without `%undo` exits 0
+and prints `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -113,6 +113,10 @@ name = "compiler-analyze-model"
 root = "MainCompilerAnalyze"
 
 [[lean_exe]]
+name = "runtime-model"
+root = "MainRuntime"
+
+[[lean_exe]]
 name = "bytecode-model"
 root = "MainBytecode"
 

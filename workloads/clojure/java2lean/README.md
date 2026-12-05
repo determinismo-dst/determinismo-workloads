@@ -162,8 +162,11 @@ analyzer/`javaCall` run in `ARun`. `METHOD`/`LOCAL_ENV`/`NEXT_LOCAL_NUM`, `regis
 let/parameter analysis goes through the state path, and evaluation now runs from the analyzed
 AST with local frames. A first real-bytecode path is `Clj/Bytecode.lean`: it emits a valid
 `clj/lean/Lit.class` whose static `value()` returns nil, a long or a string, and
-`tests/bytecode_diff.py` loads and runs those classes on the JVM (3/3). The rest of codegen/ASM
-remains next.
+`tests/bytecode_diff.py` loads and runs those classes on the JVM (3/3). The runtime model now
+matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEntry`/
+`PersistentArrayMap`, and dynamic-binding push/pop; `tests/runtime_diff.py` checks 44 core
+operations against the JVM (44/44), and `Clj/RuntimeProofs.lean` proves 37 corresponding laws.
+The rest of codegen/ASM remains next.
 
 ## Not yet
 

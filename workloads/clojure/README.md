@@ -37,9 +37,15 @@ translated code and the same cases on real Clojure and compares them.
   simple function/let forms and `((fn* [] 42))`/`(let* [x 1] x)` and parameterized/nested
   function/let forms analyze through the `ARun`/`CState` local-frame path and evaluate from the
   analyzed AST through `ExprEval`'s explicit `LocalBinding` frames; `macroexpand1`/`macroexpand`
-  (special forms), monitor/throw parsers and the first `emit` methods (recorded ASM calls) bring
-  the analyzer differential to 80/80 against the JVM; a real class-file encoder assembles and
-  runs nil/long/string methods on the JVM (3/3).
+  (special forms), monitor/throw parsers, `LetFnExpr` and `TryExpr` catches, and the first `emit`
+  methods (recorded ASM calls) bring the analyzer differential to 82/82 against the JVM; a real
+  class-file encoder assembles and runs nil/long/string methods on the JVM (3/3).
+- The runtime model was corrected to real JVM behavior, not documented divergences: strings are
+  UTF-16 code-unit sequences (`(count "😀")` = 2), string seqs yield `Character` objects, vector
+  `assoc`, list `get`, `MapEntry`/`PersistentArrayMap` lookup and update, `keys`/`vals` on empty
+  maps, and dynamic-binding push/pop now match Clojure. `tests/runtime_diff.py` compares 44 core
+  operations directly with the JVM (44/44), and 37 kernel-checked real-world laws in
+  `Clj/RuntimeProofs.lean` pin the corrected behavior.
 - The first reader layer (`Clj/Reader.lean`) reads a 32-form corpus (strings, longs, symbols,
   keywords, lists, vectors, maps, sets, quote, deref, comments/discard) and agrees with
   `clojure.lang.LispReader` on all 22; syntax quote, regex, characters and I/O are not modelled

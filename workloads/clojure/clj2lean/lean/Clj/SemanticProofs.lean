@@ -254,18 +254,21 @@ theorem varGet_binding_shadows_root (w : World) (v : Value) (k : String) (b : Va
 
 theorem varGet_pushBindings (w : World) (v : Value) (k : String) (b : Value)
     (pairs : List (String × Value)) (hk : varKey? v = some k) (hb : wfind? pairs k = some b) :
-    varGet { w with bindings := pairs } v = .ok b := by
-  unfold varGet
+    varGet (pushBindings w pairs) v = .ok b := by
+  unfold varGet pushBindings
   simp [hk, hb]
   rfl
 
 theorem varGetRoot_bindings_irrelevant (w : World) (v : Value) (pairs : List (String × Value)) :
     varGetRoot { w with bindings := pairs } v = varGetRoot w v := rfl
 
-theorem varGet_popBindings (w : World) (v : Value) (k : String) (hk : varKey? v = some k) :
-    varGet (popBindings w) v = varGetRoot w v := by
-  unfold varGet popBindings
-  simp [hk, wfind?, varGetRoot_bindings_irrelevant]
+/-- Popping a frame pushed on top of `w` restores exactly `w`, so Var reads see the previous
+bindings again (and the root when `w` had none). -/
+theorem varGet_popBindings (w : World) (pairs : List (String × Value)) (v : Value) :
+    varGet (popBindings (pushBindings w pairs)) v = varGet w v := by
+  have h : popBindings (pushBindings w pairs) = w := by
+    simp [pushBindings, popBindings]
+  rw [h]
 
 /-! ## Runtime primitives -/
 

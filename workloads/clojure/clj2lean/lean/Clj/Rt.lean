@@ -397,37 +397,140 @@ def gte (a b : Value) : Run Value := do
   let y ← asLongAt "gte" b
   pure (.bool (x ≥ y))
 
+/-- A real Clojure `MapEntry` (translated fields `_key`/`_val`) behaves as a two-element
+vector. `mapEntryPair?` accepts both representations. -/
+def mapEntryPair? : Value → Option (Value × Value)
+  | .vec [k, v] => some (k, v)
+  | .lst [k, v] => some (k, v)
+  | .jobj "clojure.lang.MapEntry" fs =>
+      match fs.find? (fun (n, _) => n == "_key"),
+            fs.find? (fun (n, _) => n == "_val") with
+      | some (_, k), some (_, v) => some (k, v)
+      | _, _ => none
+  | _ => none
+
+def mapEntryValue (k v : Value) : Value :=
+  .jobj "clojure.lang.MapEntry" [("_key", k), ("_val", v)]
+
+def pairUp : List Value → List (Value × Value)
+  | k :: v :: rest => (k, v) :: pairUp rest
+  | _ => []
+
+def flattenPairs (xs : List (Value × Value)) : List Value :=
+  xs.foldr (fun (k, v) acc => k :: v :: acc) []
+
+def pamPairsFs (fs : List (String × Value)) : Option (List (Value × Value)) :=
+  match fs.find? (fun (n, _) => n == "array") with
+  | some (_, .jarray xs) => some (pairUp xs)
+  | _ => none
+
+def pamPairs? : Value → Option (List (Value × Value))
+  | .jobj "clojure.lang.PersistentArrayMap" fs => pamPairsFs fs
+  | _ => none
+
+/-- Rebuild a map after an update, preserving whether it is a native map or a translated
+`PersistentArrayMap` object. -/
+def withMapPairs (orig : Value) (xs : List (Value × Value)) : Value :=
+  match orig with
+  | .mapv _ => .mapv xs
+  | .jobj cls fs =>
+      match fs.findIdx? (fun (n, _) => n == "array") with
+      | some i => .jobj cls (fs.set i ("array", .jarray (flattenPairs xs)))
+      | none => .jobj cls (fs ++ [("array", .jarray (flattenPairs xs))])
+  | _ => .mapv xs
+
 /-! ## Equality
 
 Clojure's `=`: numbers of different kinds are not equal (`(= 1 1.0)` is false), sequential
 collections compare elementwise across vector/list, sets and maps compare by membership. This
 is the subset the first slice observes. -/
 
-partial def equiv (a b : Value) : Bool :=
-  match a, b with
-  | .nil, .nil => true
-  | .bool x, .bool y => x == y
-  | .long x, .long y => x == y
-  | .double x, .double y => x == y
-  | .str x, .str y => x == y
-  | .kw x, .kw y => x == y
-  | .sym x, .sym y => x == y
-  | .vec xs, .vec ys => xs.length == ys.length && (xs.zip ys).all (fun (x, y) => equiv x y)
-  | .vec xs, .lst ys => xs.length == ys.length && (xs.zip ys).all (fun (x, y) => equiv x y)
-  | .lst xs, .vec ys => xs.length == ys.length && (xs.zip ys).all (fun (x, y) => equiv x y)
-  | .lst xs, .lst ys => xs.length == ys.length && (xs.zip ys).all (fun (x, y) => equiv x y)
-  | .setv xs, .setv ys =>
-      xs.length == ys.length && xs.all (fun x => ys.any (fun y => equiv x y))
-  | .mapv xs, .mapv ys =>
-      xs.length == ys.length && xs.all (fun (k, v) =>
-        match ys.find? (fun (k', _) => equiv k k') with
-        | some (_, v') => equiv v v'
-        | none => false)
-  | .closure x ex, .closure y ey => x == y && ex.length == ey.length && (ex.zip ey).all (fun (a, b) => equiv a b)
-  | .jobj c xs, .jobj d ys =>
-      c == d && xs.length == ys.length &&
-      (xs.zip ys).all (fun ((n1, v1), (n2, v2)) => n1 == n2 && equiv v1 v2)
-  | _, _ => false
+/-- Fueled equality. Clojure equality can compare nested collections, so a small fuel counter
+keeps the definition total and computable in the kernel (and therefore usable by proofs). -/
+def equivFuel : Nat → Value → Value → Bool
+  | 0, _, _ => false
+  | n + 1, a, b =>
+      match a, b with
+      | .nil, .nil => true
+      | .bool x, .bool y => x == y
+      | .long x, .long y => x == y
+      | .double x, .double y => x == y
+      | .str x, .str y => x == y
+      | .kw x, .kw y => x == y
+      | .sym x, .sym y => x == y
+      | .vec xs, .vec ys => xs.length == ys.length && (xs.zip ys).all (fun (x, y) => equivFuel n x y)
+      | .vec xs, .lst ys => xs.length == ys.length && (xs.zip ys).all (fun (x, y) => equivFuel n x y)
+      | .lst xs, .vec ys => xs.length == ys.length && (xs.zip ys).all (fun (x, y) => equivFuel n x y)
+      | .lst xs, .lst ys => xs.length == ys.length && (xs.zip ys).all (fun (x, y) => equivFuel n x y)
+      | .setv xs, .setv ys =>
+          xs.length == ys.length &&
+            xs.all (fun x => ys.any (fun y => equivFuel n x y))
+      | .mapv xs, .mapv ys =>
+          xs.length == ys.length && xs.all (fun (k, v) =>
+            match ys.find? (fun (k', _) => equivFuel n k k') with
+            | some (_, v') => equivFuel n v v'
+            | none => false)
+      | .closure x ex, .closure y ey =>
+          x == y && ex.length == ey.length && (ex.zip ey).all (fun (a, b) => equivFuel n a b)
+      | .jobj "clojure.lang.MapEntry" fs, .vec ys =>
+          match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs) with
+          | some (k, v) =>
+              match ys with
+              | [a, b] => equivFuel n k a && equivFuel n v b
+              | _ => false
+          | none => false
+      | .vec xs, .jobj "clojure.lang.MapEntry" fs =>
+          match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs) with
+          | some (k, v) =>
+              match xs with
+              | [a, b] => equivFuel n a k && equivFuel n b v
+              | _ => false
+          | none => false
+      | .jobj "clojure.lang.MapEntry" fs, .lst ys =>
+          match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs) with
+          | some (k, v) =>
+              match ys with
+              | [a, b] => equivFuel n k a && equivFuel n v b
+              | _ => false
+          | none => false
+      | .lst xs, .jobj "clojure.lang.MapEntry" fs =>
+          match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs) with
+          | some (k, v) =>
+              match xs with
+              | [a, b] => equivFuel n a k && equivFuel n b v
+              | _ => false
+          | none => false
+      | .jobj "clojure.lang.PersistentArrayMap" fs, .jobj "clojure.lang.PersistentArrayMap" gs =>
+          match pamPairsFs fs, pamPairsFs gs with
+          | some xs, some ys =>
+              xs.length == ys.length && xs.all (fun (k, v) =>
+                match ys.find? (fun (k', _) => equivFuel n k k') with
+                | some (_, v') => equivFuel n v v'
+                | none => false)
+          | _, _ => false
+      | .mapv xs, .jobj "clojure.lang.PersistentArrayMap" fs =>
+          match pamPairsFs fs with
+          | some ys =>
+              xs.length == ys.length && xs.all (fun (k, v) =>
+                match ys.find? (fun (k', _) => equivFuel n k k') with
+                | some (_, v') => equivFuel n v v'
+                | none => false)
+          | none => false
+      | .jobj "clojure.lang.PersistentArrayMap" fs, .mapv ys =>
+          match pamPairsFs fs with
+          | some xs =>
+              xs.length == ys.length && xs.all (fun (k, v) =>
+                match ys.find? (fun (k', _) => equivFuel n k k') with
+                | some (_, v') => equivFuel n v v'
+                | none => false)
+          | none => false
+      | .jobj c xs, .jobj d ys =>
+          c == d && xs.length == ys.length &&
+          (xs.zip ys).all (fun ((n1, v1), (n2, v2)) => n1 == n2 && equivFuel n v1 v2)
+      | _, _ => false
+
+/-- Clojure `=`. -/
+def equiv (a b : Value) : Bool := equivFuel 1000000 a b
 
 def equivV (a b : Value) : Run Value := pure (.bool (equiv a b))
 
@@ -506,14 +609,25 @@ def identicalV (a b : Value) : Bool :=
 
 /-! ## Sequences and collections -/
 
+def charValue' (n : Nat) : Value :=
+  .jobj "java.lang.Character" [("value", .long (n : Int))]
+
 def seqList : Value → Run (List Value)
   | .nil => pure []
   | .vec xs => pure xs
   | .lst xs => pure xs
   | .setv xs => pure xs
-  | .mapv xs => pure (xs.map (fun (k, v) => .vec [k, v]))
+  | .mapv xs => pure (xs.map (fun (k, v) => mapEntryValue k v))
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs => pure (xs.map (fun (k, v) => mapEntryValue k v))
+      | none => .error (.type "PersistentArrayMap seq")
+  | .jobj "clojure.lang.MapEntry" fs =>
+      match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs) with
+      | some (k, v) => pure [k, v]
+      | none => .error (.type "MapEntry seq")
   | .jarray xs => pure xs
-  | .str s => pure (s.toList.map (fun c => .long c.toNat))
+  | .str s => pure ((utf16Units s).map (fun u => charValue' u))
   | _ => .error (.type "expected a sequential collection")
 
 def countV : Value → Run Value
@@ -523,7 +637,12 @@ def countV : Value → Run Value
   | .setv xs => pure (.long xs.length)
   | .mapv xs => pure (.long xs.length)
   | .jarray xs => pure (.long xs.length)
-  | .str s => pure (.long s.length)
+  | .str s => pure (.long (utf16Units s).length)
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs => pure (.long xs.length)
+      | none => .error (.type "PersistentArrayMap count")
+  | .jobj "clojure.lang.MapEntry" _ => pure (.long 2)
   | _ => .error (.type "count")
 
 partial def javaCountV : Value → Run Value
@@ -552,8 +671,19 @@ def firstV : Value → Run Value
   | .setv (x :: _) => pure x
   | .mapv ((k, v) :: _) => pure (.vec [k, v])
   | .jarray (x :: _) => pure x
-  | .str "" => pure .nil
-  | .str s => pure (.long s.front.toNat)
+  | .str s =>
+      match utf16Units s with
+      | [] => pure .nil
+      | u :: _ => pure (charValue' u)
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some ((k, v) :: _) => pure (mapEntryValue k v)
+      | some [] => pure .nil
+      | none => .error (.type "PersistentArrayMap first")
+  | .jobj "clojure.lang.MapEntry" fs =>
+      match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs) with
+      | some (k, _) => pure k
+      | none => .error (.type "MapEntry first")
   | .jobj "clojure.lang.PersistentList" fs =>
       pure ((fs.find? (fun (n, _) => n == "_first")).map (fun (_, v) => v) |>.getD Value.nil)
   | .jobj "clojure.lang.Cons" fs =>
@@ -569,9 +699,21 @@ def restV : Value → Run Value
   | .lst (_ :: xs) => pure (.lst xs)
   | .setv [] => pure (.lst [])
   | .setv (_ :: xs) => pure (.lst xs)
-  | .mapv xs => pure (.lst (xs.map (fun (k, v) => .vec [k, v])))
+  | .mapv xs => pure (.lst ((xs.drop 1).map (fun (k, v) => mapEntryValue k v)))
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs => pure (.lst ((xs.drop 1).map (fun (k, v) => mapEntryValue k v)))
+      | none => .error (.type "PersistentArrayMap rest")
+  | .jobj "clojure.lang.MapEntry" fs =>
+      match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs) with
+      | some (_, v) => pure (.lst [v])
+      | none => .error (.type "MapEntry rest")
   | .jarray [] => pure (.lst [])
   | .jarray (_ :: xs) => pure (.lst xs)
+  | .str s =>
+      match utf16Units s with
+      | [] => pure (.lst [])
+      | _ :: xs => pure (.lst (xs.map (fun u => charValue' u)))
   | _ => .error (.type "rest")
 
 def nextV : Value → Run Value
@@ -593,6 +735,27 @@ def nextV : Value → Run Value
   | .lst (_ :: xs) => if xs.isEmpty then pure .nil else pure (.lst xs)
   | .setv [] => pure .nil
   | .setv (_ :: xs) => if xs.isEmpty then pure .nil else pure (.lst xs)
+  | .jarray [] => pure .nil
+  | .jarray (_ :: xs) => if xs.isEmpty then pure .nil else pure (.lst xs)
+  | .str s =>
+      match utf16Units s with
+      | [] => pure .nil
+      | _ :: [] => pure .nil
+      | _ :: x :: xs => pure (.lst ((x :: xs).map (fun u => charValue' u)))
+  | .mapv [] => pure .nil
+  | .mapv (_ :: xs) =>
+      if xs.isEmpty then pure .nil else pure (.lst (xs.map (fun (k, v) => mapEntryValue k v)))
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some [] => pure .nil
+      | some (_ :: xs) =>
+          if xs.isEmpty then pure .nil
+          else pure (.lst (xs.map (fun (k, v) => mapEntryValue k v)))
+      | none => .error (.type "PersistentArrayMap next")
+  | .jobj "clojure.lang.MapEntry" fs =>
+      match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs) with
+      | some (_, v) => pure (.lst [v])
+      | none => .error (.type "MapEntry next")
   | _ => .error (.type "next")
 
 def secondV (v : Value) : Run Value := do
@@ -623,21 +786,37 @@ def conjV (coll x : Value) : Run Value :=
   | .jarray xs => pure (.jarray (xs ++ [x]))
   | .setv xs => if xs.any (fun y => equiv x y) then pure (.setv xs) else pure (.setv (xs ++ [x]))
   | .mapv xs =>
-      match x with
-      | .vec [.long k, v] => pure (.mapv (xs ++ [(.long k, v)]))
-      | .vec [k, v] => pure (.mapv (xs ++ [(k, v)]))
-      | _ => .error (.type "conj on a map expects an entry")
+      match mapEntryPair? x with
+      | some (k, v) =>
+          match xs.findIdx? (fun (k', _) => equiv k k') with
+          | some i => pure (.mapv (xs.set i (k, v)))
+          | none => pure (.mapv (xs ++ [(k, v)]))
+      | none => .error (.type "conj on a map expects an entry")
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs, mapEntryPair? x with
+      | some xs, some (k, v) =>
+          match xs.findIdx? (fun (k', _) => equiv k k') with
+          | some i => pure (withMapPairs coll (xs.set i (k, v)))
+          | none => pure (withMapPairs coll (xs ++ [(k, v)]))
+      | some _, none => .error (.type "conj on a map expects an entry")
+      | none, _ => .error (.type "PersistentArrayMap conj")
   | _ => .error (.type "conj")
 
-def nthV (coll i : Value) : Run Value := do
-  let n ← asLong i
-  let xs ← seqList coll
-  if n < 0 || n ≥ (xs.length : Int) then .error (.bounds "nth") else pure (xs.getD n.toNat .nil)
+def nthV (coll i : Value) : Run Value :=
+  match coll with
+  | .nil => pure .nil
+  | _ => do
+      let n ← asLong i
+      let xs ← seqList coll
+      if n < 0 || n ≥ (xs.length : Int) then .error (.bounds "nth") else pure (xs.getD n.toNat .nil)
 
-def nthOrV (coll i default : Value) : Run Value := do
-  let n ← asLong i
-  let xs ← seqList coll
-  if n < 0 || n ≥ (xs.length : Int) then pure default else pure (xs.getD n.toNat default)
+def nthOrV (coll i default : Value) : Run Value :=
+  match coll with
+  | .nil => pure default
+  | _ => do
+      let n ← asLong i
+      let xs ← seqList coll
+      if n < 0 || n ≥ (xs.length : Int) then pure default else pure (xs.getD n.toNat default)
 
 /-! ## Higher-order kernel
 
@@ -686,6 +865,10 @@ def containsV (coll k : Value) : Run Value :=
       | .long n => pure (.bool (n >= 0 && n < (xs.length : Int)))
       | _ => pure (.bool false)
   | .mapv xs => pure (.bool (xs.any (fun (kk, _) => equiv kk k)))
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs => pure (.bool (xs.any (fun (kk, _) => equiv kk k)))
+      | none => .error (.type "PersistentArrayMap contains?")
   | .jarray xs => match k with | .long n => pure (.bool (n >= 0 && n < (xs.length : Int))) | _ => pure (.bool false)
   | _ => .error (.type "contains?")
 
@@ -714,6 +897,23 @@ def getV (coll k : Value) : Run Value :=
       match k with
       | .long n => if n >= 0 && n < (xs.length : Int) then pure (xs.getD n.toNat Value.nil) else pure Value.nil
       | _ => pure Value.nil
+  | .lst _ => pure Value.nil
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs => pure ((mapFind? xs k).getD Value.nil)
+      | none => .error (.type "PersistentArrayMap get")
+  | .jobj "clojure.lang.MapEntry" fs =>
+      match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs), k with
+      | some (a, _), .long 0 => pure a
+      | some (_, b), .long 1 => pure b
+      | some _, _ => pure Value.nil
+      | none, _ => .error (.type "MapEntry get")
+  | .str s =>
+      match k with
+      | .long n =>
+          let xs := utf16Units s
+          if n >= 0 && n < (xs.length : Int) then pure (charValue' (xs.getD n.toNat 0)) else pure Value.nil
+      | _ => pure Value.nil
   | .jarray xs =>
       match k with
       | .long n => if n >= 0 && n < (xs.length : Int) then pure (xs.getD n.toNat Value.nil) else pure Value.nil
@@ -730,6 +930,17 @@ def getOrV (coll k default : Value) : Run Value :=
       match k with
       | .long n => if n >= 0 && n < (xs.length : Int) then pure (xs.getD n.toNat default) else pure default
       | _ => pure default
+  | .lst _ => pure default
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs => pure ((mapFind? xs k).getD default)
+      | none => .error (.type "PersistentArrayMap get")
+  | .str s =>
+      match k with
+      | .long n =>
+          let xs := utf16Units s
+          if n >= 0 && n < (xs.length : Int) then pure (charValue' (xs.getD n.toNat 0)) else pure default
+      | _ => pure default
   | _ => .error (.type "get")
 
 def assocV (coll k v : Value) : Run Value :=
@@ -739,22 +950,49 @@ def assocV (coll k v : Value) : Run Value :=
       match xs.findIdx? (fun (k', _) => equiv k k') with
       | some i => pure (.mapv (xs.set i (k, v)))
       | none => pure (.mapv (xs ++ [(k, v)]))
+  | .vec xs =>
+      match k with
+      | .long n =>
+          if n < 0 then .error (.bounds "assoc")
+          else if n < (xs.length : Int) then pure (.vec (xs.set n.toNat v))
+          else if n == (xs.length : Int) then pure (.vec (xs ++ [v]))
+          else .error (.bounds "assoc")
+      | _ => .error (.type "assoc")
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs =>
+          match xs.findIdx? (fun (k', _) => equiv k k') with
+          | some i => pure (withMapPairs coll (xs.set i (k, v)))
+          | none => pure (withMapPairs coll (xs ++ [(k, v)]))
+      | none => .error (.type "PersistentArrayMap assoc")
   | _ => .error (.type "assoc")
 
 def dissocV (coll k : Value) : Run Value :=
   match coll with
   | .nil => pure .nil
   | .mapv xs => pure (.mapv (xs.filter (fun (k', _) => !equiv k k')))
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs => pure (withMapPairs coll (xs.filter (fun (k', _) => !equiv k k')))
+      | none => .error (.type "PersistentArrayMap dissoc")
   | _ => .error (.type "dissoc")
 
 def keysV : Value → Run Value
   | .nil => pure .nil
-  | .mapv xs => pure (.lst (xs.map (fun (k, _) => k)))
+  | .mapv xs => pure (if xs.isEmpty then .nil else .lst (xs.map (fun (k, _) => k)))
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs => pure (if xs.isEmpty then .nil else .lst (xs.map (fun (k, _) => k)))
+      | none => .error (.type "PersistentArrayMap keys")
   | _ => .error (.type "keys")
 
 def valsV : Value → Run Value
   | .nil => pure .nil
-  | .mapv xs => pure (.lst (xs.map (fun (_, v) => v)))
+  | .mapv xs => pure (if xs.isEmpty then .nil else .lst (xs.map (fun (_, v) => v)))
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs => pure (if xs.isEmpty then .nil else .lst (xs.map (fun (_, v) => v)))
+      | none => .error (.type "PersistentArrayMap vals")
   | _ => .error (.type "vals")
 
 def selectKeysV (m ks : Value) : Run Value :=
@@ -817,18 +1055,18 @@ def valueString : Value → String
   | _ => ""
 
 def stringCharAt (s : String) (i : Int) : Int :=
-  let xs := s.toList
+  let xs := utf16Units s
   if i < 0 || i >= (xs.length : Int) then -1
-  else (xs.getD i.toNat '?').toNat
+  else (xs.getD i.toNat 0)
 
 def stringIndexOfChar (s : String) (ch : Int) : Int :=
-  match s.toList.findIdx? (fun c => c.toNat == ch) with
+  match (utf16Units s).findIdx? (fun c => c == ch.toNat) with
   | some i => (i : Int)
   | none => -1
 
 def stringLastIndexOf (s : String) (ch : Int) : Int :=
-  let xs := s.toList
-  match xs.reverse.findIdx? (fun c => c.toNat == ch) with
+  let xs := utf16Units s
+  match xs.reverse.findIdx? (fun c => c == ch.toNat) with
   | some i => (xs.length - 1 - i : Int)
   | none => -1
 

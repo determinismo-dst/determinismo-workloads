@@ -51,6 +51,17 @@ partial def render : Value → String
       "{" ++ String.intercalate ", "
         (xs.map (fun (k, v) => render k ++ " " ++ render v)) ++ "}"
   | .closure id _ => "#<fn " ++ toString id ++ ">"
+  | .jobj "clojure.lang.MapEntry" fs =>
+      match fs.find? (fun (n, _) => n == "_key"),
+            fs.find? (fun (n, _) => n == "_val") with
+      | some (_, k), some (_, v) => "[" ++ render k ++ " " ++ render v ++ "]"
+      | _, _ => "#<MapEntry>"
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs =>
+          "{" ++ String.intercalate ", "
+            (xs.map (fun (k, v) => render k ++ " " ++ render v)) ++ "}"
+      | none => "#<PersistentArrayMap>"
   | .jobj "clojure.lang.Symbol" fs =>
       let ns := match (fs.find? (fun (n, _) => n == "ns")).map (fun (_, v) => v) with
         | some (Value.str x) => some x

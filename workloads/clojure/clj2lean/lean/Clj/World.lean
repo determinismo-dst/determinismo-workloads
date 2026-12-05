@@ -15,6 +15,8 @@ structure World where
   vars : List (String × Value) := []
   roots : List (String × Value) := []
   bindings : List (String × Value) := []
+  /-- Previous `bindings` frames; `popBindings` restores the most recent one. -/
+  bindingStack : List (List (String × Value)) := []
   rev : Int := 0
   deriving Repr, Inhabited
 
@@ -136,10 +138,14 @@ def varSetDynamic (w : World) (v : Value) : Run (Value × World) := do
   let v' ← jset v "dynamic" (.bool true)
   pure (v', w)
 
+/-- Push a dynamic-binding frame, remembering the previous frame so `popBindings` can restore it. -/
 def pushBindings (w : World) (pairs : List (String × Value)) : World :=
-  { w with bindings := pairs }
+  { w with bindingStack := w.bindings :: w.bindingStack, bindings := pairs }
 
+/-- Pop the current dynamic-binding frame and restore the previous one. -/
 def popBindings (w : World) : World :=
-  { w with bindings := [] }
+  match w.bindingStack with
+  | prev :: rest => { w with bindings := prev, bindingStack := rest }
+  | [] => w
 
 end Clj

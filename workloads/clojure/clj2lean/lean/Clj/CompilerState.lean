@@ -223,7 +223,13 @@ def ARun.addMacro (name : String) (expansion : Value) : ARun Value := do
 
 def ARun.getCurrentNS : ARun Value := do
   let st ← get
-  pure (namespaceNew (symbolNew none st.currentNSName))
+  match wfind? st.world.namespaces st.currentNSName with
+  | some ns => pure ns
+  | none =>
+      let ns := namespaceNew (symbolNew none st.currentNSName)
+      set { st with world := { st.world with
+        namespaces := st.world.namespaces ++ [(st.currentNSName, ns)] } }
+      pure ns
 
 def ARun.nsGetMappingV (ns sym : Value) : ARun Value := do
   let st ← get

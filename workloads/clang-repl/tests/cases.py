@@ -372,6 +372,23 @@ CASES = [
         "expected": "no duplicate module initializer across PTUs",
     },
     {
+        "name": "consteval-discarded-call-symbol-error",
+        "theorem": "ClangRepl.Consteval.topLevelStmt_symbol_error",
+        "doc": "A `consteval` function is an immediate function with no runtime definition. "
+               "clang-repl's top-level `__stmts__` path does not constant-evaluate a "
+               "discarded-value call: `f();` is emitted as a runtime call to `__Z1fv`, which "
+               "does not exist, so the JIT fails with `Symbols not found: [ __Z1fv ]`. The same "
+               "call in an initializer (`int x = f();`), in a `static_assert`, or inside a real "
+               "function is folded. Native clang++ -S emits no `__Z1fv` call.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ["consteval int f(){ return 1; }", "f();", "1"],
+        "control": ["consteval int f(){ return 1; }", "int x = f();", "x", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "Symbols not found" not in err
+                    and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the consteval call is folded; no runtime symbol, and the next input prints `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

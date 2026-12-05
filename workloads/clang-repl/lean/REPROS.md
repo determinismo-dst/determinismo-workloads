@@ -278,6 +278,24 @@ is what makes the JIT materialize the second PTU's module initializer; two input
 report the duplicate. A fourth PTU adds the same error for `incr_module_3`. Expected: one module initializer (or one PTU per module
 interface). Control: two non-module PTUs (`int f(){...}`, `1`) produce no duplicate.
 
+- [ ] **C32: a top-level discarded-value `consteval` call fails to materialize**
+  A `consteval` function is an immediate function with no runtime definition. In a constant
+  context it is folded, but clang-repl's top-level `__stmts__` path emits a discarded-value call
+  as a runtime call to the mangled name, so the JIT cannot find it. The same call in an
+  initializer, a `static_assert`, or a real function body is folded.
+
+```
+consteval int f(){ return 1; }
+f();
+1
+```
+
+With `-Xcc -std=c++20`: seen `JIT session error: Symbols not found: [ __Z1fv ]`, then the
+`Failed to materialize` errors, no `(int) 1`, exit 0. Expected: the call is constant-evaluated
+and the next input prints `(int) 1`. Native control: clang++ compilation of
+`consteval int f(){return 1;} int main(){ f(); }` emits no `__Z1fv` symbol. Variants that fail
+the same way: `(void)f();`, `f(), 1;`, `x = f();` at top level.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

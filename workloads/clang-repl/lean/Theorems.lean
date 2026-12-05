@@ -281,3 +281,8 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.LongDouble.arm64_c5_not_applicable
 #print axioms ClangRepl.LongDouble.x86_c5_applicable
 #print axioms ClangRepl.LongDouble.arm64_conversion_is_double
+#print axioms ClangRepl.Consteval.constant_folded
+#print axioms ClangRepl.Consteval.topLevelStmt_references_f
+#print axioms ClangRepl.Consteval.constant_materializes
+#print axioms ClangRepl.Consteval.topLevelStmt_symbol_error
+#print axioms ClangRepl.Consteval.call_line_action

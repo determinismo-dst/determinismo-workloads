@@ -26,5 +26,11 @@ public final class WorldRun {
         row("hasRoot", v.hasRoot());
         Var v2 = Var.intern(ns, Symbol.intern("x"));
         row("intern-same-root", v2.get());
+        Var rx = RT.var("rt.ns", "x", 5L);
+        row("rt-var-root", rx.get());
+        Var rx2 = RT.var("rt.ns", "x");
+        row("rt-var-same-root", rx2.get());
+        Var ry = RT.var("rt.ns", "y");
+        row("rt-unbound-hasRoot", ry.hasRoot());
     }
 }

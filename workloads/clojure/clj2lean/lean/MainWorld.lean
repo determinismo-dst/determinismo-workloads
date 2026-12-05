@@ -30,8 +30,16 @@ def main : IO Unit := do
     let r3 ← varGet w6 v2
     let (v3, w7) ← namespaceIntern w6 ns varSym
     let r4 ← varGet w7 v3
+    let (rx, wx) ← varByStringInit w7 "rt.ns" "x" (.long 5)
+    let r5 ← varGetRoot wx rx
+    let (rx2, wx2) ← varByString wx "rt.ns" "x"
+    let r6 ← varGetRoot wx2 rx2
+    let (ry, wy) ← varByString wx2 "rt.ns" "y"
+    let hy ← varHasRoot wy ry
     pure [("root1", r1), ("root2", r2), ("bound", rb), ("after-pop", r3),
-          ("hasRoot", .bool hr), ("intern-same-root", r4)]
+          ("hasRoot", .bool hr), ("intern-same-root", r4),
+          ("rt-var-root", r5), ("rt-var-same-root", r6),
+          ("rt-unbound-hasRoot", .bool hy)]
   match program with
   | .ok rows =>
       for (label, v) in rows do

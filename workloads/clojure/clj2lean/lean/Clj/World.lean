@@ -62,6 +62,11 @@ def varNew (ns sym : Value) : Value :=
      ("root", .jobj "clojure.lang.Var.Unbound" [("v", .nil)]),
      ("dynamic", .bool false), ("threadBound", .bool false), ("_meta", .mapv [])]
 
+def symbolNew (ns : Option String) (name : String) : Value :=
+  .jobj "clojure.lang.Symbol"
+    [("ns", match ns with | some x => .str x | none => .nil),
+     ("name", .str name), ("_hasheq", .long 0), ("_meta", .nil), ("_str", .nil)]
+
 def namespaceFindOrCreate (w : World) (name : Value) : Run (Value × World) := do
   let key ← match symKey? name with
     | some k => pure k
@@ -114,6 +119,14 @@ def varHasRoot (w : World) (v : Value) : Run Bool := do
   match r with
   | .jobj cls _ => pure (cls != "clojure.lang.Var.Unbound")
   | _ => pure true
+
+def varByString (w : World) (nsName name : String) : Run (Value × World) := do
+  let (ns, w1) ← namespaceFindOrCreate w (symbolNew none nsName)
+  namespaceIntern w1 ns (symbolNew none name)
+
+def varByStringInit (w : World) (nsName name : String) (root : Value) : Run (Value × World) := do
+  let (v, w1) ← varByString w nsName name
+  varBindRoot w1 v root
 
 def varIntern (w : World) (ns sym root : Value) : Run (Value × World) := do
   let (v, w) ← namespaceIntern w ns sym

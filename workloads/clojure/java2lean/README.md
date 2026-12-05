@@ -59,7 +59,7 @@ list: all 12 cases agree
 map: all 11 cases agree
 vector: all 5 cases agree
 var: all 10 cases agree
-world: all 6 cases agree
+world: all 9 cases agree
 ```
 
 The Util slice translates `equals`, `identical`, `hash`, `hashCombine` and `isInteger`. That

@@ -165,12 +165,17 @@ def block (p : Val) (n : Nat) (why : String) : M (Nat × Nat × Block) := do
         else pure (b, off.toNat, bl)
   | v => fault s!"{why}: not a pointer: {repr v}"
 
+/-- Write the cells `cs` at `off`, `off+1`, ... (out-of-range writes are no-ops, as with
+`Array.set!`). The recursion is on the cell list, which makes read-after-write lemmas direct. -/
+def setCellsGo (a : Array Cell) (off : Nat) : List Cell → Array Cell
+  | [] => a
+  | c :: cs => setCellsGo (a.set! off c) (off + 1) cs
+
 def setCells (b : Nat) (off : Nat) (cs : List Cell) : M Unit :=
   modify fun w =>
     match w.mem[b]? with
     | some bl =>
-      let cells := (cs.zipIdx).foldl (fun a (c, i) => a.set! (off + i) c) bl.cells
-      { w with mem := w.mem.set! b { bl with cells } }
+      { w with mem := w.mem.set! b { bl with cells := setCellsGo bl.cells off cs } }
     | none => w
 
 def free (p : Val) : M Unit := do

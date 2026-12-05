@@ -399,6 +399,94 @@ theorem undoN_append_last (n : Nat) (tus : List α) (t : α) :
   | zero => simp [undoN]
   | succ n ih => simp [undoN]
 
+/-! ## `setCells` reads -/
+
+/-- Writes below the written range are untouched. -/
+theorem setCellsGo_low (a : Array Cell) (off : Nat) (cs : List Cell) (j : Nat) (hj : j < off) :
+    (Cpp.setCellsGo a off cs)[j]? = a[j]? := by
+  induction cs generalizing a off with
+  | nil => rfl
+  | cons c cs ih =>
+    simp only [Cpp.setCellsGo]
+    rw [ih (a.set! off c) (off + 1) (by omega)]
+    rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+    have hne : off ≠ j := by omega
+    simp [hne]
+
+/-- The `i`-th written cell is read back at `off + i`. -/
+theorem setCellsGo_in (a : Array Cell) (off : Nat) (cs : List Cell) (i : Nat)
+    (hi : i < cs.length) (hbound : off + cs.length ≤ a.size) :
+    (Cpp.setCellsGo a off cs)[off + i]? = some cs[i] := by
+  induction cs generalizing a off i with
+  | nil => simp at hi
+  | cons c cs ih =>
+    cases i with
+    | zero =>
+      simp only [Cpp.setCellsGo, Nat.add_zero]
+      rw [setCellsGo_low (a.set! off c) (off + 1) cs off (by omega)]
+      rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+      have hoff : off < a.size := by omega
+      simp [hoff]
+    | succ i =>
+      simp only [Cpp.setCellsGo]
+      have h : off + (i + 1) = off + 1 + i := by omega
+      rw [h]
+      exact ih (a.set! off c) (off + 1) i (by simp at hi; omega)
+        (by rw [Array.size_set!]; simp at hbound; omega)
+
+theorem setCellsGo_size (a : Array Cell) (off : Nat) (cs : List Cell) :
+    (Cpp.setCellsGo a off cs).size = a.size := by
+  induction cs generalizing a off with
+  | nil => rfl
+  | cons c cs ih => simp [Cpp.setCellsGo, ih]
+
+/-- The written range, read back as a list. -/
+theorem setCellsGo_extract (a : Array Cell) (off : Nat) (cs : List Cell)
+    (h : off + cs.length ≤ a.size) :
+    (Cpp.setCellsGo a off cs).extract off (off + cs.length) = cs.toArray := by
+  apply Array.toList_inj.mp
+  rw [Array.toList_extract, List.extract_eq_take_drop]
+  have hlen : off + cs.length - off = cs.length := by omega
+  rw [hlen]
+  apply List.ext_getElem?
+  intro i
+  rw [List.getElem?_take, List.getElem?_drop]
+  by_cases hi : i < cs.length
+  · rw [if_pos hi, Array.getElem?_toList, setCellsGo_in a off cs i hi h]
+    rw [Array.getElem?_toList, List.getElem?_toArray, List.getElem?_eq_getElem hi]
+  · rw [if_neg hi, Array.getElem?_toList, List.getElem?_toArray]
+    simp [hi]
+
+/-- The state after `setCells`: the block's cells are the direct recursion's result. -/
+@[simp] theorem eval_setCells (w : World) (b : Nat) (off : Nat) (cs : List Cell) :
+    Eval (Cpp.setCells b off cs) w = (.ok (), match w.mem[b]? with
+      | some bl => { w with mem := w.mem.set! b { bl with cells := Cpp.setCellsGo bl.cells off cs } }
+      | none => w) := by
+  unfold Cpp.setCells
+  rw [eval_modify]
+  rfl
+
+/-- `loadVal` on the eight fragments of a non-offset pointer gives that value back. -/
+theorem loadVal_ptr_frags (v : Val)
+    (hv : (match v with | .ptr 0 _ => False | .int _ => False | _ => True)) :
+    loadVal .ptr ((List.range 8).map fun i => Cell.frag v i 8) = some v := by
+  have hcs : (List.range 8).map (fun i => Cell.frag v i 8) =
+      [Cell.frag v 0 8, Cell.frag v 1 8, Cell.frag v 2 8, Cell.frag v 3 8,
+       Cell.frag v 4 8, Cell.frag v 5 8, Cell.frag v 6 8, Cell.frag v 7 8] := by
+    rfl
+  rw [hcs]
+  cases v with
+  | ptr b off =>
+    cases b with
+    | zero => simp at hv
+    | succ b => simp [loadVal]
+  | int n => simp at hv
+  | fn name => simp [loadVal]
+  | vt cls => simp [loadVal]
+  | flt f => simp [loadVal]
+  | undef => simp [loadVal]
+  | unit => simp [loadVal]
+
 /-! ## Axiom check -/
 
 #print axioms eval_load_int_of_loadOpt

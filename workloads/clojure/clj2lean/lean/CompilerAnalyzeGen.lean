@@ -243,12 +243,12 @@ def ListExpr__init_ (call : Value → String → List Value → Run Value) (this
   if args.length != 1 then
     .error (.arity "clojure.lang.Compiler.ListExpr/<init>" args.length)
   else
-    let args := args.getD 0 Value.nil
+    let args_ := args.getD 0 Value.nil
     do
       let this ← (pure this)
       do
         let this ← (do
-          let v ← (pure args)
+          let v ← (pure args_)
           Clj.jset this "args" v)
         pure this
 
@@ -300,12 +300,12 @@ def VectorExpr__init_ (call : Value → String → List Value → Run Value) (th
   if args.length != 1 then
     .error (.arity "clojure.lang.Compiler.VectorExpr/<init>" args.length)
   else
-    let args := args.getD 0 Value.nil
+    let args_ := args.getD 0 Value.nil
     do
       let this ← (pure this)
       do
         let this ← (do
-          let v ← (pure args)
+          let v ← (pure args_)
           Clj.jset this "args" v)
         pure this
 
@@ -313,6 +313,416 @@ def VectorExpr_new (call : Value → String → List Value → Run Value) (args 
   let this := Value.jobj "clojure.lang.Compiler.VectorExpr" [("args", Value.nil)]
   match args.length with
   | 1 => VectorExpr__init_ call this args
+  | _ => pure this
+
+def InvokeExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 7 then
+    .error (.arity "clojure.lang.Compiler.InvokeExpr/<init>" args.length)
+  else
+    let source := args.getD 0 Value.nil
+    let line := args.getD 1 Value.nil
+    let column := args.getD 2 Value.nil
+    let tag := args.getD 3 Value.nil
+    let fexpr := args.getD 4 Value.nil
+    let args_ := args.getD 5 Value.nil
+    let tailPosition := args.getD 6 Value.nil
+    do
+      let this ← (pure this)
+      do
+        let this ← (do
+          let v ← (pure source)
+          Clj.jset this "source" v)
+        do
+          let this ← (do
+            let v ← (pure fexpr)
+            Clj.jset this "fexpr" v)
+          do
+            let this ← (do
+              let v ← (pure args_)
+              Clj.jset this "args" v)
+            do
+              let this ← (do
+                let v ← (pure line)
+                Clj.jset this "line" v)
+              do
+                let this ← (do
+                  let v ← (pure column)
+                  Clj.jset this "column" v)
+                do
+                  let this ← (do
+                    let v ← (pure tailPosition)
+                    Clj.jset this "tailPosition" v)
+                  do
+                    let c ← (do
+                      let x ← (pure fexpr)
+                      let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                      pure (Value.bool b))
+                    let b ← Clj.asBool c
+                    if b then
+                      do
+                        let fvar ← (do
+                          let o ← (pure fexpr)
+                          Clj.jfield o "var")
+                        do
+                          let pvar ← (do
+                            let a0 ← (do
+                              let r ← (pure fvar)
+                              pure Value.nil)
+                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/protocolKey")
+                            Clj.getV a0 a1)
+                          do
+                            let c ← ((do
+                              let x ← (do
+                              let a0 ← (pure pvar)
+                              let a1 ← (pure Value.nil)
+                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                              let p ← Clj.asBool x
+                              if p then
+                                (do
+                                  let y ← (pure (Value.bool false))
+                                  let q ← Clj.asBool y
+                                  pure (Value.bool q))
+                              else pure (Value.bool false)))
+                            let b ← Clj.asBool c
+                            if b then
+                              do
+                                let this ← (do
+                                  let v ← (pure (Value.bool true))
+                                  Clj.jset this "isProtocol" v)
+                                do
+                                  let this ← (do
+                                    let v ← (do
+                                      let a0 ← (do
+                                        let o ← (pure fexpr)
+                                        Clj.jfield o "var")
+                                      Clj.externalV "unmodeled static: clojure.lang.Compiler/registerProtocolCallsite")
+                                    Clj.jset this "siteIndex" v)
+                                  do
+                                    let pon ← (do
+                                      let a0 ← (do
+                                        let r ← (pure pvar)
+                                        call r "get" [])
+                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.InvokeExpr/onKey")
+                                      Clj.getV a0 a1)
+                                    do
+                                      let this ← (do
+                                        let v ← (do
+                                          let a0 ← (pure pon)
+                                          let a1 ← (pure (Value.bool false))
+                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.HostExpr/maybeClass")
+                                        Clj.jset this "protocolOn" v)
+                                      do
+                                        let c ← (do
+                                          let a0 ← (do
+                                            let o ← (pure this)
+                                            Clj.jfield o "protocolOn")
+                                          let a1 ← (pure Value.nil)
+                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                        let b ← Clj.asBool c
+                                        if b then
+                                          do
+                                            let mmap ← (do
+                                              let a0 ← (do
+                                                let r ← (pure pvar)
+                                                call r "get" [])
+                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.InvokeExpr/methodMapKey")
+                                              Clj.getV a0 a1)
+                                            do
+                                              let mmapVal ← (do
+                                                let r ← (pure mmap)
+                                                let a0 ← (do
+                                                  let a0 ← (do
+                                                    let o ← (pure fvar)
+                                                    Clj.jfield o "sym")
+                                                  Clj.externalV "unmodeled static: clojure.lang.Keyword/intern")
+                                                call r "valAt" [a0])
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (pure mmapVal)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  Clj.externalV "Java throw at line None"
+                                                else
+                                                  do
+                                                    let mname ← (do
+                                                      let a0 ← (do
+                                                        let r ← (do
+                                                          let o ← (pure mmapVal)
+                                                          Clj.jfield o "sym")
+                                                        call r "toString" [])
+                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler/munge")
+                                                    do
+                                                      let methods ← (do
+                                                        let a0 ← (Clj.jfield this "protocolOn")
+                                                        let a1 ← (do
+                                                          let a0 ← (do
+                                                            let r ← (pure args_)
+                                                            Clj.javaCountV r)
+                                                          let a1 ← (pure (Value.long 1))
+                                                          Clj.intSub a0 a1)
+                                                        let a2 ← (pure mname)
+                                                        let a3 ← (pure (Value.bool false))
+                                                        Clj.externalV "unmodeled static: clojure.lang.Reflector/getMethods")
+                                                      do
+                                                        let c ← (do
+                                                          let a0 ← (do
+                                                            let r ← (pure methods)
+                                                            call r "size" [])
+                                                          let a1 ← (pure (Value.long 1))
+                                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          Clj.externalV "Java throw at line None"
+                                                        else
+                                                          do
+                                                            let this ← (do
+                                                              let v ← (do
+                                                                let r ← (pure methods)
+                                                                let a0 ← (pure (Value.long 0))
+                                                                call r "get" [a0])
+                                                              Clj.jset this "onMethod" v)
+                                                            do
+                                                              let c ← (do
+                                                                let a0 ← (pure tag)
+                                                                let a1 ← (pure Value.nil)
+                                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                do
+                                                                  let this ← (do
+                                                                    let v ← (pure tag)
+                                                                    Clj.jset this "tag" v)
+                                                                  pure this
+                                                              else
+                                                                do
+                                                                  let c ← (do
+                                                                    let x ← (pure fexpr)
+                                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                                                    pure (Value.bool b))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    do
+                                                                      let v ← (do
+                                                                        let o ← (pure fexpr)
+                                                                        Clj.jfield o "var")
+                                                                      do
+                                                                        let arglists ← (do
+                                                                          let a0 ← (pure Value.nil)
+                                                                          let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                                                          Clj.getV a0 a1)
+                                                                        do
+                                                                          let sigTag ← (do
+                                                                            let a0 ← (do
+                                                                              let r ← (pure args_)
+                                                                              Clj.javaCountV r)
+                                                                            let a1 ← (pure v)
+                                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/sigTag")
+                                                                          do
+                                                                            let this ← (do
+                                                                              let v ← ((do
+                                                                                let x ← (do
+                                                                                let a0 ← (pure sigTag)
+                                                                                let a1 ← (pure Value.nil)
+                                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                let p ← Clj.asBool x
+                                                                                if p then
+                                                                                  do
+                                                                                    let o ← (pure fexpr)
+                                                                                    Clj.jfield o "tag"
+                                                                                else
+                                                                                  pure sigTag))
+                                                                              Clj.jset this "tag" v)
+                                                                            pure this
+                                                                  else
+                                                                    do
+                                                                      let this ← (do
+                                                                        let v ← (pure Value.nil)
+                                                                        Clj.jset this "tag" v)
+                                                                      pure this
+                                        else
+                                          do
+                                            let c ← (do
+                                              let a0 ← (pure tag)
+                                              let a1 ← (pure Value.nil)
+                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                            let b ← Clj.asBool c
+                                            if b then
+                                              do
+                                                let this ← (do
+                                                  let v ← (pure tag)
+                                                  Clj.jset this "tag" v)
+                                                pure this
+                                            else
+                                              do
+                                                let c ← (do
+                                                  let x ← (pure fexpr)
+                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                                  pure (Value.bool b))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let v ← (do
+                                                      let o ← (pure fexpr)
+                                                      Clj.jfield o "var")
+                                                    do
+                                                      let arglists ← (do
+                                                        let a0 ← (pure Value.nil)
+                                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                                        Clj.getV a0 a1)
+                                                      do
+                                                        let sigTag ← (do
+                                                          let a0 ← (do
+                                                            let r ← (pure args_)
+                                                            Clj.javaCountV r)
+                                                          let a1 ← (pure v)
+                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/sigTag")
+                                                        do
+                                                          let this ← (do
+                                                            let v ← ((do
+                                                              let x ← (do
+                                                              let a0 ← (pure sigTag)
+                                                              let a1 ← (pure Value.nil)
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                              let p ← Clj.asBool x
+                                                              if p then
+                                                                do
+                                                                  let o ← (pure fexpr)
+                                                                  Clj.jfield o "tag"
+                                                              else
+                                                                pure sigTag))
+                                                            Clj.jset this "tag" v)
+                                                          pure this
+                                                else
+                                                  do
+                                                    let this ← (do
+                                                      let v ← (pure Value.nil)
+                                                      Clj.jset this "tag" v)
+                                                    pure this
+                            else
+                              do
+                                let c ← (do
+                                  let a0 ← (pure tag)
+                                  let a1 ← (pure Value.nil)
+                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                let b ← Clj.asBool c
+                                if b then
+                                  do
+                                    let this ← (do
+                                      let v ← (pure tag)
+                                      Clj.jset this "tag" v)
+                                    pure this
+                                else
+                                  do
+                                    let c ← (do
+                                      let x ← (pure fexpr)
+                                      let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                      pure (Value.bool b))
+                                    let b ← Clj.asBool c
+                                    if b then
+                                      do
+                                        let v ← (do
+                                          let o ← (pure fexpr)
+                                          Clj.jfield o "var")
+                                        do
+                                          let arglists ← (do
+                                            let a0 ← (pure Value.nil)
+                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                            Clj.getV a0 a1)
+                                          do
+                                            let sigTag ← (do
+                                              let a0 ← (do
+                                                let r ← (pure args_)
+                                                Clj.javaCountV r)
+                                              let a1 ← (pure v)
+                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/sigTag")
+                                            do
+                                              let this ← (do
+                                                let v ← ((do
+                                                  let x ← (do
+                                                  let a0 ← (pure sigTag)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                  let p ← Clj.asBool x
+                                                  if p then
+                                                    do
+                                                      let o ← (pure fexpr)
+                                                      Clj.jfield o "tag"
+                                                  else
+                                                    pure sigTag))
+                                                Clj.jset this "tag" v)
+                                              pure this
+                                    else
+                                      do
+                                        let this ← (do
+                                          let v ← (pure Value.nil)
+                                          Clj.jset this "tag" v)
+                                        pure this
+                    else
+                      do
+                        let c ← (do
+                          let a0 ← (pure tag)
+                          let a1 ← (pure Value.nil)
+                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                        let b ← Clj.asBool c
+                        if b then
+                          do
+                            let this ← (do
+                              let v ← (pure tag)
+                              Clj.jset this "tag" v)
+                            pure this
+                        else
+                          do
+                            let c ← (do
+                              let x ← (pure fexpr)
+                              let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                              pure (Value.bool b))
+                            let b ← Clj.asBool c
+                            if b then
+                              do
+                                let v ← (do
+                                  let o ← (pure fexpr)
+                                  Clj.jfield o "var")
+                                do
+                                  let arglists ← (do
+                                    let a0 ← (pure Value.nil)
+                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                    Clj.getV a0 a1)
+                                  do
+                                    let sigTag ← (do
+                                      let a0 ← (do
+                                        let r ← (pure args_)
+                                        Clj.javaCountV r)
+                                      let a1 ← (pure v)
+                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/sigTag")
+                                    do
+                                      let this ← (do
+                                        let v ← ((do
+                                          let x ← (do
+                                          let a0 ← (pure sigTag)
+                                          let a1 ← (pure Value.nil)
+                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                          let p ← Clj.asBool x
+                                          if p then
+                                            do
+                                              let o ← (pure fexpr)
+                                              Clj.jfield o "tag"
+                                          else
+                                            pure sigTag))
+                                        Clj.jset this "tag" v)
+                                      pure this
+                            else
+                              do
+                                let this ← (do
+                                  let v ← (pure Value.nil)
+                                  Clj.jset this "tag" v)
+                                pure this
+
+def InvokeExpr_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  let this := Value.jobj "clojure.lang.Compiler.InvokeExpr" [("fexpr", Value.nil), ("tag", Value.nil), ("args", Value.nil), ("line", Value.long 0), ("column", Value.long 0), ("tailPosition", Value.bool false), ("source", Value.nil), ("isProtocol", Value.bool false), ("isDirect", Value.bool false), ("siteIndex", Value.long 0), ("protocolOn", Value.nil), ("onMethod", Value.nil), ("jc", Value.nil)]
+  match args.length with
+  | 7 => InvokeExpr__init_ call this args
   | _ => pure this
 
 def BodyExprParser__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
@@ -1375,6 +1785,7949 @@ mutual
                 else
                   done1 := true
           pure ret
+  partial def InvokeExpr_parse (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+    if args.length != 2 then
+      .error (.arity "clojure.lang.Compiler.InvokeExpr/parse" args.length)
+    else
+      let mut context := args.getD 0 Value.nil
+      let form := args.getD 1 Value.nil
+      do
+        let tailPosition ← (pure (Value.bool false))
+        do
+          let c ← (do
+            let a0 ← (pure context)
+            let a1 ← (pure (Value.kw "EVAL"))
+            pure (Value.bool ((!Clj.identicalV a0 a1))))
+          let b ← Clj.asBool c
+          if b then
+            do
+              context := (← (pure (Value.kw "EXPRESSION")))
+              do
+                let fexpr ← (do
+                  let a0 ← (pure context)
+                  let a1 ← (do
+                    let r ← (pure form)
+                    Clj.firstV r)
+                  Compiler_analyze_2 call [a0, a1])
+                do
+                  let c ← ((do
+                    let x ← ((do
+                    let x ← (do
+                    let x ← (pure fexpr)
+                    let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                    pure (Value.bool b))
+                    let p ← Clj.asBool x
+                    if p then
+                      (do
+                        let y ← (do
+                    let r ← (do
+                      let o ← (pure fexpr)
+                      Clj.jfield o "var")
+                    let a0 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/INSTANCE")
+                    Clj.equivV r a0)
+                        let q ← Clj.asBool y
+                        pure (Value.bool q))
+                    else pure (Value.bool false)))
+                    let p ← Clj.asBool x
+                    if p then
+                      (do
+                        let y ← (do
+                    let a0 ← (do
+                      let a0 ← (pure form)
+                      Clj.javaCountV a0)
+                    let a1 ← (pure (Value.long 3))
+                    pure (Value.bool (Clj.identicalV a0 a1)))
+                        let q ← Clj.asBool y
+                        pure (Value.bool q))
+                    else pure (Value.bool false)))
+                  let b ← Clj.asBool c
+                  if b then
+                    do
+                      let sexpr ← (do
+                        let a0 ← (pure (Value.kw "EXPRESSION"))
+                        let a1 ← (do
+                          let a0 ← (pure form)
+                          Clj.secondV a0)
+                        Compiler_analyze_2 call [a0, a1])
+                      do
+                        let c ← (do
+                          let x ← (pure sexpr)
+                          let b ← Clj.isInstance x "clojure.lang.Compiler.ConstantExpr"
+                          pure (Value.bool b))
+                        let b ← Clj.asBool c
+                        if b then
+                          do
+                            let val ← (do
+                              let r ← (pure sexpr)
+                              call r "val" [])
+                            do
+                              let c ← (do
+                                let x ← (pure val)
+                                let b ← Clj.isInstance x "java.lang.Class"
+                                pure (Value.bool b))
+                              let b ← Clj.asBool c
+                              if b then
+                                Clj.externalV "unmodeled new: clojure.lang.Compiler.InstanceOfExpr"
+                              else
+                                do
+                                  let c ← ((do
+                                    let x ← ((do
+                                    let x ← (do
+                                    let a0 ← (pure (Value.bool false))
+                                    let b ← Clj.asBool a0
+                                    pure (Value.bool b))
+                                    let p ← Clj.asBool x
+                                    if p then
+                                      (do
+                                        let y ← (do
+                                    let x ← (pure fexpr)
+                                    let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                    pure (Value.bool b))
+                                        let q ← Clj.asBool y
+                                        pure (Value.bool q))
+                                    else pure (Value.bool false)))
+                                    let p ← Clj.asBool x
+                                    if p then
+                                      (do
+                                        let y ← (do
+                                    let a0 ← (pure context)
+                                    let a1 ← (pure (Value.kw "EVAL"))
+                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                        let q ← Clj.asBool y
+                                        pure (Value.bool q))
+                                    else pure (Value.bool false)))
+                                  let b ← Clj.asBool c
+                                  if b then
+                                    do
+                                      let v ← (do
+                                        let o ← (pure fexpr)
+                                        Clj.jfield o "var")
+                                      do
+                                        let c ← ((do
+                                          let x ← (do
+                                          let x ← (do
+                                            let r ← (pure v)
+                                            call r "isDynamic" [])
+                                          let b ← Clj.asBool x
+                                          pure (Value.bool (!b)))
+                                          let p ← Clj.asBool x
+                                          if p then
+                                            (do
+                                              let y ← (do
+                                          let x ← (do
+                                            let a0 ← (do
+                                              let a0 ← (do
+                                                let r ← (pure v)
+                                                pure Value.nil)
+                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/redefKey")
+                                              let a2 ← (pure (Value.bool false))
+                                              Clj.externalV "unmodeled static: clojure.lang.RT/get")
+                                            let b ← Clj.asBool a0
+                                            pure (Value.bool b))
+                                          let b ← Clj.asBool x
+                                          pure (Value.bool (!b)))
+                                              let q ← Clj.asBool y
+                                              pure (Value.bool q))
+                                          else pure (Value.bool false)))
+                                        let b ← Clj.asBool c
+                                        if b then
+                                          do
+                                            let formtag ← (pure Value.nil)
+                                            do
+                                              let arglists ← (do
+                                                let a0 ← (pure Value.nil)
+                                                let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                                Clj.getV a0 a1)
+                                              do
+                                                let arity ← (do
+                                                  let a0 ← (do
+                                                    let r ← (pure form)
+                                                    Clj.nextV r)
+                                                  Clj.javaCountV a0)
+                                                do
+                                                  let sigtag ← (do
+                                                    let a0 ← (pure arity)
+                                                    let a1 ← (pure v)
+                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/sigTag")
+                                                  do
+                                                    let vtag ← (do
+                                                      let a0 ← (pure Value.nil)
+                                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/TAG_KEY")
+                                                      Clj.getV a0 a1)
+                                                    do
+                                                      let ret ← (do
+                                                        let a0 ← (pure v)
+                                                        let a1 ← (do
+                                                          let a0 ← (pure form)
+                                                          Clj.nextV a0)
+                                                        let a2 ← ((do
+                                                          let x ← (do
+                                                          let a0 ← (pure formtag)
+                                                          let a1 ← (pure Value.nil)
+                                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                          let p ← Clj.asBool x
+                                                          if p then
+                                                            pure formtag
+                                                          else
+                                                            (do
+                                                              let x ← (do
+                                                              let a0 ← (pure sigtag)
+                                                              let a1 ← (pure Value.nil)
+                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                              let p ← Clj.asBool x
+                                                              if p then
+                                                                pure sigtag
+                                                              else
+                                                                pure vtag)))
+                                                        let a3 ← (pure tailPosition)
+                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.StaticInvokeExpr/parse")
+                                                      do
+                                                        let c ← (do
+                                                          let a0 ← (pure ret)
+                                                          let a1 ← (pure Value.nil)
+                                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          pure ret
+                                                        else
+                                                          do
+                                                            let c ← ((do
+                                                              let x ← (do
+                                                              let x ← (pure fexpr)
+                                                              let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                                              pure (Value.bool b))
+                                                              let p ← Clj.asBool x
+                                                              if p then
+                                                                (do
+                                                                  let y ← (do
+                                                              let a0 ← (pure context)
+                                                              let a1 ← (pure (Value.kw "EVAL"))
+                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                  let q ← Clj.asBool y
+                                                                  pure (Value.bool q))
+                                                              else pure (Value.bool false)))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                let v ← (do
+                                                                  let o ← (pure fexpr)
+                                                                  Clj.jfield o "var")
+                                                                do
+                                                                  let arglists ← (do
+                                                                    let a0 ← (pure Value.nil)
+                                                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                                                    Clj.getV a0 a1)
+                                                                  do
+                                                                    let arity ← (do
+                                                                      let a0 ← (do
+                                                                        let r ← (pure form)
+                                                                        Clj.nextV r)
+                                                                      Clj.javaCountV a0)
+                                                                    do
+                                                                      let mut s_2 := (← (do
+                                                                        let a0 ← (pure arglists)
+                                                                        Clj.seqV a0))
+                                                                      do
+                                                                        let mut done2 := false
+                                                                        while !done2 do
+                                                                          do
+                                                                            let c ← (do
+                                                                              let a0 ← (pure s_2)
+                                                                              let a1 ← (pure Value.nil)
+                                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                            let b ← Clj.asBool c
+                                                                            if b then
+                                                                              do
+                                                                                let mut args_3 := (← (do
+                                                                                  let r ← (pure s_2)
+                                                                                  Clj.firstV r))
+                                                                                do
+                                                                                  let c ← (do
+                                                                                    let a0 ← (do
+                                                                                      let r ← (pure args_3)
+                                                                                      Clj.javaCountV r)
+                                                                                    let a1 ← (pure arity)
+                                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                  let b ← Clj.asBool c
+                                                                                  if b then
+                                                                                    do
+                                                                                      let primc ← (do
+                                                                                        let a0 ← (pure args_3)
+                                                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                                                      do
+                                                                                        let c ← (do
+                                                                                          let a0 ← (pure primc)
+                                                                                          let a1 ← (pure Value.nil)
+                                                                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                                        let b ← Clj.asBool c
+                                                                                        if b then
+                                                                                          do
+                                                                                            let meta_ ← (do
+                                                                                              let a0 ← (do
+                                                                                                let a0 ← (pure Value.nil)
+                                                                                                let a1 ← (pure Value.nil)
+                                                                                                Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                                              let a1 ← (pure Value.nil)
+                                                                                              Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                                            do
+                                                                                              let _ ← (Clj.externalV "Java return inside loop")
+                                                                                        else
+                                                                                          do
+                                                                                            let _ ← (Clj.externalV "Java break")
+                                                                                  else
+                                                                                    do
+                                                                                      s_2 := (← (do
+                                                                                        let r ← (pure s_2)
+                                                                                        Clj.nextV r))
+                                                                                      pure ()
+                                                                            else
+                                                                              done2 := true
+                                                                      do
+                                                                        let c ← ((do
+                                                                          let x ← ((do
+                                                                          let x ← (do
+                                                                          let x ← (pure fexpr)
+                                                                          let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                                          pure (Value.bool b))
+                                                                          let p ← Clj.asBool x
+                                                                          if p then
+                                                                            (do
+                                                                              let y ← (do
+                                                                          let a0 ← (do
+                                                                            let a0 ← (pure form)
+                                                                            Clj.javaCountV a0)
+                                                                          let a1 ← (pure (Value.long 2))
+                                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                              let q ← Clj.asBool y
+                                                                              pure (Value.bool q))
+                                                                          else pure (Value.bool false)))
+                                                                          let p ← Clj.asBool x
+                                                                          if p then
+                                                                            (do
+                                                                              let y ← (pure (Value.bool false))
+                                                                              let q ← Clj.asBool y
+                                                                              pure (Value.bool q))
+                                                                          else pure (Value.bool false)))
+                                                                        let b ← Clj.asBool c
+                                                                        if b then
+                                                                          do
+                                                                            let target ← (do
+                                                                              let a0 ← (pure context)
+                                                                              let a1 ← (do
+                                                                                let a0 ← (pure form)
+                                                                                Clj.secondV a0)
+                                                                              Compiler_analyze_2 call [a0, a1])
+                                                                            Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                                        else
+                                                                          do
+                                                                            let mut args := (← (pure (Value.vec [])))
+                                                                            do
+                                                                              let mut s := (← (do
+                                                                                let a0 ← (do
+                                                                                  let r ← (pure form)
+                                                                                  Clj.nextV r)
+                                                                                Clj.seqV a0))
+                                                                              do
+                                                                                let mut done1 := false
+                                                                                while !done1 do
+                                                                                  do
+                                                                                    let c ← (do
+                                                                                      let a0 ← (pure s)
+                                                                                      let a1 ← (pure Value.nil)
+                                                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                                    let b ← Clj.asBool c
+                                                                                    if b then
+                                                                                      do
+                                                                                        args := (← (do
+                                                                                          let r ← (pure args)
+                                                                                          let a0 ← (do
+                                                                                            let a0 ← (pure context)
+                                                                                            let a1 ← (do
+                                                                                              let r ← (pure s)
+                                                                                              Clj.firstV r)
+                                                                                            Compiler_analyze_2 call [a0, a1])
+                                                                                          Clj.conjV r a0))
+                                                                                        do
+                                                                                          s := (← (do
+                                                                                            let r ← (pure s)
+                                                                                            Clj.nextV r))
+                                                                                          pure ()
+                                                                                    else
+                                                                                      done1 := true
+                                                                              do
+                                                                                let c ← (do
+                                                                                  let x ← (pure fexpr)
+                                                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                                  pure (Value.bool b))
+                                                                                let b ← Clj.asBool c
+                                                                                if b then
+                                                                                  do
+                                                                                    let c ← (do
+                                                                                      let a0 ← (do
+                                                                                        let a0 ← (pure args)
+                                                                                        Clj.javaCountV a0)
+                                                                                      let a1 ← (pure (Value.long 0))
+                                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                    let b ← Clj.asBool c
+                                                                                    if b then
+                                                                                      pure fexpr
+                                                                                    else
+                                                                                      Clj.externalV "Java throw at line None"
+                                                                                else
+                                                                                  do
+                                                                                    let c ← (do
+                                                                                      let x ← (pure fexpr)
+                                                                                      let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                                      pure (Value.bool b))
+                                                                                    let b ← Clj.asBool c
+                                                                                    if b then
+                                                                                      do
+                                                                                        let qmexpr ← (pure fexpr)
+                                                                                        do
+                                                                                          let c ← ((do
+                                                                                            let x ← (do
+                                                                                            let a0 ← (do
+                                                                                              let o ← (pure qmexpr)
+                                                                                              Clj.jfield o "kind")
+                                                                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                            let p ← Clj.asBool x
+                                                                                            if p then
+                                                                                              (do
+                                                                                                let y ← (do
+                                                                                            let a0 ← (do
+                                                                                              let a0 ← (pure args)
+                                                                                              Clj.javaCountV a0)
+                                                                                            let a1 ← (pure (Value.long 0))
+                                                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                                let q ← Clj.asBool y
+                                                                                                pure (Value.bool q))
+                                                                                            else pure (Value.bool false)))
+                                                                                          let b ← Clj.asBool c
+                                                                                          if b then
+                                                                                            Clj.externalV "Java throw at line None"
+                                                                                          else
+                                                                                            do
+                                                                                              let a0 ← (pure qmexpr)
+                                                                                              let a1 ← (do
+                                                                                                let r ← (pure Value.nil)
+                                                                                                pure Value.nil)
+                                                                                              let a2 ← (pure (Value.long 0))
+                                                                                              let a3 ← (pure (Value.long 0))
+                                                                                              let a4 ← (pure Value.nil)
+                                                                                              let a5 ← (pure tailPosition)
+                                                                                              let a6 ← (pure args)
+                                                                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                                    else
+                                                                                      do
+                                                                                        let a0 ← (do
+                                                                                          let r ← (pure Value.nil)
+                                                                                          pure Value.nil)
+                                                                                        let a1 ← (pure (Value.long 0))
+                                                                                        let a2 ← (pure (Value.long 0))
+                                                                                        let a3 ← (pure Value.nil)
+                                                                                        let a4 ← (pure fexpr)
+                                                                                        let a5 ← (pure args)
+                                                                                        let a6 ← (pure tailPosition)
+                                                                                        InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                                            else
+                                                              do
+                                                                let c ← ((do
+                                                                  let x ← ((do
+                                                                  let x ← (do
+                                                                  let x ← (pure fexpr)
+                                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                                  pure (Value.bool b))
+                                                                  let p ← Clj.asBool x
+                                                                  if p then
+                                                                    (do
+                                                                      let y ← (do
+                                                                  let a0 ← (do
+                                                                    let a0 ← (pure form)
+                                                                    Clj.javaCountV a0)
+                                                                  let a1 ← (pure (Value.long 2))
+                                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                      let q ← Clj.asBool y
+                                                                      pure (Value.bool q))
+                                                                  else pure (Value.bool false)))
+                                                                  let p ← Clj.asBool x
+                                                                  if p then
+                                                                    (do
+                                                                      let y ← (pure (Value.bool false))
+                                                                      let q ← Clj.asBool y
+                                                                      pure (Value.bool q))
+                                                                  else pure (Value.bool false)))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  do
+                                                                    let target ← (do
+                                                                      let a0 ← (pure context)
+                                                                      let a1 ← (do
+                                                                        let a0 ← (pure form)
+                                                                        Clj.secondV a0)
+                                                                      Compiler_analyze_2 call [a0, a1])
+                                                                    Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                                else
+                                                                  do
+                                                                    let mut args := (← (pure (Value.vec [])))
+                                                                    do
+                                                                      let mut s := (← (do
+                                                                        let a0 ← (do
+                                                                          let r ← (pure form)
+                                                                          Clj.nextV r)
+                                                                        Clj.seqV a0))
+                                                                      do
+                                                                        let mut done1 := false
+                                                                        while !done1 do
+                                                                          do
+                                                                            let c ← (do
+                                                                              let a0 ← (pure s)
+                                                                              let a1 ← (pure Value.nil)
+                                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                            let b ← Clj.asBool c
+                                                                            if b then
+                                                                              do
+                                                                                args := (← (do
+                                                                                  let r ← (pure args)
+                                                                                  let a0 ← (do
+                                                                                    let a0 ← (pure context)
+                                                                                    let a1 ← (do
+                                                                                      let r ← (pure s)
+                                                                                      Clj.firstV r)
+                                                                                    Compiler_analyze_2 call [a0, a1])
+                                                                                  Clj.conjV r a0))
+                                                                                do
+                                                                                  s := (← (do
+                                                                                    let r ← (pure s)
+                                                                                    Clj.nextV r))
+                                                                                  pure ()
+                                                                            else
+                                                                              done1 := true
+                                                                      do
+                                                                        let c ← (do
+                                                                          let x ← (pure fexpr)
+                                                                          let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                          pure (Value.bool b))
+                                                                        let b ← Clj.asBool c
+                                                                        if b then
+                                                                          do
+                                                                            let c ← (do
+                                                                              let a0 ← (do
+                                                                                let a0 ← (pure args)
+                                                                                Clj.javaCountV a0)
+                                                                              let a1 ← (pure (Value.long 0))
+                                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                            let b ← Clj.asBool c
+                                                                            if b then
+                                                                              pure fexpr
+                                                                            else
+                                                                              Clj.externalV "Java throw at line None"
+                                                                        else
+                                                                          do
+                                                                            let c ← (do
+                                                                              let x ← (pure fexpr)
+                                                                              let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                              pure (Value.bool b))
+                                                                            let b ← Clj.asBool c
+                                                                            if b then
+                                                                              do
+                                                                                let qmexpr ← (pure fexpr)
+                                                                                do
+                                                                                  let c ← ((do
+                                                                                    let x ← (do
+                                                                                    let a0 ← (do
+                                                                                      let o ← (pure qmexpr)
+                                                                                      Clj.jfield o "kind")
+                                                                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                    let p ← Clj.asBool x
+                                                                                    if p then
+                                                                                      (do
+                                                                                        let y ← (do
+                                                                                    let a0 ← (do
+                                                                                      let a0 ← (pure args)
+                                                                                      Clj.javaCountV a0)
+                                                                                    let a1 ← (pure (Value.long 0))
+                                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                        let q ← Clj.asBool y
+                                                                                        pure (Value.bool q))
+                                                                                    else pure (Value.bool false)))
+                                                                                  let b ← Clj.asBool c
+                                                                                  if b then
+                                                                                    Clj.externalV "Java throw at line None"
+                                                                                  else
+                                                                                    do
+                                                                                      let a0 ← (pure qmexpr)
+                                                                                      let a1 ← (do
+                                                                                        let r ← (pure Value.nil)
+                                                                                        pure Value.nil)
+                                                                                      let a2 ← (pure (Value.long 0))
+                                                                                      let a3 ← (pure (Value.long 0))
+                                                                                      let a4 ← (pure Value.nil)
+                                                                                      let a5 ← (pure tailPosition)
+                                                                                      let a6 ← (pure args)
+                                                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                            else
+                                                                              do
+                                                                                let a0 ← (do
+                                                                                  let r ← (pure Value.nil)
+                                                                                  pure Value.nil)
+                                                                                let a1 ← (pure (Value.long 0))
+                                                                                let a2 ← (pure (Value.long 0))
+                                                                                let a3 ← (pure Value.nil)
+                                                                                let a4 ← (pure fexpr)
+                                                                                let a5 ← (pure args)
+                                                                                let a6 ← (pure tailPosition)
+                                                                                InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                        else
+                                          do
+                                            let c ← ((do
+                                              let x ← (do
+                                              let x ← (pure fexpr)
+                                              let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                              pure (Value.bool b))
+                                              let p ← Clj.asBool x
+                                              if p then
+                                                (do
+                                                  let y ← (do
+                                              let a0 ← (pure context)
+                                              let a1 ← (pure (Value.kw "EVAL"))
+                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                  let q ← Clj.asBool y
+                                                  pure (Value.bool q))
+                                              else pure (Value.bool false)))
+                                            let b ← Clj.asBool c
+                                            if b then
+                                              do
+                                                let v ← (do
+                                                  let o ← (pure fexpr)
+                                                  Clj.jfield o "var")
+                                                do
+                                                  let arglists ← (do
+                                                    let a0 ← (pure Value.nil)
+                                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                                    Clj.getV a0 a1)
+                                                  do
+                                                    let arity ← (do
+                                                      let a0 ← (do
+                                                        let r ← (pure form)
+                                                        Clj.nextV r)
+                                                      Clj.javaCountV a0)
+                                                    do
+                                                      let mut s_2 := (← (do
+                                                        let a0 ← (pure arglists)
+                                                        Clj.seqV a0))
+                                                      do
+                                                        let mut done2 := false
+                                                        while !done2 do
+                                                          do
+                                                            let c ← (do
+                                                              let a0 ← (pure s_2)
+                                                              let a1 ← (pure Value.nil)
+                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                let mut args_3 := (← (do
+                                                                  let r ← (pure s_2)
+                                                                  Clj.firstV r))
+                                                                do
+                                                                  let c ← (do
+                                                                    let a0 ← (do
+                                                                      let r ← (pure args_3)
+                                                                      Clj.javaCountV r)
+                                                                    let a1 ← (pure arity)
+                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    do
+                                                                      let primc ← (do
+                                                                        let a0 ← (pure args_3)
+                                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                                      do
+                                                                        let c ← (do
+                                                                          let a0 ← (pure primc)
+                                                                          let a1 ← (pure Value.nil)
+                                                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                        let b ← Clj.asBool c
+                                                                        if b then
+                                                                          do
+                                                                            let meta_ ← (do
+                                                                              let a0 ← (do
+                                                                                let a0 ← (pure Value.nil)
+                                                                                let a1 ← (pure Value.nil)
+                                                                                Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                              let a1 ← (pure Value.nil)
+                                                                              Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                            do
+                                                                              let _ ← (Clj.externalV "Java return inside loop")
+                                                                        else
+                                                                          do
+                                                                            let _ ← (Clj.externalV "Java break")
+                                                                  else
+                                                                    do
+                                                                      s_2 := (← (do
+                                                                        let r ← (pure s_2)
+                                                                        Clj.nextV r))
+                                                                      pure ()
+                                                            else
+                                                              done2 := true
+                                                      do
+                                                        let c ← ((do
+                                                          let x ← ((do
+                                                          let x ← (do
+                                                          let x ← (pure fexpr)
+                                                          let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                          pure (Value.bool b))
+                                                          let p ← Clj.asBool x
+                                                          if p then
+                                                            (do
+                                                              let y ← (do
+                                                          let a0 ← (do
+                                                            let a0 ← (pure form)
+                                                            Clj.javaCountV a0)
+                                                          let a1 ← (pure (Value.long 2))
+                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                              let q ← Clj.asBool y
+                                                              pure (Value.bool q))
+                                                          else pure (Value.bool false)))
+                                                          let p ← Clj.asBool x
+                                                          if p then
+                                                            (do
+                                                              let y ← (pure (Value.bool false))
+                                                              let q ← Clj.asBool y
+                                                              pure (Value.bool q))
+                                                          else pure (Value.bool false)))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          do
+                                                            let target ← (do
+                                                              let a0 ← (pure context)
+                                                              let a1 ← (do
+                                                                let a0 ← (pure form)
+                                                                Clj.secondV a0)
+                                                              Compiler_analyze_2 call [a0, a1])
+                                                            Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                        else
+                                                          do
+                                                            let mut args := (← (pure (Value.vec [])))
+                                                            do
+                                                              let mut s := (← (do
+                                                                let a0 ← (do
+                                                                  let r ← (pure form)
+                                                                  Clj.nextV r)
+                                                                Clj.seqV a0))
+                                                              do
+                                                                let mut done1 := false
+                                                                while !done1 do
+                                                                  do
+                                                                    let c ← (do
+                                                                      let a0 ← (pure s)
+                                                                      let a1 ← (pure Value.nil)
+                                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      do
+                                                                        args := (← (do
+                                                                          let r ← (pure args)
+                                                                          let a0 ← (do
+                                                                            let a0 ← (pure context)
+                                                                            let a1 ← (do
+                                                                              let r ← (pure s)
+                                                                              Clj.firstV r)
+                                                                            Compiler_analyze_2 call [a0, a1])
+                                                                          Clj.conjV r a0))
+                                                                        do
+                                                                          s := (← (do
+                                                                            let r ← (pure s)
+                                                                            Clj.nextV r))
+                                                                          pure ()
+                                                                    else
+                                                                      done1 := true
+                                                              do
+                                                                let c ← (do
+                                                                  let x ← (pure fexpr)
+                                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                  pure (Value.bool b))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  do
+                                                                    let c ← (do
+                                                                      let a0 ← (do
+                                                                        let a0 ← (pure args)
+                                                                        Clj.javaCountV a0)
+                                                                      let a1 ← (pure (Value.long 0))
+                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      pure fexpr
+                                                                    else
+                                                                      Clj.externalV "Java throw at line None"
+                                                                else
+                                                                  do
+                                                                    let c ← (do
+                                                                      let x ← (pure fexpr)
+                                                                      let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                      pure (Value.bool b))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      do
+                                                                        let qmexpr ← (pure fexpr)
+                                                                        do
+                                                                          let c ← ((do
+                                                                            let x ← (do
+                                                                            let a0 ← (do
+                                                                              let o ← (pure qmexpr)
+                                                                              Clj.jfield o "kind")
+                                                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                            let p ← Clj.asBool x
+                                                                            if p then
+                                                                              (do
+                                                                                let y ← (do
+                                                                            let a0 ← (do
+                                                                              let a0 ← (pure args)
+                                                                              Clj.javaCountV a0)
+                                                                            let a1 ← (pure (Value.long 0))
+                                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                let q ← Clj.asBool y
+                                                                                pure (Value.bool q))
+                                                                            else pure (Value.bool false)))
+                                                                          let b ← Clj.asBool c
+                                                                          if b then
+                                                                            Clj.externalV "Java throw at line None"
+                                                                          else
+                                                                            do
+                                                                              let a0 ← (pure qmexpr)
+                                                                              let a1 ← (do
+                                                                                let r ← (pure Value.nil)
+                                                                                pure Value.nil)
+                                                                              let a2 ← (pure (Value.long 0))
+                                                                              let a3 ← (pure (Value.long 0))
+                                                                              let a4 ← (pure Value.nil)
+                                                                              let a5 ← (pure tailPosition)
+                                                                              let a6 ← (pure args)
+                                                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                    else
+                                                                      do
+                                                                        let a0 ← (do
+                                                                          let r ← (pure Value.nil)
+                                                                          pure Value.nil)
+                                                                        let a1 ← (pure (Value.long 0))
+                                                                        let a2 ← (pure (Value.long 0))
+                                                                        let a3 ← (pure Value.nil)
+                                                                        let a4 ← (pure fexpr)
+                                                                        let a5 ← (pure args)
+                                                                        let a6 ← (pure tailPosition)
+                                                                        InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                            else
+                                              do
+                                                let c ← ((do
+                                                  let x ← ((do
+                                                  let x ← (do
+                                                  let x ← (pure fexpr)
+                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                  pure (Value.bool b))
+                                                  let p ← Clj.asBool x
+                                                  if p then
+                                                    (do
+                                                      let y ← (do
+                                                  let a0 ← (do
+                                                    let a0 ← (pure form)
+                                                    Clj.javaCountV a0)
+                                                  let a1 ← (pure (Value.long 2))
+                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let q ← Clj.asBool y
+                                                      pure (Value.bool q))
+                                                  else pure (Value.bool false)))
+                                                  let p ← Clj.asBool x
+                                                  if p then
+                                                    (do
+                                                      let y ← (pure (Value.bool false))
+                                                      let q ← Clj.asBool y
+                                                      pure (Value.bool q))
+                                                  else pure (Value.bool false)))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let target ← (do
+                                                      let a0 ← (pure context)
+                                                      let a1 ← (do
+                                                        let a0 ← (pure form)
+                                                        Clj.secondV a0)
+                                                      Compiler_analyze_2 call [a0, a1])
+                                                    Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                else
+                                                  do
+                                                    let mut args := (← (pure (Value.vec [])))
+                                                    do
+                                                      let mut s := (← (do
+                                                        let a0 ← (do
+                                                          let r ← (pure form)
+                                                          Clj.nextV r)
+                                                        Clj.seqV a0))
+                                                      do
+                                                        let mut done1 := false
+                                                        while !done1 do
+                                                          do
+                                                            let c ← (do
+                                                              let a0 ← (pure s)
+                                                              let a1 ← (pure Value.nil)
+                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                args := (← (do
+                                                                  let r ← (pure args)
+                                                                  let a0 ← (do
+                                                                    let a0 ← (pure context)
+                                                                    let a1 ← (do
+                                                                      let r ← (pure s)
+                                                                      Clj.firstV r)
+                                                                    Compiler_analyze_2 call [a0, a1])
+                                                                  Clj.conjV r a0))
+                                                                do
+                                                                  s := (← (do
+                                                                    let r ← (pure s)
+                                                                    Clj.nextV r))
+                                                                  pure ()
+                                                            else
+                                                              done1 := true
+                                                      do
+                                                        let c ← (do
+                                                          let x ← (pure fexpr)
+                                                          let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                          pure (Value.bool b))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          do
+                                                            let c ← (do
+                                                              let a0 ← (do
+                                                                let a0 ← (pure args)
+                                                                Clj.javaCountV a0)
+                                                              let a1 ← (pure (Value.long 0))
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              pure fexpr
+                                                            else
+                                                              Clj.externalV "Java throw at line None"
+                                                        else
+                                                          do
+                                                            let c ← (do
+                                                              let x ← (pure fexpr)
+                                                              let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                              pure (Value.bool b))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                let qmexpr ← (pure fexpr)
+                                                                do
+                                                                  let c ← ((do
+                                                                    let x ← (do
+                                                                    let a0 ← (do
+                                                                      let o ← (pure qmexpr)
+                                                                      Clj.jfield o "kind")
+                                                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                    let p ← Clj.asBool x
+                                                                    if p then
+                                                                      (do
+                                                                        let y ← (do
+                                                                    let a0 ← (do
+                                                                      let a0 ← (pure args)
+                                                                      Clj.javaCountV a0)
+                                                                    let a1 ← (pure (Value.long 0))
+                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                        let q ← Clj.asBool y
+                                                                        pure (Value.bool q))
+                                                                    else pure (Value.bool false)))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    Clj.externalV "Java throw at line None"
+                                                                  else
+                                                                    do
+                                                                      let a0 ← (pure qmexpr)
+                                                                      let a1 ← (do
+                                                                        let r ← (pure Value.nil)
+                                                                        pure Value.nil)
+                                                                      let a2 ← (pure (Value.long 0))
+                                                                      let a3 ← (pure (Value.long 0))
+                                                                      let a4 ← (pure Value.nil)
+                                                                      let a5 ← (pure tailPosition)
+                                                                      let a6 ← (pure args)
+                                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                            else
+                                                              do
+                                                                let a0 ← (do
+                                                                  let r ← (pure Value.nil)
+                                                                  pure Value.nil)
+                                                                let a1 ← (pure (Value.long 0))
+                                                                let a2 ← (pure (Value.long 0))
+                                                                let a3 ← (pure Value.nil)
+                                                                let a4 ← (pure fexpr)
+                                                                let a5 ← (pure args)
+                                                                let a6 ← (pure tailPosition)
+                                                                InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                  else
+                                    do
+                                      let c ← ((do
+                                        let x ← (do
+                                        let x ← (pure fexpr)
+                                        let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                        pure (Value.bool b))
+                                        let p ← Clj.asBool x
+                                        if p then
+                                          (do
+                                            let y ← (do
+                                        let a0 ← (pure context)
+                                        let a1 ← (pure (Value.kw "EVAL"))
+                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                            let q ← Clj.asBool y
+                                            pure (Value.bool q))
+                                        else pure (Value.bool false)))
+                                      let b ← Clj.asBool c
+                                      if b then
+                                        do
+                                          let v ← (do
+                                            let o ← (pure fexpr)
+                                            Clj.jfield o "var")
+                                          do
+                                            let arglists ← (do
+                                              let a0 ← (pure Value.nil)
+                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                              Clj.getV a0 a1)
+                                            do
+                                              let arity ← (do
+                                                let a0 ← (do
+                                                  let r ← (pure form)
+                                                  Clj.nextV r)
+                                                Clj.javaCountV a0)
+                                              do
+                                                let mut s_2 := (← (do
+                                                  let a0 ← (pure arglists)
+                                                  Clj.seqV a0))
+                                                do
+                                                  let mut done2 := false
+                                                  while !done2 do
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (pure s_2)
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let mut args_3 := (← (do
+                                                            let r ← (pure s_2)
+                                                            Clj.firstV r))
+                                                          do
+                                                            let c ← (do
+                                                              let a0 ← (do
+                                                                let r ← (pure args_3)
+                                                                Clj.javaCountV r)
+                                                              let a1 ← (pure arity)
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                let primc ← (do
+                                                                  let a0 ← (pure args_3)
+                                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                                do
+                                                                  let c ← (do
+                                                                    let a0 ← (pure primc)
+                                                                    let a1 ← (pure Value.nil)
+                                                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    do
+                                                                      let meta_ ← (do
+                                                                        let a0 ← (do
+                                                                          let a0 ← (pure Value.nil)
+                                                                          let a1 ← (pure Value.nil)
+                                                                          Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                        let a1 ← (pure Value.nil)
+                                                                        Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                      do
+                                                                        let _ ← (Clj.externalV "Java return inside loop")
+                                                                  else
+                                                                    do
+                                                                      let _ ← (Clj.externalV "Java break")
+                                                            else
+                                                              do
+                                                                s_2 := (← (do
+                                                                  let r ← (pure s_2)
+                                                                  Clj.nextV r))
+                                                                pure ()
+                                                      else
+                                                        done2 := true
+                                                do
+                                                  let c ← ((do
+                                                    let x ← ((do
+                                                    let x ← (do
+                                                    let x ← (pure fexpr)
+                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                    pure (Value.bool b))
+                                                    let p ← Clj.asBool x
+                                                    if p then
+                                                      (do
+                                                        let y ← (do
+                                                    let a0 ← (do
+                                                      let a0 ← (pure form)
+                                                      Clj.javaCountV a0)
+                                                    let a1 ← (pure (Value.long 2))
+                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                        let q ← Clj.asBool y
+                                                        pure (Value.bool q))
+                                                    else pure (Value.bool false)))
+                                                    let p ← Clj.asBool x
+                                                    if p then
+                                                      (do
+                                                        let y ← (pure (Value.bool false))
+                                                        let q ← Clj.asBool y
+                                                        pure (Value.bool q))
+                                                    else pure (Value.bool false)))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      let target ← (do
+                                                        let a0 ← (pure context)
+                                                        let a1 ← (do
+                                                          let a0 ← (pure form)
+                                                          Clj.secondV a0)
+                                                        Compiler_analyze_2 call [a0, a1])
+                                                      Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                  else
+                                                    do
+                                                      let mut args := (← (pure (Value.vec [])))
+                                                      do
+                                                        let mut s := (← (do
+                                                          let a0 ← (do
+                                                            let r ← (pure form)
+                                                            Clj.nextV r)
+                                                          Clj.seqV a0))
+                                                        do
+                                                          let mut done1 := false
+                                                          while !done1 do
+                                                            do
+                                                              let c ← (do
+                                                                let a0 ← (pure s)
+                                                                let a1 ← (pure Value.nil)
+                                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                do
+                                                                  args := (← (do
+                                                                    let r ← (pure args)
+                                                                    let a0 ← (do
+                                                                      let a0 ← (pure context)
+                                                                      let a1 ← (do
+                                                                        let r ← (pure s)
+                                                                        Clj.firstV r)
+                                                                      Compiler_analyze_2 call [a0, a1])
+                                                                    Clj.conjV r a0))
+                                                                  do
+                                                                    s := (← (do
+                                                                      let r ← (pure s)
+                                                                      Clj.nextV r))
+                                                                    pure ()
+                                                              else
+                                                                done1 := true
+                                                        do
+                                                          let c ← (do
+                                                            let x ← (pure fexpr)
+                                                            let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                            pure (Value.bool b))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let c ← (do
+                                                                let a0 ← (do
+                                                                  let a0 ← (pure args)
+                                                                  Clj.javaCountV a0)
+                                                                let a1 ← (pure (Value.long 0))
+                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                pure fexpr
+                                                              else
+                                                                Clj.externalV "Java throw at line None"
+                                                          else
+                                                            do
+                                                              let c ← (do
+                                                                let x ← (pure fexpr)
+                                                                let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                pure (Value.bool b))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                do
+                                                                  let qmexpr ← (pure fexpr)
+                                                                  do
+                                                                    let c ← ((do
+                                                                      let x ← (do
+                                                                      let a0 ← (do
+                                                                        let o ← (pure qmexpr)
+                                                                        Clj.jfield o "kind")
+                                                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                      let p ← Clj.asBool x
+                                                                      if p then
+                                                                        (do
+                                                                          let y ← (do
+                                                                      let a0 ← (do
+                                                                        let a0 ← (pure args)
+                                                                        Clj.javaCountV a0)
+                                                                      let a1 ← (pure (Value.long 0))
+                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                          let q ← Clj.asBool y
+                                                                          pure (Value.bool q))
+                                                                      else pure (Value.bool false)))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      Clj.externalV "Java throw at line None"
+                                                                    else
+                                                                      do
+                                                                        let a0 ← (pure qmexpr)
+                                                                        let a1 ← (do
+                                                                          let r ← (pure Value.nil)
+                                                                          pure Value.nil)
+                                                                        let a2 ← (pure (Value.long 0))
+                                                                        let a3 ← (pure (Value.long 0))
+                                                                        let a4 ← (pure Value.nil)
+                                                                        let a5 ← (pure tailPosition)
+                                                                        let a6 ← (pure args)
+                                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                              else
+                                                                do
+                                                                  let a0 ← (do
+                                                                    let r ← (pure Value.nil)
+                                                                    pure Value.nil)
+                                                                  let a1 ← (pure (Value.long 0))
+                                                                  let a2 ← (pure (Value.long 0))
+                                                                  let a3 ← (pure Value.nil)
+                                                                  let a4 ← (pure fexpr)
+                                                                  let a5 ← (pure args)
+                                                                  let a6 ← (pure tailPosition)
+                                                                  InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                      else
+                                        do
+                                          let c ← ((do
+                                            let x ← ((do
+                                            let x ← (do
+                                            let x ← (pure fexpr)
+                                            let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                            pure (Value.bool b))
+                                            let p ← Clj.asBool x
+                                            if p then
+                                              (do
+                                                let y ← (do
+                                            let a0 ← (do
+                                              let a0 ← (pure form)
+                                              Clj.javaCountV a0)
+                                            let a1 ← (pure (Value.long 2))
+                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                let q ← Clj.asBool y
+                                                pure (Value.bool q))
+                                            else pure (Value.bool false)))
+                                            let p ← Clj.asBool x
+                                            if p then
+                                              (do
+                                                let y ← (pure (Value.bool false))
+                                                let q ← Clj.asBool y
+                                                pure (Value.bool q))
+                                            else pure (Value.bool false)))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            do
+                                              let target ← (do
+                                                let a0 ← (pure context)
+                                                let a1 ← (do
+                                                  let a0 ← (pure form)
+                                                  Clj.secondV a0)
+                                                Compiler_analyze_2 call [a0, a1])
+                                              Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                          else
+                                            do
+                                              let mut args := (← (pure (Value.vec [])))
+                                              do
+                                                let mut s := (← (do
+                                                  let a0 ← (do
+                                                    let r ← (pure form)
+                                                    Clj.nextV r)
+                                                  Clj.seqV a0))
+                                                do
+                                                  let mut done1 := false
+                                                  while !done1 do
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (pure s)
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          args := (← (do
+                                                            let r ← (pure args)
+                                                            let a0 ← (do
+                                                              let a0 ← (pure context)
+                                                              let a1 ← (do
+                                                                let r ← (pure s)
+                                                                Clj.firstV r)
+                                                              Compiler_analyze_2 call [a0, a1])
+                                                            Clj.conjV r a0))
+                                                          do
+                                                            s := (← (do
+                                                              let r ← (pure s)
+                                                              Clj.nextV r))
+                                                            pure ()
+                                                      else
+                                                        done1 := true
+                                                do
+                                                  let c ← (do
+                                                    let x ← (pure fexpr)
+                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                    pure (Value.bool b))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (do
+                                                          let a0 ← (pure args)
+                                                          Clj.javaCountV a0)
+                                                        let a1 ← (pure (Value.long 0))
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        pure fexpr
+                                                      else
+                                                        Clj.externalV "Java throw at line None"
+                                                  else
+                                                    do
+                                                      let c ← (do
+                                                        let x ← (pure fexpr)
+                                                        let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                        pure (Value.bool b))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let qmexpr ← (pure fexpr)
+                                                          do
+                                                            let c ← ((do
+                                                              let x ← (do
+                                                              let a0 ← (do
+                                                                let o ← (pure qmexpr)
+                                                                Clj.jfield o "kind")
+                                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                              let p ← Clj.asBool x
+                                                              if p then
+                                                                (do
+                                                                  let y ← (do
+                                                              let a0 ← (do
+                                                                let a0 ← (pure args)
+                                                                Clj.javaCountV a0)
+                                                              let a1 ← (pure (Value.long 0))
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                  let q ← Clj.asBool y
+                                                                  pure (Value.bool q))
+                                                              else pure (Value.bool false)))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              Clj.externalV "Java throw at line None"
+                                                            else
+                                                              do
+                                                                let a0 ← (pure qmexpr)
+                                                                let a1 ← (do
+                                                                  let r ← (pure Value.nil)
+                                                                  pure Value.nil)
+                                                                let a2 ← (pure (Value.long 0))
+                                                                let a3 ← (pure (Value.long 0))
+                                                                let a4 ← (pure Value.nil)
+                                                                let a5 ← (pure tailPosition)
+                                                                let a6 ← (pure args)
+                                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                      else
+                                                        do
+                                                          let a0 ← (do
+                                                            let r ← (pure Value.nil)
+                                                            pure Value.nil)
+                                                          let a1 ← (pure (Value.long 0))
+                                                          let a2 ← (pure (Value.long 0))
+                                                          let a3 ← (pure Value.nil)
+                                                          let a4 ← (pure fexpr)
+                                                          let a5 ← (pure args)
+                                                          let a6 ← (pure tailPosition)
+                                                          InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                        else
+                          do
+                            let c ← ((do
+                              let x ← ((do
+                              let x ← (do
+                              let a0 ← (pure (Value.bool false))
+                              let b ← Clj.asBool a0
+                              pure (Value.bool b))
+                              let p ← Clj.asBool x
+                              if p then
+                                (do
+                                  let y ← (do
+                              let x ← (pure fexpr)
+                              let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                              pure (Value.bool b))
+                                  let q ← Clj.asBool y
+                                  pure (Value.bool q))
+                              else pure (Value.bool false)))
+                              let p ← Clj.asBool x
+                              if p then
+                                (do
+                                  let y ← (do
+                              let a0 ← (pure context)
+                              let a1 ← (pure (Value.kw "EVAL"))
+                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                  let q ← Clj.asBool y
+                                  pure (Value.bool q))
+                              else pure (Value.bool false)))
+                            let b ← Clj.asBool c
+                            if b then
+                              do
+                                let v ← (do
+                                  let o ← (pure fexpr)
+                                  Clj.jfield o "var")
+                                do
+                                  let c ← ((do
+                                    let x ← (do
+                                    let x ← (do
+                                      let r ← (pure v)
+                                      call r "isDynamic" [])
+                                    let b ← Clj.asBool x
+                                    pure (Value.bool (!b)))
+                                    let p ← Clj.asBool x
+                                    if p then
+                                      (do
+                                        let y ← (do
+                                    let x ← (do
+                                      let a0 ← (do
+                                        let a0 ← (do
+                                          let r ← (pure v)
+                                          pure Value.nil)
+                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/redefKey")
+                                        let a2 ← (pure (Value.bool false))
+                                        Clj.externalV "unmodeled static: clojure.lang.RT/get")
+                                      let b ← Clj.asBool a0
+                                      pure (Value.bool b))
+                                    let b ← Clj.asBool x
+                                    pure (Value.bool (!b)))
+                                        let q ← Clj.asBool y
+                                        pure (Value.bool q))
+                                    else pure (Value.bool false)))
+                                  let b ← Clj.asBool c
+                                  if b then
+                                    do
+                                      let formtag ← (pure Value.nil)
+                                      do
+                                        let arglists ← (do
+                                          let a0 ← (pure Value.nil)
+                                          let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                          Clj.getV a0 a1)
+                                        do
+                                          let arity ← (do
+                                            let a0 ← (do
+                                              let r ← (pure form)
+                                              Clj.nextV r)
+                                            Clj.javaCountV a0)
+                                          do
+                                            let sigtag ← (do
+                                              let a0 ← (pure arity)
+                                              let a1 ← (pure v)
+                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/sigTag")
+                                            do
+                                              let vtag ← (do
+                                                let a0 ← (pure Value.nil)
+                                                let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/TAG_KEY")
+                                                Clj.getV a0 a1)
+                                              do
+                                                let ret ← (do
+                                                  let a0 ← (pure v)
+                                                  let a1 ← (do
+                                                    let a0 ← (pure form)
+                                                    Clj.nextV a0)
+                                                  let a2 ← ((do
+                                                    let x ← (do
+                                                    let a0 ← (pure formtag)
+                                                    let a1 ← (pure Value.nil)
+                                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                    let p ← Clj.asBool x
+                                                    if p then
+                                                      pure formtag
+                                                    else
+                                                      (do
+                                                        let x ← (do
+                                                        let a0 ← (pure sigtag)
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                        let p ← Clj.asBool x
+                                                        if p then
+                                                          pure sigtag
+                                                        else
+                                                          pure vtag)))
+                                                  let a3 ← (pure tailPosition)
+                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.StaticInvokeExpr/parse")
+                                                do
+                                                  let c ← (do
+                                                    let a0 ← (pure ret)
+                                                    let a1 ← (pure Value.nil)
+                                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    pure ret
+                                                  else
+                                                    do
+                                                      let c ← ((do
+                                                        let x ← (do
+                                                        let x ← (pure fexpr)
+                                                        let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                                        pure (Value.bool b))
+                                                        let p ← Clj.asBool x
+                                                        if p then
+                                                          (do
+                                                            let y ← (do
+                                                        let a0 ← (pure context)
+                                                        let a1 ← (pure (Value.kw "EVAL"))
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                            let q ← Clj.asBool y
+                                                            pure (Value.bool q))
+                                                        else pure (Value.bool false)))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let v ← (do
+                                                            let o ← (pure fexpr)
+                                                            Clj.jfield o "var")
+                                                          do
+                                                            let arglists ← (do
+                                                              let a0 ← (pure Value.nil)
+                                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                                              Clj.getV a0 a1)
+                                                            do
+                                                              let arity ← (do
+                                                                let a0 ← (do
+                                                                  let r ← (pure form)
+                                                                  Clj.nextV r)
+                                                                Clj.javaCountV a0)
+                                                              do
+                                                                let mut s_2 := (← (do
+                                                                  let a0 ← (pure arglists)
+                                                                  Clj.seqV a0))
+                                                                do
+                                                                  let mut done2 := false
+                                                                  while !done2 do
+                                                                    do
+                                                                      let c ← (do
+                                                                        let a0 ← (pure s_2)
+                                                                        let a1 ← (pure Value.nil)
+                                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        do
+                                                                          let mut args_3 := (← (do
+                                                                            let r ← (pure s_2)
+                                                                            Clj.firstV r))
+                                                                          do
+                                                                            let c ← (do
+                                                                              let a0 ← (do
+                                                                                let r ← (pure args_3)
+                                                                                Clj.javaCountV r)
+                                                                              let a1 ← (pure arity)
+                                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                            let b ← Clj.asBool c
+                                                                            if b then
+                                                                              do
+                                                                                let primc ← (do
+                                                                                  let a0 ← (pure args_3)
+                                                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                                                do
+                                                                                  let c ← (do
+                                                                                    let a0 ← (pure primc)
+                                                                                    let a1 ← (pure Value.nil)
+                                                                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                                  let b ← Clj.asBool c
+                                                                                  if b then
+                                                                                    do
+                                                                                      let meta_ ← (do
+                                                                                        let a0 ← (do
+                                                                                          let a0 ← (pure Value.nil)
+                                                                                          let a1 ← (pure Value.nil)
+                                                                                          Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                                        let a1 ← (pure Value.nil)
+                                                                                        Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                                      do
+                                                                                        let _ ← (Clj.externalV "Java return inside loop")
+                                                                                  else
+                                                                                    do
+                                                                                      let _ ← (Clj.externalV "Java break")
+                                                                            else
+                                                                              do
+                                                                                s_2 := (← (do
+                                                                                  let r ← (pure s_2)
+                                                                                  Clj.nextV r))
+                                                                                pure ()
+                                                                      else
+                                                                        done2 := true
+                                                                do
+                                                                  let c ← ((do
+                                                                    let x ← ((do
+                                                                    let x ← (do
+                                                                    let x ← (pure fexpr)
+                                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                                    pure (Value.bool b))
+                                                                    let p ← Clj.asBool x
+                                                                    if p then
+                                                                      (do
+                                                                        let y ← (do
+                                                                    let a0 ← (do
+                                                                      let a0 ← (pure form)
+                                                                      Clj.javaCountV a0)
+                                                                    let a1 ← (pure (Value.long 2))
+                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                        let q ← Clj.asBool y
+                                                                        pure (Value.bool q))
+                                                                    else pure (Value.bool false)))
+                                                                    let p ← Clj.asBool x
+                                                                    if p then
+                                                                      (do
+                                                                        let y ← (pure (Value.bool false))
+                                                                        let q ← Clj.asBool y
+                                                                        pure (Value.bool q))
+                                                                    else pure (Value.bool false)))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    do
+                                                                      let target ← (do
+                                                                        let a0 ← (pure context)
+                                                                        let a1 ← (do
+                                                                          let a0 ← (pure form)
+                                                                          Clj.secondV a0)
+                                                                        Compiler_analyze_2 call [a0, a1])
+                                                                      Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                                  else
+                                                                    do
+                                                                      let mut args := (← (pure (Value.vec [])))
+                                                                      do
+                                                                        let mut s := (← (do
+                                                                          let a0 ← (do
+                                                                            let r ← (pure form)
+                                                                            Clj.nextV r)
+                                                                          Clj.seqV a0))
+                                                                        do
+                                                                          let mut done1 := false
+                                                                          while !done1 do
+                                                                            do
+                                                                              let c ← (do
+                                                                                let a0 ← (pure s)
+                                                                                let a1 ← (pure Value.nil)
+                                                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                              let b ← Clj.asBool c
+                                                                              if b then
+                                                                                do
+                                                                                  args := (← (do
+                                                                                    let r ← (pure args)
+                                                                                    let a0 ← (do
+                                                                                      let a0 ← (pure context)
+                                                                                      let a1 ← (do
+                                                                                        let r ← (pure s)
+                                                                                        Clj.firstV r)
+                                                                                      Compiler_analyze_2 call [a0, a1])
+                                                                                    Clj.conjV r a0))
+                                                                                  do
+                                                                                    s := (← (do
+                                                                                      let r ← (pure s)
+                                                                                      Clj.nextV r))
+                                                                                    pure ()
+                                                                              else
+                                                                                done1 := true
+                                                                        do
+                                                                          let c ← (do
+                                                                            let x ← (pure fexpr)
+                                                                            let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                            pure (Value.bool b))
+                                                                          let b ← Clj.asBool c
+                                                                          if b then
+                                                                            do
+                                                                              let c ← (do
+                                                                                let a0 ← (do
+                                                                                  let a0 ← (pure args)
+                                                                                  Clj.javaCountV a0)
+                                                                                let a1 ← (pure (Value.long 0))
+                                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                              let b ← Clj.asBool c
+                                                                              if b then
+                                                                                pure fexpr
+                                                                              else
+                                                                                Clj.externalV "Java throw at line None"
+                                                                          else
+                                                                            do
+                                                                              let c ← (do
+                                                                                let x ← (pure fexpr)
+                                                                                let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                                pure (Value.bool b))
+                                                                              let b ← Clj.asBool c
+                                                                              if b then
+                                                                                do
+                                                                                  let qmexpr ← (pure fexpr)
+                                                                                  do
+                                                                                    let c ← ((do
+                                                                                      let x ← (do
+                                                                                      let a0 ← (do
+                                                                                        let o ← (pure qmexpr)
+                                                                                        Clj.jfield o "kind")
+                                                                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                      let p ← Clj.asBool x
+                                                                                      if p then
+                                                                                        (do
+                                                                                          let y ← (do
+                                                                                      let a0 ← (do
+                                                                                        let a0 ← (pure args)
+                                                                                        Clj.javaCountV a0)
+                                                                                      let a1 ← (pure (Value.long 0))
+                                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                          let q ← Clj.asBool y
+                                                                                          pure (Value.bool q))
+                                                                                      else pure (Value.bool false)))
+                                                                                    let b ← Clj.asBool c
+                                                                                    if b then
+                                                                                      Clj.externalV "Java throw at line None"
+                                                                                    else
+                                                                                      do
+                                                                                        let a0 ← (pure qmexpr)
+                                                                                        let a1 ← (do
+                                                                                          let r ← (pure Value.nil)
+                                                                                          pure Value.nil)
+                                                                                        let a2 ← (pure (Value.long 0))
+                                                                                        let a3 ← (pure (Value.long 0))
+                                                                                        let a4 ← (pure Value.nil)
+                                                                                        let a5 ← (pure tailPosition)
+                                                                                        let a6 ← (pure args)
+                                                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                              else
+                                                                                do
+                                                                                  let a0 ← (do
+                                                                                    let r ← (pure Value.nil)
+                                                                                    pure Value.nil)
+                                                                                  let a1 ← (pure (Value.long 0))
+                                                                                  let a2 ← (pure (Value.long 0))
+                                                                                  let a3 ← (pure Value.nil)
+                                                                                  let a4 ← (pure fexpr)
+                                                                                  let a5 ← (pure args)
+                                                                                  let a6 ← (pure tailPosition)
+                                                                                  InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                                      else
+                                                        do
+                                                          let c ← ((do
+                                                            let x ← ((do
+                                                            let x ← (do
+                                                            let x ← (pure fexpr)
+                                                            let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                            pure (Value.bool b))
+                                                            let p ← Clj.asBool x
+                                                            if p then
+                                                              (do
+                                                                let y ← (do
+                                                            let a0 ← (do
+                                                              let a0 ← (pure form)
+                                                              Clj.javaCountV a0)
+                                                            let a1 ← (pure (Value.long 2))
+                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                let q ← Clj.asBool y
+                                                                pure (Value.bool q))
+                                                            else pure (Value.bool false)))
+                                                            let p ← Clj.asBool x
+                                                            if p then
+                                                              (do
+                                                                let y ← (pure (Value.bool false))
+                                                                let q ← Clj.asBool y
+                                                                pure (Value.bool q))
+                                                            else pure (Value.bool false)))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let target ← (do
+                                                                let a0 ← (pure context)
+                                                                let a1 ← (do
+                                                                  let a0 ← (pure form)
+                                                                  Clj.secondV a0)
+                                                                Compiler_analyze_2 call [a0, a1])
+                                                              Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                          else
+                                                            do
+                                                              let mut args := (← (pure (Value.vec [])))
+                                                              do
+                                                                let mut s := (← (do
+                                                                  let a0 ← (do
+                                                                    let r ← (pure form)
+                                                                    Clj.nextV r)
+                                                                  Clj.seqV a0))
+                                                                do
+                                                                  let mut done1 := false
+                                                                  while !done1 do
+                                                                    do
+                                                                      let c ← (do
+                                                                        let a0 ← (pure s)
+                                                                        let a1 ← (pure Value.nil)
+                                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        do
+                                                                          args := (← (do
+                                                                            let r ← (pure args)
+                                                                            let a0 ← (do
+                                                                              let a0 ← (pure context)
+                                                                              let a1 ← (do
+                                                                                let r ← (pure s)
+                                                                                Clj.firstV r)
+                                                                              Compiler_analyze_2 call [a0, a1])
+                                                                            Clj.conjV r a0))
+                                                                          do
+                                                                            s := (← (do
+                                                                              let r ← (pure s)
+                                                                              Clj.nextV r))
+                                                                            pure ()
+                                                                      else
+                                                                        done1 := true
+                                                                do
+                                                                  let c ← (do
+                                                                    let x ← (pure fexpr)
+                                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                    pure (Value.bool b))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    do
+                                                                      let c ← (do
+                                                                        let a0 ← (do
+                                                                          let a0 ← (pure args)
+                                                                          Clj.javaCountV a0)
+                                                                        let a1 ← (pure (Value.long 0))
+                                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        pure fexpr
+                                                                      else
+                                                                        Clj.externalV "Java throw at line None"
+                                                                  else
+                                                                    do
+                                                                      let c ← (do
+                                                                        let x ← (pure fexpr)
+                                                                        let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                        pure (Value.bool b))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        do
+                                                                          let qmexpr ← (pure fexpr)
+                                                                          do
+                                                                            let c ← ((do
+                                                                              let x ← (do
+                                                                              let a0 ← (do
+                                                                                let o ← (pure qmexpr)
+                                                                                Clj.jfield o "kind")
+                                                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                              let p ← Clj.asBool x
+                                                                              if p then
+                                                                                (do
+                                                                                  let y ← (do
+                                                                              let a0 ← (do
+                                                                                let a0 ← (pure args)
+                                                                                Clj.javaCountV a0)
+                                                                              let a1 ← (pure (Value.long 0))
+                                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                  let q ← Clj.asBool y
+                                                                                  pure (Value.bool q))
+                                                                              else pure (Value.bool false)))
+                                                                            let b ← Clj.asBool c
+                                                                            if b then
+                                                                              Clj.externalV "Java throw at line None"
+                                                                            else
+                                                                              do
+                                                                                let a0 ← (pure qmexpr)
+                                                                                let a1 ← (do
+                                                                                  let r ← (pure Value.nil)
+                                                                                  pure Value.nil)
+                                                                                let a2 ← (pure (Value.long 0))
+                                                                                let a3 ← (pure (Value.long 0))
+                                                                                let a4 ← (pure Value.nil)
+                                                                                let a5 ← (pure tailPosition)
+                                                                                let a6 ← (pure args)
+                                                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                      else
+                                                                        do
+                                                                          let a0 ← (do
+                                                                            let r ← (pure Value.nil)
+                                                                            pure Value.nil)
+                                                                          let a1 ← (pure (Value.long 0))
+                                                                          let a2 ← (pure (Value.long 0))
+                                                                          let a3 ← (pure Value.nil)
+                                                                          let a4 ← (pure fexpr)
+                                                                          let a5 ← (pure args)
+                                                                          let a6 ← (pure tailPosition)
+                                                                          InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                  else
+                                    do
+                                      let c ← ((do
+                                        let x ← (do
+                                        let x ← (pure fexpr)
+                                        let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                        pure (Value.bool b))
+                                        let p ← Clj.asBool x
+                                        if p then
+                                          (do
+                                            let y ← (do
+                                        let a0 ← (pure context)
+                                        let a1 ← (pure (Value.kw "EVAL"))
+                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                            let q ← Clj.asBool y
+                                            pure (Value.bool q))
+                                        else pure (Value.bool false)))
+                                      let b ← Clj.asBool c
+                                      if b then
+                                        do
+                                          let v ← (do
+                                            let o ← (pure fexpr)
+                                            Clj.jfield o "var")
+                                          do
+                                            let arglists ← (do
+                                              let a0 ← (pure Value.nil)
+                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                              Clj.getV a0 a1)
+                                            do
+                                              let arity ← (do
+                                                let a0 ← (do
+                                                  let r ← (pure form)
+                                                  Clj.nextV r)
+                                                Clj.javaCountV a0)
+                                              do
+                                                let mut s_2 := (← (do
+                                                  let a0 ← (pure arglists)
+                                                  Clj.seqV a0))
+                                                do
+                                                  let mut done2 := false
+                                                  while !done2 do
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (pure s_2)
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let mut args_3 := (← (do
+                                                            let r ← (pure s_2)
+                                                            Clj.firstV r))
+                                                          do
+                                                            let c ← (do
+                                                              let a0 ← (do
+                                                                let r ← (pure args_3)
+                                                                Clj.javaCountV r)
+                                                              let a1 ← (pure arity)
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                let primc ← (do
+                                                                  let a0 ← (pure args_3)
+                                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                                do
+                                                                  let c ← (do
+                                                                    let a0 ← (pure primc)
+                                                                    let a1 ← (pure Value.nil)
+                                                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    do
+                                                                      let meta_ ← (do
+                                                                        let a0 ← (do
+                                                                          let a0 ← (pure Value.nil)
+                                                                          let a1 ← (pure Value.nil)
+                                                                          Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                        let a1 ← (pure Value.nil)
+                                                                        Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                      do
+                                                                        let _ ← (Clj.externalV "Java return inside loop")
+                                                                  else
+                                                                    do
+                                                                      let _ ← (Clj.externalV "Java break")
+                                                            else
+                                                              do
+                                                                s_2 := (← (do
+                                                                  let r ← (pure s_2)
+                                                                  Clj.nextV r))
+                                                                pure ()
+                                                      else
+                                                        done2 := true
+                                                do
+                                                  let c ← ((do
+                                                    let x ← ((do
+                                                    let x ← (do
+                                                    let x ← (pure fexpr)
+                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                    pure (Value.bool b))
+                                                    let p ← Clj.asBool x
+                                                    if p then
+                                                      (do
+                                                        let y ← (do
+                                                    let a0 ← (do
+                                                      let a0 ← (pure form)
+                                                      Clj.javaCountV a0)
+                                                    let a1 ← (pure (Value.long 2))
+                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                        let q ← Clj.asBool y
+                                                        pure (Value.bool q))
+                                                    else pure (Value.bool false)))
+                                                    let p ← Clj.asBool x
+                                                    if p then
+                                                      (do
+                                                        let y ← (pure (Value.bool false))
+                                                        let q ← Clj.asBool y
+                                                        pure (Value.bool q))
+                                                    else pure (Value.bool false)))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      let target ← (do
+                                                        let a0 ← (pure context)
+                                                        let a1 ← (do
+                                                          let a0 ← (pure form)
+                                                          Clj.secondV a0)
+                                                        Compiler_analyze_2 call [a0, a1])
+                                                      Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                  else
+                                                    do
+                                                      let mut args := (← (pure (Value.vec [])))
+                                                      do
+                                                        let mut s := (← (do
+                                                          let a0 ← (do
+                                                            let r ← (pure form)
+                                                            Clj.nextV r)
+                                                          Clj.seqV a0))
+                                                        do
+                                                          let mut done1 := false
+                                                          while !done1 do
+                                                            do
+                                                              let c ← (do
+                                                                let a0 ← (pure s)
+                                                                let a1 ← (pure Value.nil)
+                                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                do
+                                                                  args := (← (do
+                                                                    let r ← (pure args)
+                                                                    let a0 ← (do
+                                                                      let a0 ← (pure context)
+                                                                      let a1 ← (do
+                                                                        let r ← (pure s)
+                                                                        Clj.firstV r)
+                                                                      Compiler_analyze_2 call [a0, a1])
+                                                                    Clj.conjV r a0))
+                                                                  do
+                                                                    s := (← (do
+                                                                      let r ← (pure s)
+                                                                      Clj.nextV r))
+                                                                    pure ()
+                                                              else
+                                                                done1 := true
+                                                        do
+                                                          let c ← (do
+                                                            let x ← (pure fexpr)
+                                                            let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                            pure (Value.bool b))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let c ← (do
+                                                                let a0 ← (do
+                                                                  let a0 ← (pure args)
+                                                                  Clj.javaCountV a0)
+                                                                let a1 ← (pure (Value.long 0))
+                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                pure fexpr
+                                                              else
+                                                                Clj.externalV "Java throw at line None"
+                                                          else
+                                                            do
+                                                              let c ← (do
+                                                                let x ← (pure fexpr)
+                                                                let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                pure (Value.bool b))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                do
+                                                                  let qmexpr ← (pure fexpr)
+                                                                  do
+                                                                    let c ← ((do
+                                                                      let x ← (do
+                                                                      let a0 ← (do
+                                                                        let o ← (pure qmexpr)
+                                                                        Clj.jfield o "kind")
+                                                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                      let p ← Clj.asBool x
+                                                                      if p then
+                                                                        (do
+                                                                          let y ← (do
+                                                                      let a0 ← (do
+                                                                        let a0 ← (pure args)
+                                                                        Clj.javaCountV a0)
+                                                                      let a1 ← (pure (Value.long 0))
+                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                          let q ← Clj.asBool y
+                                                                          pure (Value.bool q))
+                                                                      else pure (Value.bool false)))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      Clj.externalV "Java throw at line None"
+                                                                    else
+                                                                      do
+                                                                        let a0 ← (pure qmexpr)
+                                                                        let a1 ← (do
+                                                                          let r ← (pure Value.nil)
+                                                                          pure Value.nil)
+                                                                        let a2 ← (pure (Value.long 0))
+                                                                        let a3 ← (pure (Value.long 0))
+                                                                        let a4 ← (pure Value.nil)
+                                                                        let a5 ← (pure tailPosition)
+                                                                        let a6 ← (pure args)
+                                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                              else
+                                                                do
+                                                                  let a0 ← (do
+                                                                    let r ← (pure Value.nil)
+                                                                    pure Value.nil)
+                                                                  let a1 ← (pure (Value.long 0))
+                                                                  let a2 ← (pure (Value.long 0))
+                                                                  let a3 ← (pure Value.nil)
+                                                                  let a4 ← (pure fexpr)
+                                                                  let a5 ← (pure args)
+                                                                  let a6 ← (pure tailPosition)
+                                                                  InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                      else
+                                        do
+                                          let c ← ((do
+                                            let x ← ((do
+                                            let x ← (do
+                                            let x ← (pure fexpr)
+                                            let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                            pure (Value.bool b))
+                                            let p ← Clj.asBool x
+                                            if p then
+                                              (do
+                                                let y ← (do
+                                            let a0 ← (do
+                                              let a0 ← (pure form)
+                                              Clj.javaCountV a0)
+                                            let a1 ← (pure (Value.long 2))
+                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                let q ← Clj.asBool y
+                                                pure (Value.bool q))
+                                            else pure (Value.bool false)))
+                                            let p ← Clj.asBool x
+                                            if p then
+                                              (do
+                                                let y ← (pure (Value.bool false))
+                                                let q ← Clj.asBool y
+                                                pure (Value.bool q))
+                                            else pure (Value.bool false)))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            do
+                                              let target ← (do
+                                                let a0 ← (pure context)
+                                                let a1 ← (do
+                                                  let a0 ← (pure form)
+                                                  Clj.secondV a0)
+                                                Compiler_analyze_2 call [a0, a1])
+                                              Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                          else
+                                            do
+                                              let mut args := (← (pure (Value.vec [])))
+                                              do
+                                                let mut s := (← (do
+                                                  let a0 ← (do
+                                                    let r ← (pure form)
+                                                    Clj.nextV r)
+                                                  Clj.seqV a0))
+                                                do
+                                                  let mut done1 := false
+                                                  while !done1 do
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (pure s)
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          args := (← (do
+                                                            let r ← (pure args)
+                                                            let a0 ← (do
+                                                              let a0 ← (pure context)
+                                                              let a1 ← (do
+                                                                let r ← (pure s)
+                                                                Clj.firstV r)
+                                                              Compiler_analyze_2 call [a0, a1])
+                                                            Clj.conjV r a0))
+                                                          do
+                                                            s := (← (do
+                                                              let r ← (pure s)
+                                                              Clj.nextV r))
+                                                            pure ()
+                                                      else
+                                                        done1 := true
+                                                do
+                                                  let c ← (do
+                                                    let x ← (pure fexpr)
+                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                    pure (Value.bool b))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (do
+                                                          let a0 ← (pure args)
+                                                          Clj.javaCountV a0)
+                                                        let a1 ← (pure (Value.long 0))
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        pure fexpr
+                                                      else
+                                                        Clj.externalV "Java throw at line None"
+                                                  else
+                                                    do
+                                                      let c ← (do
+                                                        let x ← (pure fexpr)
+                                                        let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                        pure (Value.bool b))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let qmexpr ← (pure fexpr)
+                                                          do
+                                                            let c ← ((do
+                                                              let x ← (do
+                                                              let a0 ← (do
+                                                                let o ← (pure qmexpr)
+                                                                Clj.jfield o "kind")
+                                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                              let p ← Clj.asBool x
+                                                              if p then
+                                                                (do
+                                                                  let y ← (do
+                                                              let a0 ← (do
+                                                                let a0 ← (pure args)
+                                                                Clj.javaCountV a0)
+                                                              let a1 ← (pure (Value.long 0))
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                  let q ← Clj.asBool y
+                                                                  pure (Value.bool q))
+                                                              else pure (Value.bool false)))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              Clj.externalV "Java throw at line None"
+                                                            else
+                                                              do
+                                                                let a0 ← (pure qmexpr)
+                                                                let a1 ← (do
+                                                                  let r ← (pure Value.nil)
+                                                                  pure Value.nil)
+                                                                let a2 ← (pure (Value.long 0))
+                                                                let a3 ← (pure (Value.long 0))
+                                                                let a4 ← (pure Value.nil)
+                                                                let a5 ← (pure tailPosition)
+                                                                let a6 ← (pure args)
+                                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                      else
+                                                        do
+                                                          let a0 ← (do
+                                                            let r ← (pure Value.nil)
+                                                            pure Value.nil)
+                                                          let a1 ← (pure (Value.long 0))
+                                                          let a2 ← (pure (Value.long 0))
+                                                          let a3 ← (pure Value.nil)
+                                                          let a4 ← (pure fexpr)
+                                                          let a5 ← (pure args)
+                                                          let a6 ← (pure tailPosition)
+                                                          InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                            else
+                              do
+                                let c ← ((do
+                                  let x ← (do
+                                  let x ← (pure fexpr)
+                                  let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                  pure (Value.bool b))
+                                  let p ← Clj.asBool x
+                                  if p then
+                                    (do
+                                      let y ← (do
+                                  let a0 ← (pure context)
+                                  let a1 ← (pure (Value.kw "EVAL"))
+                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                      let q ← Clj.asBool y
+                                      pure (Value.bool q))
+                                  else pure (Value.bool false)))
+                                let b ← Clj.asBool c
+                                if b then
+                                  do
+                                    let v ← (do
+                                      let o ← (pure fexpr)
+                                      Clj.jfield o "var")
+                                    do
+                                      let arglists ← (do
+                                        let a0 ← (pure Value.nil)
+                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                        Clj.getV a0 a1)
+                                      do
+                                        let arity ← (do
+                                          let a0 ← (do
+                                            let r ← (pure form)
+                                            Clj.nextV r)
+                                          Clj.javaCountV a0)
+                                        do
+                                          let mut s_2 := (← (do
+                                            let a0 ← (pure arglists)
+                                            Clj.seqV a0))
+                                          do
+                                            let mut done2 := false
+                                            while !done2 do
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (pure s_2)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let mut args_3 := (← (do
+                                                      let r ← (pure s_2)
+                                                      Clj.firstV r))
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (do
+                                                          let r ← (pure args_3)
+                                                          Clj.javaCountV r)
+                                                        let a1 ← (pure arity)
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let primc ← (do
+                                                            let a0 ← (pure args_3)
+                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                          do
+                                                            let c ← (do
+                                                              let a0 ← (pure primc)
+                                                              let a1 ← (pure Value.nil)
+                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                let meta_ ← (do
+                                                                  let a0 ← (do
+                                                                    let a0 ← (pure Value.nil)
+                                                                    let a1 ← (pure Value.nil)
+                                                                    Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                  let a1 ← (pure Value.nil)
+                                                                  Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                do
+                                                                  let _ ← (Clj.externalV "Java return inside loop")
+                                                            else
+                                                              do
+                                                                let _ ← (Clj.externalV "Java break")
+                                                      else
+                                                        do
+                                                          s_2 := (← (do
+                                                            let r ← (pure s_2)
+                                                            Clj.nextV r))
+                                                          pure ()
+                                                else
+                                                  done2 := true
+                                          do
+                                            let c ← ((do
+                                              let x ← ((do
+                                              let x ← (do
+                                              let x ← (pure fexpr)
+                                              let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                              pure (Value.bool b))
+                                              let p ← Clj.asBool x
+                                              if p then
+                                                (do
+                                                  let y ← (do
+                                              let a0 ← (do
+                                                let a0 ← (pure form)
+                                                Clj.javaCountV a0)
+                                              let a1 ← (pure (Value.long 2))
+                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                  let q ← Clj.asBool y
+                                                  pure (Value.bool q))
+                                              else pure (Value.bool false)))
+                                              let p ← Clj.asBool x
+                                              if p then
+                                                (do
+                                                  let y ← (pure (Value.bool false))
+                                                  let q ← Clj.asBool y
+                                                  pure (Value.bool q))
+                                              else pure (Value.bool false)))
+                                            let b ← Clj.asBool c
+                                            if b then
+                                              do
+                                                let target ← (do
+                                                  let a0 ← (pure context)
+                                                  let a1 ← (do
+                                                    let a0 ← (pure form)
+                                                    Clj.secondV a0)
+                                                  Compiler_analyze_2 call [a0, a1])
+                                                Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                            else
+                                              do
+                                                let mut args := (← (pure (Value.vec [])))
+                                                do
+                                                  let mut s := (← (do
+                                                    let a0 ← (do
+                                                      let r ← (pure form)
+                                                      Clj.nextV r)
+                                                    Clj.seqV a0))
+                                                  do
+                                                    let mut done1 := false
+                                                    while !done1 do
+                                                      do
+                                                        let c ← (do
+                                                          let a0 ← (pure s)
+                                                          let a1 ← (pure Value.nil)
+                                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          do
+                                                            args := (← (do
+                                                              let r ← (pure args)
+                                                              let a0 ← (do
+                                                                let a0 ← (pure context)
+                                                                let a1 ← (do
+                                                                  let r ← (pure s)
+                                                                  Clj.firstV r)
+                                                                Compiler_analyze_2 call [a0, a1])
+                                                              Clj.conjV r a0))
+                                                            do
+                                                              s := (← (do
+                                                                let r ← (pure s)
+                                                                Clj.nextV r))
+                                                              pure ()
+                                                        else
+                                                          done1 := true
+                                                  do
+                                                    let c ← (do
+                                                      let x ← (pure fexpr)
+                                                      let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                      pure (Value.bool b))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let c ← (do
+                                                          let a0 ← (do
+                                                            let a0 ← (pure args)
+                                                            Clj.javaCountV a0)
+                                                          let a1 ← (pure (Value.long 0))
+                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          pure fexpr
+                                                        else
+                                                          Clj.externalV "Java throw at line None"
+                                                    else
+                                                      do
+                                                        let c ← (do
+                                                          let x ← (pure fexpr)
+                                                          let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                          pure (Value.bool b))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          do
+                                                            let qmexpr ← (pure fexpr)
+                                                            do
+                                                              let c ← ((do
+                                                                let x ← (do
+                                                                let a0 ← (do
+                                                                  let o ← (pure qmexpr)
+                                                                  Clj.jfield o "kind")
+                                                                let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                let p ← Clj.asBool x
+                                                                if p then
+                                                                  (do
+                                                                    let y ← (do
+                                                                let a0 ← (do
+                                                                  let a0 ← (pure args)
+                                                                  Clj.javaCountV a0)
+                                                                let a1 ← (pure (Value.long 0))
+                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                    let q ← Clj.asBool y
+                                                                    pure (Value.bool q))
+                                                                else pure (Value.bool false)))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                Clj.externalV "Java throw at line None"
+                                                              else
+                                                                do
+                                                                  let a0 ← (pure qmexpr)
+                                                                  let a1 ← (do
+                                                                    let r ← (pure Value.nil)
+                                                                    pure Value.nil)
+                                                                  let a2 ← (pure (Value.long 0))
+                                                                  let a3 ← (pure (Value.long 0))
+                                                                  let a4 ← (pure Value.nil)
+                                                                  let a5 ← (pure tailPosition)
+                                                                  let a6 ← (pure args)
+                                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                        else
+                                                          do
+                                                            let a0 ← (do
+                                                              let r ← (pure Value.nil)
+                                                              pure Value.nil)
+                                                            let a1 ← (pure (Value.long 0))
+                                                            let a2 ← (pure (Value.long 0))
+                                                            let a3 ← (pure Value.nil)
+                                                            let a4 ← (pure fexpr)
+                                                            let a5 ← (pure args)
+                                                            let a6 ← (pure tailPosition)
+                                                            InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                else
+                                  do
+                                    let c ← ((do
+                                      let x ← ((do
+                                      let x ← (do
+                                      let x ← (pure fexpr)
+                                      let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                      pure (Value.bool b))
+                                      let p ← Clj.asBool x
+                                      if p then
+                                        (do
+                                          let y ← (do
+                                      let a0 ← (do
+                                        let a0 ← (pure form)
+                                        Clj.javaCountV a0)
+                                      let a1 ← (pure (Value.long 2))
+                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                          let q ← Clj.asBool y
+                                          pure (Value.bool q))
+                                      else pure (Value.bool false)))
+                                      let p ← Clj.asBool x
+                                      if p then
+                                        (do
+                                          let y ← (pure (Value.bool false))
+                                          let q ← Clj.asBool y
+                                          pure (Value.bool q))
+                                      else pure (Value.bool false)))
+                                    let b ← Clj.asBool c
+                                    if b then
+                                      do
+                                        let target ← (do
+                                          let a0 ← (pure context)
+                                          let a1 ← (do
+                                            let a0 ← (pure form)
+                                            Clj.secondV a0)
+                                          Compiler_analyze_2 call [a0, a1])
+                                        Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                    else
+                                      do
+                                        let mut args := (← (pure (Value.vec [])))
+                                        do
+                                          let mut s := (← (do
+                                            let a0 ← (do
+                                              let r ← (pure form)
+                                              Clj.nextV r)
+                                            Clj.seqV a0))
+                                          do
+                                            let mut done1 := false
+                                            while !done1 do
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (pure s)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    args := (← (do
+                                                      let r ← (pure args)
+                                                      let a0 ← (do
+                                                        let a0 ← (pure context)
+                                                        let a1 ← (do
+                                                          let r ← (pure s)
+                                                          Clj.firstV r)
+                                                        Compiler_analyze_2 call [a0, a1])
+                                                      Clj.conjV r a0))
+                                                    do
+                                                      s := (← (do
+                                                        let r ← (pure s)
+                                                        Clj.nextV r))
+                                                      pure ()
+                                                else
+                                                  done1 := true
+                                          do
+                                            let c ← (do
+                                              let x ← (pure fexpr)
+                                              let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                              pure (Value.bool b))
+                                            let b ← Clj.asBool c
+                                            if b then
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (do
+                                                    let a0 ← (pure args)
+                                                    Clj.javaCountV a0)
+                                                  let a1 ← (pure (Value.long 0))
+                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  pure fexpr
+                                                else
+                                                  Clj.externalV "Java throw at line None"
+                                            else
+                                              do
+                                                let c ← (do
+                                                  let x ← (pure fexpr)
+                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                  pure (Value.bool b))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let qmexpr ← (pure fexpr)
+                                                    do
+                                                      let c ← ((do
+                                                        let x ← (do
+                                                        let a0 ← (do
+                                                          let o ← (pure qmexpr)
+                                                          Clj.jfield o "kind")
+                                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                        let p ← Clj.asBool x
+                                                        if p then
+                                                          (do
+                                                            let y ← (do
+                                                        let a0 ← (do
+                                                          let a0 ← (pure args)
+                                                          Clj.javaCountV a0)
+                                                        let a1 ← (pure (Value.long 0))
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                            let q ← Clj.asBool y
+                                                            pure (Value.bool q))
+                                                        else pure (Value.bool false)))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        Clj.externalV "Java throw at line None"
+                                                      else
+                                                        do
+                                                          let a0 ← (pure qmexpr)
+                                                          let a1 ← (do
+                                                            let r ← (pure Value.nil)
+                                                            pure Value.nil)
+                                                          let a2 ← (pure (Value.long 0))
+                                                          let a3 ← (pure (Value.long 0))
+                                                          let a4 ← (pure Value.nil)
+                                                          let a5 ← (pure tailPosition)
+                                                          let a6 ← (pure args)
+                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                else
+                                                  do
+                                                    let a0 ← (do
+                                                      let r ← (pure Value.nil)
+                                                      pure Value.nil)
+                                                    let a1 ← (pure (Value.long 0))
+                                                    let a2 ← (pure (Value.long 0))
+                                                    let a3 ← (pure Value.nil)
+                                                    let a4 ← (pure fexpr)
+                                                    let a5 ← (pure args)
+                                                    let a6 ← (pure tailPosition)
+                                                    InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                  else
+                    do
+                      let c ← ((do
+                        let x ← ((do
+                        let x ← (do
+                        let a0 ← (pure (Value.bool false))
+                        let b ← Clj.asBool a0
+                        pure (Value.bool b))
+                        let p ← Clj.asBool x
+                        if p then
+                          (do
+                            let y ← (do
+                        let x ← (pure fexpr)
+                        let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                        pure (Value.bool b))
+                            let q ← Clj.asBool y
+                            pure (Value.bool q))
+                        else pure (Value.bool false)))
+                        let p ← Clj.asBool x
+                        if p then
+                          (do
+                            let y ← (do
+                        let a0 ← (pure context)
+                        let a1 ← (pure (Value.kw "EVAL"))
+                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                            let q ← Clj.asBool y
+                            pure (Value.bool q))
+                        else pure (Value.bool false)))
+                      let b ← Clj.asBool c
+                      if b then
+                        do
+                          let v ← (do
+                            let o ← (pure fexpr)
+                            Clj.jfield o "var")
+                          do
+                            let c ← ((do
+                              let x ← (do
+                              let x ← (do
+                                let r ← (pure v)
+                                call r "isDynamic" [])
+                              let b ← Clj.asBool x
+                              pure (Value.bool (!b)))
+                              let p ← Clj.asBool x
+                              if p then
+                                (do
+                                  let y ← (do
+                              let x ← (do
+                                let a0 ← (do
+                                  let a0 ← (do
+                                    let r ← (pure v)
+                                    pure Value.nil)
+                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/redefKey")
+                                  let a2 ← (pure (Value.bool false))
+                                  Clj.externalV "unmodeled static: clojure.lang.RT/get")
+                                let b ← Clj.asBool a0
+                                pure (Value.bool b))
+                              let b ← Clj.asBool x
+                              pure (Value.bool (!b)))
+                                  let q ← Clj.asBool y
+                                  pure (Value.bool q))
+                              else pure (Value.bool false)))
+                            let b ← Clj.asBool c
+                            if b then
+                              do
+                                let formtag ← (pure Value.nil)
+                                do
+                                  let arglists ← (do
+                                    let a0 ← (pure Value.nil)
+                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                    Clj.getV a0 a1)
+                                  do
+                                    let arity ← (do
+                                      let a0 ← (do
+                                        let r ← (pure form)
+                                        Clj.nextV r)
+                                      Clj.javaCountV a0)
+                                    do
+                                      let sigtag ← (do
+                                        let a0 ← (pure arity)
+                                        let a1 ← (pure v)
+                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/sigTag")
+                                      do
+                                        let vtag ← (do
+                                          let a0 ← (pure Value.nil)
+                                          let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/TAG_KEY")
+                                          Clj.getV a0 a1)
+                                        do
+                                          let ret ← (do
+                                            let a0 ← (pure v)
+                                            let a1 ← (do
+                                              let a0 ← (pure form)
+                                              Clj.nextV a0)
+                                            let a2 ← ((do
+                                              let x ← (do
+                                              let a0 ← (pure formtag)
+                                              let a1 ← (pure Value.nil)
+                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                              let p ← Clj.asBool x
+                                              if p then
+                                                pure formtag
+                                              else
+                                                (do
+                                                  let x ← (do
+                                                  let a0 ← (pure sigtag)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                  let p ← Clj.asBool x
+                                                  if p then
+                                                    pure sigtag
+                                                  else
+                                                    pure vtag)))
+                                            let a3 ← (pure tailPosition)
+                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.StaticInvokeExpr/parse")
+                                          do
+                                            let c ← (do
+                                              let a0 ← (pure ret)
+                                              let a1 ← (pure Value.nil)
+                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                            let b ← Clj.asBool c
+                                            if b then
+                                              pure ret
+                                            else
+                                              do
+                                                let c ← ((do
+                                                  let x ← (do
+                                                  let x ← (pure fexpr)
+                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                                  pure (Value.bool b))
+                                                  let p ← Clj.asBool x
+                                                  if p then
+                                                    (do
+                                                      let y ← (do
+                                                  let a0 ← (pure context)
+                                                  let a1 ← (pure (Value.kw "EVAL"))
+                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let q ← Clj.asBool y
+                                                      pure (Value.bool q))
+                                                  else pure (Value.bool false)))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let v ← (do
+                                                      let o ← (pure fexpr)
+                                                      Clj.jfield o "var")
+                                                    do
+                                                      let arglists ← (do
+                                                        let a0 ← (pure Value.nil)
+                                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                                        Clj.getV a0 a1)
+                                                      do
+                                                        let arity ← (do
+                                                          let a0 ← (do
+                                                            let r ← (pure form)
+                                                            Clj.nextV r)
+                                                          Clj.javaCountV a0)
+                                                        do
+                                                          let mut s_2 := (← (do
+                                                            let a0 ← (pure arglists)
+                                                            Clj.seqV a0))
+                                                          do
+                                                            let mut done2 := false
+                                                            while !done2 do
+                                                              do
+                                                                let c ← (do
+                                                                  let a0 ← (pure s_2)
+                                                                  let a1 ← (pure Value.nil)
+                                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  do
+                                                                    let mut args_3 := (← (do
+                                                                      let r ← (pure s_2)
+                                                                      Clj.firstV r))
+                                                                    do
+                                                                      let c ← (do
+                                                                        let a0 ← (do
+                                                                          let r ← (pure args_3)
+                                                                          Clj.javaCountV r)
+                                                                        let a1 ← (pure arity)
+                                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        do
+                                                                          let primc ← (do
+                                                                            let a0 ← (pure args_3)
+                                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                                          do
+                                                                            let c ← (do
+                                                                              let a0 ← (pure primc)
+                                                                              let a1 ← (pure Value.nil)
+                                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                            let b ← Clj.asBool c
+                                                                            if b then
+                                                                              do
+                                                                                let meta_ ← (do
+                                                                                  let a0 ← (do
+                                                                                    let a0 ← (pure Value.nil)
+                                                                                    let a1 ← (pure Value.nil)
+                                                                                    Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                                  let a1 ← (pure Value.nil)
+                                                                                  Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                                do
+                                                                                  let _ ← (Clj.externalV "Java return inside loop")
+                                                                            else
+                                                                              do
+                                                                                let _ ← (Clj.externalV "Java break")
+                                                                      else
+                                                                        do
+                                                                          s_2 := (← (do
+                                                                            let r ← (pure s_2)
+                                                                            Clj.nextV r))
+                                                                          pure ()
+                                                                else
+                                                                  done2 := true
+                                                          do
+                                                            let c ← ((do
+                                                              let x ← ((do
+                                                              let x ← (do
+                                                              let x ← (pure fexpr)
+                                                              let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                              pure (Value.bool b))
+                                                              let p ← Clj.asBool x
+                                                              if p then
+                                                                (do
+                                                                  let y ← (do
+                                                              let a0 ← (do
+                                                                let a0 ← (pure form)
+                                                                Clj.javaCountV a0)
+                                                              let a1 ← (pure (Value.long 2))
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                  let q ← Clj.asBool y
+                                                                  pure (Value.bool q))
+                                                              else pure (Value.bool false)))
+                                                              let p ← Clj.asBool x
+                                                              if p then
+                                                                (do
+                                                                  let y ← (pure (Value.bool false))
+                                                                  let q ← Clj.asBool y
+                                                                  pure (Value.bool q))
+                                                              else pure (Value.bool false)))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                let target ← (do
+                                                                  let a0 ← (pure context)
+                                                                  let a1 ← (do
+                                                                    let a0 ← (pure form)
+                                                                    Clj.secondV a0)
+                                                                  Compiler_analyze_2 call [a0, a1])
+                                                                Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                            else
+                                                              do
+                                                                let mut args := (← (pure (Value.vec [])))
+                                                                do
+                                                                  let mut s := (← (do
+                                                                    let a0 ← (do
+                                                                      let r ← (pure form)
+                                                                      Clj.nextV r)
+                                                                    Clj.seqV a0))
+                                                                  do
+                                                                    let mut done1 := false
+                                                                    while !done1 do
+                                                                      do
+                                                                        let c ← (do
+                                                                          let a0 ← (pure s)
+                                                                          let a1 ← (pure Value.nil)
+                                                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                        let b ← Clj.asBool c
+                                                                        if b then
+                                                                          do
+                                                                            args := (← (do
+                                                                              let r ← (pure args)
+                                                                              let a0 ← (do
+                                                                                let a0 ← (pure context)
+                                                                                let a1 ← (do
+                                                                                  let r ← (pure s)
+                                                                                  Clj.firstV r)
+                                                                                Compiler_analyze_2 call [a0, a1])
+                                                                              Clj.conjV r a0))
+                                                                            do
+                                                                              s := (← (do
+                                                                                let r ← (pure s)
+                                                                                Clj.nextV r))
+                                                                              pure ()
+                                                                        else
+                                                                          done1 := true
+                                                                  do
+                                                                    let c ← (do
+                                                                      let x ← (pure fexpr)
+                                                                      let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                      pure (Value.bool b))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      do
+                                                                        let c ← (do
+                                                                          let a0 ← (do
+                                                                            let a0 ← (pure args)
+                                                                            Clj.javaCountV a0)
+                                                                          let a1 ← (pure (Value.long 0))
+                                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                        let b ← Clj.asBool c
+                                                                        if b then
+                                                                          pure fexpr
+                                                                        else
+                                                                          Clj.externalV "Java throw at line None"
+                                                                    else
+                                                                      do
+                                                                        let c ← (do
+                                                                          let x ← (pure fexpr)
+                                                                          let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                          pure (Value.bool b))
+                                                                        let b ← Clj.asBool c
+                                                                        if b then
+                                                                          do
+                                                                            let qmexpr ← (pure fexpr)
+                                                                            do
+                                                                              let c ← ((do
+                                                                                let x ← (do
+                                                                                let a0 ← (do
+                                                                                  let o ← (pure qmexpr)
+                                                                                  Clj.jfield o "kind")
+                                                                                let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                let p ← Clj.asBool x
+                                                                                if p then
+                                                                                  (do
+                                                                                    let y ← (do
+                                                                                let a0 ← (do
+                                                                                  let a0 ← (pure args)
+                                                                                  Clj.javaCountV a0)
+                                                                                let a1 ← (pure (Value.long 0))
+                                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                    let q ← Clj.asBool y
+                                                                                    pure (Value.bool q))
+                                                                                else pure (Value.bool false)))
+                                                                              let b ← Clj.asBool c
+                                                                              if b then
+                                                                                Clj.externalV "Java throw at line None"
+                                                                              else
+                                                                                do
+                                                                                  let a0 ← (pure qmexpr)
+                                                                                  let a1 ← (do
+                                                                                    let r ← (pure Value.nil)
+                                                                                    pure Value.nil)
+                                                                                  let a2 ← (pure (Value.long 0))
+                                                                                  let a3 ← (pure (Value.long 0))
+                                                                                  let a4 ← (pure Value.nil)
+                                                                                  let a5 ← (pure tailPosition)
+                                                                                  let a6 ← (pure args)
+                                                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                        else
+                                                                          do
+                                                                            let a0 ← (do
+                                                                              let r ← (pure Value.nil)
+                                                                              pure Value.nil)
+                                                                            let a1 ← (pure (Value.long 0))
+                                                                            let a2 ← (pure (Value.long 0))
+                                                                            let a3 ← (pure Value.nil)
+                                                                            let a4 ← (pure fexpr)
+                                                                            let a5 ← (pure args)
+                                                                            let a6 ← (pure tailPosition)
+                                                                            InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                                else
+                                                  do
+                                                    let c ← ((do
+                                                      let x ← ((do
+                                                      let x ← (do
+                                                      let x ← (pure fexpr)
+                                                      let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                      pure (Value.bool b))
+                                                      let p ← Clj.asBool x
+                                                      if p then
+                                                        (do
+                                                          let y ← (do
+                                                      let a0 ← (do
+                                                        let a0 ← (pure form)
+                                                        Clj.javaCountV a0)
+                                                      let a1 ← (pure (Value.long 2))
+                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                          let q ← Clj.asBool y
+                                                          pure (Value.bool q))
+                                                      else pure (Value.bool false)))
+                                                      let p ← Clj.asBool x
+                                                      if p then
+                                                        (do
+                                                          let y ← (pure (Value.bool false))
+                                                          let q ← Clj.asBool y
+                                                          pure (Value.bool q))
+                                                      else pure (Value.bool false)))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let target ← (do
+                                                          let a0 ← (pure context)
+                                                          let a1 ← (do
+                                                            let a0 ← (pure form)
+                                                            Clj.secondV a0)
+                                                          Compiler_analyze_2 call [a0, a1])
+                                                        Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                    else
+                                                      do
+                                                        let mut args := (← (pure (Value.vec [])))
+                                                        do
+                                                          let mut s := (← (do
+                                                            let a0 ← (do
+                                                              let r ← (pure form)
+                                                              Clj.nextV r)
+                                                            Clj.seqV a0))
+                                                          do
+                                                            let mut done1 := false
+                                                            while !done1 do
+                                                              do
+                                                                let c ← (do
+                                                                  let a0 ← (pure s)
+                                                                  let a1 ← (pure Value.nil)
+                                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  do
+                                                                    args := (← (do
+                                                                      let r ← (pure args)
+                                                                      let a0 ← (do
+                                                                        let a0 ← (pure context)
+                                                                        let a1 ← (do
+                                                                          let r ← (pure s)
+                                                                          Clj.firstV r)
+                                                                        Compiler_analyze_2 call [a0, a1])
+                                                                      Clj.conjV r a0))
+                                                                    do
+                                                                      s := (← (do
+                                                                        let r ← (pure s)
+                                                                        Clj.nextV r))
+                                                                      pure ()
+                                                                else
+                                                                  done1 := true
+                                                          do
+                                                            let c ← (do
+                                                              let x ← (pure fexpr)
+                                                              let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                              pure (Value.bool b))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                let c ← (do
+                                                                  let a0 ← (do
+                                                                    let a0 ← (pure args)
+                                                                    Clj.javaCountV a0)
+                                                                  let a1 ← (pure (Value.long 0))
+                                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  pure fexpr
+                                                                else
+                                                                  Clj.externalV "Java throw at line None"
+                                                            else
+                                                              do
+                                                                let c ← (do
+                                                                  let x ← (pure fexpr)
+                                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                  pure (Value.bool b))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  do
+                                                                    let qmexpr ← (pure fexpr)
+                                                                    do
+                                                                      let c ← ((do
+                                                                        let x ← (do
+                                                                        let a0 ← (do
+                                                                          let o ← (pure qmexpr)
+                                                                          Clj.jfield o "kind")
+                                                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                        let p ← Clj.asBool x
+                                                                        if p then
+                                                                          (do
+                                                                            let y ← (do
+                                                                        let a0 ← (do
+                                                                          let a0 ← (pure args)
+                                                                          Clj.javaCountV a0)
+                                                                        let a1 ← (pure (Value.long 0))
+                                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                            let q ← Clj.asBool y
+                                                                            pure (Value.bool q))
+                                                                        else pure (Value.bool false)))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        Clj.externalV "Java throw at line None"
+                                                                      else
+                                                                        do
+                                                                          let a0 ← (pure qmexpr)
+                                                                          let a1 ← (do
+                                                                            let r ← (pure Value.nil)
+                                                                            pure Value.nil)
+                                                                          let a2 ← (pure (Value.long 0))
+                                                                          let a3 ← (pure (Value.long 0))
+                                                                          let a4 ← (pure Value.nil)
+                                                                          let a5 ← (pure tailPosition)
+                                                                          let a6 ← (pure args)
+                                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                else
+                                                                  do
+                                                                    let a0 ← (do
+                                                                      let r ← (pure Value.nil)
+                                                                      pure Value.nil)
+                                                                    let a1 ← (pure (Value.long 0))
+                                                                    let a2 ← (pure (Value.long 0))
+                                                                    let a3 ← (pure Value.nil)
+                                                                    let a4 ← (pure fexpr)
+                                                                    let a5 ← (pure args)
+                                                                    let a6 ← (pure tailPosition)
+                                                                    InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                            else
+                              do
+                                let c ← ((do
+                                  let x ← (do
+                                  let x ← (pure fexpr)
+                                  let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                  pure (Value.bool b))
+                                  let p ← Clj.asBool x
+                                  if p then
+                                    (do
+                                      let y ← (do
+                                  let a0 ← (pure context)
+                                  let a1 ← (pure (Value.kw "EVAL"))
+                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                      let q ← Clj.asBool y
+                                      pure (Value.bool q))
+                                  else pure (Value.bool false)))
+                                let b ← Clj.asBool c
+                                if b then
+                                  do
+                                    let v ← (do
+                                      let o ← (pure fexpr)
+                                      Clj.jfield o "var")
+                                    do
+                                      let arglists ← (do
+                                        let a0 ← (pure Value.nil)
+                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                        Clj.getV a0 a1)
+                                      do
+                                        let arity ← (do
+                                          let a0 ← (do
+                                            let r ← (pure form)
+                                            Clj.nextV r)
+                                          Clj.javaCountV a0)
+                                        do
+                                          let mut s_2 := (← (do
+                                            let a0 ← (pure arglists)
+                                            Clj.seqV a0))
+                                          do
+                                            let mut done2 := false
+                                            while !done2 do
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (pure s_2)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let mut args_3 := (← (do
+                                                      let r ← (pure s_2)
+                                                      Clj.firstV r))
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (do
+                                                          let r ← (pure args_3)
+                                                          Clj.javaCountV r)
+                                                        let a1 ← (pure arity)
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let primc ← (do
+                                                            let a0 ← (pure args_3)
+                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                          do
+                                                            let c ← (do
+                                                              let a0 ← (pure primc)
+                                                              let a1 ← (pure Value.nil)
+                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                let meta_ ← (do
+                                                                  let a0 ← (do
+                                                                    let a0 ← (pure Value.nil)
+                                                                    let a1 ← (pure Value.nil)
+                                                                    Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                  let a1 ← (pure Value.nil)
+                                                                  Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                do
+                                                                  let _ ← (Clj.externalV "Java return inside loop")
+                                                            else
+                                                              do
+                                                                let _ ← (Clj.externalV "Java break")
+                                                      else
+                                                        do
+                                                          s_2 := (← (do
+                                                            let r ← (pure s_2)
+                                                            Clj.nextV r))
+                                                          pure ()
+                                                else
+                                                  done2 := true
+                                          do
+                                            let c ← ((do
+                                              let x ← ((do
+                                              let x ← (do
+                                              let x ← (pure fexpr)
+                                              let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                              pure (Value.bool b))
+                                              let p ← Clj.asBool x
+                                              if p then
+                                                (do
+                                                  let y ← (do
+                                              let a0 ← (do
+                                                let a0 ← (pure form)
+                                                Clj.javaCountV a0)
+                                              let a1 ← (pure (Value.long 2))
+                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                  let q ← Clj.asBool y
+                                                  pure (Value.bool q))
+                                              else pure (Value.bool false)))
+                                              let p ← Clj.asBool x
+                                              if p then
+                                                (do
+                                                  let y ← (pure (Value.bool false))
+                                                  let q ← Clj.asBool y
+                                                  pure (Value.bool q))
+                                              else pure (Value.bool false)))
+                                            let b ← Clj.asBool c
+                                            if b then
+                                              do
+                                                let target ← (do
+                                                  let a0 ← (pure context)
+                                                  let a1 ← (do
+                                                    let a0 ← (pure form)
+                                                    Clj.secondV a0)
+                                                  Compiler_analyze_2 call [a0, a1])
+                                                Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                            else
+                                              do
+                                                let mut args := (← (pure (Value.vec [])))
+                                                do
+                                                  let mut s := (← (do
+                                                    let a0 ← (do
+                                                      let r ← (pure form)
+                                                      Clj.nextV r)
+                                                    Clj.seqV a0))
+                                                  do
+                                                    let mut done1 := false
+                                                    while !done1 do
+                                                      do
+                                                        let c ← (do
+                                                          let a0 ← (pure s)
+                                                          let a1 ← (pure Value.nil)
+                                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          do
+                                                            args := (← (do
+                                                              let r ← (pure args)
+                                                              let a0 ← (do
+                                                                let a0 ← (pure context)
+                                                                let a1 ← (do
+                                                                  let r ← (pure s)
+                                                                  Clj.firstV r)
+                                                                Compiler_analyze_2 call [a0, a1])
+                                                              Clj.conjV r a0))
+                                                            do
+                                                              s := (← (do
+                                                                let r ← (pure s)
+                                                                Clj.nextV r))
+                                                              pure ()
+                                                        else
+                                                          done1 := true
+                                                  do
+                                                    let c ← (do
+                                                      let x ← (pure fexpr)
+                                                      let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                      pure (Value.bool b))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let c ← (do
+                                                          let a0 ← (do
+                                                            let a0 ← (pure args)
+                                                            Clj.javaCountV a0)
+                                                          let a1 ← (pure (Value.long 0))
+                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          pure fexpr
+                                                        else
+                                                          Clj.externalV "Java throw at line None"
+                                                    else
+                                                      do
+                                                        let c ← (do
+                                                          let x ← (pure fexpr)
+                                                          let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                          pure (Value.bool b))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          do
+                                                            let qmexpr ← (pure fexpr)
+                                                            do
+                                                              let c ← ((do
+                                                                let x ← (do
+                                                                let a0 ← (do
+                                                                  let o ← (pure qmexpr)
+                                                                  Clj.jfield o "kind")
+                                                                let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                let p ← Clj.asBool x
+                                                                if p then
+                                                                  (do
+                                                                    let y ← (do
+                                                                let a0 ← (do
+                                                                  let a0 ← (pure args)
+                                                                  Clj.javaCountV a0)
+                                                                let a1 ← (pure (Value.long 0))
+                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                    let q ← Clj.asBool y
+                                                                    pure (Value.bool q))
+                                                                else pure (Value.bool false)))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                Clj.externalV "Java throw at line None"
+                                                              else
+                                                                do
+                                                                  let a0 ← (pure qmexpr)
+                                                                  let a1 ← (do
+                                                                    let r ← (pure Value.nil)
+                                                                    pure Value.nil)
+                                                                  let a2 ← (pure (Value.long 0))
+                                                                  let a3 ← (pure (Value.long 0))
+                                                                  let a4 ← (pure Value.nil)
+                                                                  let a5 ← (pure tailPosition)
+                                                                  let a6 ← (pure args)
+                                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                        else
+                                                          do
+                                                            let a0 ← (do
+                                                              let r ← (pure Value.nil)
+                                                              pure Value.nil)
+                                                            let a1 ← (pure (Value.long 0))
+                                                            let a2 ← (pure (Value.long 0))
+                                                            let a3 ← (pure Value.nil)
+                                                            let a4 ← (pure fexpr)
+                                                            let a5 ← (pure args)
+                                                            let a6 ← (pure tailPosition)
+                                                            InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                else
+                                  do
+                                    let c ← ((do
+                                      let x ← ((do
+                                      let x ← (do
+                                      let x ← (pure fexpr)
+                                      let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                      pure (Value.bool b))
+                                      let p ← Clj.asBool x
+                                      if p then
+                                        (do
+                                          let y ← (do
+                                      let a0 ← (do
+                                        let a0 ← (pure form)
+                                        Clj.javaCountV a0)
+                                      let a1 ← (pure (Value.long 2))
+                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                          let q ← Clj.asBool y
+                                          pure (Value.bool q))
+                                      else pure (Value.bool false)))
+                                      let p ← Clj.asBool x
+                                      if p then
+                                        (do
+                                          let y ← (pure (Value.bool false))
+                                          let q ← Clj.asBool y
+                                          pure (Value.bool q))
+                                      else pure (Value.bool false)))
+                                    let b ← Clj.asBool c
+                                    if b then
+                                      do
+                                        let target ← (do
+                                          let a0 ← (pure context)
+                                          let a1 ← (do
+                                            let a0 ← (pure form)
+                                            Clj.secondV a0)
+                                          Compiler_analyze_2 call [a0, a1])
+                                        Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                    else
+                                      do
+                                        let mut args := (← (pure (Value.vec [])))
+                                        do
+                                          let mut s := (← (do
+                                            let a0 ← (do
+                                              let r ← (pure form)
+                                              Clj.nextV r)
+                                            Clj.seqV a0))
+                                          do
+                                            let mut done1 := false
+                                            while !done1 do
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (pure s)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    args := (← (do
+                                                      let r ← (pure args)
+                                                      let a0 ← (do
+                                                        let a0 ← (pure context)
+                                                        let a1 ← (do
+                                                          let r ← (pure s)
+                                                          Clj.firstV r)
+                                                        Compiler_analyze_2 call [a0, a1])
+                                                      Clj.conjV r a0))
+                                                    do
+                                                      s := (← (do
+                                                        let r ← (pure s)
+                                                        Clj.nextV r))
+                                                      pure ()
+                                                else
+                                                  done1 := true
+                                          do
+                                            let c ← (do
+                                              let x ← (pure fexpr)
+                                              let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                              pure (Value.bool b))
+                                            let b ← Clj.asBool c
+                                            if b then
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (do
+                                                    let a0 ← (pure args)
+                                                    Clj.javaCountV a0)
+                                                  let a1 ← (pure (Value.long 0))
+                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  pure fexpr
+                                                else
+                                                  Clj.externalV "Java throw at line None"
+                                            else
+                                              do
+                                                let c ← (do
+                                                  let x ← (pure fexpr)
+                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                  pure (Value.bool b))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let qmexpr ← (pure fexpr)
+                                                    do
+                                                      let c ← ((do
+                                                        let x ← (do
+                                                        let a0 ← (do
+                                                          let o ← (pure qmexpr)
+                                                          Clj.jfield o "kind")
+                                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                        let p ← Clj.asBool x
+                                                        if p then
+                                                          (do
+                                                            let y ← (do
+                                                        let a0 ← (do
+                                                          let a0 ← (pure args)
+                                                          Clj.javaCountV a0)
+                                                        let a1 ← (pure (Value.long 0))
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                            let q ← Clj.asBool y
+                                                            pure (Value.bool q))
+                                                        else pure (Value.bool false)))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        Clj.externalV "Java throw at line None"
+                                                      else
+                                                        do
+                                                          let a0 ← (pure qmexpr)
+                                                          let a1 ← (do
+                                                            let r ← (pure Value.nil)
+                                                            pure Value.nil)
+                                                          let a2 ← (pure (Value.long 0))
+                                                          let a3 ← (pure (Value.long 0))
+                                                          let a4 ← (pure Value.nil)
+                                                          let a5 ← (pure tailPosition)
+                                                          let a6 ← (pure args)
+                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                else
+                                                  do
+                                                    let a0 ← (do
+                                                      let r ← (pure Value.nil)
+                                                      pure Value.nil)
+                                                    let a1 ← (pure (Value.long 0))
+                                                    let a2 ← (pure (Value.long 0))
+                                                    let a3 ← (pure Value.nil)
+                                                    let a4 ← (pure fexpr)
+                                                    let a5 ← (pure args)
+                                                    let a6 ← (pure tailPosition)
+                                                    InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                      else
+                        do
+                          let c ← ((do
+                            let x ← (do
+                            let x ← (pure fexpr)
+                            let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                            pure (Value.bool b))
+                            let p ← Clj.asBool x
+                            if p then
+                              (do
+                                let y ← (do
+                            let a0 ← (pure context)
+                            let a1 ← (pure (Value.kw "EVAL"))
+                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                let q ← Clj.asBool y
+                                pure (Value.bool q))
+                            else pure (Value.bool false)))
+                          let b ← Clj.asBool c
+                          if b then
+                            do
+                              let v ← (do
+                                let o ← (pure fexpr)
+                                Clj.jfield o "var")
+                              do
+                                let arglists ← (do
+                                  let a0 ← (pure Value.nil)
+                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                  Clj.getV a0 a1)
+                                do
+                                  let arity ← (do
+                                    let a0 ← (do
+                                      let r ← (pure form)
+                                      Clj.nextV r)
+                                    Clj.javaCountV a0)
+                                  do
+                                    let mut s_2 := (← (do
+                                      let a0 ← (pure arglists)
+                                      Clj.seqV a0))
+                                    do
+                                      let mut done2 := false
+                                      while !done2 do
+                                        do
+                                          let c ← (do
+                                            let a0 ← (pure s_2)
+                                            let a1 ← (pure Value.nil)
+                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            do
+                                              let mut args_3 := (← (do
+                                                let r ← (pure s_2)
+                                                Clj.firstV r))
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (do
+                                                    let r ← (pure args_3)
+                                                    Clj.javaCountV r)
+                                                  let a1 ← (pure arity)
+                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let primc ← (do
+                                                      let a0 ← (pure args_3)
+                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (pure primc)
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let meta_ ← (do
+                                                            let a0 ← (do
+                                                              let a0 ← (pure Value.nil)
+                                                              let a1 ← (pure Value.nil)
+                                                              Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                            let a1 ← (pure Value.nil)
+                                                            Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                          do
+                                                            let _ ← (Clj.externalV "Java return inside loop")
+                                                      else
+                                                        do
+                                                          let _ ← (Clj.externalV "Java break")
+                                                else
+                                                  do
+                                                    s_2 := (← (do
+                                                      let r ← (pure s_2)
+                                                      Clj.nextV r))
+                                                    pure ()
+                                          else
+                                            done2 := true
+                                    do
+                                      let c ← ((do
+                                        let x ← ((do
+                                        let x ← (do
+                                        let x ← (pure fexpr)
+                                        let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                        pure (Value.bool b))
+                                        let p ← Clj.asBool x
+                                        if p then
+                                          (do
+                                            let y ← (do
+                                        let a0 ← (do
+                                          let a0 ← (pure form)
+                                          Clj.javaCountV a0)
+                                        let a1 ← (pure (Value.long 2))
+                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                            let q ← Clj.asBool y
+                                            pure (Value.bool q))
+                                        else pure (Value.bool false)))
+                                        let p ← Clj.asBool x
+                                        if p then
+                                          (do
+                                            let y ← (pure (Value.bool false))
+                                            let q ← Clj.asBool y
+                                            pure (Value.bool q))
+                                        else pure (Value.bool false)))
+                                      let b ← Clj.asBool c
+                                      if b then
+                                        do
+                                          let target ← (do
+                                            let a0 ← (pure context)
+                                            let a1 ← (do
+                                              let a0 ← (pure form)
+                                              Clj.secondV a0)
+                                            Compiler_analyze_2 call [a0, a1])
+                                          Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                      else
+                                        do
+                                          let mut args := (← (pure (Value.vec [])))
+                                          do
+                                            let mut s := (← (do
+                                              let a0 ← (do
+                                                let r ← (pure form)
+                                                Clj.nextV r)
+                                              Clj.seqV a0))
+                                            do
+                                              let mut done1 := false
+                                              while !done1 do
+                                                do
+                                                  let c ← (do
+                                                    let a0 ← (pure s)
+                                                    let a1 ← (pure Value.nil)
+                                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      args := (← (do
+                                                        let r ← (pure args)
+                                                        let a0 ← (do
+                                                          let a0 ← (pure context)
+                                                          let a1 ← (do
+                                                            let r ← (pure s)
+                                                            Clj.firstV r)
+                                                          Compiler_analyze_2 call [a0, a1])
+                                                        Clj.conjV r a0))
+                                                      do
+                                                        s := (← (do
+                                                          let r ← (pure s)
+                                                          Clj.nextV r))
+                                                        pure ()
+                                                  else
+                                                    done1 := true
+                                            do
+                                              let c ← (do
+                                                let x ← (pure fexpr)
+                                                let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                pure (Value.bool b))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let c ← (do
+                                                    let a0 ← (do
+                                                      let a0 ← (pure args)
+                                                      Clj.javaCountV a0)
+                                                    let a1 ← (pure (Value.long 0))
+                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    pure fexpr
+                                                  else
+                                                    Clj.externalV "Java throw at line None"
+                                              else
+                                                do
+                                                  let c ← (do
+                                                    let x ← (pure fexpr)
+                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                    pure (Value.bool b))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      let qmexpr ← (pure fexpr)
+                                                      do
+                                                        let c ← ((do
+                                                          let x ← (do
+                                                          let a0 ← (do
+                                                            let o ← (pure qmexpr)
+                                                            Clj.jfield o "kind")
+                                                          let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                          let p ← Clj.asBool x
+                                                          if p then
+                                                            (do
+                                                              let y ← (do
+                                                          let a0 ← (do
+                                                            let a0 ← (pure args)
+                                                            Clj.javaCountV a0)
+                                                          let a1 ← (pure (Value.long 0))
+                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                              let q ← Clj.asBool y
+                                                              pure (Value.bool q))
+                                                          else pure (Value.bool false)))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          Clj.externalV "Java throw at line None"
+                                                        else
+                                                          do
+                                                            let a0 ← (pure qmexpr)
+                                                            let a1 ← (do
+                                                              let r ← (pure Value.nil)
+                                                              pure Value.nil)
+                                                            let a2 ← (pure (Value.long 0))
+                                                            let a3 ← (pure (Value.long 0))
+                                                            let a4 ← (pure Value.nil)
+                                                            let a5 ← (pure tailPosition)
+                                                            let a6 ← (pure args)
+                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                  else
+                                                    do
+                                                      let a0 ← (do
+                                                        let r ← (pure Value.nil)
+                                                        pure Value.nil)
+                                                      let a1 ← (pure (Value.long 0))
+                                                      let a2 ← (pure (Value.long 0))
+                                                      let a3 ← (pure Value.nil)
+                                                      let a4 ← (pure fexpr)
+                                                      let a5 ← (pure args)
+                                                      let a6 ← (pure tailPosition)
+                                                      InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                          else
+                            do
+                              let c ← ((do
+                                let x ← ((do
+                                let x ← (do
+                                let x ← (pure fexpr)
+                                let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                pure (Value.bool b))
+                                let p ← Clj.asBool x
+                                if p then
+                                  (do
+                                    let y ← (do
+                                let a0 ← (do
+                                  let a0 ← (pure form)
+                                  Clj.javaCountV a0)
+                                let a1 ← (pure (Value.long 2))
+                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                    let q ← Clj.asBool y
+                                    pure (Value.bool q))
+                                else pure (Value.bool false)))
+                                let p ← Clj.asBool x
+                                if p then
+                                  (do
+                                    let y ← (pure (Value.bool false))
+                                    let q ← Clj.asBool y
+                                    pure (Value.bool q))
+                                else pure (Value.bool false)))
+                              let b ← Clj.asBool c
+                              if b then
+                                do
+                                  let target ← (do
+                                    let a0 ← (pure context)
+                                    let a1 ← (do
+                                      let a0 ← (pure form)
+                                      Clj.secondV a0)
+                                    Compiler_analyze_2 call [a0, a1])
+                                  Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                              else
+                                do
+                                  let mut args := (← (pure (Value.vec [])))
+                                  do
+                                    let mut s := (← (do
+                                      let a0 ← (do
+                                        let r ← (pure form)
+                                        Clj.nextV r)
+                                      Clj.seqV a0))
+                                    do
+                                      let mut done1 := false
+                                      while !done1 do
+                                        do
+                                          let c ← (do
+                                            let a0 ← (pure s)
+                                            let a1 ← (pure Value.nil)
+                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            do
+                                              args := (← (do
+                                                let r ← (pure args)
+                                                let a0 ← (do
+                                                  let a0 ← (pure context)
+                                                  let a1 ← (do
+                                                    let r ← (pure s)
+                                                    Clj.firstV r)
+                                                  Compiler_analyze_2 call [a0, a1])
+                                                Clj.conjV r a0))
+                                              do
+                                                s := (← (do
+                                                  let r ← (pure s)
+                                                  Clj.nextV r))
+                                                pure ()
+                                          else
+                                            done1 := true
+                                    do
+                                      let c ← (do
+                                        let x ← (pure fexpr)
+                                        let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                        pure (Value.bool b))
+                                      let b ← Clj.asBool c
+                                      if b then
+                                        do
+                                          let c ← (do
+                                            let a0 ← (do
+                                              let a0 ← (pure args)
+                                              Clj.javaCountV a0)
+                                            let a1 ← (pure (Value.long 0))
+                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            pure fexpr
+                                          else
+                                            Clj.externalV "Java throw at line None"
+                                      else
+                                        do
+                                          let c ← (do
+                                            let x ← (pure fexpr)
+                                            let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                            pure (Value.bool b))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            do
+                                              let qmexpr ← (pure fexpr)
+                                              do
+                                                let c ← ((do
+                                                  let x ← (do
+                                                  let a0 ← (do
+                                                    let o ← (pure qmexpr)
+                                                    Clj.jfield o "kind")
+                                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                  let p ← Clj.asBool x
+                                                  if p then
+                                                    (do
+                                                      let y ← (do
+                                                  let a0 ← (do
+                                                    let a0 ← (pure args)
+                                                    Clj.javaCountV a0)
+                                                  let a1 ← (pure (Value.long 0))
+                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let q ← Clj.asBool y
+                                                      pure (Value.bool q))
+                                                  else pure (Value.bool false)))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  Clj.externalV "Java throw at line None"
+                                                else
+                                                  do
+                                                    let a0 ← (pure qmexpr)
+                                                    let a1 ← (do
+                                                      let r ← (pure Value.nil)
+                                                      pure Value.nil)
+                                                    let a2 ← (pure (Value.long 0))
+                                                    let a3 ← (pure (Value.long 0))
+                                                    let a4 ← (pure Value.nil)
+                                                    let a5 ← (pure tailPosition)
+                                                    let a6 ← (pure args)
+                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                          else
+                                            do
+                                              let a0 ← (do
+                                                let r ← (pure Value.nil)
+                                                pure Value.nil)
+                                              let a1 ← (pure (Value.long 0))
+                                              let a2 ← (pure (Value.long 0))
+                                              let a3 ← (pure Value.nil)
+                                              let a4 ← (pure fexpr)
+                                              let a5 ← (pure args)
+                                              let a6 ← (pure tailPosition)
+                                              InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+          else
+            do
+              let fexpr ← (do
+                let a0 ← (pure context)
+                let a1 ← (do
+                  let r ← (pure form)
+                  Clj.firstV r)
+                Compiler_analyze_2 call [a0, a1])
+              do
+                let c ← ((do
+                  let x ← ((do
+                  let x ← (do
+                  let x ← (pure fexpr)
+                  let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                  pure (Value.bool b))
+                  let p ← Clj.asBool x
+                  if p then
+                    (do
+                      let y ← (do
+                  let r ← (do
+                    let o ← (pure fexpr)
+                    Clj.jfield o "var")
+                  let a0 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/INSTANCE")
+                  Clj.equivV r a0)
+                      let q ← Clj.asBool y
+                      pure (Value.bool q))
+                  else pure (Value.bool false)))
+                  let p ← Clj.asBool x
+                  if p then
+                    (do
+                      let y ← (do
+                  let a0 ← (do
+                    let a0 ← (pure form)
+                    Clj.javaCountV a0)
+                  let a1 ← (pure (Value.long 3))
+                  pure (Value.bool (Clj.identicalV a0 a1)))
+                      let q ← Clj.asBool y
+                      pure (Value.bool q))
+                  else pure (Value.bool false)))
+                let b ← Clj.asBool c
+                if b then
+                  do
+                    let sexpr ← (do
+                      let a0 ← (pure (Value.kw "EXPRESSION"))
+                      let a1 ← (do
+                        let a0 ← (pure form)
+                        Clj.secondV a0)
+                      Compiler_analyze_2 call [a0, a1])
+                    do
+                      let c ← (do
+                        let x ← (pure sexpr)
+                        let b ← Clj.isInstance x "clojure.lang.Compiler.ConstantExpr"
+                        pure (Value.bool b))
+                      let b ← Clj.asBool c
+                      if b then
+                        do
+                          let val ← (do
+                            let r ← (pure sexpr)
+                            call r "val" [])
+                          do
+                            let c ← (do
+                              let x ← (pure val)
+                              let b ← Clj.isInstance x "java.lang.Class"
+                              pure (Value.bool b))
+                            let b ← Clj.asBool c
+                            if b then
+                              Clj.externalV "unmodeled new: clojure.lang.Compiler.InstanceOfExpr"
+                            else
+                              do
+                                let c ← ((do
+                                  let x ← ((do
+                                  let x ← (do
+                                  let a0 ← (pure (Value.bool false))
+                                  let b ← Clj.asBool a0
+                                  pure (Value.bool b))
+                                  let p ← Clj.asBool x
+                                  if p then
+                                    (do
+                                      let y ← (do
+                                  let x ← (pure fexpr)
+                                  let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                  pure (Value.bool b))
+                                      let q ← Clj.asBool y
+                                      pure (Value.bool q))
+                                  else pure (Value.bool false)))
+                                  let p ← Clj.asBool x
+                                  if p then
+                                    (do
+                                      let y ← (do
+                                  let a0 ← (pure context)
+                                  let a1 ← (pure (Value.kw "EVAL"))
+                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                      let q ← Clj.asBool y
+                                      pure (Value.bool q))
+                                  else pure (Value.bool false)))
+                                let b ← Clj.asBool c
+                                if b then
+                                  do
+                                    let v ← (do
+                                      let o ← (pure fexpr)
+                                      Clj.jfield o "var")
+                                    do
+                                      let c ← ((do
+                                        let x ← (do
+                                        let x ← (do
+                                          let r ← (pure v)
+                                          call r "isDynamic" [])
+                                        let b ← Clj.asBool x
+                                        pure (Value.bool (!b)))
+                                        let p ← Clj.asBool x
+                                        if p then
+                                          (do
+                                            let y ← (do
+                                        let x ← (do
+                                          let a0 ← (do
+                                            let a0 ← (do
+                                              let r ← (pure v)
+                                              pure Value.nil)
+                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/redefKey")
+                                            let a2 ← (pure (Value.bool false))
+                                            Clj.externalV "unmodeled static: clojure.lang.RT/get")
+                                          let b ← Clj.asBool a0
+                                          pure (Value.bool b))
+                                        let b ← Clj.asBool x
+                                        pure (Value.bool (!b)))
+                                            let q ← Clj.asBool y
+                                            pure (Value.bool q))
+                                        else pure (Value.bool false)))
+                                      let b ← Clj.asBool c
+                                      if b then
+                                        do
+                                          let formtag ← (pure Value.nil)
+                                          do
+                                            let arglists ← (do
+                                              let a0 ← (pure Value.nil)
+                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                              Clj.getV a0 a1)
+                                            do
+                                              let arity ← (do
+                                                let a0 ← (do
+                                                  let r ← (pure form)
+                                                  Clj.nextV r)
+                                                Clj.javaCountV a0)
+                                              do
+                                                let sigtag ← (do
+                                                  let a0 ← (pure arity)
+                                                  let a1 ← (pure v)
+                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/sigTag")
+                                                do
+                                                  let vtag ← (do
+                                                    let a0 ← (pure Value.nil)
+                                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/TAG_KEY")
+                                                    Clj.getV a0 a1)
+                                                  do
+                                                    let ret ← (do
+                                                      let a0 ← (pure v)
+                                                      let a1 ← (do
+                                                        let a0 ← (pure form)
+                                                        Clj.nextV a0)
+                                                      let a2 ← ((do
+                                                        let x ← (do
+                                                        let a0 ← (pure formtag)
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                        let p ← Clj.asBool x
+                                                        if p then
+                                                          pure formtag
+                                                        else
+                                                          (do
+                                                            let x ← (do
+                                                            let a0 ← (pure sigtag)
+                                                            let a1 ← (pure Value.nil)
+                                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                            let p ← Clj.asBool x
+                                                            if p then
+                                                              pure sigtag
+                                                            else
+                                                              pure vtag)))
+                                                      let a3 ← (pure tailPosition)
+                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.StaticInvokeExpr/parse")
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (pure ret)
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        pure ret
+                                                      else
+                                                        do
+                                                          let c ← ((do
+                                                            let x ← (do
+                                                            let x ← (pure fexpr)
+                                                            let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                                            pure (Value.bool b))
+                                                            let p ← Clj.asBool x
+                                                            if p then
+                                                              (do
+                                                                let y ← (do
+                                                            let a0 ← (pure context)
+                                                            let a1 ← (pure (Value.kw "EVAL"))
+                                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                let q ← Clj.asBool y
+                                                                pure (Value.bool q))
+                                                            else pure (Value.bool false)))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let v ← (do
+                                                                let o ← (pure fexpr)
+                                                                Clj.jfield o "var")
+                                                              do
+                                                                let arglists ← (do
+                                                                  let a0 ← (pure Value.nil)
+                                                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                                                  Clj.getV a0 a1)
+                                                                do
+                                                                  let arity ← (do
+                                                                    let a0 ← (do
+                                                                      let r ← (pure form)
+                                                                      Clj.nextV r)
+                                                                    Clj.javaCountV a0)
+                                                                  do
+                                                                    let mut s_2 := (← (do
+                                                                      let a0 ← (pure arglists)
+                                                                      Clj.seqV a0))
+                                                                    do
+                                                                      let mut done2 := false
+                                                                      while !done2 do
+                                                                        do
+                                                                          let c ← (do
+                                                                            let a0 ← (pure s_2)
+                                                                            let a1 ← (pure Value.nil)
+                                                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                          let b ← Clj.asBool c
+                                                                          if b then
+                                                                            do
+                                                                              let mut args_3 := (← (do
+                                                                                let r ← (pure s_2)
+                                                                                Clj.firstV r))
+                                                                              do
+                                                                                let c ← (do
+                                                                                  let a0 ← (do
+                                                                                    let r ← (pure args_3)
+                                                                                    Clj.javaCountV r)
+                                                                                  let a1 ← (pure arity)
+                                                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                let b ← Clj.asBool c
+                                                                                if b then
+                                                                                  do
+                                                                                    let primc ← (do
+                                                                                      let a0 ← (pure args_3)
+                                                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                                                    do
+                                                                                      let c ← (do
+                                                                                        let a0 ← (pure primc)
+                                                                                        let a1 ← (pure Value.nil)
+                                                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                                      let b ← Clj.asBool c
+                                                                                      if b then
+                                                                                        do
+                                                                                          let meta_ ← (do
+                                                                                            let a0 ← (do
+                                                                                              let a0 ← (pure Value.nil)
+                                                                                              let a1 ← (pure Value.nil)
+                                                                                              Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                                            let a1 ← (pure Value.nil)
+                                                                                            Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                                          do
+                                                                                            let _ ← (Clj.externalV "Java return inside loop")
+                                                                                      else
+                                                                                        do
+                                                                                          let _ ← (Clj.externalV "Java break")
+                                                                                else
+                                                                                  do
+                                                                                    s_2 := (← (do
+                                                                                      let r ← (pure s_2)
+                                                                                      Clj.nextV r))
+                                                                                    pure ()
+                                                                          else
+                                                                            done2 := true
+                                                                    do
+                                                                      let c ← ((do
+                                                                        let x ← ((do
+                                                                        let x ← (do
+                                                                        let x ← (pure fexpr)
+                                                                        let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                                        pure (Value.bool b))
+                                                                        let p ← Clj.asBool x
+                                                                        if p then
+                                                                          (do
+                                                                            let y ← (do
+                                                                        let a0 ← (do
+                                                                          let a0 ← (pure form)
+                                                                          Clj.javaCountV a0)
+                                                                        let a1 ← (pure (Value.long 2))
+                                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                            let q ← Clj.asBool y
+                                                                            pure (Value.bool q))
+                                                                        else pure (Value.bool false)))
+                                                                        let p ← Clj.asBool x
+                                                                        if p then
+                                                                          (do
+                                                                            let y ← (pure (Value.bool false))
+                                                                            let q ← Clj.asBool y
+                                                                            pure (Value.bool q))
+                                                                        else pure (Value.bool false)))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        do
+                                                                          let target ← (do
+                                                                            let a0 ← (pure context)
+                                                                            let a1 ← (do
+                                                                              let a0 ← (pure form)
+                                                                              Clj.secondV a0)
+                                                                            Compiler_analyze_2 call [a0, a1])
+                                                                          Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                                      else
+                                                                        do
+                                                                          let mut args := (← (pure (Value.vec [])))
+                                                                          do
+                                                                            let mut s := (← (do
+                                                                              let a0 ← (do
+                                                                                let r ← (pure form)
+                                                                                Clj.nextV r)
+                                                                              Clj.seqV a0))
+                                                                            do
+                                                                              let mut done1 := false
+                                                                              while !done1 do
+                                                                                do
+                                                                                  let c ← (do
+                                                                                    let a0 ← (pure s)
+                                                                                    let a1 ← (pure Value.nil)
+                                                                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                                  let b ← Clj.asBool c
+                                                                                  if b then
+                                                                                    do
+                                                                                      args := (← (do
+                                                                                        let r ← (pure args)
+                                                                                        let a0 ← (do
+                                                                                          let a0 ← (pure context)
+                                                                                          let a1 ← (do
+                                                                                            let r ← (pure s)
+                                                                                            Clj.firstV r)
+                                                                                          Compiler_analyze_2 call [a0, a1])
+                                                                                        Clj.conjV r a0))
+                                                                                      do
+                                                                                        s := (← (do
+                                                                                          let r ← (pure s)
+                                                                                          Clj.nextV r))
+                                                                                        pure ()
+                                                                                  else
+                                                                                    done1 := true
+                                                                            do
+                                                                              let c ← (do
+                                                                                let x ← (pure fexpr)
+                                                                                let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                                pure (Value.bool b))
+                                                                              let b ← Clj.asBool c
+                                                                              if b then
+                                                                                do
+                                                                                  let c ← (do
+                                                                                    let a0 ← (do
+                                                                                      let a0 ← (pure args)
+                                                                                      Clj.javaCountV a0)
+                                                                                    let a1 ← (pure (Value.long 0))
+                                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                  let b ← Clj.asBool c
+                                                                                  if b then
+                                                                                    pure fexpr
+                                                                                  else
+                                                                                    Clj.externalV "Java throw at line None"
+                                                                              else
+                                                                                do
+                                                                                  let c ← (do
+                                                                                    let x ← (pure fexpr)
+                                                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                                    pure (Value.bool b))
+                                                                                  let b ← Clj.asBool c
+                                                                                  if b then
+                                                                                    do
+                                                                                      let qmexpr ← (pure fexpr)
+                                                                                      do
+                                                                                        let c ← ((do
+                                                                                          let x ← (do
+                                                                                          let a0 ← (do
+                                                                                            let o ← (pure qmexpr)
+                                                                                            Clj.jfield o "kind")
+                                                                                          let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                          let p ← Clj.asBool x
+                                                                                          if p then
+                                                                                            (do
+                                                                                              let y ← (do
+                                                                                          let a0 ← (do
+                                                                                            let a0 ← (pure args)
+                                                                                            Clj.javaCountV a0)
+                                                                                          let a1 ← (pure (Value.long 0))
+                                                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                              let q ← Clj.asBool y
+                                                                                              pure (Value.bool q))
+                                                                                          else pure (Value.bool false)))
+                                                                                        let b ← Clj.asBool c
+                                                                                        if b then
+                                                                                          Clj.externalV "Java throw at line None"
+                                                                                        else
+                                                                                          do
+                                                                                            let a0 ← (pure qmexpr)
+                                                                                            let a1 ← (do
+                                                                                              let r ← (pure Value.nil)
+                                                                                              pure Value.nil)
+                                                                                            let a2 ← (pure (Value.long 0))
+                                                                                            let a3 ← (pure (Value.long 0))
+                                                                                            let a4 ← (pure Value.nil)
+                                                                                            let a5 ← (pure tailPosition)
+                                                                                            let a6 ← (pure args)
+                                                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                                  else
+                                                                                    do
+                                                                                      let a0 ← (do
+                                                                                        let r ← (pure Value.nil)
+                                                                                        pure Value.nil)
+                                                                                      let a1 ← (pure (Value.long 0))
+                                                                                      let a2 ← (pure (Value.long 0))
+                                                                                      let a3 ← (pure Value.nil)
+                                                                                      let a4 ← (pure fexpr)
+                                                                                      let a5 ← (pure args)
+                                                                                      let a6 ← (pure tailPosition)
+                                                                                      InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                                          else
+                                                            do
+                                                              let c ← ((do
+                                                                let x ← ((do
+                                                                let x ← (do
+                                                                let x ← (pure fexpr)
+                                                                let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                                pure (Value.bool b))
+                                                                let p ← Clj.asBool x
+                                                                if p then
+                                                                  (do
+                                                                    let y ← (do
+                                                                let a0 ← (do
+                                                                  let a0 ← (pure form)
+                                                                  Clj.javaCountV a0)
+                                                                let a1 ← (pure (Value.long 2))
+                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                    let q ← Clj.asBool y
+                                                                    pure (Value.bool q))
+                                                                else pure (Value.bool false)))
+                                                                let p ← Clj.asBool x
+                                                                if p then
+                                                                  (do
+                                                                    let y ← (pure (Value.bool false))
+                                                                    let q ← Clj.asBool y
+                                                                    pure (Value.bool q))
+                                                                else pure (Value.bool false)))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                do
+                                                                  let target ← (do
+                                                                    let a0 ← (pure context)
+                                                                    let a1 ← (do
+                                                                      let a0 ← (pure form)
+                                                                      Clj.secondV a0)
+                                                                    Compiler_analyze_2 call [a0, a1])
+                                                                  Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                              else
+                                                                do
+                                                                  let mut args := (← (pure (Value.vec [])))
+                                                                  do
+                                                                    let mut s := (← (do
+                                                                      let a0 ← (do
+                                                                        let r ← (pure form)
+                                                                        Clj.nextV r)
+                                                                      Clj.seqV a0))
+                                                                    do
+                                                                      let mut done1 := false
+                                                                      while !done1 do
+                                                                        do
+                                                                          let c ← (do
+                                                                            let a0 ← (pure s)
+                                                                            let a1 ← (pure Value.nil)
+                                                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                          let b ← Clj.asBool c
+                                                                          if b then
+                                                                            do
+                                                                              args := (← (do
+                                                                                let r ← (pure args)
+                                                                                let a0 ← (do
+                                                                                  let a0 ← (pure context)
+                                                                                  let a1 ← (do
+                                                                                    let r ← (pure s)
+                                                                                    Clj.firstV r)
+                                                                                  Compiler_analyze_2 call [a0, a1])
+                                                                                Clj.conjV r a0))
+                                                                              do
+                                                                                s := (← (do
+                                                                                  let r ← (pure s)
+                                                                                  Clj.nextV r))
+                                                                                pure ()
+                                                                          else
+                                                                            done1 := true
+                                                                    do
+                                                                      let c ← (do
+                                                                        let x ← (pure fexpr)
+                                                                        let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                        pure (Value.bool b))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        do
+                                                                          let c ← (do
+                                                                            let a0 ← (do
+                                                                              let a0 ← (pure args)
+                                                                              Clj.javaCountV a0)
+                                                                            let a1 ← (pure (Value.long 0))
+                                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                          let b ← Clj.asBool c
+                                                                          if b then
+                                                                            pure fexpr
+                                                                          else
+                                                                            Clj.externalV "Java throw at line None"
+                                                                      else
+                                                                        do
+                                                                          let c ← (do
+                                                                            let x ← (pure fexpr)
+                                                                            let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                            pure (Value.bool b))
+                                                                          let b ← Clj.asBool c
+                                                                          if b then
+                                                                            do
+                                                                              let qmexpr ← (pure fexpr)
+                                                                              do
+                                                                                let c ← ((do
+                                                                                  let x ← (do
+                                                                                  let a0 ← (do
+                                                                                    let o ← (pure qmexpr)
+                                                                                    Clj.jfield o "kind")
+                                                                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                  let p ← Clj.asBool x
+                                                                                  if p then
+                                                                                    (do
+                                                                                      let y ← (do
+                                                                                  let a0 ← (do
+                                                                                    let a0 ← (pure args)
+                                                                                    Clj.javaCountV a0)
+                                                                                  let a1 ← (pure (Value.long 0))
+                                                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                      let q ← Clj.asBool y
+                                                                                      pure (Value.bool q))
+                                                                                  else pure (Value.bool false)))
+                                                                                let b ← Clj.asBool c
+                                                                                if b then
+                                                                                  Clj.externalV "Java throw at line None"
+                                                                                else
+                                                                                  do
+                                                                                    let a0 ← (pure qmexpr)
+                                                                                    let a1 ← (do
+                                                                                      let r ← (pure Value.nil)
+                                                                                      pure Value.nil)
+                                                                                    let a2 ← (pure (Value.long 0))
+                                                                                    let a3 ← (pure (Value.long 0))
+                                                                                    let a4 ← (pure Value.nil)
+                                                                                    let a5 ← (pure tailPosition)
+                                                                                    let a6 ← (pure args)
+                                                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                          else
+                                                                            do
+                                                                              let a0 ← (do
+                                                                                let r ← (pure Value.nil)
+                                                                                pure Value.nil)
+                                                                              let a1 ← (pure (Value.long 0))
+                                                                              let a2 ← (pure (Value.long 0))
+                                                                              let a3 ← (pure Value.nil)
+                                                                              let a4 ← (pure fexpr)
+                                                                              let a5 ← (pure args)
+                                                                              let a6 ← (pure tailPosition)
+                                                                              InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                      else
+                                        do
+                                          let c ← ((do
+                                            let x ← (do
+                                            let x ← (pure fexpr)
+                                            let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                            pure (Value.bool b))
+                                            let p ← Clj.asBool x
+                                            if p then
+                                              (do
+                                                let y ← (do
+                                            let a0 ← (pure context)
+                                            let a1 ← (pure (Value.kw "EVAL"))
+                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                let q ← Clj.asBool y
+                                                pure (Value.bool q))
+                                            else pure (Value.bool false)))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            do
+                                              let v ← (do
+                                                let o ← (pure fexpr)
+                                                Clj.jfield o "var")
+                                              do
+                                                let arglists ← (do
+                                                  let a0 ← (pure Value.nil)
+                                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                                  Clj.getV a0 a1)
+                                                do
+                                                  let arity ← (do
+                                                    let a0 ← (do
+                                                      let r ← (pure form)
+                                                      Clj.nextV r)
+                                                    Clj.javaCountV a0)
+                                                  do
+                                                    let mut s_2 := (← (do
+                                                      let a0 ← (pure arglists)
+                                                      Clj.seqV a0))
+                                                    do
+                                                      let mut done2 := false
+                                                      while !done2 do
+                                                        do
+                                                          let c ← (do
+                                                            let a0 ← (pure s_2)
+                                                            let a1 ← (pure Value.nil)
+                                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let mut args_3 := (← (do
+                                                                let r ← (pure s_2)
+                                                                Clj.firstV r))
+                                                              do
+                                                                let c ← (do
+                                                                  let a0 ← (do
+                                                                    let r ← (pure args_3)
+                                                                    Clj.javaCountV r)
+                                                                  let a1 ← (pure arity)
+                                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  do
+                                                                    let primc ← (do
+                                                                      let a0 ← (pure args_3)
+                                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                                    do
+                                                                      let c ← (do
+                                                                        let a0 ← (pure primc)
+                                                                        let a1 ← (pure Value.nil)
+                                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        do
+                                                                          let meta_ ← (do
+                                                                            let a0 ← (do
+                                                                              let a0 ← (pure Value.nil)
+                                                                              let a1 ← (pure Value.nil)
+                                                                              Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                            let a1 ← (pure Value.nil)
+                                                                            Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                          do
+                                                                            let _ ← (Clj.externalV "Java return inside loop")
+                                                                      else
+                                                                        do
+                                                                          let _ ← (Clj.externalV "Java break")
+                                                                else
+                                                                  do
+                                                                    s_2 := (← (do
+                                                                      let r ← (pure s_2)
+                                                                      Clj.nextV r))
+                                                                    pure ()
+                                                          else
+                                                            done2 := true
+                                                    do
+                                                      let c ← ((do
+                                                        let x ← ((do
+                                                        let x ← (do
+                                                        let x ← (pure fexpr)
+                                                        let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                        pure (Value.bool b))
+                                                        let p ← Clj.asBool x
+                                                        if p then
+                                                          (do
+                                                            let y ← (do
+                                                        let a0 ← (do
+                                                          let a0 ← (pure form)
+                                                          Clj.javaCountV a0)
+                                                        let a1 ← (pure (Value.long 2))
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                            let q ← Clj.asBool y
+                                                            pure (Value.bool q))
+                                                        else pure (Value.bool false)))
+                                                        let p ← Clj.asBool x
+                                                        if p then
+                                                          (do
+                                                            let y ← (pure (Value.bool false))
+                                                            let q ← Clj.asBool y
+                                                            pure (Value.bool q))
+                                                        else pure (Value.bool false)))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let target ← (do
+                                                            let a0 ← (pure context)
+                                                            let a1 ← (do
+                                                              let a0 ← (pure form)
+                                                              Clj.secondV a0)
+                                                            Compiler_analyze_2 call [a0, a1])
+                                                          Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                      else
+                                                        do
+                                                          let mut args := (← (pure (Value.vec [])))
+                                                          do
+                                                            let mut s := (← (do
+                                                              let a0 ← (do
+                                                                let r ← (pure form)
+                                                                Clj.nextV r)
+                                                              Clj.seqV a0))
+                                                            do
+                                                              let mut done1 := false
+                                                              while !done1 do
+                                                                do
+                                                                  let c ← (do
+                                                                    let a0 ← (pure s)
+                                                                    let a1 ← (pure Value.nil)
+                                                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    do
+                                                                      args := (← (do
+                                                                        let r ← (pure args)
+                                                                        let a0 ← (do
+                                                                          let a0 ← (pure context)
+                                                                          let a1 ← (do
+                                                                            let r ← (pure s)
+                                                                            Clj.firstV r)
+                                                                          Compiler_analyze_2 call [a0, a1])
+                                                                        Clj.conjV r a0))
+                                                                      do
+                                                                        s := (← (do
+                                                                          let r ← (pure s)
+                                                                          Clj.nextV r))
+                                                                        pure ()
+                                                                  else
+                                                                    done1 := true
+                                                            do
+                                                              let c ← (do
+                                                                let x ← (pure fexpr)
+                                                                let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                pure (Value.bool b))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                do
+                                                                  let c ← (do
+                                                                    let a0 ← (do
+                                                                      let a0 ← (pure args)
+                                                                      Clj.javaCountV a0)
+                                                                    let a1 ← (pure (Value.long 0))
+                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    pure fexpr
+                                                                  else
+                                                                    Clj.externalV "Java throw at line None"
+                                                              else
+                                                                do
+                                                                  let c ← (do
+                                                                    let x ← (pure fexpr)
+                                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                    pure (Value.bool b))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    do
+                                                                      let qmexpr ← (pure fexpr)
+                                                                      do
+                                                                        let c ← ((do
+                                                                          let x ← (do
+                                                                          let a0 ← (do
+                                                                            let o ← (pure qmexpr)
+                                                                            Clj.jfield o "kind")
+                                                                          let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                          let p ← Clj.asBool x
+                                                                          if p then
+                                                                            (do
+                                                                              let y ← (do
+                                                                          let a0 ← (do
+                                                                            let a0 ← (pure args)
+                                                                            Clj.javaCountV a0)
+                                                                          let a1 ← (pure (Value.long 0))
+                                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                              let q ← Clj.asBool y
+                                                                              pure (Value.bool q))
+                                                                          else pure (Value.bool false)))
+                                                                        let b ← Clj.asBool c
+                                                                        if b then
+                                                                          Clj.externalV "Java throw at line None"
+                                                                        else
+                                                                          do
+                                                                            let a0 ← (pure qmexpr)
+                                                                            let a1 ← (do
+                                                                              let r ← (pure Value.nil)
+                                                                              pure Value.nil)
+                                                                            let a2 ← (pure (Value.long 0))
+                                                                            let a3 ← (pure (Value.long 0))
+                                                                            let a4 ← (pure Value.nil)
+                                                                            let a5 ← (pure tailPosition)
+                                                                            let a6 ← (pure args)
+                                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                  else
+                                                                    do
+                                                                      let a0 ← (do
+                                                                        let r ← (pure Value.nil)
+                                                                        pure Value.nil)
+                                                                      let a1 ← (pure (Value.long 0))
+                                                                      let a2 ← (pure (Value.long 0))
+                                                                      let a3 ← (pure Value.nil)
+                                                                      let a4 ← (pure fexpr)
+                                                                      let a5 ← (pure args)
+                                                                      let a6 ← (pure tailPosition)
+                                                                      InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                          else
+                                            do
+                                              let c ← ((do
+                                                let x ← ((do
+                                                let x ← (do
+                                                let x ← (pure fexpr)
+                                                let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                pure (Value.bool b))
+                                                let p ← Clj.asBool x
+                                                if p then
+                                                  (do
+                                                    let y ← (do
+                                                let a0 ← (do
+                                                  let a0 ← (pure form)
+                                                  Clj.javaCountV a0)
+                                                let a1 ← (pure (Value.long 2))
+                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                    let q ← Clj.asBool y
+                                                    pure (Value.bool q))
+                                                else pure (Value.bool false)))
+                                                let p ← Clj.asBool x
+                                                if p then
+                                                  (do
+                                                    let y ← (pure (Value.bool false))
+                                                    let q ← Clj.asBool y
+                                                    pure (Value.bool q))
+                                                else pure (Value.bool false)))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let target ← (do
+                                                    let a0 ← (pure context)
+                                                    let a1 ← (do
+                                                      let a0 ← (pure form)
+                                                      Clj.secondV a0)
+                                                    Compiler_analyze_2 call [a0, a1])
+                                                  Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                              else
+                                                do
+                                                  let mut args := (← (pure (Value.vec [])))
+                                                  do
+                                                    let mut s := (← (do
+                                                      let a0 ← (do
+                                                        let r ← (pure form)
+                                                        Clj.nextV r)
+                                                      Clj.seqV a0))
+                                                    do
+                                                      let mut done1 := false
+                                                      while !done1 do
+                                                        do
+                                                          let c ← (do
+                                                            let a0 ← (pure s)
+                                                            let a1 ← (pure Value.nil)
+                                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              args := (← (do
+                                                                let r ← (pure args)
+                                                                let a0 ← (do
+                                                                  let a0 ← (pure context)
+                                                                  let a1 ← (do
+                                                                    let r ← (pure s)
+                                                                    Clj.firstV r)
+                                                                  Compiler_analyze_2 call [a0, a1])
+                                                                Clj.conjV r a0))
+                                                              do
+                                                                s := (← (do
+                                                                  let r ← (pure s)
+                                                                  Clj.nextV r))
+                                                                pure ()
+                                                          else
+                                                            done1 := true
+                                                    do
+                                                      let c ← (do
+                                                        let x ← (pure fexpr)
+                                                        let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                        pure (Value.bool b))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let c ← (do
+                                                            let a0 ← (do
+                                                              let a0 ← (pure args)
+                                                              Clj.javaCountV a0)
+                                                            let a1 ← (pure (Value.long 0))
+                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            pure fexpr
+                                                          else
+                                                            Clj.externalV "Java throw at line None"
+                                                      else
+                                                        do
+                                                          let c ← (do
+                                                            let x ← (pure fexpr)
+                                                            let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                            pure (Value.bool b))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let qmexpr ← (pure fexpr)
+                                                              do
+                                                                let c ← ((do
+                                                                  let x ← (do
+                                                                  let a0 ← (do
+                                                                    let o ← (pure qmexpr)
+                                                                    Clj.jfield o "kind")
+                                                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                  let p ← Clj.asBool x
+                                                                  if p then
+                                                                    (do
+                                                                      let y ← (do
+                                                                  let a0 ← (do
+                                                                    let a0 ← (pure args)
+                                                                    Clj.javaCountV a0)
+                                                                  let a1 ← (pure (Value.long 0))
+                                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                      let q ← Clj.asBool y
+                                                                      pure (Value.bool q))
+                                                                  else pure (Value.bool false)))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  Clj.externalV "Java throw at line None"
+                                                                else
+                                                                  do
+                                                                    let a0 ← (pure qmexpr)
+                                                                    let a1 ← (do
+                                                                      let r ← (pure Value.nil)
+                                                                      pure Value.nil)
+                                                                    let a2 ← (pure (Value.long 0))
+                                                                    let a3 ← (pure (Value.long 0))
+                                                                    let a4 ← (pure Value.nil)
+                                                                    let a5 ← (pure tailPosition)
+                                                                    let a6 ← (pure args)
+                                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                          else
+                                                            do
+                                                              let a0 ← (do
+                                                                let r ← (pure Value.nil)
+                                                                pure Value.nil)
+                                                              let a1 ← (pure (Value.long 0))
+                                                              let a2 ← (pure (Value.long 0))
+                                                              let a3 ← (pure Value.nil)
+                                                              let a4 ← (pure fexpr)
+                                                              let a5 ← (pure args)
+                                                              let a6 ← (pure tailPosition)
+                                                              InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                else
+                                  do
+                                    let c ← ((do
+                                      let x ← (do
+                                      let x ← (pure fexpr)
+                                      let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                      pure (Value.bool b))
+                                      let p ← Clj.asBool x
+                                      if p then
+                                        (do
+                                          let y ← (do
+                                      let a0 ← (pure context)
+                                      let a1 ← (pure (Value.kw "EVAL"))
+                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                          let q ← Clj.asBool y
+                                          pure (Value.bool q))
+                                      else pure (Value.bool false)))
+                                    let b ← Clj.asBool c
+                                    if b then
+                                      do
+                                        let v ← (do
+                                          let o ← (pure fexpr)
+                                          Clj.jfield o "var")
+                                        do
+                                          let arglists ← (do
+                                            let a0 ← (pure Value.nil)
+                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                            Clj.getV a0 a1)
+                                          do
+                                            let arity ← (do
+                                              let a0 ← (do
+                                                let r ← (pure form)
+                                                Clj.nextV r)
+                                              Clj.javaCountV a0)
+                                            do
+                                              let mut s_2 := (← (do
+                                                let a0 ← (pure arglists)
+                                                Clj.seqV a0))
+                                              do
+                                                let mut done2 := false
+                                                while !done2 do
+                                                  do
+                                                    let c ← (do
+                                                      let a0 ← (pure s_2)
+                                                      let a1 ← (pure Value.nil)
+                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let mut args_3 := (← (do
+                                                          let r ← (pure s_2)
+                                                          Clj.firstV r))
+                                                        do
+                                                          let c ← (do
+                                                            let a0 ← (do
+                                                              let r ← (pure args_3)
+                                                              Clj.javaCountV r)
+                                                            let a1 ← (pure arity)
+                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let primc ← (do
+                                                                let a0 ← (pure args_3)
+                                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                              do
+                                                                let c ← (do
+                                                                  let a0 ← (pure primc)
+                                                                  let a1 ← (pure Value.nil)
+                                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  do
+                                                                    let meta_ ← (do
+                                                                      let a0 ← (do
+                                                                        let a0 ← (pure Value.nil)
+                                                                        let a1 ← (pure Value.nil)
+                                                                        Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                      let a1 ← (pure Value.nil)
+                                                                      Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                    do
+                                                                      let _ ← (Clj.externalV "Java return inside loop")
+                                                                else
+                                                                  do
+                                                                    let _ ← (Clj.externalV "Java break")
+                                                          else
+                                                            do
+                                                              s_2 := (← (do
+                                                                let r ← (pure s_2)
+                                                                Clj.nextV r))
+                                                              pure ()
+                                                    else
+                                                      done2 := true
+                                              do
+                                                let c ← ((do
+                                                  let x ← ((do
+                                                  let x ← (do
+                                                  let x ← (pure fexpr)
+                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                  pure (Value.bool b))
+                                                  let p ← Clj.asBool x
+                                                  if p then
+                                                    (do
+                                                      let y ← (do
+                                                  let a0 ← (do
+                                                    let a0 ← (pure form)
+                                                    Clj.javaCountV a0)
+                                                  let a1 ← (pure (Value.long 2))
+                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let q ← Clj.asBool y
+                                                      pure (Value.bool q))
+                                                  else pure (Value.bool false)))
+                                                  let p ← Clj.asBool x
+                                                  if p then
+                                                    (do
+                                                      let y ← (pure (Value.bool false))
+                                                      let q ← Clj.asBool y
+                                                      pure (Value.bool q))
+                                                  else pure (Value.bool false)))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let target ← (do
+                                                      let a0 ← (pure context)
+                                                      let a1 ← (do
+                                                        let a0 ← (pure form)
+                                                        Clj.secondV a0)
+                                                      Compiler_analyze_2 call [a0, a1])
+                                                    Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                else
+                                                  do
+                                                    let mut args := (← (pure (Value.vec [])))
+                                                    do
+                                                      let mut s := (← (do
+                                                        let a0 ← (do
+                                                          let r ← (pure form)
+                                                          Clj.nextV r)
+                                                        Clj.seqV a0))
+                                                      do
+                                                        let mut done1 := false
+                                                        while !done1 do
+                                                          do
+                                                            let c ← (do
+                                                              let a0 ← (pure s)
+                                                              let a1 ← (pure Value.nil)
+                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                args := (← (do
+                                                                  let r ← (pure args)
+                                                                  let a0 ← (do
+                                                                    let a0 ← (pure context)
+                                                                    let a1 ← (do
+                                                                      let r ← (pure s)
+                                                                      Clj.firstV r)
+                                                                    Compiler_analyze_2 call [a0, a1])
+                                                                  Clj.conjV r a0))
+                                                                do
+                                                                  s := (← (do
+                                                                    let r ← (pure s)
+                                                                    Clj.nextV r))
+                                                                  pure ()
+                                                            else
+                                                              done1 := true
+                                                      do
+                                                        let c ← (do
+                                                          let x ← (pure fexpr)
+                                                          let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                          pure (Value.bool b))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          do
+                                                            let c ← (do
+                                                              let a0 ← (do
+                                                                let a0 ← (pure args)
+                                                                Clj.javaCountV a0)
+                                                              let a1 ← (pure (Value.long 0))
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              pure fexpr
+                                                            else
+                                                              Clj.externalV "Java throw at line None"
+                                                        else
+                                                          do
+                                                            let c ← (do
+                                                              let x ← (pure fexpr)
+                                                              let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                              pure (Value.bool b))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                let qmexpr ← (pure fexpr)
+                                                                do
+                                                                  let c ← ((do
+                                                                    let x ← (do
+                                                                    let a0 ← (do
+                                                                      let o ← (pure qmexpr)
+                                                                      Clj.jfield o "kind")
+                                                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                    let p ← Clj.asBool x
+                                                                    if p then
+                                                                      (do
+                                                                        let y ← (do
+                                                                    let a0 ← (do
+                                                                      let a0 ← (pure args)
+                                                                      Clj.javaCountV a0)
+                                                                    let a1 ← (pure (Value.long 0))
+                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                        let q ← Clj.asBool y
+                                                                        pure (Value.bool q))
+                                                                    else pure (Value.bool false)))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    Clj.externalV "Java throw at line None"
+                                                                  else
+                                                                    do
+                                                                      let a0 ← (pure qmexpr)
+                                                                      let a1 ← (do
+                                                                        let r ← (pure Value.nil)
+                                                                        pure Value.nil)
+                                                                      let a2 ← (pure (Value.long 0))
+                                                                      let a3 ← (pure (Value.long 0))
+                                                                      let a4 ← (pure Value.nil)
+                                                                      let a5 ← (pure tailPosition)
+                                                                      let a6 ← (pure args)
+                                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                            else
+                                                              do
+                                                                let a0 ← (do
+                                                                  let r ← (pure Value.nil)
+                                                                  pure Value.nil)
+                                                                let a1 ← (pure (Value.long 0))
+                                                                let a2 ← (pure (Value.long 0))
+                                                                let a3 ← (pure Value.nil)
+                                                                let a4 ← (pure fexpr)
+                                                                let a5 ← (pure args)
+                                                                let a6 ← (pure tailPosition)
+                                                                InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                    else
+                                      do
+                                        let c ← ((do
+                                          let x ← ((do
+                                          let x ← (do
+                                          let x ← (pure fexpr)
+                                          let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                          pure (Value.bool b))
+                                          let p ← Clj.asBool x
+                                          if p then
+                                            (do
+                                              let y ← (do
+                                          let a0 ← (do
+                                            let a0 ← (pure form)
+                                            Clj.javaCountV a0)
+                                          let a1 ← (pure (Value.long 2))
+                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                              let q ← Clj.asBool y
+                                              pure (Value.bool q))
+                                          else pure (Value.bool false)))
+                                          let p ← Clj.asBool x
+                                          if p then
+                                            (do
+                                              let y ← (pure (Value.bool false))
+                                              let q ← Clj.asBool y
+                                              pure (Value.bool q))
+                                          else pure (Value.bool false)))
+                                        let b ← Clj.asBool c
+                                        if b then
+                                          do
+                                            let target ← (do
+                                              let a0 ← (pure context)
+                                              let a1 ← (do
+                                                let a0 ← (pure form)
+                                                Clj.secondV a0)
+                                              Compiler_analyze_2 call [a0, a1])
+                                            Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                        else
+                                          do
+                                            let mut args := (← (pure (Value.vec [])))
+                                            do
+                                              let mut s := (← (do
+                                                let a0 ← (do
+                                                  let r ← (pure form)
+                                                  Clj.nextV r)
+                                                Clj.seqV a0))
+                                              do
+                                                let mut done1 := false
+                                                while !done1 do
+                                                  do
+                                                    let c ← (do
+                                                      let a0 ← (pure s)
+                                                      let a1 ← (pure Value.nil)
+                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        args := (← (do
+                                                          let r ← (pure args)
+                                                          let a0 ← (do
+                                                            let a0 ← (pure context)
+                                                            let a1 ← (do
+                                                              let r ← (pure s)
+                                                              Clj.firstV r)
+                                                            Compiler_analyze_2 call [a0, a1])
+                                                          Clj.conjV r a0))
+                                                        do
+                                                          s := (← (do
+                                                            let r ← (pure s)
+                                                            Clj.nextV r))
+                                                          pure ()
+                                                    else
+                                                      done1 := true
+                                              do
+                                                let c ← (do
+                                                  let x ← (pure fexpr)
+                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                  pure (Value.bool b))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let c ← (do
+                                                      let a0 ← (do
+                                                        let a0 ← (pure args)
+                                                        Clj.javaCountV a0)
+                                                      let a1 ← (pure (Value.long 0))
+                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      pure fexpr
+                                                    else
+                                                      Clj.externalV "Java throw at line None"
+                                                else
+                                                  do
+                                                    let c ← (do
+                                                      let x ← (pure fexpr)
+                                                      let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                      pure (Value.bool b))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let qmexpr ← (pure fexpr)
+                                                        do
+                                                          let c ← ((do
+                                                            let x ← (do
+                                                            let a0 ← (do
+                                                              let o ← (pure qmexpr)
+                                                              Clj.jfield o "kind")
+                                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                            let p ← Clj.asBool x
+                                                            if p then
+                                                              (do
+                                                                let y ← (do
+                                                            let a0 ← (do
+                                                              let a0 ← (pure args)
+                                                              Clj.javaCountV a0)
+                                                            let a1 ← (pure (Value.long 0))
+                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                let q ← Clj.asBool y
+                                                                pure (Value.bool q))
+                                                            else pure (Value.bool false)))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            Clj.externalV "Java throw at line None"
+                                                          else
+                                                            do
+                                                              let a0 ← (pure qmexpr)
+                                                              let a1 ← (do
+                                                                let r ← (pure Value.nil)
+                                                                pure Value.nil)
+                                                              let a2 ← (pure (Value.long 0))
+                                                              let a3 ← (pure (Value.long 0))
+                                                              let a4 ← (pure Value.nil)
+                                                              let a5 ← (pure tailPosition)
+                                                              let a6 ← (pure args)
+                                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                    else
+                                                      do
+                                                        let a0 ← (do
+                                                          let r ← (pure Value.nil)
+                                                          pure Value.nil)
+                                                        let a1 ← (pure (Value.long 0))
+                                                        let a2 ← (pure (Value.long 0))
+                                                        let a3 ← (pure Value.nil)
+                                                        let a4 ← (pure fexpr)
+                                                        let a5 ← (pure args)
+                                                        let a6 ← (pure tailPosition)
+                                                        InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                      else
+                        do
+                          let c ← ((do
+                            let x ← ((do
+                            let x ← (do
+                            let a0 ← (pure (Value.bool false))
+                            let b ← Clj.asBool a0
+                            pure (Value.bool b))
+                            let p ← Clj.asBool x
+                            if p then
+                              (do
+                                let y ← (do
+                            let x ← (pure fexpr)
+                            let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                            pure (Value.bool b))
+                                let q ← Clj.asBool y
+                                pure (Value.bool q))
+                            else pure (Value.bool false)))
+                            let p ← Clj.asBool x
+                            if p then
+                              (do
+                                let y ← (do
+                            let a0 ← (pure context)
+                            let a1 ← (pure (Value.kw "EVAL"))
+                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                let q ← Clj.asBool y
+                                pure (Value.bool q))
+                            else pure (Value.bool false)))
+                          let b ← Clj.asBool c
+                          if b then
+                            do
+                              let v ← (do
+                                let o ← (pure fexpr)
+                                Clj.jfield o "var")
+                              do
+                                let c ← ((do
+                                  let x ← (do
+                                  let x ← (do
+                                    let r ← (pure v)
+                                    call r "isDynamic" [])
+                                  let b ← Clj.asBool x
+                                  pure (Value.bool (!b)))
+                                  let p ← Clj.asBool x
+                                  if p then
+                                    (do
+                                      let y ← (do
+                                  let x ← (do
+                                    let a0 ← (do
+                                      let a0 ← (do
+                                        let r ← (pure v)
+                                        pure Value.nil)
+                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/redefKey")
+                                      let a2 ← (pure (Value.bool false))
+                                      Clj.externalV "unmodeled static: clojure.lang.RT/get")
+                                    let b ← Clj.asBool a0
+                                    pure (Value.bool b))
+                                  let b ← Clj.asBool x
+                                  pure (Value.bool (!b)))
+                                      let q ← Clj.asBool y
+                                      pure (Value.bool q))
+                                  else pure (Value.bool false)))
+                                let b ← Clj.asBool c
+                                if b then
+                                  do
+                                    let formtag ← (pure Value.nil)
+                                    do
+                                      let arglists ← (do
+                                        let a0 ← (pure Value.nil)
+                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                        Clj.getV a0 a1)
+                                      do
+                                        let arity ← (do
+                                          let a0 ← (do
+                                            let r ← (pure form)
+                                            Clj.nextV r)
+                                          Clj.javaCountV a0)
+                                        do
+                                          let sigtag ← (do
+                                            let a0 ← (pure arity)
+                                            let a1 ← (pure v)
+                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/sigTag")
+                                          do
+                                            let vtag ← (do
+                                              let a0 ← (pure Value.nil)
+                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/TAG_KEY")
+                                              Clj.getV a0 a1)
+                                            do
+                                              let ret ← (do
+                                                let a0 ← (pure v)
+                                                let a1 ← (do
+                                                  let a0 ← (pure form)
+                                                  Clj.nextV a0)
+                                                let a2 ← ((do
+                                                  let x ← (do
+                                                  let a0 ← (pure formtag)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                  let p ← Clj.asBool x
+                                                  if p then
+                                                    pure formtag
+                                                  else
+                                                    (do
+                                                      let x ← (do
+                                                      let a0 ← (pure sigtag)
+                                                      let a1 ← (pure Value.nil)
+                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let p ← Clj.asBool x
+                                                      if p then
+                                                        pure sigtag
+                                                      else
+                                                        pure vtag)))
+                                                let a3 ← (pure tailPosition)
+                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.StaticInvokeExpr/parse")
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (pure ret)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  pure ret
+                                                else
+                                                  do
+                                                    let c ← ((do
+                                                      let x ← (do
+                                                      let x ← (pure fexpr)
+                                                      let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                                      pure (Value.bool b))
+                                                      let p ← Clj.asBool x
+                                                      if p then
+                                                        (do
+                                                          let y ← (do
+                                                      let a0 ← (pure context)
+                                                      let a1 ← (pure (Value.kw "EVAL"))
+                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                          let q ← Clj.asBool y
+                                                          pure (Value.bool q))
+                                                      else pure (Value.bool false)))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let v ← (do
+                                                          let o ← (pure fexpr)
+                                                          Clj.jfield o "var")
+                                                        do
+                                                          let arglists ← (do
+                                                            let a0 ← (pure Value.nil)
+                                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                                            Clj.getV a0 a1)
+                                                          do
+                                                            let arity ← (do
+                                                              let a0 ← (do
+                                                                let r ← (pure form)
+                                                                Clj.nextV r)
+                                                              Clj.javaCountV a0)
+                                                            do
+                                                              let mut s_2 := (← (do
+                                                                let a0 ← (pure arglists)
+                                                                Clj.seqV a0))
+                                                              do
+                                                                let mut done2 := false
+                                                                while !done2 do
+                                                                  do
+                                                                    let c ← (do
+                                                                      let a0 ← (pure s_2)
+                                                                      let a1 ← (pure Value.nil)
+                                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      do
+                                                                        let mut args_3 := (← (do
+                                                                          let r ← (pure s_2)
+                                                                          Clj.firstV r))
+                                                                        do
+                                                                          let c ← (do
+                                                                            let a0 ← (do
+                                                                              let r ← (pure args_3)
+                                                                              Clj.javaCountV r)
+                                                                            let a1 ← (pure arity)
+                                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                          let b ← Clj.asBool c
+                                                                          if b then
+                                                                            do
+                                                                              let primc ← (do
+                                                                                let a0 ← (pure args_3)
+                                                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                                              do
+                                                                                let c ← (do
+                                                                                  let a0 ← (pure primc)
+                                                                                  let a1 ← (pure Value.nil)
+                                                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                                let b ← Clj.asBool c
+                                                                                if b then
+                                                                                  do
+                                                                                    let meta_ ← (do
+                                                                                      let a0 ← (do
+                                                                                        let a0 ← (pure Value.nil)
+                                                                                        let a1 ← (pure Value.nil)
+                                                                                        Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                                      let a1 ← (pure Value.nil)
+                                                                                      Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                                    do
+                                                                                      let _ ← (Clj.externalV "Java return inside loop")
+                                                                                else
+                                                                                  do
+                                                                                    let _ ← (Clj.externalV "Java break")
+                                                                          else
+                                                                            do
+                                                                              s_2 := (← (do
+                                                                                let r ← (pure s_2)
+                                                                                Clj.nextV r))
+                                                                              pure ()
+                                                                    else
+                                                                      done2 := true
+                                                              do
+                                                                let c ← ((do
+                                                                  let x ← ((do
+                                                                  let x ← (do
+                                                                  let x ← (pure fexpr)
+                                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                                  pure (Value.bool b))
+                                                                  let p ← Clj.asBool x
+                                                                  if p then
+                                                                    (do
+                                                                      let y ← (do
+                                                                  let a0 ← (do
+                                                                    let a0 ← (pure form)
+                                                                    Clj.javaCountV a0)
+                                                                  let a1 ← (pure (Value.long 2))
+                                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                      let q ← Clj.asBool y
+                                                                      pure (Value.bool q))
+                                                                  else pure (Value.bool false)))
+                                                                  let p ← Clj.asBool x
+                                                                  if p then
+                                                                    (do
+                                                                      let y ← (pure (Value.bool false))
+                                                                      let q ← Clj.asBool y
+                                                                      pure (Value.bool q))
+                                                                  else pure (Value.bool false)))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  do
+                                                                    let target ← (do
+                                                                      let a0 ← (pure context)
+                                                                      let a1 ← (do
+                                                                        let a0 ← (pure form)
+                                                                        Clj.secondV a0)
+                                                                      Compiler_analyze_2 call [a0, a1])
+                                                                    Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                                else
+                                                                  do
+                                                                    let mut args := (← (pure (Value.vec [])))
+                                                                    do
+                                                                      let mut s := (← (do
+                                                                        let a0 ← (do
+                                                                          let r ← (pure form)
+                                                                          Clj.nextV r)
+                                                                        Clj.seqV a0))
+                                                                      do
+                                                                        let mut done1 := false
+                                                                        while !done1 do
+                                                                          do
+                                                                            let c ← (do
+                                                                              let a0 ← (pure s)
+                                                                              let a1 ← (pure Value.nil)
+                                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                            let b ← Clj.asBool c
+                                                                            if b then
+                                                                              do
+                                                                                args := (← (do
+                                                                                  let r ← (pure args)
+                                                                                  let a0 ← (do
+                                                                                    let a0 ← (pure context)
+                                                                                    let a1 ← (do
+                                                                                      let r ← (pure s)
+                                                                                      Clj.firstV r)
+                                                                                    Compiler_analyze_2 call [a0, a1])
+                                                                                  Clj.conjV r a0))
+                                                                                do
+                                                                                  s := (← (do
+                                                                                    let r ← (pure s)
+                                                                                    Clj.nextV r))
+                                                                                  pure ()
+                                                                            else
+                                                                              done1 := true
+                                                                      do
+                                                                        let c ← (do
+                                                                          let x ← (pure fexpr)
+                                                                          let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                          pure (Value.bool b))
+                                                                        let b ← Clj.asBool c
+                                                                        if b then
+                                                                          do
+                                                                            let c ← (do
+                                                                              let a0 ← (do
+                                                                                let a0 ← (pure args)
+                                                                                Clj.javaCountV a0)
+                                                                              let a1 ← (pure (Value.long 0))
+                                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                            let b ← Clj.asBool c
+                                                                            if b then
+                                                                              pure fexpr
+                                                                            else
+                                                                              Clj.externalV "Java throw at line None"
+                                                                        else
+                                                                          do
+                                                                            let c ← (do
+                                                                              let x ← (pure fexpr)
+                                                                              let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                              pure (Value.bool b))
+                                                                            let b ← Clj.asBool c
+                                                                            if b then
+                                                                              do
+                                                                                let qmexpr ← (pure fexpr)
+                                                                                do
+                                                                                  let c ← ((do
+                                                                                    let x ← (do
+                                                                                    let a0 ← (do
+                                                                                      let o ← (pure qmexpr)
+                                                                                      Clj.jfield o "kind")
+                                                                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                    let p ← Clj.asBool x
+                                                                                    if p then
+                                                                                      (do
+                                                                                        let y ← (do
+                                                                                    let a0 ← (do
+                                                                                      let a0 ← (pure args)
+                                                                                      Clj.javaCountV a0)
+                                                                                    let a1 ← (pure (Value.long 0))
+                                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                        let q ← Clj.asBool y
+                                                                                        pure (Value.bool q))
+                                                                                    else pure (Value.bool false)))
+                                                                                  let b ← Clj.asBool c
+                                                                                  if b then
+                                                                                    Clj.externalV "Java throw at line None"
+                                                                                  else
+                                                                                    do
+                                                                                      let a0 ← (pure qmexpr)
+                                                                                      let a1 ← (do
+                                                                                        let r ← (pure Value.nil)
+                                                                                        pure Value.nil)
+                                                                                      let a2 ← (pure (Value.long 0))
+                                                                                      let a3 ← (pure (Value.long 0))
+                                                                                      let a4 ← (pure Value.nil)
+                                                                                      let a5 ← (pure tailPosition)
+                                                                                      let a6 ← (pure args)
+                                                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                            else
+                                                                              do
+                                                                                let a0 ← (do
+                                                                                  let r ← (pure Value.nil)
+                                                                                  pure Value.nil)
+                                                                                let a1 ← (pure (Value.long 0))
+                                                                                let a2 ← (pure (Value.long 0))
+                                                                                let a3 ← (pure Value.nil)
+                                                                                let a4 ← (pure fexpr)
+                                                                                let a5 ← (pure args)
+                                                                                let a6 ← (pure tailPosition)
+                                                                                InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                                    else
+                                                      do
+                                                        let c ← ((do
+                                                          let x ← ((do
+                                                          let x ← (do
+                                                          let x ← (pure fexpr)
+                                                          let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                          pure (Value.bool b))
+                                                          let p ← Clj.asBool x
+                                                          if p then
+                                                            (do
+                                                              let y ← (do
+                                                          let a0 ← (do
+                                                            let a0 ← (pure form)
+                                                            Clj.javaCountV a0)
+                                                          let a1 ← (pure (Value.long 2))
+                                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                                              let q ← Clj.asBool y
+                                                              pure (Value.bool q))
+                                                          else pure (Value.bool false)))
+                                                          let p ← Clj.asBool x
+                                                          if p then
+                                                            (do
+                                                              let y ← (pure (Value.bool false))
+                                                              let q ← Clj.asBool y
+                                                              pure (Value.bool q))
+                                                          else pure (Value.bool false)))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          do
+                                                            let target ← (do
+                                                              let a0 ← (pure context)
+                                                              let a1 ← (do
+                                                                let a0 ← (pure form)
+                                                                Clj.secondV a0)
+                                                              Compiler_analyze_2 call [a0, a1])
+                                                            Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                        else
+                                                          do
+                                                            let mut args := (← (pure (Value.vec [])))
+                                                            do
+                                                              let mut s := (← (do
+                                                                let a0 ← (do
+                                                                  let r ← (pure form)
+                                                                  Clj.nextV r)
+                                                                Clj.seqV a0))
+                                                              do
+                                                                let mut done1 := false
+                                                                while !done1 do
+                                                                  do
+                                                                    let c ← (do
+                                                                      let a0 ← (pure s)
+                                                                      let a1 ← (pure Value.nil)
+                                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      do
+                                                                        args := (← (do
+                                                                          let r ← (pure args)
+                                                                          let a0 ← (do
+                                                                            let a0 ← (pure context)
+                                                                            let a1 ← (do
+                                                                              let r ← (pure s)
+                                                                              Clj.firstV r)
+                                                                            Compiler_analyze_2 call [a0, a1])
+                                                                          Clj.conjV r a0))
+                                                                        do
+                                                                          s := (← (do
+                                                                            let r ← (pure s)
+                                                                            Clj.nextV r))
+                                                                          pure ()
+                                                                    else
+                                                                      done1 := true
+                                                              do
+                                                                let c ← (do
+                                                                  let x ← (pure fexpr)
+                                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                  pure (Value.bool b))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  do
+                                                                    let c ← (do
+                                                                      let a0 ← (do
+                                                                        let a0 ← (pure args)
+                                                                        Clj.javaCountV a0)
+                                                                      let a1 ← (pure (Value.long 0))
+                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      pure fexpr
+                                                                    else
+                                                                      Clj.externalV "Java throw at line None"
+                                                                else
+                                                                  do
+                                                                    let c ← (do
+                                                                      let x ← (pure fexpr)
+                                                                      let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                      pure (Value.bool b))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      do
+                                                                        let qmexpr ← (pure fexpr)
+                                                                        do
+                                                                          let c ← ((do
+                                                                            let x ← (do
+                                                                            let a0 ← (do
+                                                                              let o ← (pure qmexpr)
+                                                                              Clj.jfield o "kind")
+                                                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                            let p ← Clj.asBool x
+                                                                            if p then
+                                                                              (do
+                                                                                let y ← (do
+                                                                            let a0 ← (do
+                                                                              let a0 ← (pure args)
+                                                                              Clj.javaCountV a0)
+                                                                            let a1 ← (pure (Value.long 0))
+                                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                let q ← Clj.asBool y
+                                                                                pure (Value.bool q))
+                                                                            else pure (Value.bool false)))
+                                                                          let b ← Clj.asBool c
+                                                                          if b then
+                                                                            Clj.externalV "Java throw at line None"
+                                                                          else
+                                                                            do
+                                                                              let a0 ← (pure qmexpr)
+                                                                              let a1 ← (do
+                                                                                let r ← (pure Value.nil)
+                                                                                pure Value.nil)
+                                                                              let a2 ← (pure (Value.long 0))
+                                                                              let a3 ← (pure (Value.long 0))
+                                                                              let a4 ← (pure Value.nil)
+                                                                              let a5 ← (pure tailPosition)
+                                                                              let a6 ← (pure args)
+                                                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                    else
+                                                                      do
+                                                                        let a0 ← (do
+                                                                          let r ← (pure Value.nil)
+                                                                          pure Value.nil)
+                                                                        let a1 ← (pure (Value.long 0))
+                                                                        let a2 ← (pure (Value.long 0))
+                                                                        let a3 ← (pure Value.nil)
+                                                                        let a4 ← (pure fexpr)
+                                                                        let a5 ← (pure args)
+                                                                        let a6 ← (pure tailPosition)
+                                                                        InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                else
+                                  do
+                                    let c ← ((do
+                                      let x ← (do
+                                      let x ← (pure fexpr)
+                                      let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                      pure (Value.bool b))
+                                      let p ← Clj.asBool x
+                                      if p then
+                                        (do
+                                          let y ← (do
+                                      let a0 ← (pure context)
+                                      let a1 ← (pure (Value.kw "EVAL"))
+                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                          let q ← Clj.asBool y
+                                          pure (Value.bool q))
+                                      else pure (Value.bool false)))
+                                    let b ← Clj.asBool c
+                                    if b then
+                                      do
+                                        let v ← (do
+                                          let o ← (pure fexpr)
+                                          Clj.jfield o "var")
+                                        do
+                                          let arglists ← (do
+                                            let a0 ← (pure Value.nil)
+                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                            Clj.getV a0 a1)
+                                          do
+                                            let arity ← (do
+                                              let a0 ← (do
+                                                let r ← (pure form)
+                                                Clj.nextV r)
+                                              Clj.javaCountV a0)
+                                            do
+                                              let mut s_2 := (← (do
+                                                let a0 ← (pure arglists)
+                                                Clj.seqV a0))
+                                              do
+                                                let mut done2 := false
+                                                while !done2 do
+                                                  do
+                                                    let c ← (do
+                                                      let a0 ← (pure s_2)
+                                                      let a1 ← (pure Value.nil)
+                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let mut args_3 := (← (do
+                                                          let r ← (pure s_2)
+                                                          Clj.firstV r))
+                                                        do
+                                                          let c ← (do
+                                                            let a0 ← (do
+                                                              let r ← (pure args_3)
+                                                              Clj.javaCountV r)
+                                                            let a1 ← (pure arity)
+                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let primc ← (do
+                                                                let a0 ← (pure args_3)
+                                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                              do
+                                                                let c ← (do
+                                                                  let a0 ← (pure primc)
+                                                                  let a1 ← (pure Value.nil)
+                                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                let b ← Clj.asBool c
+                                                                if b then
+                                                                  do
+                                                                    let meta_ ← (do
+                                                                      let a0 ← (do
+                                                                        let a0 ← (pure Value.nil)
+                                                                        let a1 ← (pure Value.nil)
+                                                                        Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                      let a1 ← (pure Value.nil)
+                                                                      Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                    do
+                                                                      let _ ← (Clj.externalV "Java return inside loop")
+                                                                else
+                                                                  do
+                                                                    let _ ← (Clj.externalV "Java break")
+                                                          else
+                                                            do
+                                                              s_2 := (← (do
+                                                                let r ← (pure s_2)
+                                                                Clj.nextV r))
+                                                              pure ()
+                                                    else
+                                                      done2 := true
+                                              do
+                                                let c ← ((do
+                                                  let x ← ((do
+                                                  let x ← (do
+                                                  let x ← (pure fexpr)
+                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                  pure (Value.bool b))
+                                                  let p ← Clj.asBool x
+                                                  if p then
+                                                    (do
+                                                      let y ← (do
+                                                  let a0 ← (do
+                                                    let a0 ← (pure form)
+                                                    Clj.javaCountV a0)
+                                                  let a1 ← (pure (Value.long 2))
+                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let q ← Clj.asBool y
+                                                      pure (Value.bool q))
+                                                  else pure (Value.bool false)))
+                                                  let p ← Clj.asBool x
+                                                  if p then
+                                                    (do
+                                                      let y ← (pure (Value.bool false))
+                                                      let q ← Clj.asBool y
+                                                      pure (Value.bool q))
+                                                  else pure (Value.bool false)))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let target ← (do
+                                                      let a0 ← (pure context)
+                                                      let a1 ← (do
+                                                        let a0 ← (pure form)
+                                                        Clj.secondV a0)
+                                                      Compiler_analyze_2 call [a0, a1])
+                                                    Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                else
+                                                  do
+                                                    let mut args := (← (pure (Value.vec [])))
+                                                    do
+                                                      let mut s := (← (do
+                                                        let a0 ← (do
+                                                          let r ← (pure form)
+                                                          Clj.nextV r)
+                                                        Clj.seqV a0))
+                                                      do
+                                                        let mut done1 := false
+                                                        while !done1 do
+                                                          do
+                                                            let c ← (do
+                                                              let a0 ← (pure s)
+                                                              let a1 ← (pure Value.nil)
+                                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                args := (← (do
+                                                                  let r ← (pure args)
+                                                                  let a0 ← (do
+                                                                    let a0 ← (pure context)
+                                                                    let a1 ← (do
+                                                                      let r ← (pure s)
+                                                                      Clj.firstV r)
+                                                                    Compiler_analyze_2 call [a0, a1])
+                                                                  Clj.conjV r a0))
+                                                                do
+                                                                  s := (← (do
+                                                                    let r ← (pure s)
+                                                                    Clj.nextV r))
+                                                                  pure ()
+                                                            else
+                                                              done1 := true
+                                                      do
+                                                        let c ← (do
+                                                          let x ← (pure fexpr)
+                                                          let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                          pure (Value.bool b))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          do
+                                                            let c ← (do
+                                                              let a0 ← (do
+                                                                let a0 ← (pure args)
+                                                                Clj.javaCountV a0)
+                                                              let a1 ← (pure (Value.long 0))
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              pure fexpr
+                                                            else
+                                                              Clj.externalV "Java throw at line None"
+                                                        else
+                                                          do
+                                                            let c ← (do
+                                                              let x ← (pure fexpr)
+                                                              let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                              pure (Value.bool b))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              do
+                                                                let qmexpr ← (pure fexpr)
+                                                                do
+                                                                  let c ← ((do
+                                                                    let x ← (do
+                                                                    let a0 ← (do
+                                                                      let o ← (pure qmexpr)
+                                                                      Clj.jfield o "kind")
+                                                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                    let p ← Clj.asBool x
+                                                                    if p then
+                                                                      (do
+                                                                        let y ← (do
+                                                                    let a0 ← (do
+                                                                      let a0 ← (pure args)
+                                                                      Clj.javaCountV a0)
+                                                                    let a1 ← (pure (Value.long 0))
+                                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                        let q ← Clj.asBool y
+                                                                        pure (Value.bool q))
+                                                                    else pure (Value.bool false)))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    Clj.externalV "Java throw at line None"
+                                                                  else
+                                                                    do
+                                                                      let a0 ← (pure qmexpr)
+                                                                      let a1 ← (do
+                                                                        let r ← (pure Value.nil)
+                                                                        pure Value.nil)
+                                                                      let a2 ← (pure (Value.long 0))
+                                                                      let a3 ← (pure (Value.long 0))
+                                                                      let a4 ← (pure Value.nil)
+                                                                      let a5 ← (pure tailPosition)
+                                                                      let a6 ← (pure args)
+                                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                            else
+                                                              do
+                                                                let a0 ← (do
+                                                                  let r ← (pure Value.nil)
+                                                                  pure Value.nil)
+                                                                let a1 ← (pure (Value.long 0))
+                                                                let a2 ← (pure (Value.long 0))
+                                                                let a3 ← (pure Value.nil)
+                                                                let a4 ← (pure fexpr)
+                                                                let a5 ← (pure args)
+                                                                let a6 ← (pure tailPosition)
+                                                                InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                    else
+                                      do
+                                        let c ← ((do
+                                          let x ← ((do
+                                          let x ← (do
+                                          let x ← (pure fexpr)
+                                          let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                          pure (Value.bool b))
+                                          let p ← Clj.asBool x
+                                          if p then
+                                            (do
+                                              let y ← (do
+                                          let a0 ← (do
+                                            let a0 ← (pure form)
+                                            Clj.javaCountV a0)
+                                          let a1 ← (pure (Value.long 2))
+                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                              let q ← Clj.asBool y
+                                              pure (Value.bool q))
+                                          else pure (Value.bool false)))
+                                          let p ← Clj.asBool x
+                                          if p then
+                                            (do
+                                              let y ← (pure (Value.bool false))
+                                              let q ← Clj.asBool y
+                                              pure (Value.bool q))
+                                          else pure (Value.bool false)))
+                                        let b ← Clj.asBool c
+                                        if b then
+                                          do
+                                            let target ← (do
+                                              let a0 ← (pure context)
+                                              let a1 ← (do
+                                                let a0 ← (pure form)
+                                                Clj.secondV a0)
+                                              Compiler_analyze_2 call [a0, a1])
+                                            Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                        else
+                                          do
+                                            let mut args := (← (pure (Value.vec [])))
+                                            do
+                                              let mut s := (← (do
+                                                let a0 ← (do
+                                                  let r ← (pure form)
+                                                  Clj.nextV r)
+                                                Clj.seqV a0))
+                                              do
+                                                let mut done1 := false
+                                                while !done1 do
+                                                  do
+                                                    let c ← (do
+                                                      let a0 ← (pure s)
+                                                      let a1 ← (pure Value.nil)
+                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        args := (← (do
+                                                          let r ← (pure args)
+                                                          let a0 ← (do
+                                                            let a0 ← (pure context)
+                                                            let a1 ← (do
+                                                              let r ← (pure s)
+                                                              Clj.firstV r)
+                                                            Compiler_analyze_2 call [a0, a1])
+                                                          Clj.conjV r a0))
+                                                        do
+                                                          s := (← (do
+                                                            let r ← (pure s)
+                                                            Clj.nextV r))
+                                                          pure ()
+                                                    else
+                                                      done1 := true
+                                              do
+                                                let c ← (do
+                                                  let x ← (pure fexpr)
+                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                  pure (Value.bool b))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let c ← (do
+                                                      let a0 ← (do
+                                                        let a0 ← (pure args)
+                                                        Clj.javaCountV a0)
+                                                      let a1 ← (pure (Value.long 0))
+                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      pure fexpr
+                                                    else
+                                                      Clj.externalV "Java throw at line None"
+                                                else
+                                                  do
+                                                    let c ← (do
+                                                      let x ← (pure fexpr)
+                                                      let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                      pure (Value.bool b))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let qmexpr ← (pure fexpr)
+                                                        do
+                                                          let c ← ((do
+                                                            let x ← (do
+                                                            let a0 ← (do
+                                                              let o ← (pure qmexpr)
+                                                              Clj.jfield o "kind")
+                                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                            let p ← Clj.asBool x
+                                                            if p then
+                                                              (do
+                                                                let y ← (do
+                                                            let a0 ← (do
+                                                              let a0 ← (pure args)
+                                                              Clj.javaCountV a0)
+                                                            let a1 ← (pure (Value.long 0))
+                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                let q ← Clj.asBool y
+                                                                pure (Value.bool q))
+                                                            else pure (Value.bool false)))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            Clj.externalV "Java throw at line None"
+                                                          else
+                                                            do
+                                                              let a0 ← (pure qmexpr)
+                                                              let a1 ← (do
+                                                                let r ← (pure Value.nil)
+                                                                pure Value.nil)
+                                                              let a2 ← (pure (Value.long 0))
+                                                              let a3 ← (pure (Value.long 0))
+                                                              let a4 ← (pure Value.nil)
+                                                              let a5 ← (pure tailPosition)
+                                                              let a6 ← (pure args)
+                                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                    else
+                                                      do
+                                                        let a0 ← (do
+                                                          let r ← (pure Value.nil)
+                                                          pure Value.nil)
+                                                        let a1 ← (pure (Value.long 0))
+                                                        let a2 ← (pure (Value.long 0))
+                                                        let a3 ← (pure Value.nil)
+                                                        let a4 ← (pure fexpr)
+                                                        let a5 ← (pure args)
+                                                        let a6 ← (pure tailPosition)
+                                                        InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                          else
+                            do
+                              let c ← ((do
+                                let x ← (do
+                                let x ← (pure fexpr)
+                                let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                pure (Value.bool b))
+                                let p ← Clj.asBool x
+                                if p then
+                                  (do
+                                    let y ← (do
+                                let a0 ← (pure context)
+                                let a1 ← (pure (Value.kw "EVAL"))
+                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                    let q ← Clj.asBool y
+                                    pure (Value.bool q))
+                                else pure (Value.bool false)))
+                              let b ← Clj.asBool c
+                              if b then
+                                do
+                                  let v ← (do
+                                    let o ← (pure fexpr)
+                                    Clj.jfield o "var")
+                                  do
+                                    let arglists ← (do
+                                      let a0 ← (pure Value.nil)
+                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                      Clj.getV a0 a1)
+                                    do
+                                      let arity ← (do
+                                        let a0 ← (do
+                                          let r ← (pure form)
+                                          Clj.nextV r)
+                                        Clj.javaCountV a0)
+                                      do
+                                        let mut s_2 := (← (do
+                                          let a0 ← (pure arglists)
+                                          Clj.seqV a0))
+                                        do
+                                          let mut done2 := false
+                                          while !done2 do
+                                            do
+                                              let c ← (do
+                                                let a0 ← (pure s_2)
+                                                let a1 ← (pure Value.nil)
+                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let mut args_3 := (← (do
+                                                    let r ← (pure s_2)
+                                                    Clj.firstV r))
+                                                  do
+                                                    let c ← (do
+                                                      let a0 ← (do
+                                                        let r ← (pure args_3)
+                                                        Clj.javaCountV r)
+                                                      let a1 ← (pure arity)
+                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let primc ← (do
+                                                          let a0 ← (pure args_3)
+                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                        do
+                                                          let c ← (do
+                                                            let a0 ← (pure primc)
+                                                            let a1 ← (pure Value.nil)
+                                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let meta_ ← (do
+                                                                let a0 ← (do
+                                                                  let a0 ← (pure Value.nil)
+                                                                  let a1 ← (pure Value.nil)
+                                                                  Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                let a1 ← (pure Value.nil)
+                                                                Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                              do
+                                                                let _ ← (Clj.externalV "Java return inside loop")
+                                                          else
+                                                            do
+                                                              let _ ← (Clj.externalV "Java break")
+                                                    else
+                                                      do
+                                                        s_2 := (← (do
+                                                          let r ← (pure s_2)
+                                                          Clj.nextV r))
+                                                        pure ()
+                                              else
+                                                done2 := true
+                                        do
+                                          let c ← ((do
+                                            let x ← ((do
+                                            let x ← (do
+                                            let x ← (pure fexpr)
+                                            let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                            pure (Value.bool b))
+                                            let p ← Clj.asBool x
+                                            if p then
+                                              (do
+                                                let y ← (do
+                                            let a0 ← (do
+                                              let a0 ← (pure form)
+                                              Clj.javaCountV a0)
+                                            let a1 ← (pure (Value.long 2))
+                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                let q ← Clj.asBool y
+                                                pure (Value.bool q))
+                                            else pure (Value.bool false)))
+                                            let p ← Clj.asBool x
+                                            if p then
+                                              (do
+                                                let y ← (pure (Value.bool false))
+                                                let q ← Clj.asBool y
+                                                pure (Value.bool q))
+                                            else pure (Value.bool false)))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            do
+                                              let target ← (do
+                                                let a0 ← (pure context)
+                                                let a1 ← (do
+                                                  let a0 ← (pure form)
+                                                  Clj.secondV a0)
+                                                Compiler_analyze_2 call [a0, a1])
+                                              Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                          else
+                                            do
+                                              let mut args := (← (pure (Value.vec [])))
+                                              do
+                                                let mut s := (← (do
+                                                  let a0 ← (do
+                                                    let r ← (pure form)
+                                                    Clj.nextV r)
+                                                  Clj.seqV a0))
+                                                do
+                                                  let mut done1 := false
+                                                  while !done1 do
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (pure s)
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          args := (← (do
+                                                            let r ← (pure args)
+                                                            let a0 ← (do
+                                                              let a0 ← (pure context)
+                                                              let a1 ← (do
+                                                                let r ← (pure s)
+                                                                Clj.firstV r)
+                                                              Compiler_analyze_2 call [a0, a1])
+                                                            Clj.conjV r a0))
+                                                          do
+                                                            s := (← (do
+                                                              let r ← (pure s)
+                                                              Clj.nextV r))
+                                                            pure ()
+                                                      else
+                                                        done1 := true
+                                                do
+                                                  let c ← (do
+                                                    let x ← (pure fexpr)
+                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                    pure (Value.bool b))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (do
+                                                          let a0 ← (pure args)
+                                                          Clj.javaCountV a0)
+                                                        let a1 ← (pure (Value.long 0))
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        pure fexpr
+                                                      else
+                                                        Clj.externalV "Java throw at line None"
+                                                  else
+                                                    do
+                                                      let c ← (do
+                                                        let x ← (pure fexpr)
+                                                        let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                        pure (Value.bool b))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let qmexpr ← (pure fexpr)
+                                                          do
+                                                            let c ← ((do
+                                                              let x ← (do
+                                                              let a0 ← (do
+                                                                let o ← (pure qmexpr)
+                                                                Clj.jfield o "kind")
+                                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                              let p ← Clj.asBool x
+                                                              if p then
+                                                                (do
+                                                                  let y ← (do
+                                                              let a0 ← (do
+                                                                let a0 ← (pure args)
+                                                                Clj.javaCountV a0)
+                                                              let a1 ← (pure (Value.long 0))
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                  let q ← Clj.asBool y
+                                                                  pure (Value.bool q))
+                                                              else pure (Value.bool false)))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              Clj.externalV "Java throw at line None"
+                                                            else
+                                                              do
+                                                                let a0 ← (pure qmexpr)
+                                                                let a1 ← (do
+                                                                  let r ← (pure Value.nil)
+                                                                  pure Value.nil)
+                                                                let a2 ← (pure (Value.long 0))
+                                                                let a3 ← (pure (Value.long 0))
+                                                                let a4 ← (pure Value.nil)
+                                                                let a5 ← (pure tailPosition)
+                                                                let a6 ← (pure args)
+                                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                      else
+                                                        do
+                                                          let a0 ← (do
+                                                            let r ← (pure Value.nil)
+                                                            pure Value.nil)
+                                                          let a1 ← (pure (Value.long 0))
+                                                          let a2 ← (pure (Value.long 0))
+                                                          let a3 ← (pure Value.nil)
+                                                          let a4 ← (pure fexpr)
+                                                          let a5 ← (pure args)
+                                                          let a6 ← (pure tailPosition)
+                                                          InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                              else
+                                do
+                                  let c ← ((do
+                                    let x ← ((do
+                                    let x ← (do
+                                    let x ← (pure fexpr)
+                                    let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                    pure (Value.bool b))
+                                    let p ← Clj.asBool x
+                                    if p then
+                                      (do
+                                        let y ← (do
+                                    let a0 ← (do
+                                      let a0 ← (pure form)
+                                      Clj.javaCountV a0)
+                                    let a1 ← (pure (Value.long 2))
+                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                        let q ← Clj.asBool y
+                                        pure (Value.bool q))
+                                    else pure (Value.bool false)))
+                                    let p ← Clj.asBool x
+                                    if p then
+                                      (do
+                                        let y ← (pure (Value.bool false))
+                                        let q ← Clj.asBool y
+                                        pure (Value.bool q))
+                                    else pure (Value.bool false)))
+                                  let b ← Clj.asBool c
+                                  if b then
+                                    do
+                                      let target ← (do
+                                        let a0 ← (pure context)
+                                        let a1 ← (do
+                                          let a0 ← (pure form)
+                                          Clj.secondV a0)
+                                        Compiler_analyze_2 call [a0, a1])
+                                      Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                  else
+                                    do
+                                      let mut args := (← (pure (Value.vec [])))
+                                      do
+                                        let mut s := (← (do
+                                          let a0 ← (do
+                                            let r ← (pure form)
+                                            Clj.nextV r)
+                                          Clj.seqV a0))
+                                        do
+                                          let mut done1 := false
+                                          while !done1 do
+                                            do
+                                              let c ← (do
+                                                let a0 ← (pure s)
+                                                let a1 ← (pure Value.nil)
+                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  args := (← (do
+                                                    let r ← (pure args)
+                                                    let a0 ← (do
+                                                      let a0 ← (pure context)
+                                                      let a1 ← (do
+                                                        let r ← (pure s)
+                                                        Clj.firstV r)
+                                                      Compiler_analyze_2 call [a0, a1])
+                                                    Clj.conjV r a0))
+                                                  do
+                                                    s := (← (do
+                                                      let r ← (pure s)
+                                                      Clj.nextV r))
+                                                    pure ()
+                                              else
+                                                done1 := true
+                                        do
+                                          let c ← (do
+                                            let x ← (pure fexpr)
+                                            let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                            pure (Value.bool b))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            do
+                                              let c ← (do
+                                                let a0 ← (do
+                                                  let a0 ← (pure args)
+                                                  Clj.javaCountV a0)
+                                                let a1 ← (pure (Value.long 0))
+                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                pure fexpr
+                                              else
+                                                Clj.externalV "Java throw at line None"
+                                          else
+                                            do
+                                              let c ← (do
+                                                let x ← (pure fexpr)
+                                                let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                pure (Value.bool b))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let qmexpr ← (pure fexpr)
+                                                  do
+                                                    let c ← ((do
+                                                      let x ← (do
+                                                      let a0 ← (do
+                                                        let o ← (pure qmexpr)
+                                                        Clj.jfield o "kind")
+                                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let p ← Clj.asBool x
+                                                      if p then
+                                                        (do
+                                                          let y ← (do
+                                                      let a0 ← (do
+                                                        let a0 ← (pure args)
+                                                        Clj.javaCountV a0)
+                                                      let a1 ← (pure (Value.long 0))
+                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                          let q ← Clj.asBool y
+                                                          pure (Value.bool q))
+                                                      else pure (Value.bool false)))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      Clj.externalV "Java throw at line None"
+                                                    else
+                                                      do
+                                                        let a0 ← (pure qmexpr)
+                                                        let a1 ← (do
+                                                          let r ← (pure Value.nil)
+                                                          pure Value.nil)
+                                                        let a2 ← (pure (Value.long 0))
+                                                        let a3 ← (pure (Value.long 0))
+                                                        let a4 ← (pure Value.nil)
+                                                        let a5 ← (pure tailPosition)
+                                                        let a6 ← (pure args)
+                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                              else
+                                                do
+                                                  let a0 ← (do
+                                                    let r ← (pure Value.nil)
+                                                    pure Value.nil)
+                                                  let a1 ← (pure (Value.long 0))
+                                                  let a2 ← (pure (Value.long 0))
+                                                  let a3 ← (pure Value.nil)
+                                                  let a4 ← (pure fexpr)
+                                                  let a5 ← (pure args)
+                                                  let a6 ← (pure tailPosition)
+                                                  InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                else
+                  do
+                    let c ← ((do
+                      let x ← ((do
+                      let x ← (do
+                      let a0 ← (pure (Value.bool false))
+                      let b ← Clj.asBool a0
+                      pure (Value.bool b))
+                      let p ← Clj.asBool x
+                      if p then
+                        (do
+                          let y ← (do
+                      let x ← (pure fexpr)
+                      let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                      pure (Value.bool b))
+                          let q ← Clj.asBool y
+                          pure (Value.bool q))
+                      else pure (Value.bool false)))
+                      let p ← Clj.asBool x
+                      if p then
+                        (do
+                          let y ← (do
+                      let a0 ← (pure context)
+                      let a1 ← (pure (Value.kw "EVAL"))
+                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                          let q ← Clj.asBool y
+                          pure (Value.bool q))
+                      else pure (Value.bool false)))
+                    let b ← Clj.asBool c
+                    if b then
+                      do
+                        let v ← (do
+                          let o ← (pure fexpr)
+                          Clj.jfield o "var")
+                        do
+                          let c ← ((do
+                            let x ← (do
+                            let x ← (do
+                              let r ← (pure v)
+                              call r "isDynamic" [])
+                            let b ← Clj.asBool x
+                            pure (Value.bool (!b)))
+                            let p ← Clj.asBool x
+                            if p then
+                              (do
+                                let y ← (do
+                            let x ← (do
+                              let a0 ← (do
+                                let a0 ← (do
+                                  let r ← (pure v)
+                                  pure Value.nil)
+                                let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/redefKey")
+                                let a2 ← (pure (Value.bool false))
+                                Clj.externalV "unmodeled static: clojure.lang.RT/get")
+                              let b ← Clj.asBool a0
+                              pure (Value.bool b))
+                            let b ← Clj.asBool x
+                            pure (Value.bool (!b)))
+                                let q ← Clj.asBool y
+                                pure (Value.bool q))
+                            else pure (Value.bool false)))
+                          let b ← Clj.asBool c
+                          if b then
+                            do
+                              let formtag ← (pure Value.nil)
+                              do
+                                let arglists ← (do
+                                  let a0 ← (pure Value.nil)
+                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                  Clj.getV a0 a1)
+                                do
+                                  let arity ← (do
+                                    let a0 ← (do
+                                      let r ← (pure form)
+                                      Clj.nextV r)
+                                    Clj.javaCountV a0)
+                                  do
+                                    let sigtag ← (do
+                                      let a0 ← (pure arity)
+                                      let a1 ← (pure v)
+                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/sigTag")
+                                    do
+                                      let vtag ← (do
+                                        let a0 ← (pure Value.nil)
+                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/TAG_KEY")
+                                        Clj.getV a0 a1)
+                                      do
+                                        let ret ← (do
+                                          let a0 ← (pure v)
+                                          let a1 ← (do
+                                            let a0 ← (pure form)
+                                            Clj.nextV a0)
+                                          let a2 ← ((do
+                                            let x ← (do
+                                            let a0 ← (pure formtag)
+                                            let a1 ← (pure Value.nil)
+                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                            let p ← Clj.asBool x
+                                            if p then
+                                              pure formtag
+                                            else
+                                              (do
+                                                let x ← (do
+                                                let a0 ← (pure sigtag)
+                                                let a1 ← (pure Value.nil)
+                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                let p ← Clj.asBool x
+                                                if p then
+                                                  pure sigtag
+                                                else
+                                                  pure vtag)))
+                                          let a3 ← (pure tailPosition)
+                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.StaticInvokeExpr/parse")
+                                        do
+                                          let c ← (do
+                                            let a0 ← (pure ret)
+                                            let a1 ← (pure Value.nil)
+                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            pure ret
+                                          else
+                                            do
+                                              let c ← ((do
+                                                let x ← (do
+                                                let x ← (pure fexpr)
+                                                let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                                pure (Value.bool b))
+                                                let p ← Clj.asBool x
+                                                if p then
+                                                  (do
+                                                    let y ← (do
+                                                let a0 ← (pure context)
+                                                let a1 ← (pure (Value.kw "EVAL"))
+                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                    let q ← Clj.asBool y
+                                                    pure (Value.bool q))
+                                                else pure (Value.bool false)))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let v ← (do
+                                                    let o ← (pure fexpr)
+                                                    Clj.jfield o "var")
+                                                  do
+                                                    let arglists ← (do
+                                                      let a0 ← (pure Value.nil)
+                                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                                      Clj.getV a0 a1)
+                                                    do
+                                                      let arity ← (do
+                                                        let a0 ← (do
+                                                          let r ← (pure form)
+                                                          Clj.nextV r)
+                                                        Clj.javaCountV a0)
+                                                      do
+                                                        let mut s_2 := (← (do
+                                                          let a0 ← (pure arglists)
+                                                          Clj.seqV a0))
+                                                        do
+                                                          let mut done2 := false
+                                                          while !done2 do
+                                                            do
+                                                              let c ← (do
+                                                                let a0 ← (pure s_2)
+                                                                let a1 ← (pure Value.nil)
+                                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                do
+                                                                  let mut args_3 := (← (do
+                                                                    let r ← (pure s_2)
+                                                                    Clj.firstV r))
+                                                                  do
+                                                                    let c ← (do
+                                                                      let a0 ← (do
+                                                                        let r ← (pure args_3)
+                                                                        Clj.javaCountV r)
+                                                                      let a1 ← (pure arity)
+                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      do
+                                                                        let primc ← (do
+                                                                          let a0 ← (pure args_3)
+                                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                                        do
+                                                                          let c ← (do
+                                                                            let a0 ← (pure primc)
+                                                                            let a1 ← (pure Value.nil)
+                                                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                          let b ← Clj.asBool c
+                                                                          if b then
+                                                                            do
+                                                                              let meta_ ← (do
+                                                                                let a0 ← (do
+                                                                                  let a0 ← (pure Value.nil)
+                                                                                  let a1 ← (pure Value.nil)
+                                                                                  Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                                let a1 ← (pure Value.nil)
+                                                                                Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                              do
+                                                                                let _ ← (Clj.externalV "Java return inside loop")
+                                                                          else
+                                                                            do
+                                                                              let _ ← (Clj.externalV "Java break")
+                                                                    else
+                                                                      do
+                                                                        s_2 := (← (do
+                                                                          let r ← (pure s_2)
+                                                                          Clj.nextV r))
+                                                                        pure ()
+                                                              else
+                                                                done2 := true
+                                                        do
+                                                          let c ← ((do
+                                                            let x ← ((do
+                                                            let x ← (do
+                                                            let x ← (pure fexpr)
+                                                            let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                            pure (Value.bool b))
+                                                            let p ← Clj.asBool x
+                                                            if p then
+                                                              (do
+                                                                let y ← (do
+                                                            let a0 ← (do
+                                                              let a0 ← (pure form)
+                                                              Clj.javaCountV a0)
+                                                            let a1 ← (pure (Value.long 2))
+                                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                let q ← Clj.asBool y
+                                                                pure (Value.bool q))
+                                                            else pure (Value.bool false)))
+                                                            let p ← Clj.asBool x
+                                                            if p then
+                                                              (do
+                                                                let y ← (pure (Value.bool false))
+                                                                let q ← Clj.asBool y
+                                                                pure (Value.bool q))
+                                                            else pure (Value.bool false)))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let target ← (do
+                                                                let a0 ← (pure context)
+                                                                let a1 ← (do
+                                                                  let a0 ← (pure form)
+                                                                  Clj.secondV a0)
+                                                                Compiler_analyze_2 call [a0, a1])
+                                                              Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                          else
+                                                            do
+                                                              let mut args := (← (pure (Value.vec [])))
+                                                              do
+                                                                let mut s := (← (do
+                                                                  let a0 ← (do
+                                                                    let r ← (pure form)
+                                                                    Clj.nextV r)
+                                                                  Clj.seqV a0))
+                                                                do
+                                                                  let mut done1 := false
+                                                                  while !done1 do
+                                                                    do
+                                                                      let c ← (do
+                                                                        let a0 ← (pure s)
+                                                                        let a1 ← (pure Value.nil)
+                                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        do
+                                                                          args := (← (do
+                                                                            let r ← (pure args)
+                                                                            let a0 ← (do
+                                                                              let a0 ← (pure context)
+                                                                              let a1 ← (do
+                                                                                let r ← (pure s)
+                                                                                Clj.firstV r)
+                                                                              Compiler_analyze_2 call [a0, a1])
+                                                                            Clj.conjV r a0))
+                                                                          do
+                                                                            s := (← (do
+                                                                              let r ← (pure s)
+                                                                              Clj.nextV r))
+                                                                            pure ()
+                                                                      else
+                                                                        done1 := true
+                                                                do
+                                                                  let c ← (do
+                                                                    let x ← (pure fexpr)
+                                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                                    pure (Value.bool b))
+                                                                  let b ← Clj.asBool c
+                                                                  if b then
+                                                                    do
+                                                                      let c ← (do
+                                                                        let a0 ← (do
+                                                                          let a0 ← (pure args)
+                                                                          Clj.javaCountV a0)
+                                                                        let a1 ← (pure (Value.long 0))
+                                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        pure fexpr
+                                                                      else
+                                                                        Clj.externalV "Java throw at line None"
+                                                                  else
+                                                                    do
+                                                                      let c ← (do
+                                                                        let x ← (pure fexpr)
+                                                                        let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                        pure (Value.bool b))
+                                                                      let b ← Clj.asBool c
+                                                                      if b then
+                                                                        do
+                                                                          let qmexpr ← (pure fexpr)
+                                                                          do
+                                                                            let c ← ((do
+                                                                              let x ← (do
+                                                                              let a0 ← (do
+                                                                                let o ← (pure qmexpr)
+                                                                                Clj.jfield o "kind")
+                                                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                              let p ← Clj.asBool x
+                                                                              if p then
+                                                                                (do
+                                                                                  let y ← (do
+                                                                              let a0 ← (do
+                                                                                let a0 ← (pure args)
+                                                                                Clj.javaCountV a0)
+                                                                              let a1 ← (pure (Value.long 0))
+                                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                                  let q ← Clj.asBool y
+                                                                                  pure (Value.bool q))
+                                                                              else pure (Value.bool false)))
+                                                                            let b ← Clj.asBool c
+                                                                            if b then
+                                                                              Clj.externalV "Java throw at line None"
+                                                                            else
+                                                                              do
+                                                                                let a0 ← (pure qmexpr)
+                                                                                let a1 ← (do
+                                                                                  let r ← (pure Value.nil)
+                                                                                  pure Value.nil)
+                                                                                let a2 ← (pure (Value.long 0))
+                                                                                let a3 ← (pure (Value.long 0))
+                                                                                let a4 ← (pure Value.nil)
+                                                                                let a5 ← (pure tailPosition)
+                                                                                let a6 ← (pure args)
+                                                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                      else
+                                                                        do
+                                                                          let a0 ← (do
+                                                                            let r ← (pure Value.nil)
+                                                                            pure Value.nil)
+                                                                          let a1 ← (pure (Value.long 0))
+                                                                          let a2 ← (pure (Value.long 0))
+                                                                          let a3 ← (pure Value.nil)
+                                                                          let a4 ← (pure fexpr)
+                                                                          let a5 ← (pure args)
+                                                                          let a6 ← (pure tailPosition)
+                                                                          InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                                              else
+                                                do
+                                                  let c ← ((do
+                                                    let x ← ((do
+                                                    let x ← (do
+                                                    let x ← (pure fexpr)
+                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                                    pure (Value.bool b))
+                                                    let p ← Clj.asBool x
+                                                    if p then
+                                                      (do
+                                                        let y ← (do
+                                                    let a0 ← (do
+                                                      let a0 ← (pure form)
+                                                      Clj.javaCountV a0)
+                                                    let a1 ← (pure (Value.long 2))
+                                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                                        let q ← Clj.asBool y
+                                                        pure (Value.bool q))
+                                                    else pure (Value.bool false)))
+                                                    let p ← Clj.asBool x
+                                                    if p then
+                                                      (do
+                                                        let y ← (pure (Value.bool false))
+                                                        let q ← Clj.asBool y
+                                                        pure (Value.bool q))
+                                                    else pure (Value.bool false)))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      let target ← (do
+                                                        let a0 ← (pure context)
+                                                        let a1 ← (do
+                                                          let a0 ← (pure form)
+                                                          Clj.secondV a0)
+                                                        Compiler_analyze_2 call [a0, a1])
+                                                      Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                                  else
+                                                    do
+                                                      let mut args := (← (pure (Value.vec [])))
+                                                      do
+                                                        let mut s := (← (do
+                                                          let a0 ← (do
+                                                            let r ← (pure form)
+                                                            Clj.nextV r)
+                                                          Clj.seqV a0))
+                                                        do
+                                                          let mut done1 := false
+                                                          while !done1 do
+                                                            do
+                                                              let c ← (do
+                                                                let a0 ← (pure s)
+                                                                let a1 ← (pure Value.nil)
+                                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                do
+                                                                  args := (← (do
+                                                                    let r ← (pure args)
+                                                                    let a0 ← (do
+                                                                      let a0 ← (pure context)
+                                                                      let a1 ← (do
+                                                                        let r ← (pure s)
+                                                                        Clj.firstV r)
+                                                                      Compiler_analyze_2 call [a0, a1])
+                                                                    Clj.conjV r a0))
+                                                                  do
+                                                                    s := (← (do
+                                                                      let r ← (pure s)
+                                                                      Clj.nextV r))
+                                                                    pure ()
+                                                              else
+                                                                done1 := true
+                                                        do
+                                                          let c ← (do
+                                                            let x ← (pure fexpr)
+                                                            let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                            pure (Value.bool b))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let c ← (do
+                                                                let a0 ← (do
+                                                                  let a0 ← (pure args)
+                                                                  Clj.javaCountV a0)
+                                                                let a1 ← (pure (Value.long 0))
+                                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                pure fexpr
+                                                              else
+                                                                Clj.externalV "Java throw at line None"
+                                                          else
+                                                            do
+                                                              let c ← (do
+                                                                let x ← (pure fexpr)
+                                                                let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                                pure (Value.bool b))
+                                                              let b ← Clj.asBool c
+                                                              if b then
+                                                                do
+                                                                  let qmexpr ← (pure fexpr)
+                                                                  do
+                                                                    let c ← ((do
+                                                                      let x ← (do
+                                                                      let a0 ← (do
+                                                                        let o ← (pure qmexpr)
+                                                                        Clj.jfield o "kind")
+                                                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                      let p ← Clj.asBool x
+                                                                      if p then
+                                                                        (do
+                                                                          let y ← (do
+                                                                      let a0 ← (do
+                                                                        let a0 ← (pure args)
+                                                                        Clj.javaCountV a0)
+                                                                      let a1 ← (pure (Value.long 0))
+                                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                          let q ← Clj.asBool y
+                                                                          pure (Value.bool q))
+                                                                      else pure (Value.bool false)))
+                                                                    let b ← Clj.asBool c
+                                                                    if b then
+                                                                      Clj.externalV "Java throw at line None"
+                                                                    else
+                                                                      do
+                                                                        let a0 ← (pure qmexpr)
+                                                                        let a1 ← (do
+                                                                          let r ← (pure Value.nil)
+                                                                          pure Value.nil)
+                                                                        let a2 ← (pure (Value.long 0))
+                                                                        let a3 ← (pure (Value.long 0))
+                                                                        let a4 ← (pure Value.nil)
+                                                                        let a5 ← (pure tailPosition)
+                                                                        let a6 ← (pure args)
+                                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                              else
+                                                                do
+                                                                  let a0 ← (do
+                                                                    let r ← (pure Value.nil)
+                                                                    pure Value.nil)
+                                                                  let a1 ← (pure (Value.long 0))
+                                                                  let a2 ← (pure (Value.long 0))
+                                                                  let a3 ← (pure Value.nil)
+                                                                  let a4 ← (pure fexpr)
+                                                                  let a5 ← (pure args)
+                                                                  let a6 ← (pure tailPosition)
+                                                                  InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                          else
+                            do
+                              let c ← ((do
+                                let x ← (do
+                                let x ← (pure fexpr)
+                                let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                                pure (Value.bool b))
+                                let p ← Clj.asBool x
+                                if p then
+                                  (do
+                                    let y ← (do
+                                let a0 ← (pure context)
+                                let a1 ← (pure (Value.kw "EVAL"))
+                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                    let q ← Clj.asBool y
+                                    pure (Value.bool q))
+                                else pure (Value.bool false)))
+                              let b ← Clj.asBool c
+                              if b then
+                                do
+                                  let v ← (do
+                                    let o ← (pure fexpr)
+                                    Clj.jfield o "var")
+                                  do
+                                    let arglists ← (do
+                                      let a0 ← (pure Value.nil)
+                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                      Clj.getV a0 a1)
+                                    do
+                                      let arity ← (do
+                                        let a0 ← (do
+                                          let r ← (pure form)
+                                          Clj.nextV r)
+                                        Clj.javaCountV a0)
+                                      do
+                                        let mut s_2 := (← (do
+                                          let a0 ← (pure arglists)
+                                          Clj.seqV a0))
+                                        do
+                                          let mut done2 := false
+                                          while !done2 do
+                                            do
+                                              let c ← (do
+                                                let a0 ← (pure s_2)
+                                                let a1 ← (pure Value.nil)
+                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let mut args_3 := (← (do
+                                                    let r ← (pure s_2)
+                                                    Clj.firstV r))
+                                                  do
+                                                    let c ← (do
+                                                      let a0 ← (do
+                                                        let r ← (pure args_3)
+                                                        Clj.javaCountV r)
+                                                      let a1 ← (pure arity)
+                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let primc ← (do
+                                                          let a0 ← (pure args_3)
+                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                        do
+                                                          let c ← (do
+                                                            let a0 ← (pure primc)
+                                                            let a1 ← (pure Value.nil)
+                                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let meta_ ← (do
+                                                                let a0 ← (do
+                                                                  let a0 ← (pure Value.nil)
+                                                                  let a1 ← (pure Value.nil)
+                                                                  Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                                let a1 ← (pure Value.nil)
+                                                                Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                              do
+                                                                let _ ← (Clj.externalV "Java return inside loop")
+                                                          else
+                                                            do
+                                                              let _ ← (Clj.externalV "Java break")
+                                                    else
+                                                      do
+                                                        s_2 := (← (do
+                                                          let r ← (pure s_2)
+                                                          Clj.nextV r))
+                                                        pure ()
+                                              else
+                                                done2 := true
+                                        do
+                                          let c ← ((do
+                                            let x ← ((do
+                                            let x ← (do
+                                            let x ← (pure fexpr)
+                                            let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                            pure (Value.bool b))
+                                            let p ← Clj.asBool x
+                                            if p then
+                                              (do
+                                                let y ← (do
+                                            let a0 ← (do
+                                              let a0 ← (pure form)
+                                              Clj.javaCountV a0)
+                                            let a1 ← (pure (Value.long 2))
+                                            pure (Value.bool (Clj.identicalV a0 a1)))
+                                                let q ← Clj.asBool y
+                                                pure (Value.bool q))
+                                            else pure (Value.bool false)))
+                                            let p ← Clj.asBool x
+                                            if p then
+                                              (do
+                                                let y ← (pure (Value.bool false))
+                                                let q ← Clj.asBool y
+                                                pure (Value.bool q))
+                                            else pure (Value.bool false)))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            do
+                                              let target ← (do
+                                                let a0 ← (pure context)
+                                                let a1 ← (do
+                                                  let a0 ← (pure form)
+                                                  Clj.secondV a0)
+                                                Compiler_analyze_2 call [a0, a1])
+                                              Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                          else
+                                            do
+                                              let mut args := (← (pure (Value.vec [])))
+                                              do
+                                                let mut s := (← (do
+                                                  let a0 ← (do
+                                                    let r ← (pure form)
+                                                    Clj.nextV r)
+                                                  Clj.seqV a0))
+                                                do
+                                                  let mut done1 := false
+                                                  while !done1 do
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (pure s)
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          args := (← (do
+                                                            let r ← (pure args)
+                                                            let a0 ← (do
+                                                              let a0 ← (pure context)
+                                                              let a1 ← (do
+                                                                let r ← (pure s)
+                                                                Clj.firstV r)
+                                                              Compiler_analyze_2 call [a0, a1])
+                                                            Clj.conjV r a0))
+                                                          do
+                                                            s := (← (do
+                                                              let r ← (pure s)
+                                                              Clj.nextV r))
+                                                            pure ()
+                                                      else
+                                                        done1 := true
+                                                do
+                                                  let c ← (do
+                                                    let x ← (pure fexpr)
+                                                    let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                                    pure (Value.bool b))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      let c ← (do
+                                                        let a0 ← (do
+                                                          let a0 ← (pure args)
+                                                          Clj.javaCountV a0)
+                                                        let a1 ← (pure (Value.long 0))
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        pure fexpr
+                                                      else
+                                                        Clj.externalV "Java throw at line None"
+                                                  else
+                                                    do
+                                                      let c ← (do
+                                                        let x ← (pure fexpr)
+                                                        let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                        pure (Value.bool b))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let qmexpr ← (pure fexpr)
+                                                          do
+                                                            let c ← ((do
+                                                              let x ← (do
+                                                              let a0 ← (do
+                                                                let o ← (pure qmexpr)
+                                                                Clj.jfield o "kind")
+                                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                              let p ← Clj.asBool x
+                                                              if p then
+                                                                (do
+                                                                  let y ← (do
+                                                              let a0 ← (do
+                                                                let a0 ← (pure args)
+                                                                Clj.javaCountV a0)
+                                                              let a1 ← (pure (Value.long 0))
+                                                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                                                  let q ← Clj.asBool y
+                                                                  pure (Value.bool q))
+                                                              else pure (Value.bool false)))
+                                                            let b ← Clj.asBool c
+                                                            if b then
+                                                              Clj.externalV "Java throw at line None"
+                                                            else
+                                                              do
+                                                                let a0 ← (pure qmexpr)
+                                                                let a1 ← (do
+                                                                  let r ← (pure Value.nil)
+                                                                  pure Value.nil)
+                                                                let a2 ← (pure (Value.long 0))
+                                                                let a3 ← (pure (Value.long 0))
+                                                                let a4 ← (pure Value.nil)
+                                                                let a5 ← (pure tailPosition)
+                                                                let a6 ← (pure args)
+                                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                      else
+                                                        do
+                                                          let a0 ← (do
+                                                            let r ← (pure Value.nil)
+                                                            pure Value.nil)
+                                                          let a1 ← (pure (Value.long 0))
+                                                          let a2 ← (pure (Value.long 0))
+                                                          let a3 ← (pure Value.nil)
+                                                          let a4 ← (pure fexpr)
+                                                          let a5 ← (pure args)
+                                                          let a6 ← (pure tailPosition)
+                                                          InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                              else
+                                do
+                                  let c ← ((do
+                                    let x ← ((do
+                                    let x ← (do
+                                    let x ← (pure fexpr)
+                                    let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                    pure (Value.bool b))
+                                    let p ← Clj.asBool x
+                                    if p then
+                                      (do
+                                        let y ← (do
+                                    let a0 ← (do
+                                      let a0 ← (pure form)
+                                      Clj.javaCountV a0)
+                                    let a1 ← (pure (Value.long 2))
+                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                        let q ← Clj.asBool y
+                                        pure (Value.bool q))
+                                    else pure (Value.bool false)))
+                                    let p ← Clj.asBool x
+                                    if p then
+                                      (do
+                                        let y ← (pure (Value.bool false))
+                                        let q ← Clj.asBool y
+                                        pure (Value.bool q))
+                                    else pure (Value.bool false)))
+                                  let b ← Clj.asBool c
+                                  if b then
+                                    do
+                                      let target ← (do
+                                        let a0 ← (pure context)
+                                        let a1 ← (do
+                                          let a0 ← (pure form)
+                                          Clj.secondV a0)
+                                        Compiler_analyze_2 call [a0, a1])
+                                      Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                  else
+                                    do
+                                      let mut args := (← (pure (Value.vec [])))
+                                      do
+                                        let mut s := (← (do
+                                          let a0 ← (do
+                                            let r ← (pure form)
+                                            Clj.nextV r)
+                                          Clj.seqV a0))
+                                        do
+                                          let mut done1 := false
+                                          while !done1 do
+                                            do
+                                              let c ← (do
+                                                let a0 ← (pure s)
+                                                let a1 ← (pure Value.nil)
+                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  args := (← (do
+                                                    let r ← (pure args)
+                                                    let a0 ← (do
+                                                      let a0 ← (pure context)
+                                                      let a1 ← (do
+                                                        let r ← (pure s)
+                                                        Clj.firstV r)
+                                                      Compiler_analyze_2 call [a0, a1])
+                                                    Clj.conjV r a0))
+                                                  do
+                                                    s := (← (do
+                                                      let r ← (pure s)
+                                                      Clj.nextV r))
+                                                    pure ()
+                                              else
+                                                done1 := true
+                                        do
+                                          let c ← (do
+                                            let x ← (pure fexpr)
+                                            let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                            pure (Value.bool b))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            do
+                                              let c ← (do
+                                                let a0 ← (do
+                                                  let a0 ← (pure args)
+                                                  Clj.javaCountV a0)
+                                                let a1 ← (pure (Value.long 0))
+                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                pure fexpr
+                                              else
+                                                Clj.externalV "Java throw at line None"
+                                          else
+                                            do
+                                              let c ← (do
+                                                let x ← (pure fexpr)
+                                                let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                pure (Value.bool b))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let qmexpr ← (pure fexpr)
+                                                  do
+                                                    let c ← ((do
+                                                      let x ← (do
+                                                      let a0 ← (do
+                                                        let o ← (pure qmexpr)
+                                                        Clj.jfield o "kind")
+                                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                      let p ← Clj.asBool x
+                                                      if p then
+                                                        (do
+                                                          let y ← (do
+                                                      let a0 ← (do
+                                                        let a0 ← (pure args)
+                                                        Clj.javaCountV a0)
+                                                      let a1 ← (pure (Value.long 0))
+                                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                                          let q ← Clj.asBool y
+                                                          pure (Value.bool q))
+                                                      else pure (Value.bool false)))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      Clj.externalV "Java throw at line None"
+                                                    else
+                                                      do
+                                                        let a0 ← (pure qmexpr)
+                                                        let a1 ← (do
+                                                          let r ← (pure Value.nil)
+                                                          pure Value.nil)
+                                                        let a2 ← (pure (Value.long 0))
+                                                        let a3 ← (pure (Value.long 0))
+                                                        let a4 ← (pure Value.nil)
+                                                        let a5 ← (pure tailPosition)
+                                                        let a6 ← (pure args)
+                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                              else
+                                                do
+                                                  let a0 ← (do
+                                                    let r ← (pure Value.nil)
+                                                    pure Value.nil)
+                                                  let a1 ← (pure (Value.long 0))
+                                                  let a2 ← (pure (Value.long 0))
+                                                  let a3 ← (pure Value.nil)
+                                                  let a4 ← (pure fexpr)
+                                                  let a5 ← (pure args)
+                                                  let a6 ← (pure tailPosition)
+                                                  InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                    else
+                      do
+                        let c ← ((do
+                          let x ← (do
+                          let x ← (pure fexpr)
+                          let b ← Clj.isInstance x "clojure.lang.Compiler.VarExpr"
+                          pure (Value.bool b))
+                          let p ← Clj.asBool x
+                          if p then
+                            (do
+                              let y ← (do
+                          let a0 ← (pure context)
+                          let a1 ← (pure (Value.kw "EVAL"))
+                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                              let q ← Clj.asBool y
+                              pure (Value.bool q))
+                          else pure (Value.bool false)))
+                        let b ← Clj.asBool c
+                        if b then
+                          do
+                            let v ← (do
+                              let o ← (pure fexpr)
+                              Clj.jfield o "var")
+                            do
+                              let arglists ← (do
+                                let a0 ← (pure Value.nil)
+                                let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/arglistsKey")
+                                Clj.getV a0 a1)
+                              do
+                                let arity ← (do
+                                  let a0 ← (do
+                                    let r ← (pure form)
+                                    Clj.nextV r)
+                                  Clj.javaCountV a0)
+                                do
+                                  let mut s_2 := (← (do
+                                    let a0 ← (pure arglists)
+                                    Clj.seqV a0))
+                                  do
+                                    let mut done2 := false
+                                    while !done2 do
+                                      do
+                                        let c ← (do
+                                          let a0 ← (pure s_2)
+                                          let a1 ← (pure Value.nil)
+                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                        let b ← Clj.asBool c
+                                        if b then
+                                          do
+                                            let mut args_3 := (← (do
+                                              let r ← (pure s_2)
+                                              Clj.firstV r))
+                                            do
+                                              let c ← (do
+                                                let a0 ← (do
+                                                  let r ← (pure args_3)
+                                                  Clj.javaCountV r)
+                                                let a1 ← (pure arity)
+                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let primc ← (do
+                                                    let a0 ← (pure args_3)
+                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler.FnMethod/primInterface")
+                                                  do
+                                                    let c ← (do
+                                                      let a0 ← (pure primc)
+                                                      let a1 ← (pure Value.nil)
+                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let meta_ ← (do
+                                                          let a0 ← (do
+                                                            let a0 ← (pure Value.nil)
+                                                            let a1 ← (pure Value.nil)
+                                                            Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                          let a1 ← (pure Value.nil)
+                                                          Clj.externalV "unmodeled static: clojure.lang.RT/conj")
+                                                        do
+                                                          let _ ← (Clj.externalV "Java return inside loop")
+                                                    else
+                                                      do
+                                                        let _ ← (Clj.externalV "Java break")
+                                              else
+                                                do
+                                                  s_2 := (← (do
+                                                    let r ← (pure s_2)
+                                                    Clj.nextV r))
+                                                  pure ()
+                                        else
+                                          done2 := true
+                                  do
+                                    let c ← ((do
+                                      let x ← ((do
+                                      let x ← (do
+                                      let x ← (pure fexpr)
+                                      let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                                      pure (Value.bool b))
+                                      let p ← Clj.asBool x
+                                      if p then
+                                        (do
+                                          let y ← (do
+                                      let a0 ← (do
+                                        let a0 ← (pure form)
+                                        Clj.javaCountV a0)
+                                      let a1 ← (pure (Value.long 2))
+                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                          let q ← Clj.asBool y
+                                          pure (Value.bool q))
+                                      else pure (Value.bool false)))
+                                      let p ← Clj.asBool x
+                                      if p then
+                                        (do
+                                          let y ← (pure (Value.bool false))
+                                          let q ← Clj.asBool y
+                                          pure (Value.bool q))
+                                      else pure (Value.bool false)))
+                                    let b ← Clj.asBool c
+                                    if b then
+                                      do
+                                        let target ← (do
+                                          let a0 ← (pure context)
+                                          let a1 ← (do
+                                            let a0 ← (pure form)
+                                            Clj.secondV a0)
+                                          Compiler_analyze_2 call [a0, a1])
+                                        Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                                    else
+                                      do
+                                        let mut args := (← (pure (Value.vec [])))
+                                        do
+                                          let mut s := (← (do
+                                            let a0 ← (do
+                                              let r ← (pure form)
+                                              Clj.nextV r)
+                                            Clj.seqV a0))
+                                          do
+                                            let mut done1 := false
+                                            while !done1 do
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (pure s)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    args := (← (do
+                                                      let r ← (pure args)
+                                                      let a0 ← (do
+                                                        let a0 ← (pure context)
+                                                        let a1 ← (do
+                                                          let r ← (pure s)
+                                                          Clj.firstV r)
+                                                        Compiler_analyze_2 call [a0, a1])
+                                                      Clj.conjV r a0))
+                                                    do
+                                                      s := (← (do
+                                                        let r ← (pure s)
+                                                        Clj.nextV r))
+                                                      pure ()
+                                                else
+                                                  done1 := true
+                                          do
+                                            let c ← (do
+                                              let x ← (pure fexpr)
+                                              let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                              pure (Value.bool b))
+                                            let b ← Clj.asBool c
+                                            if b then
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (do
+                                                    let a0 ← (pure args)
+                                                    Clj.javaCountV a0)
+                                                  let a1 ← (pure (Value.long 0))
+                                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  pure fexpr
+                                                else
+                                                  Clj.externalV "Java throw at line None"
+                                            else
+                                              do
+                                                let c ← (do
+                                                  let x ← (pure fexpr)
+                                                  let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                                  pure (Value.bool b))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let qmexpr ← (pure fexpr)
+                                                    do
+                                                      let c ← ((do
+                                                        let x ← (do
+                                                        let a0 ← (do
+                                                          let o ← (pure qmexpr)
+                                                          Clj.jfield o "kind")
+                                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                        let p ← Clj.asBool x
+                                                        if p then
+                                                          (do
+                                                            let y ← (do
+                                                        let a0 ← (do
+                                                          let a0 ← (pure args)
+                                                          Clj.javaCountV a0)
+                                                        let a1 ← (pure (Value.long 0))
+                                                        pure (Value.bool (Clj.identicalV a0 a1)))
+                                                            let q ← Clj.asBool y
+                                                            pure (Value.bool q))
+                                                        else pure (Value.bool false)))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        Clj.externalV "Java throw at line None"
+                                                      else
+                                                        do
+                                                          let a0 ← (pure qmexpr)
+                                                          let a1 ← (do
+                                                            let r ← (pure Value.nil)
+                                                            pure Value.nil)
+                                                          let a2 ← (pure (Value.long 0))
+                                                          let a3 ← (pure (Value.long 0))
+                                                          let a4 ← (pure Value.nil)
+                                                          let a5 ← (pure tailPosition)
+                                                          let a6 ← (pure args)
+                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                else
+                                                  do
+                                                    let a0 ← (do
+                                                      let r ← (pure Value.nil)
+                                                      pure Value.nil)
+                                                    let a1 ← (pure (Value.long 0))
+                                                    let a2 ← (pure (Value.long 0))
+                                                    let a3 ← (pure Value.nil)
+                                                    let a4 ← (pure fexpr)
+                                                    let a5 ← (pure args)
+                                                    let a6 ← (pure tailPosition)
+                                                    InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+                        else
+                          do
+                            let c ← ((do
+                              let x ← ((do
+                              let x ← (do
+                              let x ← (pure fexpr)
+                              let b ← Clj.isInstance x "clojure.lang.Compiler.KeywordExpr"
+                              pure (Value.bool b))
+                              let p ← Clj.asBool x
+                              if p then
+                                (do
+                                  let y ← (do
+                              let a0 ← (do
+                                let a0 ← (pure form)
+                                Clj.javaCountV a0)
+                              let a1 ← (pure (Value.long 2))
+                              pure (Value.bool (Clj.identicalV a0 a1)))
+                                  let q ← Clj.asBool y
+                                  pure (Value.bool q))
+                              else pure (Value.bool false)))
+                              let p ← Clj.asBool x
+                              if p then
+                                (do
+                                  let y ← (pure (Value.bool false))
+                                  let q ← Clj.asBool y
+                                  pure (Value.bool q))
+                              else pure (Value.bool false)))
+                            let b ← Clj.asBool c
+                            if b then
+                              do
+                                let target ← (do
+                                  let a0 ← (pure context)
+                                  let a1 ← (do
+                                    let a0 ← (pure form)
+                                    Clj.secondV a0)
+                                  Compiler_analyze_2 call [a0, a1])
+                                Clj.externalV "unmodeled new: clojure.lang.Compiler.KeywordInvokeExpr"
+                            else
+                              do
+                                let mut args := (← (pure (Value.vec [])))
+                                do
+                                  let mut s := (← (do
+                                    let a0 ← (do
+                                      let r ← (pure form)
+                                      Clj.nextV r)
+                                    Clj.seqV a0))
+                                  do
+                                    let mut done1 := false
+                                    while !done1 do
+                                      do
+                                        let c ← (do
+                                          let a0 ← (pure s)
+                                          let a1 ← (pure Value.nil)
+                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                        let b ← Clj.asBool c
+                                        if b then
+                                          do
+                                            args := (← (do
+                                              let r ← (pure args)
+                                              let a0 ← (do
+                                                let a0 ← (pure context)
+                                                let a1 ← (do
+                                                  let r ← (pure s)
+                                                  Clj.firstV r)
+                                                Compiler_analyze_2 call [a0, a1])
+                                              Clj.conjV r a0))
+                                            do
+                                              s := (← (do
+                                                let r ← (pure s)
+                                                Clj.nextV r))
+                                              pure ()
+                                        else
+                                          done1 := true
+                                  do
+                                    let c ← (do
+                                      let x ← (pure fexpr)
+                                      let b ← Clj.isInstance x "clojure.lang.Compiler.StaticFieldExpr"
+                                      pure (Value.bool b))
+                                    let b ← Clj.asBool c
+                                    if b then
+                                      do
+                                        let c ← (do
+                                          let a0 ← (do
+                                            let a0 ← (pure args)
+                                            Clj.javaCountV a0)
+                                          let a1 ← (pure (Value.long 0))
+                                          pure (Value.bool (Clj.identicalV a0 a1)))
+                                        let b ← Clj.asBool c
+                                        if b then
+                                          pure fexpr
+                                        else
+                                          Clj.externalV "Java throw at line None"
+                                    else
+                                      do
+                                        let c ← (do
+                                          let x ← (pure fexpr)
+                                          let b ← Clj.isInstance x "clojure.lang.Compiler.QualifiedMethodExpr"
+                                          pure (Value.bool b))
+                                        let b ← Clj.asBool c
+                                        if b then
+                                          do
+                                            let qmexpr ← (pure fexpr)
+                                            do
+                                              let c ← ((do
+                                                let x ← (do
+                                                let a0 ← (do
+                                                  let o ← (pure qmexpr)
+                                                  Clj.jfield o "kind")
+                                                let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                let p ← Clj.asBool x
+                                                if p then
+                                                  (do
+                                                    let y ← (do
+                                                let a0 ← (do
+                                                  let a0 ← (pure args)
+                                                  Clj.javaCountV a0)
+                                                let a1 ← (pure (Value.long 0))
+                                                pure (Value.bool (Clj.identicalV a0 a1)))
+                                                    let q ← Clj.asBool y
+                                                    pure (Value.bool q))
+                                                else pure (Value.bool false)))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                Clj.externalV "Java throw at line None"
+                                              else
+                                                do
+                                                  let a0 ← (pure qmexpr)
+                                                  let a1 ← (do
+                                                    let r ← (pure Value.nil)
+                                                    pure Value.nil)
+                                                  let a2 ← (pure (Value.long 0))
+                                                  let a3 ← (pure (Value.long 0))
+                                                  let a4 ← (pure Value.nil)
+                                                  let a5 ← (pure tailPosition)
+                                                  let a6 ← (pure args)
+                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                        else
+                                          do
+                                            let a0 ← (do
+                                              let r ← (pure Value.nil)
+                                              pure Value.nil)
+                                            let a1 ← (pure (Value.long 0))
+                                            let a2 ← (pure (Value.long 0))
+                                            let a3 ← (pure Value.nil)
+                                            let a4 ← (pure fexpr)
+                                            let a5 ← (pure args)
+                                            let a6 ← (pure tailPosition)
+                                            InvokeExpr_new call [a0, a1, a2, a3, a4, a5, a6]
+  partial def InvokeExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+    if args.length != 0 then
+      .error (.arity "clojure.lang.Compiler.InvokeExpr/eval" args.length)
+    else
+      do
+        let fn ← (do
+          let r ← (Clj.jfield this "fexpr")
+          call r "eval" [])
+        do
+          let mut argvs := (← (pure (Value.vec [])))
+          do
+            let mut i := (← (pure (Value.long 0)))
+            do
+              let mut done1 := false
+              while !done1 do
+                do
+                  let c ← (do
+                    let a0 ← (pure i)
+                    let a1 ← (do
+                      let r ← (Clj.jfield this "args")
+                      Clj.javaCountV r)
+                    Clj.lt a0 a1)
+                  let b ← Clj.asBool c
+                  if b then
+                    do
+                      argvs := (← (do
+                        let r ← (pure argvs)
+                        let a0 ← (do
+                          let r ← (do
+                            let r ← (Clj.jfield this "args")
+                            let a0 ← (pure i)
+                            Clj.vectorNthV r a0)
+                          call r "eval" [])
+                        Clj.conjV r a0))
+                      do
+                        i := (← (Clj.intAdd i (Value.long 1)))
+                        pure ()
+                  else
+                    done1 := true
+            do
+              let r ← (pure fn)
+              let a0 ← (do
+                let a0 ← (do
+                  let a0 ← (pure argvs)
+                  pure a0)
+                Clj.seqV a0)
+              Clj.invokeValue r a0
   partial def BodyExprParser_parse (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
     if args.length != 2 then
       .error (.arity "clojure.lang.Compiler.BodyExpr.Parser/parse" args.length)
@@ -2448,7 +10801,7 @@ mutual
                                                 let a0 ← (do
                                                   let a0 ← (pure form)
                                                   Clj.nextV a0)
-                                                call r "applyTo" [a0])
+                                                Clj.invokeValue r a0)
                                               do
                                                 let c ← (do
                                                   let a0 ← (pure iform)
@@ -2501,7 +10854,7 @@ mutual
                                                             do
                                                               let a0 ← (pure context)
                                                               let a1 ← (pure form)
-                                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                                              InvokeExpr_parse call [a0, a1]
                                           else
                                             do
                                               let mut p := Value.nil
@@ -2540,7 +10893,7 @@ mutual
                                                       do
                                                         let a0 ← (pure context)
                                                         let a1 ← (pure form)
-                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                                        InvokeExpr_parse call [a0, a1]
                   else
                     do
                       let _ ← (pure Value.nil)
@@ -2591,7 +10944,7 @@ mutual
                                               let a0 ← (do
                                                 let a0 ← (pure form)
                                                 Clj.nextV a0)
-                                              call r "applyTo" [a0])
+                                              Clj.invokeValue r a0)
                                             do
                                               let c ← (do
                                                 let a0 ← (pure iform)
@@ -2644,7 +10997,7 @@ mutual
                                                           do
                                                             let a0 ← (pure context)
                                                             let a1 ← (pure form)
-                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                                            InvokeExpr_parse call [a0, a1]
                                         else
                                           do
                                             let mut p := Value.nil
@@ -2683,7 +11036,7 @@ mutual
                                                     do
                                                       let a0 ← (pure context)
                                                       let a1 ← (pure form)
-                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                                      InvokeExpr_parse call [a0, a1]
             else
               do
                 let c ← ((do
@@ -2757,7 +11110,7 @@ mutual
                                               let a0 ← (do
                                                 let a0 ← (pure form)
                                                 Clj.nextV a0)
-                                              call r "applyTo" [a0])
+                                              Clj.invokeValue r a0)
                                             do
                                               let c ← (do
                                                 let a0 ← (pure iform)
@@ -2810,7 +11163,7 @@ mutual
                                                           do
                                                             let a0 ← (pure context)
                                                             let a1 ← (pure form)
-                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                                            InvokeExpr_parse call [a0, a1]
                                         else
                                           do
                                             let mut p := Value.nil
@@ -2849,7 +11202,7 @@ mutual
                                                     do
                                                       let a0 ← (pure context)
                                                       let a1 ← (pure form)
-                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                                      InvokeExpr_parse call [a0, a1]
                 else
                   do
                     let _ ← (pure Value.nil)
@@ -2900,7 +11253,7 @@ mutual
                                             let a0 ← (do
                                               let a0 ← (pure form)
                                               Clj.nextV a0)
-                                            call r "applyTo" [a0])
+                                            Clj.invokeValue r a0)
                                           do
                                             let c ← (do
                                               let a0 ← (pure iform)
@@ -2953,7 +11306,7 @@ mutual
                                                         do
                                                           let a0 ← (pure context)
                                                           let a1 ← (pure form)
-                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                                          InvokeExpr_parse call [a0, a1]
                                       else
                                         do
                                           let mut p := Value.nil
@@ -2992,7 +11345,7 @@ mutual
                                                   do
                                                     let a0 ← (pure context)
                                                     let a1 ← (pure form)
-                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                                    InvokeExpr_parse call [a0, a1]
   partial def Compiler_analyze_2 (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
     if args.length != 2 then
       .error (.arity "clojure.lang.Compiler/analyze" args.length)
@@ -3038,6 +11391,7 @@ partial def javaCallAt (call : Value → String → List Value → Run Value)
   | "clojure.lang.Compiler.MapExpr", "eval" => some (MapExpr_eval call recv args)
   | "clojure.lang.Compiler.SetExpr", "eval" => some (SetExpr_eval call recv args)
   | "clojure.lang.Compiler.VectorExpr", "eval" => some (VectorExpr_eval call recv args)
+  | "clojure.lang.Compiler.InvokeExpr", "eval" => some (InvokeExpr_eval call recv args)
   | "clojure.lang.Compiler.BodyExpr", "eval" => some (BodyExpr_eval call recv args)
   | "clojure.lang.Compiler.BodyExpr.Parser", "parse" => some (BodyExprParser_parse call recv args)
   | _, _ =>

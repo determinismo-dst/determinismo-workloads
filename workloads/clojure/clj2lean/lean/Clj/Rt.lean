@@ -567,6 +567,10 @@ def secondV (v : Value) : Run Value := do
   let r ← restV v
   firstV r
 
+def thirdV (v : Value) : Run Value := do
+  let r ← nextV v
+  secondV r
+
 def seqV (v : Value) : Run Value := do
   let xs ← seqList v
   if xs.isEmpty then pure .nil else pure (.lst xs)
@@ -766,6 +770,12 @@ def applyValue (f : Value) (args : List Value) : Option (Run Value) :=
 
 Ids 0-39 are the kernel's; `Gen` starts at 100. A var in value position becomes `.closure id [],
 which is what lets `(reduce + 0 xs)` pass `+` as a value. -/
+
+def invokeValue (f : Value) (args : Value) : Run Value := do
+  let xs ← seqList args
+  match applyValue f xs with
+  | some r => r
+  | none => .error (.external "apply on unmodeled function")
 
 def coreAdd : Nat := 0
 def coreMinus : Nat := 1

@@ -44,3 +44,7 @@ def main : IO Unit := do
   row "quote-vector" (bindV (formOf "(quote [1 2])") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
   row "do" (bindV (formOf "(do 1 2)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
   row "do-empty" (bindV (formOf "(do)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
+  row "invoke-keyword" (bindV (formOf "(:a {:a 1})") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
+  row "invoke-vector" (bindV (formOf "([1 2] 0)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
+  row "invoke-map" (bindV (formOf "({:a 1} :a)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
+  row "invoke-set" (bindV (formOf "(#{1 2} 1)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))

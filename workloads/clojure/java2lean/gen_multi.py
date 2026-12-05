@@ -71,6 +71,7 @@ SUITE = {
     "clojure.lang.Compiler.BodyExpr": {"<init>/1", "eval/0"},
     "clojure.lang.Compiler.ConstantExpr": {"<init>/1", "val/0"},
     "clojure.lang.Compiler.MetaExpr": {"<init>/2", "eval/0"},
+    "clojure.lang.Compiler.InvokeExpr": {"<init>/7", "parse/2", "eval/0"},
     "clojure.lang.Compiler.ConstantExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.BodyExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler": {"analyze/2", "analyze/3", "analyzeSeq/3"},
@@ -263,6 +264,11 @@ class Multi:
         if key in ("clojure.lang.Compiler.C/EVAL", "clojure.lang.Compiler.C/EXPRESSION",
                    "clojure.lang.Compiler.C/STATEMENT"):
             return f'pure (Value.kw {lq(name)})'
+        if key in ("clojure.lang.Compiler/KEYWORD_CALLSITES", "clojure.lang.Compiler/PROTOCOL_CALLSITES",
+                   "clojure.lang.Compiler/SOURCE"):
+            return "pure Value.nil"
+        if key == "clojure.lang.Compiler/directLinkingKey":
+            return 'pure (Value.kw "direct-linking")'
         if key == "clojure.lang.Compiler/DO":
             return 'pure (Value.sym "do")'
         if key == "clojure.lang.Compiler/FN":
@@ -317,6 +323,14 @@ class Multi:
     def call(self, e, env, ci):
         kind, owner, name = e.get("kind"), e.get("owner"), e.get("name")
         args = e.get("args", [])
+        if kind == "static" and owner == "clojure.lang.Util" and name == "ret1":
+            a = self.expr(args[0], env, ci)
+            return do_block([f"let a0 ← ({a})", "pure a0"])
+        if kind == "static" and owner in ("clojure.lang.Compiler", "clojure.lang.Compiler.InvokeExpr") and name in (
+                "getCompilerOption", "inTailCall", "shouldRegisterCallsites"):
+            return "pure (Value.bool false)"
+        if kind == "static" and owner == "clojure.lang.Compiler" and name == "tagOf":
+            return "pure Value.nil"
         if kind in ("virtual", "interface"):
             recv0 = e.get("recv") or {}
             if name == "valAt" and recv0.get("op") == "name" and recv0.get("name") == "specials":
@@ -343,6 +357,12 @@ class Multi:
                 return do_block([f"let r ← ({target})", "Clj.listEmptyV r"])
             if name == "withMeta" and self.class_info((e.get("recv") or {}).get("type", "")) is None:
                 return do_block([f"let r ← ({target})", "pure r"])
+            if name == "applyTo" and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.invokeValue r {names[0]}"])
+            if name == "deref" and len(args) == 0 and self.class_info(owner) is None \
+               and self.class_info((e.get("recv") or {}).get("type", "")) is None:
+                return do_block([f"let r ← ({target})", "pure Value.nil"])
             if name == "getClass" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "pure (Clj.classOfV r)"])
             if name == "intern" and len(args) == 0:
@@ -400,12 +420,16 @@ class Multi:
                 return "pure Value.nil"
             if owner == "clojure.lang.RT" and name == "seq":
                 return do_block(binds + [f"Clj.seqV {names[0]}"])
+            if owner == "clojure.lang.RT" and name == "booleanCast":
+                return do_block(binds + [f"let b ← Clj.asBool {names[0]}", "pure (Value.bool b)"])
             if owner == "clojure.lang.RT" and name == "first":
                 return do_block(binds + [f"Clj.firstV {names[0]}"])
             if owner == "clojure.lang.RT" and name == "next":
                 return do_block(binds + [f"Clj.nextV {names[0]}"])
             if owner == "clojure.lang.RT" and name == "second":
                 return do_block(binds + [f"Clj.secondV {names[0]}"])
+            if owner == "clojure.lang.RT" and name == "third":
+                return do_block(binds + [f"Clj.thirdV {names[0]}"])
             if owner == "clojure.lang.Util" and name == "equals":
                 return do_block(binds + [f"Clj.equivV {names[0]} {names[1]}"])
             if owner == "clojure.lang.Compiler" and name == "isInline":
@@ -701,6 +725,8 @@ class Multi:
                 stmt = f"let _ ← ({self.expr(inner, env, ci)})"
             return do_block([stmt, self.seq(rest, env, ci, ctor, fallthrough)])
         if op == "return":
+            if self.loop_depth > 0:
+                return do_block(['let _ ← (Clj.externalV "Java return inside loop")'])
             if s.get("expr") is None:
                 return "pure this" if ctor else "pure Value.nil"
             return self.expr(s["expr"], env, ci)
@@ -737,7 +763,9 @@ class Multi:
                     lines.append(f"let _ ← ({self.expr(iv, env, ci)})")
             body_stmts = self.stmts_of(s["body"])
             upd = [{"op": "expr", "expr": u} for u in s.get("update", [])]
+            self.loop_depth += 1
             body = self.seq(body_stmts + upd, inner_env, ci, ctor, "pure ()")
+            self.loop_depth -= 1
             cond = self.expr(s["cond"], inner_env, ci)
             self.loop_id += 1
             done = f"done{self.loop_id}"
@@ -748,7 +776,9 @@ class Multi:
                              f"while !{done} do\n{indent(while_body, 2)}"])
             return do_block(lines + [loop, self.seq(rest, env, ci, ctor, fallthrough)])
         if op == "while":
+            self.loop_depth += 1
             body = self.seq(self.stmts_of(s["body"]), env, ci, ctor, "pure ()")
+            self.loop_depth -= 1
             cond = self.expr(s["cond"], env, ci)
             self.loop_id += 1
             done = f"done{self.loop_id}"
@@ -764,7 +794,9 @@ class Multi:
             nm = safe(vnode["name"])
             inner_env = dict(env)
             inner_env[vnode["name"]] = nm
+            self.loop_depth += 1
             body = self.seq(self.stmts_of(s["body"]), inner_env, ci, ctor, "pure ()")
+            self.loop_depth -= 1
             self.loop_id += 1
             xs, idx = f"xs{self.loop_id}", f"idx{self.loop_id}"
             loop = do_block([
@@ -775,6 +807,8 @@ class Multi:
                 indent(do_block([f"let {nm} := {xs}.getD {idx} Value.nil", body,
                                  f"{idx} := {idx} + 1"]), 2)])
             return do_block([loop, self.seq(rest, env, ci, ctor, fallthrough)])
+        if op in ("break", "continue"):
+            return do_block([f'let _ ← (Clj.externalV "Java {op}")'])
         if op == "try":
             body = s.get("body", {})
             stmts = body.get("stmts", []) if body.get("op") == "block" else [body]
@@ -790,6 +824,7 @@ class Multi:
     def method_text(self, n, m, ci):
         self.mutables = self.collect_mutables(m.get("body")) if m.get("body") else set()
         self.loop_id = 0
+        self.loop_depth = 0
         self.used_names = set()
         is_static = "static" in m["modifiers"]
         is_ctor = m.get("constructor", False)
@@ -803,6 +838,8 @@ class Multi:
         env = {}
         for i, p in enumerate(m["params"]):
             nm = safe(p["name"])
+            if nm in ("args", "call", "this"):
+                nm = nm + "_"
             if p["name"] in self.mutables:
                 lines.append(f"    let mut {nm} := args.getD {i} Value.nil")
             else:
@@ -1039,7 +1076,11 @@ class Multi:
                  '  row "quote-list" (bindV (formOf "(quote (a b))") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
                  '  row "quote-vector" (bindV (formOf "(quote [1 2])") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
                  '  row "do" (bindV (formOf "(do 1 2)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "do-empty" (bindV (formOf "(do)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))']
+                 '  row "do-empty" (bindV (formOf "(do)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "invoke-keyword" (bindV (formOf "(:a {:a 1})") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "invoke-vector" (bindV (formOf "([1 2] 0)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "invoke-map" (bindV (formOf "({:a 1} :a)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "invoke-set" (bindV (formOf "(#{1 2} 1)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))']
         return "\n".join(lines) + "\n"
 
     def compiler_analyzer_main(self):

@@ -138,13 +138,16 @@ compares `eval`/`val` results: 15/15 agree.
 
 `gen_multi.py --suite compiler-analyze` translates `Compiler.analyze` and `Compiler.analyzeSeq`
 together with `NumberExpr.parse`, `VectorExpr.parse`, `MapExpr.parse`, `SetExpr.parse`,
-`ConstantExpr.Parser` (quote) and `BodyExpr.Parser` (do). The differential reads 21 forms, runs
-`Compiler.analyze(C.EVAL, form)` and evals the result; it agrees 21/21, including empty
-collections, nested vectors/maps, a double, `(quote x)`, `(quote (a b))`, `(quote [1 2])`,
-`(do 1 2)` and `(do)`. This exercises the `try` wrapper (success path), class identity via a
+`ConstantExpr.Parser` (quote), `BodyExpr.Parser` (do) and `InvokeExpr` (argument evaluation and
+application). The differential reads 25 forms, runs `Compiler.analyze(C.EVAL, form)` and evals
+the result; it agrees 25/25, including empty collections, nested vectors/maps, a double,
+`(quote x)`, `(quote (a b))`, `(quote [1 2])`, `(do 1 2)`, `(do)`, `(:a {:a 1})`, `([1 2] 0)`,
+`({:a 1} :a)` and `(#{1 2} 1)`. This exercises the `try` wrapper (success path), class identity via a
 native `classOfV`, `instanceof`, `RT.meta`/`RT.seq`, the map-entry `key`/`val` paths,
-assignment-in-condition hoisting, and the special-form parser dispatch table (mapped to the
-translated quote/do parsers).
+assignment-in-condition hoisting, the special-form parser dispatch table (mapped to the
+translated quote/do parsers), and keyword/vector/map/set application. `FnExpr` and `LetExpr`
+remain next: their parsers depend on `FnMethod`, `registerLocal` and the compiler's local-frame
+state.
 
 ## Not yet
 

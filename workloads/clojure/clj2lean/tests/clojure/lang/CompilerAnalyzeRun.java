@@ -38,5 +38,9 @@ public final class CompilerAnalyzeRun {
         analyze("quote-vector", "(quote [1 2])");
         analyze("do", "(do 1 2)");
         analyze("do-empty", "(do)");
+        analyze("invoke-keyword", "(:a {:a 1})");
+        analyze("invoke-vector", "([1 2] 0)");
+        analyze("invoke-map", "({:a 1} :a)");
+        analyze("invoke-set", "(#{1 2} 1)");
     }
 }

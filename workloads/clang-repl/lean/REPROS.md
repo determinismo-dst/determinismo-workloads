@@ -67,6 +67,22 @@ Seen: crash (SIGTRAP, no output). Expected: the `wchar_t` value, then `(int) 1`.
 `Int128` or `Half` case). Control: `wchar_t w = 65; (int)w` → `(int) 65`, then `(int) 1`; for `__int128`,
 `(__int128)x = 1; (long long)x` → `(long long) 1`.
 
+- [ ] **C18: with stdout on a pipe, user `printf` output appears after the value lines**
+  Values are dumped through `llvm::outs()` (Interpreter.cpp 627-633) while user `printf` writes to
+  libc stdout; on a pipe libc stdout is block-buffered, so output printed before a value appears
+  after it. `fflush(stdout)` restores execution order; an interactive line-buffered terminal hides
+  this.
+
+```
+P
+int x = printf("init\n");
+x
+1
+```
+
+Seen: `(int) 5`, `(int) 1`, then `init`. Expected: `init` before `(int) 5`. Control: add
+`extern "C" int fflush(void *); fflush(0);` before `x` → `init`, then `(int) 5`, `(int) 1`.
+
 - [ ] **C17: `_Float16`/`__bf16` value lines print nothing at all**
   A scalar value line for `_Float16` (and `__bf16`) produces no output, not even an error; casting
   to `float` prints. `__fp16` is different and aborts (C15). Found by the real-binary builtin-type

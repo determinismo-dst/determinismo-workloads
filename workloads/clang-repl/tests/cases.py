@@ -121,6 +121,22 @@ CASES = [
         "expected": "a `char16_t` value prints, then `(int) 1`",
     },
     {
+        "name": "printf-output-order-pipe",
+        "theorem": "ClangRepl.Session.printf_value_order",
+        "doc": "Values are printed through llvm::outs() while user printf writes to libc stdout. "
+               "On a pipe libc stdout is block-buffered, so program output printed before a value "
+               "appears after that value; fflush(stdout) restores execution order. Interactive "
+               "line-buffered stdout hides this.",
+        "lines": [PRINTF, 'int x = printf("init\\n");', "x", "1"],
+        "control": [PRINTF, 'int x = printf("init\\n");',
+                    'extern "C" int fflush(void *); fflush(0);', "x", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "init" in out and "(int) 5" in out
+                    and out.index("init") < out.index("(int) 5"),
+        "control_expect": lambda out, err, rc: rc == 0 and "init" in out and "(int) 5" in out
+                    and out.index("init") < out.index("(int) 5"),
+        "expected": "`init` before the `(int) 5` value line",
+    },
+    {
         "name": "float16-print-silent",
         "theorem": "ClangRepl.Print.print_half_silent",
         "doc": "A value line for `_Float16` (and `__bf16`) produces no output at all, while "

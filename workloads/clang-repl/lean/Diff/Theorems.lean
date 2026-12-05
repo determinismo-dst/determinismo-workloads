@@ -1,4 +1,5 @@
 import Diff.Value
+import Diff.ListProps
 import Diff.Reduced
 import Diff.DriverTheorems
 import Diff.Undo
@@ -127,6 +128,12 @@ theorem gen_refines_cases :
     diff 2 [.create 0 true (some 7) 2 2, .construct 0 [(0, 1), (1, 2)], .destroy 0] = none ∧
     diff 2 [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)], .copyAssign 0 0] = none := by
   decide +kernel
+
+-- ListProps.lean: properties of the generated std::list
+#print axioms gen_list_size_two
+#print axioms gen_list_back_two
+#print axioms gen_list_pop_back_two
+#print axioms gen_list_pop_back_three
 
 -- DriverTheorems.lean: the reduced, separately translated driver
 #print axioms driver_blank

@@ -431,6 +431,7 @@ public final class CompilerAnalyzeRun {
         RT.init();
         Var.pushThreadBindings(RT.map(Compiler.LOADER, RT.makeClassLoader()));
         Compiler.eval(RT.readString("(defmacro my-macro [x] 42)"));
+        Compiler.eval(RT.readString("(defmacro my-macro-fn [x] 42)"));
         analyze("nil", "nil");
         analyze("true", "true");
         analyze("false", "false");
@@ -482,6 +483,7 @@ public final class CompilerAnalyzeRun {
         analyzeClass("throw-class", "(throw 1)");
         analyzeClass("try-class", "(try 1)");
         analyzeClass("def-class", "(def x 1)");
+        row("macro-function-expand", Compiler.macroexpand1(RT.readString("(my-macro-fn 1)")));
         analyzeClass("loop-recur-class", "(loop* [x 1] (if true (recur x) x))");
         analyzeClass("loop-recur-tail", "(loop* [x 1] (recur x))");
         analyze("loop-eval", "(loop* [x 1] (if x (recur nil) 42))");

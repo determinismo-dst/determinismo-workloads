@@ -133,7 +133,11 @@ mutual
     | .jobj "clojure.lang.Var" _ =>
         let exp := jgetD f "expansion"
         if identicalV exp .nil then .error (.external "apply on Var without expansion")
-        else pure exp
+        else match exp with
+          | .jobj "clj.lean.FnExprClosure" _ => xApplyExpr exp args
+          | .jobj "clojure.lang.Compiler.FnExpr" _ =>
+              xEvalExpr exp [] >>= fun c => xApplyExpr c args
+          | _ => pure exp
     | .jobj "clj.lean.FnExprClosure" fs =>
         let fexpr := jgetD f "expr"
         let env := lxEnvFromValue (jgetD f "env")

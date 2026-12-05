@@ -24,7 +24,7 @@ proof modules.
 - `FnMethod.parse`, `FnMethod.emit`, `FnMethod.doEmit`, `FnMethod` getters;
 - `ObjExpr.compile`, `ObjExpr.ctorTypes`, class/field/method recording, and method-body
   assembly;
-- 91/91 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
+- 92/92 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
   generated `Compiler.lookupVar`/`namespaceFor`/`registerVar`, generated
   `Namespace.getMapping`/`findInternedVar`, and the compiled class's
   class/field/method visit sequence read back with ASM `ClassReader`. The old hand
@@ -100,7 +100,7 @@ reader-macros: all 8 cases agree
 reader-io: all 7 cases agree
 reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
-compiler-analyze: all 91 cases agree
+compiler-analyze: all 92 cases agree
 compiler-state: all 10 checks agree
 bytecode: all 18 classes ran on the JVM
 runtime: all 54 cases agree

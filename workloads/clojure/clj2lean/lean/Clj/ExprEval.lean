@@ -77,7 +77,11 @@ mutual
         if truthy t then xEvalExpr (jgetD e "thenExpr") env
         else xEvalExpr (jgetD e "elseExpr") env
     | "clojure.lang.Compiler.LetExpr" =>
-        xEvalLet (asVec (jgetD e "bindingInits")) (jgetD e "body") env
+        xEvalLet (match jgetD e "isLoop" with | .bool b => b | _ => false)
+          (asVec (jgetD e "bindingInits")) (jgetD e "body") env
+    | "clojure.lang.Compiler.RecurExpr" => do
+        let argv ← (asVec (jgetD e "args")).mapM (xEvalExpr · env)
+        .error (.recur argv)
     | "clojure.lang.Compiler.InvokeExpr" => do
         let f ← xEvalExpr (jgetD e "fexpr") env
         let argv ← (asVec (jgetD e "args")).mapM (xEvalExpr · env)
@@ -94,13 +98,35 @@ mutual
         let _ ← xEvalExpr x env
         xEvalBody rest env
 
-  partial def xEvalLet (bis : List Value) (body : Value) (env : LocalEnv) : Run Value :=
+  partial def xEvalBindings (bis : List Value) (env : LocalEnv) :
+      Run (LocalEnv × List Nat) :=
     match bis with
-    | [] => xEvalExpr body env
+    | [] => pure (env, [])
     | bi :: rest => do
         let init ← xEvalExpr (jgetD bi "init") env
         let idx := asIdx (jgetD (jgetD bi "binding") "idx")
-        xEvalLet rest body (lxExtend env idx init)
+        let (env', idxs) ← xEvalBindings rest (lxExtend env idx init)
+        pure (env', idx :: idxs)
+
+  partial def xEvalLet (isLoop : Bool) (bis : List Value) (body : Value)
+      (env : LocalEnv) : Run Value := do
+    let (env', idxs) ← xEvalBindings bis env
+    if !isLoop then xEvalExpr body env'
+    else
+      let rec run (env : LocalEnv) : Run Value := do
+        let r := xEvalExpr body env
+        match r with
+        | Except.ok v => pure v
+        | Except.error (.recur args) =>
+            if args.length == idxs.length then
+              let rec rebind (e : LocalEnv) (is : List Nat) (vs : List Value) : LocalEnv :=
+                match is, vs with
+                | i :: is', v :: vs' => rebind (lxExtend e i v) is' vs'
+                | _, _ => e
+              run (rebind env idxs args)
+            else .error (.arity "loop recur" args.length)
+        | Except.error e => .error e
+      run env' 
 
   partial def xApplyExpr (f : Value) (args : List Value) : Run Value := do
     match f with

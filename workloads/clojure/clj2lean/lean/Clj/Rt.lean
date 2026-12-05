@@ -50,6 +50,7 @@ inductive Err where
   | bounds (what : String)
   | unsupported (what : String)
   | fuel
+  | recur (args : List Value)
   deriving Repr, Inhabited
 
 abbrev Run α := Except Err α

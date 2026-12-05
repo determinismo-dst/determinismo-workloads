@@ -484,6 +484,8 @@ public final class CompilerAnalyzeRun {
         analyzeClass("def-class", "(def x 1)");
         analyzeClass("loop-recur-class", "(loop* [x 1] (if true (recur x) x))");
         analyzeClass("loop-recur-tail", "(loop* [x 1] (recur x))");
+        analyze("loop-eval", "(loop* [x 1] (if x (recur nil) 42))");
+        analyze("loop-no-recur", "(loop* [x nil] (if x 1 2))");
         analyzeClass("var-class", "(var my-macro)");
         analyzeClass("letfn-class", "(letfn* [f (fn* [] 42)] (f))");
         analyze("user-macro", "(my-macro 1)");

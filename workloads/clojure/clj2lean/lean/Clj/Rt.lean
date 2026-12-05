@@ -379,6 +379,18 @@ def vectorIndex (v i : Value) (default : Option Value) : Run Value :=
           else
             .error (.external "vector nth beyond the tail (trie path not modelled yet)")
       | _, _ => .error (.type "vector without cnt/tail")
+  | .vec xs, .long n =>
+      if n < 0 || n >= (xs.length : Int) then
+        match default with | some d => pure d | none => .error (.bounds "vector nth")
+      else pure (xs.getD n.toNat Value.nil)
+  | .lst xs, .long n =>
+      if n < 0 || n >= (xs.length : Int) then
+        match default with | some d => pure d | none => .error (.bounds "vector nth")
+      else pure (xs.getD n.toNat Value.nil)
+  | .jarray xs, .long n =>
+      if n < 0 || n >= (xs.length : Int) then
+        match default with | some d => pure d | none => .error (.bounds "vector nth")
+      else pure (xs.getD n.toNat Value.nil)
   | _, _ => .error (.type "vector nth")
 
 def vectorNthV (v i : Value) : Run Value := vectorIndex v i none

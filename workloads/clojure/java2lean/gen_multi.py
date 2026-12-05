@@ -63,6 +63,12 @@ SUITE = {
     "clojure.lang.Compiler.EmptyExpr": {"<init>/1", "eval/0"},
     "clojure.lang.Compiler.KeywordExpr": {"<init>/1", "val/0"},
     "clojure.lang.Compiler.NumberExpr": {"<init>/1", "val/0"},
+    "clojure.lang.Compiler.IfExpr": {"<init>/5", "eval/0"},
+    "clojure.lang.Compiler.ListExpr": {"<init>/1", "eval/0"},
+    "clojure.lang.Compiler.MapExpr": {"<init>/1", "eval/0"},
+    "clojure.lang.Compiler.SetExpr": {"<init>/1", "eval/0"},
+    "clojure.lang.Compiler.VectorExpr": {"<init>/1", "eval/0"},
+    "clojure.lang.Compiler.BodyExpr": {"<init>/1", "eval/0"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -230,10 +236,16 @@ class Multi:
     def static_field(self, owner, name):
         key = f"{owner}/{name}"
         if key == "clojure.lang.PersistentList/EMPTY":
+            if self.class_info("clojure.lang.PersistentList") is not None:
+                return f"pure {self.ns}.PersistentList_EMPTY"
             return "pure (Value.lst [])"
         if key == "clojure.lang.RT/T":
             return "pure (Value.bool true)"
         if key == "clojure.lang.RT/F":
+            return "pure (Value.bool false)"
+        if key == "java.lang.Boolean/TRUE":
+            return "pure (Value.bool true)"
+        if key == "java.lang.Boolean/FALSE":
             return "pure (Value.bool false)"
         if key == "clojure.lang.LispReader/THE_VAR":
             return 'pure (Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "var"), ("_hasheq", Value.long 0), ("_meta", Value.nil), ("_str", Value.nil)])' 
@@ -242,7 +254,9 @@ class Multi:
         if key == "clojure.lang.PersistentVector/EMPTY_NODE":
             return f"pure {self.ns}.PersistentVector_EMPTY_NODE"
         if key == "clojure.lang.PersistentVector/EMPTY":
-            return f"pure {self.ns}.PersistentVector_EMPTY"
+            if self.class_info("clojure.lang.PersistentVector") is not None:
+                return f"pure {self.ns}.PersistentVector_EMPTY"
+            return "pure (Value.vec [])"
         if key in ("clojure.lang.PersistentHashMap/EMPTY", "clojure.lang.RT/DEFAULT_IMPORTS"):
             return "pure (Value.mapv [])"
         ci = self.class_info(owner)
@@ -277,8 +291,21 @@ class Multi:
                 return do_block([f"let r ← ({target})", "Clj.toArrayV r"])
             if name == "isEmpty":
                 return do_block([f"let r ← ({target})", "Clj.listEmptyV r"])
-            if name == "withMeta":
+            if name == "withMeta" and self.class_info((e.get("recv") or {}).get("type", "")) is None:
                 return do_block([f"let r ← ({target})", "pure r"])
+            if name == "count":
+                return do_block([f"let r ← ({target})", "Clj.javaCountV r"])
+            if name == "nth" and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.vectorNthV r {names[0]}"])
+            if name == "cons" and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.conjV r {names[0]}"])
+            if name == "seq" and len(args) == 0 and owner == "clojure.lang.Seqable" \
+               and (e.get("recv") or {}).get("type") in ("clojure.lang.IPersistentVector",
+                                                          "clojure.lang.PersistentVector") \
+               and self.class_info("clojure.lang.PersistentVector") is None:
+                return do_block([f"let r ← ({target})", "Clj.seqV r"])
             return do_block([f"let r ← ({target})"] + binds
                             + [f"call r {lq(name)} [{', '.join(names)}]"])
         binds, names = self.bind_args(args, env, ci)
@@ -299,6 +326,8 @@ class Multi:
                 return do_block(binds + [f"Clj.listFromValue {names[0]}"])
             if owner == "clojure.lang.PersistentHashSet" and name == "createWithCheck":
                 return do_block(binds + [f"Clj.setFromList {names[0]}"])
+            if owner == "clojure.lang.RT" and name == "set":
+                return do_block(binds + [f"Clj.setFromList {names[0]}"])
             if owner == "clojure.lang.RT" and name == "list":
                 return do_block(binds + [f"Clj.listV [{', '.join(names)}]"])
             if owner == "clojure.lang.LispReader" and name == "read":
@@ -307,7 +336,7 @@ class Multi:
                 return do_block(binds + [f"Clj.readerReadDelimited {names[1]} {names[0]}"])
             if owner == "clojure.lang.LispReader" and name == "ensurePending":
                 return "pure Value.nil"
-            if owner == "clojure.lang.LazilyPersistentVector" and name == "create":
+            if owner == "clojure.lang.LazilyPersistentVector" and name in ("create", "createOwning"):
                 return do_block(binds + [f"Clj.vecFrom {names[0]}"])
             if owner == "clojure.lang.Compiler" and name == "registerConstant":
                 return "pure (Value.long 0)"
@@ -393,6 +422,15 @@ class Multi:
 
     def unary(self, e, env, ci):
         op, t = e.get("operator"), e.get("type")
+        inner = e["expr"]
+        if op in ("PREFIX_INCREMENT", "POSTFIX_INCREMENT", "PREFIX_DECREMENT", "POSTFIX_DECREMENT") \
+           and inner.get("op") == "name" and inner.get("name") in env \
+           and inner["name"] in self.mutables:
+            name = env[inner["name"]]
+            fn = "Clj.intAdd" if "INCREMENT" in op else "Clj.intSub"
+            if op.startswith("PREFIX"):
+                return do_block([f"{name} := (← ({fn} {name} (Value.long 1)))", f"pure {name}"])
+            return do_block([f"let old := {name}", f"{name} := (← ({fn} {name} (Value.long 1)))", "pure old"])
         v = self.expr(e["expr"], env, ci)
         if op in ("NOT", "LOGICAL_COMPLEMENT"):
             return do_block([f"let x ← ({v})", "let b ← Clj.asBool x", "pure (Value.bool (!b))"])
@@ -404,6 +442,37 @@ class Multi:
             return do_block([f"let x ← ({v})", "let n ← Clj.asLong x",
                              "pure (Value.long " + ("(Clj.i32 (-n))" if t == "int" else "(-n)") + ")"])
         raise Unsupported(f"unary {op}")
+
+    def stmts_of(self, node):
+        if node is None:
+            return []
+        if node.get("op") == "block":
+            return node.get("stmts", [])
+        return [node]
+
+    def collect_mutables(self, node):
+        out = set()
+
+        def walk(v):
+            if isinstance(v, dict):
+                if v.get("op") in ("assign", "assign-op"):
+                    lhs = v.get("lhs", {})
+                    if lhs.get("op") == "name" and lhs.get("kind") in ("LOCAL_VARIABLE", "PARAMETER"):
+                        out.add(lhs["name"])
+                    if lhs.get("op") == "array-get" and lhs.get("array", {}).get("op") == "name":
+                        out.add(lhs["array"]["name"])
+                if v.get("op") == "for":
+                    for init in v.get("init", []):
+                        if init.get("op") == "var":
+                            out.add(init["name"])
+                for x in v.values():
+                    walk(x)
+            elif isinstance(v, list):
+                for x in v:
+                    walk(x)
+
+        walk(node)
+        return out
 
     def bind_args(self, args, env, ci):
         binds, names = [], []
@@ -426,8 +495,13 @@ class Multi:
             name = safe(s["name"])
             inner = dict(env)
             inner[s["name"]] = name
-            init = (f"let {name} := {arr_default(s['type'])}" if s.get("init") is None
-                    else f"let {name} ← ({self.expr(s['init'], env, ci)})")
+            mut = s["name"] in self.mutables
+            if s.get("init") is None:
+                init = f"let mut {name} := {arr_default(s['type'])}" if mut else f"let {name} := {arr_default(s['type'])}"
+            elif mut:
+                init = f"let mut {name} := (← ({self.expr(s['init'], env, ci)}))"
+            else:
+                init = f"let {name} ← ({self.expr(s['init'], env, ci)})"
             return do_block([init, self.seq(rest, inner, ci, ctor, fallthrough)])
         if op == "expr":
             inner = s.get("expr", {})
@@ -442,29 +516,51 @@ class Multi:
                     dst = env.get(args[2]["name"])
                     if dst is None:
                         raise Unsupported("arraycopy destination is not a local")
+                    if args[2]["name"] in self.mutables:
+                        assign_dst = f"{dst} := (← (Clj.arraycopy {names[0]} sp {names[2]} dp ln))"
+                    else:
+                        assign_dst = f"let {dst} ← Clj.arraycopy {names[0]} sp {names[2]} dp ln"
                     stmt = do_block(binds + [
                         f"let sp ← Clj.asLong {names[1]}",
                         f"let dp ← Clj.asLong {names[3]}",
                         f"let ln ← Clj.asLong {names[4]}",
-                        f"let {dst} ← Clj.arraycopy {names[0]} sp {names[2]} dp ln"])
+                        assign_dst])
                     return do_block([stmt, self.seq(rest, env, ci, ctor, fallthrough)])
                 raise Unsupported("System.arraycopy form")
+            if inner.get("op") == "unary" and inner.get("operator") in (
+                    "PREFIX_INCREMENT", "POSTFIX_INCREMENT", "PREFIX_DECREMENT", "POSTFIX_DECREMENT"):
+                ue = inner.get("expr", {})
+                if ue.get("op") == "name" and ue.get("name") in env and ue["name"] in self.mutables:
+                    name = env[ue["name"]]
+                    fn = "Clj.intAdd" if "INCREMENT" in inner["operator"] else "Clj.intSub"
+                    return do_block([f"{name} := (← ({fn} {name} (Value.long 1)))",
+                                     self.seq(rest, env, ci, ctor, fallthrough)])
             if inner.get("op") in ("assign", "assign-op"):
                 lhs = inner.get("lhs", {})
                 if lhs.get("op") == "array-get" and lhs["array"].get("op") == "name" and lhs["array"]["name"] in env:
                     name = env[lhs["array"]["name"]]
-                    stmt = f"let {name} ← ({self.assign(inner, env, ci)})"
+                    if lhs["array"]["name"] in self.mutables:
+                        stmt = f"{name} := (← ({self.assign(inner, env, ci)}))"
+                    else:
+                        stmt = f"let {name} ← ({self.assign(inner, env, ci)})"
                 elif lhs.get("op") == "name" and lhs.get("name") in env:
                     name = env[lhs["name"]]
+                    mut = lhs["name"] in self.mutables
                     if inner.get("op") == "assign":
-                        stmt = f"let {name} ← ({self.expr(inner['rhs'], env, ci)})"
+                        if mut:
+                            stmt = f"{name} := (← ({self.expr(inner['rhs'], env, ci)}))"
+                        else:
+                            stmt = f"let {name} ← ({self.expr(inner['rhs'], env, ci)})"
                     else:
                         fn = {"XOR_ASSIGNMENT": "Clj.intXor", "PLUS_ASSIGNMENT": "Clj.intAdd",
                               "MINUS_ASSIGNMENT": "Clj.intSub", "MULTIPLY_ASSIGNMENT": "Clj.intMul"}.get(inner.get("operator"))
                         if fn is None:
                             raise Unsupported(f"compound assignment {inner.get('operator')}")
                         rh = self.expr(inner["rhs"], env, ci)
-                        stmt = do_block([f"let v ← ({rh})", f"let {name} ← ({fn} {name} v)"])
+                        if mut:
+                            stmt = do_block([f"let v ← ({rh})", f"{name} := (← ({fn} {name} v))"])
+                        else:
+                            stmt = do_block([f"let v ← ({rh})", f"let {name} ← ({fn} {name} v)"])
                 elif (lhs.get("op") == "select" and lhs.get("expr", {}).get("name") == "this") or \
                      (lhs.get("op") == "name" and lhs.get("kind") == "FIELD"):
                     stmt = f"let this ← ({self.assign(inner, env, ci)})"
@@ -490,6 +586,59 @@ class Multi:
             els = self.seq(branch(s.get("else")), env, ci, ctor, tail)
             return do_block([f"let c ← ({cond})", "let b ← Clj.asBool c",
                              f"if b then\n{indent(then, 2)}\nelse\n{indent(els, 2)}"])
+        if op == "for":
+            inner_env = dict(env)
+            lines = []
+            for iv in s.get("init", []):
+                if iv.get("op") == "var":
+                    nm = safe(iv["name"])
+                    inner_env[iv["name"]] = nm
+                    if iv.get("init") is None:
+                        lines.append(f"let mut {nm} := {arr_default(iv['type'])}")
+                    else:
+                        lines.append(f"let mut {nm} := (← ({self.expr(iv['init'], env, ci)}))")
+                else:
+                    lines.append(f"let _ ← ({self.expr(iv, env, ci)})")
+            body_stmts = self.stmts_of(s["body"])
+            upd = [{"op": "expr", "expr": u} for u in s.get("update", [])]
+            body = self.seq(body_stmts + upd, inner_env, ci, ctor, "pure ()")
+            cond = self.expr(s["cond"], inner_env, ci)
+            self.loop_id += 1
+            done = f"done{self.loop_id}"
+            while_body = do_block([
+                f"let c ← ({cond})", "let b ← Clj.asBool c",
+                f"if b then\n{indent(body, 2)}\nelse\n  {done} := true"])
+            loop = do_block([f"let mut {done} := false",
+                             f"while !{done} do\n{indent(while_body, 2)}"])
+            return do_block(lines + [loop, self.seq(rest, env, ci, ctor, fallthrough)])
+        if op == "while":
+            body = self.seq(self.stmts_of(s["body"]), env, ci, ctor, "pure ()")
+            cond = self.expr(s["cond"], env, ci)
+            self.loop_id += 1
+            done = f"done{self.loop_id}"
+            while_body = do_block([
+                f"let c ← ({cond})", "let b ← Clj.asBool c",
+                f"if b then\n{indent(body, 2)}\nelse\n  {done} := true"])
+            loop = do_block([f"let mut {done} := false",
+                             f"while !{done} do\n{indent(while_body, 2)}"])
+            return do_block([loop, self.seq(rest, env, ci, ctor, fallthrough)])
+        if op == "for-each":
+            src = self.expr(s["expr"], env, ci)
+            vnode = s["var"]
+            nm = safe(vnode["name"])
+            inner_env = dict(env)
+            inner_env[vnode["name"]] = nm
+            body = self.seq(self.stmts_of(s["body"]), inner_env, ci, ctor, "pure ()")
+            self.loop_id += 1
+            xs, idx = f"xs{self.loop_id}", f"idx{self.loop_id}"
+            loop = do_block([
+                f"let srcv ← ({src})",
+                f"let {xs} ← Clj.seqList srcv",
+                f"let mut {idx} := 0",
+                f"while {idx} < {xs}.length do",
+                indent(do_block([f"let {nm} := {xs}.getD {idx} Value.nil", body,
+                                 f"{idx} := {idx} + 1"]), 2)])
+            return do_block([loop, self.seq(rest, env, ci, ctor, fallthrough)])
         if op == "throw":
             return f'Clj.externalV "Java throw at line {s.get("line")}"'
         if op == "empty":
@@ -499,6 +648,8 @@ class Multi:
     # ---------------------------------------------------------------- methods
 
     def method_text(self, n, m, ci):
+        self.mutables = self.collect_mutables(m.get("body")) if m.get("body") else set()
+        self.loop_id = 0
         is_static = "static" in m["modifiers"]
         is_ctor = m.get("constructor", False)
         sig = f"def {n} (call : Value → String → List Value → Run Value)"
@@ -669,7 +820,7 @@ class Multi:
         ns = self.ns
         lines = [f"import {ns}", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
                  "def row (label : String) (r : Run Value) : IO Unit :=",
@@ -700,6 +851,8 @@ class Multi:
                  '  | .ok v => render v', '  | .error _ => "ERR"', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
+                 "def valOf (r : Run Value) : Value := match r with",
+                 "  | .ok v => v", "  | .error _ => Value.nil", "",
                  "def row (label : String) (r : Run Value) : IO Unit :=",
                  '  IO.println (label ++ " => " ++ run1 r)', "",
                  "def main : IO Unit := do",
@@ -719,7 +872,27 @@ class Multi:
                  '  let kx := ' + ns + '.KeywordExpr_new call [Value.kw "a"]',
                  '  row "keyword-eval" (bindV kx (fun v => call v "eval" []))',
                  '  let nx := ' + ns + '.NumberExpr_new call [Value.long 42]',
-                 '  row "number-eval" (bindV nx (fun v => call v "eval" []))']
+                 '  row "number-eval" (bindV nx (fun v => call v "eval" []))',
+                 '  let s1 := valOf (' + ns + '.StringExpr_new call [Value.str "a"])',
+                 '  let s2 := valOf (' + ns + '.StringExpr_new call [Value.str "b"])',
+                 '  let n1 := valOf (' + ns + '.NumberExpr_new call [Value.long 1])',
+                 '  let n2 := valOf (' + ns + '.NumberExpr_new call [Value.long 2])',
+                 '  let lst := valOf (' + ns + '.ListExpr_new call [Value.vec [s1, s2]])',
+                 '  row "list-expr-eval" (call lst "eval" [])',
+                 '  let vecx := valOf (' + ns + '.VectorExpr_new call [Value.vec [s1, s2]])',
+                 '  row "vector-expr-eval" (call vecx "eval" [])',
+                 '  let mapx := valOf (' + ns + '.MapExpr_new call [Value.vec [s1, n1]])',
+                 '  row "map-expr-eval" (call mapx "eval" [])',
+                 '  let setx := valOf (' + ns + '.SetExpr_new call [Value.vec [n1, n2]])',
+                 '  row "set-expr-eval" (call setx "eval" [])',
+                 '  let bodyx := valOf (' + ns + '.BodyExpr_new call [Value.vec [s1, n2]])',
+                 '  row "body-expr-eval" (call bodyx "eval" [])',
+                 '  let truex := valOf (' + ns + '.BooleanExpr_new call [Value.bool true])',
+                 '  let ifx := valOf (' + ns + '.IfExpr_new call [Value.long 0, Value.long 0, truex, s1, s2])',
+                 '  row "if-true-eval" (call ifx "eval" [])',
+                 '  let falsex := valOf (' + ns + '.BooleanExpr_new call [Value.bool false])',
+                 '  let ify := valOf (' + ns + '.IfExpr_new call [Value.long 0, Value.long 0, falsex, s1, s2])',
+                 '  row "if-false-eval" (call ify "eval" [])']
         return "\n".join(lines) + "\n"
 
     def reader_macros_main(self):
@@ -763,7 +936,7 @@ class Multi:
         ns = self.ns
         lines = [f"import {ns}", "import SymbolGen", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
                  "def row (label : String) (r : Run Value) : IO Unit :=",
@@ -792,7 +965,7 @@ class Multi:
         ns = self.ns
         lines = [f"import {ns}", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
                  "def row (label : String) (r : Run Value) : IO Unit :=",
@@ -812,7 +985,7 @@ class Multi:
         ns = self.ns
         lines = [f"import {ns}", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
                  "def row (label : String) (r : Run Value) : IO Unit :=",

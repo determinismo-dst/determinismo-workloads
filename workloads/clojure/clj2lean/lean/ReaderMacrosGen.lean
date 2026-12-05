@@ -182,9 +182,9 @@ def ListReader_invoke (call : Value → String → List Value → Run Value) (th
     do
       let r ← (pure reader)
       do
-        let line ← (pure (Value.long (-1)))
+        let mut line := (← (pure (Value.long (-1))))
         do
-          let column ← (pure (Value.long (-1)))
+          let mut column := (← (pure (Value.long (-1))))
           do
             let c ← (do
               let x ← (pure r)
@@ -193,16 +193,16 @@ def ListReader_invoke (call : Value → String → List Value → Run Value) (th
             let b ← Clj.asBool c
             if b then
               do
-                let line ← (do
+                line := (← (do
                   let r ← (pure r)
-                  call r "getLineNumber" [])
+                  call r "getLineNumber" []))
                 do
-                  let column ← (do
+                  column := (← (do
                     let a0 ← (do
                       let r ← (pure r)
                       call r "getColumnNumber" [])
                     let a1 ← (pure (Value.long 1))
-                    Clj.intSub a0 a1)
+                    Clj.intSub a0 a1))
                   do
                     let list ← (do
                       let a0 ← (pure (Value.long 41))
@@ -231,9 +231,9 @@ def ListReader_invoke (call : Value → String → List Value → Run Value) (th
                             let b ← Clj.asBool c
                             if b then
                               do
-                                let meta_ ← (pure (Value.mapv []))
+                                let mut meta_ := (← (pure (Value.mapv [])))
                                 do
-                                  let meta_ ← (do
+                                  meta_ := (← (do
                                     let a0 ← (pure meta_)
                                     let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/LINE_KEY")
                                     let a2 ← (do
@@ -241,9 +241,9 @@ def ListReader_invoke (call : Value → String → List Value → Run Value) (th
                                       let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/LINE_KEY")
                                       let a2 ← (pure line)
                                       Clj.externalV "unmodeled static: clojure.lang.RT/get")
-                                    Clj.assocV a0 a1 a2)
+                                    Clj.assocV a0 a1 a2))
                                   do
-                                    let meta_ ← (do
+                                    meta_ := (← (do
                                       let a0 ← (pure meta_)
                                       let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/COLUMN_KEY")
                                       let a2 ← (do
@@ -251,7 +251,7 @@ def ListReader_invoke (call : Value → String → List Value → Run Value) (th
                                         let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/COLUMN_KEY")
                                         let a2 ← (pure column)
                                         Clj.externalV "unmodeled static: clojure.lang.RT/get")
-                                      Clj.assocV a0 a1 a2)
+                                      Clj.assocV a0 a1 a2))
                                     do
                                       let r ← (pure s)
                                       pure r
@@ -286,9 +286,9 @@ def ListReader_invoke (call : Value → String → List Value → Run Value) (th
                         let b ← Clj.asBool c
                         if b then
                           do
-                            let meta_ ← (pure (Value.mapv []))
+                            let mut meta_ := (← (pure (Value.mapv [])))
                             do
-                              let meta_ ← (do
+                              meta_ := (← (do
                                 let a0 ← (pure meta_)
                                 let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/LINE_KEY")
                                 let a2 ← (do
@@ -296,9 +296,9 @@ def ListReader_invoke (call : Value → String → List Value → Run Value) (th
                                   let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/LINE_KEY")
                                   let a2 ← (pure line)
                                   Clj.externalV "unmodeled static: clojure.lang.RT/get")
-                                Clj.assocV a0 a1 a2)
+                                Clj.assocV a0 a1 a2))
                               do
-                                let meta_ ← (do
+                                meta_ := (← (do
                                   let a0 ← (pure meta_)
                                   let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/COLUMN_KEY")
                                   let a2 ← (do
@@ -306,7 +306,7 @@ def ListReader_invoke (call : Value → String → List Value → Run Value) (th
                                     let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/COLUMN_KEY")
                                     let a2 ← (pure column)
                                     Clj.externalV "unmodeled static: clojure.lang.RT/get")
-                                  Clj.assocV a0 a1 a2)
+                                  Clj.assocV a0 a1 a2))
                                 do
                                   let r ← (pure s)
                                   pure r

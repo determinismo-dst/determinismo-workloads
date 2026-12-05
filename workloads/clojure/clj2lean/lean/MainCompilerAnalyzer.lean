@@ -11,6 +11,10 @@ def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with
   | .ok v => f v
   | .error e => .error e
 
+def valOf (r : Run Value) : Value := match r with
+  | .ok v => v
+  | .error _ => Value.nil
+
 def row (label : String) (r : Run Value) : IO Unit :=
   IO.println (label ++ " => " ++ run1 r)
 
@@ -32,3 +36,23 @@ def main : IO Unit := do
   row "keyword-eval" (bindV kx (fun v => call v "eval" []))
   let nx := CompilerAnalyzerGen.NumberExpr_new call [Value.long 42]
   row "number-eval" (bindV nx (fun v => call v "eval" []))
+  let s1 := valOf (CompilerAnalyzerGen.StringExpr_new call [Value.str "a"])
+  let s2 := valOf (CompilerAnalyzerGen.StringExpr_new call [Value.str "b"])
+  let n1 := valOf (CompilerAnalyzerGen.NumberExpr_new call [Value.long 1])
+  let n2 := valOf (CompilerAnalyzerGen.NumberExpr_new call [Value.long 2])
+  let lst := valOf (CompilerAnalyzerGen.ListExpr_new call [Value.vec [s1, s2]])
+  row "list-expr-eval" (call lst "eval" [])
+  let vecx := valOf (CompilerAnalyzerGen.VectorExpr_new call [Value.vec [s1, s2]])
+  row "vector-expr-eval" (call vecx "eval" [])
+  let mapx := valOf (CompilerAnalyzerGen.MapExpr_new call [Value.vec [s1, n1]])
+  row "map-expr-eval" (call mapx "eval" [])
+  let setx := valOf (CompilerAnalyzerGen.SetExpr_new call [Value.vec [n1, n2]])
+  row "set-expr-eval" (call setx "eval" [])
+  let bodyx := valOf (CompilerAnalyzerGen.BodyExpr_new call [Value.vec [s1, n2]])
+  row "body-expr-eval" (call bodyx "eval" [])
+  let truex := valOf (CompilerAnalyzerGen.BooleanExpr_new call [Value.bool true])
+  let ifx := valOf (CompilerAnalyzerGen.IfExpr_new call [Value.long 0, Value.long 0, truex, s1, s2])
+  row "if-true-eval" (call ifx "eval" [])
+  let falsex := valOf (CompilerAnalyzerGen.BooleanExpr_new call [Value.bool false])
+  let ify := valOf (CompilerAnalyzerGen.IfExpr_new call [Value.long 0, Value.long 0, falsex, s1, s2])
+  row "if-false-eval" (call ify "eval" [])

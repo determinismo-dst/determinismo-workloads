@@ -26,8 +26,10 @@ translated code and the same cases on real Clojure and compares them.
   dispatch, static `EMPTY`), 11 `PersistentArrayMap` cases, 5 small-`PersistentVector` cases
   over Java arrays, 10 read-only `Var`/`Namespace` cases (roots, dynamic flags, names,
   printing), 6 mutable-world cases (root mutation, repeated interning, thread bindings), and
-  the first 8 `Compiler.java` analyzer expressions (`LiteralExpr`/`NilExpr`/`BooleanExpr`/
-  `StringExpr`/`KeywordExpr`/`NumberExpr`/`EmptyExpr`).
+  the first 15 `Compiler.java` analyzer expression evals (`LiteralExpr`/`NilExpr`/`BooleanExpr`/
+  `StringExpr`/`KeywordExpr`/`NumberExpr`/`EmptyExpr`/`IfExpr`/`ListExpr`/`VectorExpr`/
+  `MapExpr`/`SetExpr`/`BodyExpr`), now exercising mutable locals, `for`, `for-each` and while
+  loops in the Java back end.
 - The first reader layer (`Clj/Reader.lean`) reads a 32-form corpus (strings, longs, symbols,
   keywords, lists, vectors, maps, sets, quote, deref, comments/discard) and agrees with
   `clojure.lang.LispReader` on all 22; syntax quote, regex, characters and I/O are not modelled

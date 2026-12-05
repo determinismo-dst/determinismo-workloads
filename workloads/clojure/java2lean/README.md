@@ -37,6 +37,8 @@ Java method is non-recursive except through that dispatcher.
 
 - classes, instance fields, static fields, constructors, instance and static methods;
 - `new`, field reads and writes, `this`, parameters, `return`, `block`, `if`;
+- mutable locals, `for`, `for-each` and `while` (lowered to Lean `let mut`/`while` with a
+  done flag for monadic conditions), array get/set and `System.arraycopy`;
 - virtual/static/constructor calls; methods of other Java classes are explicit externals;
 - boolean/string/long/double/char/null literals; casts are transparent in this slice.
 
@@ -127,10 +129,12 @@ static state is still partial.
 
 `gen_multi.py --suite compiler-analyzer` translates the first classes of `Compiler.java`'s
 analyzer from its attributed AST: `LiteralExpr` (`eval` via virtual `val`), `NilExpr`,
-`BooleanExpr`, `StringExpr`, `KeywordExpr`, `NumberExpr` and `EmptyExpr`. The superclass-first
-ordering in the back end now handles `KeywordExpr` appearing before `LiteralExpr` in source.
-`tests/compiler_analyzer_diff.py` instantiates the real package-private classes (the runner is
-in `package clojure.lang`) and compares `eval`/`val` results: 8/8 agree.
+`BooleanExpr`, `StringExpr`, `KeywordExpr`, `NumberExpr`, `EmptyExpr`, `IfExpr`, `ListExpr`,
+`VectorExpr`, `MapExpr`, `SetExpr` and `BodyExpr`. The superclass-first ordering in the back end
+now handles `KeywordExpr` appearing before `LiteralExpr` in source; the loop lowering and
+mutable-local support were added for the collection/body evals. `tests/compiler_analyzer_diff.py`
+instantiates the real package-private classes (the runner is in `package clojure.lang`) and
+compares `eval`/`val` results: 15/15 agree.
 
 ## Not yet
 

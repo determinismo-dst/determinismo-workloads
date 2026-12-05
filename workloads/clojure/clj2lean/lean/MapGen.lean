@@ -107,7 +107,7 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
         let a0 ← (pure key)
         call r "indexOf" [a0])
       do
-        let newArray := Value.jarray []
+        let mut newArray := Value.jarray []
         do
           let c ← (do
             let a0 ← (pure i)
@@ -131,18 +131,18 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                 pure this
               else
                 do
-                  let newArray ← (do
+                  newArray := (← (do
                     let r ← (Clj.jfield this "array")
-                    Clj.jarrayClone r)
+                    Clj.jarrayClone r))
                   do
-                    let newArray ← (do
+                    newArray := (← (do
                       let a ← (pure newArray)
                       let i ← (do
                         let a0 ← (pure i)
                         let a1 ← (pure (Value.long 1))
                         Clj.intAdd a0 a1)
                       let v ← (pure val)
-                      Clj.jarraySet a i v)
+                      Clj.jarraySet a i v))
                     do
                       let r ← (pure this)
                       let a0 ← (pure newArray)
@@ -205,7 +205,7 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                     call r "assoc" [a0, a1]
                 else
                   do
-                    let newArray ← (do
+                    newArray := (← (do
                       let n ← (do
                         let a0 ← (do
                           let o ← (Clj.jfield this "array")
@@ -213,7 +213,7 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                         let a1 ← (pure (Value.long 2))
                         Clj.intAdd a0 a1)
                       let i ← Clj.asLong n
-                      pure (Clj.jarrayNew i.toNat))
+                      pure (Clj.jarrayNew i.toNat)))
                     do
                       let c ← (do
                         let a0 ← (do
@@ -235,9 +235,9 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                             let sp ← Clj.asLong a1
                             let dp ← Clj.asLong a3
                             let ln ← Clj.asLong a4
-                            let newArray ← Clj.arraycopy a0 sp a2 dp ln
+                            newArray := (← (Clj.arraycopy a0 sp a2 dp ln))
                           do
-                            let newArray ← (do
+                            newArray := (← (do
                               let a ← (pure newArray)
                               let i ← (do
                                 let a0 ← (do
@@ -246,9 +246,9 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                                 let a1 ← (pure (Value.long 2))
                                 Clj.intSub a0 a1)
                               let v ← (pure key)
-                              Clj.jarraySet a i v)
+                              Clj.jarraySet a i v))
                             do
-                              let newArray ← (do
+                              newArray := (← (do
                                 let a ← (pure newArray)
                                 let i ← (do
                                   let a0 ← (do
@@ -257,14 +257,14 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                                   let a1 ← (pure (Value.long 1))
                                   Clj.intSub a0 a1)
                                 let v ← (pure val)
-                                Clj.jarraySet a i v)
+                                Clj.jarraySet a i v))
                               do
                                 let r ← (pure this)
                                 let a0 ← (pure newArray)
                                 call r "create" [a0]
                       else
                         do
-                          let newArray ← (do
+                          newArray := (← (do
                             let a ← (pure newArray)
                             let i ← (do
                               let a0 ← (do
@@ -273,9 +273,9 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                               let a1 ← (pure (Value.long 2))
                               Clj.intSub a0 a1)
                             let v ← (pure key)
-                            Clj.jarraySet a i v)
+                            Clj.jarraySet a i v))
                           do
-                            let newArray ← (do
+                            newArray := (← (do
                               let a ← (pure newArray)
                               let i ← (do
                                 let a0 ← (do
@@ -284,7 +284,7 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                                 let a1 ← (pure (Value.long 1))
                                 Clj.intSub a0 a1)
                               let v ← (pure val)
-                              Clj.jarraySet a i v)
+                              Clj.jarraySet a i v))
                             do
                               let r ← (pure this)
                               let a0 ← (pure newArray)

@@ -322,6 +322,16 @@ def intUshr (a b : Value) : Run Value := do
   let x ← asLong a
   let y ← asLong b
   pure (.long (u32I (UInt32.shiftRight (i32U x) (UInt32.ofNat (y.toNat % 32)))))
+def minV (a b : Value) : Run Value := do
+  let x ← asLong a
+  let y ← asLong b
+  pure (.long (min x y))
+
+def maxV (a b : Value) : Run Value := do
+  let x ← asLong a
+  let y ← asLong b
+  pure (.long (max x y))
+
 def intRem (a b : Value) : Run Value := do
   let x ← asLong a
   let y ← asLong b

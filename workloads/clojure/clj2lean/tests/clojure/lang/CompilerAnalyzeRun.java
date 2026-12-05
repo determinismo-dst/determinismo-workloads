@@ -1,6 +1,7 @@
 package clojure.lang;
 
 import clojure.asm.ClassWriter;
+import clojure.asm.Label;
 import clojure.asm.Opcodes;
 import clojure.asm.Type;
 import clojure.asm.commons.GeneratorAdapter;
@@ -28,6 +29,7 @@ public final class CompilerAnalyzeRun {
     static String opcodeName(int opcode) {
         if (opcode == Opcodes.ACONST_NULL) return "ACONST_NULL";
         if (opcode == Opcodes.POP) return "POP";
+        if (opcode == Opcodes.IF_ACMPEQ) return "IF_ACMPEQ";
         return Integer.toString(opcode);
     }
 
@@ -83,6 +85,53 @@ public final class CompilerAnalyzeRun {
         @Override
         public void invokeStatic(Type owner, Method method) {
             calls.add("invokeStatic " + owner.getClassName() + " " + method.getName());
+        }
+
+        @Override
+        public Label newLabel() {
+            calls.add("newLabel");
+            return new Label();
+        }
+
+        @Override
+        public Label mark() {
+            calls.add("mark");
+            return new Label();
+        }
+
+        @Override
+        public void mark(Label label) {
+            calls.add("mark");
+        }
+
+        @Override
+        public void visitLineNumber(int line, Label start) {
+            calls.add("visitLineNumber " + line);
+        }
+
+        @Override
+        public void ifNull(Label label) {
+            calls.add("ifNull");
+        }
+
+        @Override
+        public void goTo(Label label) {
+            calls.add("goTo");
+        }
+
+        @Override
+        public void visitJumpInsn(int opcode, Label label) {
+            calls.add("visitJumpInsn " + opcodeName(opcode));
+        }
+
+        @Override
+        public void checkCast(Type type) {
+            calls.add("checkCast " + type.getClassName());
+        }
+
+        @Override
+        public void invokeInterface(Type owner, Method method) {
+            calls.add("invokeInterface " + owner.getClassName() + " " + method.getName());
         }
     }
 
@@ -249,5 +298,14 @@ public final class CompilerAnalyzeRun {
         emitRow("map-emit-eval", mapExpr, Compiler.C.EVAL);
         Compiler.Expr setExpr = new Compiler.SetExpr(PersistentVector.create(new Compiler.NumberExpr(1L)));
         emitRow("set-emit-eval", setExpr, Compiler.C.EVAL);
+        Compiler.Expr ifExpr = new Compiler.IfExpr(0, 0, new Compiler.BooleanExpr(true),
+                new Compiler.StringExpr("a"), new Compiler.StringExpr("b"));
+        emitRow("if-emit-eval", ifExpr, Compiler.C.EVAL);
+        Compiler.Expr invokeExpr = new Compiler.InvokeExpr(null, 0, 0, null,
+                new Compiler.KeywordExpr(Keyword.intern("a")),
+                PersistentVector.create(new Compiler.ConstantExpr(
+                        RT.map(Keyword.intern("a"), 1L))),
+                false);
+        emitRow("invoke-emit-eval", invokeExpr, Compiler.C.EVAL);
     }
 }

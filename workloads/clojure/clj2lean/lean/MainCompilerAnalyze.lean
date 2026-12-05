@@ -6,7 +6,7 @@ open Clj
 
 def run1 (r : Run Value) : String := match r with
   | .ok v => render v
-  | .error _ => "ERR"
+  | .error e => "ERR " ++ (repr e).pretty
 
 def bindV (r : ARun Value) (f : Value → ARun Value) : ARun Value := r >>= f
 
@@ -198,6 +198,21 @@ def main : IO Unit := do
   row "set-emit-eval" (do
     let n ← CompilerAnalyzeGen.NumberExpr_new call [Value.long 1]
     let e ← CompilerAnalyzeGen.SetExpr_new call [Value.vec [n]]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "if-emit-eval" (do
+    let t ← CompilerAnalyzeGen.BooleanExpr_new call [Value.bool true]
+    let a ← CompilerAnalyzeGen.StringExpr_new call [Value.str "a"]
+    let b ← CompilerAnalyzeGen.StringExpr_new call [Value.str "b"]
+    let e ← CompilerAnalyzeGen.IfExpr_new call [Value.long 0, Value.long 0, t, a, b]
+    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "invoke-emit-eval" (do
+    let f ← CompilerAnalyzeGen.KeywordExpr_new call [Value.kw "a"]
+    let m ← CompilerAnalyzeGen.ConstantExpr_new call [Value.mapv [(Value.kw "a", Value.long 1)]]
+    let e ← CompilerAnalyzeGen.InvokeExpr_new call [Value.nil, Value.long 0, Value.long 0, Value.nil, f, Value.vec [m], Value.bool false]
     let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
     let cs ← Clj.ARun.asmCalls
     pure (Value.vec (cs.map Value.str)))

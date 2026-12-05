@@ -13,7 +13,7 @@ theorem NodesRep.lastPrev (w : World) (L prev last : Val) (nodes tus : List Val)
     (hnodesLive : ∀ n ∈ nodes, ∃ b, n = .ptr b 0 ∧ PtrLiveAt w b 0 32) :
     ∃ (P : Val) (bP : Nat), P = .ptr bP 0 ∧
       loadOpt w (vAdd last 8) .ptr = some P ∧ PtrLiveAt w bP 0 8 ∧
-      (P = prev ∨ P ∈ nodes) := by
+      (P = prev ∨ P ∈ nodes.dropLast) := by
   induction nodes generalizing prev last tus bP0 with
   | nil => exact absurd rfl hne
   | cons n ns ih =>
@@ -40,8 +40,11 @@ theorem NodesRep.lastPrev (w : World) (L prev last : Val) (nodes tus : List Val)
           ih (Val.ptr bN 0) last ts bN htail (by simp) rfl hNlive8
             (fun x hx => hnodesLive x (List.mem_cons_of_mem (Val.ptr bN 0) hx))
         refine ⟨P, bP, hP, hload, hlive, ?_⟩
+        refine Or.inr ?_
+        rw [show (Val.ptr bN 0 :: m :: ms).dropLast =
+          Val.ptr bN 0 :: (m :: ms).dropLast from rfl]
         rcases hmem with hPprev | hPmem
-        · exact Or.inr (by rw [hPprev]; simp)
-        · exact Or.inr (List.mem_cons_of_mem (Val.ptr bN 0) hPmem)
+        · rw [hPprev]; simp
+        · exact List.mem_cons_of_mem _ hPmem
 
 end Diff

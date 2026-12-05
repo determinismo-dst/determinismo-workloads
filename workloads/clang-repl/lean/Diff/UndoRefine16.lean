@@ -14,7 +14,7 @@ theorem NodesRep.lastLinks (w : World) (L prev last : Val) (nodes tus : List Val
     ∃ (P : Val) (bP : Nat), P = .ptr bP 0 ∧
       loadOpt w (vAdd last 8) .ptr = some P ∧ PtrLiveAt w bP 0 8 ∧
       loadOpt w (vAdd last 0) .ptr = some L ∧
-      (P = prev ∨ P ∈ nodes) := by
+      (P = prev ∨ P ∈ nodes.dropLast) := by
   obtain ⟨P, bP, hP, hprev, hlive, hmem⟩ :=
     NodesRep.lastPrev w L prev last nodes tus bP0 h hne hprevShape hprevLive hnodesLive
   exact ⟨P, bP, hP, hprev, hlive, NodesRep.lastNext w L prev last nodes tus h hne, hmem⟩

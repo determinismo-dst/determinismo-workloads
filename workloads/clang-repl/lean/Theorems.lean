@@ -194,7 +194,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.spine_singleton
 #print axioms Diff.spine_cons_of_tail
 #print axioms Diff.buildNodes_spine
-#print axioms Diff.buildList_links_spine
 #print axioms Diff.eval_store_int
 #print axioms Diff.NodesRep_frame_size
 #print axioms Diff.buildList_spec

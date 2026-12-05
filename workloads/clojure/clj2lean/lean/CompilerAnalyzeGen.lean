@@ -1,4 +1,5 @@
 import Clj
+import VarGen
 
 set_option linter.unusedVariables false
 
@@ -735,7 +736,7 @@ def InvokeExpr__init_ (call : Value → String → List Value → ARun Value) (t
                                               let mmapVal ← (do
                                                 let r ← (pure mmap)
                                                 let a0 ← (pure (Value.kw "kw"))
-                                                call r "valAt" [a0])
+                                                Clj.getV r a0)
                                               do
                                                 let condv19 ← (do
                                                   let a0 ← (pure mmapVal)
@@ -1572,7 +1573,7 @@ mutual
                                                               let a0 ← (do
                                                                 let r ← (pure mm_222)
                                                                 let a0 ← (pure (Value.kw "arglists"))
-                                                                call r "valAt" [a0])
+                                                                Clj.getV r a0)
                                                               Clj.secondV a0)
                                                             Clj.assocV a0 a1 a2))
                                                           do
@@ -1811,7 +1812,7 @@ mutual
                                                       let a0 ← (do
                                                         let r ← (pure mm_222)
                                                         let a0 ← (pure (Value.kw "arglists"))
-                                                        call r "valAt" [a0])
+                                                        Clj.getV r a0)
                                                       Clj.secondV a0)
                                                     Clj.assocV a0 a1 a2))
                                                   do
@@ -14475,7 +14476,7 @@ mutual
                 line := (← (do
                   let r ← (pure Value.nil)
                   let a0 ← (pure (Value.kw "line"))
-                  call r "valAt" [a0]))
+                  Clj.getV r a0))
                 pure ()
             else
               pure ()
@@ -14501,7 +14502,7 @@ mutual
                   column := (← (do
                     let r ← (pure Value.nil)
                     let a0 ← (pure (Value.kw "column"))
-                    call r "valAt" [a0]))
+                    Clj.getV r a0))
                   pure ()
               else
                 pure ()
@@ -14725,7 +14726,7 @@ mutual
                         let r ← (pure sym)
                         pure (Clj.symbolField r "name"))
                       pure (Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", a0)]))
-                    Clj.ARun.nsGetMappingV r a0)
+                    Clj.ARun.liftRun (VarGen.Namespace_findInternedVar (VarGen.javaCall 100) r [a0]))
                   do
                     let condv10961 ← (do
                       let a0 ← (pure v)
@@ -14845,7 +14846,7 @@ mutual
                             let o ← (do
                               let r ← (pure n)
                               let a0 ← (pure sym)
-                              Clj.ARun.nsGetMappingV r a0)
+                              Clj.ARun.liftRun (VarGen.Namespace_getMapping (VarGen.javaCall 100) r [a0]))
                             do
                               let condv10987 ← (do
                                 let a0 ← (pure o)
@@ -14856,7 +14857,7 @@ mutual
                                 do
                                   let condv10989 ← (do
                                     let a0 ← (do
-                                      let r ← (Clj.externalV "unmodeled static field: clojure.lang.RT/ALLOW_UNRESOLVED_VARS")
+                                      let r ← (pure (Value.jobj "clojure.lang.Var" [("root", Value.bool false)]))
                                       pure Value.nil)
                                     pure (Value.bool (Clj.truthy a0)))
                                   let condb10990 ← Clj.asBool condv10989
@@ -14929,7 +14930,7 @@ mutual
                           var := (← (do
                             let r ← (pure ns)
                             let a0 ← (pure name)
-                            Clj.ARun.nsGetMappingV r a0))
+                            Clj.ARun.liftRun (VarGen.Namespace_findInternedVar (VarGen.javaCall 100) r [a0])))
                           pure ()
                       do
                         let condv11001 ← ((do
@@ -15070,7 +15071,7 @@ mutual
                       let o ← (do
                         let r ← (Clj.ARun.getCurrentNS)
                         let a0 ← (pure sym)
-                        Clj.ARun.nsGetMappingV r a0)
+                        Clj.ARun.liftRun (VarGen.Namespace_getMapping (VarGen.javaCall 100) r [a0]))
                       do
                         let condv11017 ← (do
                           let a0 ← (pure o)

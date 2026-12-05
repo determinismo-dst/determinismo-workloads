@@ -127,6 +127,10 @@ theorem countV_map_entry_two :
       .ok (.long 2) := by
   rfl
 
+theorem equiv_symbol_sym_jobj :
+    equiv (.sym "x") (symbolNew none "x") = true := by
+  rfl
+
 theorem equiv_map_entry_vector :
     equiv (.jobj "clojure.lang.MapEntry" [("_key", .kw "a"), ("_val", .long 1)])
       (.vec [.kw "a", .long 1]) = true := by
@@ -230,6 +234,7 @@ theorem world_push_bindings_lookup (w : World) (k : String) (b : Value)
 #print axioms assocV_map_replaces
 #print axioms keysV_empty_is_nil
 #print axioms countV_map_entry_two
+#print axioms equiv_symbol_sym_jobj
 #print axioms equiv_map_entry_vector
 #print axioms getV_map_entry_first
 #print axioms countV_pam_two

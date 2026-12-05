@@ -25,9 +25,11 @@ proof modules.
 - `ObjExpr.compile`, `ObjExpr.ctorTypes`, class/field/method recording, and method-body
   assembly;
 - 87/87 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
-  generated `Compiler.lookupVar`/`namespaceFor`/`registerVar`, and the compiled class's
+  generated `Compiler.lookupVar`/`namespaceFor`/`registerVar`, generated
+  `Namespace.getMapping`/`findInternedVar`, and the compiled class's
   class/field/method visit sequence read back with ASM `ClassReader`. The old hand
-  `lookupVarVWith` shortcut is gone; Namespace mapping state remains a World-backed primitive.
+  `lookupVarVWith` shortcut is gone; `Namespace.intern` still updates the World-backed mapping
+  primitive after the generated read paths.
 
 ### Code generation
 
@@ -43,7 +45,7 @@ proof modules.
 
 ### Proofs
 
-296 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+297 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |

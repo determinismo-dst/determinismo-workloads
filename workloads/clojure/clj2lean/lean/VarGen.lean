@@ -85,13 +85,15 @@ def Namespace__init_ (call : Value → String → List Value → Run Value) (thi
           Clj.jset this "name" v)
         do
           let _ ← (do
+            let r ← (Clj.jfield this "mappings")
             let a0 ← (pure (Value.mapv []))
-            pure Value.nil)
+            Clj.jset r "value" a0)
           do
             let _ ← (do
+              let r ← (Clj.jfield this "aliases")
               let a0 ← (do
                 pure (Value.mapv []))
-              pure Value.nil)
+              Clj.jset r "value" a0)
             pure this
 
 def Namespace_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
@@ -246,6 +248,65 @@ def Var_hasRoot (call : Value → String → List Value → Run Value) (this : V
       let b ← Clj.asBool x
       pure (Value.bool (!b))
 
+def Namespace_getMapping (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.Namespace/getMapping" args.length)
+  else
+    let name := args.getD 0 Value.nil
+    do
+      let r ← (do
+        let r ← (Clj.jfield this "mappings")
+        Clj.jfield r "value")
+      let a0 ← (pure name)
+      Clj.getV r a0
+
+def Namespace_findInternedVar (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.Namespace/findInternedVar" args.length)
+  else
+    let symbol := args.getD 0 Value.nil
+    do
+      let o ← (do
+        let r ← (do
+          let r ← (Clj.jfield this "mappings")
+          Clj.jfield r "value")
+        let a0 ← (pure symbol)
+        Clj.getV r a0)
+      do
+        let condv15 ← ((do
+          let andx11 ← ((do
+          let andx7 ← (do
+          let a0 ← (pure o)
+          let a1 ← (pure Value.nil)
+          pure (Value.bool ((!Clj.identicalV a0 a1))))
+          let andp8 ← Clj.asBool andx7
+          if andp8 then
+            (do
+              let andy9 ← (do
+          let x ← (pure o)
+          let b ← Clj.isInstance x "clojure.lang.Var"
+          pure (Value.bool b))
+              let andq10 ← Clj.asBool andy9
+              pure (Value.bool andq10))
+          else pure (Value.bool false)))
+          let andp12 ← Clj.asBool andx11
+          if andp12 then
+            (do
+              let andy13 ← (do
+          let a0 ← (do
+            let o ← (pure o)
+            Clj.jfield o "ns")
+          let a1 ← (pure this)
+          pure (Value.bool (Clj.identicalV a0 a1)))
+              let andq14 ← Clj.asBool andy13
+              pure (Value.bool andq14))
+          else pure (Value.bool false)))
+        let condb16 ← Clj.asBool condv15
+        if condb16 then
+          pure o
+        else
+          pure Value.nil
+
 def Namespace_toString (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then
     .error (.arity "clojure.lang.Namespace/toString" args.length)
@@ -285,6 +346,8 @@ partial def javaCallAt (call : Value → String → List Value → Run Value)
   | "clojure.lang.Var", "hasRoot" => some (Var_hasRoot call recv args)
   | "clojure.lang.Namespace", "toString" => some (Namespace_toString call recv args)
   | "clojure.lang.Namespace", "getName" => some (Namespace_getName call recv args)
+  | "clojure.lang.Namespace", "getMapping" => some (Namespace_getMapping call recv args)
+  | "clojure.lang.Namespace", "findInternedVar" => some (Namespace_findInternedVar call recv args)
   | "clojure.lang.Var", "setMeta" =>
       match args with
       | [m] => some (Clj.jset recv "_meta" m)

@@ -542,6 +542,16 @@ def equivFuel : Nat → Value → Value → Bool
             | none => false)
       | .closure x ex, .closure y ey =>
           x == y && ex.length == ey.length && (ex.zip ey).all (fun (a, b) => equivFuel n a b)
+      | .sym x, .jobj "clojure.lang.Symbol" fs =>
+          match fs.find? (fun (n, _) => n == "ns"),
+                fs.find? (fun (n, _) => n == "name") with
+          | some (_, .nil), some (_, .str y) => x == y
+          | _, _ => false
+      | .jobj "clojure.lang.Symbol" fs, .sym x =>
+          match fs.find? (fun (n, _) => n == "ns"),
+                fs.find? (fun (n, _) => n == "name") with
+          | some (_, .nil), some (_, .str y) => x == y
+          | _, _ => false
       | .jobj "clojure.lang.MapEntry" fs, .vec ys =>
           match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs) with
           | some (k, v) =>

@@ -47,7 +47,8 @@ SUITE = {
     "clojure.lang.Var": {"<init>/2", "<init>/3", "create/0", "create/1", "getRawRoot/0",
                          "get/0", "hasRoot/0", "isDynamic/0", "setDynamic/0", "setDynamic/1",
                          "toString/0"},
-    "clojure.lang.Namespace": {"<init>/1", "getName/0", "toString/0"},
+    "clojure.lang.Namespace": {"<init>/1", "getName/0", "toString/0",
+                                "getMapping/1", "findInternedVar/1"},
     "clojure.lang.LispReader.WrappingReader": {"<init>/1", "invoke/4"},
     "clojure.lang.LispReader.VectorReader": {"<init>/0", "invoke/4"},
     "clojure.lang.LispReader.ListReader": {"<init>/0", "invoke/4"},
@@ -402,6 +403,8 @@ class Multi:
             return 'pure (Value.jobj "clojure.lang.Var" [("root", Value.str "NO_SOURCE_FILE")])'
         if key == "clojure.lang.Compiler/SOURCE_PATH":
             return 'pure (Value.jobj "clojure.lang.Var" [("root", Value.str "NO_SOURCE_PATH")])' 
+        if key == "clojure.lang.RT/ALLOW_UNRESOLVED_VARS":
+            return 'pure (Value.jobj "clojure.lang.Var" [("root", Value.bool false)])'
         if key == "clojure.lang.Compiler/COMPILE_FILES":
             return "pure (Value.bool false)"
         if key in ("clojure.lang.Compiler/dynamicKey", "clojure.lang.Compiler/arglistsKey"):
@@ -667,7 +670,14 @@ class Multi:
                     '  | .sym "try" => TryExprParser_new call []',
                     '  | .sym "letfn*" => LetFnExprParser_new call []',
                     "  | _ => pure Value.nil"])
-            if owner in ("java.util.concurrent.atomic.AtomicReference", "java.util.concurrent.atomic.AtomicBoolean"):
+            if owner == "java.util.concurrent.atomic.AtomicReference":
+                tgt = self.expr(e.get("recv"), env, ci) if e.get("recv") else "pure this"
+                if name == "get" and len(args) == 0:
+                    return do_block([f"let r ← ({tgt})", 'Clj.jfield r "value"'])
+                if name == "set" and len(args) == 1:
+                    binds, names = self.bind_args(args, env, ci)
+                    return do_block([f"let r ← ({tgt})"] + binds + [f'Clj.jset r "value" {names[0]}'])
+            if owner == "java.util.concurrent.atomic.AtomicBoolean":
                 if name in ("set", "get"):
                     binds, names = self.bind_args(args, env, ci)
                     if name == "set":
@@ -755,7 +765,10 @@ class Multi:
                     'pure (if t == "long" || t == "double" || t == "int" || t == "boolean" || t == "char" || t == "float" || t == "short" || t == "byte" then Value.str op else (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE"))'])
             if owner == "clojure.lang.Namespace" and name in ("getMapping", "findInternedVar") and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
-                return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.nsGetMappingV r {names[0]}"])
+                if self.ns == "VarGen":
+                    return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.nsGetMappingV r {names[0]}"])
+                fn_name = "Namespace_getMapping" if name == "getMapping" else "Namespace_findInternedVar"
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.liftRun (VarGen.{fn_name} (VarGen.javaCall 100) r [{names[0]}])"])
             if owner == "clojure.lang.Namespace" and name == "intern" and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.namespaceInternV r {names[0]}"])
@@ -795,6 +808,12 @@ class Multi:
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.containsV r {names[0]}"])
             if name == "length" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "Clj.javaCountV r"])
+            if name == "valAt" and self.class_info((e.get("recv") or {}).get("type", "")) is None:
+                binds, names = self.bind_args(args, env, ci)
+                if len(names) == 1:
+                    return do_block([f"let r ← ({target})"] + binds + [f"Clj.getV r {names[0]}"])
+                if len(names) == 2:
+                    return do_block([f"let r ← ({target})"] + binds + [f"Clj.getOrV r {names[0]} {names[1]}"])
             if name == "assoc" and len(args) == 2 and self.class_info((e.get("recv") or {}).get("type", "")) is None:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.assocV r {names[0]} {names[1]}"])
@@ -1432,6 +1451,8 @@ class Multi:
 
     def emit(self):
         lines = ["import Clj"]
+        if self.ns == "CompilerAnalyzeGen":
+            lines += ["import VarGen"]
         if self.class_info("clojure.lang.Var") is not None or self.ns == "KeywordGen":
             lines += ["import UtilGen", "import SymbolGen"]
         lines += ["", "set_option linter.unusedVariables false", "",

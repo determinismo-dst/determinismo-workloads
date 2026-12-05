@@ -208,19 +208,6 @@ def ARun.pushBindingsV (m : Value) : ARun Value := do
   | none => pure ()
   pure .nil
 
-def ARun.addMacro (name : String) (expansion : Value) : ARun Value := do
-  let st ← get
-  let nsV := namespaceNew (symbolNew none st.currentNSName)
-  let symV := symbolNew none name
-  let v0 := varNew nsV symV
-  let v1 ← jset v0 "macro" (.bool true)
-  let v2 ← jset v1 "isPublic" (.bool true)
-  let v3 ← jset v2 "expansion" expansion
-  let v4 ← jset v3 "root" expansion
-  let key := st.currentNSName ++ "/" ++ name
-  set { st with world := { st.world with vars := wassoc st.world.vars key v4 } }
-  pure v4
-
 def ARun.getCurrentNS : ARun Value := do
   let st ← get
   match wfind? st.world.namespaces st.currentNSName with
@@ -230,6 +217,25 @@ def ARun.getCurrentNS : ARun Value := do
       set { st with world := { st.world with
         namespaces := st.world.namespaces ++ [(st.currentNSName, ns)] } }
       pure ns
+
+def ARun.addMacro (name : String) (expansion : Value) : ARun Value := do
+  let st ← get
+  let nsV := (← ARun.getCurrentNS)
+  let symV := symbolNew none name
+  let v0 := varNew nsV symV
+  let v1 ← jset v0 "macro" (.bool true)
+  let v2 ← jset v1 "isPublic" (.bool true)
+  let v3 ← jset v2 "expansion" expansion
+  let v4 ← jset v3 "root" expansion
+  let key := st.currentNSName ++ "/" ++ name
+  let map := namespaceMappings nsV
+  let map' ← Clj.assocV map symV v4
+  let cell ← jset nsV "mappings"
+    (.jobj "java.util.concurrent.atomic.AtomicReference" [("value", map')])
+  set { st with world := { st.world with
+    vars := wassoc st.world.vars key v4
+    namespaces := wassoc st.world.namespaces st.currentNSName cell } }
+  pure v4
 
 def ARun.nsGetMappingV (ns sym : Value) : ARun Value := do
   let st ← get
@@ -256,6 +262,13 @@ def ARun.namespaceInternV (ns sym : Value) : ARun Value := do
   let st ← get
   let symv := symValue sym
   let (v, w) ← Clj.namespaceIntern st.world ns symv
+  let map := namespaceMappings ns
+  let map' ← Clj.assocV map symv v
+  let cell ← Clj.jset ns "mappings"
+    (.jobj "java.util.concurrent.atomic.AtomicReference" [("value", map')])
+  let w := match nsKey? ns with
+    | some k => { w with namespaces := wassoc w.namespaces k cell }
+    | none => w
   set { st with world := w }
   pure v
 

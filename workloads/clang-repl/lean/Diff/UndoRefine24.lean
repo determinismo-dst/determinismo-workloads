@@ -14,7 +14,6 @@ theorem unhook_PtrLiveAt_other (w : World) (node prev next : Val)
     (hnext : loadOpt w node .ptr = some next)
     (hprevLive : PtrLiveAt w bP oP 8)
     (hnextLive : PtrLiveAt w bN oN 16)
-    (hbNe : bN ≠ bP)
     (b : Nat) (hbP : b ≠ bP) (hbN : b ≠ bN)
     (h : PtrLiveAt w b 0 32) :
     PtrLiveAt (Eval (unhook node) w).2 b 0 32 := by
@@ -28,6 +27,7 @@ theorem unhook_PtrLiveAt_other (w : World) (node prev next : Val)
       | .ptr 0 _ => False | .int _ => False | _ => True) := by
     rcases hnextLive with ⟨_, hb, _, _, _⟩; exact val_ptr_shape hb
   rcases hprevLive with ⟨blP, hbP, hblP, hliveP, hboundP⟩
+  have hnextLiveCopy := hnextLive
   rcases hnextLive with ⟨blN, hbN, hblN, hliveN, hboundN⟩
   have hprev' : loadOpt w (.ptr bNode ((oNode : Int) + 8)) .ptr = some (.ptr bP (oP : Int)) := by
     simpa [vAdd] using hprev
@@ -48,22 +48,21 @@ theorem unhook_PtrLiveAt_other (w : World) (node prev next : Val)
     rw [← hW1]
     exact store_ptr_ptrLiveAt w bP oP blP (.ptr bN (oN : Int)) b 0 32 hbP hblP hliveP
       (by omega) (by omega) h
-  have hblN1 : W1.mem[bN]? = some blN := by
-    dsimp [W1]
-    rw [Array.getElem?_setIfInBounds]
-    rw [if_neg (by omega : ¬ bP = bN)]
-    exact hblN
-  have hliveN1 : blN.live = true := hliveN
-  let W2 : World := { W1 with mem := W1.mem.set! bN ({ blN with cells := Cpp.setCellsGo blN.cells (oN + 8) ((List.range 8).map fun i => Cell.frag (.ptr bP (oP : Int)) i 8) } : Block) }
+  have hN1 : PtrLiveAt W1 bN oN 16 := by
+    rw [← hW1]
+    exact store_ptr_ptrLiveAt w bP oP blP (.ptr bN (oN : Int)) bN oN 16 hbP hblP hliveP
+      (by omega) (by omega) hnextLiveCopy
+  rcases hN1 with ⟨blN1, hbN1, hblN1, hliveN1, hboundN1⟩
+  let W2 : World := { W1 with mem := W1.mem.set! bN ({ blN1 with cells := Cpp.setCellsGo blN1.cells (oN + 8) ((List.range 8).map fun i => Cell.frag (.ptr bP (oP : Int)) i 8) } : Block) }
   have h2 : Eval (Cpp.store (.ptr bN ((oN + 8 : Nat) : Int)) .ptr (.ptr bP (oP : Int))) W1 =
       (.ok (), W2) := by
-    rw [eval_store_ptr_frags W1 bN (oN + 8) blN (.ptr bP (oP : Int)) hbN hblN1 hliveN1
+    rw [eval_store_ptr_frags W1 bN (oN + 8) blN1 (.ptr bP (oP : Int)) hbN1 hblN1 hliveN1
       (by omega) (by omega) hvP]
   have hW2 : (Eval (Cpp.store (.ptr bN ((oN + 8 : Nat) : Int)) .ptr (.ptr bP (oP : Int))) W1).2 =
       W2 := by rw [h2]
   have hlive2 : PtrLiveAt W2 b 0 32 := by
     rw [← hW2]
-    exact store_ptr_ptrLiveAt W1 bN (oN + 8) blN (.ptr bP (oP : Int)) b 0 32 hbN hblN1 hliveN1
+    exact store_ptr_ptrLiveAt W1 bN (oN + 8) blN1 (.ptr bP (oP : Int)) b 0 32 hbN1 hblN1 hliveN1
       (by omega) (by omega) hlive1
   rw [h1]
   dsimp only

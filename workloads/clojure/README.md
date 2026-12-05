@@ -32,8 +32,8 @@ translated code and the same cases on real Clojure and compares them.
   loops in the Java back end; the translated `Compiler.analyze` handles literals, empty
   collections, vectors, maps and sets through the real `VectorExpr`/`MapExpr`/`SetExpr` parsers,
   `Compiler.analyzeSeq` dispatches `quote` through `ConstantExpr.Parser` and `do` through
-  `BodyExpr.Parser`, and `InvokeExpr` handles keyword/vector/map/set invocation (25/25 against
-  the JVM).
+  `BodyExpr.Parser`, `InvokeExpr` handles keyword/vector/map/set invocation, and the local-frame
+  model plus `LocalBinding`/`BindingInit` are covered (30/30 against the JVM).
 - The first reader layer (`Clj/Reader.lean`) reads a 32-form corpus (strings, longs, symbols,
   keywords, lists, vectors, maps, sets, quote, deref, comments/discard) and agrees with
   `clojure.lang.LispReader` on all 22; syntax quote, regex, characters and I/O are not modelled

@@ -452,7 +452,7 @@ def InvokeExpr__init_ (call : Value → String → List Value → Run Value) (th
                                                           let o ← (pure mmapVal)
                                                           Clj.jfield o "sym")
                                                         call r "toString" [])
-                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler/munge")
+                                                      pure a0)
                                                     do
                                                       let methods ← (do
                                                         let a0 ← (Clj.jfield this "protocolOn")
@@ -725,6 +725,78 @@ def InvokeExpr_new (call : Value → String → List Value → Run Value) (args 
   | 7 => InvokeExpr__init_ call this args
   | _ => pure this
 
+def LocalBinding__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 6 then
+    .error (.arity "clojure.lang.Compiler.LocalBinding/<init>" args.length)
+  else
+    let num := args.getD 0 Value.nil
+    let sym := args.getD 1 Value.nil
+    let tag := args.getD 2 Value.nil
+    let init := args.getD 3 Value.nil
+    let isArg := args.getD 4 Value.nil
+    let clearPathRoot := args.getD 5 Value.nil
+    do
+      let this ← (pure this)
+      do
+        let c ← ((do
+          let x ← (do
+          let a0 ← (pure Value.nil)
+          let a1 ← (pure Value.nil)
+          pure (Value.bool ((!Clj.identicalV a0 a1))))
+          let p ← Clj.asBool x
+          if p then
+            (do
+              let y ← (do
+          let a0 ← (pure tag)
+          let a1 ← (pure Value.nil)
+          pure (Value.bool ((!Clj.identicalV a0 a1))))
+              let q ← Clj.asBool y
+              pure (Value.bool q))
+          else pure (Value.bool false)))
+        let b ← Clj.asBool c
+        if b then
+          Clj.externalV "Java throw at line None"
+        else
+          do
+            let this ← (do
+              let v ← (pure num)
+              Clj.jset this "idx" v)
+            do
+              let this ← (do
+                let v ← (pure sym)
+                Clj.jset this "sym" v)
+              do
+                let this ← (do
+                  let v ← (pure tag)
+                  Clj.jset this "tag" v)
+                do
+                  let this ← (do
+                    let v ← (pure init)
+                    Clj.jset this "init" v)
+                  do
+                    let this ← (do
+                      let v ← (pure isArg)
+                      Clj.jset this "isArg" v)
+                    do
+                      let this ← (do
+                        let v ← (pure clearPathRoot)
+                        Clj.jset this "clearPathRoot" v)
+                      do
+                        let this ← (do
+                          let v ← (do
+                            let a0 ← (do
+                              let o ← (pure sym)
+                              Clj.jfield o "name")
+                            pure a0)
+                          Clj.jset this "name" v)
+                        pure this
+
+def LocalBinding_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  let this := Value.jobj "clojure.lang.Compiler.LocalBinding" [("sym", Value.nil), ("tag", Value.nil), ("init", Value.nil), ("idx", Value.long 0), ("name", Value.nil), ("isArg", Value.bool false), ("clearPathRoot", Value.nil), ("canBeCleared", Value.bool false), ("recurMistmatch", Value.bool false), ("used", Value.bool false), ("hjc", Value.nil), ("jc", Value.nil)]
+  match args.length with
+  | 6 => LocalBinding__init_ call this args
+  | _ => pure this
+
 def BodyExprParser__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then
     .error (.arity "clojure.lang.Compiler.BodyExpr.Parser/<init>" args.length)
@@ -756,6 +828,30 @@ def BodyExpr_new (call : Value → String → List Value → Run Value) (args : 
   let this := Value.jobj "clojure.lang.Compiler.BodyExpr" [("exprs", Value.nil)]
   match args.length with
   | 1 => BodyExpr__init_ call this args
+  | _ => pure this
+
+def BindingInit__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 2 then
+    .error (.arity "clojure.lang.Compiler.BindingInit/<init>" args.length)
+  else
+    let binding := args.getD 0 Value.nil
+    let init := args.getD 1 Value.nil
+    do
+      let this ← (pure this)
+      do
+        let this ← (do
+          let v ← (pure binding)
+          Clj.jset this "binding" v)
+        do
+          let this ← (do
+            let v ← (pure init)
+            Clj.jset this "init" v)
+          pure this
+
+def BindingInit_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  let this := Value.jobj "clojure.lang.Compiler.BindingInit" [("binding", Value.nil), ("init", Value.nil)]
+  match args.length with
+  | 2 => BindingInit__init_ call this args
   | _ => pure this
 
 def Compiler_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
@@ -9957,6 +10053,16 @@ mutual
                     pure ()
                 idx1 := idx1 + 1
           pure ret
+  partial def BindingInit_binding (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+    if args.length != 0 then
+      .error (.arity "clojure.lang.Compiler.BindingInit/binding" args.length)
+    else
+      Clj.jfield this "binding"
+  partial def BindingInit_init (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+    if args.length != 0 then
+      .error (.arity "clojure.lang.Compiler.BindingInit/init" args.length)
+    else
+      Clj.jfield this "init"
   partial def Compiler_analyze_3 (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
     if args.length != 3 then
       .error (.arity "clojure.lang.Compiler/analyze" args.length)
@@ -11394,6 +11500,8 @@ partial def javaCallAt (call : Value → String → List Value → Run Value)
   | "clojure.lang.Compiler.InvokeExpr", "eval" => some (InvokeExpr_eval call recv args)
   | "clojure.lang.Compiler.BodyExpr", "eval" => some (BodyExpr_eval call recv args)
   | "clojure.lang.Compiler.BodyExpr.Parser", "parse" => some (BodyExprParser_parse call recv args)
+  | "clojure.lang.Compiler.BindingInit", "binding" => some (BindingInit_binding call recv args)
+  | "clojure.lang.Compiler.BindingInit", "init" => some (BindingInit_init call recv args)
   | _, _ =>
       match superOf cls with
       | some s => javaCallAt call s recv name args

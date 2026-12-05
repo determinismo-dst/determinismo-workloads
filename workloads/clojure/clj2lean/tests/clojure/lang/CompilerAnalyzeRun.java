@@ -42,5 +42,13 @@ public final class CompilerAnalyzeRun {
         analyze("invoke-vector", "([1 2] 0)");
         analyze("invoke-map", "({:a 1} :a)");
         analyze("invoke-set", "(#{1 2} 1)");
+        Compiler.LocalBinding lb = new Compiler.LocalBinding(
+                0, Symbol.intern("x"), null, new Compiler.NumberExpr(1L), true, null);
+        row("local-binding-name", lb.name);
+        row("local-binding-idx", lb.idx);
+        row("local-binding-isarg", lb.isArg);
+        Compiler.BindingInit bi = new Compiler.BindingInit(lb, new Compiler.NumberExpr(1L));
+        row("binding-init-binding-name", bi.binding().name);
+        row("binding-init-init-eval", bi.init().eval());
     }
 }

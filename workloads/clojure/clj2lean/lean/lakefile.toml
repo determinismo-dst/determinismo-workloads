@@ -111,3 +111,7 @@ root = "MainCompilerAnalyzer"
 [[lean_exe]]
 name = "compiler-analyze-model"
 root = "MainCompilerAnalyze"
+
+[[lean_exe]]
+name = "compiler-state-model"
+root = "MainCompilerState"

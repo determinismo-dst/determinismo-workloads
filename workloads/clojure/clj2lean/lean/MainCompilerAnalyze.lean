@@ -12,6 +12,10 @@ def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with
   | .ok v => f v
   | .error e => .error e
 
+def valOf (r : Run Value) : Value := match r with
+  | .ok v => v
+  | .error _ => Value.nil
+
 def formOf (s : String) : Run Value := match Clj.readString s with
   | .ok v => pure v
   | .error e => .error e
@@ -48,3 +52,12 @@ def main : IO Unit := do
   row "invoke-vector" (bindV (formOf "([1 2] 0)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
   row "invoke-map" (bindV (formOf "({:a 1} :a)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
   row "invoke-set" (bindV (formOf "(#{1 2} 1)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
+  let sym := Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "x")]
+  let num := valOf (CompilerAnalyzeGen.NumberExpr_new call [Value.long 1])
+  let lbr := CompilerAnalyzeGen.LocalBinding_new call [Value.long 0, sym, Value.nil, num, Value.bool true, Value.nil]
+  row "local-binding-name" (bindV lbr (fun lb => Clj.jfield lb "name"))
+  row "local-binding-idx" (bindV lbr (fun lb => Clj.jfield lb "idx"))
+  row "local-binding-isarg" (bindV lbr (fun lb => Clj.jfield lb "isArg"))
+  let bir := bindV lbr (fun lb => CompilerAnalyzeGen.BindingInit_new call [lb, num])
+  row "binding-init-binding-name" (bindV bir (fun bi => bindV (call bi "binding" []) (fun lb => Clj.jfield lb "name")))
+  row "binding-init-init-eval" (bindV bir (fun bi => bindV (call bi "init" []) (fun e => call e "eval" [])))

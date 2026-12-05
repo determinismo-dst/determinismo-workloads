@@ -487,6 +487,68 @@ theorem loadVal_ptr_frags (v : Val)
   | undef => simp [loadVal]
   | unit => simp [loadVal]
 
+/-! ## A successful pointer store and the load that follows it -/
+
+/-- The state after storing a non-offset pointer: the destination block's cells are the fragment
+list of the value. -/
+theorem eval_store_ptr_frags (w : World) (b off : Nat) (bl : Block) (v : Val)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ (off : Int)) (hbound : off + 8 ≤ bl.cells.size)
+    (hv : (match v with | .ptr 0 _ => False | .int _ => False | _ => True)) :
+    Eval (Cpp.store (.ptr b (off : Int)) .ptr v) w =
+      (.ok (), { w with mem := w.mem.set! b (show Block from
+        { bl with cells := Cpp.setCellsGo bl.cells off ((List.range 8).map fun i => Cell.frag v i 8) }) }) := by
+  simp only [Cpp.store, Ty.size]
+  rw [eval_bind]
+  rw [eval_block_success w b (off : Int) bl 8 "store" hb hbl hlive hoff (by simpa using hbound)]
+  cases v with
+  | ptr b' off' =>
+    cases b' with
+    | zero => simp at hv
+    | succ b' => simp [eval_setCells, hbl]
+  | int n => simp at hv
+  | fn name => simp [eval_setCells, hbl]
+  | vt cls => simp [eval_setCells, hbl]
+  | flt f => simp [eval_setCells, hbl]
+  | undef => simp [eval_setCells, hbl]
+  | unit => simp [eval_setCells, hbl]
+
+/-- Reading a block whose cells were just written by `setCells` returns the written cell list. -/
+theorem loadOpt_setCells (w : World) (b off : Nat) (bl : Block) (cs : List Cell)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hlen : cs.length = 8) (hbound : off + 8 ≤ bl.cells.size) :
+    loadOpt { w with mem := w.mem.set! b { bl with cells := Cpp.setCellsGo bl.cells off cs } }
+      (.ptr b off) .ptr = loadVal .ptr cs := by
+  have hlt : b < w.mem.size := by
+    rcases Array.getElem?_eq_some_iff.mp hbl with ⟨h, _⟩; exact h
+  have hget : (w.mem.set! b { bl with cells := Cpp.setCellsGo bl.cells off cs })[b]? =
+      some { bl with cells := Cpp.setCellsGo bl.cells off cs } := by
+    rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+    simp [hlt]
+  have hsize : (Cpp.setCellsGo bl.cells off cs).size = bl.cells.size :=
+    setCellsGo_size bl.cells off cs
+  simp only [loadOpt]
+  rw [dif_neg hb]
+  simp only [hget]
+  rw [dif_neg (by simp [hlive])]
+  rw [dif_neg (by rw [hsize]; simp only [Ty.size]; omega)]
+  simp only [Ty.size, Int.toNat_natCast]
+  have hext : (Cpp.setCellsGo bl.cells off cs).extract off (off + 8) = cs.toArray := by
+    simpa [hlen] using setCellsGo_extract bl.cells off cs (by simpa [hlen] using hbound)
+  rw [hext, List.toList_toArray]
+
+/-- **A non-offset pointer store, read back at the same address, returns the stored pointer.**
+This is the `ListRep` link lemma: header/node `next` and `prev` are exactly these stores. -/
+theorem loadOpt_store_ptr_frags (w : World) (b off : Nat) (bl : Block) (v : Val)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ (off : Int)) (hbound : off + 8 ≤ bl.cells.size)
+    (hv : (match v with | .ptr 0 _ => False | .int _ => False | _ => True)) :
+    loadOpt (Eval (Cpp.store (.ptr b (off : Int)) .ptr v) w).2 (.ptr b (off : Int)) .ptr = some v := by
+  rw [eval_store_ptr_frags w b off bl v hb hbl hlive hoff hbound hv]
+  have hlen : ((List.range 8).map fun i => Cell.frag v i 8).length = 8 := by simp
+  rw [loadOpt_setCells w b off bl _ hb hbl hlive hlen hbound]
+  exact loadVal_ptr_frags v hv
+
 /-! ## Axiom check -/
 
 #print axioms eval_load_int_of_loadOpt
@@ -495,5 +557,7 @@ theorem loadVal_ptr_frags (v : Val)
 #print axioms ListRep.last_next
 #print axioms ListRep.size_eq
 #print axioms undoN_append_last
+#print axioms setCellsGo_extract
+#print axioms loadOpt_store_ptr_frags
 
 end Diff

@@ -304,6 +304,38 @@ CASES = [
         "expected": "the invalid top-level return is diagnosed and the next input prints `(int) 1`",
     },
     {
+        "name": "braced-return-falls-through",
+        "theorem": "ClangRepl.TopLevelReturn.braced_return_does_not_return",
+        "doc": "A braced top-level `{ ... }` is a usable CompoundStmt, so CodeGen does not crash, "
+               "but its `return` is silently ignored: `{ printf(AAA); return 0; printf(BBB); }` "
+               "prints both, and a statement after the compound also runs. The control puts the "
+               "same code in a real function, where the return stops at AAA.",
+        "lines": ['extern "C" int printf(const char *, ...);',
+                  '{ printf("AAA\\n"); return 0; printf("BBB\\n"); }', "1"],
+        "control": ['extern "C" int printf(const char *, ...);',
+                    'void f(){ printf("AAA\\n"); return; printf("BBB\\n"); }', 'f();', "1"],
+        "expect": lambda out, err, rc: rc == 0 and ("AAA" not in out or ("AAA" in out and "BBB" not in out)),
+        "control_expect": lambda out, err, rc: rc == 0 and "AAA" in out and "BBB" not in out
+                    and "(int) 1" in out,
+        "expected": "either the return is rejected, or it stops before `BBB`; a silent fall-through is not acceptable",
+    },
+    {
+        "name": "namespace-expression-statement-crashes",
+        "theorem": "ClangRepl.NamespaceRecovery.ns_stmt_crashes",
+        "doc": "`namespace N { 42; }` is invalid C++ (a namespace body takes declarations), but "
+               "the parser tries the top-level-statement path for `42;`. Its finish hook "
+               "`ActOnFinishTopLevelStmtDecl` pops the namespace's DeclContext; the parser then "
+               "retries the same token as a declaration and `HandleDeclarator` calls "
+               "`forRedeclarationInCurContext()` with `CurContext == nullptr`: SIGSEGV, with no "
+               "diagnostic. Without the semicolon the parser diagnoses and recovers; a real "
+               "declaration works.",
+        "lines": ["namespace N { 42; }", "1"],
+        "control": ["namespace N { 42 }", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the invalid namespace statement is diagnosed and the next input prints `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

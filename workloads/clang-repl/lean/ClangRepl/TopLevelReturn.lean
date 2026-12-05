@@ -122,6 +122,71 @@ theorem invalid_crashes (r : StmtResult) (h : r = .invalid) :
   subst h
   rfl
 
+/-! ## The braced case: accepted but the `return` is ignored
+
+`{ return 0; }` is a usable `CompoundStmt`, so `Statement` is non-null and CodeGen does not
+crash. The inner `ReturnStmt` is not executed as a return, however: the real binary printed
+both `a` and `b` for `{ write(2,"a\n",2); return 0; write(2,"b\n",2); }`, and the statement
+after the compound also ran. The model below makes that execution contrast explicit. -/
+
+/-- A statement in the execution model. -/
+inductive ExecStmt where
+  | write (s : String)
+  | ret
+  | compound (ss : List ExecStmt)
+  deriving Repr
+
+/-- A function body either falls off the end (`normal`) or returns (`returned`). -/
+inductive Outcome where
+  | normal (out : List String)
+  | returned (out : List String)
+  deriving Repr, DecidableEq
+
+/-- Execute a function body: `ret` stops the sequence and reports `returned`. -/
+def runFunction (acc : List String) : List ExecStmt → Outcome
+  | [] => .normal acc
+  | .write s :: rest => runFunction (acc ++ [s]) rest
+  | .ret :: _ => .returned acc
+  | .compound ss :: rest =>
+    match runFunction acc ss with
+    | .returned out => .returned out
+    | .normal out => runFunction out rest
+
+/-- Execute top-level statements: a `ret` inside a (braced) compound is silently skipped and
+execution falls through, as the real binary does. A bare top-level `ret` never reaches here: it
+crashes in CodeGen (`top_return_crashes`). -/
+def runTop (acc : List String) : List ExecStmt → List String
+  | [] => acc
+  | .write s :: rest => runTop (acc ++ [s]) rest
+  | .ret :: rest => runTop acc rest
+  | .compound ss :: rest => runTop (runTop acc ss) rest
+
+/-- `{ a; return 0; b; }` prints both `a` and `b`: the braced return is ignored. -/
+theorem braced_return_does_not_return :
+    runTop [] [.compound [.write "a", .ret, .write "b"]] = ["a", "b"] := by
+  simp [runTop]
+
+/-- The statement after the braced return's compound also runs. -/
+theorem braced_return_does_not_stop_next :
+    runTop [] [.compound [.ret], .write "after"] = ["after"] := by
+  simp [runTop]
+
+/-- The same fall-through inside the compound after an `if (1) return;`-shaped body. -/
+theorem braced_if_return_falls_through :
+    runTop [] [.compound [.ret, .write "b"]] = ["b"] := by
+  simp [runTop]
+
+/-- A real function return stops: `{ a; return; b; }` inside a function prints only `a`. -/
+theorem function_return_stops :
+    runFunction [] [.write "a", .ret, .write "b"] = .returned ["a"] := by
+  simp [runFunction]
+
+/-- A return inside a nested compound also stops the whole function. -/
+theorem function_return_stops_nested :
+    runFunction [] [.write "a", .compound [.ret, .write "b"], .write "c"] =
+      .returned ["a"] := by
+  simp [runFunction]
+
 /-- The driver hands `return 0;` to `ParseAndExecute`. -/
 theorem return_line_action :
     ClangRepl.step [] "return 0;".toList = .act (.parseAndExecute "return 0;".toList) := by

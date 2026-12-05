@@ -209,8 +209,10 @@ local destructor is skipped the same way.
   `ActOnNullStmt` is assigned to the local `R` afterwards, never to `TLSD`. CodeGen's
   `EmitTopLevelStmt` calls `D->getBeginLoc()` → `TopLevelStmtDecl::getSourceRange()` →
   `Statement->getEndLoc()` with `Statement == nullptr` → SIGSEGV. `if (0) return 0;` crashes
-  too, even though the return is unreachable; a braced `{ return 0; }` is a usable
-  `CompoundStmt` and does not crash. Control: `int f(){ return 0; } f()` works.
+  too, even though the return is unreachable. A braced `{ return 0; }` is a usable
+  `CompoundStmt`, so it does not crash, but its `return` is silently ignored:
+  `{ printf("AAA\n"); return 0; printf("BBB\n"); }` prints both AAA and BBB, and a statement
+  after the compound also runs. Control: `int f(){ ... return; ... } f()` stops at the return.
 
 ```
 return 0;
@@ -220,6 +222,25 @@ return 0;
 Seen: SIGSEGV (exit -11; stack in `TopLevelStmtDecl::getSourceRange` from
 `CodeGenModule::EmitTopLevelStmt`), no stdout. Expected: a diagnostic and `(int) 1`.
 Control: `(int) 0`, `(int) 1`.
+
+- [ ] **C29: an expression statement inside a namespace body crashes the REPL**
+  `namespace N { 42; }` is invalid C++ (a namespace body takes declarations), but the parser
+  takes the top-level-statement path for `42;`. Its finish hook
+  `ActOnFinishTopLevelStmtDecl` pops the DeclContext the namespace installed; the parser then
+  retries the same token as a declaration, and `HandleDeclarator` calls
+  `forRedeclarationInCurContext()` with `CurContext == nullptr`: SIGSEGV, with no diagnostic.
+  The semicolon is essential: `namespace N { 42 }` is diagnosed and recovers, and
+  `namespace N { int x = 1; }` works. The same crash occurs for `1 + 1;`, `"x";`, an anonymous
+  namespace, a nested namespace, and `extern "C" { 42; }`.
+
+```
+namespace N { 42; }
+1
+```
+
+Seen: SIGSEGV (exit -11; stack in `Sema::forRedeclarationInCurContext` from
+`Sema::HandleDeclarator`), no diagnostic, no stdout. Expected: a diagnostic and `(int) 1`.
+Control: `namespace N { 42 }` → diagnostic, then `(int) 1`, exit 0.
 
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on

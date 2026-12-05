@@ -254,3 +254,13 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.TopLevelReturn.invalid_crashes
 #print axioms ClangRepl.TopLevelReturn.return_line_action
 #print axioms ClangRepl.TopLevelReturn.unreachable_return_line_action
+#print axioms ClangRepl.TopLevelReturn.braced_return_does_not_return
+#print axioms ClangRepl.TopLevelReturn.braced_return_does_not_stop_next
+#print axioms ClangRepl.TopLevelReturn.braced_if_return_falls_through
+#print axioms ClangRepl.TopLevelReturn.function_return_stops
+#print axioms ClangRepl.TopLevelReturn.function_return_stops_nested
+#print axioms ClangRepl.NamespaceRecovery.ns_stmt_crashes
+#print axioms ClangRepl.NamespaceRecovery.ns_stmt_no_semi_recovers
+#print axioms ClangRepl.NamespaceRecovery.ns_decl_ok
+#print axioms ClangRepl.NamespaceRecovery.stmt_has_no_context
+#print axioms ClangRepl.NamespaceRecovery.ns_stmt_line_action

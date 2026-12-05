@@ -8,3 +8,4 @@ import ClangRepl.Props
 import ClangRepl.RuntimeProps
 import ClangRepl.BraceHang
 import ClangRepl.TopLevelReturn
+import ClangRepl.NamespaceRecovery

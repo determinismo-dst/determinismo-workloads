@@ -53,6 +53,8 @@ inductive PV where
   | wideChar (kind : Nat)
   /-- A scalar `__int128`/`unsigned __int128`; also absent from the switch. -/
   | int128
+  /-- A scalar `__fp16`; also absent from the switch. -/
+  | fp16
   /-- A `char` array, all its elements. -/
   | charArray (elems : List Char)
   /-- Any other pointer or object: its address. -/
@@ -130,6 +132,7 @@ def dataToString : PV → Printed
   -- `llvm_unreachable("unknown type kind!")`.
   | .wideChar _ => .crash
   | .int128 => .crash
+  | .fp16 => .crash
   | .charPtr p => charPtrToString p
   | .charArray es =>
     -- 194-199: a `char` array whose last element is '\0' is printed as the C string at its start.
@@ -149,6 +152,11 @@ def print (ty : String) (v : PV) : Printed :=
     | .crash => .crash
 
 /-! ## Theorems -/
+
+/-- **A scalar `__fp16` aborts the REPL** for the same missing-switch-case reason (C15). -/
+theorem print_fp16_crash :
+    print "__fp16" .fp16 = .crash := by
+  decide
 
 /-- **A scalar `__int128`/`unsigned __int128` aborts the REPL** for the same missing-switch-case
 reason (C15). -/

@@ -63,8 +63,8 @@ wchar_t w = 65; w
 ```
 
 Seen: crash (SIGTRAP, no output). Expected: the `wchar_t` value, then `(int) 1`. `char16_t`,
-`char32_t`, `__int128` and `unsigned __int128` are the same (the switch also has no `Int128`
-case). Control: `wchar_t w = 65; (int)w` → `(int) 65`, then `(int) 1`; for `__int128`,
+`char32_t`, `__int128`, `unsigned __int128` and `__fp16` are the same (the switch also has no
+`Int128` or `Half` case). Control: `wchar_t w = 65; (int)w` → `(int) 65`, then `(int) 1`; for `__int128`,
 `(__int128)x = 1; (long long)x` → `(long long) 1`.
 
 - [ ] **C16: an immediately invoked global-scope lambda crashes CodeGen's mangler**

@@ -121,6 +121,17 @@ CASES = [
         "expected": "a `char16_t` value prints, then `(int) 1`",
     },
     {
+        "name": "fp16-print-crashes",
+        "theorem": "ClangRepl.Print.print_fp16_crash",
+        "doc": "Same SetValueNoAlloc switch: `__fp16` has no case and hits "
+               "llvm_unreachable(\"unknown type kind!\"); `(float)h` goes through a supported type.",
+        "lines": ["__fp16 h = 1; h", "1"],
+        "control": ["__fp16 h = 1; (float)h", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(float) 1.0f" in out and "(int) 1" in out,
+        "expected": "an `__fp16` value prints, then `(int) 1`",
+    },
+    {
         "name": "int128-print-crashes",
         "theorem": "ClangRepl.Print.print_int128_crash",
         "doc": "Same SetValueNoAlloc switch: `__int128`/`unsigned __int128` have no case and hit "

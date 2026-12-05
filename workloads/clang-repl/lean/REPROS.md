@@ -126,6 +126,26 @@ usleep(100000);
 Seen: `g=` printed at `spin`'s address, then SIGSEGV (exit -11/139). Expected: the running thread
 is stopped or its PTU kept alive, so the new PTU cannot replace its code.
 
+- [ ] **C24: a function pointer in a surviving global runs reused code after `%undo`**
+  `gp` is a global `void *` in a surviving PTU; a setter stores `f`'s address, then `f` is defined
+  and the setter called in the same last PTU. `%undo` removes that PTU but leaves `gp`, and the old
+  code stays mapped, so an immediate call still returns 42. If a later PTU reuses the address, the
+  stale pointer silently runs the new code: `1` makes it return garbage (e.g. 1124230416), and
+  defining `g` there SIGILLs. No diagnostic is produced.
+
+```
+extern "C" int printf(const char *, ...); int f(); void *gp; void setgp();
+void setgp(){ gp = (void*)f; }
+int f(){ printf("F called\n"); return 42; } setgp();
+%undo
+1
+((int(*)())gp)()
+```
+
+Seen: `(int) 1`, then `(int) 1124230416` (address-reused code), exit 0. Expected: `(int) 42`, or
+a diagnostic instead of silently executing the wrong code. Control (no `%undo`): `(int) 42` and
+`F called`.
+
 - [ ] **C25: `_BitInt(N)` values print as addresses, not numbers**
   `_BitInt(N)` is a builtin integer, but `ValueDataToString` falls through to the object/address
   branch: `_BitInt(17) x = 1; x` prints `(_BitInt(17)) @0x...` (a stack address), even when the

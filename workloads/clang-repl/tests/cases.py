@@ -186,6 +186,27 @@ CASES = [
         "expected": "the REPL survives undo and prints `(int) 1`",
     },
     {
+        "name": "undo-function-pointer-runs-reused-code",
+        "theorem": "ClangRepl.RuntimeProps.c24_reuse_garbage",
+        "doc": "A global `void *gp` captures `f`'s address via a setter function, then `f` is "
+               "defined and the setter called in the same last PTU. `%undo` removes that PTU but "
+               "leaves `gp`; the old code stays mapped, so an immediate call still returns 42. "
+               "After a later PTU (`1`) reuses the address, `gp()` silently runs the new code and "
+               "returns garbage (e.g. 788867344), with no diagnostic; defining `g` there instead "
+               "SIGILLs. Control without `%undo` returns 42 and prints `F called`.",
+        "lines": ['extern "C" int printf(const char *, ...); int f(); void *gp; void setgp();',
+                  'void setgp(){ gp = (void*)f; }',
+                  'int f(){ printf("F called\\n"); return 42; } setgp();',
+                  '%undo', '1', '((int(*)())gp)()'],
+        "control": ['extern "C" int printf(const char *, ...); int f(); void *gp; void setgp();',
+                    'void setgp(){ gp = (void*)f; }',
+                    'int f(){ printf("F called\\n"); return 42; } setgp();',
+                    '((int(*)())gp)()', '1'],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 42" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 42" in out,
+        "expected": "`gp()` returns 42 after undo (or a diagnostic instead of wrong code)",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

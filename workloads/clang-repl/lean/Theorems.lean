@@ -228,3 +228,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Print.print_bitInt_one
 #print axioms ClangRepl.Print.print_bitInt_cast
 #print axioms ClangRepl.Print.bitInt_prints_address
+#print axioms ClangRepl.RuntimeProps.c24_undo_keeps_code
+#print axioms ClangRepl.RuntimeProps.c24_reuse_garbage
+#print axioms ClangRepl.RuntimeProps.c24_reuse_crash

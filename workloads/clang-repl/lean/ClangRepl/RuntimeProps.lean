@@ -308,4 +308,37 @@ theorem c23_same_address : JitThread.start.undo.reuse.slotAddr = JitThread.start
 /-- After reuse the running thread executes the new PTU's `g`, not its own `spin`. -/
 theorem c23_reuse_swaps_running_code : JitThread.start.undo.reuse.next = some .g := rfl
 
+/-! ## C24: a surviving global function pointer across `undo` -/
+
+/-- What is at the address a user-held function pointer points to. -/
+inductive FnCode where
+  | oldFunction (n : Nat)
+  | newCode (n : Nat)
+  | unmapped
+  deriving Repr, DecidableEq
+
+/-- A global `void*` holding a function address. `undo` removes the defining PTU but does not
+change the pointer; a later PTU can place different code at that address. -/
+structure FnPtr where
+  code : FnCode := .oldFunction 42
+  deriving Repr, DecidableEq
+
+def FnPtr.undo (p : FnPtr) : FnPtr := p
+
+def FnPtr.reuse (p : FnPtr) (c : FnCode) : FnPtr := { p with code := c }
+
+def FnPtr.call (p : FnPtr) : FnCode := p.code
+
+/-- Immediately after `undo` the old code is still mapped and the call still returns 42. -/
+theorem c24_undo_keeps_code :
+    (FnPtr.undo {}).call = .oldFunction 42 := rfl
+
+/-- A later PTU that reuses the address silently runs the new code. -/
+theorem c24_reuse_garbage :
+    ((FnPtr.undo {}).reuse (.newCode 788867344)).call = .newCode 788867344 := rfl
+
+/-- If the reused code is not call-compatible, the call crashes. -/
+theorem c24_reuse_crash :
+    ((FnPtr.undo {}).reuse .unmapped).call = .unmapped := rfl
+
 end ClangRepl.RuntimeProps

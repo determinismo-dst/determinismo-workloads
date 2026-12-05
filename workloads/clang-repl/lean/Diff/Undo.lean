@@ -94,10 +94,8 @@ def buildNodes (lst prev : Val) : List Val → M Built
       store (← ptrAdd node 0) .ptr tail.first
       store (← ptrAdd node 8) .ptr prev
       store (← ptrAdd node 16) .ptr t
-      if tail.nodes.isEmpty then
-        store (← ptrAdd lst 8) .ptr node
-      else
-        store (← ptrAdd tail.first 8) .ptr node
+      -- tail.first is `lst` when the tail is empty, so this sets the header's prev too
+      store (← ptrAdd tail.first 8) .ptr node
       store (← ptrAdd prev 0) .ptr node
       pure ⟨node, if tail.nodes.isEmpty then node else tail.last, node :: tail.nodes⟩
 

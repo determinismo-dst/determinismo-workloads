@@ -185,3 +185,4 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.readList_spine
 #print axioms Diff.buildList_readList
 #print axioms Diff.unhook_singleton
+#print axioms Diff.unhook_single

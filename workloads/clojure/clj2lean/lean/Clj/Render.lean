@@ -29,11 +29,18 @@ def charText (n : Int) : String :=
       if 33 <= n && n <= 126 then "\\" ++ c.toString
       else "\\u" ++ String.ofList (Nat.toDigits 16 n.toNat)
 
+def renderDouble (f : Float) : String :=
+  let s := toString f
+  if !s.toList.any (fun c => c == '.') then s
+  else
+    let stripped := String.ofList ((s.toList.reverse.dropWhile (fun c => c == '0')).reverse)
+    if stripped.endsWith "." then stripped ++ "0" else stripped
+
 partial def render : Value → String
   | .nil => "nil"
   | .bool b => if b then "true" else "false"
   | .long n => toString n
-  | .double f => toString f
+  | .double f => renderDouble f
   | .str s => "\"" ++ escapeString s ++ "\""
   | .kw k => ":" ++ k
   | .sym s => s

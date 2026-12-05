@@ -1,0 +1,37 @@
+package clojure.lang;
+
+/** The JVM side of the mechanically translated Compiler.analyze literal/collection paths. */
+public final class CompilerAnalyzeRun {
+    static void row(String label, Object v) {
+        System.out.println(label + " => " + RT.printString(v));
+    }
+
+    static void analyze(String label, String source) {
+        try {
+            Object form = RT.readString(source);
+            Compiler.Expr expr = Compiler.analyze(Compiler.C.EVAL, form);
+            row(label, expr.eval());
+        } catch (Throwable t) {
+            System.out.println(label + " => ERR");
+        }
+    }
+
+    public static void main(String[] args) {
+        analyze("nil", "nil");
+        analyze("true", "true");
+        analyze("false", "false");
+        analyze("long", "42");
+        analyze("double", "3.5");
+        analyze("string", "\"hi\"");
+        analyze("keyword", ":kw");
+        analyze("empty-list", "()");
+        analyze("empty-vector", "[]");
+        analyze("empty-map", "{}");
+        analyze("empty-set", "#{}");
+        analyze("vector", "[1 2]");
+        analyze("map", "{:a 1}");
+        analyze("set", "#{1 2}");
+        analyze("nested-vector", "[[1] 2]");
+        analyze("nested-map", "{:a [1] :b 2}");
+    }
+}

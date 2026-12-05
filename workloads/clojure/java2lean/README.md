@@ -136,6 +136,13 @@ mutable-local support were added for the collection/body evals. `tests/compiler_
 instantiates the real package-private classes (the runner is in `package clojure.lang`) and
 compares `eval`/`val` results: 15/15 agree.
 
+`gen_multi.py --suite compiler-analyze` translates `Compiler.analyze` itself together with
+`NumberExpr.parse`, `VectorExpr.parse`, `MapExpr.parse` and `SetExpr.parse`. The differential
+reads 16 literal/collection forms, runs `Compiler.analyze(C.EVAL, form)` and evals the result;
+it agrees 16/16, including empty collections, nested vectors/maps and a double. This exercises
+the `try` wrapper (success path), class identity via a native `classOfV`, `instanceof`,
+`RT.meta`/`RT.seq`, and the map-entry `key`/`val` paths.
+
 ## Not yet
 
 Interfaces beyond the translated list classes, `Vector`/`Map` (arrays, hash structures), static

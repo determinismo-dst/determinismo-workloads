@@ -41,6 +41,9 @@ name = "ReaderMacrosGen"
 [[lean_lib]]
 name = "CompilerAnalyzerGen"
 
+[[lean_lib]]
+name = "CompilerAnalyzeGen"
+
 [[lean_exe]]
 name = "total-model"
 root = "MainTotal"
@@ -104,3 +107,7 @@ root = "MainReaderState"
 [[lean_exe]]
 name = "compiler-analyzer-model"
 root = "MainCompilerAnalyzer"
+
+[[lean_exe]]
+name = "compiler-analyze-model"
+root = "MainCompilerAnalyze"

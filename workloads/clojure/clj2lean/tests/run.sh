@@ -34,3 +34,4 @@ python3 tests/reader_macros_diff.py
 python3 tests/reader_io_diff.py
 python3 tests/reader_state_diff.py
 python3 tests/compiler_analyzer_diff.py
+python3 tests/compiler_analyze_diff.py

@@ -114,6 +114,23 @@ def Cons_new (call : Value → String → List Value → Run Value) (args : List
   | 3 => Cons__init__3 call this args
   | _ => pure this
 
+def EmptyList__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.PersistentList.EmptyList/<init>" args.length)
+  else
+    let meta_ := args.getD 0 Value.nil
+    do
+      let this ← (do
+        let a0 ← (pure meta_)
+        Obj__init__1 call this [a0])
+      pure this
+
+def EmptyList_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  let this := Value.jobj "clojure.lang.PersistentList.EmptyList" [("_meta", Value.nil)]
+  match args.length with
+  | 1 => EmptyList__init_ call this args
+  | _ => pure this
+
 def PersistentList__init__1 (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 1 then
     .error (.arity "clojure.lang.PersistentList/<init>" args.length)
@@ -169,28 +186,21 @@ def PersistentList_new (call : Value → String → List Value → Run Value) (a
   | 4 => PersistentList__init__4 call this args
   | _ => pure this
 
-def EmptyList__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 1 then
-    .error (.arity "clojure.lang.PersistentList.EmptyList/<init>" args.length)
-  else
-    let meta_ := args.getD 0 Value.nil
-    do
-      let this ← (do
-        let a0 ← (pure meta_)
-        Obj__init__1 call this [a0])
-      pure this
-
-def EmptyList_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
-  let this := Value.jobj "clojure.lang.PersistentList.EmptyList" [("_meta", Value.nil)]
-  match args.length with
-  | 1 => EmptyList__init_ call this args
-  | _ => pure this
-
 def Obj_meta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then
     .error (.arity "clojure.lang.Obj/meta" args.length)
   else
     Clj.jfield this "_meta"
+
+def ASeq_cons (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.ASeq/cons" args.length)
+  else
+    let o := args.getD 0 Value.nil
+    do
+      let a0 ← (pure o)
+      let a1 ← (pure this)
+      Cons_new call [a0, a1]
 
 def ASeq_empty (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then
@@ -204,16 +214,6 @@ def ASeq_seq (call : Value → String → List Value → Run Value) (this : Valu
   else
     pure this
 
-def ASeq_cons (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 1 then
-    .error (.arity "clojure.lang.ASeq/cons" args.length)
-  else
-    let o := args.getD 0 Value.nil
-    do
-      let a0 ← (pure o)
-      let a1 ← (pure this)
-      Cons_new call [a0, a1]
-
 def ASeq_more (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then
     .error (.arity "clojure.lang.ASeq/more" args.length)
@@ -221,7 +221,7 @@ def ASeq_more (call : Value → String → List Value → Run Value) (this : Val
     do
       let s ← (do
         let r ← (pure this)
-        call r "next" [])
+        Clj.nextV r)
       do
         let c ← (do
           let a0 ← (pure s)
@@ -232,6 +232,28 @@ def ASeq_more (call : Value → String → List Value → Run Value) (this : Val
           pure ListGen.PersistentList_EMPTY
         else
           pure s
+
+def Cons_withMeta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.Cons/withMeta" args.length)
+  else
+    let meta_ := args.getD 0 Value.nil
+    do
+      let c ← (do
+        let a0 ← (do
+          let r ← (pure this)
+          pure Value.nil)
+        let a1 ← (pure meta_)
+        pure (Value.bool (Clj.identicalV a0 a1)))
+      let b ← Clj.asBool c
+      if b then
+        pure this
+      else
+        do
+          let a0 ← (pure meta_)
+          let a1 ← (Clj.jfield this "_first")
+          let a2 ← (Clj.jfield this "_more")
+          Cons_new call [a0, a1, a2]
 
 def Cons_first (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then
@@ -275,27 +297,125 @@ def Cons_count (call : Value → String → List Value → Run Value) (this : Va
         Clj.javaCountV a0)
       Clj.intAdd a0 a1
 
-def Cons_withMeta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+def EmptyList_cons (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 1 then
-    .error (.arity "clojure.lang.Cons/withMeta" args.length)
+    .error (.arity "clojure.lang.PersistentList.EmptyList/cons" args.length)
+  else
+    let o := args.getD 0 Value.nil
+    do
+      let a0 ← (do
+        let r ← (pure this)
+        pure Value.nil)
+      let a1 ← (pure o)
+      let a2 ← (pure Value.nil)
+      let a3 ← (pure (Value.long 1))
+      PersistentList_new call [a0, a1, a2, a3]
+
+def EmptyList_withMeta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.PersistentList.EmptyList/withMeta" args.length)
   else
     let meta_ := args.getD 0 Value.nil
     do
       let c ← (do
-        let a0 ← (do
+        let a0 ← (pure meta_)
+        let a1 ← (do
           let r ← (pure this)
-          call r "meta" [])
-        let a1 ← (pure meta_)
-        pure (Value.bool (Clj.identicalV a0 a1)))
+          pure Value.nil)
+        pure (Value.bool ((!Clj.identicalV a0 a1))))
       let b ← Clj.asBool c
       if b then
-        pure this
+        do
+          let a0 ← (pure meta_)
+          EmptyList_new call [a0]
       else
+        pure this
+
+def EmptyList_first (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.PersistentList.EmptyList/first" args.length)
+  else
+    pure Value.nil
+
+def EmptyList_next (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.PersistentList.EmptyList/next" args.length)
+  else
+    pure Value.nil
+
+def EmptyList_more (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.PersistentList.EmptyList/more" args.length)
+  else
+    pure this
+
+def EmptyList_empty (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.PersistentList.EmptyList/empty" args.length)
+  else
+    pure this
+
+def EmptyList_peek (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.PersistentList.EmptyList/peek" args.length)
+  else
+    pure Value.nil
+
+def EmptyList_pop (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.PersistentList.EmptyList/pop" args.length)
+  else
+    Clj.externalV "Java throw at line None"
+
+def EmptyList_count (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.PersistentList.EmptyList/count" args.length)
+  else
+    pure (Value.long 0)
+
+def EmptyList_seq (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.PersistentList.EmptyList/seq" args.length)
+  else
+    pure Value.nil
+
+def PersistentList_cons (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.PersistentList/cons" args.length)
+  else
+    let o := args.getD 0 Value.nil
+    do
+      let a0 ← (do
+        let r ← (pure this)
+        pure Value.nil)
+      let a1 ← (pure o)
+      let a2 ← (pure this)
+      let a3 ← (do
+        let a0 ← (Clj.jfield this "_count")
+        let a1 ← (pure (Value.long 1))
+        Clj.intAdd a0 a1)
+      PersistentList_new call [a0, a1, a2, a3]
+
+def PersistentList_withMeta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.PersistentList/withMeta" args.length)
+  else
+    let meta_ := args.getD 0 Value.nil
+    do
+      let c ← (do
+        let a0 ← (pure meta_)
+        let a1 ← (Clj.jfield this "_meta")
+        pure (Value.bool ((!Clj.identicalV a0 a1))))
+      let b ← Clj.asBool c
+      if b then
         do
           let a0 ← (pure meta_)
           let a1 ← (Clj.jfield this "_first")
-          let a2 ← (Clj.jfield this "_more")
-          Cons_new call [a0, a1, a2]
+          let a2 ← (Clj.jfield this "_rest")
+          let a3 ← (Clj.jfield this "_count")
+          PersistentList_new call [a0, a1, a2, a3]
+      else
+        pure this
 
 def PersistentList_first (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then
@@ -324,7 +444,7 @@ def PersistentList_peek (call : Value → String → List Value → Run Value) (
   else
     do
       let r ← (pure this)
-      call r "first" []
+      Clj.firstV r
 
 def PersistentList_pop (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then
@@ -350,23 +470,6 @@ def PersistentList_count (call : Value → String → List Value → Run Value) 
   else
     Clj.jfield this "_count"
 
-def PersistentList_cons (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 1 then
-    .error (.arity "clojure.lang.PersistentList/cons" args.length)
-  else
-    let o := args.getD 0 Value.nil
-    do
-      let a0 ← (do
-        let r ← (pure this)
-        call r "meta" [])
-      let a1 ← (pure o)
-      let a2 ← (pure this)
-      let a3 ← (do
-        let a0 ← (Clj.jfield this "_count")
-        let a1 ← (pure (Value.long 1))
-        Clj.intAdd a0 a1)
-      PersistentList_new call [a0, a1, a2, a3]
-
 def PersistentList_empty (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then
     .error (.arity "clojure.lang.PersistentList/empty" args.length)
@@ -375,111 +478,8 @@ def PersistentList_empty (call : Value → String → List Value → Run Value) 
       let r ← (pure ListGen.PersistentList_EMPTY)
       let a0 ← (do
         let r ← (pure this)
-        call r "meta" [])
+        pure Value.nil)
       call r "withMeta" [a0]
-
-def PersistentList_withMeta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 1 then
-    .error (.arity "clojure.lang.PersistentList/withMeta" args.length)
-  else
-    let meta_ := args.getD 0 Value.nil
-    do
-      let c ← (do
-        let a0 ← (pure meta_)
-        let a1 ← (Clj.jfield this "_meta")
-        pure (Value.bool ((!Clj.identicalV a0 a1))))
-      let b ← Clj.asBool c
-      if b then
-        do
-          let a0 ← (pure meta_)
-          let a1 ← (Clj.jfield this "_first")
-          let a2 ← (Clj.jfield this "_rest")
-          let a3 ← (Clj.jfield this "_count")
-          PersistentList_new call [a0, a1, a2, a3]
-      else
-        pure this
-
-def EmptyList_first (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 0 then
-    .error (.arity "clojure.lang.PersistentList.EmptyList/first" args.length)
-  else
-    pure Value.nil
-
-def EmptyList_next (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 0 then
-    .error (.arity "clojure.lang.PersistentList.EmptyList/next" args.length)
-  else
-    pure Value.nil
-
-def EmptyList_more (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 0 then
-    .error (.arity "clojure.lang.PersistentList.EmptyList/more" args.length)
-  else
-    pure this
-
-def EmptyList_cons (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 1 then
-    .error (.arity "clojure.lang.PersistentList.EmptyList/cons" args.length)
-  else
-    let o := args.getD 0 Value.nil
-    do
-      let a0 ← (do
-        let r ← (pure this)
-        call r "meta" [])
-      let a1 ← (pure o)
-      let a2 ← (pure Value.nil)
-      let a3 ← (pure (Value.long 1))
-      PersistentList_new call [a0, a1, a2, a3]
-
-def EmptyList_empty (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 0 then
-    .error (.arity "clojure.lang.PersistentList.EmptyList/empty" args.length)
-  else
-    pure this
-
-def EmptyList_withMeta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 1 then
-    .error (.arity "clojure.lang.PersistentList.EmptyList/withMeta" args.length)
-  else
-    let meta_ := args.getD 0 Value.nil
-    do
-      let c ← (do
-        let a0 ← (pure meta_)
-        let a1 ← (do
-          let r ← (pure this)
-          call r "meta" [])
-        pure (Value.bool ((!Clj.identicalV a0 a1))))
-      let b ← Clj.asBool c
-      if b then
-        do
-          let a0 ← (pure meta_)
-          EmptyList_new call [a0]
-      else
-        pure this
-
-def EmptyList_peek (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 0 then
-    .error (.arity "clojure.lang.PersistentList.EmptyList/peek" args.length)
-  else
-    pure Value.nil
-
-def EmptyList_pop (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 0 then
-    .error (.arity "clojure.lang.PersistentList.EmptyList/pop" args.length)
-  else
-    Clj.externalV "Java throw at line None"
-
-def EmptyList_count (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 0 then
-    .error (.arity "clojure.lang.PersistentList.EmptyList/count" args.length)
-  else
-    pure (Value.long 0)
-
-def EmptyList_seq (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 0 then
-    .error (.arity "clojure.lang.PersistentList.EmptyList/seq" args.length)
-  else
-    pure Value.nil
 
 def staticField (key : String) : Option Value :=
   match key with

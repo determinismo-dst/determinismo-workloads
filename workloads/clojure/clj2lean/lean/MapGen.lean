@@ -50,51 +50,6 @@ def PersistentArrayMap_new (call : Value → String → List Value → Run Value
   | 2 => PersistentArrayMap__init__2 call this args
   | _ => pure this
 
-def PersistentArrayMap_withMeta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 1 then
-    .error (.arity "clojure.lang.PersistentArrayMap/withMeta" args.length)
-  else
-    let meta_ := args.getD 0 Value.nil
-    do
-      let c ← (do
-        let a0 ← (do
-          let r ← (pure this)
-          call r "meta" [])
-        let a1 ← (pure meta_)
-        pure (Value.bool (Clj.identicalV a0 a1)))
-      let b ← Clj.asBool c
-      if b then
-        pure this
-      else
-        do
-          let a0 ← (pure meta_)
-          let a1 ← (Clj.jfield this "array")
-          PersistentArrayMap_new call [a0, a1]
-
-def PersistentArrayMap_count (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 0 then
-    .error (.arity "clojure.lang.PersistentArrayMap/count" args.length)
-  else
-    do
-      let a0 ← (do
-        let o ← (Clj.jfield this "array")
-        Clj.jarrayLength o)
-      let a1 ← (pure (Value.long 2))
-      Clj.intDiv a0 a1
-
-def PersistentArrayMap_containsKey (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 1 then
-    .error (.arity "clojure.lang.PersistentArrayMap/containsKey" args.length)
-  else
-    let key := args.getD 0 Value.nil
-    do
-      let a0 ← (do
-        let r ← (pure this)
-        let a0 ← (pure key)
-        call r "indexOf" [a0])
-      let a1 ← (pure (Value.long 0))
-      Clj.gte a0 a1
-
 def PersistentArrayMap_assoc (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 2 then
     .error (.arity "clojure.lang.PersistentArrayMap/assoc" args.length)
@@ -202,7 +157,7 @@ def PersistentArrayMap_assoc (call : Value → String → List Value → Run Val
                       call r "createHT" [a0])
                     let a0 ← (pure key)
                     let a1 ← (pure val)
-                    call r "assoc" [a0, a1]
+                    Clj.assocV r a0 a1
                 else
                   do
                     newArray := (← (do
@@ -318,6 +273,40 @@ def PersistentArrayMap_valAt_2 (call : Value → String → List Value → Run V
         else
           pure notFound
 
+def PersistentArrayMap_withMeta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.PersistentArrayMap/withMeta" args.length)
+  else
+    let meta_ := args.getD 0 Value.nil
+    do
+      let c ← (do
+        let a0 ← (do
+          let r ← (pure this)
+          pure Value.nil)
+        let a1 ← (pure meta_)
+        pure (Value.bool (Clj.identicalV a0 a1)))
+      let b ← Clj.asBool c
+      if b then
+        pure this
+      else
+        do
+          let a0 ← (pure meta_)
+          let a1 ← (Clj.jfield this "array")
+          PersistentArrayMap_new call [a0, a1]
+
+def PersistentArrayMap_containsKey (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.PersistentArrayMap/containsKey" args.length)
+  else
+    let key := args.getD 0 Value.nil
+    do
+      let a0 ← (do
+        let r ← (pure this)
+        let a0 ← (pure key)
+        call r "indexOf" [a0])
+      let a1 ← (pure (Value.long 0))
+      Clj.gte a0 a1
+
 def PersistentArrayMap_valAt_1 (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 1 then
     .error (.arity "clojure.lang.PersistentArrayMap/valAt" args.length)
@@ -328,6 +317,17 @@ def PersistentArrayMap_valAt_1 (call : Value → String → List Value → Run V
       let a0 ← (pure key)
       let a1 ← (pure Value.nil)
       call r "valAt" [a0, a1]
+
+def PersistentArrayMap_count (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.PersistentArrayMap/count" args.length)
+  else
+    do
+      let a0 ← (do
+        let o ← (Clj.jfield this "array")
+        Clj.jarrayLength o)
+      let a1 ← (pure (Value.long 2))
+      Clj.intDiv a0 a1
 
 def PersistentArrayMap_meta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then

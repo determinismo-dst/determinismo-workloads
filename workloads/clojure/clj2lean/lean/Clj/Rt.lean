@@ -203,19 +203,51 @@ def hashV : Value → Value
 def isInstance (v : Value) (ty : String) : Run Bool :=
   match ty with
   | "java.lang.Object" => pure true
-  | "java.lang.Long" | "java.lang.Integer" | "java.lang.Short" | "java.lang.Byte" | "java.lang.Number" =>
+  | "java.lang.Number" =>
+      pure (match v with | .long _ => true | .double _ => true | _ => false)
+  | "java.lang.Long" | "java.lang.Integer" | "java.lang.Short" | "java.lang.Byte" =>
       pure (match v with | .long _ => true | _ => false)
   | "java.lang.Double" | "java.lang.Float" => pure (match v with | .double _ => true | _ => false)
   | "java.lang.String" => pure (match v with | .str _ => true | _ => false)
   | "java.lang.Boolean" => pure (match v with | .bool _ => true | _ => false)
   | "clojure.lang.IPersistentCollection" =>
       pure (match v with | .vec _ | .lst _ | .setv _ | .mapv _ => true | _ => false)
+  | "clojure.lang.ISeq" | "clojure.lang.IPersistentList" =>
+      pure (match v with | .lst _ => true | _ => false)
+  | "clojure.lang.IPersistentVector" =>
+      pure (match v with | .vec _ => true | .jobj "clojure.lang.PersistentVector" _ => true | _ => false)
+  | "clojure.lang.IPersistentMap" =>
+      pure (match v with | .mapv _ => true | _ => false)
+  | "clojure.lang.IPersistentSet" =>
+      pure (match v with | .setv _ => true | _ => false)
+  | "clojure.lang.Compiler.LiteralExpr" =>
+      pure (match v with
+        | .jobj cls _ => cls.endsWith "NumberExpr" || cls.endsWith "StringExpr"
+            || cls.endsWith "BooleanExpr" || cls.endsWith "NilExpr"
+            || cls.endsWith "KeywordExpr" || cls.endsWith "ConstantExpr"
+        | _ => false)
   | "clojure.lang.BigInt" | "java.math.BigInteger" => pure false
   | _ =>
       match v with
       | .jobj cls _ => pure (cls == ty)
       | .jarray _ => pure (ty.endsWith "[]" || ty == "java.lang.Object")
       | _ => pure false
+
+def classOfV : Value → Value
+  | .nil => .str "nil"
+  | .bool _ => .str "java.lang.Boolean"
+  | .long _ => .str "java.lang.Long"
+  | .double _ => .str "java.lang.Double"
+  | .str _ => .str "java.lang.String"
+  | .kw _ => .str "clojure.lang.Keyword"
+  | .sym _ => .str "clojure.lang.Symbol"
+  | .vec _ => .str "clojure.lang.PersistentVector"
+  | .lst _ => .str "clojure.lang.PersistentList"
+  | .setv _ => .str "clojure.lang.PersistentHashSet"
+  | .mapv _ => .str "clojure.lang.PersistentArrayMap"
+  | .jobj cls _ => .str cls
+  | .jarray _ => .str "java.lang.Object[]"
+  | .closure _ _ => .str "clojure.lang.AFunction"
 
 def jset (o : Value) (name : String) (v : Value) : Run Value :=
   match o with
@@ -485,6 +517,11 @@ def firstV : Value → Run Value
   | .jarray (x :: _) => pure x
   | .str "" => pure .nil
   | .str s => pure (.long s.front.toNat)
+  | .jobj "clojure.lang.PersistentList" fs =>
+      pure ((fs.find? (fun (n, _) => n == "_first")).map (fun (_, v) => v) |>.getD Value.nil)
+  | .jobj "clojure.lang.Cons" fs =>
+      pure ((fs.find? (fun (n, _) => n == "_first")).map (fun (_, v) => v) |>.getD Value.nil)
+  | .jobj "clojure.lang.PersistentList.EmptyList" _ => pure .nil
   | _ => .error (.type "first")
 
 def restV : Value → Run Value
@@ -502,6 +539,17 @@ def restV : Value → Run Value
 
 def nextV : Value → Run Value
   | .nil => pure .nil
+  | .jobj "clojure.lang.PersistentList" fs =>
+      match fs.find? (fun (n, _) => n == "_count"), fs.find? (fun (n, _) => n == "_rest") with
+      | some (_, .long 1), _ => pure .nil
+      | _, some (_, rest) => pure rest
+      | _, _ => .error (.type "PersistentList without _rest")
+  | .jobj "clojure.lang.Cons" fs =>
+      match fs.find? (fun (n, _) => n == "_more") with
+      | some (_, .nil) => pure .nil
+      | some (_, more) => pure more
+      | none => pure .nil
+  | .jobj "clojure.lang.PersistentList.EmptyList" _ => pure .nil
   | .vec [] => pure .nil
   | .vec (_ :: xs) => if xs.isEmpty then pure .nil else pure (.lst xs)
   | .lst [] => pure .nil

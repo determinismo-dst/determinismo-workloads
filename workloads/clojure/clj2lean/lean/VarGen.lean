@@ -97,16 +97,6 @@ def Namespace_new (call : Value → String → List Value → Run Value) (args :
   | 1 => Namespace__init_ call this args
   | _ => pure this
 
-def Var_setDynamic_0 (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 0 then
-    .error (.arity "clojure.lang.Var/setDynamic" args.length)
-  else
-    do
-      let this ← (do
-        let v ← (pure (Value.bool true))
-        Clj.jset this "dynamic" v)
-      pure this
-
 def Var_setDynamic_1 (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 1 then
     .error (.arity "clojure.lang.Var/setDynamic" args.length)
@@ -115,6 +105,27 @@ def Var_setDynamic_1 (call : Value → String → List Value → Run Value) (thi
     do
       let this ← (do
         let v ← (pure b)
+        Clj.jset this "dynamic" v)
+      pure this
+
+def Var_create_1 (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  if args.length != 1 then
+    .error (.arity "clojure.lang.Var/create" args.length)
+  else
+    let root := args.getD 0 Value.nil
+    do
+      let a0 ← (pure Value.nil)
+      let a1 ← (pure Value.nil)
+      let a2 ← (pure root)
+      Var_new call [a0, a1, a2]
+
+def Var_setDynamic_0 (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.Var/setDynamic" args.length)
+  else
+    do
+      let this ← (do
+        let v ← (pure (Value.bool true))
         Clj.jset this "dynamic" v)
       pure this
 
@@ -195,17 +206,6 @@ def Var_create_0 (call : Value → String → List Value → Run Value) (args : 
       let a0 ← (pure Value.nil)
       let a1 ← (pure Value.nil)
       Var_new call [a0, a1]
-
-def Var_create_1 (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
-  if args.length != 1 then
-    .error (.arity "clojure.lang.Var/create" args.length)
-  else
-    let root := args.getD 0 Value.nil
-    do
-      let a0 ← (pure Value.nil)
-      let a1 ← (pure Value.nil)
-      let a2 ← (pure root)
-      Var_new call [a0, a1, a2]
 
 def Var_get (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then

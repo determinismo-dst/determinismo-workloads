@@ -109,10 +109,28 @@ def parseRatio? (s : String) : Option Value :=
       | _, _ => none
   | _ => none
 
+def parseDouble? (s : String) : Option Float :=
+  let (neg, body) :=
+    if s.startsWith "-" then (true, (s.drop 1).toString)
+    else if s.startsWith "+" then (false, (s.drop 1).toString)
+    else (false, s)
+  match body.splitOn "." with
+  | [a, b] =>
+      match String.toNat? a, String.toNat? b with
+      | some i, some f =>
+          let den := Float.ofNat (10 ^ b.length)
+          let v := Float.ofNat i + Float.ofNat f / den
+          some (if neg then -v else v)
+      | _, _ => none
+  | _ => none
+
 def parseNumber? (s : String) : Option Value :=
   match String.toInt? s with
   | some n => some (.long n)
-  | none => none
+  | none =>
+      match parseDouble? s with
+      | some f => some (.double f)
+      | none => none
 
 def parseAtom (s : String) : RM Value := do
   if s.isEmpty then rthrow "empty token"

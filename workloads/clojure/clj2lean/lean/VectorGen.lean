@@ -95,12 +95,6 @@ def PersistentVector_adopt (call : Value → String → List Value → Run Value
       let a3 ← (pure items)
       PersistentVector_new call [a0, a1, a2, a3]
 
-def PersistentVector_count (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
-  if args.length != 0 then
-    .error (.arity "clojure.lang.PersistentVector/count" args.length)
-  else
-    Clj.jfield this "cnt"
-
 def PersistentVector_withMeta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 1 then
     .error (.arity "clojure.lang.PersistentVector/withMeta" args.length)
@@ -110,7 +104,7 @@ def PersistentVector_withMeta (call : Value → String → List Value → Run Va
       let c ← (do
         let a0 ← (do
           let r ← (pure this)
-          call r "meta" [])
+          pure Value.nil)
         let a1 ← (pure meta_)
         pure (Value.bool (Clj.identicalV a0 a1)))
       let b ← Clj.asBool c
@@ -124,6 +118,12 @@ def PersistentVector_withMeta (call : Value → String → List Value → Run Va
           let a3 ← (Clj.jfield this "root")
           let a4 ← (Clj.jfield this "tail")
           PersistentVector_new call [a0, a1, a2, a3, a4]
+
+def PersistentVector_count (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.PersistentVector/count" args.length)
+  else
+    Clj.jfield this "cnt"
 
 def PersistentVector_meta (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 0 then

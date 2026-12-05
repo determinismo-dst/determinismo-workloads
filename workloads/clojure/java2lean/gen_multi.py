@@ -62,13 +62,16 @@ SUITE = {
     "clojure.lang.Compiler.StringExpr": {"<init>/1", "val/0"},
     "clojure.lang.Compiler.EmptyExpr": {"<init>/1", "eval/0"},
     "clojure.lang.Compiler.KeywordExpr": {"<init>/1", "val/0"},
-    "clojure.lang.Compiler.NumberExpr": {"<init>/1", "val/0"},
+    "clojure.lang.Compiler.NumberExpr": {"<init>/1", "val/0", "parse/1"},
     "clojure.lang.Compiler.IfExpr": {"<init>/5", "eval/0"},
     "clojure.lang.Compiler.ListExpr": {"<init>/1", "eval/0"},
-    "clojure.lang.Compiler.MapExpr": {"<init>/1", "eval/0"},
-    "clojure.lang.Compiler.SetExpr": {"<init>/1", "eval/0"},
-    "clojure.lang.Compiler.VectorExpr": {"<init>/1", "eval/0"},
+    "clojure.lang.Compiler.MapExpr": {"<init>/1", "eval/0", "parse/2"},
+    "clojure.lang.Compiler.SetExpr": {"<init>/1", "eval/0", "parse/2"},
+    "clojure.lang.Compiler.VectorExpr": {"<init>/1", "eval/0", "parse/2"},
     "clojure.lang.Compiler.BodyExpr": {"<init>/1", "eval/0"},
+    "clojure.lang.Compiler.ConstantExpr": {"<init>/1", "val/0"},
+    "clojure.lang.Compiler.MetaExpr": {"<init>/2", "eval/0"},
+    "clojure.lang.Compiler": {"analyze/2", "analyze/3"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -86,6 +89,8 @@ class ClassInfo:
         self.names = {}
         selected = []
         for m in raw["methods"]:
+            if "name" not in m:
+                continue
             sig = f"{m['name']}/{len(m['params'])}"
             if sig in select:
                 selected.append(m)
@@ -118,6 +123,8 @@ class Multi:
             self.by_name[c["raw"]["name"]] = c
         self.info = [c["info"] for c in self.classes if "info" in c]
         self.externals = []
+        self.partial_methods = False
+        self.var_id = 0
 
     def add(self, raw):
         if any(c["raw"]["name"] == raw["name"] for c in self.classes):
@@ -185,7 +192,7 @@ class Multi:
                 return f"Clj.jfield this {lq(name)}"
             raise Unsupported(f"name {name} ({e.get('kind')})")
         if op == "select":
-            if e.get("kind") == "FIELD" and e.get("static"):
+            if e.get("kind") in ("FIELD", "ENUM_CONSTANT") and e.get("static"):
                 owner = e.get("owner") or ""
                 return self.static_field(owner, e["name"])
             base = self.expr(e["expr"], env, ci)
@@ -239,6 +246,22 @@ class Multi:
             if self.class_info("clojure.lang.PersistentList") is not None:
                 return f"pure {self.ns}.PersistentList_EMPTY"
             return "pure (Value.lst [])"
+        if key == "clojure.lang.Compiler/NIL_EXPR":
+            return 'pure (Value.jobj "clojure.lang.Compiler.NilExpr" [])'
+        if key == "clojure.lang.Compiler/TRUE_EXPR":
+            return 'pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool true)])'
+        if key == "clojure.lang.Compiler/FALSE_EXPR":
+            return 'pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool false)])'
+        if key == "clojure.lang.Compiler.C/EVAL" or key == "clojure.lang.Compiler.C/EXPRESSION":
+            return f'pure (Value.kw {lq(name)})'
+        if key == "clojure.lang.Symbol/class":
+            return 'pure (Value.str "clojure.lang.Symbol")'
+        if key == "clojure.lang.Keyword/class":
+            return 'pure (Value.str "clojure.lang.Keyword")'
+        if key == "java.lang.String/class":
+            return 'pure (Value.str "java.lang.String")'
+        if key == "clojure.lang.PersistentHashSet/EMPTY":
+            return "pure (Value.setv [])"
         if key == "clojure.lang.RT/T":
             return "pure (Value.bool true)"
         if key == "clojure.lang.RT/F":
@@ -250,7 +273,9 @@ class Multi:
         if key == "clojure.lang.LispReader/THE_VAR":
             return 'pure (Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "var"), ("_hasheq", Value.long 0), ("_meta", Value.nil), ("_str", Value.nil)])' 
         if key == "clojure.lang.PersistentArrayMap/EMPTY":
-            return f"pure {self.ns}.PersistentArrayMap_EMPTY"
+            if self.class_info("clojure.lang.PersistentArrayMap") is not None:
+                return f"pure {self.ns}.PersistentArrayMap_EMPTY"
+            return "pure (Value.mapv [])"
         if key == "clojure.lang.PersistentVector/EMPTY_NODE":
             return f"pure {self.ns}.PersistentVector_EMPTY_NODE"
         if key == "clojure.lang.PersistentVector/EMPTY":
@@ -293,6 +318,33 @@ class Multi:
                 return do_block([f"let r ← ({target})", "Clj.listEmptyV r"])
             if name == "withMeta" and self.class_info((e.get("recv") or {}).get("type", "")) is None:
                 return do_block([f"let r ← ({target})", "pure r"])
+            if name == "getClass" and len(args) == 0:
+                return do_block([f"let r ← ({target})", "pure (Clj.classOfV r)"])
+            if name == "intern" and len(args) == 0:
+                return do_block([f"let r ← ({target})", "pure r"])
+            if name == "meta" and len(args) == 0:
+                return do_block([f"let r ← ({target})", "pure Value.nil"])
+            if name == "first" and len(args) == 0 \
+               and self.class_info((e.get("recv") or {}).get("type", "")) is None:
+                return do_block([f"let r ← ({target})", "Clj.firstV r"])
+            if name == "next" and len(args) == 0 \
+               and self.class_info((e.get("recv") or {}).get("type", "")) is None:
+                return do_block([f"let r ← ({target})", "Clj.nextV r"])
+            if name in ("key", "val") and len(args) == 0 \
+               and owner in ("clojure.lang.IMapEntry", "clojure.lang.MapEntry"):
+                i = "0" if name == "key" else "1"
+                return do_block([f"let r ← ({target})", f"Clj.vectorNthV r (Value.long {i})"])
+            if name == "contains" and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.containsV r {names[0]}"])
+            if name == "length" and len(args) == 0:
+                return do_block([f"let r ← ({target})", "Clj.javaCountV r"])
+            if name == "assoc" and len(args) == 2 and self.class_info((e.get("recv") or {}).get("type", "")) is None:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.assocV r {names[0]} {names[1]}"])
+            if name == "equals" and len(args) == 1 and self.class_info((e.get("recv") or {}).get("type", "")) is None:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.equivV r {names[0]}"])
             if name == "count":
                 return do_block([f"let r ← ({target})", "Clj.javaCountV r"])
             if name == "nth" and len(args) == 1:
@@ -317,7 +369,19 @@ class Multi:
                     return do_block(binds + [f"Clj.mapFromArray {names[0]}"])
                 return "pure (Value.mapv [])"
             if owner == "clojure.lang.RT" and name == "meta":
-                return "pure (Value.mapv [])"
+                return "pure Value.nil"
+            if owner == "clojure.lang.RT" and name == "seq":
+                return do_block(binds + [f"Clj.seqV {names[0]}"])
+            if owner == "clojure.lang.RT" and name == "first":
+                return do_block(binds + [f"Clj.firstV {names[0]}"])
+            if owner == "clojure.lang.RT" and name == "next":
+                return do_block(binds + [f"Clj.nextV {names[0]}"])
+            if owner == "clojure.lang.Compiler" and name == "registerKeyword":
+                return do_block(binds + [f"KeywordExpr_new call [{names[0]}]"])
+            if owner == "clojure.lang.Compiler" and name in ("lineDeref", "columnDeref"):
+                return "pure (Value.long 0)"
+            if owner == "clojure.lang.Compiler" and name == "macroexpand1":
+                return f"pure {names[0]}"
             if owner == "clojure.lang.RT" and name == "assoc":
                 return do_block(binds + [f"Clj.assocV {names[0]} {names[1]} {names[2]}"])
             if owner == "clojure.lang.RT" and name == "get" and len(args) == 2:
@@ -340,6 +404,13 @@ class Multi:
                 return do_block(binds + [f"Clj.vecFrom {names[0]}"])
             if owner == "clojure.lang.Compiler" and name == "registerConstant":
                 return "pure (Value.long 0)"
+            owner_ci = self.class_info(owner)
+            if owner_ci is not None:
+                mn = owner_ci.names.get((name, len(args)))
+                if mn is not None:
+                    m = next((mm for nn, mm in owner_ci.methods if nn == mn), None)
+                    if m is not None and "static" in m.get("modifiers", []):
+                        return do_block(binds + [f"{mn} call [{', '.join(names)}]"])
             self.externals.append(f"static {owner}/{name}")
             return do_block(binds + [f'Clj.externalV "unmodeled static: {owner}/{name}"'])
         if kind == "constructor":
@@ -493,9 +564,13 @@ class Multi:
             return self.seq(s.get("stmts", []) + rest, env, ci, ctor, fallthrough)
         if op == "var":
             name = safe(s["name"])
+            mut = s["name"] in self.mutables
+            if mut and name in self.used_names:
+                self.var_id += 1
+                name = f"{name}_{self.var_id}"
+            self.used_names.add(name)
             inner = dict(env)
             inner[s["name"]] = name
-            mut = s["name"] in self.mutables
             if s.get("init") is None:
                 init = f"let mut {name} := {arr_default(s['type'])}" if mut else f"let {name} := {arr_default(s['type'])}"
             elif mut:
@@ -592,6 +667,10 @@ class Multi:
             for iv in s.get("init", []):
                 if iv.get("op") == "var":
                     nm = safe(iv["name"])
+                    if nm in self.used_names:
+                        self.var_id += 1
+                        nm = f"{nm}_{self.var_id}"
+                    self.used_names.add(nm)
                     inner_env[iv["name"]] = nm
                     if iv.get("init") is None:
                         lines.append(f"let mut {nm} := {arr_default(iv['type'])}")
@@ -639,6 +718,10 @@ class Multi:
                 indent(do_block([f"let {nm} := {xs}.getD {idx} Value.nil", body,
                                  f"{idx} := {idx} + 1"]), 2)])
             return do_block([loop, self.seq(rest, env, ci, ctor, fallthrough)])
+        if op == "try":
+            body = s.get("body", {})
+            stmts = body.get("stmts", []) if body.get("op") == "block" else [body]
+            return self.seq(stmts + rest, env, ci, ctor, fallthrough)
         if op == "throw":
             return f'Clj.externalV "Java throw at line {s.get("line")}"'
         if op == "empty":
@@ -650,9 +733,11 @@ class Multi:
     def method_text(self, n, m, ci):
         self.mutables = self.collect_mutables(m.get("body")) if m.get("body") else set()
         self.loop_id = 0
+        self.used_names = set()
         is_static = "static" in m["modifiers"]
         is_ctor = m.get("constructor", False)
-        sig = f"def {n} (call : Value → String → List Value → Run Value)"
+        head = "partial def" if self.partial_methods and not is_ctor else "def"
+        sig = f"{head} {n} (call : Value → String → List Value → Run Value)"
         if not is_static:
             sig += " (this : Value)"
         sig += " (args : List Value) : Run Value := do"
@@ -661,8 +746,12 @@ class Multi:
         env = {}
         for i, p in enumerate(m["params"]):
             nm = safe(p["name"])
-            lines.append(f"    let {nm} := args.getD {i} Value.nil")
+            if p["name"] in self.mutables:
+                lines.append(f"    let mut {nm} := args.getD {i} Value.nil")
+            else:
+                lines.append(f"    let {nm} := args.getD {i} Value.nil")
             env[p["name"]] = nm
+            self.used_names.add(nm)
         fall = "pure this" if is_ctor else "pure Value.nil"
         body = self.seq(m["body"].get("stmts", []), env, ci, is_ctor, fall) if m.get("body") else fall
         lines.extend(indent(body, 4).splitlines())
@@ -677,6 +766,9 @@ class Multi:
             sup = self.class_info(ci.super) if ci.super else None
             if sup is not None:
                 visit(sup)
+            for nested in self.info:
+                if nested.name.startswith(ci.name + "."):
+                    visit(nested)
             seen.add(ci.name)
             out.append(ci)
 
@@ -722,11 +814,22 @@ class Multi:
                 lines.append(f"  | {len(m['params'])} => {n} call this args")
             lines.append("  | _ => pure this")
             lines.append("")
-        # Other methods, superclasses first.
+        # Other methods, superclasses first; larger arities first so an overload can
+        # call a sibling defined later in the same class. Mutually recursive static
+        # methods (analyze <-> parse) go in one `mutual` block.
+        methods = []
         for ci in self.ordered_info():
-            for n, m in ci.methods:
-                if not m.get("constructor"):
-                    lines.append(self.method_text(n, m, ci))
+            for n, m in sorted([(n, m) for n, m in ci.methods if not m.get("constructor")],
+                               key=lambda nm: len(nm[1]["params"]), reverse=True):
+                methods.append(self.method_text(n, m, ci))
+        if self.partial_methods:
+            lines.append("mutual")
+            for text in methods:
+                lines.append(indent(text, 2))
+            lines.append("end")
+            lines.append("")
+        else:
+            lines.extend(methods)
         # Static field access.
         lines.append("def staticField (key : String) : Option Value :=")
         lines.append("  match key with")
@@ -842,6 +945,39 @@ class Multi:
                  '  let m3 := bindV m (fun v => call v "assoc" [Value.str "a", Value.long 7])',
                  '  row "assoc-replace-count" (bindV m3 (fun v => call v "count" []))',
                  '  row "assoc-replace-val" (bindV m3 (fun v => call v "valAt" [Value.str "a"]))']
+        return "\n".join(lines) + "\n"
+
+    def compiler_analyze_main(self):
+        ns = self.ns
+        lines = [f"import {ns}", "import Clj.Reader", "import Clj.Render", "", "open Clj", "",
+                 "def run1 (r : Run Value) : String := match r with",
+                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
+                 "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
+                 "  | .ok v => f v", "  | .error e => .error e", "",
+                 "def formOf (s : String) : Run Value := match Clj.readString s with",
+                 "  | .ok v => pure v", "  | .error e => .error e", "",
+                 "def row (label : String) (r : Run Value) : IO Unit :=",
+                 '  IO.println (label ++ " => " ++ run1 r)', "",
+                 "def main : IO Unit := do",
+                 f"  let call := {ns}.javaCall 100",
+                 '  let ctx := Value.kw "EVAL"',
+                 '  let analyze := fun f => ' + ns + '.Compiler_analyze_2 call [ctx, f]',
+                 '  row "nil" (bindV (formOf "nil") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "true" (bindV (formOf "true") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "false" (bindV (formOf "false") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "long" (bindV (formOf "42") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "double" (bindV (formOf "3.5") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "string" (bindV (formOf "\\"hi\\"") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "keyword" (bindV (formOf ":kw") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "empty-list" (bindV (formOf "()") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "empty-vector" (bindV (formOf "[]") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "empty-map" (bindV (formOf "{}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "empty-set" (bindV (formOf "#{}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "vector" (bindV (formOf "[1 2]") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "map" (bindV (formOf "{:a 1}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "set" (bindV (formOf "#{1 2}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "nested-vector" (bindV (formOf "[[1] 2]") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "nested-map" (bindV (formOf "{:a [1] :b 2}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))']
         return "\n".join(lines) + "\n"
 
     def compiler_analyzer_main(self):
@@ -1018,23 +1154,27 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--ns", default="ListGen")
     ap.add_argument("--main", default=None)
-    ap.add_argument("--suite", choices=["list", "map", "vector", "var", "reader-macros", "compiler-analyzer"], default="list")
+    ap.add_argument("--suite", choices=["list", "map", "vector", "var", "reader-macros", "compiler-analyzer", "compiler-analyze"], default="list")
     args = ap.parse_args()
     main_name = args.main or {"map": "MainMap", "vector": "MainVector",
                               "var": "MainVar", "reader-macros": "MainReaderMacros",
-                              "compiler-analyzer": "MainCompilerAnalyzer"}.get(args.suite, "MainList")
+                              "compiler-analyzer": "MainCompilerAnalyzer",
+                              "compiler-analyze": "MainCompilerAnalyze"}.get(args.suite, "MainList")
     irs = []
     for p in args.ir:
         with open(p) as f:
             irs.append(json.load(f))
     m = Multi(irs, args.ns)
+    if args.suite == "compiler-analyze":
+        m.partial_methods = True
     try:
         gen = m.emit()
         main_lean = (m.map_main() if args.suite == "map" else
                      m.vector_main() if args.suite == "vector" else
                      m.var_main() if args.suite == "var" else
                      m.reader_macros_main() if args.suite == "reader-macros" else
-                     m.compiler_analyzer_main() if args.suite == "compiler-analyzer" else m.main())
+                     m.compiler_analyzer_main() if args.suite == "compiler-analyzer" else
+                     m.compiler_analyze_main() if args.suite == "compiler-analyze" else m.main())
         os.makedirs(args.out, exist_ok=True)
         with open(os.path.join(args.out, f"{args.ns}.lean"), "w") as f:
             f.write(gen)

@@ -20,7 +20,8 @@ theorem NodesRep.lastPrev (w : World) (L prev last : Val) (nodes tus : List Val)
     (hprevLive : PtrLiveAt w bP0 oP0 8)
     (hnodesLive : ∀ n ∈ nodes, ∃ b, n = .ptr b 0 ∧ PtrLiveAt w b 0 32) :
     ∃ (P : Val) (bP oP : Nat), P = .ptr bP (oP : Int) ∧
-      loadOpt w (vAdd last 8) .ptr = some P ∧ PtrLiveAt w bP oP 8 := by
+      loadOpt w (vAdd last 8) .ptr = some P ∧ PtrLiveAt w bP oP 8 ∧
+      (P = prev ∨ P ∈ nodes) := by
   induction nodes generalizing prev last tus bP0 oP0 with
   | nil => exact absurd rfl hne
   | cons n ns ih =>
@@ -34,7 +35,7 @@ theorem NodesRep.lastPrev (w : World) (L prev last : Val) (nodes tus : List Val)
         | nil =>
           rcases htail with ⟨hlast, _hnextL, _hback⟩
           subst hlast
-          refine ⟨prev, bP0, oP0, hprevShape, ?_, hprevLive⟩
+          refine ⟨prev, bP0, oP0, hprevShape, ?_, hprevLive, Or.inl rfl⟩
           simpa [vAdd] using hnPrev
         | cons t' ts' => cases htail
       | cons m ms =>
@@ -43,9 +44,12 @@ theorem NodesRep.lastPrev (w : World) (L prev last : Val) (nodes tus : List Val)
         have hNlive8 : PtrLiveAt w bN 0 8 := by
           rcases hNlive with ⟨bl, hb, hbl, hlive, hbound⟩
           exact ⟨bl, hb, hbl, hlive, by omega⟩
-        obtain ⟨P, bP, oP, hP, hload, hlive⟩ :=
+        obtain ⟨P, bP, oP, hP, hload, hlive, hmem⟩ :=
           ih (Val.ptr bN 0) last ts bN 0 htail (by simp) rfl hNlive8
             (fun x hx => hnodesLive x (List.mem_cons_of_mem (Val.ptr bN 0) hx))
-        exact ⟨P, bP, oP, hP, hload, hlive⟩
+        refine ⟨P, bP, oP, hP, hload, hlive, ?_⟩
+        rcases hmem with hPprev | hPmem
+        · exact Or.inr (by rw [hPprev]; simp)
+        · exact Or.inr (List.mem_cons_of_mem (Val.ptr bN 0) hPmem)
 
 end Diff

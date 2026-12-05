@@ -8,6 +8,20 @@ surrogates). The encoded classes are also loaded and run on the JVM by `tests/by
 
 namespace Clj
 
+theorem litOfExpr_nil :
+    litOfExpr (.jobj "clojure.lang.Compiler.NilExpr" []) = some .nil := by
+  rfl
+
+theorem litOfExpr_number :
+    litOfExpr (.jobj "clojure.lang.Compiler.NumberExpr" [("n", .long 42), ("id", .long 0)]) =
+      some (.long 42) := by
+  rfl
+
+theorem litOfExpr_string :
+    litOfExpr (.jobj "clojure.lang.Compiler.StringExpr" [("str", .str "hi")]) =
+      some (.str "hi") := by
+  rfl
+
 theorem classBytes_nil_magic :
     (classBytes .nil).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
   rfl
@@ -37,6 +51,9 @@ theorem utf8Bytes_emoji_cesu8 :
 theorem cpUtf8_hi_header : (cpUtf8 "hi").take 3 = [1, 0, 2] := by
   rfl
 
+#print axioms litOfExpr_nil
+#print axioms litOfExpr_number
+#print axioms litOfExpr_string
 #print axioms classBytes_nil_magic
 #print axioms classBytes_long_magic
 #print axioms cpLong_big_high_word

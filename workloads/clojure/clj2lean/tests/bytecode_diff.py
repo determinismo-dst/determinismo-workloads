@@ -9,7 +9,10 @@ LEAN = os.path.join(ROOT, "lean", ".lake", "build", "bin", "bytecode-model")
 TESTS = os.path.join(ROOT, "tests")
 JAVA_RUN = os.path.join(TESTS, "BytecodeRun.java")
 EXPECTED = {"nil": "nil", "long": "42", "str": '"hi"', "emoji": '"😀"',
-            "nul": '"\u0000"', "big-long": "4294967296"}
+            "nul": '"\u0000"', "big-long": "4294967296",
+            "analyzed-nil": "nil", "analyzed-long": "42",
+            "analyzed-string": '"hi"', "analyzed-emoji": '"😀"',
+            "analyzed-big-long": "4294967296"}
 
 
 def run(cmd, cwd):

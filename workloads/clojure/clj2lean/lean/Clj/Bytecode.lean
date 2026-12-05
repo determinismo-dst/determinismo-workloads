@@ -38,6 +38,19 @@ inductive Lit where
   | str (s : String)
   deriving Repr, Inhabited
 
+/-- Recover a literal from an analyzed `NilExpr`/`NumberExpr`/`StringExpr`. -/
+def litOfExpr : Value → Option Lit
+  | .jobj "clojure.lang.Compiler.NilExpr" _ => some .nil
+  | .jobj "clojure.lang.Compiler.NumberExpr" fs =>
+      match fs.find? (fun (n, _) => n == "n") with
+      | some (_, .long n) => some (.long n.toNat)
+      | _ => none
+  | .jobj "clojure.lang.Compiler.StringExpr" fs =>
+      match fs.find? (fun (n, _) => n == "str") with
+      | some (_, .str s) => some (.str s)
+      | _ => none
+  | _ => none
+
 def baseCP (desc : String) : List UInt8 :=
   cpUtf8 "clj/lean/Lit" ++ cpClass 1 ++
   cpUtf8 "java/lang/Object" ++ cpClass 3 ++

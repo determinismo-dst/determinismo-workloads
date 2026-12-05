@@ -99,7 +99,7 @@ def buildNodes (lst prev : Val) : List Val → M Built
       else
         store (← ptrAdd tail.first 8) .ptr node
       store (← ptrAdd prev 0) .ptr node
-      pure ⟨node, tail.last, node :: tail.nodes⟩
+      pure ⟨node, if tail.nodes.isEmpty then node else tail.last, node :: tail.nodes⟩
 
 /-- Make a list whose sentinel is `lst`, one 32-byte node per TU pointer in `tus` (first to
 last). Each node's `TheModule` is null. The nodes are allocated in order and linked as they are

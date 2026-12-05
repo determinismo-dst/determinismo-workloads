@@ -102,6 +102,25 @@ theorem persistentArrayMap_contains_miss :
       .ok (.bool false) := by
   rfl
 
+def nsTestSym : Value :=
+  .jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "user")]
+
+def nsTest : Value :=
+  .jobj "clojure.lang.Namespace"
+    [("name", nsTestSym),
+     ("mappings", .jobj "java.util.concurrent.atomic.AtomicReference"
+       [("value", .mapv [(nsTestSym, Value.long 7)])]),
+     ("aliases", .mapv [])]
+
+theorem namespace_getMapping_hit :
+    VarGen.Namespace_getMapping (VarGen.javaCall 100) nsTest [nsTestSym] = .ok (.long 7) := by
+  rfl
+
+theorem namespace_getMapping_miss :
+    VarGen.Namespace_getMapping (VarGen.javaCall 100) nsTest [Value.sym "missing"] =
+      .ok .nil := by
+  rfl
+
 theorem theVarExpr_new_var (call : Value → String → List Value → ARun Value) (v : Value) :
     ARun.run (do
       let e ← CompilerAnalyzeGen.TheVarExpr_new call [v]
@@ -140,6 +159,8 @@ theorem defExpr_init_absent (call : Value → String → List Value → ARun Val
 #print axioms persistentArrayMap_valAt_miss
 #print axioms persistentArrayMap_contains_hit
 #print axioms persistentArrayMap_contains_miss
+#print axioms namespace_getMapping_hit
+#print axioms namespace_getMapping_miss
 #print axioms theVarExpr_new_var
 #print axioms defExpr_init_provided
 #print axioms defExpr_init_absent

@@ -45,7 +45,7 @@ proof modules.
 
 ### Proofs
 
-297 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+299 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |

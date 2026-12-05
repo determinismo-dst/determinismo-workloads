@@ -1,0 +1,136 @@
+import Clj.Rt
+
+/-! Evaluation of the analyzed expression AST with explicit local frames.
+
+`Compiler.java`'s `LetExpr.eval`/`LocalBindingExpr.eval` throw because locals only exist in
+emitted bytecode. This module is the local-frame execution boundary for the translated
+analyzer: it reads the analyzed `Expr` objects (`BodyExpr`, `IfExpr`, `LetExpr`,
+`InvokeExpr`, `FnExpr`, `FnMethod`, `LocalBindingExpr`, ...), binds `LocalBinding.idx` slots in
+an explicit environment, and applies `FnExpr` methods by arity. It replaces the raw-form
+`EvalForm` interpreter for the analyzer differential; bytecode/ASM emission is still separate.
+-/
+namespace Clj
+
+abbrev LocalEnv := List (Nat × Value)
+
+def jgetD (o : Value) (name : String) (default : Value := .nil) : Value :=
+  match o with
+  | .jobj _ fs => (fs.find? (fun (n, _) => n == name)).map (fun (_, v) => v) |>.getD default
+  | _ => default
+
+def asVec (v : Value) : List Value :=
+  match v with
+  | .vec xs => xs
+  | .lst xs => xs
+  | _ => []
+
+def asIdx (v : Value) : Nat :=
+  match v with
+  | .long n => n.toNat
+  | _ => 0
+
+def paramIdx (p : Value) : Nat := asIdx (jgetD p "idx")
+
+def insertParam (p : Value) : List Value → List Value
+  | [] => [p]
+  | q :: qs => if paramIdx p <= paramIdx q then p :: q :: qs else q :: insertParam p qs
+
+def sortParams (ps : List Value) : List Value :=
+  ps.foldr (fun p acc => insertParam p acc) []
+
+def lxLookup (env : LocalEnv) (idx : Nat) : Option Value :=
+  env.reverse.find? (fun (i, _) => i == idx) |>.map Prod.snd
+
+def lxExtend (env : LocalEnv) (idx : Nat) (v : Value) : LocalEnv :=
+  env ++ [(idx, v)]
+
+def lxEnvToValue (env : LocalEnv) : Value :=
+  .vec (env.map (fun (i, v) => .vec [.long i, v]))
+
+def lxEnvFromValue (v : Value) : LocalEnv :=
+  (asVec v).filterMap fun x =>
+    match x with
+    | .vec [.long i, v] => some (i.toNat, v)
+    | _ => none
+
+mutual
+  partial def xEvalExpr (e : Value) (env : LocalEnv) : Run Value := do
+    let cls := match e with | .jobj c _ => c | _ => ""
+    match cls with
+    | "clojure.lang.Compiler.NilExpr" => pure .nil
+    | "clojure.lang.Compiler.BooleanExpr" => pure (jgetD e "val")
+    | "clojure.lang.Compiler.StringExpr" => pure (jgetD e "str")
+    | "clojure.lang.Compiler.NumberExpr" => pure (jgetD e "n")
+    | "clojure.lang.Compiler.KeywordExpr" => pure (jgetD e "k")
+    | "clojure.lang.Compiler.ConstantExpr" => pure (jgetD e "v")
+    | "clojure.lang.Compiler.EmptyExpr" => pure (jgetD e "coll")
+    | "clojure.lang.Compiler.MetaExpr" => xEvalExpr (jgetD e "expr") env
+    | "clojure.lang.Compiler.LocalBindingExpr" =>
+        let idx := asIdx (jgetD (jgetD e "b") "idx")
+        match lxLookup env idx with
+        | some v => pure v
+        | none => .error (.external s!"unbound local {idx}")
+    | "clojure.lang.Compiler.BodyExpr" =>
+        xEvalBody (asVec (jgetD e "exprs")) env
+    | "clojure.lang.Compiler.IfExpr" => do
+        let t ← xEvalExpr (jgetD e "testExpr") env
+        if truthy t then xEvalExpr (jgetD e "thenExpr") env
+        else xEvalExpr (jgetD e "elseExpr") env
+    | "clojure.lang.Compiler.LetExpr" =>
+        xEvalLet (asVec (jgetD e "bindingInits")) (jgetD e "body") env
+    | "clojure.lang.Compiler.InvokeExpr" => do
+        let f ← xEvalExpr (jgetD e "fexpr") env
+        let argv ← (asVec (jgetD e "args")).mapM (xEvalExpr · env)
+        xApplyExpr f argv
+    | "clojure.lang.Compiler.FnExpr" =>
+        pure (.jobj "clj.lean.FnExprClosure" [("expr", e), ("env", lxEnvToValue env)])
+    | _ => .error (.external s!"xEvalExpr: {cls}")
+
+  partial def xEvalBody (xs : List Value) (env : LocalEnv) : Run Value :=
+    match xs with
+    | [] => pure .nil
+    | [x] => xEvalExpr x env
+    | x :: rest => do
+        let _ ← xEvalExpr x env
+        xEvalBody rest env
+
+  partial def xEvalLet (bis : List Value) (body : Value) (env : LocalEnv) : Run Value :=
+    match bis with
+    | [] => xEvalExpr body env
+    | bi :: rest => do
+        let init ← xEvalExpr (jgetD bi "init") env
+        let idx := asIdx (jgetD (jgetD bi "binding") "idx")
+        xEvalLet rest body (lxExtend env idx init)
+
+  partial def xApplyExpr (f : Value) (args : List Value) : Run Value := do
+    match f with
+    | .jobj "clj.lean.FnExprClosure" fs =>
+        let fexpr := jgetD f "expr"
+        let env := lxEnvFromValue (jgetD f "env")
+        let methods := asVec (jgetD fexpr "methods")
+        let candidates := methods.filter fun m =>
+          (asVec (jgetD m "reqParms")).length == args.length
+            && (match jgetD m "restParm" with | .nil => true | _ => false)
+        match candidates with
+        | m :: _ =>
+            let params := sortParams (asVec (jgetD m "reqParms"))
+            let rec bind (env : LocalEnv) : List Value → List Value → Run LocalEnv
+              | [], [] => pure env
+              | p :: ps, v :: vs => bind (lxExtend env (asIdx (jgetD p "idx")) v) ps vs
+              | _, _ => .error (.arity "fn parameters" args.length)
+            let env' ← bind env params args
+            xEvalExpr (jgetD m "body") env'
+        | [] => .error (.arity "fn invocation" args.length)
+    | _ =>
+        match applyValue f args with
+        | some r => r
+        | none => .error (.external "apply on unmodeled function")
+end
+
+def xInvokeAnalyzed (f : Value) (args : Value) : Run Value := do
+  let xs ← seqList args
+  xApplyExpr f xs
+
+def evalAnalyzed (e : Value) : Run Value := xEvalExpr e []
+
+end Clj

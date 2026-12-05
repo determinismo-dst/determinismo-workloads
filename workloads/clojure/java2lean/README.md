@@ -147,8 +147,8 @@ analyzed classes for `(fn* [] 42)` (`FnExpr`) and `(let* [x 1] 42)` (`InvokeExpr
 evaluation of `((fn* [] 42))` → 42, `(let* [x 1] x)` → 1, `((fn* [x] x) 7)` → 7,
 `((fn* [x y] x) 1 2)` → 1, `(let* [x 1 y 2] y)` → 2 and `(let* [x 1] (if x 2 3))` → 2 —
 38/38 in total. Function/let
-evaluation uses `Clj/EvalForm.lean`, a runtime interpreter boundary over `FnExpr.src`
-(quote/do/if/let*/fn*/invocation with an explicit lexical environment). A sequence-if code-generation fix keeps `FnExpr.parse` from exponentially duplicating
+evaluation uses `Clj/ExprEval.lean`, which executes the analyzed AST with explicit
+`LocalBinding` frames (Body/If/Let/Invoke/Fn/FnMethod/LocalBindingExpr). A sequence-if code-generation fix keeps `FnExpr.parse` from exponentially duplicating
 its fall-through code. `Clj/CompilerState.lean` models locals/next-slot/method-depth with proven
 register/lookup laws. This exercises the `try` wrapper (success path), class identity via a
 native `classOfV`, `instanceof`, `RT.meta`/`RT.seq`, the map-entry `key`/`val` paths,
@@ -158,8 +158,8 @@ analyzer/`javaCall` run in `ARun`. `METHOD`/`LOCAL_ENV`/`NEXT_LOCAL_NUM`, `regis
 `getAndIncLocalNum` and `referenceLocal` are backed by `CState`; `analyzeSymbol` is translated;
 `FnMethod.parse` is mechanically translated as well: the back end lowers `switch` over the
 `PSTATE` enum, registers parameters through `CState`, and analyzes the body. Local-variable
-let/parameter analysis now goes through the state path, while evaluation still uses `EvalForm`;
-translated local-frame/codegen execution is the next step.
+let/parameter analysis goes through the state path, and evaluation now runs from the analyzed
+AST with local frames; bytecode/ASM emission is the next step.
 
 ## Not yet
 

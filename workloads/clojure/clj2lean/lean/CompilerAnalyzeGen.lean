@@ -6046,7 +6046,7 @@ mutual
                   let a0 ← (pure argvs)
                   pure a0)
                 Clj.seqV a0)
-              Clj.invokeAnalyzed r a0
+              Clj.xInvokeAnalyzed r a0
   partial def FnExpr_parse (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 3 then
       ARun.err (.arity "clojure.lang.Compiler.FnExpr/parse" args.length)
@@ -9024,7 +9024,7 @@ mutual
                                         let a0 ← (do
                                           let a0 ← (pure form)
                                           Clj.nextV a0)
-                                        Clj.invokeAnalyzed r a0)
+                                        Clj.xInvokeAnalyzed r a0)
                                       do
                                         let condv7363 ← (do
                                           let a0 ← (pure iform)
@@ -9506,9 +9506,7 @@ partial def javaCallAt (call : Value → String → List Value → ARun Value)
   | "clojure.lang.Compiler.BindingInit", "init" => some (BindingInit_init call recv args)
   | "clojure.lang.Compiler.LetExpr.Parser", "parse" => some (LetExprParser_parse call recv args)
   | "clojure.lang.Compiler.FnExpr", "eval" =>
-      some (match Clj.jget? recv "src" with
-        | some src => Clj.fnFromSrc src
-        | none => ARun.err (.type "FnExpr without src"))
+      some (pure (Value.jobj "clj.lean.FnExprClosure" [("expr", recv), ("env", Value.vec [])]))
   | _, _ =>
       match superOf cls with
       | some s => javaCallAt call s recv name args

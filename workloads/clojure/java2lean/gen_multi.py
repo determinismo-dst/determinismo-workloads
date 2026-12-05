@@ -448,7 +448,7 @@ class Multi:
                 return do_block([f"let r ← ({target})", "pure r"])
             if name == "applyTo" and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
-                return do_block([f"let r ← ({target})"] + binds + [f"Clj.invokeAnalyzed r {names[0]}"])
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.xInvokeAnalyzed r {names[0]}"])
             if name == "deref" and len(args) == 0 and self.class_info(owner) is None \
                and self.class_info((e.get("recv") or {}).get("type", "")) is None:
                 return do_block([f"let r ← ({target})", "pure Value.nil"])
@@ -1205,9 +1205,7 @@ class Multi:
                 lines.append("      | _ => none")
         if self.class_info("clojure.lang.Compiler.FnExpr") is not None:
             lines.append('  | "clojure.lang.Compiler.FnExpr", "eval" =>')
-            lines.append('      some (match Clj.jget? recv "src" with')
-            lines.append('        | some src => Clj.fnFromSrc src')
-            lines.append(f'        | none => {self.error_expr("(.type \"FnExpr without src\")")})')
+            lines.append('      some (pure (Value.jobj "clj.lean.FnExprClosure" [("expr", recv), ("env", Value.vec [])]))')
         if self.class_info("clojure.lang.Var") is not None:
             lines.append('  | "clojure.lang.Var", "setMeta" =>')
             lines.append("      match args with")
@@ -1291,31 +1289,31 @@ class Multi:
                  f"  let call := {ns}.javaCall 100",
                  '  let ctx := Value.kw "EVAL"',
                  '  let analyze := fun f => ' + ns + '.Compiler_analyze_2 call [ctx, f]',
-                 '  row "nil" (bindV (formOf "nil") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "true" (bindV (formOf "true") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "false" (bindV (formOf "false") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "long" (bindV (formOf "42") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "double" (bindV (formOf "3.5") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "string" (bindV (formOf "\\"hi\\"") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "keyword" (bindV (formOf ":kw") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "empty-list" (bindV (formOf "()") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "empty-vector" (bindV (formOf "[]") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "empty-map" (bindV (formOf "{}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "empty-set" (bindV (formOf "#{}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "vector" (bindV (formOf "[1 2]") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "map" (bindV (formOf "{:a 1}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "set" (bindV (formOf "#{1 2}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "nested-vector" (bindV (formOf "[[1] 2]") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "nested-map" (bindV (formOf "{:a [1] :b 2}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "quote-symbol" (bindV (formOf "(quote x)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "quote-list" (bindV (formOf "(quote (a b))") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "quote-vector" (bindV (formOf "(quote [1 2])") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "do" (bindV (formOf "(do 1 2)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "do-empty" (bindV (formOf "(do)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "invoke-keyword" (bindV (formOf "(:a {:a 1})") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "invoke-vector" (bindV (formOf "([1 2] 0)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "invoke-map" (bindV (formOf "({:a 1} :a)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "invoke-set" (bindV (formOf "(#{1 2} 1)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "nil" (bindV (formOf "nil") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "true" (bindV (formOf "true") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "false" (bindV (formOf "false") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "long" (bindV (formOf "42") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "double" (bindV (formOf "3.5") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "string" (bindV (formOf "\\"hi\\"") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "keyword" (bindV (formOf ":kw") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "empty-list" (bindV (formOf "()") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "empty-vector" (bindV (formOf "[]") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "empty-map" (bindV (formOf "{}") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "empty-set" (bindV (formOf "#{}") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "vector" (bindV (formOf "[1 2]") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "map" (bindV (formOf "{:a 1}") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "set" (bindV (formOf "#{1 2}") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "nested-vector" (bindV (formOf "[[1] 2]") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "nested-map" (bindV (formOf "{:a [1] :b 2}") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "quote-symbol" (bindV (formOf "(quote x)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "quote-list" (bindV (formOf "(quote (a b))") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "quote-vector" (bindV (formOf "(quote [1 2])") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "do" (bindV (formOf "(do 1 2)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "do-empty" (bindV (formOf "(do)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "invoke-keyword" (bindV (formOf "(:a {:a 1})") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "invoke-vector" (bindV (formOf "([1 2] 0)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "invoke-map" (bindV (formOf "({:a 1} :a)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "invoke-set" (bindV (formOf "(#{1 2} 1)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
                  '  let sym := Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "x")]',
                  '  let num := valOf (' + ns + '.NumberExpr_new call [Value.long 1])',
                  '  let lbr := ' + ns + '.LocalBinding_new call [Value.long 0, sym, Value.nil, num, Value.bool true, Value.nil]',
@@ -1324,15 +1322,15 @@ class Multi:
                  '  row "local-binding-isarg" (bindV lbr (fun lb => Clj.jfield lb "isArg"))',
                  '  let bir := bindV lbr (fun lb => ' + ns + '.BindingInit_new call [lb, num])',
                  '  row "binding-init-binding-name" (bindV bir (fun bi => bindV (call bi "binding" []) (fun lb => Clj.jfield lb "name")))',
-                 '  row "binding-init-init-eval" (bindV bir (fun bi => bindV (call bi "init" []) (fun e => call e "eval" [])))',
+                 '  row "binding-init-init-eval" (bindV bir (fun bi => bindV (call bi "init" []) (fun e => Clj.evalAnalyzed e)))',
                  '  row "fn-class" (bindV (formOf "(fn* [] 42)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "let-class" (bindV (formOf "(let* [x 1] 42)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
-                 '  row "fn-eval" (bindV (formOf "((fn* [] 42))") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "let-eval" (bindV (formOf "(let* [x 1] x)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "fn-param" (bindV (formOf "((fn* [x] x) 7)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "fn-two-params" (bindV (formOf "((fn* [x y] x) 1 2)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "let-two-bindings" (bindV (formOf "(let* [x 1 y 2] y)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "let-if" (bindV (formOf "(let* [x 1] (if x 2 3))") (fun f => bindV (analyze f) (fun e => call e "eval" [])))']
+                 '  row "fn-eval" (bindV (formOf "((fn* [] 42))") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "let-eval" (bindV (formOf "(let* [x 1] x)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "fn-param" (bindV (formOf "((fn* [x] x) 7)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "fn-two-params" (bindV (formOf "((fn* [x y] x) 1 2)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "let-two-bindings" (bindV (formOf "(let* [x 1 y 2] y)") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
+                 '  row "let-if" (bindV (formOf "(let* [x 1] (if x 2 3))") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))']
         return "\n".join(lines) + "\n"
 
     def compiler_analyzer_main(self):

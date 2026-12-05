@@ -134,6 +134,12 @@ theorem gen_refines_cases :
 #print axioms gen_list_back_two
 #print axioms gen_list_pop_back_two
 #print axioms gen_list_pop_back_three
+#print axioms gen_list_size_empty
+#print axioms gen_list_size_three
+#print axioms gen_list_back_three
+#print axioms gen_list_pop_back_one
+#print axioms gen_list_empty_two
+#print axioms gen_list_empty_nil
 
 -- DriverTheorems.lean: the reduced, separately translated driver
 #print axioms driver_blank

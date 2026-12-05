@@ -4,6 +4,7 @@ import Diff.Undo
 import Diff.UndoRefine3
 import Diff.UndoRefine4
 import Diff.UndoRefine5
+import Diff.UndoRefine6
 import Diff.ListProps
 import Diff.InterpProps
 import Diff.MoreUndoProps

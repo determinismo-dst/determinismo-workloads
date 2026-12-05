@@ -1,3 +1,4 @@
+import Diff.UndoRefine6
 import Diff.UndoRefine5
 import Diff.UndoRefine4
 import ClangRepl
@@ -168,3 +169,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.RuntimeProps.c23_reuse_swaps_running_code
 #print axioms Diff.buildNodes_head_nonempty
 #print axioms Diff.buildNodes_cons_spec_of_tail
+#print axioms Diff.spine_nil
+#print axioms Diff.spine_singleton
+#print axioms Diff.spine_cons_of_tail
+#print axioms Diff.buildNodes_spine

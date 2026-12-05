@@ -59,7 +59,9 @@ theorem buildNodes_head_nonempty
       NodesRep w' (.ptr bL (oL : Int)) (.ptr bP (oP : Int)) last
         (.ptr m 0 :: (.ptr bN 0) :: ns) ((.ptr bT oT) :: t0 :: ts) ∧
       PtrLiveAt w' bL oL 24 ∧ PtrLiveAt w' bP oP 8 ∧
-      PtrLiveAt w' bN 0 32 ∧ PtrLiveAt w' m 0 32 := by
+      PtrLiveAt w' bN 0 32 ∧ PtrLiveAt w' m 0 32 ∧
+      m ≠ bL ∧ m ≠ bP ∧ m = w.mem.size ∧
+      (∀ x ∈ ns, ∃ b, x = .ptr b 0 ∧ PtrLiveAt w' b 0 32) := by
   have hvN : (match (Val.ptr bN 0) with | .ptr 0 _ => False | .int _ => False | _ => True) := by
     rcases hNlive with ⟨_, hbN, _, _, _⟩
     exact val_ptr_shape (b := bN) (o := 0) hbN
@@ -403,7 +405,36 @@ theorem buildNodes_head_nonempty
     exact loadOpt_store_ptr_frags_other W6 bP oP blP6 (.ptr m 0)
       hbP6 hblP6 hliveP6 (by omega) (by omega) hvM bN 16 .ptr (Ne.symm hPN)
       |>.trans hNtu6
-  refine ⟨W7, m, ?_, ?_, hL7, hP7, hN7, hM7⟩
+  have hns7 : ∀ x ∈ ns, ∃ b, x = .ptr b 0 ∧ PtrLiveAt W7 b 0 32 := by
+    intro x hx
+    obtain ⟨b, rfl, hlive, _, _, _⟩ := hns x hx
+    have hblt : b < w.mem.size := by
+      rcases hlive with ⟨bl, _, hbl, _, _⟩
+      exact (Array.getElem?_eq_some_iff.mp hbl).1
+    have h2b : PtrLiveAt W2 b 0 32 := by
+      rw [← hW2]; exact PtrLiveAt_alloc w 32 "PTU node" b 0 32 hblt hlive
+    have h3b : PtrLiveAt W3 b 0 32 := by
+      rw [← hW3]
+      exact store_ptr_ptrLiveAt W2 m 0 blM (.ptr bN 0) b 0 32 hm0 hblM2 hliveM
+        (by omega) (by simp [blM]) h2b
+    have h4b : PtrLiveAt W4 b 0 32 := by
+      rw [← hW4]
+      exact store_ptr_ptrLiveAt W3 m 8 blM3 (.ptr bP (oP : Int)) b 0 32 hbM3 hblM3 hliveM3
+        (by omega) (by omega) h3b
+    have h5b : PtrLiveAt W5 b 0 32 := by
+      rw [← hW5]
+      exact store_ptr_ptrLiveAt W4 m 16 blM4 (.ptr bT oT) b 0 32 hbM4 hblM4 hliveM4
+        (by omega) (by omega) h4b
+    have h6b : PtrLiveAt W6 b 0 32 := by
+      rw [← hW6]
+      exact store_ptr_ptrLiveAt W5 bN 8 blN5 (.ptr m 0) b 0 32 hbN5 hblN5 hliveN5
+        (by omega) (by omega) h5b
+    have h7b : PtrLiveAt W7 b 0 32 := by
+      rw [← hW7]
+      exact store_ptr_ptrLiveAt W6 bP oP blP6 (.ptr m 0) b 0 32 hbP6 hblP6 hliveP6
+        (by omega) (by omega) h6b
+    exact ⟨b, rfl, h7b⟩
+  refine ⟨W7, m, ?_, ?_, hL7, hP7, hN7, hM7, hmL, hmP, rfl, hns7⟩
   · simp only [insertHead, eval_bind, eval_ptrAdd_ptr', Int.zero_add]
     rw [h2]
     dsimp only
@@ -424,8 +455,7 @@ theorem buildNodes_head_nonempty
     · exact ⟨hMnext7, hNprev7, hNtu7, hrepTail7⟩
 
 /-- The general cons step, given the tail run: `buildNodes lst prev (t :: t0 :: ts)` evaluates
-the tail, then inserts the head, and the result is the new one-node-longer representation. This is
-the induction step; only the spine invariant for the induction over `ts` remains. -/
+the tail, then inserts the head. This is the induction step over the list. -/
 theorem buildNodes_cons_spec_of_tail
     (w w1 : World) (bL oL bP oP bN : Nat)
     (last : Val) (ns ts : List Val) (bT oT : Nat) (t0 : Val)

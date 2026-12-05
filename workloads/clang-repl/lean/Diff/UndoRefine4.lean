@@ -35,7 +35,8 @@ theorem buildNodes_singleton_general (w : World) (bL oL bP oP bT oT : Nat)
     ∃ w' n, Eval (buildNodes (.ptr bL (oL : Int)) (.ptr bP (oP : Int)) [.ptr bT oT]) w =
         (.ok ⟨.ptr n 0, .ptr n 0, [.ptr n 0]⟩, w') ∧
       NodesRep w' (.ptr bL (oL : Int)) (.ptr bP (oP : Int)) (.ptr n 0) [.ptr n 0] [.ptr bT oT] ∧
-      PtrLiveAt w' bL oL 24 ∧ PtrLiveAt w' bP oP 8 ∧ PtrLiveAt w' n 0 32 := by
+      PtrLiveAt w' bL oL 24 ∧ PtrLiveAt w' bP oP 8 ∧ PtrLiveAt w' n 0 32 ∧
+      n ≠ bL ∧ n ≠ bP := by
   have hbL : bL ≠ 0 := by rcases hL with ⟨_, hb, _, _, _⟩; exact hb
   have hbP : bP ≠ 0 := by rcases hP with ⟨_, hb, _, _, _⟩; exact hb
   have hvL : (match (Val.ptr bL (oL : Int)) with
@@ -260,7 +261,7 @@ theorem buildNodes_singleton_general (w : World) (bL oL bP oP bT oT : Nat)
     rw [← hW7]
     exact loadOpt_store_ptr_frags W6 bP oP blP6 (.ptr n 0) hbP6 hblP6 hliveP6
       (by omega) hboundP6 hvN
-  refine ⟨W7, n, ?_, ?_, hL7, hP7, hN7⟩
+  refine ⟨W7, n, ?_, ?_, hL7, hP7, hN7, Ne.symm hbLn, Ne.symm hbPn⟩
   · rw [buildNodes_cons_eq]
     simp only [eval_bind, eval_ptrAdd_ptr']
     rw [htail]

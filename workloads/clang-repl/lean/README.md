@@ -108,17 +108,18 @@ survives `Undo`).
 `c14_hand_pending_kept` / `c14_hand_pending_still_A`, and `c14_generated_pending_kept` /
 `c14_generated_undo`. C13 and C14 therefore hold about `Gen`, not only the hand replica.
 
-`Diff/Driver.lean` runs the generated `Gen.«main(int, const char **)»` — the whole translated
-`ClangRepl.cpp` loop — with models for the line editor, Clang's compiler/interpreter construction,
-and `ParseAndExecute`/`Undo` (the parser is the oracle). It records what the driver asks them to do:
+`Diff/Reduced.lean` translates `ReducedDriver.cpp`, a reduced copy of the same loop (trim,
+backslash continuation, `%` commands, `ParseAndExecute`) on char buffers, and proves by the kernel:
 
 - `driver_blank`: a blank line becomes `ParseAndExecute("")`;
 - `driver_undo`: `%undo` becomes `Interpreter::Undo(1)`;
 - `driver_define_continuation`: `#define TWO \` and the next line become one input,
   `#define TWO \n2`.
 
-These use `native_decide` (compiled execution): kernel reduction of the whole `main` does not
-finish. The `Value` and printer theorems above remain kernel-checked.
+`Diff/Driver.lean` still runs the full translated `Gen.«main(int, const char **)»` on a line
+script as `runScriptFull`, an executable cross-check; it is not used by a proof. Kernel reduction
+over that `main` does not fit in memory, which is why the reduced translation carries the three
+theorems. No `native_decide` is used anywhere in the Lean sources.
 
 ## Running it
 

@@ -22,6 +22,9 @@ name = "Cpp"
 name = "Gen"
 
 [[lean_lib]]
+name = "GenReduced"
+
+[[lean_lib]]
 name = "Diff"
 
 [[lean_exe]]

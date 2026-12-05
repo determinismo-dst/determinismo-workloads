@@ -128,7 +128,9 @@ result is proved equal to the hand post-`%undo` state.
 - `c14_generated_pending_kept`, `c14_generated_undo`: the generated `Undo(1)` pops the `printf`
   unit and leaves the pending marker and the post-undo PTU list exactly as the hand state says.
 
-`Diff/Driver.lean` and `Diff/DriverTheorems.lean` still record the translated `main`'s
-`ParseAndExecute`/`Undo` calls (blank-line, `%undo`, `#define` continuation); those driver
-theorems use `native_decide` because kernel reduction of the whole `main` does not finish. The
-`Undo`, `Value` and printer theorems are kernel-checked.
+`Diff/Reduced.lean` translates a reduced copy of the driver loop (`ReducedDriver.cpp`: trim,
+backslash continuation, the `%` commands, `ParseAndExecute`) and proves the blank-line, `%undo`
+and `#define`-continuation behaviors by the kernel (`driver_blank`, `driver_undo`,
+`driver_define_continuation`). The full `main` harness remains in `Diff/Driver.lean` as
+`runScriptFull`, an executable cross-check; kernel reduction over that `main` does not fit in
+memory. No Lean source uses `native_decide`.

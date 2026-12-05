@@ -1,30 +1,32 @@
 import Diff.Driver
+import Diff.Reduced
 
 /-!
 # The translated driver's behavior
 
-`Gen.«main(int, const char **)»` runs the whole translated `ClangRepl.cpp` loop. These theorems
-record the calls it makes on a given line script. They use `native_decide`: the decision procedure
-is Lean's compiled code (the same evaluation as `#eval`), because kernel reduction over the whole
-`main` is far too slow. The `Value`/printer theorems in `Diff/Value.lean` and `Diff/Print.lean`
-remain kernel-checked.
+The three driver behaviors are proved by the kernel about `Diff.reducedRun`, the translation of
+`ReducedDriver.cpp` — a reduced copy of `ClangRepl.cpp`'s loop (trim, backslash continuation, the
+`%` commands, `ParseAndExecute`) with the line editor and interpreter external. The reduction is
+needed because kernel reduction over the full translated `main` does not fit in memory; the full
+`main` remains available in `Diff/Driver.lean` as `runScriptFull`, an executable cross-check.
+
+No `native_decide` is used here: each proof is `decide +kernel` over the generated reduced driver.
 -/
 
 namespace Diff
 
-/-- The translated driver sends a blank line to `ParseAndExecute` as the empty input: the trimmed
-line is appended to `Input` and nothing skips it (ClangRepl.cpp 387-418). -/
-theorem driver_blank : runScript [" ", "%quit"] = some ["run:"] := by
-  native_decide
+/-- A blank line reaches `ParseAndExecute` as the empty input. -/
+theorem driver_blank : reducedRun [" ", "%quit"] = some ["run:"] :=
+  reduced_blank
 
-/-- `%undo` is turned into `Interpreter::Undo(1)`. -/
-theorem driver_undo : runScript ["%undo", "%quit"] = some ["undo"] := by
-  native_decide
+/-- `%undo` becomes `Interpreter::Undo(1)`. -/
+theorem driver_undo : reducedRun ["%undo", "%quit"] = some ["undo"] :=
+  reduced_undo
 
-/-- A continued `#define`: the driver drops the `\`, adds a newline because the line starts with
-`#`, and the next line is part of the same input (ClangRepl.cpp 378-385). -/
+/-- A continued `#define`: the backslash is dropped, a newline is added because the line starts
+with `#`, and the next line is part of the same input. -/
 theorem driver_define_continuation :
-    runScript ["#define TWO \\", "2", "%quit"] = some ["run:#define TWO \n2"] := by
-  native_decide
+    reducedRun ["#define TWO \\", "2", "%quit"] = some ["run:#define TWO \n2"] :=
+  reduced_define_continuation
 
 end Diff

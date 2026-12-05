@@ -1,4 +1,6 @@
 import Diff.Value
+import Diff.Reduced
+import Diff.DriverTheorems
 import Diff.Undo
 import Diff.Seam
 
@@ -125,6 +127,11 @@ theorem gen_refines_cases :
     diff 2 [.create 0 true (some 7) 2 2, .construct 0 [(0, 1), (1, 2)], .destroy 0] = none ∧
     diff 2 [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)], .copyAssign 0 0] = none := by
   decide +kernel
+
+-- DriverTheorems.lean: the reduced, separately translated driver
+#print axioms driver_blank
+#print axioms driver_undo
+#print axioms driver_define_continuation
 
 -- Undo.lean: the translated `Interpreter::Undo` on a real libstdc++ list
 #print axioms gen_undo_empty_error

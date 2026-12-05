@@ -171,8 +171,9 @@ def driverExt (call : String → List Val → M Val) (name : String) (args : Lis
     else
       fault s!"driver external without a model: {name}"
 
-/-- Run the translated `main` with `lines` on the line editor; return the calls the driver made. -/
-def runScript (lines : List String) : Option (List String) :=
+/-- Run the full translated `main` with `lines` on the line editor; return the calls the driver
+made. This is an executable cross-check for the reduced, kernel-proved driver in `Diff/Reduced.lean`. -/
+def runScriptFull (lines : List String) : Option (List String) :=
   let go : M Unit := do
     let argv0 ← alloc 16 "argv0"
     writeBytes argv0 ("clang-repl".toList.map fun c => UInt8.ofNat c.toNat)

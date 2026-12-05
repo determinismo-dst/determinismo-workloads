@@ -1,4 +1,5 @@
 import Clj.Rt
+import Clj.World
 
 /-! Kernel-checked counterexamples that expose model/translation gaps.
 
@@ -21,6 +22,20 @@ theorem stringCharAt_oob : stringCharAt "a" 5 = -1 := by
 /-- The low surrogate of "😀" is at Java index 1; the model sees only one code point. -/
 theorem stringCharAt_emoji_low : stringCharAt "😀" 1 = -1 := by
   decide
+
+/-- `(nth "ab" 0)` is the character \a in Clojure; the model returns the code unit 97. -/
+theorem nthV_string_returns_code : nthV (.str "ab") (.long 0) = .ok (.long 97) := by
+  rfl
+
+/-- `(first "ab")` is the character \a in Clojure; the model returns 97. -/
+theorem firstV_string_returns_code : firstV (.str "ab") = .ok (.long 97) := by
+  rfl
+
+/-- Thread-binding push/pop is not stack-like: popping clears all bindings instead of restoring
+the previous frame. -/
+theorem popBindings_clears_previous (w : World) (b : List (String × Value)) :
+    (popBindings (pushBindings w b)).bindings = [] := by
+  rfl
 
 /-- `first` on "😀" should yield the high surrogate (a UTF-16 code unit); the model yields the
 Unicode code point 128512. -/
@@ -92,6 +107,9 @@ theorem firstV_pam_error :
       .error (.type "first") := by
   rfl
 
+#print axioms nthV_string_returns_code
+#print axioms firstV_string_returns_code
+#print axioms popBindings_clears_previous
 #print axioms countV_emoji_one
 #print axioms firstV_emoji_code_point
 #print axioms assocV_vec_error

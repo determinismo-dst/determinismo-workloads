@@ -170,6 +170,22 @@ CASES = [
         "expected": "the REPL survives, `f()` and `1` both print `(int) 1`",
     },
     {
+        "name": "undo-atexit-handler-crash",
+        "theorem": "ClangRepl.RuntimeProps.c22_undo_dangles_atexit",
+        "doc": "`atexit(f)` leaves an entry in the JIT module's deinit list. Undoing the PTU that "
+               "both defined `f` and ran the registration does not remove the entry, and the next "
+               "PTU reuses the freed code address. With a value-producing input there, the address "
+               "holds its `__stmts__` wrapper; at teardown the stale entry calls it, and "
+               "`SetValueNoAlloc` crashes in `Value::Value` under `~Interpreter` (SIGSEGV 139). A "
+               "trivial `f` still crashes, and the buffered value line is lost. Without a later "
+               "value PTU (or with `g` at that address) teardown exits 0.",
+        "lines": ['extern "C" int atexit(void (*)()); void f(){ } atexit(f);', "%undo", "1"],
+        "control": ['extern "C" int atexit(void (*)()); void f(){ } atexit(f);', "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the REPL survives undo and prints `(int) 1`",
+    },
+    {
         "name": "thread-local-jit-failure",
         "theorem": "ClangRepl.Session.thread_local_jit_failure",
         "doc": "A valid `thread_local` input is accepted by Sema but the JIT fails to materialize "

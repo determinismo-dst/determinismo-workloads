@@ -3,7 +3,7 @@ import ClangRepl.Session
 /-!
 # Runtime behaviors found on the real binary
 
-Three small models for the real findings C18-C20:
+Small models for the real findings C18-C22:
 
 * **C18**: values are written through `llvm::outs()` immediately, while user `printf` writes to
   libc stdout, which is block-buffered when stdout is a pipe. `Pipe` models the two buffers and
@@ -12,6 +12,9 @@ Three small models for the real findings C18-C20:
   `std::terminate`; `TopResult` models caught vs uncaught.
 * **C20**: `Undo` drops the PTU but not the global destructor registration; `Life` models the
   registry and shows the dangling destructor.
+* **C21**: a valid `thread_local` cannot be materialized (`___emutls_get_address`).
+* **C22**: an `atexit` handler registered by the undone PTU stays in libc's table and is called
+  at process exit; the crash does not depend on the handler body.
 -/
 
 namespace ClangRepl.RuntimeProps
@@ -187,5 +190,80 @@ theorem c21_thread_local_missing :
 /-- A plain local materializes. -/
 theorem c21_plain_local_ok : Materialize.ok 1 = .ok 1 := by
   rfl
+
+/-! ## C22: a stale `atexit` registration in the JIT's deinit list -/
+
+/-- What sits at the registered handler's address when the interpreter tears down.
+
+`handler` is the original (possibly trivial) body still mapped: teardown is harmless.
+`valuePrinter` is the next PTU's `__stmts__` wrapper, which calls
+`__clang_Interpreter_SetValueNoAlloc` and crashes in `Value::Value` on the half-destroyed
+interpreter. `unmapped` would jump into a hole. -/
+inductive HandlerCode where
+  | handler
+  | valuePrinter
+  | unmapped
+  deriving Repr, DecidableEq
+
+inductive Teardown where
+  | ok
+  | crashInValue
+  | crashJump
+  deriving Repr, DecidableEq
+
+/-- The interpreter's deinit list: one entry per `atexit` registration. The handler body is
+abstracted away; the observed crash is decided by what later occupies its address. -/
+structure Atexit where
+  regs : List HandlerCode := []
+  deriving Repr, DecidableEq
+
+/-- `atexit(f)` adds the address of `f` to the module's deinit list. -/
+def Atexit.register (a : Atexit) : Atexit :=
+  { a with regs := .handler :: a.regs }
+
+/-- `Interpreter::Undo` removes the PTU but not its `atexit` entry. (The old code stays mapped
+until teardown, so undo alone is harmless.) -/
+def Atexit.undo (a : Atexit) : Atexit := a
+
+/-- The next PTU reuses the freed code address. With no user function there, the address holds
+the PTU's value-printing `__stmts__` wrapper. -/
+def Atexit.reuseWithValuePrinter (a : Atexit) : Atexit :=
+  { a with regs := a.regs.map fun c => if c = .handler then .valuePrinter else c }
+
+/-- Teardown runs the deinit list. A stale entry that now holds the value-printing wrapper
+calls back into the dying interpreter. -/
+def Atexit.teardown (a : Atexit) : Teardown :=
+  if a.regs.contains .valuePrinter then .crashInValue
+  else if a.regs.contains .unmapped then .crashJump
+  else .ok
+
+/-- `Undo` leaves the registration in place. -/
+theorem c22_registration_survives_undo (a : Atexit) :
+    a.undo.regs = a.regs := rfl
+
+/-- The exact repro: one PTU defines `f` and calls `atexit(f)`; `%undo` removes that PTU, and a
+later value PTU reuses the address with its `__stmts__` wrapper. Teardown crashes in
+`Value::Value` under `Interpreter::~Interpreter`. -/
+theorem c22_repro :
+    (({} : Atexit).register.undo.reuseWithValuePrinter).teardown = .crashInValue := by
+  decide
+
+/-- The first control: after `%undo` alone, no later PTU reuses the address, so teardown is
+harmless (the real binary exits 0). -/
+theorem c22_undo_alone_ok :
+    (({} : Atexit).register.undo).teardown = .ok := by
+  decide
+
+/-- The second control: without an `atexit` registration, a later value PTU cannot hurt
+teardown (the real binary exits 0). -/
+theorem c22_no_registration_ok :
+    ({} : Atexit).reuseWithValuePrinter.teardown = .ok := by
+  decide
+
+/-- A reused *user* function (not the value wrapper) is harmless: the address is reused by
+`g`, teardown runs `g` and exits 0. -/
+theorem c22_reuse_user_code_ok (a : Atexit) (h : a.regs = [.handler]) :
+    a.teardown = .ok := by
+  simp [Atexit.teardown, h]
 
 end ClangRepl.RuntimeProps

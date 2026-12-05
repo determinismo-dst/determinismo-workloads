@@ -149,6 +149,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.RuntimeProps.c20_undo_drops_ptu
 #print axioms ClangRepl.RuntimeProps.c20_undo_creates_dangling
 #print axioms ClangRepl.RuntimeProps.c20_exit_runs_dangling
+#print axioms ClangRepl.RuntimeProps.c22_registration_survives_undo
+#print axioms ClangRepl.RuntimeProps.c22_repro
+#print axioms ClangRepl.RuntimeProps.c22_undo_alone_ok
+#print axioms ClangRepl.RuntimeProps.c22_no_registration_ok
+#print axioms ClangRepl.RuntimeProps.c22_reuse_user_code_ok
 #print axioms ClangRepl.RuntimeProps.c21_thread_local_missing
 #print axioms ClangRepl.RuntimeProps.c21_plain_local_ok
 #print axioms ClangRepl.RuntimeProps.c20_scalar_variant

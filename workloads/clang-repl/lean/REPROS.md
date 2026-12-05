@@ -83,6 +83,31 @@ Seen: JIT error on stdout/stderr and only `(int) 1` from the next input. Expecte
 for `t`, then `(int) 1`, or a compile-time unsupported-feature diagnostic instead of a link
 failure.
 
+- [ ] **C22: `%undo` of a PTU that called `atexit(f)` leaves a stale deinit entry; a later value
+  PTU crashes at teardown**
+  `atexit(f)` adds `f` to the JIT module's deinit list (`OrcIncrementalExecutor::cleanUp` calls
+  `Jit->deinitialize`). `%undo` removes the PTU (`removeModule`) but not the entry. The freed code
+  address is reused by the next PTU; with a value-producing input there, the address holds its
+  `__stmts__` wrapper. At `Interpreter::~Interpreter` the stale entry calls that wrapper, which
+  calls `__clang_Interpreter_SetValueNoAlloc` on the half-destroyed interpreter: SIGSEGV in
+  `clang::Value::Value` under `~Interpreter` (139), and the buffered value line is lost. A trivial
+  handler still crashes; undo alone (no later PTU) exits 0, and if the next PTU puts a user
+  function `g` at the address, teardown runs `g` and exits 0.
+
+```
+extern "C" int atexit(void (*)()); void f(){ } atexit(f);
+%undo
+1
+```
+
+Seen: SIGSEGV (139), empty stdout, stack `Value::Value` ← `SetValueNoAlloc` ← JIT `__stmts__`
+← `Interpreter::~Interpreter`. Expected: the REPL survives undo and prints `(int) 1`.
+
+Address reuse, measured with `dprintf` (stderr): `f=0x10ac4c000` before `%undo`, then `g` in the
+next PTU is at `g=0x10ac4c000` (exit 0, because `g` is harmless). Control without `%undo` exits 0
+and prints `(int) 1`.
+
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

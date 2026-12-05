@@ -276,6 +276,34 @@ CASES = [
         "expected": "`before` then `F`: native `exit()` runs the atexit handler",
     },
     {
+        "name": "top-level-return-crashes",
+        "theorem": "ClangRepl.TopLevelReturn.top_return_crashes",
+        "doc": "A top-level `return` is rejected by Sema, so `ParseTopLevelStmtDecl` calls "
+               "`ActOnFinishTopLevelStmtDecl(TLSD, R.get())` with a null statement; the "
+               "`ActOnNullStmt` fallback after it is assigned to the local `R` and never attached "
+               "to `TLSD`. CodeGen's `EmitTopLevelStmt` calls `D->getBeginLoc()`, and "
+               "`TopLevelStmtDecl::getSourceRange` does `Statement->getEndLoc()` without a null "
+               "check: SIGSEGV. A braced `{ return 0; }` is a usable CompoundStmt and survives.",
+        "lines": ["return 0;", "1"],
+        "control": ["int f(){ return 0; }", "f()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 0" in out and "(int) 1" in out,
+        "expected": "the invalid top-level return is diagnosed and the next input prints `(int) 1`",
+    },
+    {
+        "name": "top-level-unreachable-return-crashes",
+        "theorem": "ClangRepl.TopLevelReturn.unreachable_return_crashes",
+        "doc": "`if (0) return 0;` is a top-level statement whose Sema result is invalid because "
+               "the body `return` is rejected, so the same null `Statement` reaches CodeGen and "
+               "SIGSEGVs even though the return is unreachable. Control: the same shape inside a "
+               "real function.",
+        "lines": ["if (0) return 0;", "1"],
+        "control": ["int f(){ if (0) return 0; return 1; }", "f()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the invalid top-level return is diagnosed and the next input prints `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

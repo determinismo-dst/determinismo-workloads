@@ -246,3 +246,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.RuntimeProps.c27_exit_skips_static_dtor
 #print axioms ClangRepl.RuntimeProps.c27_exit_differs_from_quit
 #print axioms ClangRepl.RuntimeProps.c27_exit_leaves_pending
+#print axioms ClangRepl.TopLevelReturn.top_return_crashes
+#print axioms ClangRepl.TopLevelReturn.unreachable_return_crashes
+#print axioms ClangRepl.TopLevelReturn.braced_return_survives
+#print axioms ClangRepl.TopLevelReturn.plain_survives
+#print axioms ClangRepl.TopLevelReturn.invalid_leaves_none
+#print axioms ClangRepl.TopLevelReturn.invalid_crashes
+#print axioms ClangRepl.TopLevelReturn.return_line_action
+#print axioms ClangRepl.TopLevelReturn.unreachable_return_line_action

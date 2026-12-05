@@ -202,6 +202,25 @@ Seen: `before`, exit 0, no `F`. Expected: `before` then `F` (native `exit()` run
 handlers). Control: the same without `exit(0)`, then `%quit` → `before` then `F`. A static
 local destructor is skipped the same way.
 
+- [ ] **C28: a top-level `return` crashes the REPL in CodeGen**
+  `return` is invalid outside a function, but incremental parsing accepts it as a top-level
+  statement. Sema returns an invalid (null) `StmtResult`; `ParseTopLevelStmtDecl` calls
+  `ActOnFinishTopLevelStmtDecl(TLSD, R.get())` while `R` is still null, and the fallback
+  `ActOnNullStmt` is assigned to the local `R` afterwards, never to `TLSD`. CodeGen's
+  `EmitTopLevelStmt` calls `D->getBeginLoc()` → `TopLevelStmtDecl::getSourceRange()` →
+  `Statement->getEndLoc()` with `Statement == nullptr` → SIGSEGV. `if (0) return 0;` crashes
+  too, even though the return is unreachable; a braced `{ return 0; }` is a usable
+  `CompoundStmt` and does not crash. Control: `int f(){ return 0; } f()` works.
+
+```
+return 0;
+1
+```
+
+Seen: SIGSEGV (exit -11; stack in `TopLevelStmtDecl::getSourceRange` from
+`CodeGenModule::EmitTopLevelStmt`), no stdout. Expected: a diagnostic and `(int) 1`.
+Control: `(int) 0`, `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

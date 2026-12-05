@@ -7,3 +7,4 @@ import ClangRepl.Session
 import ClangRepl.Props
 import ClangRepl.RuntimeProps
 import ClangRepl.BraceHang
+import ClangRepl.TopLevelReturn

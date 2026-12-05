@@ -77,6 +77,8 @@ def main : IO Unit := do
   row "throw-class" (bindV (formOf "(throw 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "try-class" (bindV (formOf "(try 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "def-class" (bindV (formOf "(def x 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
+  row "loop-recur-class" (bindV (formOf "(loop* [x 1] (if true (recur x) x))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
+  row "loop-recur-tail" (bindV (formOf "(loop* [x 1] (recur x))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "var-class" (do
     let _ ← Clj.ARun.addMacro "my-macro" (Value.long 42)
     let f ← formOf "(var my-macro)"

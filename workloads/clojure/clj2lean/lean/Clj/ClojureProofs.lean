@@ -177,6 +177,20 @@ theorem namespace_getMapping_miss :
       .ok .nil := by
   rfl
 
+theorem recurExpr_new_args (call : Value → String → List Value → ARun Value)
+    (ll args line col src : Value) :
+    ARun.run (do
+      let e ← CompilerAnalyzeGen.RecurExpr_new call [ll, args, line, col, src]
+      Clj.jfield e "args") = .ok args := by
+  rfl
+
+theorem recurExpr_new_loopLocals (call : Value → String → List Value → ARun Value)
+    (ll args line col src : Value) :
+    ARun.run (do
+      let e ← CompilerAnalyzeGen.RecurExpr_new call [ll, args, line, col, src]
+      Clj.jfield e "loopLocals") = .ok ll := by
+  rfl
+
 theorem theVarExpr_new_var (call : Value → String → List Value → ARun Value) (v : Value) :
     ARun.run (do
       let e ← CompilerAnalyzeGen.TheVarExpr_new call [v]
@@ -223,6 +237,8 @@ theorem defExpr_init_absent (call : Value → String → List Value → ARun Val
 #print axioms persistentVector_count_translated
 #print axioms namespace_getMapping_hit
 #print axioms namespace_getMapping_miss
+#print axioms recurExpr_new_args
+#print axioms recurExpr_new_loopLocals
 #print axioms theVarExpr_new_var
 #print axioms defExpr_init_provided
 #print axioms defExpr_init_absent

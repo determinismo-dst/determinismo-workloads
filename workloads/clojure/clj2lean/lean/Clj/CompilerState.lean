@@ -28,6 +28,10 @@ structure CState where
   methodDepth : Nat := 0
   loopDepth : Nat := 0
   method : Value := .nil
+  loopLocals : Value := .nil
+  loopLocalsStack : List Value := []
+  noRecur : Value := .nil
+  clearRoot : Value := .nil
   asmCalls : List String := []
   constants : List Value := []
   nsMappings : List (String × Value) := []
@@ -202,12 +206,57 @@ def ARun.pushBindingsV (m : Value) : ARun Value := do
   let pairs := match m with
     | .mapv xs => xs
     | _ => []
+  let st ← get
   match pairs.find? (fun (k, _) => identicalV k (.kw "METHOD")) with
+  | some (_, v) => set { st with method := v }
+  | none => pure ()
+  match pairs.find? (fun (k, _) => identicalV k (.kw "LOOP_LOCALS")) with
   | some (_, v) =>
-      let st ← get
-      set { st with method := v }
+      let cur ← get
+      set { cur with loopLocalsStack := cur.loopLocals :: cur.loopLocalsStack }
+      set { (← get) with loopLocals := v }
+  | none => pure ()
+  match pairs.find? (fun (k, _) => identicalV k (.kw "NO_RECUR")) with
+  | some (_, v) => set { (← get) with noRecur := v }
+  | none => pure ()
+  match pairs.find? (fun (k, _) => identicalV k (.kw "CLEAR_ROOT")) with
+  | some (_, v) => set { (← get) with clearRoot := v }
   | none => pure ()
   pure .nil
+
+def ARun.popBindingsV : ARun Value := do
+  let st ← get
+  match st.loopLocalsStack with
+  | prev :: rest => set { st with loopLocals := prev, loopLocalsStack := rest }
+  | [] => pure ()
+  pure .nil
+
+def ARun.setLoopLocals (v : Value) : ARun Value := do
+  let st ← get
+  set { st with loopLocals := v }
+  pure .nil
+
+def ARun.setNoRecur (v : Value) : ARun Value := do
+  let st ← get
+  set { st with noRecur := v }
+  pure .nil
+
+def ARun.setClearRoot (v : Value) : ARun Value := do
+  let st ← get
+  set { st with clearRoot := v }
+  pure .nil
+
+def ARun.getLoopLocals : ARun Value := do
+  let st ← get
+  pure st.loopLocals
+
+def ARun.getNoRecur : ARun Value := do
+  let st ← get
+  pure st.noRecur
+
+def ARun.getClearRoot : ARun Value := do
+  let st ← get
+  pure st.clearRoot
 
 def ARun.getCurrentNS : ARun Value := do
   let st ← get

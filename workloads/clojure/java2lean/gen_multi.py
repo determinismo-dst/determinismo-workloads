@@ -102,6 +102,8 @@ SUITE = {
     "clojure.lang.Compiler.TryExpr.CatchClause": {"<init>/3"},
     "clojure.lang.Compiler.DefExpr": {"<init>/8", "emit/3", "eval/0", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.DefExpr.Parser": {"<init>/0", "parse/2"},
+    "clojure.lang.Compiler.RecurExpr": {"<init>/5", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
+    "clojure.lang.Compiler.RecurExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.TheVarExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.TheVarExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.LetFnExpr.Parser": {"<init>/0", "parse/2"},
@@ -627,8 +629,13 @@ class Multi:
                 fn = "Clj.ARun.setMethod" if fld == "METHOD" else "Clj.ARun.setNextLocal"
                 return do_block(binds + [f"{fn} {names[0]}"])
             if name in ("set", "setDynamic") and len(args) == 1 and fld in (
-                    "LOOP_LOCALS", "CLEAR_PATH", "CLEAR_ROOT", "CLEAR_SITES", "NO_RECUR",
-                    "METHOD_RETURN_CONTEXT"):
+                    "LOOP_LOCALS", "CLEAR_ROOT", "NO_RECUR"):
+                binds, names = self.bind_args(args, env, ci)
+                setter = {"LOOP_LOCALS": "setLoopLocals", "CLEAR_ROOT": "setClearRoot",
+                          "NO_RECUR": "setNoRecur"}[fld]
+                return do_block(binds + [f"Clj.ARun.{setter} {names[0]}"])
+            if name in ("set", "setDynamic") and len(args) == 1 and fld in (
+                    "CLEAR_PATH", "CLEAR_SITES", "METHOD_RETURN_CONTEXT"):
                 binds, names = self.bind_args(args, env, ci)
                 return do_block(binds + ["pure Value.nil"])
             if "GeneratorAdapter" in ((e.get("recv") or {}).get("type", "") or "") \
@@ -667,6 +674,7 @@ class Multi:
                     '  | .sym "quote" => ConstantExprParser_new call []',
                     '  | .sym "def" => DefExprParser_new call []',
                     '  | .sym "var" => TheVarExprParser_new call []',
+                    '  | .sym "recur" => RecurExprParser_new call []',
                     '  | .sym "do" => BodyExprParser_new call []',
                     '  | .sym "let*" => LetExprParser_new call []',
                     '  | .sym "loop*" => LetExprParser_new call []',
@@ -713,6 +721,12 @@ class Multi:
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.xInvokeAnalyzed r {names[0]}"])
             if name == "deref" and len(args) == 0 and fld == "CONSTANTS":
                 return "Clj.ARun.getConstants"
+            if name == "deref" and len(args) == 0 and fld == "LOOP_LOCALS":
+                return "Clj.ARun.getLoopLocals"
+            if name == "deref" and len(args) == 0 and fld == "NO_RECUR":
+                return "Clj.ARun.getNoRecur"
+            if name == "deref" and len(args) == 0 and fld == "CLEAR_ROOT":
+                return "Clj.ARun.getClearRoot"
             if name == "deref" and len(args) == 0 and fld in (
                     "SOURCE", "SOURCE_PATH", "LINE", "COLUMN"):
                 return do_block([f"let r ← ({target})", 'Clj.jfield r "root"'])
@@ -788,6 +802,8 @@ class Multi:
                 return "pure (Value.bool false)"
             if owner == "clojure.lang.Var" and name == "get" and len(args) == 0:
                 return do_block([f"let r ← ({target})", 'Clj.jfield r "root"'])
+            if owner == "clojure.lang.Compiler.LocalBinding" and name == "getPrimitiveType":
+                return "pure Value.nil"
             if name == "isMacro" and len(args) == 0:
                 return do_block([f"let r ← ({target})", 'let p ← Clj.jfield r "macro"',
                                  "pure (match p with | .bool b => Value.bool b | _ => Value.bool false)"])
@@ -832,6 +848,9 @@ class Multi:
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.equivV r {names[0]}"])
             if name == "count":
                 return do_block([f"let r ← ({target})", "Clj.javaCountV r"])
+            if name == "nth" and len(args) == 1 and self.class_info((e.get("recv") or {}).get("type", "")) is None:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.vectorNthV r {names[0]}"])
             if name == "cons" and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.conjV r {names[0]}"])
@@ -879,7 +898,7 @@ class Multi:
             if owner == "clojure.lang.Var" and name == "pushThreadBindings":
                 return do_block(binds + [f"Clj.ARun.pushBindingsV {names[0]}"])
             if owner == "clojure.lang.Var" and name == "popThreadBindings":
-                return "pure Value.nil"
+                return "Clj.ARun.popBindingsV"
             if owner == "clojure.lang.Compiler" and name == "registerKeyword":
                 return do_block(binds + [f"KeywordExpr_new call [{names[0]}]"])
             if owner == "clojure.lang.Compiler" and name in ("lineDeref", "columnDeref"):
@@ -1766,6 +1785,8 @@ class Multi:
                  '  row "throw-class" (bindV (formOf "(throw 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "try-class" (bindV (formOf "(try 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "def-class" (bindV (formOf "(def x 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "loop-recur-class" (bindV (formOf "(loop* [x 1] (if true (recur x) x))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "loop-recur-tail" (bindV (formOf "(loop* [x 1] (recur x))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "var-class" (do',
                  '    let _ ← Clj.ARun.addMacro "my-macro" (Value.long 42)',
                  '    let f ← formOf "(var my-macro)"',

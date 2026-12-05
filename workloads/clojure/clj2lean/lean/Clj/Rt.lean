@@ -281,7 +281,7 @@ def longMax : Int := 9223372036854775807
 
 def asLong : Value → Run Int
   | .long n => pure n
-  | _ => .error (.type "expected a long")
+  | v => .error (.type s!"expected a long, got {repr v}")
 
 def checked (what : String) (n : Int) : Run Value :=
   if n < longMin || n > longMax then .error (.overflow what) else pure (.long n)

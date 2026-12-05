@@ -268,6 +268,7 @@ public final class CompilerAnalyzeRun {
         analyzeClass("monitor-enter-class", "(monitor-enter 1)");
         analyzeClass("monitor-exit-class", "(monitor-exit 1)");
         analyzeClass("throw-class", "(throw 1)");
+        analyzeClass("try-class", "(try 1)");
         emitRow("nil-emit-eval", new Compiler.NilExpr(), Compiler.C.EVAL);
         emitRow("nil-emit-statement", new Compiler.NilExpr(), Compiler.C.STATEMENT);
         emitRow("string-emit-eval", new Compiler.StringExpr("hi"), Compiler.C.EVAL);

@@ -2,6 +2,8 @@ import Clj
 
 set_option linter.unusedVariables false
 
+set_option maxHeartbeats 0
+
 namespace VectorGen
 
 open Clj

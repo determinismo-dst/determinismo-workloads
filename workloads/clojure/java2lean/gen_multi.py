@@ -88,6 +88,8 @@ SUITE = {
     "clojure.lang.Compiler.MonitorExitExpr": {"<init>/1"},
     "clojure.lang.Compiler.MonitorExitExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.ThrowExpr": {"<init>/1"},
+    "clojure.lang.Compiler.TryExpr": {"<init>/5"},
+    "clojure.lang.Compiler.TryExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.ThrowExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.BodyExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler": {"analyze/2", "analyze/3", "analyzeSeq/3", "analyzeSymbol/1", "macroexpand1/1", "macroexpand/1", "isSpecial/1"},
@@ -341,6 +343,10 @@ class Multi:
             return 'pure (Value.kw "line")'
         if key == "clojure.lang.Compiler/COLUMN":
             return 'pure (Value.kw "column")'
+        if key == "clojure.lang.Compiler/CATCH":
+            return 'pure (Value.sym "catch")'
+        if key == "clojure.lang.Compiler/FINALLY":
+            return 'pure (Value.sym "finally")'
         if key == "clojure.lang.Compiler/DO":
             return 'pure (Value.sym "do")'
         if key in ("clojure.lang.Compiler/FN", "clojure.lang.Compiler/FNONCE"):
@@ -515,6 +521,7 @@ class Multi:
                     '  | .sym "monitor-enter" => MonitorEnterExprParser_new call []',
                     '  | .sym "monitor-exit" => MonitorExitExprParser_new call []',
                     '  | .sym "throw" => ThrowExprParser_new call []',
+                    '  | .sym "try" => TryExprParser_new call []',
                     "  | _ => pure Value.nil"])
             if owner in ("java.util.concurrent.atomic.AtomicReference", "java.util.concurrent.atomic.AtomicBoolean"):
                 if name in ("set", "get"):
@@ -1191,6 +1198,7 @@ class Multi:
         if self.class_info("clojure.lang.Var") is not None or self.ns == "KeywordGen":
             lines += ["import UtilGen", "import SymbolGen"]
         lines += ["", "set_option linter.unusedVariables false", "",
+                  "set_option maxHeartbeats 0", "",
                   f"namespace {self.ns}", "", "open Clj", ""]
         # Static EMPTY first (used by the method bodies).
         empty_ci = self.class_info(EMPTY_CLASS)
@@ -1429,6 +1437,7 @@ class Multi:
                  '  row "monitor-enter-class" (bindV (formOf "(monitor-enter 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "monitor-exit-class" (bindV (formOf "(monitor-exit 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "throw-class" (bindV (formOf "(throw 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "try-class" (bindV (formOf "(try 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "nil-emit-eval" (do',
                  '    let e ← ' + ns + '.NilExpr_new call []',
                  '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',

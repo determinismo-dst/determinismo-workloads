@@ -5,6 +5,7 @@ import Diff.MoreUndoProps
 import Diff.Reduced
 import Diff.DriverTheorems
 import Diff.Undo
+import Diff.UndoRefine3
 import Diff.Seam
 
 /-!
@@ -196,3 +197,4 @@ theorem gen_refines_cases :
 #print axioms c14_generated_undo
 
 end Diff
+#print axioms Diff.buildNodes_nil_general

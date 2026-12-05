@@ -136,3 +136,14 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 -- Session.lean, round 2
 #print axioms ClangRepl.Session.undo_after_failed_input
 #print axioms ClangRepl.Session.undo_does_not_clear_pending
+
+-- RuntimeProps.lean: C18-C20 models
+#print axioms ClangRepl.RuntimeProps.c18_value_before_buffered_effect
+#print axioms ClangRepl.RuntimeProps.c18_flush_restores_order
+#print axioms ClangRepl.RuntimeProps.c18_exit_flushes_all_pending
+#print axioms ClangRepl.RuntimeProps.c19_uncaught_terminates
+#print axioms ClangRepl.RuntimeProps.c19_caught_continues
+#print axioms ClangRepl.RuntimeProps.c20_undo_keeps_dtors
+#print axioms ClangRepl.RuntimeProps.c20_undo_drops_ptu
+#print axioms ClangRepl.RuntimeProps.c20_undo_creates_dangling
+#print axioms ClangRepl.RuntimeProps.c20_exit_runs_dangling

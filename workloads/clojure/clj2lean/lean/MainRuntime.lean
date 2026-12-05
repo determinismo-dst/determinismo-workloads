@@ -52,6 +52,15 @@ def main : IO Unit := do
   row "nth-nil" (nthV .nil (.long 0))
   row "nth-or-nil-default" (nthOrV .nil (.long 0) (.kw "d"))
   row "count-nil" (countV .nil)
+  row "hash-long" (pure (hashV (.long 42)))
+  row "hash-string" (pure (hashV (.str "abc")))
+  row "hash-keyword" (pure (hashV (.kw "a")))
+  row "hash-symbol" (pure (hashV (.sym "a")))
+  row "hash-vector" (pure (hashV (.vec [.long 1, .long 2])))
+  row "hash-list" (pure (hashV (.lst [.long 1, .long 2])))
+  row "hash-map" (pure (hashV (.mapv [(.kw "a", .long 1)])))
+  row "hash-set" (pure (hashV (.setv [.long 1, .long 2])))
+  row "hash-double" (pure (hashV (.double 1.5)))
   -- Translated PersistentArrayMap object, the representation real translated Java produces.
   let call := MapGen.javaCall 100
   let pam := MapGen.PersistentArrayMap_new call

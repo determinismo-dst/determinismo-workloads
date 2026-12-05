@@ -36,6 +36,15 @@
 (row "nth-nil" (nth nil 0))
 (row "nth-or-nil-default" (nth nil 0 :d))
 (row "count-nil" (count nil))
+(row "hash-long" (hash 42))
+(row "hash-string" (hash "abc"))
+(row "hash-keyword" (hash :a))
+(row "hash-symbol" (hash (symbol "a")))
+(row "hash-vector" (hash [1 2]))
+(row "hash-list" (hash (list 1 2)))
+(row "hash-map" (hash {:a 1}))
+(row "hash-set" (hash #{1 2}))
+(row "hash-double" (hash 1.5))
 
 (let [m (array-map :a 1 :b 2)]
   (row "pam-count" (count m))

@@ -190,16 +190,6 @@ def longHash (n : Int) : Int :=
   let hi := UInt32.ofNat (u.toNat / 4294967296)
   u32I (lo ^^^ hi)
 
-def hashV : Value → Value
-  | .nil => .long 0
-  | .long n => .long (longHash n)
-  | .str s => .long (stringHash s)
-  | .bool b => .long (if b then 1231 else 1237)
-  | .double _ => .long 0
-  | .kw k => .long (stringHash k)
-  | .jobj _ _ => .long 0
-  | _ => .long 0
-
 def isInstance (v : Value) (ty : String) : Run Bool :=
   match ty with
   | "java.lang.Object" => pure true
@@ -438,6 +428,86 @@ def withMapPairs (orig : Value) (xs : List (Value × Value)) : Value :=
       | some i => .jobj cls (fs.set i ("array", .jarray (flattenPairs xs)))
       | none => .jobj cls (fs ++ [("array", .jarray (flattenPairs xs))])
   | _ => .mapv xs
+
+def murmurHashLong (input : Int) : Int :=
+  if input == 0 then 0
+  else
+    let u := i64U input
+    let low := UInt32.ofNat (u.toNat % 4294967296)
+    let high := UInt32.ofNat (u.toNat / 4294967296)
+    let h := m3MixH1 0 (m3MixK1 low)
+    let h := m3MixH1 h (m3MixK1 high)
+    u32I (m3Fmix h 8)
+
+def doubleHash (f : Float) : Int :=
+  if f == 0.0 then 0
+  else
+    let bits := f.toBits
+    let lo := UInt32.ofNat (bits.toNat % 4294967296)
+    let hi := UInt32.ofNat (bits.toNat / 4294967296)
+    u32I (lo ^^^ hi)
+
+def hashCombine (seed hash : Int) : Int :=
+  let s := i32U seed
+  let h := i32U hash
+  u32I (s ^^^ (h + (0x9e3779b9 : UInt32) + (s <<< 6) + i32U (i32 seed >>> 2)))
+
+/-- Split `ns/name` using `List` operations so the function reduces in the kernel. -/
+def symbolParts (s : String) : Option String × String :=
+  let cs := s.toList
+  match cs.findIdx? (fun c => c == '/') with
+  | some i => (some (String.ofList (cs.take i)), String.ofList (cs.drop (i + 1)))
+  | none => (none, s)
+
+/-- `Symbol.hasheq`: combine the Murmur hash of the name with the Java hash of the namespace. -/
+def symbolHash (s : String) : Int :=
+  let p := symbolParts s
+  let nsHash := match p.1 with | some ns => stringHash ns | none => 0
+  hashCombine (murmurHashUnencodedChars p.2) nsHash
+
+def keywordHash (k : String) : Int := i32 (symbolHash k + 0x9e3779b9)
+
+def mixCollHash (hash : Int) (count : Nat) : Int :=
+  let h := m3MixH1 0 (m3MixK1 (i32U hash))
+  u32I (m3Fmix h count)
+
+def hashOrdered (hs : List Int) : Int :=
+  let h := hs.foldl (fun h x => i32 (31 * h + x)) 1
+  mixCollHash h hs.length
+
+def hashUnordered (hs : List Int) : Int :=
+  let h := hs.foldl (fun h x => i32 (h + x)) 0
+  mixCollHash h hs.length
+
+def hasheqFuel : Nat → Value → Int
+  | 0, _ => 0
+  | n + 1, v =>
+      match v with
+      | .nil => 0
+      | .long x => murmurHashLong x
+      | .double f => doubleHash f
+      | .str s => murmurHashInt (stringHash s)
+      | .bool b => if b then 1231 else 1237
+      | .kw k => keywordHash k
+      | .sym s => symbolHash s
+      | .vec xs => hashOrdered (xs.map (hasheqFuel n))
+      | .lst xs => hashOrdered (xs.map (hasheqFuel n))
+      | .setv xs => hashUnordered (xs.map (hasheqFuel n))
+      | .mapv xs =>
+          hashUnordered (xs.map (fun (k, v) => hashOrdered [hasheqFuel n k, hasheqFuel n v]))
+      | .jobj "clojure.lang.MapEntry" fs =>
+          match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs) with
+          | some (k, v) => hashOrdered [hasheqFuel n k, hasheqFuel n v]
+          | none => 0
+      | .jobj "clojure.lang.PersistentArrayMap" fs =>
+          match pamPairsFs fs with
+          | some xs =>
+              hashUnordered (xs.map (fun (k, v) => hashOrdered [hasheqFuel n k, hasheqFuel n v]))
+          | none => 0
+      | _ => 0
+
+/-- Clojure `hash` (`clojure.lang.Util.hasheq`). -/
+def hashV (v : Value) : Value := .long (hasheqFuel 1000000 v)
 
 /-! ## Equality
 

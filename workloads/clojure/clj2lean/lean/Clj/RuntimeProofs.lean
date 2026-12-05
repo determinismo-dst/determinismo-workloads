@@ -7,6 +7,8 @@ These are the properties the earlier "bug proof" theorems were documenting as di
 now hold in the model and are checked against the JVM by `tests/runtime_diff.py` (35/35). Every
 theorem is about observable Clojure behavior, not about an acknowledged model gap. -/
 
+set_option maxRecDepth 100000
+
 namespace Clj
 
 /-! ## Strings: UTF-16 code units and Character values -/
@@ -159,6 +161,35 @@ theorem equiv_pam_map :
     equiv pamAB (.mapv [(.kw "a", .long 1), (.kw "b", .long 2)]) = true := by
   rfl
 
+/-! ## `hash` (Util.hasheq): exact JVM values -/
+
+theorem hashV_long : hashV (.long 42) = .long 1871679806 := by
+  rfl
+
+theorem hashV_string : hashV (.str "abc") = .long 74834163 := by
+  rfl
+
+theorem hashV_keyword : hashV (.kw "a") = .long (-2123407586) := by
+  rfl
+
+theorem hashV_symbol : hashV (.sym "a") = .long (-482876059) := by
+  rfl
+
+theorem hashV_vector : hashV (.vec [.long 1, .long 2]) = .long 156247261 := by
+  rfl
+
+theorem hashV_list : hashV (.lst [.long 1, .long 2]) = .long 156247261 := by
+  rfl
+
+theorem hashV_map : hashV (.mapv [(.kw "a", .long 1)]) = .long 1772842048 := by
+  rfl
+
+theorem hashV_set : hashV (.setv [.long 1, .long 2]) = .long 460223544 := by
+  rfl
+
+theorem hashV_double : hashV (.double 1.5) = .long 1073217536 := by
+  rfl
+
 /-! ## Dynamic bindings: push/pop is a stack -/
 
 theorem popBindings_pushBindings (w : World) (pairs : List (String × Value)) :
@@ -208,5 +239,15 @@ theorem world_push_bindings_lookup (w : World) (k : String) (b : Value)
 #print axioms nthV_nil
 #print axioms nthOrV_nil_default
 #print axioms countV_nil
+
+#print axioms hashV_long
+#print axioms hashV_string
+#print axioms hashV_keyword
+#print axioms hashV_symbol
+#print axioms hashV_vector
+#print axioms hashV_list
+#print axioms hashV_map
+#print axioms hashV_set
+#print axioms hashV_double
 
 end Clj

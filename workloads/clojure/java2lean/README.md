@@ -164,8 +164,9 @@ AST with local frames. A first real-bytecode path is `Clj/Bytecode.lean`: it emi
 `clj/lean/Lit.class` whose static `value()` returns nil, a long or a string, and
 `tests/bytecode_diff.py` loads and runs those classes on the JVM (3/3). The runtime model now
 matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEntry`/
-`PersistentArrayMap`, and dynamic-binding push/pop; `tests/runtime_diff.py` checks 44 core
-operations against the JVM (44/44), and `Clj/RuntimeProofs.lean` proves 37 corresponding laws.
+`PersistentArrayMap`, dynamic-binding push/pop, and exact Clojure `hash`/`hasheq` values;
+`tests/runtime_diff.py` checks 53 core operations against the JVM (53/53), and
+`Clj/RuntimeProofs.lean` proves 46 corresponding laws.
 The rest of codegen/ASM remains next.
 
 ## Not yet

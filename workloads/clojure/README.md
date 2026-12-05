@@ -43,8 +43,9 @@ translated code and the same cases on real Clojure and compares them.
 - The runtime model was corrected to real JVM behavior, not documented divergences: strings are
   UTF-16 code-unit sequences (`(count "😀")` = 2), string seqs yield `Character` objects, vector
   `assoc`, list `get`, `MapEntry`/`PersistentArrayMap` lookup and update, `keys`/`vals` on empty
-  maps, and dynamic-binding push/pop now match Clojure. `tests/runtime_diff.py` compares 44 core
-  operations directly with the JVM (44/44), and 37 kernel-checked real-world laws in
+  maps, dynamic-binding push/pop, and `hash`/`hasheq` (Murmur3 long/string/keyword/symbol/
+  vector/list/map/set/double) now match Clojure. `tests/runtime_diff.py` compares 53 core
+  operations directly with the JVM (53/53), and 46 kernel-checked real-world laws in
   `Clj/RuntimeProofs.lean` pin the corrected behavior.
 - The first reader layer (`Clj/Reader.lean`) reads a 32-form corpus (strings, longs, symbols,
   keywords, lists, vectors, maps, sets, quote, deref, comments/discard) and agrees with

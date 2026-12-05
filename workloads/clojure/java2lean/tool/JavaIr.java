@@ -480,7 +480,8 @@ public final class JavaIr {
                 case '\r': sb.append("\\r"); break;
                 case '\t': sb.append("\\t"); break;
                 default:
-                    if (c < 0x20) sb.append(String.format("\\u%04x", (int) c));
+                    if (c < 0x20 || (c >= 0xD800 && c <= 0xDFFF))
+                        sb.append(String.format("\\u%04x", (int) c));
                     else sb.append(c);
             }
         }

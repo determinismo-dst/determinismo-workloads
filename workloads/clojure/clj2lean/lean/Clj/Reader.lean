@@ -238,4 +238,28 @@ def readString (s : String) : Except Err Value := do
   let (v, _) ← readForm.run { chars := s.toList, pos := 0 }
   pure v
 
+def readerText? (r : Value) : Option String :=
+  match jget? r "text" with
+  | some (.str s) => some s
+  | _ => none
+
+def readerReadOne (r : Value) : Run Value :=
+  match readerText? r with
+  | some s => readString s
+  | none => .error (.type "reader object without text")
+
+def readerReadDelimited (r : Value) (close : Value) : Run Value :=
+  match readerText? r, close with
+  | some s, .long c =>
+      match (readSequence (Char.ofNat c.toNat)).run { chars := s.toList, pos := 0 } with
+      | .ok (xs, _) => pure (.lst xs)
+      | .error e => .error e
+  | _, _ => .error (.type "reader readDelimitedList")
+
+def listV (xs : List Value) : Run Value := pure (.lst xs)
+
+def vecFrom (v : Value) : Run Value := do
+  let xs ← seqList v
+  pure (.vec xs)
+
 end Clj

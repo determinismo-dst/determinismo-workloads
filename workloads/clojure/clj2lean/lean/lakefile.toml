@@ -1,6 +1,6 @@
 name = "clj2lean"
 version = "0.1.0"
-defaultTargets = ["total-model", "set-model", "java-model", "util-model", "symbol-model", "keyword-model", "list-model", "map-model", "vector-model", "var-model", "world-model", "reader-model"]
+defaultTargets = ["total-model", "set-model", "java-model", "util-model", "symbol-model", "keyword-model", "list-model", "map-model", "vector-model", "var-model", "world-model", "reader-model", "reader-macros-model"]
 
 [[lean_lib]]
 name = "Clj"
@@ -34,6 +34,9 @@ name = "VectorGen"
 
 [[lean_lib]]
 name = "VarGen"
+
+[[lean_lib]]
+name = "ReaderMacrosGen"
 
 [[lean_exe]]
 name = "total-model"
@@ -78,6 +81,10 @@ root = "MainVar"
 [[lean_exe]]
 name = "world-model"
 root = "MainWorld"
+
+[[lean_exe]]
+name = "reader-macros-model"
+root = "MainReaderMacros"
 
 [[lean_exe]]
 name = "reader-model"

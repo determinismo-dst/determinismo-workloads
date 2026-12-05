@@ -44,6 +44,14 @@ partial def render : Value → String
       "{" ++ String.intercalate ", "
         (xs.map (fun (k, v) => render k ++ " " ++ render v)) ++ "}"
   | .closure id _ => "#<fn " ++ toString id ++ ">"
+  | .jobj "clojure.lang.Symbol" fs =>
+      let ns := match (fs.find? (fun (n, _) => n == "ns")).map (fun (_, v) => v) with
+        | some (Value.str x) => some x
+        | _ => none
+      let name := match (fs.find? (fun (n, _) => n == "name")).map (fun (_, v) => v) with
+        | some (Value.str x) => x
+        | _ => "?"
+      match ns with | some x => x ++ "/" ++ name | none => name
   | .jobj "java.lang.Character" fs =>
       match (fs.find? (fun (n, _) => n == "value")).map (fun (_, v) => v) with
       | some (Value.long n) => charText n

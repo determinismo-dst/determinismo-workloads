@@ -48,6 +48,8 @@ SUITE = {
                          "get/0", "hasRoot/0", "isDynamic/0", "setDynamic/0", "setDynamic/1",
                          "toString/0"},
     "clojure.lang.Namespace": {"<init>/1", "getName/0", "toString/0"},
+    "clojure.lang.LispReader.WrappingReader": {"<init>/1", "invoke/4"},
+    "clojure.lang.LispReader.VectorReader": {"<init>/0", "invoke/4"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -260,6 +262,16 @@ class Multi:
                 return do_block(binds + [f"Clj.javaCountV {names[0]}"])
             if owner == "clojure.lang.RT" and name == "map":
                 return "pure (Value.mapv [])"
+            if owner == "clojure.lang.RT" and name == "list":
+                return do_block(binds + [f"Clj.listV [{', '.join(names)}]"])
+            if owner == "clojure.lang.LispReader" and name == "read":
+                return do_block(binds + [f"Clj.readerReadOne {names[0]}"])
+            if owner == "clojure.lang.LispReader" and name == "readDelimitedList":
+                return do_block(binds + [f"Clj.readerReadDelimited {names[1]} {names[0]}"])
+            if owner == "clojure.lang.LispReader" and name == "ensurePending":
+                return "pure Value.nil"
+            if owner == "clojure.lang.LazilyPersistentVector" and name == "create":
+                return do_block(binds + [f"Clj.vecFrom {names[0]}"])
             self.externals.append(f"static {owner}/{name}")
             return do_block(binds + [f'Clj.externalV "unmodeled static: {owner}/{name}"'])
         if kind == "constructor":
@@ -626,6 +638,27 @@ class Multi:
                  '  row "assoc-replace-val" (bindV m3 (fun v => call v "valAt" [Value.str "a"]))']
         return "\n".join(lines) + "\n"
 
+    def reader_macros_main(self):
+        ns = self.ns
+        lines = [f"import {ns}", "import SymbolGen", "import Clj.Render", "", "open Clj", "",
+                 "def run1 (r : Run Value) : String := match r with",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
+                 "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
+                 "  | .ok v => f v", "  | .error e => .error e", "",
+                 "def row (label : String) (r : Run Value) : IO Unit :=",
+                 '  IO.println (label ++ " => " ++ run1 r)', "",
+                 "def main : IO Unit := do",
+                 f"  let call := {ns}.javaCall 100",
+                 "  let sc := SymbolGen.javaCall 100",
+                 '  let quoteSym := SymbolGen.Symbol_intern_1 sc [Value.str "quote"]',
+                 '  let readerX := Value.jobj "java.io.PushbackReader" [("text", Value.str "x")]',
+                 '  let w := bindV quoteSym (fun s => ' + ns + '.WrappingReader_new call [s])',
+                 '  row "wrapping-quote" (bindV w (fun w => call w "invoke" [readerX, Value.nil, Value.nil, Value.nil]))',
+                 '  let readerVec := Value.jobj "java.io.PushbackReader" [("text", Value.str "1 2]")]',
+                 '  let v := ' + ns + '.VectorReader_new call []',
+                 '  row "vector-reader" (bindV v (fun v => call v "invoke" [readerVec, Value.nil, Value.nil, Value.nil]))']
+        return "\n".join(lines) + "\n"
+
     def var_main(self):
         ns = self.ns
         lines = [f"import {ns}", "import SymbolGen", "import Clj.Render", "", "open Clj", "",
@@ -712,10 +745,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--ns", default="ListGen")
     ap.add_argument("--main", default=None)
-    ap.add_argument("--suite", choices=["list", "map", "vector", "var"], default="list")
+    ap.add_argument("--suite", choices=["list", "map", "vector", "var", "reader-macros"], default="list")
     args = ap.parse_args()
     main_name = args.main or {"map": "MainMap", "vector": "MainVector",
-                              "var": "MainVar"}.get(args.suite, "MainList")
+                              "var": "MainVar", "reader-macros": "MainReaderMacros"}.get(args.suite, "MainList")
     irs = []
     for p in args.ir:
         with open(p) as f:
@@ -725,7 +758,8 @@ def main():
         gen = m.emit()
         main_lean = (m.map_main() if args.suite == "map" else
                      m.vector_main() if args.suite == "vector" else
-                     m.var_main() if args.suite == "var" else m.main())
+                     m.var_main() if args.suite == "var" else
+                     m.reader_macros_main() if args.suite == "reader-macros" else m.main())
         os.makedirs(args.out, exist_ok=True)
         with open(os.path.join(args.out, f"{args.ns}.lean"), "w") as f:
             f.write(gen)

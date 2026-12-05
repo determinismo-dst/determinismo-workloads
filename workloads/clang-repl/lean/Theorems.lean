@@ -120,6 +120,8 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Interp.iparse_error_ptus
 #print axioms ClangRepl.Interp.undo_one_ptus
 #print axioms ClangRepl.Interp.undo_after_error_ptus
+#print axioms ClangRepl.Interp.undoN_ptus
+#print axioms ClangRepl.Interp.undo_ptus
 #print axioms ClangRepl.Interp.parseItems_stmt_error_pending
 #print axioms ClangRepl.Interp.parse_error_pending
 #print axioms ClangRepl.Interp.iparse_error_pending

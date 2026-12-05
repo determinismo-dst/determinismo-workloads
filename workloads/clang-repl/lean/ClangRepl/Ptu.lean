@@ -158,4 +158,58 @@ theorem next_input_runs_failed_stmt (t : Nat) (s : State α) (eff : List String)
       some (PTU.mk t' (s.pending ++ [Init.mk t eff false none])) := by
   simp [undo_pending, parseItems_stmt_error_pending t s eff h, registerPTU]
 
+
+
+/-- Taking at most `length - 1` elements does not see whether the last one was dropped. -/
+theorem take_dropLast_eq {α : Type} (l : List α) (n : Nat) (h : n ≤ l.length - 1) :
+    l.dropLast.take n = l.take n := by
+  induction l generalizing n with
+  | nil => simp at h; subst n; rfl
+  | cons a l ih =>
+    cases l with
+    | nil => simp at h; subst n; rfl
+    | cons b rest =>
+      cases n with
+      | zero => rfl
+      | succ n =>
+        simp only [List.dropLast_cons_of_ne_nil (List.cons_ne_nil b rest), List.take_succ_cons]
+        rw [ih n (by simp at h ⊢; omega)]
+
+/-- `undoN` removes exactly `n` PTUs from the end, for every `n` (if there are fewer than `n`,
+the list is empty). -/
+theorem undoN_ptus (s : State α) (n : Nat) :
+    (undo.undoN s n).ptus = s.ptus.take (s.ptus.length - n) := by
+  induction n generalizing s with
+  | zero => simp [undo.undoN]
+  | succ k ih =>
+    unfold undo.undoN
+    split
+    · rename_i hnone
+      have hnil : s.ptus = [] := List.getLast?_eq_none_iff.mp hnone
+      rw [hnil]
+      simp
+    · rename_i p hp
+      rw [ih]
+      have hlen : s.ptus.dropLast.length = s.ptus.length - 1 := List.length_dropLast
+      rw [hlen]
+      have hk : s.ptus.length - 1 - k = s.ptus.length - (k + 1) := by omega
+      rw [hk]
+      exact take_dropLast_eq s.ptus (s.ptus.length - (k + 1)) (by omega)
+
+/-- **`Interpreter::Undo(n)` removes exactly the last `n` PTUs** when `n` is within the effective
+size; the remaining list is the prefix of that length. -/
+theorem undo_ptus (s : State α) (n : Nat) (h : n ≤ effective s) :
+    (undo s n).1.ptus = s.ptus.take (s.ptus.length - n) := by
+  unfold undo
+  by_cases h0 : effective s = 0
+  · simp [h0]
+    have : n = 0 := by omega
+    subst this
+    simp
+  · rw [if_neg h0]
+    by_cases hn : n > effective s
+    · omega
+    · rw [if_neg hn]
+      exact undoN_ptus s n
+
 end ClangRepl.Interp

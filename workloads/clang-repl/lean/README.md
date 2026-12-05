@@ -44,7 +44,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 113 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 115 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -57,7 +57,8 @@ in [ClangRepl/Props.lean](ClangRepl/Props.lean), the theorem is
 C14 (`undo-pending`): `%undo` does not clear the statement a failed input already handed to
 CodeGen; the next input runs it (`Session.undo_does_not_clear_pending`). [ClangRepl/Ptu.lean](ClangRepl/Ptu.lean)
 proves the general mechanism: `parse_error_ptus`/`iparse_error_ptus` (no PTU on failure),
-`undo_after_error_ptus` (C13 for every failed input), and `undo_pending` (C14's pending).
+`undo_after_error_ptus` (C13 for every failed input), `undoN_ptus`/`undo_ptus` (Undo(n) removes
+exactly the last n PTUs, for every n), and `undo_pending` (C14's pending).
 
 ## The C++ itself, translated
 

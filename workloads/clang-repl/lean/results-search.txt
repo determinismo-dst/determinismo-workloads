@@ -1,0 +1,32 @@
+== recover: broken at length 3 after 730 timelines: `extern "C" int printf(const char *, ...);` is accepted by Clang but failed
+  clang-repl> struct NC { NC() = default; NC(NC &&) = delete; }; NC nc;
+  clang-repl> static_cast<NC &&>(nc)
+  clang-repl> extern "C" int printf(const char *, ...);
+    ClangRepl.Session.Line.err "error: Parsing failed. The consumer rejected a decl"
+    ClangRepl.Session.Line.err "error: Parsing failed."
+{"name":"repl.line","options":9,"value":7}
+{"name":"repl.line","options":9,"value":8}
+{"name":"repl.line","options":9,"value":0}
+== atomic: broken at length 3 after 136 timelines: `extern "C" int printf(const char *, ...);` printed "A\n", which is not its own
+  clang-repl> extern "C" int printf(const char *, ...);
+  clang-repl> printf("A\n"); 1aap = 42;
+  clang-repl> extern "C" int printf(const char *, ...);
+    ClangRepl.Session.Line.err "error: Parsing failed."
+    ClangRepl.Session.Line.out "A\n"
+{"name":"repl.line","options":9,"value":0}
+{"name":"repl.line","options":9,"value":5}
+{"name":"repl.line","options":9,"value":0}
+== undo: broken at length 3 after 122 timelines: after %undo, [__clang_Interpreter_SetValueNoAlloc, printf] declared, not [__clang_Interpreter_SetValueNoAlloc]
+  clang-repl> extern "C" int printf(const char *, ...);
+  clang-repl> 
+  clang-repl> %undo
+{"name":"repl.line","options":9,"value":0}
+{"name":"repl.line","options":9,"value":3}
+{"name":"repl.line","options":9,"value":4}
+== recover without "static_cast<NC &&>(nc)": holds over 4680 timelines
+== atomic without "printf(\"A\\n\"); 1aap = 42;": holds over 4680 timelines
+== undo without "": holds over 4680 timelines
+== refcount: broken at length 2 after 32 timelines: [ClangRepl.Value.Op.create 0 true (some 1) 8 1, ClangRepl.Value.Op.copyAssign 0 0]: Retain or Release on freed storage
+{"name":"value.op","options":20,"value":0}
+{"name":"value.op","options":20,"value":11}
+== refcount without self copy-assignment: holds over 6174 timelines (refcount_sound: all)

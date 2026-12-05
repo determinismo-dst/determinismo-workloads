@@ -1,0 +1,135 @@
+# self_assign, clang 23.1.0 release static libraries, valgrind 3 (memcheck), 2026-12-04
+## self copy-assignment: stdout
+captured, valid=1
+~T 1
+-- end
+~T 1
+-- value gone
+## self copy-assignment: valgrind errors in clang::Value (uninitialised-value reports, identical in number in the control, omitted)
+Invalid read of size 4
+   at 0x45319A0: clang::Value::operator=(clang::Value const&) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524358: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Address 0x7dcf640 is 0 bytes inside a block of size 40 free'd
+   at 0x6ED1FA4: operator delete[](void*) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531969: clang::Value::operator=(clang::Value const&) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524358: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Block was alloc'd at
+   at 0x6ECE5C3: operator new[](unsigned long) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531720: clang::Value::Value(clang::Interpreter const*, void*) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4537B87: __clang_Interpreter_SetValueWithAlloc (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+
+Invalid read of size 4
+   at 0x4531C0C: clang::Value::~Value() (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524504: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Address 0x7dcf640 is 0 bytes inside a block of size 40 free'd
+   at 0x6ED1FA4: operator delete[](void*) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531969: clang::Value::operator=(clang::Value const&) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524358: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Block was alloc'd at
+   at 0x6ECE5C3: operator new[](unsigned long) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531720: clang::Value::Value(clang::Interpreter const*, void*) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4537B87: __clang_Interpreter_SetValueWithAlloc (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+
+Invalid read of size 8
+   at 0x4531C22: clang::Value::~Value() (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524504: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Address 0x7dcf648 is 8 bytes inside a block of size 40 free'd
+   at 0x6ED1FA4: operator delete[](void*) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531969: clang::Value::operator=(clang::Value const&) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524358: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Block was alloc'd at
+   at 0x6ECE5C3: operator new[](unsigned long) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531720: clang::Value::Value(clang::Interpreter const*, void*) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4537B87: __clang_Interpreter_SetValueWithAlloc (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+
+Invalid read of size 8
+   at 0x4531C33: clang::Value::~Value() (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524504: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Address 0x7dcf660 is 32 bytes inside a block of size 40 free'd
+   at 0x6ED1FA4: operator delete[](void*) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531969: clang::Value::operator=(clang::Value const&) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524358: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Block was alloc'd at
+   at 0x6ECE5C3: operator new[](unsigned long) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531720: clang::Value::Value(clang::Interpreter const*, void*) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4537B87: __clang_Interpreter_SetValueWithAlloc (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+
+Invalid read of size 8
+   at 0x4531C38: clang::Value::~Value() (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524504: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Address 0x7dcf650 is 16 bytes inside a block of size 40 free'd
+   at 0x6ED1FA4: operator delete[](void*) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531969: clang::Value::operator=(clang::Value const&) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524358: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Block was alloc'd at
+   at 0x6ECE5C3: operator new[](unsigned long) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531720: clang::Value::Value(clang::Interpreter const*, void*) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4537B87: __clang_Interpreter_SetValueWithAlloc (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+
+Invalid read of size 8
+   at 0x4531C41: clang::Value::~Value() (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524504: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Address 0x7dcf658 is 24 bytes inside a block of size 40 free'd
+   at 0x6ED1FA4: operator delete[](void*) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531969: clang::Value::operator=(clang::Value const&) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524358: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Block was alloc'd at
+   at 0x6ECE5C3: operator new[](unsigned long) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531720: clang::Value::Value(clang::Interpreter const*, void*) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4537B87: __clang_Interpreter_SetValueWithAlloc (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+
+Invalid read of size 8
+   at 0x4531C52: clang::Value::~Value() (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524504: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Address 0x7dcf648 is 8 bytes inside a block of size 40 free'd
+   at 0x6ED1FA4: operator delete[](void*) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531969: clang::Value::operator=(clang::Value const&) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524358: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Block was alloc'd at
+   at 0x6ECE5C3: operator new[](unsigned long) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531720: clang::Value::Value(clang::Interpreter const*, void*) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4537B87: __clang_Interpreter_SetValueWithAlloc (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+
+Invalid read of size 4
+   by 0x4531C55: clang::Value::~Value() (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524504: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Address 0x7dcf660 is 32 bytes inside a block of size 40 free'd
+   at 0x6ED1FA4: operator delete[](void*) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531969: clang::Value::operator=(clang::Value const&) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524358: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Block was alloc'd at
+   at 0x6ECE5C3: operator new[](unsigned long) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531720: clang::Value::Value(clang::Interpreter const*, void*) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4537B87: __clang_Interpreter_SetValueWithAlloc (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+
+Invalid read of size 8
+   at 0x4531C59: clang::Value::~Value() (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524504: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Address 0x7dcf658 is 24 bytes inside a block of size 40 free'd
+   at 0x6ED1FA4: operator delete[](void*) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531969: clang::Value::operator=(clang::Value const&) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524358: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Block was alloc'd at
+   at 0x6ECE5C3: operator new[](unsigned long) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531720: clang::Value::Value(clang::Interpreter const*, void*) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4537B87: __clang_Interpreter_SetValueWithAlloc (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+
+Invalid free() / delete / delete[] / realloc()
+   at 0x6ED1FA4: operator delete[](void*) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4524504: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Address 0x7dcf640 is 0 bytes inside a block of size 40 free'd
+   at 0x6ED1FA4: operator delete[](void*) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531969: clang::Value::operator=(clang::Value const&) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4524358: main (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+ Block was alloc'd at
+   at 0x6ECE5C3: operator new[](unsigned long) (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+   by 0x4531720: clang::Value::Value(clang::Interpreter const*, void*) (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+   by 0x4537B87: __clang_Interpreter_SetValueWithAlloc (in LLVM-23.1.0-Linux-X64/bin/self_assign)
+
+## control (SELF_ASSIGN=0): stdout
+captured, valid=1
+-- end
+~T 1
+-- value gone
+## control: valgrind errors other than uninitialised values
+5

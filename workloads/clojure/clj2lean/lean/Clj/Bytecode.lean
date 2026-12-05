@@ -30,6 +30,8 @@ def utf8Bytes (s : String) : List UInt8 :=
 def cpUtf8 (s : String) : List UInt8 := u1 1 ++ u2 (utf8Bytes s).length ++ utf8Bytes s
 def cpClass (idx : Nat) : List UInt8 := u1 7 ++ u2 idx
 def cpString (idx : Nat) : List UInt8 := u1 8 ++ u2 idx
+def cpNameAndType (name desc : Nat) : List UInt8 := u1 12 ++ u2 name ++ u2 desc
+def cpMethodref (cls nat : Nat) : List UInt8 := u1 10 ++ u2 cls ++ u2 nat
 def cpLong (n : Nat) : List UInt8 := u1 5 ++ u4 (n / 4294967296) ++ u4 n
 
 inductive Lit where
@@ -68,5 +70,27 @@ def classBytes (lit : Lit) : List UInt8 :=
   let method := u2 0x0009 ++ u2 5 ++ u2 6 ++ u2 1 ++ codeAttr
   u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 count ++ cp ++
   u2 0x0021 ++ u2 2 ++ u2 4 ++ u2 0 ++ u2 0 ++ u2 1 ++ method ++ u2 0
+
+/-- The identity function body `(fn* [x] x)` emits `ALOAD_1; ARETURN` in the instance
+`invoke(Object)Object` method. This is a real method body, not a literal constant. -/
+def fnIdentityInvokeCode : List UInt8 := [0x2B, 0xB0]
+
+/-- A class with a constructor and an identity `invoke(Object)Object` method. -/
+def fnIdentityClassBytes : List UInt8 :=
+  let cp := cpUtf8 "clj/lean/Fn" ++ cpClass 1 ++
+            cpUtf8 "java/lang/Object" ++ cpClass 3 ++
+            cpUtf8 "<init>" ++ cpUtf8 "()V" ++ cpUtf8 "Code" ++
+            cpUtf8 "invoke" ++ cpUtf8 "(Ljava/lang/Object;)Ljava/lang/Object;" ++
+            cpNameAndType 5 6 ++ cpMethodref 4 10
+  let ctorCode := [0x2A, 0xB7, 0x00, 0x0B, 0xB1]
+  let ctorAttr := u2 7 ++ u4 (12 + ctorCode.length) ++ u2 1 ++ u2 1 ++
+                  u4 ctorCode.length ++ ctorCode ++ u2 0 ++ u2 0
+  let ctor := u2 0x0001 ++ u2 5 ++ u2 6 ++ u2 1 ++ ctorAttr
+  let invCode := fnIdentityInvokeCode
+  let invAttr := u2 7 ++ u4 (12 + invCode.length) ++ u2 1 ++ u2 2 ++
+                 u4 invCode.length ++ invCode ++ u2 0 ++ u2 0
+  let inv := u2 0x0001 ++ u2 8 ++ u2 9 ++ u2 1 ++ invAttr
+  u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 12 ++ cp ++
+  u2 0x0021 ++ u2 2 ++ u2 4 ++ u2 0 ++ u2 0 ++ u2 2 ++ ctor ++ inv ++ u2 0
 
 end Clj

@@ -18,7 +18,14 @@ public final class BytecodeRun {
 
     public static void main(String[] args) throws Exception {
         Class<?> c = new Loader().define(hex(args[0]));
-        Object v = c.getMethod("value").invoke(null);
+        Object v;
+        try {
+            java.lang.reflect.Method m = c.getMethod("invoke", Object.class);
+            Object inst = c.getDeclaredConstructor().newInstance();
+            v = m.invoke(inst, 42L);
+        } catch (NoSuchMethodException e) {
+            v = c.getMethod("value").invoke(null);
+        }
         System.out.println(RT.printString(v));
     }
 }

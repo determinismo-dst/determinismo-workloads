@@ -6,7 +6,7 @@ open Clj
 
 def run1 (r : Run Value) : String := match r with
   | .ok v => render v
-  | .error _ => "ERR"
+  | .error e => "ERR " ++ (repr e).pretty
 
 def bindV (r : ARun Value) (f : Value → ARun Value) : ARun Value := r >>= f
 
@@ -131,6 +131,18 @@ def main : IO Unit := do
     let cc ← CompilerAnalyzeGen.CatchClause_new call [Value.str "java.lang.Exception", lb, h]
     let e ← CompilerAnalyzeGen.TryExpr_new call [t, Value.vec [cc], Value.nil, Value.long 1, Value.long 2]
     let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "fnmethod-doemit" (do
+    let body := Value.jobj "clojure.lang.Compiler.BodyExpr" [("exprs", Value.vec [Value.jobj "clojure.lang.Compiler.NilExpr" []])]
+    let fm := Value.jobj "clojure.lang.Compiler.FnMethod" [("line", Value.long 1), ("restParm", Value.nil), ("prim", Value.nil), ("retClass", Value.nil), ("reqParms", Value.vec []), ("argLocals", Value.vec []), ("body", body)]
+    let _ ← call fm "doEmit" [Value.nil, Value.jobj "clojure.asm.ClassVisitor" []]
+    let cs ← Clj.ARun.asmCalls
+    pure (Value.vec (cs.map Value.str)))
+  row "fnmethod-emit" (do
+    let body := Value.jobj "clojure.lang.Compiler.BodyExpr" [("exprs", Value.vec [Value.jobj "clojure.lang.Compiler.NilExpr" []])]
+    let fm := Value.jobj "clojure.lang.Compiler.FnMethod" [("line", Value.long 1), ("restParm", Value.nil), ("prim", Value.nil), ("retClass", Value.nil), ("reqParms", Value.vec []), ("argLocals", Value.vec []), ("body", body), ("canBeDirect", Value.bool false)]
+    let _ ← call fm "emit" [fm, Value.jobj "clojure.asm.ClassVisitor" []]
     let cs ← Clj.ARun.asmCalls
     pure (Value.vec (cs.map Value.str)))
   row "letfn-emit-eval" (do

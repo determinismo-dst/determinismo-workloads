@@ -167,8 +167,9 @@ matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEn
 `PersistentArrayMap`, dynamic-binding push/pop, and exact Clojure `hash`/`hasheq` values;
 `tests/runtime_diff.py` checks 54 core operations against the JVM (54/54), and
 `Clj/RealWorldProofs.lean`/`Clj/RuntimeProofs.lean` prove 165 corresponding laws. The class-file
-encoder now emits 64-bit long constants and JVM modified UTF-8, exercised by eleven JVM-loaded
-classes (11/11), five of them produced end-to-end through the translated analyzer.
+encoder now emits 64-bit long constants and JVM modified UTF-8, exercised by twelve JVM-loaded
+classes (12/12), five of them produced end-to-end through the translated analyzer and one a real
+identity-function method body invoked with an argument.
 The rest of codegen/ASM remains next.
 
 ## Not yet

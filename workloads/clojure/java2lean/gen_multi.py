@@ -79,7 +79,9 @@ SUITE = {
     "clojure.lang.Compiler.LetExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.MethodExpr": {"emitArgsAsArray/3"},
     "clojure.lang.Compiler.ObjMethod": {"<init>/2"},
-    "clojure.lang.Compiler.FnMethod": {"<init>/2", "parse/3"},
+    "clojure.lang.Compiler.FnMethod": {"<init>/2", "parse/3", "emit/2", "doEmit/2",
+                                         "getMethodName/0", "isVariadic/0",
+                                         "getReturnType/0", "getArgTypes/0", "numParams/0"},
     "clojure.lang.Compiler.BindingInit": {"<init>/2", "binding/0", "init/0"},
     "clojure.lang.Compiler.ConstantExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.IfExpr.Parser": {"<init>/0", "parse/2"},
@@ -379,6 +381,10 @@ class Multi:
             return f'pure (Value.kw {lq(name)})'
         if key in ("clojure.lang.Compiler/LOOP", "clojure.lang.Compiler/_AMP_"):
             return f'pure (Value.sym {lq("loop*" if name == "LOOP" else "&")})'
+        if key == "clojure.lang.Compiler/LOOP_LABEL":
+            return "pure Value.nil"
+        if key == "clojure.lang.Compiler/EXCEPTION_TYPES":
+            return 'pure (Value.jarray [])'
         if key == "clojure.lang.Compiler/MAX_POSITIONAL_ARITY":
             return "pure (Value.long 20)"
         if key == "clojure.lang.RT/LINE_KEY":
@@ -793,6 +799,9 @@ class Multi:
             return "pure (Value.vec [])"
         if cls in ("java.util.IdentityHashMap", "java.util.HashMap"):
             return "pure (Value.mapv [])"
+        if cls == "clojure.asm.commons.GeneratorAdapter":
+            binds, names = self.bind_args(e.get("args", []), env, ci)
+            return do_block(binds + ['pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])'])
         if cls == "clojure.asm.commons.Method":
             binds, names = self.bind_args(e.get("args", []), env, ci)
             return do_block(binds + [f"pure {names[0]}"])
@@ -875,6 +884,16 @@ class Multi:
                    "let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y \"toString\" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then \"true\" else \"false\")) | Value.nil => pure (Value.str \"null\") | _ => pure y)",
                    "Clj.strConcat xs ys"]
             return do_block(binds + gen)
+        def opcode_name(x):
+            if isinstance(x, dict) and x.get("op") == "name" and x.get("kind") == "FIELD":
+                return x.get("name")
+            if isinstance(x, dict) and x.get("op") == "select" and x.get("kind") == "FIELD":
+                return x.get("name")
+            return None
+        if t == "int" and op in ("PLUS", "XOR", "AND", "MINUS"):
+            ln, rn = opcode_name(left), opcode_name(right)
+            if ln and rn and (ln.startswith("ACC_") or rn.startswith("ACC_")):
+                return f'pure (Value.str {lq(ln + "+" + rn)})'
         if op in ("XOR", "PLUS", "MINUS", "MULTIPLY", "LEFT_SHIFT", "RIGHT_SHIFT",
                   "UNSIGNED_RIGHT_SHIFT", "AND", "DIVIDE", "REMAINDER") and t == "int":
             fn = {"XOR": "Clj.intXor", "PLUS": "Clj.intAdd", "MINUS": "Clj.intSub",
@@ -1600,6 +1619,18 @@ class Multi:
                  '    let cc ← ' + ns + '.CatchClause_new call [Value.str "java.lang.Exception", lb, h]',
                  '    let e ← ' + ns + '.TryExpr_new call [t, Value.vec [cc], Value.nil, Value.long 1, Value.long 2]',
                  '    let _ ← call e "emit" [Value.kw "EVAL", Value.nil, Value.jobj "clojure.asm.commons.GeneratorAdapter" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "fnmethod-doemit" (do',
+                 '    let body := Value.jobj "clojure.lang.Compiler.BodyExpr" [("exprs", Value.vec [Value.jobj "clojure.lang.Compiler.NilExpr" []])]',
+                 '    let fm := Value.jobj "clojure.lang.Compiler.FnMethod" [("line", Value.long 1), ("restParm", Value.nil), ("prim", Value.nil), ("retClass", Value.nil), ("reqParms", Value.vec []), ("argLocals", Value.vec []), ("body", body)]',
+                 '    let _ ← call fm "doEmit" [Value.nil, Value.jobj "clojure.asm.ClassVisitor" []]',
+                 '    let cs ← Clj.ARun.asmCalls',
+                 '    pure (Value.vec (cs.map Value.str)))',
+                 '  row "fnmethod-emit" (do',
+                 '    let body := Value.jobj "clojure.lang.Compiler.BodyExpr" [("exprs", Value.vec [Value.jobj "clojure.lang.Compiler.NilExpr" []])]',
+                 '    let fm := Value.jobj "clojure.lang.Compiler.FnMethod" [("line", Value.long 1), ("restParm", Value.nil), ("prim", Value.nil), ("retClass", Value.nil), ("reqParms", Value.vec []), ("argLocals", Value.vec []), ("body", body), ("canBeDirect", Value.bool false)]',
+                 '    let _ ← call fm "emit" [fm, Value.jobj "clojure.asm.ClassVisitor" []]',
                  '    let cs ← Clj.ARun.asmCalls',
                  '    pure (Value.vec (cs.map Value.str)))',
                  '  row "letfn-emit-eval" (do',

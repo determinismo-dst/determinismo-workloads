@@ -6,6 +6,8 @@ These pin the two correctness properties the earlier bug probes found broken: th
 a `long` constant, and JVM modified UTF-8 (NUL as `C0 80`, supplementary characters as CESU-8
 surrogates). The encoded classes are also loaded and run on the JVM by `tests/bytecode_diff.py`. -/
 
+set_option maxRecDepth 10000
+
 namespace Clj
 
 theorem litOfExpr_nil :
@@ -48,6 +50,16 @@ theorem utf8Bytes_emoji_cesu8 :
     utf8Bytes "😀" = [0xED, 0xA0, 0xBD, 0xED, 0xB8, 0x80] := by
   rfl
 
+theorem fnIdentityInvokeCode_exact : fnIdentityInvokeCode = [0x2B, 0xB0] := by
+  rfl
+
+theorem fnIdentityClass_magic :
+    fnIdentityClassBytes.take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
+  rfl
+
+theorem fnIdentityClass_length : fnIdentityClassBytes.length = 204 := by
+  rfl
+
 theorem cpUtf8_hi_header : (cpUtf8 "hi").take 3 = [1, 0, 2] := by
   rfl
 
@@ -61,6 +73,9 @@ theorem cpUtf8_hi_header : (cpUtf8 "hi").take 3 = [1, 0, 2] := by
 #print axioms utf8Bytes_ascii
 #print axioms utf8Bytes_nul_modified
 #print axioms utf8Bytes_emoji_cesu8
+#print axioms fnIdentityInvokeCode_exact
+#print axioms fnIdentityClass_magic
+#print axioms fnIdentityClass_length
 #print axioms cpUtf8_hi_header
 
 end Clj

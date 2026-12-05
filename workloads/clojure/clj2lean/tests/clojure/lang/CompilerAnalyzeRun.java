@@ -1,7 +1,9 @@
 package clojure.lang;
 
+import clojure.asm.ClassVisitor;
 import clojure.asm.ClassWriter;
 import clojure.asm.Label;
+import clojure.asm.MethodVisitor;
 import clojure.asm.Opcodes;
 import clojure.asm.Type;
 import clojure.asm.commons.GeneratorAdapter;
@@ -211,6 +213,94 @@ public final class CompilerAnalyzeRun {
         row(label, PersistentVector.create(r.calls.toArray(new String[0])));
     }
 
+    static class MethodRecorder extends MethodVisitor {
+        final List<String> calls;
+
+        MethodRecorder(List<String> calls) {
+            super(Opcodes.ASM9);
+            this.calls = calls;
+        }
+
+        @Override
+        public void visitCode() {
+            calls.add("visitCode");
+        }
+
+        @Override
+        public void visitLabel(Label label) {
+            calls.add("mark");
+        }
+
+        @Override
+        public void visitLineNumber(int line, Label start) {
+            calls.add("visitLineNumber " + line);
+        }
+
+        @Override
+        public void visitInsn(int opcode) {
+            if (opcode == Opcodes.ARETURN) {
+                calls.add("returnValue");
+            } else {
+                calls.add("visitInsn " + opcodeName(opcode));
+            }
+        }
+
+        @Override
+        public void visitLocalVariable(String name, String descriptor, String signature,
+                                       Label start, Label end, int index) {
+            calls.add("visitLocalVariable " + name + " " + descriptor + " nil nil nil " + index);
+        }
+
+        @Override
+        public void visitMaxs(int maxStack, int maxLocals) {
+            calls.add("endMethod");
+        }
+    }
+
+    static class RecordingClassVisitor extends ClassVisitor {
+        final List<String> calls;
+
+        RecordingClassVisitor(List<String> calls) {
+            super(Opcodes.ASM9);
+            this.calls = calls;
+        }
+
+        @Override
+        public MethodVisitor visitMethod(int access, String name, String descriptor,
+                                         String signature, String[] exceptions) {
+            return new MethodRecorder(calls);
+        }
+    }
+
+    static void emitFnMethodRow(String label) {
+        Recorder r = new Recorder();
+        Compiler.FnMethod fm = new Compiler.FnMethod(null, null);
+        fm.line = 1;
+        fm.restParm = null;
+        fm.prim = null;
+        fm.retClass = Object.class;
+        fm.reqParms = PersistentVector.EMPTY;
+        fm.argLocals = PersistentVector.EMPTY;
+        fm.body = new Compiler.BodyExpr(PersistentVector.create(new Compiler.NilExpr()));
+        fm.doEmit(null, new RecordingClassVisitor(r.calls));
+        row(label, PersistentVector.create(r.calls.toArray(new String[0])));
+    }
+
+    static void emitFnMethodDispatchRow(String label) {
+        Recorder r = new Recorder();
+        Compiler.FnMethod fm = new Compiler.FnMethod(null, null);
+        fm.line = 1;
+        fm.restParm = null;
+        fm.prim = null;
+        fm.retClass = Object.class;
+        fm.reqParms = PersistentVector.EMPTY;
+        fm.argLocals = PersistentVector.EMPTY;
+        fm.body = new Compiler.BodyExpr(PersistentVector.create(new Compiler.NilExpr()));
+        Compiler.ObjExpr objx = new Compiler.ObjExpr(null);
+        fm.emit(objx, new RecordingClassVisitor(r.calls));
+        row(label, PersistentVector.create(r.calls.toArray(new String[0])));
+    }
+
     static void emitLetFnRow(String label) {
         Recorder r = new Recorder();
         RecObj init = new RecObj(r.calls);
@@ -369,6 +459,8 @@ public final class CompilerAnalyzeRun {
                 PersistentVector.EMPTY, null, 1, 2);
         emitRow("try-emit-eval", tryExpr, Compiler.C.EVAL);
         emitTryCatchRow("try-catch-emit-eval");
+        emitFnMethodRow("fnmethod-doemit");
+        emitFnMethodDispatchRow("fnmethod-emit");
         emitLetFnRow("letfn-emit-eval");
         emitRow("nil-emit-eval", new Compiler.NilExpr(), Compiler.C.EVAL);
         emitRow("nil-emit-statement", new Compiler.NilExpr(), Compiler.C.STATEMENT);

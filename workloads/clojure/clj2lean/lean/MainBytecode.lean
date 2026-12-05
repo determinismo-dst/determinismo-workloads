@@ -37,3 +37,4 @@ def main : IO Unit := do
   emitAnalyzed "analyzed-string" "\"hi\""
   emitAnalyzed "analyzed-emoji" "\"😀\""
   emitAnalyzed "analyzed-big-long" "4294967296"
+  IO.println ("fn-identity " ++ hex fnIdentityClassBytes)

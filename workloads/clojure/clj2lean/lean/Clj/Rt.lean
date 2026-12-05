@@ -606,6 +606,16 @@ def equivV (a b : Value) : Run Value := pure (.bool (equiv a b))
 
 def vectorIndex (v i : Value) (default : Option Value) : Run Value :=
   match v, i with
+  | .jobj "clojure.lang.MapEntry" fs, .long n =>
+      match mapEntryPair? (.jobj "clojure.lang.MapEntry" fs) with
+      | some (k, v) =>
+          if n == 0 then pure k
+          else if n == 1 then pure v
+          else
+            match default with
+            | some d => pure d
+            | none => .error (.bounds "vector nth")
+      | none => .error (.type "MapEntry without key/val")
   | .jobj _ _, .long n =>
       match jget? v "cnt", jget? v "tail" with
       | some (.long cnt), some (.jarray xs) =>

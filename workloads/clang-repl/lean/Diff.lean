@@ -8,6 +8,7 @@ import Diff.UndoRefine6
 import Diff.UndoRefine7
 import Diff.UndoRefine8
 import Diff.UndoRefine9
+import Diff.UndoRefine10
 import Diff.ListProps
 import Diff.InterpProps
 import Diff.MoreUndoProps

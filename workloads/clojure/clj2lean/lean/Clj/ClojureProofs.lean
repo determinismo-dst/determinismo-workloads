@@ -114,6 +114,29 @@ def vectorIndexCall : Value → String → List Value → Run Value
   | _, "arrayFor", [_] => pure (Value.jarray [Value.long 1, Value.long 2, Value.long 3])
   | _, _, _ => .error (.external "vector test dispatch")
 
+def vectorOpCall : Value → String → List Value → Run Value
+  | _, "arrayFor", [_] => pure (Value.jarray [Value.long 1, Value.long 2, Value.long 3])
+  | _, "meta", [] => pure .nil
+  | _, "tailoff", [] => pure (.long 0)
+  | _, "count", [] => pure (.long 3)
+  | _, _, _ => .error (.external "vector op test dispatch")
+
+theorem persistentVector_assocN_tail :
+    (VectorGen.PersistentVector_assocN vectorOpCall vectorTest
+      [Value.long 0, Value.long 9] >>= fun v => Clj.jfield v "tail") =
+      .ok (.jarray [Value.long 9, Value.long 2, Value.long 3]) := by
+  rfl
+
+theorem persistentVector_cons_count :
+    (VectorGen.PersistentVector_cons vectorOpCall vectorTest [Value.long 4] >>=
+      fun v => Clj.jfield v "cnt") = .ok (.long 4) := by
+  rfl
+
+theorem persistentVector_pop_count :
+    (VectorGen.PersistentVector_pop vectorOpCall vectorTest [] >>=
+      fun v => Clj.jfield v "cnt") = .ok (.long 2) := by
+  rfl
+
 theorem persistentVector_nth_translated :
     VectorGen.PersistentVector_nth_1 vectorIndexCall vectorTest [Value.long 1] =
       .ok (.long 2) := by
@@ -180,6 +203,9 @@ theorem defExpr_init_absent (call : Value → String → List Value → ARun Val
 #print axioms persistentArrayMap_valAt_miss
 #print axioms persistentArrayMap_contains_hit
 #print axioms persistentArrayMap_contains_miss
+#print axioms persistentVector_assocN_tail
+#print axioms persistentVector_cons_count
+#print axioms persistentVector_pop_count
 #print axioms persistentVector_nth_translated
 #print axioms persistentVector_count_translated
 #print axioms namespace_getMapping_hit

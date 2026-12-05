@@ -47,7 +47,7 @@ proof modules.
 
 ### Proofs
 
-304 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+307 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -61,7 +61,7 @@ proof modules.
 | `Clj/ConcurrentProofs.lean` | 14 thread-local binding and failed-read laws |
 | `Clj/DynamicClassLoader.lean` | 5 loader laws |
 | `Clj/AtomicProofs.lean` | 3 mapping-cell laws |
-| `Clj/ClojureProofs.lean` | 21 translated-Java method laws (MapEntry, PersistentList, PersistentArrayMap, PersistentVector, TheVarExpr/DefExpr constructors) |
+| `Clj/ClojureProofs.lean` | 24 translated-Java method laws (MapEntry, PersistentList, PersistentArrayMap, PersistentVector, TheVarExpr/DefExpr constructors) |
 
 ## Replica defects found and fixed (not upstream Clojure bugs)
 
@@ -105,6 +105,7 @@ compiler-state: all 10 checks agree
 bytecode: all 18 classes ran on the JVM
 runtime: all 54 cases agree
 map: all 11 cases agree
+vector: all 11 cases agree
 classloader: loaded clj/lean/Probe bytes=479 classes=1
 ```
 

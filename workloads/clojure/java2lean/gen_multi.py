@@ -44,7 +44,7 @@ SUITE = {
                                         "withMeta/1", "meta/0"},
     "clojure.lang.PersistentVector": {"<init>/4", "<init>/5", "adopt/1", "count/0",
                                       "withMeta/1", "meta/0", "arrayFor/1", "tailoff/0",
-                                      "nth/1", "nth/2"},
+                                      "nth/1", "nth/2", "assocN/2", "cons/1", "pop/0"},
     "clojure.lang.Var": {"<init>/2", "<init>/3", "create/0", "create/1", "getRawRoot/0",
                          "get/0", "hasRoot/0", "isDynamic/0", "setDynamic/0", "setDynamic/1",
                          "toString/0"},

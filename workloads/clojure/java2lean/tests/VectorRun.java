@@ -19,5 +19,11 @@ public final class VectorRun {
         row("nth-1", v.nth(1));
         row("nth-2", v.nth(2));
         row("nth-oob-default", v.nth(9, 99L));
+        row("assoc-count", v.assocN(0, 9L).count());
+        row("assoc-nth0", v.assocN(0, 9L).nth(0));
+        row("cons-count", v.cons(4L).count());
+        row("cons-nth3", v.cons(4L).nth(3));
+        row("pop-count", v.pop().count());
+        row("pop-nth1", v.pop().nth(1));
     }
 }

@@ -1,6 +1,7 @@
 import Diff.Value
 import Diff.ListProps
 import Diff.InterpProps
+import Diff.MoreUndoProps
 import Diff.Reduced
 import Diff.DriverTheorems
 import Diff.Undo
@@ -141,6 +142,14 @@ theorem gen_refines_cases :
 #print axioms gen_list_pop_back_one
 #print axioms gen_list_empty_two
 #print axioms gen_list_empty_nil
+
+-- MoreUndoProps.lean: longer generated Undo lists
+#print axioms gen_undo_three_one
+#print axioms gen_undo_three_two
+#print axioms gen_undo_three_three
+#print axioms gen_undo_three_four_error
+#print axioms gen_undo_three_zero
+#print axioms gen_undo_four_four
 
 -- InterpProps.lean: generated PTU-size state functions
 #print axioms gen_effective_3_1

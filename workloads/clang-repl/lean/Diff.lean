@@ -3,6 +3,7 @@ import Diff.Print
 import Diff.Undo
 import Diff.ListProps
 import Diff.InterpProps
+import Diff.MoreUndoProps
 import Diff.UndoRefine
 import Diff.Seam
 import Diff.DriverTheorems

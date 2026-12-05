@@ -6,6 +6,9 @@ defaultTargets = ["total-model", "set-model", "java-model", "util-model", "symbo
 name = "Clj"
 
 [[lean_lib]]
+name = "RTGen"
+
+[[lean_lib]]
 name = "GenTotal"
 
 [[lean_lib]]
@@ -111,6 +114,10 @@ root = "MainCompilerAnalyzer"
 [[lean_exe]]
 name = "compiler-analyze-model"
 root = "MainCompilerAnalyze"
+
+[[lean_exe]]
+name = "rt-model"
+root = "MainRT"
 
 [[lean_exe]]
 name = "classloader-model"

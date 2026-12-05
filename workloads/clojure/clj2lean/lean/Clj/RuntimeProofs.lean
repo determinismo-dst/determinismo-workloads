@@ -69,6 +69,14 @@ theorem nthOrV_nil_default :
 theorem countV_nil : countV .nil = .ok (.long 0) := by
   rfl
 
+theorem seqV_vector :
+    seqV (.vec [.long 1, .long 2]) = .ok (.lst [.long 1, .long 2]) := by
+  rfl
+
+theorem seqV_list :
+    seqV (.lst [.long 1, .long 2]) = .ok (.lst [.long 1, .long 2]) := by
+  rfl
+
 /-! ## Vectors, lists, maps -/
 
 theorem getV_vector_index :
@@ -251,6 +259,8 @@ theorem world_push_bindings_lookup (w : World) (k : String) (b : Value)
 #print axioms secondV_string_character
 #print axioms nthV_nil
 #print axioms nthOrV_nil_default
+#print axioms seqV_vector
+#print axioms seqV_list
 #print axioms countV_nil
 
 #print axioms hashV_long

@@ -204,8 +204,12 @@ def isInstance (v : Value) (ty : String) : Run Bool :=
       pure (match v with | .sym _ | .jobj "clojure.lang.Symbol" _ => true | _ => false)
   | "clojure.lang.Keyword" =>
       pure (match v with | .kw _ | .jobj "clojure.lang.Keyword" _ => true | _ => false)
-  | "clojure.lang.IPersistentCollection" =>
+  | "clojure.lang.IPersistentCollection" | "clojure.lang.Seqable"
+  | "java.lang.Iterable" | "java.util.Collection" | "clojure.lang.Counted" =>
       pure (match v with | .vec _ | .lst _ | .setv _ | .mapv _ => true | _ => false)
+  | "clojure.lang.ASeq" => pure (match v with | .lst _ => true | _ => false)
+  | "java.lang.CharSequence" => pure (match v with | .str _ => true | _ => false)
+  | "java.util.Map" => pure (match v with | .mapv _ => true | _ => false)
   | "clojure.lang.ISeq" | "clojure.lang.IPersistentList" =>
       pure (match v with | .lst _ => true | _ => false)
   | "clojure.lang.IPersistentVector" =>

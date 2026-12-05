@@ -47,13 +47,13 @@ proof modules.
 
 ### Proofs
 
-308 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+310 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
 |---|---:|
 | `Clj/RealWorldProofs.lean` | 117 real runtime/World laws |
-| `Clj/RuntimeProofs.lean` | 48 runtime operation laws, including exact JVM `hash` values |
+| `Clj/RuntimeProofs.lean` | 50 runtime operation laws, including exact JVM `hash` values |
 | `Clj/SemanticProofs.lean` | 45 semantic laws |
 | `Clj/LanguageProofs.lean` | 18 local-frame/World/string laws |
 | `Clj/Proofs.lean` | 9 arithmetic/hash laws |
@@ -106,6 +106,7 @@ bytecode: all 18 classes ran on the JVM
 runtime: all 54 cases agree
 map: all 11 cases agree
 vector: all 22 cases agree
+rt: all 12 cases agree
 classloader: loaded clj/lean/Probe bytes=479 classes=1
 ```
 

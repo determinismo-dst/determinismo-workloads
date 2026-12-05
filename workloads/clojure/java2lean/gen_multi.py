@@ -42,6 +42,7 @@ SUITE = {
     "clojure.lang.PersistentArrayMap": {"<init>/1", "<init>/2", "count/0",
                                         "containsKey/1", "valAt/1", "valAt/2", "assoc/2",
                                         "withMeta/1", "meta/0"},
+    "clojure.lang.RT": {"seq/1", "seqFrom/1", "count/1", "countFrom/1"},
     "clojure.lang.PersistentVector.Node": {"<init>/1", "<init>/2"},
     "clojure.lang.PersistentVector": {"<init>/4", "<init>/5", "adopt/1", "count/0",
                                       "withMeta/1", "meta/0", "arrayFor/1", "tailoff/0",
@@ -840,6 +841,10 @@ class Multi:
                                                           "clojure.lang.PersistentVector") \
                and self.class_info("clojure.lang.PersistentVector") is None:
                 return do_block([f"let r ← ({target})", "Clj.seqV r"])
+            if name == "seq" and len(args) == 0:
+                return do_block([f"let r ← ({target})", "Clj.seqV r"])
+            if name == "isArray" and len(args) == 0:
+                return "pure (Value.bool false)"
             return do_block([f"let r ← ({target})"] + binds
                             + [f"call r {lq(name)} [{', '.join(names)}]"])
         binds, names = self.bind_args(args, env, ci)
@@ -881,6 +886,14 @@ class Multi:
                 return "pure (Value.long 0)"
             if owner == "clojure.lang.Compiler" and name == "macroexpand1":
                 return do_block(binds + [f"Compiler_macroexpand1 call [{names[0]}]"])
+            if owner == "clojure.lang.StringSeq" and name == "create":
+                binds, names = self.bind_args(args, env, ci)
+                return do_block(binds + [f"Clj.seqV {names[0]}"])
+            if owner == "clojure.lang.ArraySeq" and name == "createFromObject":
+                binds, names = self.bind_args(args, env, ci)
+                return do_block(binds + [f"Clj.seqV {names[0]}"])
+            if name == "entrySet" and len(args) == 0:
+                return do_block([f"let r ← ({target})", "Clj.seqV r"])
             if owner == "clojure.lang.RT" and name == "assoc":
                 return do_block(binds + [f"Clj.assocV {names[0]} {names[1]} {names[2]}"])
             if owner == "clojure.lang.RT" and name == "get" and len(args) == 2:
@@ -1491,6 +1504,8 @@ class Multi:
         return out
 
     def emit(self):
+        if self.ns == "RTGen":
+            self.partial_methods = True
         lines = ["import Clj"]
         if self.ns == "CompilerAnalyzeGen":
             lines += ["import VarGen"]

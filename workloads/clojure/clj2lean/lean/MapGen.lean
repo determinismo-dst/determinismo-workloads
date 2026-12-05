@@ -14,7 +14,7 @@ def PersistentArrayMap__init__1 (call : Value → String → List Value → Run 
   else
     let init := args.getD 0 Value.nil
     do
-      let _ ← (pure this)
+      let this ← (pure this)
       do
         let this ← (do
           let v ← (pure init)
@@ -32,7 +32,7 @@ def PersistentArrayMap__init__2 (call : Value → String → List Value → Run 
     let meta_ := args.getD 0 Value.nil
     let init := args.getD 1 Value.nil
     do
-      let _ ← (pure this)
+      let this ← (pure this)
       do
         let this ← (do
           let v ← (pure meta_)

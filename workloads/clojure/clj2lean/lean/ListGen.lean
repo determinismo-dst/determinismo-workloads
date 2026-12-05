@@ -14,7 +14,7 @@ def Obj__init__1 (call : Value → String → List Value → Run Value) (this : 
   else
     let meta_ := args.getD 0 Value.nil
     do
-      let _ ← (pure this)
+      let this ← (pure this)
       do
         let this ← (do
           let v ← (pure meta_)
@@ -26,7 +26,7 @@ def Obj__init__0 (call : Value → String → List Value → Run Value) (this : 
     .error (.arity "clojure.lang.Obj/<init>" args.length)
   else
     do
-      let _ ← (pure this)
+      let this ← (pure this)
       do
         let this ← (do
           let v ← (pure Value.nil)
@@ -46,7 +46,7 @@ def ASeq__init__1 (call : Value → String → List Value → Run Value) (this :
   else
     let meta_ := args.getD 0 Value.nil
     do
-      let _ ← (do
+      let this ← (do
         let a0 ← (pure meta_)
         Obj__init__1 call this [a0])
       pure this
@@ -56,7 +56,7 @@ def ASeq__init__0 (call : Value → String → List Value → Run Value) (this :
     .error (.arity "clojure.lang.ASeq/<init>" args.length)
   else
     do
-      let _ ← (do
+      let this ← (do
         Obj__init__0 call this [])
       pure this
 
@@ -74,7 +74,7 @@ def Cons__init__2 (call : Value → String → List Value → Run Value) (this :
     let first := args.getD 0 Value.nil
     let _more := args.getD 1 Value.nil
     do
-      let _ ← (do
+      let this ← (do
         ASeq__init__0 call this [])
       do
         let this ← (do
@@ -94,7 +94,7 @@ def Cons__init__3 (call : Value → String → List Value → Run Value) (this :
     let _first := args.getD 1 Value.nil
     let _more := args.getD 2 Value.nil
     do
-      let _ ← (do
+      let this ← (do
         let a0 ← (pure meta_)
         ASeq__init__1 call this [a0])
       do
@@ -120,7 +120,7 @@ def PersistentList__init__1 (call : Value → String → List Value → Run Valu
   else
     let first := args.getD 0 Value.nil
     do
-      let _ ← (do
+      let this ← (do
         ASeq__init__0 call this [])
       do
         let this ← (do
@@ -145,7 +145,7 @@ def PersistentList__init__4 (call : Value → String → List Value → Run Valu
     let _rest := args.getD 2 Value.nil
     let _count := args.getD 3 Value.nil
     do
-      let _ ← (do
+      let this ← (do
         let a0 ← (pure meta_)
         ASeq__init__1 call this [a0])
       do
@@ -175,7 +175,7 @@ def EmptyList__init_ (call : Value → String → List Value → Run Value) (thi
   else
     let meta_ := args.getD 0 Value.nil
     do
-      let _ ← (do
+      let this ← (do
         let a0 ← (pure meta_)
         Obj__init__1 call this [a0])
       pure this

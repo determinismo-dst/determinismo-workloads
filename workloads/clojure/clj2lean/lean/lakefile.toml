@@ -1,6 +1,6 @@
 name = "clj2lean"
 version = "0.1.0"
-defaultTargets = ["total-model", "set-model", "java-model", "util-model", "symbol-model", "keyword-model", "list-model", "map-model", "vector-model"]
+defaultTargets = ["total-model", "set-model", "java-model", "util-model", "symbol-model", "keyword-model", "list-model", "map-model", "vector-model", "var-model"]
 
 [[lean_lib]]
 name = "Clj"
@@ -31,6 +31,9 @@ name = "MapGen"
 
 [[lean_lib]]
 name = "VectorGen"
+
+[[lean_lib]]
+name = "VarGen"
 
 [[lean_exe]]
 name = "total-model"
@@ -67,3 +70,7 @@ root = "MainMap"
 [[lean_exe]]
 name = "vector-model"
 root = "MainVector"
+
+[[lean_exe]]
+name = "var-model"
+root = "MainVar"

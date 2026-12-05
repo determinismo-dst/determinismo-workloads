@@ -19,7 +19,9 @@ cases, including 32-bit arithmetic, `instanceof` and virtual JDK calls. `Symbol`
 over `Util` and agrees on 12 cases (interning, names/namespaces, equality, both hashes, string cache); `Keyword` agrees on 5 (names, hash/hasheq, printing) over Murmur3; the first multi-class chain
 (`Obj`/`ASeq`/`Cons`/`PersistentList`/nested `EmptyList`) agrees on 12 list operations with
 super dispatch and static `EMPTY`; `PersistentArrayMap` agrees on 11 map operations and the small
-`PersistentVector` tail on 5, over Java arrays (new/length/get/set/clone/arraycopy).
+`PersistentVector` tail on 5, over Java arrays (new/length/get/set/clone/arraycopy). `Var`/
+`Namespace`'s read-only slice agrees on 10 cases (roots, dynamic flag, names, printing); the
+mutable world is the next block.
 That is M1; Keyword/Var/RT/collections and the reader/analyzer/compiler are next.
 
 ## The layers
@@ -42,7 +44,8 @@ That is M1; Keyword/Var/RT/collections and the reader/analyzer/compiler are next
    end and `clojure.lang.MapEntry` (fields, constructors, virtual/static calls, `new`) with a
    JVM differential. **Done:** `MapEntry` (2 cases) and `Util`'s
    `equals`/`identical`/`hash`/`hashCombine`/`isInteger` (17 cases), `Symbol` (12) and `Keyword` (5).
-   **Next:** the full vector trie and map hashing, Var/Namespace/RT, then the reader. Gate: the same public operations
+   **Next:** the mutable world for Var/Namespace/RT, the full vector trie and map hashing, then the
+reader. Gate: the same public operations
    return the same values on the Lean model and on the JVM for a generated corpus.
 2. **M2 — Reader.** Translate `LispReader`, `LineNumberingPushbackReader` and the small I/O
    surface with a Lean input stream. Gate: every form in a corpus of Clojure source reads to the

@@ -18,7 +18,7 @@ def PersistentVector__init__4 (call : Value → String → List Value → Run Va
     let root := args.getD 2 Value.nil
     let tail := args.getD 3 Value.nil
     do
-      let _ ← (pure this)
+      let this ← (pure this)
       do
         let this ← (do
           let v ← (pure Value.nil)
@@ -51,7 +51,7 @@ def PersistentVector__init__5 (call : Value → String → List Value → Run Va
     let root := args.getD 3 Value.nil
     let tail := args.getD 4 Value.nil
     do
-      let _ ← (pure this)
+      let this ← (pure this)
       do
         let this ← (do
           let v ← (pure meta_)

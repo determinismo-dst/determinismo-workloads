@@ -53,7 +53,14 @@ tool/run.sh "$CLOJURE_HOME/src/jvm/clojure/lang/PersistentVector.java" "$tmp/Per
 python3 gen_multi.py --ir "$tmp/PersistentVector.json" --out ../clj2lean/lean \
   --ns VectorGen --suite vector --main MainVector
 
-(cd ../clj2lean/lean && lake build java-model util-model symbol-model keyword-model list-model map-model vector-model)
+# Var and Namespace: the read-only slice (root, dynamic flag, names, printing).
+for c in Var Namespace; do
+  tool/run.sh "$CLOJURE_HOME/src/jvm/clojure/lang/$c.java" "$tmp/$c.json"
+done
+python3 gen_multi.py --ir "$tmp/Var.json" "$tmp/Namespace.json" \
+  --out ../clj2lean/lean --ns VarGen --suite var --main MainVar
+
+(cd ../clj2lean/lean && lake build java-model util-model symbol-model keyword-model list-model map-model vector-model var-model)
 CLOJURE_CP="$CLOJURE_CP" python3 tests/java_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/util_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/symbol_diff.py
@@ -61,3 +68,4 @@ CLOJURE_CP="$CLOJURE_CP" python3 tests/keyword_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/list_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/map_diff.py
 CLOJURE_CP="$CLOJURE_CP" python3 tests/vector_diff.py
+CLOJURE_CP="$CLOJURE_CP" python3 tests/var_diff.py

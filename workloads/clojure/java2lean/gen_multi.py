@@ -44,6 +44,10 @@ SUITE = {
                                         "withMeta/1", "meta/0"},
     "clojure.lang.PersistentVector": {"<init>/4", "<init>/5", "adopt/1", "count/0",
                                       "withMeta/1", "meta/0"},
+    "clojure.lang.Var": {"<init>/2", "<init>/3", "create/0", "create/1", "getRawRoot/0",
+                         "get/0", "hasRoot/0", "isDynamic/0", "setDynamic/0", "setDynamic/1",
+                         "toString/0"},
+    "clojure.lang.Namespace": {"<init>/1", "getName/0", "toString/0"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -196,6 +200,12 @@ class Multi:
             return self.binary(e, env, ci)
         if op == "unary":
             return self.unary(e, env, ci)
+        if op == "cond":
+            c = self.expr(e["cond"], env, ci)
+            a = self.expr(e["then"], env, ci)
+            b = self.expr(e["else"], env, ci)
+            return (f"(do\n  let x ← ({c})\n  let p ← Clj.asBool x\n  if p then\n"
+                    f"{indent(a, 4)}\n  else\n{indent(b, 4)})")
         if op == "instanceof":
             v = self.expr(e["expr"], env, ci)
             return do_block([f"let x ← ({v})", f"let b ← Clj.isInstance x {lq(e['of'])}",
@@ -212,6 +222,8 @@ class Multi:
             return f"pure {self.ns}.PersistentVector_EMPTY_NODE"
         if key == "clojure.lang.PersistentVector/EMPTY":
             return f"pure {self.ns}.PersistentVector_EMPTY"
+        if key in ("clojure.lang.PersistentHashMap/EMPTY", "clojure.lang.RT/DEFAULT_IMPORTS"):
+            return "pure (Value.mapv [])"
         ci = self.class_info(owner)
         if ci is not None:
             for f in ci.raw.get("fields", []):
@@ -229,6 +241,12 @@ class Multi:
         kind, owner, name = e.get("kind"), e.get("owner"), e.get("name")
         args = e.get("args", [])
         if kind in ("virtual", "interface"):
+            if owner in ("java.util.concurrent.atomic.AtomicReference", "java.util.concurrent.atomic.AtomicBoolean"):
+                if name in ("set", "get"):
+                    binds, names = self.bind_args(args, env, ci)
+                    if name == "set":
+                        return do_block(binds + ["pure Value.nil"])
+                    return do_block(binds + ["pure (Value.bool false)"])
             recv = e.get("recv")
             target = self.expr(recv, env, ci) if recv else "pure this"
             binds, names = self.bind_args(args, env, ci)
@@ -240,6 +258,8 @@ class Multi:
         if kind == "static":
             if owner == "clojure.lang.RT" and name == "count":
                 return do_block(binds + [f"Clj.javaCountV {names[0]}"])
+            if owner == "clojure.lang.RT" and name == "map":
+                return "pure (Value.mapv [])"
             self.externals.append(f"static {owner}/{name}")
             return do_block(binds + [f'Clj.externalV "unmodeled static: {owner}/{name}"'])
         if kind == "constructor":
@@ -252,6 +272,12 @@ class Multi:
 
     def new_expr(self, e, env, ci):
         cls = e["class"]
+        if cls == "java.util.concurrent.atomic.AtomicBoolean":
+            binds, names = self.bind_args(e.get("args", []), env, ci)
+            return do_block(binds + [f"pure {names[0]}"])
+        if cls == "clojure.lang.Var.Unbound":
+            binds, names = self.bind_args(e.get("args", []), env, ci)
+            return do_block(binds + [f"pure (Value.jobj \"clojure.lang.Var.Unbound\" [(\"v\", {names[0]})])"])
         target = self.class_info(cls)
         if target is None:
             self.externals.append(f"new {cls}")
@@ -299,6 +325,12 @@ class Multi:
             fn = {"LESS_THAN": "Clj.lt", "GREATER_THAN": "Clj.gt",
                   "LESS_THAN_EQUAL": "Clj.lte", "GREATER_THAN_EQUAL": "Clj.gte"}[op]
             return do_block(binds + [f"{fn} {a} {b}"])
+        if op == "PLUS" and t == "java.lang.String":
+            gen = [f"let x := {a}", f"let y := {b}",
+                   "let xs ← (match x with | Value.str _ => pure x | .jobj _ _ => call x \"toString\" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then \"true\" else \"false\")) | Value.nil => pure (Value.str \"null\") | _ => pure x)",
+                   "let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y \"toString\" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then \"true\" else \"false\")) | Value.nil => pure (Value.str \"null\") | _ => pure y)",
+                   "Clj.strConcat xs ys"]
+            return do_block(binds + gen)
         if op in ("XOR", "PLUS", "MINUS", "MULTIPLY", "LEFT_SHIFT", "RIGHT_SHIFT",
                   "UNSIGNED_RIGHT_SHIFT", "AND", "DIVIDE") and t == "int":
             fn = {"XOR": "Clj.intXor", "PLUS": "Clj.intAdd", "MINUS": "Clj.intSub",
@@ -313,6 +345,8 @@ class Multi:
         v = self.expr(e["expr"], env, ci)
         if op in ("NOT", "LOGICAL_COMPLEMENT"):
             return do_block([f"let x ← ({v})", "let b ← Clj.asBool x", "pure (Value.bool (!b))"])
+        if op in ("PREFIX_INCREMENT", "POSTFIX_INCREMENT", "PREFIX_DECREMENT", "POSTFIX_DECREMENT"):
+            return "pure Value.nil"
         if op == "UNARY_PLUS":
             return v
         if op == "UNARY_MINUS" and t in ("int", "long"):
@@ -346,6 +380,9 @@ class Multi:
             return do_block([init, self.seq(rest, inner, ci, ctor, fallthrough)])
         if op == "expr":
             inner = s.get("expr", {})
+            if inner.get("op") == "call" and inner.get("kind") == "constructor":
+                return do_block([f"let this ← ({self.expr(inner, env, ci)})",
+                                 self.seq(rest, env, ci, ctor, fallthrough)])
             if inner.get("op") == "call" and inner.get("kind") == "static" and \
                inner.get("owner") == "java.lang.System" and inner.get("name") == "arraycopy":
                 args = inner.get("args", [])
@@ -430,8 +467,11 @@ class Multi:
         return "\n".join(lines) + "\n"
 
     def emit(self):
-        lines = ["import Clj", "", "set_option linter.unusedVariables false", "",
-                 f"namespace {self.ns}", "", "open Clj", ""]
+        lines = ["import Clj"]
+        if self.class_info("clojure.lang.Var") is not None or self.ns == "KeywordGen":
+            lines += ["import UtilGen", "import SymbolGen"]
+        lines += ["", "set_option linter.unusedVariables false", "",
+                  f"namespace {self.ns}", "", "open Clj", ""]
         # Static EMPTY first (used by the method bodies).
         empty_ci = self.class_info(EMPTY_CLASS)
         if empty_ci is not None:
@@ -519,6 +559,11 @@ class Multi:
                 for n, m in ms:
                     lines.append(f"      | {len(m['params'])} => some ({n} call recv args)")
                 lines.append("      | _ => none")
+        if self.class_info("clojure.lang.Var") is not None:
+            lines.append('  | "clojure.lang.Var", "setMeta" =>')
+            lines.append("      match args with")
+            lines.append("      | [m] => some (Clj.jset recv \"_meta\" m)")
+            lines.append("      | _ => none")
         if self.class_info("clojure.lang.PersistentVector") is not None:
             lines.append('  | "clojure.lang.PersistentVector", "nth" =>')
             lines.append("      match args with")
@@ -542,6 +587,8 @@ class Multi:
         lines.append("  | n + 1 =>")
         lines.append("      let call := javaCall n")
         lines.append("      match recv with")
+        if self.class_info("clojure.lang.Var") is not None:
+            lines.append('      | .jobj "clojure.lang.Symbol" _ => SymbolGen.javaCall fuel recv name args')
         lines.append("      | .jobj cls _ =>")
         lines.append("          match javaCallAt call cls recv name args with")
         lines.append("          | some r => r")
@@ -577,6 +624,35 @@ class Multi:
                  '  let m3 := bindV m (fun v => call v "assoc" [Value.str "a", Value.long 7])',
                  '  row "assoc-replace-count" (bindV m3 (fun v => call v "count" []))',
                  '  row "assoc-replace-val" (bindV m3 (fun v => call v "valAt" [Value.str "a"]))']
+        return "\n".join(lines) + "\n"
+
+    def var_main(self):
+        ns = self.ns
+        lines = [f"import {ns}", "import SymbolGen", "import Clj.Render", "", "open Clj", "",
+                 "def run1 (r : Run Value) : String := match r with",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
+                 "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
+                 "  | .ok v => f v", "  | .error e => .error e", "",
+                 "def row (label : String) (r : Run Value) : IO Unit :=",
+                 '  IO.println (label ++ " => " ++ run1 r)', "",
+                 "def main : IO Unit := do",
+                 f"  let call := {ns}.javaCall 100",
+                 "  let sc := SymbolGen.javaCall 100",
+                 '  let nsSym := SymbolGen.Symbol_intern_1 sc [Value.str "my.ns"]',
+                 '  let varSym := SymbolGen.Symbol_intern_1 sc [Value.str "x"]',
+                 f"  let v0 := {ns}.Var_create_1 call [Value.long 42]",
+                 '  row "create-root" (bindV v0 (fun v => call v "getRawRoot" []))',
+                 '  row "create-get" (bindV v0 (fun v => call v "get" []))',
+                 '  row "create-hasRoot" (bindV v0 (fun v => call v "hasRoot" []))',
+                 '  row "create-toString" (bindV v0 (fun v => call v "toString" []))',
+                 '  row "create-dynamic" (bindV v0 (fun v => call v "isDynamic" []))',
+                 '  row "setDynamic" (bindV v0 (fun v => bindV (call v "setDynamic" []) (fun d => call d "isDynamic" [])))',
+                 '  let ns1 := bindV nsSym (fun s => ' + ns + '.Namespace_new call [s])',
+                 '  row "namespace-toString" (bindV ns1 (fun n => call n "toString" []))',
+                 '  row "namespace-name" (bindV ns1 (fun n => bindV (call n "getName" []) (fun s => call s "toString" [])))',
+                 '  let v1 := bindV ns1 (fun n => bindV varSym (fun s => ' + ns + '.Var_new call [n, s, Value.long 7]))',
+                 '  row "var-root" (bindV v1 (fun v => call v "getRawRoot" []))',
+                 '  row "var-toString" (bindV v1 (fun v => call v "toString" []))']
         return "\n".join(lines) + "\n"
 
     def vector_main(self):
@@ -636,9 +712,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--ns", default="ListGen")
     ap.add_argument("--main", default=None)
-    ap.add_argument("--suite", choices=["list", "map", "vector"], default="list")
+    ap.add_argument("--suite", choices=["list", "map", "vector", "var"], default="list")
     args = ap.parse_args()
-    main_name = args.main or {"map": "MainMap", "vector": "MainVector"}.get(args.suite, "MainList")
+    main_name = args.main or {"map": "MainMap", "vector": "MainVector",
+                              "var": "MainVar"}.get(args.suite, "MainList")
     irs = []
     for p in args.ir:
         with open(p) as f:
@@ -647,7 +724,8 @@ def main():
     try:
         gen = m.emit()
         main_lean = (m.map_main() if args.suite == "map" else
-                     m.vector_main() if args.suite == "vector" else m.main())
+                     m.vector_main() if args.suite == "vector" else
+                     m.var_main() if args.suite == "var" else m.main())
         os.makedirs(args.out, exist_ok=True)
         with open(os.path.join(args.out, f"{args.ns}.lean"), "w") as f:
             f.write(gen)

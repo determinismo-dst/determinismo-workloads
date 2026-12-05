@@ -279,6 +279,40 @@ def NodesRep (w : World) (lst prev last : Val) : List Val → List Val → Prop
       NodesRep w lst n last ns ts
   | _, _ => False
 
+namespace NodesRep
+
+/-- The chain after the first node of a nonempty representation. -/
+theorem tail {w : World} {lst prev last n : Val} {ns : List Val} {t : Val} {ts : List Val}
+    (h : NodesRep w lst prev last (n :: ns) (t :: ts)) :
+    NodesRep w lst n last ns ts := h.2.2.2
+
+/-- Re-link the first node's `prev` to a new incoming node. -/
+theorem relink {w : World} {lst prev prev' last n : Val} {ns : List Val} {t : Val} {ts : List Val}
+    (h : NodesRep w lst prev last (n :: ns) (t :: ts))
+    (hprev : loadOpt w (vAdd prev' 0) .ptr = some n)
+    (hn : loadOpt w (vAdd n 8) .ptr = some prev') :
+    NodesRep w lst prev' last (n :: ns) (t :: ts) :=
+  ⟨hprev, hn, h.2.2.1, h.2.2.2⟩
+
+/-- The empty representation. -/
+theorem empty {w : World} {lst prev : Val}
+    (hnext : loadOpt w (vAdd prev 0) .ptr = some lst)
+    (hback : loadOpt w (vAdd lst 8) .ptr = some prev) :
+    NodesRep w lst prev prev [] [] :=
+  ⟨rfl, hnext, hback⟩
+
+/-- A one-node representation. -/
+theorem singleton {w : World} {lst prev node t : Val}
+    (hprev : loadOpt w (vAdd prev 0) .ptr = some node)
+    (hn : loadOpt w (vAdd node 8) .ptr = some prev)
+    (htu : loadOpt w (vAdd node 16) .ptr = some (normPtr t))
+    (hnext : loadOpt w (vAdd node 0) .ptr = some lst)
+    (hback : loadOpt w (vAdd lst 8) .ptr = some node) :
+    NodesRep w lst prev node [node] [t] :=
+  ⟨hprev, hn, htu, ⟨rfl, hnext, hback⟩⟩
+
+end NodesRep
+
 /-- The list layout of `Diff/Undo.lean`: a header `lst` with `next`, `prev` and `size` at
 `+0`, `+8`, `+16`, and `nodes` with `next`, `prev` and the TU pointer at `+0`, `+8`, `+16`.
 `tus` is the list of TU pointers in order. -/
@@ -861,6 +895,10 @@ theorem PtrLiveAt_store_other (w : World) (b off : Nat) (bl : Block) (v : Val) (
 #print axioms PtrLiveAt_store_other
 #print axioms PtrLiveAt_alloc
 #print axioms store_ptr_ptrLiveAt
+#print axioms NodesRep.tail
+#print axioms NodesRep.relink
+#print axioms NodesRep.empty
+#print axioms NodesRep.singleton
 #print axioms setCellsGo_extract_frame
 #print axioms loadOpt_extract_congr
 #print axioms loadOpt_store_ptr_frags_frame_same

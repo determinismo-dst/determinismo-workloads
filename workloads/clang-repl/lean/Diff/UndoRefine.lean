@@ -257,6 +257,28 @@ theorem first_prev {w : World} {lst first last : Val} {ns : List Val}
 
 end Chain
 
+/-- What a pointer field reads back as after the generated `store`: an offset pointer is stored as
+bytes and reads back wrapped; an integer is stored as a pointer-sized integer; everything else is
+stored as fragments and reads back unchanged. -/
+def normPtr : Val → Val
+  | .ptr 0 off => .ptr 0 (Cpp.wrap 8 false off)
+  | .int n => .ptr 0 (Cpp.wrap 8 false n)
+  | v => v
+
+/-- The node spine built by `buildNodes`: `prev.next` is the first node, each node's `next`/`prev`
+and TU field are as stored, and the last node's `next` is the sentinel. `last` is the last node
+(or `prev` for the empty list). -/
+def NodesRep (w : World) (lst prev last : Val) : List Val → List Val → Prop
+  | [], [] =>
+      prev = last ∧ loadOpt w (vAdd prev 0) .ptr = some lst ∧
+      loadOpt w (vAdd lst 8) .ptr = some last
+  | n :: ns, t :: ts =>
+      loadOpt w (vAdd prev 0) .ptr = some n ∧
+      loadOpt w (vAdd n 8) .ptr = some prev ∧
+      loadOpt w (vAdd n 16) .ptr = some (normPtr t) ∧
+      NodesRep w lst n last ns ts
+  | _, _ => False
+
 /-- The list layout of `Diff/Undo.lean`: a header `lst` with `next`, `prev` and `size` at
 `+0`, `+8`, `+16`, and `nodes` with `next`, `prev` and the TU pointer at `+0`, `+8`, `+16`.
 `tus` is the list of TU pointers in order. -/

@@ -73,24 +73,28 @@ def undoFuel : Nat := 20000
 
 def undoCall (f : Fn) (args : List Val) : M Val := run undoExt undoFuel f args
 
+/-- Build (and link) the nodes after `prev`; return the node spine, first to last. -/
+def buildNodes (lst prev : Val) : List Val → M (List Val)
+  | [] => do
+      store (← ptrAdd prev 0) .ptr lst
+      store (← ptrAdd lst 8) .ptr prev
+      pure []
+  | t :: ts => do
+      let node ← alloc 32 "PTU node"
+      memset node 0 32
+      store (← ptrAdd prev 0) .ptr node
+      store (← ptrAdd node 8) .ptr prev
+      store (← ptrAdd node 16) .ptr t
+      let rest ← buildNodes lst node ts
+      pure (node :: rest)
+
 /-- Make a list whose sentinel is `lst`, one 32-byte node per TU pointer in `tus` (first to
 last). Each node's `TheModule` is null. The nodes are allocated in order and linked as they are
 made, so the recursion is on `tus` (the layout is the same as libstdc++'s `list`). -/
 def buildList (lst : Val) (tus : List Val) : M Unit := do
   store lst .ptr lst
   store (← ptrAdd lst 8) .ptr lst
-  let rec go : Val → List Val → M Unit
-    | prev, [] => do
-      store (← ptrAdd prev 0) .ptr lst
-      store (← ptrAdd lst 8) .ptr prev
-    | prev, t :: ts => do
-      let node ← alloc 32 "PTU node"
-      memset node 0 32
-      store (← ptrAdd prev 0) .ptr node
-      store (← ptrAdd node 8) .ptr prev
-      store (← ptrAdd node 16) .ptr t
-      go node ts
-  go lst tus
+  let _ ← buildNodes lst lst tus
   -- the size's last write is after the links: a proof of the list shape need not look through `go`
   store (← ptrAdd lst 16) (.int 8 false) (.int tus.length)
 

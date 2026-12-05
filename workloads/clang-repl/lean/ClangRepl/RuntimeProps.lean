@@ -341,4 +341,60 @@ theorem c24_reuse_garbage :
 theorem c24_reuse_crash :
     ((FnPtr.undo {}).reuse .unmapped).call = .unmapped := rfl
 
+/-! ## C27: `exit()` from a PTU skips the JIT's atexit list
+
+LLJIT interposes `atexit` and `__cxa_atexit` with hidden JIT definitions
+(`LLJIT.cpp` 190-200). They register into a per-JITDylib list, which `__lljit_run_atexits`
+runs when the JITDylib is destroyed (i.e. when the `Interpreter` is destroyed by `%quit` or
+EOF). A libc `exit()` called from JIT code does not see that list and never reaches the
+`Interpreter` destructor, so the handlers never run. Native `exit()` runs them. -/
+
+/-- Commands that affect the JIT's atexit list. -/
+inductive ExitCmd where
+  /-- `atexit(f)` or a static/global destructor: registered in the JITDylib's list. -/
+  | atexit (name : String)
+  /-- `%quit`/EOF: destroys the `Interpreter`, which runs the JITDylib's atexit list. -/
+  | quitRepl
+  /-- A libc `exit()` call from JIT code: it bypasses the JIT teardown. -/
+  | exitFromJit
+  deriving Repr, DecidableEq
+
+/-- `pending` are JIT-registered handlers (newest first); `printed` are the ones already run. -/
+structure ExitState where
+  pending : List String := []
+  printed : List String := []
+  deriving Repr, DecidableEq
+
+def ExitState.step : ExitState → ExitCmd → ExitState
+  | s, .atexit name => { s with pending := name :: s.pending }
+  | s, .quitRepl => { s with pending := [], printed := s.printed ++ s.pending }
+  | s, .exitFromJit => s
+
+def ExitState.run : ExitState → List ExitCmd → ExitState
+  | s, [] => s
+  | s, c :: cs => (s.step c).run cs
+
+/-- Normal teardown runs the handler. -/
+theorem c27_quit_runs_atexit :
+    (ExitState.run {} [.atexit "F", .quitRepl]).printed = ["F"] := rfl
+
+/-- `exit()` from JIT code runs nothing. -/
+theorem c27_exit_skips_atexit :
+    (ExitState.run {} [.atexit "F", .exitFromJit]).printed = [] := rfl
+
+/-- The same holds for a static local destructor, registered the same way. -/
+theorem c27_exit_skips_static_dtor :
+    (ExitState.run {} [.atexit "D", .exitFromJit]).printed = [] := rfl
+
+/-- Hence the two termination paths differ observably. -/
+theorem c27_exit_differs_from_quit :
+    (ExitState.run {} [.atexit "F", .exitFromJit]).printed ≠
+      (ExitState.run {} [.atexit "F", .quitRepl]).printed := by
+  decide
+
+/-- `exit()` leaves the JIT handlers pending forever (the process is gone). -/
+theorem c27_exit_leaves_pending (s : ExitState) (h : s.pending ≠ []) :
+    (s.step .exitFromJit).pending ≠ [] := by
+  simpa [ExitState.step] using h
+
 end ClangRepl.RuntimeProps

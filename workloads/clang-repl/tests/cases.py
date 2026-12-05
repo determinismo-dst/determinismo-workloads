@@ -223,6 +223,59 @@ CASES = [
         "expected": "the parse error is reported and the next input prints `(int) 1`",
     },
     {
+        "name": "unclosed-struct-brace-hangs-repl",
+        "theorem": "ClangRepl.BraceHang.memberSpec_replEnd",
+        "doc": "`struct S {` opens the class member-specification loop in "
+               "`ParseCXXMemberSpecification`. It has the same condition as the compound-statement "
+               "loop (`!tryParseMisplacedModuleImport() && Tok.isNot(r_brace) && "
+               "Tok.isNot(eof)`), so `annot_repl_input_end` spins it forever; the diagnostic is "
+               "`expected member name or ';' after declaration specifiers`. The control closes "
+               "the struct on one line and continues.",
+        "lines": ["struct S {", "1"],
+        "control": ["struct S { int x; };", "1"],
+        "timeout": 3,
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the parse error is reported and the next input prints `(int) 1`",
+    },
+    {
+        "name": "unclosed-namespace-brace-hangs-repl",
+        "theorem": "ClangRepl.BraceHang.innerNamespace_replEnd",
+        "doc": "`namespace N {` opens the namespace body loop in `ParseInnerNamespace`, which "
+               "calls `ParseExternalDeclaration` until `}` or `eof`. The incremental end token is "
+               "neither, so the loop spins emitting `expected expression` until the fatal error "
+               "limit, then burns CPU without output. The control closes the namespace on one "
+               "line.",
+        "lines": ["namespace N {", "1"],
+        "control": ["namespace N { int x = 1; }", "1"],
+        "timeout": 3,
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the parse error is reported and the next input prints `(int) 1`",
+    },
+    {
+        "name": "exit-from-ptu-skips-atexit",
+        "theorem": "ClangRepl.RuntimeProps.c27_exit_skips_atexit",
+        "doc": "LLJIT interposes `atexit`/`__cxa_atexit` (LLJIT.cpp 190-200) into a per-JITDylib "
+               "list run by `__lljit_run_atexits` when the JITDylib is destroyed. A normal "
+               "`%quit`/EOF destroys the `Interpreter` and runs the list; a libc `exit(0)` called "
+               "from JIT code bypasses the destructor, so the handler never runs. The control "
+               "omits `exit(0)` and lets `%quit` tear down the JIT. Native C prints `F` in both.",
+        "lines": ['extern "C" long write(int, const void *, unsigned long);',
+                  'extern "C" int atexit(void (*)()); extern "C" void exit(int);',
+                  'void f(){ write(2, "F\\n", 2); }',
+                  'atexit(f);',
+                  'write(2, "before\\n", 7); exit(0);'],
+        "control": ['extern "C" long write(int, const void *, unsigned long);',
+                    'extern "C" int atexit(void (*)());',
+                    'void f(){ write(2, "F\\n", 2); }',
+                    'atexit(f);',
+                    'write(2, "before\\n", 7);'],
+        "expect": lambda out, err, rc: rc == 0 and "before" in err and "F" in err,
+        "control_expect": lambda out, err, rc: rc == 0 and "before" in err and "F" in err,
+        "expected": "`before` then `F`: native `exit()` runs the atexit handler",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

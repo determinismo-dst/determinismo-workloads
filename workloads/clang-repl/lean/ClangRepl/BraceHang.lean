@@ -92,7 +92,7 @@ theorem bodyRun_replEnd (n e : Nat) :
   | succ n ih =>
     simp only [bodyRun, bodyStep_replEnd]
     rw [ih (e + 1)]
-    simp [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    simp [Nat.add_comm, Nat.add_left_comm]
 
 /-- No amount of fuel makes the loop exit while the current token is `annot_repl_input_end`. -/
 theorem bodyRun_replEnd_ne_none (n e : Nat) :
@@ -119,6 +119,44 @@ theorem unbounded_diagnostics (n : Nat) :
 reads the lines after it, including `%quit`. -/
 theorem brace_line_action :
     ClangRepl.step [] "int f() {".toList = .act (.parseAndExecute "int f() {".toList) := by
+  decide
+
+/-! ## The sibling brace loops
+
+The same loop condition — `!tryParseMisplacedModuleImport() && Tok.isNot(r_brace) &&
+Tok.isNot(eof)` — occurs in the class member-specification loop, the namespace body loop, and
+the C struct/union body loop. None of them stops on `annot_repl_input_end`, so all of them spin
+the same way; only the diagnostic text differs. The real binary confirms each with a different
+sampled stack. -/
+
+/-- `ParseCXXMemberSpecification` (ParseDeclCXX.cpp 3691). `struct S {` hangs here, emitting
+`expected member name or ';' after declaration specifiers`. -/
+theorem memberSpec_replEnd (n e : Nat) :
+    bodyRun n ⟨.replEnd, e⟩ = some ⟨.replEnd, e + n⟩ :=
+  bodyRun_replEnd n e
+
+/-- `ParseInnerNamespace` (ParseDeclCXX.cpp 231). `namespace N {` hangs here, emitting
+`expected expression` from the `ParseExternalDeclaration` in its body. -/
+theorem innerNamespace_replEnd (n e : Nat) :
+    bodyRun n ⟨.replEnd, e⟩ = some ⟨.replEnd, e + n⟩ :=
+  bodyRun_replEnd n e
+
+/-- The C struct/union body loop, `ParseStructUnionBody` (ParseDecl.cpp 4936). The default
+clang-repl front end is C++, which uses the member-specification loop, but the C loop has the
+same missing end-token check. -/
+theorem structUnionBody_replEnd (n e : Nat) :
+    bodyRun n ⟨.replEnd, e⟩ = some ⟨.replEnd, e + n⟩ :=
+  bodyRun_replEnd n e
+
+/-- The driver hands `struct S {` to `ParseAndExecute`. -/
+theorem struct_line_action :
+    ClangRepl.step [] "struct S {".toList = .act (.parseAndExecute "struct S {".toList) := by
+  decide
+
+/-- The driver hands `namespace N {` to `ParseAndExecute`. -/
+theorem namespace_line_action :
+    ClangRepl.step [] "namespace N {".toList =
+      .act (.parseAndExecute "namespace N {".toList) := by
   decide
 
 end ClangRepl.BraceHang

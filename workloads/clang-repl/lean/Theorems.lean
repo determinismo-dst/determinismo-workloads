@@ -236,3 +236,13 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.BraceHang.spins_after_error_limit
 #print axioms ClangRepl.BraceHang.unbounded_diagnostics
 #print axioms ClangRepl.BraceHang.brace_line_action
+#print axioms ClangRepl.BraceHang.memberSpec_replEnd
+#print axioms ClangRepl.BraceHang.innerNamespace_replEnd
+#print axioms ClangRepl.BraceHang.structUnionBody_replEnd
+#print axioms ClangRepl.BraceHang.struct_line_action
+#print axioms ClangRepl.BraceHang.namespace_line_action
+#print axioms ClangRepl.RuntimeProps.c27_quit_runs_atexit
+#print axioms ClangRepl.RuntimeProps.c27_exit_skips_atexit
+#print axioms ClangRepl.RuntimeProps.c27_exit_skips_static_dtor
+#print axioms ClangRepl.RuntimeProps.c27_exit_differs_from_quit
+#print axioms ClangRepl.RuntimeProps.c27_exit_leaves_pending

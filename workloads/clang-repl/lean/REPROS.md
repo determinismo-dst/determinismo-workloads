@@ -181,6 +181,27 @@ parse error is reported and the next input prints `(int) 1`, exit 0. Control:
 `int f() { return 1; }` then `1` → `(int) 1`, exit 0. The sibling loops for `struct S {` and
 `namespace N {` hang the same way.
 
+- [ ] **C27: `exit()` from a PTU skips JIT-registered `atexit` handlers and static destructors**
+  LLJIT interposes `atexit`/`__cxa_atexit` (`LLJIT.cpp` 190-200) with hidden JIT definitions;
+  they register into a per-JITDylib list, which `__lljit_run_atexits` runs when the JITDylib is
+  destroyed by `%quit`/EOF. A libc `exit()` called from JIT code never reaches the `Interpreter`
+  destructor, so the list is never run. The addresses confirm the split: `(void*)atexit` is JIT
+  memory, `dlsym(RTLD_DEFAULT, "atexit")` is libc, while `exit` is the same libc address in both.
+
+```
+extern "C" long write(int, const void *, unsigned long);
+extern "C" int atexit(void (*)());
+extern "C" void exit(int);
+void f(){ write(2, "F\n", 2); }
+atexit(f);
+write(2, "before\n", 7);
+exit(0);
+```
+
+Seen: `before`, exit 0, no `F`. Expected: `before` then `F` (native `exit()` runs atexit
+handlers). Control: the same without `exit(0)`, then `%quit` → `before` then `F`. A static
+local destructor is skipped the same way.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

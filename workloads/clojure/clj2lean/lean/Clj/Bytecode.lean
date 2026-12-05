@@ -130,9 +130,34 @@ def classNameFromVisits : List String → String
   | visit :: _ => (visit.splitOn " ").getD 1 "clj/lean/Obj"
   | [] => "clj/lean/Obj"
 
-/-- The class produced for the minimal `ObjExpr.compile` structure: one `__meta` field and the
-constructor/`meta`/`withMeta`/`<clinit>` methods recorded by the translated compile. -/
-def objExprClassBytes (className : String) : List UInt8 :=
+/-- Split a flat recorder stream into method bodies at `endMethod`. -/
+def splitEndMethod (calls : List String) : List (List String) :=
+  let rec go (acc : List String) : List String → List (List String)
+    | [] => if acc.isEmpty then [] else [acc.reverse]
+    | c :: cs =>
+        if c == "endMethod" then acc.reverse :: go [] cs else go (c :: acc) cs
+  go [] calls
+
+/-- Translate the recorded high-level calls of one ObjExpr method into JVM opcodes. The return
+opcode depends on the method: `meta`/`withMeta` return objects, the others are void. -/
+def objExprBodyBytes (idx : Nat) (body : List String) : List UInt8 :=
+  body.flatMap fun call =>
+    if call == "loadThis" then [0x2A]
+    else if call == "dup" then [0x59]
+    else if call == "loadArg 0" then [0x2B]
+    else if call == "visitInsn ACONST_NULL" then [0x01]
+    else if call == "loadArgs" then []
+    else if call.startsWith "newInstance " then [0xBB, 0x00, 0x02]
+    else if call.startsWith "invokeConstructor java/lang/Object" then [0xB7, 0x00, 0x11]
+    else if call.startsWith "invokeConstructor " then [0xB7, 0x00, 0x13]
+    else if call.startsWith "putField " then [0xB5, 0x00, 0x15]
+    else if call.startsWith "getField " then [0xB4, 0x00, 0x15]
+    else if call == "visitVarInsn ALOAD 1" then [0x2B]
+    else if call == "returnValue" then (if idx == 2 || idx == 3 then [0xB0] else [0xB1])
+    else []
+
+/-- Build the ObjExpr class from the five recorded method code bodies (or a supplied body). -/
+def objExprClassWithCodes (className : String) (c0 c1 c2 c3 c4 : List UInt8) : List UInt8 :=
   let cp := cpUtf8 className ++ cpClass 1 ++
             cpUtf8 "java/lang/Object" ++ cpClass 3 ++ cpUtf8 "Code" ++
             cpUtf8 "<init>" ++ cpUtf8 "()V" ++ cpUtf8 "(Lclojure/lang/IPersistentMap;)V" ++
@@ -148,14 +173,35 @@ def objExprClassBytes (className : String) : List UInt8 :=
     u4 code.length ++ code ++ u2 0 ++ u2 0
   let method (access name desc : Nat) (code : List UInt8) (maxStack maxLocals : Nat) : List UInt8 :=
     u2 access ++ u2 name ++ u2 desc ++ u2 1 ++ codeAttr code maxStack maxLocals
-  let ctorMeta := method 0x0001 6 8 [0x2A, 0xB7, 0x00, 0x11, 0x2A, 0x2B, 0xB5, 0x00, 0x15, 0xB1] 2 2
-  let ctorNoMeta := method 0x0001 6 7 [0x2A, 0x01, 0xB7, 0x00, 0x13, 0xB1] 2 1
-  let metaMethod := method 0x0001 11 12 [0x2A, 0xB4, 0x00, 0x15, 0xB0] 1 1
-  let withMeta := method 0x0001 13 14 [0xBB, 0x00, 0x02, 0x59, 0x2B, 0xB7, 0x00, 0x13, 0xB0] 3 2
-  let clinit := method 0x0009 15 7 [0xB1] 0 0
+  let ctorMeta := method 0x0001 6 8 c0 2 2
+  let ctorNoMeta := method 0x0001 6 7 c1 2 1
+  let metaMethod := method 0x0001 11 12 c2 1 1
+  let withMeta := method 0x0001 13 14 c3 3 2
+  let clinit := method 0x0009 15 7 c4 0 0
   let field := u2 0x0012 ++ u2 9 ++ u2 10 ++ u2 0
   u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 22 ++ cp ++
   u2 0x0031 ++ u2 2 ++ u2 4 ++ u2 0 ++ u2 1 ++ field ++
   u2 5 ++ ctorMeta ++ ctorNoMeta ++ metaMethod ++ withMeta ++ clinit ++ u2 0
+
+/-- The hand-written reference bodies for the minimal ObjExpr. -/
+def objExprClassBytes (className : String) : List UInt8 :=
+  objExprClassWithCodes className
+    [0x2A, 0xB7, 0x00, 0x11, 0x2A, 0x2B, 0xB5, 0x00, 0x15, 0xB1]
+    [0x2A, 0x01, 0xB7, 0x00, 0x13, 0xB1]
+    [0x2A, 0xB4, 0x00, 0x15, 0xB0]
+    [0xBB, 0x00, 0x02, 0x59, 0x2B, 0xB7, 0x00, 0x13, 0xB0]
+    [0xB1]
+
+/-- The same class, assembled from the method bodies actually recorded by translated
+`ObjExpr.compile`. -/
+def objExprClassBytesFromCalls (className : String) (calls : List String) : List UInt8 :=
+  let bodies := splitEndMethod calls
+  let body (i : Nat) := bodies.getD i []
+  objExprClassWithCodes className
+    (objExprBodyBytes 0 (body 0))
+    (objExprBodyBytes 1 (body 1))
+    (objExprBodyBytes 2 (body 2))
+    (objExprBodyBytes 3 (body 3))
+    (objExprBodyBytes 4 (body 4))
 
 end Clj

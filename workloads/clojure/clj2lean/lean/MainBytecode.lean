@@ -64,10 +64,15 @@ def main : IO Unit := do
   match ARun.run (do
       let _ ← CompilerAnalyzeGen.ObjExpr_compile call obj
         [Value.str "java/lang/Object", Value.jarray [], Value.bool false]
-      Clj.ARun.classVisits) with
-  | .ok visits =>
+      let visits ← Clj.ARun.classVisits
+      let calls ← Clj.ARun.asmCalls
+      pure (visits, calls)) with
+  | .ok (visits, calls) =>
       let cls := classNameFromVisits visits
       IO.println ("objexpr-class " ++ hex (fnMethodClassBytesNamed cls
         ["visitInsn ACONST_NULL", "returnValue"]))
-  | .error _ => IO.println "objexpr-class ERR"
+      IO.println ("objexpr-recorded " ++ hex (objExprClassBytesFromCalls cls calls))
+  | .error _ => do
+      IO.println "objexpr-class ERR"
+      IO.println "objexpr-recorded ERR"
   IO.println ("objexpr-methods " ++ hex (objExprClassBytes "clj/lean/Probe"))

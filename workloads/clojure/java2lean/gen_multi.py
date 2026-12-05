@@ -464,7 +464,10 @@ class Multi:
         if kind == "static" and owner in ("clojure.lang.Compiler", "clojure.lang.Compiler.InvokeExpr") and name in (
                 "getCompilerOption", "inTailCall", "shouldRegisterCallsites"):
             return "pure (Value.bool false)"
-        if owner == "clojure.asm.Type" and name in ("getObjectType", "getType"):
+        if owner == "clojure.asm.Type" and name == "getObjectType":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"pure {names[0]}"])
+        if owner == "clojure.asm.Type" and name == "getType":
             return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "currentNS":
             return "Clj.ARun.getCurrentNS"
@@ -534,6 +537,16 @@ class Multi:
         if kind in ("virtual", "interface") and name == "emitConstant" and len(args) == 2:
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + ['Clj.ARun.asmInvoke "emitConstant" []'])
+        if kind == "static" and owner == "clojure.asm.Type" and name == "getObjectType":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"pure {names[0]}"])
+        if owner == "clojure.asm.Type" and name == "getOpcode" and len(args) == 1:
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [
+                f"match {names[0]} with",
+                '  | .str "ILOAD" => pure (Value.str "ALOAD")',
+                '  | .str "ISTORE" => pure (Value.str "ASTORE")',
+                '  | v => pure v'])
         if kind in ("virtual", "interface") and name == "getDescriptor" and len(args) == 0:
             tgt = self.expr(e.get("recv"), env, ci) if e.get("recv") else "pure this"
             return do_block([f"let r ← ({tgt})", "pure r"])
@@ -714,7 +727,7 @@ class Multi:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [
                     "let t := Clj.valueString r", f"let op := Clj.valueString {names[0]}",
-                    'pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE")'])
+                    'pure (if t == "long" || t == "double" || t == "int" || t == "boolean" || t == "char" || t == "float" || t == "short" || t == "byte" then Value.str op else (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE"))'])
             if owner == "clojure.lang.Namespace" and name in ("getMapping", "findInternedVar") and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.ARun.nsGetMappingV r {names[0]}"])

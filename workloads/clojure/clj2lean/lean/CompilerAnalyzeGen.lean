@@ -2266,11 +2266,11 @@ mutual
                           do
                             let _ ← (do
                               let a0 ← (do
-                                let r ← (pure (Value.str "java.lang.Object"))
                                 let a0 ← (pure (Value.str "ISTORE"))
-                                let t := Clj.valueString r
-                                let op := Clj.valueString a0
-                                pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                match a0 with
+                                  | .str "ILOAD" => pure (Value.str "ALOAD")
+                                  | .str "ISTORE" => pure (Value.str "ASTORE")
+                                  | v => pure v)
                               let a1 ← (Clj.jfield this "retLocal")
                               Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
                             pure ()
@@ -2329,11 +2329,11 @@ mutual
                                             do
                                               let _ ← (do
                                                 let a0 ← (do
-                                                  let r ← (pure (Value.str "java.lang.Object"))
                                                   let a0 ← (pure (Value.str "ISTORE"))
-                                                  let t := Clj.valueString r
-                                                  let op := Clj.valueString a0
-                                                  pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                                  match a0 with
+                                                    | .str "ILOAD" => pure (Value.str "ALOAD")
+                                                    | .str "ISTORE" => pure (Value.str "ASTORE")
+                                                    | v => pure v)
                                                 let a1 ← (do
                                                   let o ← (do
                                                     let o ← (pure clause_448)
@@ -2359,11 +2359,11 @@ mutual
                                                     do
                                                       let _ ← (do
                                                         let a0 ← (do
-                                                          let r ← (pure (Value.str "java.lang.Object"))
                                                           let a0 ← (pure (Value.str "ISTORE"))
-                                                          let t := Clj.valueString r
-                                                          let op := Clj.valueString a0
-                                                          pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                                          match a0 with
+                                                            | .str "ILOAD" => pure (Value.str "ALOAD")
+                                                            | .str "ISTORE" => pure (Value.str "ASTORE")
+                                                            | v => pure v)
                                                         let a1 ← (Clj.jfield this "retLocal")
                                                         Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
                                                       pure ()
@@ -2415,11 +2415,11 @@ mutual
                                       do
                                         let _ ← (do
                                           let a0 ← (do
-                                            let r ← (pure (Value.str "java.lang.Object"))
                                             let a0 ← (pure (Value.str "ISTORE"))
-                                            let t := Clj.valueString r
-                                            let op := Clj.valueString a0
-                                            pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                            match a0 with
+                                              | .str "ILOAD" => pure (Value.str "ALOAD")
+                                              | .str "ISTORE" => pure (Value.str "ASTORE")
+                                              | v => pure v)
                                           let a1 ← (Clj.jfield this "finallyLocal")
                                           Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
                                         do
@@ -2432,11 +2432,11 @@ mutual
                                           do
                                             let _ ← (do
                                               let a0 ← (do
-                                                let r ← (pure (Value.str "java.lang.Object"))
                                                 let a0 ← (pure (Value.str "ILOAD"))
-                                                let t := Clj.valueString r
-                                                let op := Clj.valueString a0
-                                                pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                                match a0 with
+                                                  | .str "ILOAD" => pure (Value.str "ALOAD")
+                                                  | .str "ISTORE" => pure (Value.str "ASTORE")
+                                                  | v => pure v)
                                               let a1 ← (Clj.jfield this "finallyLocal")
                                               Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
                                             do
@@ -2459,11 +2459,11 @@ mutual
                                         do
                                           let _ ← (do
                                             let a0 ← (do
-                                              let r ← (pure (Value.str "java.lang.Object"))
                                               let a0 ← (pure (Value.str "ILOAD"))
-                                              let t := Clj.valueString r
-                                              let op := Clj.valueString a0
-                                              pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                              match a0 with
+                                                | .str "ILOAD" => pure (Value.str "ALOAD")
+                                                | .str "ISTORE" => pure (Value.str "ASTORE")
+                                                | v => pure v)
                                             let a1 ← (Clj.jfield this "retLocal")
                                             Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
                                           pure ()
@@ -8628,7 +8628,9 @@ mutual
                                                   Clj.ARun.asmInvoke "loadThis" [])
                                                 do
                                                   let _ ← (do
-                                                    let a0 ← (pure Value.nil)
+                                                    let a0 ← (do
+                                                      let a0 ← (pure superName)
+                                                      pure a0)
                                                     let a1 ← (pure (Value.jobj "clojure.asm.commons.Method" []))
                                                     Clj.ARun.asmInvoke "invokeConstructor" [a0, a1])
                                                   do
@@ -8643,11 +8645,11 @@ mutual
                                                         do
                                                           let _ ← (do
                                                             let a0 ← (do
-                                                              let r ← (pure (Value.str "clojure.lang.IPersistentMap"))
                                                               let a0 ← (pure (Value.str "ILOAD"))
-                                                              let t := Clj.valueString r
-                                                              let op := Clj.valueString a0
-                                                              pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                                              match a0 with
+                                                                | .str "ILOAD" => pure (Value.str "ALOAD")
+                                                                | .str "ISTORE" => pure (Value.str "ASTORE")
+                                                                | v => pure v)
                                                             let a1 ← (pure (Value.long 1))
                                                             Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
                                                           do
@@ -8704,11 +8706,11 @@ mutual
                                                                           do
                                                                             let _ ← (do
                                                                               let a0 ← (do
-                                                                                let r ← (pure Value.nil)
                                                                                 let a0 ← (pure (Value.str "ILOAD"))
-                                                                                let t := Clj.valueString r
-                                                                                let op := Clj.valueString a0
-                                                                                pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                                                                match a0 with
+                                                                                  | .str "ILOAD" => pure (Value.str "ALOAD")
+                                                                                  | .str "ISTORE" => pure (Value.str "ASTORE")
+                                                                                  | v => pure v)
                                                                               let a1 ← (pure a)
                                                                               Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
                                                                             do
@@ -8748,11 +8750,11 @@ mutual
                                                                           do
                                                                             let _ ← (do
                                                                               let a0 ← (do
-                                                                                let r ← (pure (Value.str "java.lang.Object"))
                                                                                 let a0 ← (pure (Value.str "ILOAD"))
-                                                                                let t := Clj.valueString r
-                                                                                let op := Clj.valueString a0
-                                                                                pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                                                                match a0 with
+                                                                                  | .str "ILOAD" => pure (Value.str "ALOAD")
+                                                                                  | .str "ISTORE" => pure (Value.str "ASTORE")
+                                                                                  | v => pure v)
                                                                               let a1 ← (pure a)
                                                                               Clj.ARun.asmInvoke "visitVarInsn" [a0, a1])
                                                                             do
@@ -9800,7 +9802,11 @@ mutual
                                       fn := (← (Clj.jset fn "internalName" v))
                                     do
                                       do
-                                        let v ← (pure Value.nil)
+                                        let v ← (do
+                                          let a0 ← (do
+                                            let o ← (pure fn)
+                                            Clj.jfield o "internalName")
+                                          pure a0)
                                         fn := (← (Clj.jset fn "objtype" v))
                                       do
                                         let prims ← (pure (Value.vec []))
@@ -12293,11 +12299,11 @@ mutual
                     do
                       let _ ← (do
                         let a0 ← (do
-                          let r ← (pure (Value.str "java.lang.Object"))
                           let a0 ← (pure (Value.str "ISTORE"))
-                          let t := Clj.valueString r
-                          let op := Clj.valueString a0
-                          pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                          match a0 with
+                            | .str "ILOAD" => pure (Value.str "ALOAD")
+                            | .str "ISTORE" => pure (Value.str "ASTORE")
+                            | v => pure v)
                         let a1 ← (do
                           let o ← (do
                             let o ← (pure bi)
@@ -12349,11 +12355,11 @@ mutual
                           do
                             let _ ← (do
                               let a0 ← (do
-                                let r ← (pure (Value.str "java.lang.Object"))
                                 let a0 ← (pure (Value.str "ISTORE"))
-                                let t := Clj.valueString r
-                                let op := Clj.valueString a0
-                                pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                match a0 with
+                                  | .str "ILOAD" => pure (Value.str "ALOAD")
+                                  | .str "ISTORE" => pure (Value.str "ASTORE")
+                                  | v => pure v)
                               let a1 ← (do
                                 let o ← (do
                                   let o ← (pure bi)
@@ -12391,11 +12397,11 @@ mutual
                           do
                             let _ ← (do
                               let a0 ← (do
-                                let r ← (pure (Value.str "java.lang.Object"))
                                 let a0 ← (pure (Value.str "ILOAD"))
-                                let t := Clj.valueString r
-                                let op := Clj.valueString a0
-                                pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                match a0 with
+                                  | .str "ILOAD" => pure (Value.str "ALOAD")
+                                  | .str "ISTORE" => pure (Value.str "ASTORE")
+                                  | v => pure v)
                               let a1 ← (do
                                 let o ← (do
                                   let o ← (pure bi)
@@ -13034,11 +13040,11 @@ mutual
                             do
                               let _ ← (do
                                 let a0 ← (do
-                                  let r ← (pure Value.nil)
                                   let a0 ← (pure (Value.str "ISTORE"))
-                                  let t := Clj.valueString r
-                                  let op := Clj.valueString a0
-                                  pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                  match a0 with
+                                    | .str "ILOAD" => pure (Value.str "ALOAD")
+                                    | .str "ISTORE" => pure (Value.str "ASTORE")
+                                    | v => pure v)
                                 let a1 ← (do
                                   let o ← (do
                                     let o ← (pure bi)
@@ -13099,11 +13105,11 @@ mutual
                                   do
                                     let _ ← (do
                                       let a0 ← (do
-                                        let r ← (pure (Value.str "java.lang.Object"))
                                         let a0 ← (pure (Value.str "ISTORE"))
-                                        let t := Clj.valueString r
-                                        let op := Clj.valueString a0
-                                        pure (if t == "java.lang.Object" then (if op == "ILOAD" then Value.str "ALOAD" else Value.str "ASTORE") else Value.str "ISTORE"))
+                                        match a0 with
+                                          | .str "ILOAD" => pure (Value.str "ALOAD")
+                                          | .str "ISTORE" => pure (Value.str "ASTORE")
+                                          | v => pure v)
                                       let a1 ← (do
                                         let o ← (do
                                           let o ← (pure bi)

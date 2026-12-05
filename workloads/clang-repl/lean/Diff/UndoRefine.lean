@@ -513,15 +513,15 @@ theorem loadVal_ptr_frags (v : Val)
 
 /-- A pointer into a live block with `n` bytes available at its offset. -/
 def PtrLive (w : World) (p : Val) (n : Nat) : Prop :=
-  ∃ b off bl, p = .ptr b off ∧ b ≠ 0 ∧ w.mem[b]? = some bl ∧ bl.live = true ∧
-    0 ≤ off ∧ off.toNat + n ≤ bl.cells.size
+  ∃ (b : Nat) (off : Nat) (bl : Block), p = .ptr b (off : Int) ∧ b ≠ 0 ∧
+    w.mem[b]? = some bl ∧ bl.live = true ∧ off + n ≤ bl.cells.size
 
 /-- A fresh allocation is a live pointer with the requested size (the world must already have
 the null block, which `World`'s default does). -/
 theorem alloc_ptrLive (w : World) (n : Nat) (s : String) (hw : 0 < w.mem.size) :
     PtrLive (Eval (Cpp.alloc n s) w).2 (.ptr w.mem.size 0) n := by
   refine ⟨w.mem.size, 0, { cells := Array.replicate n .undef, live := true, what := s },
-    rfl, by omega, ?_, rfl, by omega, ?_⟩
+    rfl, by omega, ?_, rfl, ?_⟩
   · simp [Cpp.alloc]
   · simp [Cpp.alloc]
 
@@ -633,7 +633,7 @@ theorem store_ptr_frags_ptrLive (w : World) (b off : Nat) (bl : Block) (v q : Va
     (hq : PtrLive w q n) :
     PtrLive (Eval (Cpp.store (.ptr b (off : Int)) .ptr v) w).2 q n := by
   rw [eval_store_ptr_frags w b off bl v hb hbl hlive hoff hbound hv]
-  rcases hq with ⟨b', off', bl', hq, hb', hbl', hlive', hoff', hbound'⟩
+  rcases hq with ⟨b', off', bl', hq, hb', hbl', hlive', hbound'⟩
   subst hq
   by_cases hEq : b' = b
   · subst b'
@@ -644,12 +644,12 @@ theorem store_ptr_frags_ptrLive (w : World) (b off : Nat) (bl : Block) (v q : Va
     have hlt : b < w.mem.size := by
       rcases Array.getElem?_eq_some_iff.mp hbl with ⟨h, _⟩; exact h
     refine ⟨b, off', { bl with cells := Cpp.setCellsGo bl.cells off ((List.range 8).map fun i => Cell.frag v i 8) },
-      rfl, hb, ?_, ?_, hoff', ?_⟩
+      rfl, hb, ?_, ?_, ?_⟩
     · rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
       simp [hlt]
     · simp [hlive]
     · rw [setCellsGo_size]; exact hbound'
-  · refine ⟨b', off', bl', rfl, hb', ?_, hlive', hoff', hbound'⟩
+  · refine ⟨b', off', bl', rfl, hb', ?_, hlive', hbound'⟩
     rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
     have hbne : b ≠ b' := fun h => hEq h.symm
     simpa [hbne] using hbl' 

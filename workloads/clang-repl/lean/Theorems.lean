@@ -275,3 +275,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.ModuleDecl.single_module_ptu_ok
 #print axioms ClangRepl.ModuleDecl.two_module_ptus_duplicate
 #print axioms ClangRepl.ModuleDecl.two_plain_ptus_ok
+#print axioms ClangRepl.LongDouble.arm64_size
+#print axioms ClangRepl.LongDouble.arm64_mantissa
+#print axioms ClangRepl.LongDouble.arm64_longDouble_is_double
+#print axioms ClangRepl.LongDouble.arm64_c5_not_applicable
+#print axioms ClangRepl.LongDouble.x86_c5_applicable
+#print axioms ClangRepl.LongDouble.arm64_conversion_is_double

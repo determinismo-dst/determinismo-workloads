@@ -455,6 +455,11 @@ long double one = 1; one
 ```
 Seen: `(long double) 0.0L`. Expected: `(long double) 1.0L`.
 
+On arm64 macOS `long double` is IEEE binary64 (`__LDBL_MANT_DIG__ = 53`, `sizeof = 8`), the
+same as `double`, so the mismatched conversions are harmless and this case is NOT REPRODUCED
+on this machine. It requires the x86_64 80-bit `long double`. Model:
+`ClangRepl/LongDouble.lean`.
+
 - [ ] **C7: `nullptr` prints an error in place of its value** (InterpreterValuePrinter.cpp 234 and
   260-263 take every builtin type, `std::nullptr_t` included, before the `nullptr` branch,
   324-325).

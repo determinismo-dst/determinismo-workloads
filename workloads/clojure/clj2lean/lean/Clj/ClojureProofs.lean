@@ -2,6 +2,7 @@ import JavaGen
 import ListGen
 import MapGen
 import CompilerAnalyzeGen
+import VectorGen
 
 /-! Kernel-checked laws of mechanically translated **original Clojure** methods.
 
@@ -102,6 +103,26 @@ theorem persistentArrayMap_contains_miss :
       .ok (.bool false) := by
   rfl
 
+def vectorTest : Value :=
+  .jobj "clojure.lang.PersistentVector"
+    [("cnt", Value.long 3), ("shift", Value.long 5),
+     ("root", .jobj "clojure.lang.PersistentVector.Node"
+       [("edit", .nil), ("array", Value.jarray (List.replicate 32 Value.nil))]),
+     ("tail", Value.jarray [Value.long 1, Value.long 2, Value.long 3]), ("_meta", .nil)]
+
+def vectorIndexCall : Value → String → List Value → Run Value
+  | _, "arrayFor", [_] => pure (Value.jarray [Value.long 1, Value.long 2, Value.long 3])
+  | _, _, _ => .error (.external "vector test dispatch")
+
+theorem persistentVector_nth_translated :
+    VectorGen.PersistentVector_nth_1 vectorIndexCall vectorTest [Value.long 1] =
+      .ok (.long 2) := by
+  rfl
+
+theorem persistentVector_count_translated :
+    VectorGen.PersistentVector_count vectorIndexCall vectorTest [] = .ok (.long 3) := by
+  rfl
+
 def nsTestSym : Value :=
   .jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", Value.str "user")]
 
@@ -159,6 +180,8 @@ theorem defExpr_init_absent (call : Value → String → List Value → ARun Val
 #print axioms persistentArrayMap_valAt_miss
 #print axioms persistentArrayMap_contains_hit
 #print axioms persistentArrayMap_contains_miss
+#print axioms persistentVector_nth_translated
+#print axioms persistentVector_count_translated
 #print axioms namespace_getMapping_hit
 #print axioms namespace_getMapping_miss
 #print axioms theVarExpr_new_var

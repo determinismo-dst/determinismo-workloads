@@ -43,7 +43,8 @@ SUITE = {
                                         "containsKey/1", "valAt/1", "valAt/2", "assoc/2",
                                         "withMeta/1", "meta/0"},
     "clojure.lang.PersistentVector": {"<init>/4", "<init>/5", "adopt/1", "count/0",
-                                      "withMeta/1", "meta/0"},
+                                      "withMeta/1", "meta/0", "arrayFor/1", "tailoff/0",
+                                      "nth/1", "nth/2"},
     "clojure.lang.Var": {"<init>/2", "<init>/3", "create/0", "create/1", "getRawRoot/0",
                          "get/0", "hasRoot/0", "isDynamic/0", "setDynamic/0", "setDynamic/1",
                          "toString/0"},
@@ -826,9 +827,6 @@ class Multi:
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.equivV r {names[0]}"])
             if name == "count":
                 return do_block([f"let r ← ({target})", "Clj.javaCountV r"])
-            if name == "nth" and len(args) == 1:
-                binds, names = self.bind_args(args, env, ci)
-                return do_block([f"let r ← ({target})"] + binds + [f"Clj.vectorNthV r {names[0]}"])
             if name == "cons" and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.conjV r {names[0]}"])
@@ -1600,12 +1598,6 @@ class Multi:
             lines.append('  | "clojure.lang.Var", "setMeta" =>')
             lines.append("      match args with")
             lines.append("      | [m] => some (Clj.jset recv \"_meta\" m)")
-            lines.append("      | _ => none")
-        if self.class_info("clojure.lang.PersistentVector") is not None:
-            lines.append('  | "clojure.lang.PersistentVector", "nth" =>')
-            lines.append("      match args with")
-            lines.append("      | [i] => some (Clj.vectorNthV recv i)")
-            lines.append("      | [i, d] => some (Clj.vectorNthD recv i d)")
             lines.append("      | _ => none")
         if self.class_info("clojure.lang.PersistentArrayMap") is not None:
             lines.append('  | "clojure.lang.PersistentArrayMap", "indexOf" =>')

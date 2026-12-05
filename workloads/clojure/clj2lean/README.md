@@ -116,6 +116,19 @@ A call the back end does not model becomes `Clj.external "<call>"`, recorded in
 The generator's own unsupported forms stop generation. That is the `cpp2lean` rule: an external
 with no model stops the run.
 
+## The first theorems
+
+`lean/Clj/Proofs.lean` starts the kernel's theorem track:
+
+- `checked_in_range`: a long inside `[longMin, longMax]` returns `.ok`;
+- `checked_overflow_low`: below `longMin`, `.error (.overflow ...)`;
+- `i32_wrap_max`/`i32_wrap_min`: Java 32-bit wrapping at both ends;
+- `murmur_zero`, `murmur_one`, `string_hash_abc`, `murmur_unencoded_a`: the hash primitives,
+  kernel-checked.
+
+Each theorem is checked by Lean's kernel (`decide`, not `native_decide`); `#print axioms`
+shows only `propext`, `Classical.choice` and `Quot.sound`. No `sorry`.
+
 ## Running it
 
 Build Clojure master and the front end:

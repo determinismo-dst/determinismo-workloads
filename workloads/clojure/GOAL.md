@@ -29,7 +29,7 @@ That is M1; Keyword/Var/RT/collections and the reader/analyzer/compiler are next
 | **L3 analyzer** | `Compiler.java`'s special-form parsers, `HostExpr`, `FnExpr`, `LetExpr`, `TryExpr`, etc. | external (real Clojure); its output is `clj2lean`'s IR |
 | **L4 code generation/eval** | `Compiler`'s `emit` methods, ASM bytecode, `DynamicClassLoader`, JVM execution | external (JVM) |
 | **L5 core and libraries** | `clojure.core`, contribs, `clojure.set`, later the library corpus | `clojure.set` subset translated; `core` only as reachable primitives |
-| **L6 proofs** | runtime laws, translation validation, reader/analyzer/compiler correctness, consumer contracts | first small runtime lemmas only |
+| **L6 proofs** | runtime laws, translation validation, reader/analyzer/compiler correctness, consumer contracts | first eight kernel theorems in `clj2lean/lean/Clj/Proofs.lean` (checked arithmetic, 32-bit wrapping, Murmur3/string hash), kernel-checked, no `sorry` |
 
 ## Milestones
 

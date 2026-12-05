@@ -15,6 +15,8 @@ closures with captured locals, `if`, `do`, `let`, the checked `long` arithmetic 
 resolves to `clojure.lang.Numbers`, and the kernel functions used by a consumer, then runs the
 translated code and the same cases on real Clojure and compares them.
 
+- [`clj2lean`](clj2lean/README.md) also has the first kernel theorems: checked long arithmetic,
+  32-bit wrapping, string/Murmur3 hashes; all kernel-checked with `#print axioms`, no `sorry`.
 - [`java2lean`](java2lean/README.md) is the first Java slice toward translating the compiler
   itself: javac's attributed AST for `clojure.lang.MapEntry` and `clojure.lang.Util`, lowered to
   Lean objects, with a JVM differential. It agrees on both MapEntry cases, all 17 Util cases

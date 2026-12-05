@@ -1,3 +1,4 @@
+import Diff.UndoRefine27
 import Diff.UndoRefine26
 import Diff.UndoRefine25
 import Diff.UndoRefine24
@@ -224,3 +225,5 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.NodesRep.lastLinks_any
 #print axioms Diff.erase_unhook_sem_live
 #print axioms Diff.lastOr_mem_or
+#print axioms Diff.erase_sem
+#print axioms Diff.eval_bind_assoc

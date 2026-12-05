@@ -43,10 +43,11 @@ proof modules.
   (var core-macro-fn))` followed by `(core-macro-fn 1)` expands to `42`, matching the JVM;
 - the Lean reader accepts the whole serialized corpus (`core-reader: read 736 forms`),
   including namespaced maps (`#:ns{...}`) and delimiter character literals (`\,`);
-- a sequential-analysis probe (`core-analyze`) currently analyzes 23/736 expanded core forms
+- a sequential-analysis probe (`core-analyze`) currently analyzes 25/736 expanded core forms
   with only `CState` and the translated analyzer; the remaining forms stop at unmodeled host
-  interop/static class and symbol fields (`RT/classForName`, `Compiler/ISEQ`, `HostExpr`), which
-  is the next slice. This is a coverage probe, not a claim that core.clj is compiling yet.
+  interop/static class and symbol fields (`RT/classForName`, `Compiler/VarExpr`, `HostExpr`);
+  constant symbol/keyword static field initializers are now folded mechanically, and throw
+  diagnostics name the failing call rather than only its line. This is a coverage probe, not a claim that core.clj is compiling yet.
 
 ### Code generation
 
@@ -140,7 +141,7 @@ classloader: loaded clj/lean/Probe bytes=479 classes=1
 - JVM-side `DynamicClassLoader` loading (the model exists; the JVM loads the same bytes through
   `BytecodeRun`).
 - Most special-form parsers (`set!`, `new`, host interop, `reify`, `deftype*`, `case*`).
-- Sequential analysis of the expanded core corpus reaches 23/736 forms; the remaining forms
+- Sequential analysis of the expanded core corpus reaches 25/736 forms; the remaining forms
   stop at unmodeled host interop and static class/symbol fields (`RT/classForName`,
   `Compiler/ISEQ`, `HostExpr`), before core Vars are bootstrapped.
 - Full `clojure.core`, the 50-library corpus, full HAMT/vector trees, complete reader macros,

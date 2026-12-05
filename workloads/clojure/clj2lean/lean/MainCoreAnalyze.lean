@@ -23,6 +23,7 @@ def main (args : List String) : IO Unit := do
     let mut ok := 0
     let mut fail := 0
     let mut failures : List String := []
+    let mut reasons : List (String × Nat) := []
     let mut i := 0
     for f in forms do
       match StateT.run (analyze f) st with
@@ -31,9 +32,16 @@ def main (args : List String) : IO Unit := do
           ok := ok + 1
       | .error e =>
           fail := fail + 1
-          if failures.length < 12 then
-            failures := failures ++ [s!"{i}: {repr e}"]
+          let msg := (repr e).pretty
+          if failures.length < 6 then
+            failures := failures ++ [s!"{i}: {msg}"]
+          match reasons.find? (fun (m, _) => m == msg) with
+          | some (m, n) => reasons := reasons.map (fun (m', n') => if m' == m then (m', n' + 1) else (m', n'))
+          | none => reasons := reasons ++ [(msg, 1)]
       i := i + 1
     IO.println s!"core-analyze: {ok}/{forms.length} forms analyzed, {fail} failed"
     for msg in failures do
-      IO.println ("  " ++ msg)
+      IO.println ("  first: " ++ msg)
+    let top := reasons.mergeSort (fun a b => a.2 > b.2)
+    for (msg, n) in top.take 12 do
+      IO.println s!"  {n}x {msg}"

@@ -678,7 +678,7 @@ def InvokeExpr__init_ (call : Value → String → List Value → ARun Value) (t
                             let a0 ← (do
                               let r ← (pure fvar)
                               pure Value.nil)
-                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/protocolKey")
+                            let a1 ← (pure (Value.kw "protocol"))
                             Clj.getV a0 a1)
                           do
                             let condv13 ← ((do
@@ -712,7 +712,7 @@ def InvokeExpr__init_ (call : Value → String → List Value → ARun Value) (t
                                       let a0 ← (do
                                         let r ← (pure pvar)
                                         Clj.jfield r "root")
-                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.InvokeExpr/onKey")
+                                      let a1 ← (pure (Value.kw "on"))
                                       Clj.getV a0 a1)
                                     do
                                       let this ← (do
@@ -732,7 +732,7 @@ def InvokeExpr__init_ (call : Value → String → List Value → ARun Value) (t
                                               let a0 ← (do
                                                 let r ← (pure pvar)
                                                 Clj.jfield r "root")
-                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.InvokeExpr/methodMapKey")
+                                              let a1 ← (pure (Value.kw "method-map"))
                                               Clj.getV a0 a1)
                                             do
                                               let mmapVal ← (do
@@ -746,7 +746,7 @@ def InvokeExpr__init_ (call : Value → String → List Value → ARun Value) (t
                                                   pure (Value.bool (Clj.identicalV a0 a1)))
                                                 let condb20 ← Clj.asBool condv19
                                                 if condb20 then
-                                                  Clj.externalV "Java throw at line None"
+                                                  Clj.externalV "Java throw at line 4136: new None"
                                                 else
                                                   do
                                                     let mname ← (do
@@ -777,7 +777,7 @@ def InvokeExpr__init_ (call : Value → String → List Value → ARun Value) (t
                                                           pure (Value.bool ((!Clj.identicalV a0 a1))))
                                                         let condb18 ← Clj.asBool condv17
                                                         if condb18 then
-                                                          Clj.externalV "Java throw at line None"
+                                                          Clj.externalV "Java throw at line 4136: new None"
                                                         else
                                                           do
                                                             let this ← (do
@@ -1145,7 +1145,7 @@ def LocalBinding__init_ (call : Value → String → List Value → ARun Value) 
           else pure (Value.bool false)))
         let condb26 ← Clj.asBool condv25
         if condb26 then
-          Clj.externalV "Java throw at line None"
+          Clj.externalV "Java throw at line 6545: new None"
         else
           do
             let this ← (do
@@ -1534,7 +1534,7 @@ mutual
               Clj.gt a0 a1)
             let condb408 ← Clj.asBool condv407
             if condb408 then
-              Clj.externalV "Java throw at line None"
+              Clj.externalV "Java throw at line 527: call clojure.lang.Util/runtimeException"
             else
               do
                 let condv409 ← (do
@@ -1545,7 +1545,7 @@ mutual
                   Clj.lt a0 a1)
                 let condb410 ← Clj.asBool condv409
                 if condb410 then
-                  Clj.externalV "Java throw at line None"
+                  Clj.externalV "Java throw at line 527: call clojure.lang.Util/runtimeException"
                 else
                   do
                     let condv411 ← (do
@@ -1559,7 +1559,7 @@ mutual
                       pure (Value.bool (!b)))
                     let condb412 ← Clj.asBool condv411
                     if condb412 then
-                      Clj.externalV "Java throw at line None"
+                      Clj.externalV "Java throw at line 527: call clojure.lang.Util/runtimeException"
                     else
                       do
                         let sym ← (do
@@ -1577,7 +1577,7 @@ mutual
                               pure (Value.bool (Clj.identicalV a0 a1)))
                             let condb406 ← Clj.asBool condv405
                             if condb406 then
-                              Clj.externalV "Java throw at line None"
+                              Clj.externalV "Java throw at line 527: call clojure.lang.Util/runtimeException"
                             else
                               do
                                 let condv401 ← (do
@@ -1846,7 +1846,7 @@ mutual
                                                                   let a7 ← (pure isDynamic)
                                                                   DefExpr_new call [a0, a1, a2, a3, a4, a5, a6, a7]
                                     else
-                                      Clj.externalV "Java throw at line None"
+                                      Clj.externalV "Java throw at line 527: call clojure.lang.Util/runtimeException"
                                 else
                                   do
                                     let mut mm_222 := (← (do
@@ -2302,7 +2302,7 @@ mutual
                 let a0 ← (pure v)
                 TheVarExpr_new call [a0]
             else
-              Clj.externalV "Java throw at line None"
+              Clj.externalV "Java throw at line 710: call clojure.lang.Util/runtimeException"
   partial def TheVarExpr_emit (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 3 then
       ARun.err (.arity "clojure.lang.Compiler.TheVarExpr/emit" args.length)
@@ -2533,7 +2533,7 @@ mutual
           if condb526 then
             do
               let exData ← (Clj.externalV "unmodeled new: clojure.lang.PersistentArrayMap")
-              Clj.externalV "Java throw at line None"
+              Clj.externalV "Java throw at line 2512: new None"
           else
             do
               let v ← (do
@@ -2910,7 +2910,7 @@ mutual
                                               let condb550 ← Clj.asBool condv549
                                               if condb550 then
                                                 do
-                                                  let _ ← (Clj.externalV "Java throw at line None")
+                                                  let _ ← (Clj.externalV "Java throw at line 2794: call clojure.lang.Util/runtimeException")
                                               else
                                                 do
                                                   body := (← (do
@@ -2968,7 +2968,7 @@ mutual
                                                       let condb574 ← Clj.asBool condv573
                                                       if condb574 then
                                                         do
-                                                          let _ ← (Clj.externalV "Java throw at line None")
+                                                          let _ ← (Clj.externalV "Java throw at line 2794: new None")
                                                       else
                                                         do
                                                           let condv571 ← (do
@@ -2983,7 +2983,7 @@ mutual
                                                           let condb572 ← Clj.asBool condv571
                                                           if condb572 then
                                                             do
-                                                              let _ ← (Clj.externalV "Java throw at line None")
+                                                              let _ ← (Clj.externalV "Java throw at line 2794: new None")
                                                           else
                                                             do
                                                               let sym ← (do
@@ -2999,7 +2999,7 @@ mutual
                                                                 let condb570 ← Clj.asBool condv569
                                                                 if condb570 then
                                                                   do
-                                                                    let _ ← (Clj.externalV "Java throw at line None")
+                                                                    let _ ← (Clj.externalV "Java throw at line 2794: call clojure.lang.Util/runtimeException")
                                                                 else
                                                                   do
                                                                     let dynamicBindings ← (do
@@ -3074,7 +3074,7 @@ mutual
                                                     let condb576 ← Clj.asBool condv575
                                                     if condb576 then
                                                       do
-                                                        let _ ← (Clj.externalV "Java throw at line None")
+                                                        let _ ← (Clj.externalV "Java throw at line 2794: call clojure.lang.Util/runtimeException")
                                                     else
                                                       do
                                                         let _ ← (do
@@ -3587,7 +3587,7 @@ mutual
               pure (Value.bool (Clj.identicalV a0 a1)))
             let condb946 ← Clj.asBool condv945
             if condb946 then
-              Clj.externalV "Java throw at line None"
+              Clj.externalV "Java throw at line 2978: call clojure.lang.Util/runtimeException"
             else
               do
                 let condv947 ← (do
@@ -3598,7 +3598,7 @@ mutual
                   Clj.gt a0 a1)
                 let condb948 ← Clj.asBool condv947
                 if condb948 then
-                  Clj.externalV "Java throw at line None"
+                  Clj.externalV "Java throw at line 2978: call clojure.lang.Util/runtimeException"
                 else
                   do
                     let a0 ← (do
@@ -3634,7 +3634,7 @@ mutual
             Clj.gt a0 a1)
           let condb952 ← Clj.asBool condv951
           if condb952 then
-            Clj.externalV "Java throw at line None"
+            Clj.externalV "Java throw at line 3337: call clojure.lang.Util/runtimeException"
           else
             do
               let condv953 ← (do
@@ -3645,7 +3645,7 @@ mutual
                 Clj.lt a0 a1)
               let condb954 ← Clj.asBool condv953
               if condb954 then
-                Clj.externalV "Java throw at line None"
+                Clj.externalV "Java throw at line 3337: call clojure.lang.Util/runtimeException"
               else
                 do
                   let branch ← (pure (Value.jobj "clojure.lang.Compiler.PathNode" []))
@@ -4032,7 +4032,7 @@ mutual
                             pure ()
                           pure Value.nil
                     else
-                      Clj.externalV "Java throw at line None"
+                      Clj.externalV "Java throw at line 3476: new None"
   partial def EmptyExpr_eval (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
       ARun.err (.arity "clojure.lang.Compiler.EmptyExpr/eval" args.length)
@@ -4424,7 +4424,7 @@ mutual
                                 pure (Value.bool (!b)))
                               let condb1044 ← Clj.asBool condv1043
                               if condb1044 then
-                                Clj.externalV "Java throw at line None"
+                                Clj.externalV "Java throw at line 3563: new None"
                               else
                                 do
                                   let condv1039 ← (pure valsConstant)
@@ -5368,7 +5368,7 @@ mutual
                                           let a0 ← (do
                                             let r ← (pure v)
                                             pure Value.nil)
-                                          let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/redefKey")
+                                          let a1 ← (pure (Value.kw "redef"))
                                           let a2 ← (pure (Value.bool false))
                                           Clj.externalV "unmodeled static: clojure.lang.RT/get")
                                         pure (Value.bool (Clj.truthy a0)))
@@ -5618,7 +5618,7 @@ mutual
                                                                                 if condb1242 then
                                                                                   pure fexpr
                                                                                 else
-                                                                                  Clj.externalV "Java throw at line None"
+                                                                                  Clj.externalV "Java throw at line 4136: new None"
                                                                             else
                                                                               do
                                                                                 let condv1231 ← (do
@@ -5651,7 +5651,7 @@ mutual
                                                                                         else pure (Value.bool false)))
                                                                                       let condb1238 ← Clj.asBool condv1237
                                                                                       if condb1238 then
-                                                                                        Clj.externalV "Java throw at line None"
+                                                                                        Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                                                       else
                                                                                         do
                                                                                           let a0 ← (pure qmexpr)
@@ -5767,7 +5767,7 @@ mutual
                                                                         if condb1242 then
                                                                           pure fexpr
                                                                         else
-                                                                          Clj.externalV "Java throw at line None"
+                                                                          Clj.externalV "Java throw at line 4136: new None"
                                                                     else
                                                                       do
                                                                         let condv1231 ← (do
@@ -5800,7 +5800,7 @@ mutual
                                                                                 else pure (Value.bool false)))
                                                                               let condb1238 ← Clj.asBool condv1237
                                                                               if condb1238 then
-                                                                                Clj.externalV "Java throw at line None"
+                                                                                Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                                               else
                                                                                 do
                                                                                   let a0 ← (pure qmexpr)
@@ -6006,7 +6006,7 @@ mutual
                                                                 if condb1242 then
                                                                   pure fexpr
                                                                 else
-                                                                  Clj.externalV "Java throw at line None"
+                                                                  Clj.externalV "Java throw at line 4136: new None"
                                                             else
                                                               do
                                                                 let condv1231 ← (do
@@ -6039,7 +6039,7 @@ mutual
                                                                         else pure (Value.bool false)))
                                                                       let condb1238 ← Clj.asBool condv1237
                                                                       if condb1238 then
-                                                                        Clj.externalV "Java throw at line None"
+                                                                        Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                                       else
                                                                         do
                                                                           let a0 ← (pure qmexpr)
@@ -6155,7 +6155,7 @@ mutual
                                                         if condb1242 then
                                                           pure fexpr
                                                         else
-                                                          Clj.externalV "Java throw at line None"
+                                                          Clj.externalV "Java throw at line 4136: new None"
                                                     else
                                                       do
                                                         let condv1231 ← (do
@@ -6188,7 +6188,7 @@ mutual
                                                                 else pure (Value.bool false)))
                                                               let condb1238 ← Clj.asBool condv1237
                                                               if condb1238 then
-                                                                Clj.externalV "Java throw at line None"
+                                                                Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                               else
                                                                 do
                                                                   let a0 ← (pure qmexpr)
@@ -6394,7 +6394,7 @@ mutual
                                                           if condb1242 then
                                                             pure fexpr
                                                           else
-                                                            Clj.externalV "Java throw at line None"
+                                                            Clj.externalV "Java throw at line 4136: new None"
                                                       else
                                                         do
                                                           let condv1231 ← (do
@@ -6427,7 +6427,7 @@ mutual
                                                                   else pure (Value.bool false)))
                                                                 let condb1238 ← Clj.asBool condv1237
                                                                 if condb1238 then
-                                                                  Clj.externalV "Java throw at line None"
+                                                                  Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                                 else
                                                                   do
                                                                     let a0 ← (pure qmexpr)
@@ -6543,7 +6543,7 @@ mutual
                                                   if condb1242 then
                                                     pure fexpr
                                                   else
-                                                    Clj.externalV "Java throw at line None"
+                                                    Clj.externalV "Java throw at line 4136: new None"
                                               else
                                                 do
                                                   let condv1231 ← (do
@@ -6576,7 +6576,7 @@ mutual
                                                           else pure (Value.bool false)))
                                                         let condb1238 ← Clj.asBool condv1237
                                                         if condb1238 then
-                                                          Clj.externalV "Java throw at line None"
+                                                          Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                         else
                                                           do
                                                             let a0 ← (pure qmexpr)
@@ -6651,7 +6651,7 @@ mutual
                                     let a0 ← (do
                                       let r ← (pure v)
                                       pure Value.nil)
-                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/redefKey")
+                                    let a1 ← (pure (Value.kw "redef"))
                                     let a2 ← (pure (Value.bool false))
                                     Clj.externalV "unmodeled static: clojure.lang.RT/get")
                                   pure (Value.bool (Clj.truthy a0)))
@@ -6901,7 +6901,7 @@ mutual
                                                                           if condb1242 then
                                                                             pure fexpr
                                                                           else
-                                                                            Clj.externalV "Java throw at line None"
+                                                                            Clj.externalV "Java throw at line 4136: new None"
                                                                       else
                                                                         do
                                                                           let condv1231 ← (do
@@ -6934,7 +6934,7 @@ mutual
                                                                                   else pure (Value.bool false)))
                                                                                 let condb1238 ← Clj.asBool condv1237
                                                                                 if condb1238 then
-                                                                                  Clj.externalV "Java throw at line None"
+                                                                                  Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                                                 else
                                                                                   do
                                                                                     let a0 ← (pure qmexpr)
@@ -7050,7 +7050,7 @@ mutual
                                                                   if condb1242 then
                                                                     pure fexpr
                                                                   else
-                                                                    Clj.externalV "Java throw at line None"
+                                                                    Clj.externalV "Java throw at line 4136: new None"
                                                               else
                                                                 do
                                                                   let condv1231 ← (do
@@ -7083,7 +7083,7 @@ mutual
                                                                           else pure (Value.bool false)))
                                                                         let condb1238 ← Clj.asBool condv1237
                                                                         if condb1238 then
-                                                                          Clj.externalV "Java throw at line None"
+                                                                          Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                                         else
                                                                           do
                                                                             let a0 ← (pure qmexpr)
@@ -7289,7 +7289,7 @@ mutual
                                                           if condb1242 then
                                                             pure fexpr
                                                           else
-                                                            Clj.externalV "Java throw at line None"
+                                                            Clj.externalV "Java throw at line 4136: new None"
                                                       else
                                                         do
                                                           let condv1231 ← (do
@@ -7322,7 +7322,7 @@ mutual
                                                                   else pure (Value.bool false)))
                                                                 let condb1238 ← Clj.asBool condv1237
                                                                 if condb1238 then
-                                                                  Clj.externalV "Java throw at line None"
+                                                                  Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                                 else
                                                                   do
                                                                     let a0 ← (pure qmexpr)
@@ -7438,7 +7438,7 @@ mutual
                                                   if condb1242 then
                                                     pure fexpr
                                                   else
-                                                    Clj.externalV "Java throw at line None"
+                                                    Clj.externalV "Java throw at line 4136: new None"
                                               else
                                                 do
                                                   let condv1231 ← (do
@@ -7471,7 +7471,7 @@ mutual
                                                           else pure (Value.bool false)))
                                                         let condb1238 ← Clj.asBool condv1237
                                                         if condb1238 then
-                                                          Clj.externalV "Java throw at line None"
+                                                          Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                         else
                                                           do
                                                             let a0 ← (pure qmexpr)
@@ -7677,7 +7677,7 @@ mutual
                                                     if condb1242 then
                                                       pure fexpr
                                                     else
-                                                      Clj.externalV "Java throw at line None"
+                                                      Clj.externalV "Java throw at line 4136: new None"
                                                 else
                                                   do
                                                     let condv1231 ← (do
@@ -7710,7 +7710,7 @@ mutual
                                                             else pure (Value.bool false)))
                                                           let condb1238 ← Clj.asBool condv1237
                                                           if condb1238 then
-                                                            Clj.externalV "Java throw at line None"
+                                                            Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                           else
                                                             do
                                                               let a0 ← (pure qmexpr)
@@ -7826,7 +7826,7 @@ mutual
                                             if condb1242 then
                                               pure fexpr
                                             else
-                                              Clj.externalV "Java throw at line None"
+                                              Clj.externalV "Java throw at line 4136: new None"
                                         else
                                           do
                                             let condv1231 ← (do
@@ -7859,7 +7859,7 @@ mutual
                                                     else pure (Value.bool false)))
                                                   let condb1238 ← Clj.asBool condv1237
                                                   if condb1238 then
-                                                    Clj.externalV "Java throw at line None"
+                                                    Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                   else
                                                     do
                                                       let a0 ← (pure qmexpr)
@@ -7934,7 +7934,7 @@ mutual
                               let a0 ← (do
                                 let r ← (pure v)
                                 pure Value.nil)
-                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/redefKey")
+                              let a1 ← (pure (Value.kw "redef"))
                               let a2 ← (pure (Value.bool false))
                               Clj.externalV "unmodeled static: clojure.lang.RT/get")
                             pure (Value.bool (Clj.truthy a0)))
@@ -8184,7 +8184,7 @@ mutual
                                                                     if condb1242 then
                                                                       pure fexpr
                                                                     else
-                                                                      Clj.externalV "Java throw at line None"
+                                                                      Clj.externalV "Java throw at line 4136: new None"
                                                                 else
                                                                   do
                                                                     let condv1231 ← (do
@@ -8217,7 +8217,7 @@ mutual
                                                                             else pure (Value.bool false)))
                                                                           let condb1238 ← Clj.asBool condv1237
                                                                           if condb1238 then
-                                                                            Clj.externalV "Java throw at line None"
+                                                                            Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                                           else
                                                                             do
                                                                               let a0 ← (pure qmexpr)
@@ -8333,7 +8333,7 @@ mutual
                                                             if condb1242 then
                                                               pure fexpr
                                                             else
-                                                              Clj.externalV "Java throw at line None"
+                                                              Clj.externalV "Java throw at line 4136: new None"
                                                         else
                                                           do
                                                             let condv1231 ← (do
@@ -8366,7 +8366,7 @@ mutual
                                                                     else pure (Value.bool false)))
                                                                   let condb1238 ← Clj.asBool condv1237
                                                                   if condb1238 then
-                                                                    Clj.externalV "Java throw at line None"
+                                                                    Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                                   else
                                                                     do
                                                                       let a0 ← (pure qmexpr)
@@ -8572,7 +8572,7 @@ mutual
                                                     if condb1242 then
                                                       pure fexpr
                                                     else
-                                                      Clj.externalV "Java throw at line None"
+                                                      Clj.externalV "Java throw at line 4136: new None"
                                                 else
                                                   do
                                                     let condv1231 ← (do
@@ -8605,7 +8605,7 @@ mutual
                                                             else pure (Value.bool false)))
                                                           let condb1238 ← Clj.asBool condv1237
                                                           if condb1238 then
-                                                            Clj.externalV "Java throw at line None"
+                                                            Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                           else
                                                             do
                                                               let a0 ← (pure qmexpr)
@@ -8721,7 +8721,7 @@ mutual
                                             if condb1242 then
                                               pure fexpr
                                             else
-                                              Clj.externalV "Java throw at line None"
+                                              Clj.externalV "Java throw at line 4136: new None"
                                         else
                                           do
                                             let condv1231 ← (do
@@ -8754,7 +8754,7 @@ mutual
                                                     else pure (Value.bool false)))
                                                   let condb1238 ← Clj.asBool condv1237
                                                   if condb1238 then
-                                                    Clj.externalV "Java throw at line None"
+                                                    Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                   else
                                                     do
                                                       let a0 ← (pure qmexpr)
@@ -8960,7 +8960,7 @@ mutual
                                               if condb1242 then
                                                 pure fexpr
                                               else
-                                                Clj.externalV "Java throw at line None"
+                                                Clj.externalV "Java throw at line 4136: new None"
                                           else
                                             do
                                               let condv1231 ← (do
@@ -8993,7 +8993,7 @@ mutual
                                                       else pure (Value.bool false)))
                                                     let condb1238 ← Clj.asBool condv1237
                                                     if condb1238 then
-                                                      Clj.externalV "Java throw at line None"
+                                                      Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                                     else
                                                       do
                                                         let a0 ← (pure qmexpr)
@@ -9109,7 +9109,7 @@ mutual
                                       if condb1242 then
                                         pure fexpr
                                       else
-                                        Clj.externalV "Java throw at line None"
+                                        Clj.externalV "Java throw at line 4136: new None"
                                   else
                                     do
                                       let condv1231 ← (do
@@ -9142,7 +9142,7 @@ mutual
                                               else pure (Value.bool false)))
                                             let condb1238 ← Clj.asBool condv1237
                                             if condb1238 then
-                                              Clj.externalV "Java throw at line None"
+                                              Clj.externalV "Java throw at line 4136: call clojure.lang.Compiler.QualifiedMethodExpr/instanceNoTargetException"
                                             else
                                               do
                                                 let a0 ← (pure qmexpr)
@@ -10977,7 +10977,7 @@ mutual
                                                                                     pure ()
                                                                             else
                                                                               do
-                                                                                let _ ← (Clj.externalV "Java throw at line None")
+                                                                                let _ ← (Clj.externalV "Java throw at line 4496: call clojure.lang.Util/runtimeException")
                                                                         else
                                                                           do
                                                                             let condv8088 ← (do
@@ -11029,7 +11029,7 @@ mutual
                                                                                     pure ()
                                                                             else
                                                                               do
-                                                                                let _ ← (Clj.externalV "Java throw at line None")
+                                                                                let _ ← (Clj.externalV "Java throw at line 4496: call clojure.lang.Util/runtimeException")
                                                                 else
                                                                   done218 := true
                                                           do
@@ -11069,7 +11069,7 @@ mutual
                                                                           let condb8200 ← Clj.asBool condv8199
                                                                           if condb8200 then
                                                                             do
-                                                                              let _ ← (Clj.externalV "Java throw at line None")
+                                                                              let _ ← (Clj.externalV "Java throw at line 4496: call clojure.lang.Util/runtimeException")
                                                                           else
                                                                             do
                                                                               i_8198 := (← (Clj.intAdd i_8198 (Value.long 1)))
@@ -11795,7 +11795,7 @@ mutual
                                           pure (Value.bool (!b)))
                                         let condb10516 ← Clj.asBool condv10515
                                         if condb10516 then
-                                          Clj.externalV "Java throw at line None"
+                                          Clj.externalV "Java throw at line 5887: new None"
                                         else
                                           do
                                             let condv10442 ← (do
@@ -11858,7 +11858,7 @@ mutual
                                                                 let condb10493 ← Clj.asBool condv10492
                                                                 if condb10493 then
                                                                   do
-                                                                    let _ ← (Clj.externalV "Java throw at line None")
+                                                                    let _ ← (Clj.externalV "Java throw at line 5887: new None")
                                                                 else
                                                                   do
                                                                     let p ← (do
@@ -11875,7 +11875,7 @@ mutual
                                                                       let condb10491 ← Clj.asBool condv10490
                                                                       if condb10491 then
                                                                         do
-                                                                          let _ ← (Clj.externalV "Java throw at line None")
+                                                                          let _ ← (Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException")
                                                                       else
                                                                         do
                                                                           let condv10447 ← (do
@@ -11898,7 +11898,7 @@ mutual
                                                                                     pure ()
                                                                               else
                                                                                 do
-                                                                                  let _ ← (Clj.externalV "Java throw at line None")
+                                                                                  let _ ← (Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException")
                                                                           else
                                                                             do
                                                                               let mut pc_10451 := (← (pure Value.nil))
@@ -11933,7 +11933,7 @@ mutual
                                                                                 let condb10489 ← Clj.asBool condv10488
                                                                                 if condb10489 then
                                                                                   do
-                                                                                    let _ ← (Clj.externalV "Java throw at line None")
+                                                                                    let _ ← (Clj.externalV "Java throw at line 5887: new None")
                                                                                 else
                                                                                   do
                                                                                     let condv10486 ← ((do
@@ -11954,7 +11954,7 @@ mutual
                                                                                     let condb10487 ← Clj.asBool condv10486
                                                                                     if condb10487 then
                                                                                       do
-                                                                                        let _ ← (Clj.externalV "Java throw at line None")
+                                                                                        let _ ← (Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException")
                                                                                     else
                                                                                       do
                                                                                         let condv10484 ← ((do
@@ -11977,7 +11977,7 @@ mutual
                                                                                         let condb10485 ← Clj.asBool condv10484
                                                                                         if condb10485 then
                                                                                           do
-                                                                                            let _ ← (Clj.externalV "Java throw at line None")
+                                                                                            let _ ← (Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException")
                                                                                         else
                                                                                           do
                                                                                             let condv10475 ← (do
@@ -12022,7 +12022,7 @@ mutual
                                                                                                           pure (Value.bool (Clj.identicalV a0 a1)))
                                                                                                           let condp10478 ← Clj.asBool condx10477
                                                                                                           if condp10478 then
-                                                                                                            Clj.externalV "unmodeled static field: clojure.lang.Compiler/ISEQ"
+                                                                                                            pure (Value.sym "clojure.lang.ISeq")
                                                                                                           else
                                                                                                             pure Value.nil))
                                                                                                         let a2 ← (pure Value.nil)
@@ -12060,7 +12060,7 @@ mutual
                                                                                                         else
                                                                                                           if false then
                                                                                                             do
-                                                                                                              let _ ← (Clj.externalV "Java throw at line None")
+                                                                                                              let _ ← (Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException")
                                                                                                           else
                                                                                                             do
                                                                                                               i_10446 := (← (Clj.intAdd i_10446 (Value.long 1)))
@@ -12081,7 +12081,7 @@ mutual
                                                           Clj.gt a0 a1)
                                                         let condb10508 ← Clj.asBool condv10507
                                                         if condb10508 then
-                                                          Clj.externalV "Java throw at line None"
+                                                          Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException"
                                                         else
                                                           do
                                                             let _ ← (do
@@ -12246,7 +12246,7 @@ mutual
                                                               let condb10493 ← Clj.asBool condv10492
                                                               if condb10493 then
                                                                 do
-                                                                  let _ ← (Clj.externalV "Java throw at line None")
+                                                                  let _ ← (Clj.externalV "Java throw at line 5887: new None")
                                                               else
                                                                 do
                                                                   let p ← (do
@@ -12263,7 +12263,7 @@ mutual
                                                                     let condb10491 ← Clj.asBool condv10490
                                                                     if condb10491 then
                                                                       do
-                                                                        let _ ← (Clj.externalV "Java throw at line None")
+                                                                        let _ ← (Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException")
                                                                     else
                                                                       do
                                                                         let condv10447 ← (do
@@ -12286,7 +12286,7 @@ mutual
                                                                                   pure ()
                                                                             else
                                                                               do
-                                                                                let _ ← (Clj.externalV "Java throw at line None")
+                                                                                let _ ← (Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException")
                                                                         else
                                                                           do
                                                                             let mut pc_10451 := (← (pure Value.nil))
@@ -12321,7 +12321,7 @@ mutual
                                                                               let condb10489 ← Clj.asBool condv10488
                                                                               if condb10489 then
                                                                                 do
-                                                                                  let _ ← (Clj.externalV "Java throw at line None")
+                                                                                  let _ ← (Clj.externalV "Java throw at line 5887: new None")
                                                                               else
                                                                                 do
                                                                                   let condv10486 ← ((do
@@ -12342,7 +12342,7 @@ mutual
                                                                                   let condb10487 ← Clj.asBool condv10486
                                                                                   if condb10487 then
                                                                                     do
-                                                                                      let _ ← (Clj.externalV "Java throw at line None")
+                                                                                      let _ ← (Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException")
                                                                                   else
                                                                                     do
                                                                                       let condv10484 ← ((do
@@ -12365,7 +12365,7 @@ mutual
                                                                                       let condb10485 ← Clj.asBool condv10484
                                                                                       if condb10485 then
                                                                                         do
-                                                                                          let _ ← (Clj.externalV "Java throw at line None")
+                                                                                          let _ ← (Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException")
                                                                                       else
                                                                                         do
                                                                                           let condv10475 ← (do
@@ -12410,7 +12410,7 @@ mutual
                                                                                                         pure (Value.bool (Clj.identicalV a0 a1)))
                                                                                                         let condp10478 ← Clj.asBool condx10477
                                                                                                         if condp10478 then
-                                                                                                          Clj.externalV "unmodeled static field: clojure.lang.Compiler/ISEQ"
+                                                                                                          pure (Value.sym "clojure.lang.ISeq")
                                                                                                         else
                                                                                                           pure Value.nil))
                                                                                                       let a2 ← (pure Value.nil)
@@ -12448,7 +12448,7 @@ mutual
                                                                                                       else
                                                                                                         if false then
                                                                                                           do
-                                                                                                            let _ ← (Clj.externalV "Java throw at line None")
+                                                                                                            let _ ← (Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException")
                                                                                                         else
                                                                                                           do
                                                                                                             i_10446 := (← (Clj.intAdd i_10446 (Value.long 1)))
@@ -12469,7 +12469,7 @@ mutual
                                                         Clj.gt a0 a1)
                                                       let condb10508 ← Clj.asBool condv10507
                                                       if condb10508 then
-                                                        Clj.externalV "Java throw at line None"
+                                                        Clj.externalV "Java throw at line 5887: call clojure.lang.Util/runtimeException"
                                                       else
                                                         do
                                                           let _ ← (do
@@ -13071,7 +13071,7 @@ mutual
             pure (Value.bool (!b)))
           let condb10585 ← Clj.asBool condv10584
           if condb10585 then
-            Clj.externalV "Java throw at line None"
+            Clj.externalV "Java throw at line 6807: new None"
           else
             do
               let bindings ← (do
@@ -13089,7 +13089,7 @@ mutual
                   pure (Value.bool ((!Clj.identicalV a0 a1))))
                 let condb10583 ← Clj.asBool condv10582
                 if condb10583 then
-                  Clj.externalV "Java throw at line None"
+                  Clj.externalV "Java throw at line 6807: new None"
                 else
                   do
                     let body ← (do
@@ -13156,7 +13156,7 @@ mutual
                                           let condb10573 ← Clj.asBool condv10572
                                           if condb10573 then
                                             do
-                                              let _ ← (Clj.externalV "Java throw at line None")
+                                              let _ ← (Clj.externalV "Java throw at line 6807: new None")
                                           else
                                             do
                                               let sym ← (do
@@ -13173,7 +13173,7 @@ mutual
                                                 let condb10571 ← Clj.asBool condv10570
                                                 if condb10571 then
                                                   do
-                                                    let _ ← (Clj.externalV "Java throw at line None")
+                                                    let _ ← (Clj.externalV "Java throw at line 6807: call clojure.lang.Util/runtimeException")
                                                 else
                                                   do
                                                     let mut lb := (← (do
@@ -13552,7 +13552,7 @@ mutual
               pure (Value.bool (!b)))
             let condb10752 ← Clj.asBool condv10751
             if condb10752 then
-              Clj.externalV "Java throw at line None"
+              Clj.externalV "Java throw at line 6934: new None"
             else
               do
                 let bindings ← (do
@@ -13570,7 +13570,7 @@ mutual
                     pure (Value.bool ((!Clj.identicalV a0 a1))))
                   let condb10750 ← Clj.asBool condv10749
                   if condb10750 then
-                    Clj.externalV "Java throw at line None"
+                    Clj.externalV "Java throw at line 6934: new None"
                   else
                     do
                       let body ← (do
@@ -13734,7 +13734,7 @@ mutual
                                                                               let condb10712 ← Clj.asBool condv10711
                                                                               if condb10712 then
                                                                                 do
-                                                                                  let _ ← (Clj.externalV "Java throw at line None")
+                                                                                  let _ ← (Clj.externalV "Java throw at line 6934: new None")
                                                                               else
                                                                                 do
                                                                                   let sym ← (do
@@ -13751,7 +13751,7 @@ mutual
                                                                                     let condb10710 ← Clj.asBool condv10709
                                                                                     if condb10710 then
                                                                                       do
-                                                                                        let _ ← (Clj.externalV "Java throw at line None")
+                                                                                        let _ ← (Clj.externalV "Java throw at line 6934: call clojure.lang.Util/runtimeException")
                                                                                     else
                                                                                       do
                                                                                         let condv10707 ← (do
@@ -13761,7 +13761,7 @@ mutual
                                                                                         let condb10708 ← Clj.asBool condv10707
                                                                                         if condb10708 then
                                                                                           do
-                                                                                            let _ ← (Clj.externalV "Java throw at line None")
+                                                                                            let _ ← (Clj.externalV "Java throw at line 6934: call clojure.lang.Util/runtimeException")
                                                                                         else
                                                                                           do
                                                                                             let mut init_10680 := (← (do
@@ -14377,7 +14377,7 @@ mutual
                             pure (Value.bool andq10860))))
                       let condb10917 ← Clj.asBool condv10916
                       if condb10917 then
-                        Clj.externalV "Java throw at line None"
+                        Clj.externalV "Java throw at line 7262: new None"
                       else
                         do
                           let condv10914 ← (do
@@ -14386,7 +14386,7 @@ mutual
                             pure (Value.bool ((!Clj.identicalV a0 a1))))
                           let condb10915 ← Clj.asBool condv10914
                           if condb10915 then
-                            Clj.externalV "Java throw at line None"
+                            Clj.externalV "Java throw at line 7262: new None"
                           else
                             do
                               let mut args_10861 := (← (pure (Value.vec [])))
@@ -14434,7 +14434,7 @@ mutual
                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
                                   let condb10913 ← Clj.asBool condv10912
                                   if condb10913 then
-                                    Clj.externalV "Java throw at line None"
+                                    Clj.externalV "Java throw at line 7262: new None"
                                   else
                                     do
                                       let mut i_10865 := (← (pure (Value.long 0)))
@@ -14710,7 +14710,7 @@ mutual
             pure (Value.bool (Clj.identicalV a0 a1)))
           let condb10958 ← Clj.asBool condv10957
           if condb10958 then
-            Clj.externalV "Java throw at line None"
+            Clj.externalV "Java throw at line 7161: new None"
           else
             do
               let mut i := (← (pure (Value.long 0)))
@@ -14901,7 +14901,7 @@ mutual
                                                             pure ()
                                                     else
                                                       do
-                                                        let _ ← (Clj.externalV "Java throw at line None")
+                                                        let _ ← (Clj.externalV "Java throw at line 7161: new None")
                             else
                               do
                                 let _ ← (do
@@ -15013,7 +15013,7 @@ mutual
     if args.length != 0 then
       ARun.err (.arity "clojure.lang.Compiler.RecurExpr/eval" args.length)
     else
-      Clj.externalV "Java throw at line None"
+      Clj.externalV "Java throw at line 7161: new None"
   partial def RecurExpr_hasJavaClass (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
       ARun.err (.arity "clojure.lang.Compiler.RecurExpr/hasJavaClass" args.length)
@@ -15399,7 +15399,7 @@ mutual
                               pure (Value.bool (Clj.identicalV a0 a1)))
                             let condb11121 ← Clj.asBool condv11120
                             if condb11121 then
-                              Clj.externalV "Java throw at line None"
+                              Clj.externalV "Java throw at line 43: new None"
                             else
                               do
                                 let inline ← (pure Value.nil)
@@ -15574,7 +15574,7 @@ mutual
                     if condb11141 then
                       pure ac
                     else
-                      Clj.externalV "Java throw at line None"
+                      Clj.externalV "Java throw at line 43: call clojure.lang.Util/runtimeException"
               else
                 do
                   let v ← (do
@@ -15592,7 +15592,7 @@ mutual
                       pure (Value.bool (Clj.identicalV a0 a1)))
                     let condb11127 ← Clj.asBool condv11126
                     if condb11127 then
-                      Clj.externalV "Java throw at line None"
+                      Clj.externalV "Java throw at line 43: call clojure.lang.Util/runtimeException"
                     else
                       do
                         let condv11136 ← ((do
@@ -15628,7 +15628,7 @@ mutual
                           else pure (Value.bool false)))
                         let condb11137 ← Clj.asBool condv11136
                         if condb11137 then
-                          Clj.externalV "Java throw at line None"
+                          Clj.externalV "Java throw at line 43: new None"
                         else
                           pure v
         else
@@ -15722,7 +15722,7 @@ mutual
                                   if condb11155 then
                                     pure sym
                                   else
-                                    Clj.externalV "Java throw at line None"
+                                    Clj.externalV "Java throw at line 43: call clojure.lang.Util/runtimeException"
                               else
                                 pure o
   partial def Compiler_lookupVar_3 (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
@@ -16040,7 +16040,7 @@ mutual
                                     pure ()
                                   pure var
                             else
-                              Clj.externalV "Java throw at line None"
+                              Clj.externalV "Java throw at line 43: call clojure.lang.Util/runtimeException"
   partial def Compiler_analyze_2 (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
       ARun.err (.arity "clojure.lang.Compiler/analyze" args.length)
@@ -16203,7 +16203,7 @@ mutual
                         else pure (Value.bool false)))
                       let condb11213 ← Clj.asBool condv11212
                       if condb11213 then
-                        Clj.externalV "Java throw at line None"
+                        Clj.externalV "Java throw at line 43: new None"
                       else
                         pure v
                   else
@@ -16289,7 +16289,7 @@ mutual
                                     do
                                       exp := (← (do
                                         let r ← (do
-                                          let a0 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/IDENTITY")
+                                          let a0 ← (pure (Clj.symbolNew (some "clojure.core") "identity"))
                                           let a1 ← (pure exp)
                                           Clj.listV [a0, a1])
                                         pure r))
@@ -16346,7 +16346,7 @@ mutual
                                         Clj.lt a0 a1)
                                       let condb11237 ← Clj.asBool condv11236
                                       if condb11237 then
-                                        Clj.externalV "Java throw at line None"
+                                        Clj.externalV "Java throw at line 43: new None"
                                       else
                                         do
                                           let meth ← (do
@@ -16369,7 +16369,7 @@ mutual
                                                 do
                                                   target := (← (do
                                                     let r ← (do
-                                                      let a0 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/IDENTITY")
+                                                      let a0 ← (pure (Clj.symbolNew (some "clojure.core") "identity"))
                                                       let a1 ← (pure target)
                                                       Clj.listV [a0, a1])
                                                     pure r))
@@ -16379,7 +16379,7 @@ mutual
                                               do
                                                 let a0 ← (pure form)
                                                 let a1 ← (do
-                                                  let a0 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/DOT")
+                                                  let a0 ← (pure (Value.sym "."))
                                                   let a1 ← (pure target)
                                                   let a2 ← (pure meth)
                                                   let a3 ← (do
@@ -16409,7 +16409,7 @@ mutual
                                         let condb11239 ← Clj.asBool condv11238
                                         if condb11239 then
                                           do
-                                            let a0 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/NEW")
+                                            let a0 ← (pure (Value.sym "new"))
                                             let a1 ← (do
                                               let a0 ← (do
                                                 let r ← (pure sname)
@@ -16502,7 +16502,7 @@ mutual
                               pure (Value.bool ((!Clj.identicalV a0 a1))))
                             let condb11249 ← Clj.asBool condv11248
                             if condb11249 then
-                              Clj.externalV "Java throw at line None"
+                              Clj.externalV "Java throw at line 43: call clojure.lang.Util/runtimeException"
                             else
                               do
                                 let condv11246 ← (do
@@ -16510,7 +16510,7 @@ mutual
                                     let a0 ← (do
                                       let r ← (pure v)
                                       pure Value.nil)
-                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/CONST_KEY")
+                                    let a1 ← (pure (Value.kw "const"))
                                     Clj.getV a0 a1)
                                   pure (Value.bool (Clj.truthy a0)))
                                 let condb11247 ← Clj.asBool condv11246
@@ -16518,7 +16518,7 @@ mutual
                                   do
                                     let a0 ← (pure (Value.kw "EXPRESSION"))
                                     let a1 ← (do
-                                      let a0 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/QUOTE")
+                                      let a0 ← (pure (Value.sym "quote"))
                                       let a1 ← (do
                                         let r ← (pure v)
                                         Clj.jfield r "root")
@@ -16551,7 +16551,7 @@ mutual
                               if condb11253 then
                                 Clj.externalV "unmodeled new: clojure.lang.Compiler.UnresolvedVarExpr"
                               else
-                                Clj.externalV "Java throw at line None"
+                                Clj.externalV "Java throw at line 43: call clojure.lang.Util/runtimeException"
           else
             do
               let condv11262 ← ((do
@@ -16647,7 +16647,7 @@ mutual
                                     pure (Value.bool ((!Clj.identicalV a0 a1))))
                                   let condb11249 ← Clj.asBool condv11248
                                   if condb11249 then
-                                    Clj.externalV "Java throw at line None"
+                                    Clj.externalV "Java throw at line 43: call clojure.lang.Util/runtimeException"
                                   else
                                     do
                                       let condv11246 ← (do
@@ -16655,7 +16655,7 @@ mutual
                                           let a0 ← (do
                                             let r ← (pure v)
                                             pure Value.nil)
-                                          let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/CONST_KEY")
+                                          let a1 ← (pure (Value.kw "const"))
                                           Clj.getV a0 a1)
                                         pure (Value.bool (Clj.truthy a0)))
                                       let condb11247 ← Clj.asBool condv11246
@@ -16663,7 +16663,7 @@ mutual
                                         do
                                           let a0 ← (pure (Value.kw "EXPRESSION"))
                                           let a1 ← (do
-                                            let a0 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/QUOTE")
+                                            let a0 ← (pure (Value.sym "quote"))
                                             let a1 ← (do
                                               let r ← (pure v)
                                               Clj.jfield r "root")
@@ -16696,7 +16696,7 @@ mutual
                                     if condb11253 then
                                       Clj.externalV "unmodeled new: clojure.lang.Compiler.UnresolvedVarExpr"
                                     else
-                                      Clj.externalV "Java throw at line None"
+                                      Clj.externalV "Java throw at line 43: call clojure.lang.Util/runtimeException"
               else
                 do
                   let o ← (do
@@ -16720,7 +16720,7 @@ mutual
                             pure (Value.bool ((!Clj.identicalV a0 a1))))
                           let condb11249 ← Clj.asBool condv11248
                           if condb11249 then
-                            Clj.externalV "Java throw at line None"
+                            Clj.externalV "Java throw at line 43: call clojure.lang.Util/runtimeException"
                           else
                             do
                               let condv11246 ← (do
@@ -16728,7 +16728,7 @@ mutual
                                   let a0 ← (do
                                     let r ← (pure v)
                                     pure Value.nil)
-                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.RT/CONST_KEY")
+                                  let a1 ← (pure (Value.kw "const"))
                                   Clj.getV a0 a1)
                                 pure (Value.bool (Clj.truthy a0)))
                               let condb11247 ← Clj.asBool condv11246
@@ -16736,7 +16736,7 @@ mutual
                                 do
                                   let a0 ← (pure (Value.kw "EXPRESSION"))
                                   let a1 ← (do
-                                    let a0 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler/QUOTE")
+                                    let a0 ← (pure (Value.sym "quote"))
                                     let a1 ← (do
                                       let r ← (pure v)
                                       Clj.jfield r "root")
@@ -16769,7 +16769,7 @@ mutual
                             if condb11253 then
                               Clj.externalV "unmodeled new: clojure.lang.Compiler.UnresolvedVarExpr"
                             else
-                              Clj.externalV "Java throw at line None"
+                              Clj.externalV "Java throw at line 43: call clojure.lang.Util/runtimeException"
   partial def Compiler_resolve (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
     if args.length != 1 then
       ARun.err (.arity "clojure.lang.Compiler/resolve" args.length)
@@ -17234,7 +17234,7 @@ mutual
           pure (Value.bool ((!Clj.identicalV a0 a1))))
         let condb11313 ← Clj.asBool condv11312
         if condb11313 then
-          Clj.externalV "Java throw at line None"
+          Clj.externalV "Java throw at line 20: new None"
         else
           do
             let mut map := (← (do

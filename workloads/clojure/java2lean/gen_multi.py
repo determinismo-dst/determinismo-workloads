@@ -292,6 +292,55 @@ class Multi:
                              "pure (Value.bool b)"])
         raise Unsupported(f"expression {op} at line {e.get('line')}")
 
+    def const_static_init(self, init):
+        """Translate a static field initializer that is a compile-time constant.
+
+        Only literal construction of symbols and keywords is folded; anything that needs the
+        runtime (vars, mutable collections, class loading) stays external.
+        """
+        if not init:
+            return None
+        op = init.get("op")
+        if op in ("cast", "paren"):
+            return self.const_static_init(init.get("expr"))
+        if op == "literal":
+            t, v = init.get("type"), init.get("value")
+            if t in ("int", "long"):
+                n = int(v)
+                return f"Value.long ({n})" if n < 0 else f"Value.long {n}"
+            if t == "java.lang.String":
+                return f'Value.str {lq(v)}'
+            if t == "<nulltype>":
+                return "Value.nil"
+            if t == "boolean":
+                return f"Value.bool {str(v).lower()}"
+            if t == "char":
+                return f"Value.long {ord(v)}"
+            return None
+        if op != "call" or init.get("kind") != "static":
+            return None
+        owner, name, args = init.get("owner"), init.get("name"), init.get("args", [])
+        def lit(i):
+            a = args[i] if i < len(args) else None
+            if a and a.get("op") == "literal" and a.get("type") == "java.lang.String":
+                return a.get("value")
+            return None
+        if owner == "clojure.lang.Symbol" and name == "intern":
+            if len(args) == 1 and lit(0) is not None:
+                return f'Value.sym {lq(lit(0))}'
+            if len(args) == 2 and lit(1) is not None:
+                ns, nm = lit(0), lit(1)
+                if ns is None:
+                    return f'Value.sym {lq(nm)}'
+                return f'Clj.symbolNew (some {lq(ns)}) {lq(nm)}'
+        if owner == "clojure.lang.Keyword" and name == "intern":
+            if len(args) == 1 and lit(0) is not None:
+                return f'Value.kw {lq(lit(0))}'
+            if len(args) == 2 and lit(1) is not None:
+                ns, nm = lit(0), lit(1)
+                return f'Value.kw {lq(nm if ns is None else ns + "/" + nm)}'
+        return None
+
     def static_field(self, owner, name):
         key = f"{owner}/{name}"
         if key == "clojure.lang.PersistentList/EMPTY":
@@ -439,6 +488,8 @@ class Multi:
             return 'pure (Value.str "java.lang.String")'
         if key == "clojure.lang.PersistentHashSet/EMPTY":
             return "pure (Value.setv [])"
+        if key == "clojure.lang.RT/CONST_KEY":
+            return 'pure (Value.kw "const")'
         if key == "clojure.lang.RT/T":
             return "pure (Value.bool true)"
         if key == "clojure.lang.RT/F":
@@ -473,6 +524,9 @@ class Multi:
                     v = int(init["value"])
                     lit = f"({v})" if v < 0 else str(v)
                     return f"pure (Value.long {lit})"
+                const = self.const_static_init(init)
+                if const is not None:
+                    return f"pure ({const})"
         self.externals.append(f"static field {key}")
         return f'Clj.externalV "unmodeled static field: {key}"'
 
@@ -1454,7 +1508,20 @@ class Multi:
             stmts = body.get("stmts", []) if body.get("op") == "block" else [body]
             return self.seq(stmts + rest, env, ci, ctor, fallthrough)
         if op == "throw":
-            msg = f'Clj.externalV "Java throw at line {s.get("line")}"'
+            expr = s.get("expr") or {}
+            desc = str(expr.get("op") or "?")
+            if expr.get("op") == "new":
+                desc += " " + str(expr.get("type"))
+            elif expr.get("op") == "call":
+                desc += f" {expr.get('owner')}/{expr.get('name')}"
+            elif expr.get("op") == "literal":
+                desc += " " + repr(expr.get("value"))
+            elif expr.get("op") == "invoke":
+                desc += f" {expr.get('name')}"
+            line = s.get("line")
+            if line is None:
+                line = ci.raw.get("line")
+            msg = f'Clj.externalV "Java throw at line {line}: {desc}"'
             if self.loop_depth > 0:
                 return do_block([f"let _ ← ({msg})"])
             return msg

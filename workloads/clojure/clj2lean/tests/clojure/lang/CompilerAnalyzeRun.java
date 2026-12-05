@@ -481,6 +481,8 @@ public final class CompilerAnalyzeRun {
         analyzeClass("monitor-exit-class", "(monitor-exit 1)");
         analyzeClass("throw-class", "(throw 1)");
         analyzeClass("try-class", "(try 1)");
+        analyzeClass("def-class", "(def x 1)");
+        analyzeClass("var-class", "(var my-macro)");
         analyzeClass("letfn-class", "(letfn* [f (fn* [] 42)] (f))");
         analyze("user-macro", "(my-macro 1)");
         resolveRow("resolve-class", "my-macro");

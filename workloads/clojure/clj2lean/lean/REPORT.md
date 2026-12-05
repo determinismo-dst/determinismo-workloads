@@ -24,7 +24,7 @@ proof modules.
 - `FnMethod.parse`, `FnMethod.emit`, `FnMethod.doEmit`, `FnMethod` getters;
 - `ObjExpr.compile`, `ObjExpr.ctorTypes`, class/field/method recording, and method-body
   assembly;
-- 85/85 analyzer/emit cases against the JVM, including the compiled class's class/field/method
+- 87/87 analyzer/emit cases against the JVM, including the compiled class's class/field/method
   visit sequence read back with ASM `ClassReader`.
 
 ### Code generation
@@ -35,11 +35,13 @@ proof modules.
   the translated analyzer's `FnExpr.constants`;
 - 64-bit long constants, JVM modified UTF-8 (NUL and emoji), and a modeled
   `DynamicClassLoader`;
-- 18/18 Lean-produced classes are loaded and invoked on the JVM.
+- 18/18 Lean-produced classes are loaded and invoked on the JVM;
+- the translated `PersistentArrayMap` valAt/containsKey/count methods agree with real Clojure on
+  11/11 cases.
 
 ### Proofs
 
-284 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+296 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -52,7 +54,7 @@ proof modules.
 | `Clj/BytecodeProofs.lean` | 21 class-file encoder laws |
 | `Clj/ConcurrentProofs.lean` | 14 thread-local binding and failed-read laws |
 | `Clj/DynamicClassLoader.lean` | 5 loader laws |
-| `Clj/ClojureProofs.lean` | 7 translated-Java method laws |
+| `Clj/ClojureProofs.lean` | 19 translated-Java method laws (MapEntry, PersistentList, PersistentArrayMap) |
 
 ## Replica defects found and fixed (not upstream Clojure bugs)
 
@@ -91,10 +93,11 @@ reader-macros: all 8 cases agree
 reader-io: all 7 cases agree
 reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
-compiler-analyze: all 85 cases agree
+compiler-analyze: all 87 cases agree
 compiler-state: all 10 checks agree
 bytecode: all 18 classes ran on the JVM
 runtime: all 54 cases agree
+map: all 11 cases agree
 classloader: loaded clj/lean/Probe bytes=479 classes=1
 ```
 

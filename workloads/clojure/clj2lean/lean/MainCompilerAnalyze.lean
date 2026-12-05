@@ -76,6 +76,12 @@ def main : IO Unit := do
   row "monitor-exit-class" (bindV (formOf "(monitor-exit 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "throw-class" (bindV (formOf "(throw 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "try-class" (bindV (formOf "(try 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
+  row "def-class" (bindV (formOf "(def x 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
+  row "var-class" (do
+    let _ ← Clj.ARun.addMacro "my-macro" (Value.long 42)
+    let f ← formOf "(var my-macro)"
+    let e ← analyze f
+    pure (Clj.classOfV e))
   row "letfn-class" (bindV (formOf "(letfn* [f (fn* [] 42)] (f))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "user-macro" (do
     let _ ← Clj.ARun.addMacro "my-macro" (Value.long 42)

@@ -233,6 +233,26 @@ def ARun.lookupVarV (sym : Value) : ARun Value := do
   | some v => pure v
   | none => pure .nil
 
+/-- `Compiler.lookupVar(sym, internNew)`: with `internNew` true, intern a fresh Var in the
+current namespace; otherwise return nil. -/
+def ARun.lookupVarVWith (sym internNew : Value) : ARun Value := do
+  let st ← get
+  let name := symNameV sym
+  let key := st.currentNSName ++ "/" ++ name
+  match wfind? st.world.vars key with
+  | some v => pure v
+  | none =>
+      let b ← Clj.asBool internNew
+      if b then do
+        let symv := match sym with
+          | .sym s => symbolNew none s
+          | _ => sym
+        let (ns, w1) ← Clj.namespaceFindOrCreate st.world (symbolNew none st.currentNSName)
+        let (v, w2) ← Clj.namespaceIntern w1 ns symv
+        set { st with world := w2 }
+        pure v
+      else pure .nil
+
 def ARun.nsGetMappingV (ns sym : Value) : ARun Value := do
   let st ← get
   let name := symNameV sym

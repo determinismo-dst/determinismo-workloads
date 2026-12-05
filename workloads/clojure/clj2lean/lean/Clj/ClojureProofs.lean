@@ -1,5 +1,7 @@
 import JavaGen
 import ListGen
+import MapGen
+import CompilerAnalyzeGen
 
 /-! Kernel-checked laws of mechanically translated **original Clojure** methods.
 
@@ -45,6 +47,83 @@ theorem persistentList_count_three
       (.jobj "clojure.lang.PersistentList" [("_count", .long 3)]) [] = .ok (.long 3) := by
   rfl
 
+/-- A concrete two-entry map, with the same shape `PersistentArrayMap` stores. -/
+def pamTest : Value :=
+  .jobj "clojure.lang.PersistentArrayMap"
+    [("array", .jarray [.str "a", .long 1, .str "b", .long 2]), ("_meta", .nil)]
+
+/-- Faithful dispatch for the `indexOf` virtual call used by `valAt`/`containsKey`. -/
+def pamIndexCall (this : Value) : Value → String → List Value → Run Value
+  | _, "indexOf", [k] => Clj.pamIndexOf this k
+  | _, _, _ => .error (.external "test dispatch")
+
+/-- Faithful dispatch for `valAt`: the one-argument overload delegates to the two-argument
+translated method, whose `indexOf` call uses `pamIndexCall`. -/
+def pamValAtCall (this : Value) : Value → String → List Value → Run Value
+  | _, "indexOf", [k] => Clj.pamIndexOf this k
+  | _, "valAt", [k, nf] => MapGen.PersistentArrayMap_valAt_2 (pamIndexCall this) this [k, nf]
+  | _, _, _ => .error (.external "test dispatch")
+
+theorem pamIndexOf_a : Clj.pamIndexOf pamTest (.str "a") = .ok (.long 0) := by
+  rfl
+
+theorem pamIndexOf_b : Clj.pamIndexOf pamTest (.str "b") = .ok (.long 2) := by
+  rfl
+
+theorem pamIndexOf_missing : Clj.pamIndexOf pamTest (.str "z") = .ok (.long (-1)) := by
+  rfl
+
+theorem persistentArrayMap_count_two :
+    MapGen.PersistentArrayMap_count (pamIndexCall pamTest) pamTest [] = .ok (.long 2) := by
+  rfl
+
+theorem persistentArrayMap_valAt_hit :
+    MapGen.PersistentArrayMap_valAt_1 (pamValAtCall pamTest) pamTest [.str "a"] =
+      .ok (.long 1) := by
+  rfl
+
+theorem persistentArrayMap_valAt_second :
+    MapGen.PersistentArrayMap_valAt_2 (pamIndexCall pamTest) pamTest [.str "b", .long 99] =
+      .ok (.long 2) := by
+  rfl
+
+theorem persistentArrayMap_valAt_miss :
+    MapGen.PersistentArrayMap_valAt_2 (pamIndexCall pamTest) pamTest [.str "z", .long 99] =
+      .ok (.long 99) := by
+  rfl
+
+theorem persistentArrayMap_contains_hit :
+    MapGen.PersistentArrayMap_containsKey (pamIndexCall pamTest) pamTest [.str "b"] =
+      .ok (.bool true) := by
+  rfl
+
+theorem persistentArrayMap_contains_miss :
+    MapGen.PersistentArrayMap_containsKey (pamIndexCall pamTest) pamTest [.str "z"] =
+      .ok (.bool false) := by
+  rfl
+
+theorem theVarExpr_new_var (call : Value → String → List Value → ARun Value) (v : Value) :
+    ARun.run (do
+      let e ← CompilerAnalyzeGen.TheVarExpr_new call [v]
+      Clj.jfield e "var") = .ok v := by
+  rfl
+
+theorem defExpr_init_provided (call : Value → String → List Value → ARun Value)
+    (src l c v init m dyn : Value) :
+    ARun.run (do
+      let e ← CompilerAnalyzeGen.DefExpr_new call
+        [src, l, c, v, init, m, Value.bool true, dyn]
+      Clj.jfield e "initProvided") = .ok (.bool true) := by
+  rfl
+
+theorem defExpr_init_absent (call : Value → String → List Value → ARun Value)
+    (src l c v init m dyn : Value) :
+    ARun.run (do
+      let e ← CompilerAnalyzeGen.DefExpr_new call
+        [src, l, c, v, init, m, Value.bool false, dyn]
+      Clj.jfield e "initProvided") = .ok (.bool false) := by
+  rfl
+
 #print axioms mapEntry_key_create
 #print axioms mapEntry_val_create
 #print axioms mapEntry_key_field
@@ -52,5 +131,17 @@ theorem persistentList_count_three
 #print axioms mapEntry_create_arity
 #print axioms persistentList_count_field
 #print axioms persistentList_count_three
+#print axioms pamIndexOf_a
+#print axioms pamIndexOf_b
+#print axioms pamIndexOf_missing
+#print axioms persistentArrayMap_count_two
+#print axioms persistentArrayMap_valAt_hit
+#print axioms persistentArrayMap_valAt_second
+#print axioms persistentArrayMap_valAt_miss
+#print axioms persistentArrayMap_contains_hit
+#print axioms persistentArrayMap_contains_miss
+#print axioms theVarExpr_new_var
+#print axioms defExpr_init_provided
+#print axioms defExpr_init_absent
 
 end Clj

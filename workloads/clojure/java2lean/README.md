@@ -168,7 +168,8 @@ matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEn
 `tests/runtime_diff.py` checks 54 core operations against the JVM (54/54), and
 `Clj/RealWorldProofs.lean`/`Clj/RuntimeProofs.lean` prove 165 corresponding laws, and
 `Clj/ConcurrentProofs.lean` adds 14 thread-local binding and failed-read laws for the real
-multi-threaded/faulty environment. The class-file
+multi-threaded/faulty environment; `Clj/ClojureProofs.lean` now also proves the translated
+`PersistentArrayMap` valAt/containsKey/count methods (9 laws). The class-file
 encoder now emits 64-bit long constants and JVM modified UTF-8, exercised by twelve JVM-loaded
 classes (18/18), five produced end-to-end through the translated analyzer, one a real
 identity-function method body invoked with an argument, one assembled from the translated

@@ -39,7 +39,7 @@ translated code and the same cases on real Clojure and compares them.
   analyzed AST through `ExprEval`'s explicit `LocalBinding` frames; `macroexpand1`/`macroexpand`
   (special forms), monitor/throw parsers, `ObjExpr.compile`/`ctorTypes`, `FnMethod.doEmit`/`emit`,
   `LetFnExpr` and `TryExpr` catches, and the first `emit` methods (recorded ASM calls) bring the
-  analyzer differential to 85/85 against the JVM; a real
+  analyzer differential to 87/87 against the JVM; a real
   class-file encoder assembles and runs nil/long/string methods on the JVM (3/3).
 - The runtime model was corrected to real JVM behavior, not documented divergences: strings are
   UTF-16 code-unit sequences (`(count "😀")` = 2), string seqs yield `Character` objects, vector
@@ -56,7 +56,7 @@ translated code and the same cases on real Clojure and compares them.
   and a class with the recorded `__meta` field plus constructor/`meta`/`withMeta`/`<clinit>`
   methods assembled from the per-method call streams recorded by `ObjExpr.compile`, cached by
   the modeled `DynamicClassLoader`. The analyzer differential also compares the compiled class's
-  class/field/method visit sequence with the JVM's ClassReader (85/85).
+  class/field/method visit sequence with the JVM's ClassReader (87/87).
 - Environment laws are checked separately: dynamic Var bindings are thread-local (push/pop on one
   thread leaves other threads and shared roots untouched; killed threads drop only their own
   bindings), and a failed reader I/O returns the stream unchanged so no partially consumed form

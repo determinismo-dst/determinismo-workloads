@@ -68,7 +68,7 @@ def jobj (cls : String) (fields : List (String × Value)) : Value := .jobj cls f
 def jfield (o : Value) (name : String) : Run Value :=
   match o with
   | .jobj _ fs => pure (((fs.find? (fun (n, _) => n == name)).map (fun (_, v) => v)).getD Value.nil)
-  | _ => .error (.type "field access on a non-object")
+  | o => .error (.type s!"field access on a non-object: {name} {repr o}")
 
 def jget? (o : Value) (name : String) : Option Value :=
   match o with
@@ -643,18 +643,16 @@ def vectorIndex (v i : Value) (default : Option Value) : Run Value :=
 def vectorNthV (v i : Value) : Run Value := vectorIndex v i none
 def vectorNthD (v i default : Value) : Run Value := vectorIndex v i (some default)
 
-partial def pamIndexOf (m key : Value) : Run Value :=
+def pamIndexOf (m key : Value) : Run Value :=
   match m with
   | .jobj _ fs =>
       match fs.find? (fun (n, _) => n == "array") with
       | some (_, .jarray xs) =>
-          let rec go (i : Nat) : Run Value :=
-            if i >= xs.length then pure (.long (-1))
-            else do
-              let k := xs.getD i Value.nil
-              let b ← pure (equiv k key)
-              if b then pure (.long i) else go (i + 2)
-          go 0
+          let rec go : Nat → List Value → Run Value
+            | i, k :: _v :: rest =>
+                if equiv k key then pure (.long i) else go (i + 2) rest
+            | _, _ => pure (.long (-1))
+          go 0 xs
       | _ => .error (.type "PersistentArrayMap without array")
   | _ => .error (.type "PersistentArrayMap indexOf")
 

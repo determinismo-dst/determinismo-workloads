@@ -94,7 +94,10 @@ SUITE = {
     "clojure.lang.Compiler.TryExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.LetFnExpr": {"<init>/2", "emit/3"},
     "clojure.lang.Compiler.TryExpr.CatchClause": {"<init>/3"},
-    "clojure.lang.Compiler.DefExpr": {"<init>/8", "emit/3"},
+    "clojure.lang.Compiler.DefExpr": {"<init>/8", "emit/3", "eval/0", "hasJavaClass/0", "getJavaClass/0"},
+    "clojure.lang.Compiler.DefExpr.Parser": {"<init>/0", "parse/2"},
+    "clojure.lang.Compiler.TheVarExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
+    "clojure.lang.Compiler.TheVarExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.LetFnExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.ThrowExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.BodyExpr.Parser": {"<init>/0", "parse/2"},
@@ -296,7 +299,6 @@ class Multi:
         if key.startswith("clojure.lang.Compiler.C/"):
             return f'pure (Value.kw {lq(name)})'
         if key in ("clojure.lang.Compiler/KEYWORD_CALLSITES", "clojure.lang.Compiler/PROTOCOL_CALLSITES",
-                   "clojure.lang.Compiler/SOURCE",
                    "clojure.lang.Compiler/KEYWORDS", "clojure.lang.Compiler/VARS",
                    "clojure.lang.Compiler/CONSTANTS", "clojure.lang.Compiler/CONSTANT_IDS",
                    "clojure.lang.Compiler/NO_RECUR"):
@@ -355,10 +357,8 @@ class Multi:
                     "deftype*", "case*", "letfn*", "recur"]
             pairs = ", ".join(f'(Value.sym {lq(x)}, Value.nil)' for x in syms)
             return f'pure (Value.mapv [{pairs}])'
-        if key == "clojure.lang.Compiler/LINE":
-            return 'pure (Value.kw "line")'
-        if key == "clojure.lang.Compiler/COLUMN":
-            return 'pure (Value.kw "column")'
+        if key in ("clojure.lang.Compiler/LINE", "clojure.lang.Compiler/COLUMN"):
+            return 'pure (Value.jobj "clojure.lang.Var" [("root", Value.long 0)])'
         if key == "clojure.lang.Compiler/NS":
             return 'pure (Value.sym "ns")'
         if key == "clojure.lang.Compiler/IN_NS":
@@ -396,20 +396,27 @@ class Multi:
         if key in ("clojure.lang.Compiler/LINE_BEFORE", "clojure.lang.Compiler/LINE_AFTER",
                    "clojure.lang.Compiler/COLUMN_BEFORE", "clojure.lang.Compiler/COLUMN_AFTER"):
             return "pure (Value.long 0)"
-        if key in ("clojure.lang.Compiler/SOURCE", "clojure.lang.Compiler/SOURCE_PATH"):
-            return "pure Value.nil"
+        if key == "clojure.lang.Compiler/SOURCE":
+            return 'pure (Value.jobj "clojure.lang.Var" [("root", Value.str "NO_SOURCE_FILE")])'
+        if key == "clojure.lang.Compiler/SOURCE_PATH":
+            return 'pure (Value.jobj "clojure.lang.Var" [("root", Value.str "NO_SOURCE_PATH")])' 
         if key == "clojure.lang.Compiler/COMPILE_FILES":
             return "pure (Value.bool false)"
+        if key in ("clojure.lang.Compiler/dynamicKey", "clojure.lang.Compiler/arglistsKey"):
+            return "pure (Value.kw " + ('"dynamic"' if key.endswith('dynamicKey') else '"arglists"') + ")"
         if key == "clojure.lang.Compiler/LOOP_LABEL":
             return "pure Value.nil"
         if key == "clojure.lang.Compiler/EXCEPTION_TYPES":
             return 'pure (Value.jarray [])'
         if key == "clojure.lang.Compiler/MAX_POSITIONAL_ARITY":
             return "pure (Value.long 20)"
-        if key == "clojure.lang.RT/LINE_KEY":
-            return 'pure (Value.kw "line")'
-        if key == "clojure.lang.RT/COLUMN_KEY":
-            return 'pure (Value.kw "column")'
+        if key in ("clojure.lang.RT/LINE_KEY", "clojure.lang.RT/COLUMN_KEY",
+                   "clojure.lang.RT/FILE_KEY", "clojure.lang.RT/DOC_KEY",
+                   "clojure.lang.RT/DECLARED_KEY"):
+            name = key.split("/")[-1]
+            kw = {"LINE_KEY": "line", "COLUMN_KEY": "column", "FILE_KEY": "file",
+                  "DOC_KEY": "doc", "DECLARED_KEY": "declared"}[name]
+            return f'pure (Value.kw "{kw}")'
         if key == "clojure.lang.Symbol/class":
             return 'pure (Value.str "clojure.lang.Symbol")'
         if key == "clojure.lang.Keyword/class":
@@ -497,7 +504,7 @@ class Multi:
             return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "lookupVar":
             binds, names = self.bind_args(args, env, ci)
-            return do_block(binds + [f"Clj.ARun.lookupVarV {names[0]}"])
+            return do_block(binds + [f"Clj.ARun.lookupVarVWith {names[0]} {names[1]}"])
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "checkSpecs":
             return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "registerLocal":
@@ -564,9 +571,13 @@ class Multi:
             return do_block(binds + ['pure (Value.str "")'])
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "classWriter":
             return 'pure (Value.jobj "clojure.asm.ClassWriter" [])'
-        if kind == "static" and owner == "clojure.lang.Compiler" and name in ("addAnnotation", "writeClassFile"):
+        if kind == "static" and owner == "clojure.lang.Compiler" and name in (
+                "addAnnotation", "writeClassFile", "registerVar"):
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + ["pure Value.nil"])
+        if kind == "static" and owner == "clojure.lang.Compiler" and name == "elideMeta":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"pure {names[0]}"])
         if kind in ("virtual", "interface") and owner in (
                 "clojure.asm.ClassVisitor", "clojure.asm.ClassWriter"):
             binds, names = self.bind_args(args, env, ci)
@@ -579,6 +590,8 @@ class Multi:
             if name == "visitEnd":
                 return do_block(binds + ['let _ ← Clj.ARun.classVisitEnd',
                                          'pure ()'])
+            if name == "visitSource":
+                return do_block(binds + ['pure ()'])
             if name == "toByteArray":
                 return do_block(binds + ['let _ ← Clj.ARun.asmInvoke "classToByteArray" []',
                                          'pure (Value.str "BYTES")'])
@@ -637,6 +650,8 @@ class Multi:
                 return do_block(binds + [
                     f"match {names[0]} with",
                     '  | .sym "quote" => ConstantExprParser_new call []',
+                    '  | .sym "def" => DefExprParser_new call []',
+                    '  | .sym "var" => TheVarExprParser_new call []',
                     '  | .sym "do" => BodyExprParser_new call []',
                     '  | .sym "let*" => LetExprParser_new call []',
                     '  | .sym "loop*" => LetExprParser_new call []',
@@ -670,8 +685,10 @@ class Multi:
             if name == "deref" and len(args) == 0 and fld == "CONSTANTS":
                 return "Clj.ARun.getConstants"
             if name == "deref" and len(args) == 0 and fld in (
-                    "SOURCE", "SOURCE_PATH", "LINE_BEFORE", "LINE_AFTER",
-                    "COLUMN_BEFORE", "COLUMN_AFTER", "COMPILE_FILES"):
+                    "SOURCE", "SOURCE_PATH", "LINE", "COLUMN"):
+                return do_block([f"let r ← ({target})", 'Clj.jfield r "root"'])
+            if name == "deref" and len(args) == 0 and fld in (
+                    "LINE_BEFORE", "LINE_AFTER", "COLUMN_BEFORE", "COLUMN_AFTER", "COMPILE_FILES"):
                 return target
             if name == "deref" and len(args) == 0 and self.class_info(owner) is None \
                and self.class_info((e.get("recv") or {}).get("type", "")) is None:
@@ -720,11 +737,12 @@ class Multi:
             if owner == "java.util.HashMap" and name == "get" and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.getV r {names[0]}"])
-            if name == "endsWith" and len(args) == 1:
+            if name in ("startsWith", "endsWith") and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
+                op = "startsWith" if name == "startsWith" else "endsWith"
                 return do_block([f"let r ← ({target})"] + binds + [
                     "let s := Clj.valueString r", f"let t := Clj.valueString {names[0]}",
-                    "pure (Value.bool (s.endsWith t))"])
+                    f"pure (Value.bool (s.{op} t))"])
             if owner == "clojure.asm.Type" and name == "getOpcode" and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [
@@ -1595,7 +1613,7 @@ class Multi:
         ns = self.ns
         lines = [f"import {ns}", "import Clj.Reader", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
                  "def bindV (r : ARun Value) (f : Value → ARun Value) : ARun Value := r >>= f", "",
                  "def valOf (r : ARun Value) : Value := match ARun.run r with",
                  "  | .ok v => v", "  | .error _ => Value.nil", "",
@@ -1658,6 +1676,12 @@ class Multi:
                  '  row "monitor-exit-class" (bindV (formOf "(monitor-exit 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "throw-class" (bindV (formOf "(throw 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "try-class" (bindV (formOf "(try 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "def-class" (bindV (formOf "(def x 1)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "var-class" (do',
+                 '    let _ ← Clj.ARun.addMacro "my-macro" (Value.long 42)',
+                 '    let f ← formOf "(var my-macro)"',
+                 '    let e ← analyze f',
+                 '    pure (Clj.classOfV e))',
                  '  row "letfn-class" (bindV (formOf "(letfn* [f (fn* [] 42)] (f))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "user-macro" (do',
                  '    let _ ← Clj.ARun.addMacro "my-macro" (Value.long 42)',
@@ -1890,7 +1914,7 @@ class Multi:
         ns = self.ns
         lines = [f"import {ns}", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
                  "def valOf (r : Run Value) : Value := match r with",
@@ -1941,7 +1965,7 @@ class Multi:
         ns = self.ns
         lines = [f"import {ns}", "import SymbolGen", "import Clj.Render", "", "open Clj", "",
                  "def run1 (r : Run Value) : String := match r with",
-                 '  | .ok v => render v', '  | .error _ => "ERR"', "",
+                 '  | .ok v => render v', '  | .error e => "ERR " ++ (repr e).pretty', "",
                  "def bindV (r : Run Value) (f : Value → Run Value) : Run Value := match r with",
                  "  | .ok v => f v", "  | .error e => .error e", "",
                  "def row (label : String) (r : Run Value) : IO Unit :=",

@@ -606,6 +606,65 @@ theorem setCellsGo_high (a : Array Cell) (off : Nat) (cs : List Cell) (j : Nat)
       rcases hj with h | h <;> omega
     simp [hne]
 
+/-- A write range that does not overlap `[j, j+n)` leaves that extraction unchanged. -/
+theorem setCellsGo_extract_frame (a : Array Cell) (off : Nat) (cs : List Cell) (j n : Nat)
+    (hj : j + n ≤ off ∨ off + cs.length ≤ j) :
+    (Cpp.setCellsGo a off cs).extract j (j + n) = a.extract j (j + n) := by
+  apply Array.toList_inj.mp
+  rw [Array.toList_extract, Array.toList_extract, List.extract_eq_take_drop,
+    List.extract_eq_take_drop, show j + n - j = n by omega]
+  apply List.ext_getElem?
+  intro i
+  rw [List.getElem?_take, List.getElem?_take, List.getElem?_drop, List.getElem?_drop]
+  by_cases hi : i < n
+  · rw [if_pos hi, if_pos hi, Array.getElem?_toList, Array.getElem?_toList]
+    rcases hj with hj | hj
+    · rw [setCellsGo_low _ _ _ _ (by omega)]
+    · rw [setCellsGo_high _ _ _ _ (Or.inr (by omega))]
+  · rw [if_neg hi, if_neg hi]
+
+/-- Two worlds with the same block at an address and the same extracted bytes give the same pure
+load. -/
+theorem loadOpt_extract_congr (w w' : World) (b off : Nat) (bl bl' : Block) (t : Ty)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hbl' : w'.mem[b]? = some bl')
+    (hlive : bl.live = true) (hlive' : bl'.live = true)
+    (hbound : off + t.size ≤ bl.cells.size) (hbound' : off + t.size ≤ bl'.cells.size)
+    (hext : bl'.cells.extract off (off + t.size) = bl.cells.extract off (off + t.size)) :
+    loadOpt w' (.ptr b (off : Int)) t = loadOpt w (.ptr b (off : Int)) t := by
+  simp only [loadOpt, Int.toNat_natCast]
+  rw [dif_neg hb, dif_neg hb]
+  rw [hbl', hbl]
+  dsimp only
+  rw [dif_neg (by simp [hlive']), dif_neg (by omega : ¬ ((off : Int) < 0 ∨ off + t.size > bl'.cells.size))]
+  rw [dif_neg (by simp [hlive]), dif_neg (by omega : ¬ ((off : Int) < 0 ∨ off + t.size > bl.cells.size))]
+  rw [hext]
+
+/-- A fragment-pointer store in the same block leaves a disjoint load unchanged. -/
+theorem loadOpt_store_ptr_frags_frame_same (w : World) (b off : Nat) (bl : Block) (v : Val)
+    (qoff : Nat) (t : Ty)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hoff : 0 ≤ (off : Int)) (hbound : off + 8 ≤ bl.cells.size)
+    (hv : (match v with | .ptr 0 _ => False | .int _ => False | _ => True))
+    (hqbound : qoff + t.size ≤ bl.cells.size)
+    (hdisj : qoff + t.size ≤ off ∨ off + 8 ≤ qoff) :
+    loadOpt (Eval (Cpp.store (.ptr b (off : Int)) .ptr v) w).2 (.ptr b (qoff : Int)) t =
+      loadOpt w (.ptr b (qoff : Int)) t := by
+  rw [eval_store_ptr_frags w b off bl v hb hbl hlive hoff hbound hv]
+  have hlt : b < w.mem.size := by
+    rcases Array.getElem?_eq_some_iff.mp hbl with ⟨h, _⟩; exact h
+  change loadOpt
+    { w with mem := w.mem.set! b ({ bl with cells := Cpp.setCellsGo bl.cells off ((List.range 8).map fun i => Cell.frag v i 8) } : Block) }
+    (.ptr b (qoff : Int)) t = loadOpt w (.ptr b (qoff : Int)) t
+  refine loadOpt_extract_congr w
+    { w with mem := w.mem.set! b ({ bl with cells := Cpp.setCellsGo bl.cells off ((List.range 8).map fun i => Cell.frag v i 8) } : Block) }
+    b qoff bl ({ bl with cells := Cpp.setCellsGo bl.cells off ((List.range 8).map fun i => Cell.frag v i 8) } : Block) t
+    hb hbl ?_ hlive ?_ hqbound ?_ ?_
+  · rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+    simp [hlt]
+  · simp [hlive]
+  · simpa [setCellsGo_size] using hqbound
+  · simpa using setCellsGo_extract_frame bl.cells off _ qoff t.size (by simpa using hdisj)
+
 /-- A pure load at a pointer depends only on its block's entry. -/
 theorem loadOpt_ptr_congr (w w' : World) (b : Nat) (off : Int) (t : Ty)
     (h : w'.mem[b]? = w.mem[b]?) : loadOpt w' (.ptr b off) t = loadOpt w (.ptr b off) t := by
@@ -669,5 +728,8 @@ theorem store_ptr_frags_ptrLive (w : World) (b off : Nat) (bl : Block) (v q : Va
 #print axioms setCellsGo_high
 #print axioms alloc_ptrLive
 #print axioms store_ptr_frags_ptrLive
+#print axioms setCellsGo_extract_frame
+#print axioms loadOpt_extract_congr
+#print axioms loadOpt_store_ptr_frags_frame_same
 
 end Diff

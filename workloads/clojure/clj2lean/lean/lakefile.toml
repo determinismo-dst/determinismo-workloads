@@ -1,6 +1,6 @@
 name = "clj2lean"
 version = "0.1.0"
-defaultTargets = ["total-model", "set-model", "java-model", "util-model", "symbol-model", "keyword-model", "list-model", "map-model", "vector-model", "var-model", "world-model"]
+defaultTargets = ["total-model", "set-model", "java-model", "util-model", "symbol-model", "keyword-model", "list-model", "map-model", "vector-model", "var-model", "world-model", "reader-model"]
 
 [[lean_lib]]
 name = "Clj"
@@ -78,3 +78,7 @@ root = "MainVar"
 [[lean_exe]]
 name = "world-model"
 root = "MainWorld"
+
+[[lean_exe]]
+name = "reader-model"
+root = "MainReader"

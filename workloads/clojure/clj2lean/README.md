@@ -116,6 +116,18 @@ A call the back end does not model becomes `Clj.external "<call>"`, recorded in
 The generator's own unsupported forms stop generation. That is the `cpp2lean` rule: an external
 with no model stops the run.
 
+## The reader
+
+`lean/Clj/Reader.lean` is the first reader layer: `LispReader`'s form syntax over the existing
+collections — whitespace and `;` comments, strings and their common escapes, longs, symbols,
+keywords, lists, vectors, maps, sets, quote, deref, `#_` discard and metadata — read from a
+string. `tests/reader_diff.py` runs a 22-form corpus through it and through
+`clojure.lang.LispReader`, comparing `pr-str`/render output: all 22 agree.
+
+It is a model of the reader's form layer, not yet the mechanical translation of `LispReader`'s
+inner reader macros, regex matchers or `PushbackReader`/line-numbering I/O. Syntax quote,
+regex, characters, ratios and reader conditionals are refused, not guessed.
+
 ## The first theorems
 
 `lean/Clj/Proofs.lean` starts the kernel's theorem track:

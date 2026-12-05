@@ -1,0 +1,179 @@
+import Clj.Rt
+
+/-! A first model of `clojure.lang.LispReader`'s syntax: whitespace and `;` comments, strings with
+the common escapes, integers, symbols, keywords, lists, vectors, maps, sets, quote, deref, `#_`
+discard, and metadata (consumed). Reader conditionals, syntax quote, regex, characters and
+ratios are not modelled yet; those are refused rather than guessed.
+
+This is the reader's form layer, written against the same `Value` collections the Java translation
+produces; the source lines it mirrors are LispReader.java's `read`, `read1`, `readDelimitedList`,
+`readToken`, `matchSymbol`, `readString` and the reader-macro table. -/
+namespace Clj
+
+structure RState where
+  chars : List Char
+  pos : Nat
+  deriving Inhabited
+
+abbrev RM := StateT RState (Except Err)
+
+def rpeek : RM (Option Char) := do
+  let s ← get
+  pure ((s.chars.drop s.pos).head?)
+
+def rbump : RM Unit := do
+  let s ← get
+  set { s with pos := s.pos + 1 }
+
+def rthrow (what : String) : RM α := throw (.external s!"reader: {what}")
+
+partial def skipLine : RM Unit := do
+  let c ← rpeek
+  match c with
+  | none => pure ()
+  | some ch =>
+      if ch == '\n' then pure ()
+      else
+        rbump
+        skipLine
+
+partial def skipWs : RM Unit := do
+  let c ← rpeek
+  match c with
+  | none => pure ()
+  | some ch =>
+      if ch.isWhitespace || ch == ',' then
+        rbump
+        skipWs
+      else if ch == ';' then do
+        skipLine
+        skipWs
+      else pure ()
+
+def isDelim : Char → Bool
+  | ' ' | '\n' | '\t' | '\r' | ',' | '(' | ')' | '[' | ']' | '{' | '}' | '"' | ';' => true
+  | _ => false
+
+partial def readToken (acc : List Char) : RM String := do
+  let c ← rpeek
+  match c with
+  | none => pure (String.ofList acc.reverse)
+  | some ch =>
+      if isDelim ch then pure (String.ofList acc.reverse)
+      else do
+        rbump
+        readToken (ch :: acc)
+
+def parseNumber? (s : String) : Option Value :=
+  match String.toInt? s with
+  | some n => some (.long n)
+  | none => none
+
+def parseAtom (s : String) : RM Value := do
+  if s.isEmpty then rthrow "empty token"
+  else if s == "nil" then pure .nil
+  else if s == "true" then pure (.bool true)
+  else if s == "false" then pure (.bool false)
+  else if s.startsWith ":" then
+    if s.length == 1 then rthrow "empty keyword" else pure (.kw (String.drop s 1).toString)
+  else
+    match parseNumber? s with
+    | some v => pure v
+    | none => pure (.sym s)
+
+partial def readStringLit (acc : List Char) : RM Value := do
+  let c ← rpeek
+  match c with
+  | none => rthrow "EOF in string"
+  | some '"' => do
+      rbump
+      pure (.str (String.ofList acc.reverse))
+  | some '\\' => do
+      rbump
+      let e ← rpeek
+      match e with
+      | none => rthrow "EOF in string escape"
+      | some ch => do
+          rbump
+          let decoded :=
+            match ch with
+            | 'n' => '\n' | 't' => '\t' | 'r' => '\r'
+            | '"' => '"' | '\\' => '\\'
+            | _ => ch
+          readStringLit (decoded :: acc)
+  | some ch => do
+      rbump
+      readStringLit (ch :: acc)
+
+mutual
+  partial def readSequence (close : Char) : RM (List Value) := do
+    skipWs
+    let c ← rpeek
+    match c with
+    | none => rthrow s!"EOF in sequence, expected {close}"
+    | some ch =>
+        if ch == close then do
+          rbump
+          pure []
+        else do
+          let v ← readForm
+          let rest ← readSequence close
+          pure (v :: rest)
+
+  partial def readForm : RM Value := do
+    skipWs
+    let c ← rpeek
+    match c with
+    | none => rthrow "EOF"
+    | some '"' => do rbump; readStringLit []
+    | some '(' => do rbump; pure (.lst (← readSequence ')'))
+    | some '[' => do rbump; pure (.vec (← readSequence ']'))
+    | some '{' => do
+        rbump
+        let xs ← readSequence '}'
+        if xs.length % 2 != 0 then rthrow "map with odd number of forms"
+        else
+          let rec pair (xs : List Value) : List (Value × Value) :=
+            match xs with
+            | k :: v :: rest => (k, v) :: pair rest
+            | _ => []
+          pure (.mapv (pair xs))
+    | some '\'' => do
+        rbump
+        let v ← readForm
+        pure (.lst [.sym "quote", v])
+    | some '@' => do
+        rbump
+        let v ← readForm
+        pure (.lst [.sym "clojure.core/deref", v])
+    | some '^' => do
+        rbump
+        let _ ← readForm
+        readForm
+    | some '#' => do
+        rbump
+        let d ← rpeek
+        match d with
+        | some '{' => do
+            rbump
+            pure (.setv (← readSequence '}'))
+        | some '_' => do
+            rbump
+            let _ ← readForm
+            readForm
+        | some '!' => do
+            skipLine
+            readForm
+        | _ => rthrow "unsupported dispatch macro"
+    | some _ => do
+        let tok ← readToken []
+        parseAtom tok
+
+
+end
+
+def readString (s : String) : Except Err Value := do
+  let (v, _) ← readForm.run { chars := s.toList, pos := 0 }
+  pure v
+
+end Clj

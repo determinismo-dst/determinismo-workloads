@@ -1,3 +1,4 @@
 tool/classes/
+tests/classes/
 lean/.lake/
 __pycache__/

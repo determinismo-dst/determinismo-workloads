@@ -29,3 +29,4 @@ python3 tests/diff.py --lean lean/.lake/build/bin/total-model \
   --client examples/total.clj --cases tests/cases.edn
 python3 tests/diff.py --lean lean/.lake/build/bin/set-model \
   --client examples/set_slice.clj --cases tests/cases_set.edn
+python3 tests/reader_diff.py

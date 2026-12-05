@@ -56,6 +56,11 @@ translated code and the same cases on real Clojure and compares them.
   and a class assembled from the translated `ObjExpr.compile` class structure. The analyzer
   differential also compares the compiled class's class/field/method visit sequence with the
   JVM's ClassReader (85/85).
+- Environment laws are checked separately: dynamic Var bindings are thread-local (push/pop on one
+  thread leaves other threads and shared roots untouched; killed threads drop only their own
+  bindings), and a failed reader I/O returns the stream unchanged so no partially consumed form
+  is observed. These are the multi-thread and I/O-fault analogues of the single-thread laws, in
+  `Clj/ConcurrentProofs.lean`.
 - The first reader layer (`Clj/Reader.lean`) reads a 32-form corpus (strings, longs, symbols,
   keywords, lists, vectors, maps, sets, quote, deref, comments/discard) and agrees with
   `clojure.lang.LispReader` on all 22; syntax quote, regex, characters and I/O are not modelled

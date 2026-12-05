@@ -8,6 +8,7 @@ import Clj.LanguageProofs
 import Clj.SemanticProofs
 import Clj.RealWorldProofs
 import Clj.BytecodeProofs
+import Clj.ConcurrentProofs
 import Clj.RuntimeProofs
 import Clj.Reader
 import Clj.ReaderIO

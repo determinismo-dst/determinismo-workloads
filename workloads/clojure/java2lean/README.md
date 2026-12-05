@@ -166,7 +166,9 @@ AST with local frames. A first real-bytecode path is `Clj/Bytecode.lean`: it emi
 matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEntry`/
 `PersistentArrayMap`, dynamic-binding push/pop, and exact Clojure `hash`/`hasheq` values;
 `tests/runtime_diff.py` checks 54 core operations against the JVM (54/54), and
-`Clj/RealWorldProofs.lean`/`Clj/RuntimeProofs.lean` prove 165 corresponding laws. The class-file
+`Clj/RealWorldProofs.lean`/`Clj/RuntimeProofs.lean` prove 165 corresponding laws, and
+`Clj/ConcurrentProofs.lean` adds 14 thread-local binding and failed-read laws for the real
+multi-threaded/faulty environment. The class-file
 encoder now emits 64-bit long constants and JVM modified UTF-8, exercised by twelve JVM-loaded
 classes (14/14), five produced end-to-end through the translated analyzer, one a real
 identity-function method body invoked with an argument, one assembled from the translated

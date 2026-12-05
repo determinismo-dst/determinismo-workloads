@@ -162,3 +162,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.RuntimeProps.c20_virtual_variant
 #print axioms ClangRepl.RuntimeProps.c20_static_local_variant
 #print axioms Diff.buildNodes_singleton_general
+#print axioms ClangRepl.RuntimeProps.c23_thread_survives_undo
+#print axioms ClangRepl.RuntimeProps.c23_same_address
+#print axioms ClangRepl.RuntimeProps.c23_reuse_swaps_running_code

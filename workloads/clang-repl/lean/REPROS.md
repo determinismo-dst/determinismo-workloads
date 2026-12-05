@@ -108,6 +108,24 @@ next PTU is at `g=0x10ac4c000` (exit 0, because `g` is harmless). Control withou
 and prints `(int) 1`.
 
 
+- [ ] **C23: `%undo` reuses a PTU's code address under a live JIT-started thread**
+  A detached pthread spins in `spin` (JIT code). `%undo` removes `spin`'s PTU, but the thread keeps
+  running; the next PTU places `g` at the same code address. The thread then executes `g` and
+  SIGSEGVs returning into overwritten code (139); the control, with no `%undo`, has the two
+  functions at different addresses and exits 0. Observed in one run: `spin=0x1092bc000`,
+  `g=0x1092bc000`, then crash.
+
+```
+extern "C" int dprintf(int, const char *, ...); extern "C" int usleep(unsigned int); extern "C" int pthread_create(unsigned long *, const void *, void *(*)(void *), void *); void *spin(void *){ dprintf(2, "spin=%p\n", (void*)spin); for(;;){ dprintf(2, "A\n"); usleep(30000); } } unsigned long tid; pthread_create(&tid, 0, spin, 0); usleep(100000);
+%undo
+extern "C" int dprintf(int, const char *, ...); extern "C" int usleep(unsigned int); void g(){ dprintf(2, "g=%p\n", (void*)g); usleep(30000); } g();
+usleep(100000);
+1
+```
+
+Seen: `g=` printed at `spin`'s address, then SIGSEGV (exit -11/139). Expected: the running thread
+is stopped or its PTU kept alive, so the new PTU cannot replace its code.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -266,4 +266,46 @@ theorem c22_reuse_user_code_ok (a : Atexit) (h : a.regs = [.handler]) :
     a.teardown = .ok := by
   simp [Atexit.teardown, h]
 
+/-! ## C23: `Undo` reuses a PTU's code under a thread the JIT started -/
+
+/-- Which function sits at the address a thread is executing. -/
+inductive LiveCode where
+  | spin
+  | g
+  deriving Repr, DecidableEq
+
+/-- A JIT-started thread, the address of its spinning function and the address of the slot its
+program counter is at. `Undo` removes the PTU but the thread keeps running; the next PTU can reuse
+the address for a different function. -/
+structure JitThread where
+  running : Bool := false
+  spinAddr : Nat := 7
+  slotAddr : Nat := 7
+  code : LiveCode := .spin
+  deriving Repr, DecidableEq
+
+/-- The real repro: `spin` starts a detached pthread and spins. -/
+def JitThread.start : JitThread :=
+  { running := true, spinAddr := 7, slotAddr := 7, code := .spin }
+
+/-- `%undo` removes the PTU; the detached thread is still running (and the old code is still
+mapped until the next PTU reuses the address). -/
+def JitThread.undo (t : JitThread) : JitThread := t
+
+/-- The next PTU places `g` at the spinning thread's address. -/
+def JitThread.reuse (t : JitThread) : JitThread := { t with code := .g }
+
+/-- The function the thread executes on its next step. -/
+def JitThread.next (t : JitThread) : Option LiveCode :=
+  if t.running then some t.code else none
+
+/-- The detached thread survives `undo` and keeps executing `spin`. -/
+theorem c23_thread_survives_undo : JitThread.start.undo.next = some .spin := rfl
+
+/-- The new PTU's `g` is at exactly the spinning thread's address. -/
+theorem c23_same_address : JitThread.start.undo.reuse.slotAddr = JitThread.start.spinAddr := rfl
+
+/-- After reuse the running thread executes the new PTU's `g`, not its own `spin`. -/
+theorem c23_reuse_swaps_running_code : JitThread.start.undo.reuse.next = some .g := rfl
+
 end ClangRepl.RuntimeProps

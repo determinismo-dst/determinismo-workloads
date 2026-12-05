@@ -186,6 +186,25 @@ CASES = [
         "expected": "the REPL survives undo and prints `(int) 1`",
     },
     {
+        "name": "undo-reuses-code-under-live-thread",
+        "theorem": "ClangRepl.RuntimeProps.c23_reuse_swaps_running_code",
+        "doc": "A JIT-started pthread spins in `spin`. `%undo` removes spin's PTU but the detached "
+               "thread keeps running; the next PTU reuses the same code address for `g` "
+               "(observed spin=0x1092bc000 and g=0x1092bc000), so the thread executes `g` and then "
+               "SIGSEGV (139) when it returns into overwritten code. The control (no undo) places "
+               "the two functions at different addresses and exits 0.",
+        "lines": ['extern "C" int dprintf(int, const char *, ...); extern "C" int usleep(unsigned int); extern "C" int pthread_create(unsigned long *, const void *, void *(*)(void *), void *); void *spin(void *){ dprintf(2, "spin=%p\\n", (void*)spin); for(;;){ dprintf(2, "A\\n"); usleep(30000); } } unsigned long tid; pthread_create(&tid, 0, spin, 0); usleep(100000);',
+                  "%undo",
+                  'extern "C" int dprintf(int, const char *, ...); extern "C" int usleep(unsigned int); void g(){ dprintf(2, "g=%p\\n", (void*)g); usleep(30000); } g();',
+                  "usleep(100000);", "1"],
+        "control": ['extern "C" int dprintf(int, const char *, ...); extern "C" int usleep(unsigned int); extern "C" int pthread_create(unsigned long *, const void *, void *(*)(void *), void *); void *spin(void *){ dprintf(2, "spin=%p\\n", (void*)spin); for(;;){ dprintf(2, "A\\n"); usleep(30000); } } unsigned long tid; pthread_create(&tid, 0, spin, 0); usleep(100000);',
+                    'extern "C" int dprintf(int, const char *, ...); extern "C" int usleep(unsigned int); void g(){ dprintf(2, "g=%p\\n", (void*)g); usleep(30000); } g();',
+                    "usleep(100000);", "1"],
+        "expect": lambda out, err, rc: rc == 0 and err.count("g=") <= 1,
+        "control_expect": lambda out, err, rc: rc == 0 and err.count("g=") <= 1,
+        "expected": "the thread does not run the new PTU's code (exit 0, one `g=`)",
+    },
+    {
         "name": "thread-local-jit-failure",
         "theorem": "ClangRepl.Session.thread_local_jit_failure",
         "doc": "A valid `thread_local` input is accepted by Sema but the JIT fails to materialize "

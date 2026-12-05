@@ -29,6 +29,7 @@ structure CState where
   loopDepth : Nat := 0
   method : Value := .nil
   asmCalls : List String := []
+  constants : List Value := []
   classVisits : List String := []
   classMethods : List String := []
   world : World := {}
@@ -148,6 +149,19 @@ def ARun.asmInvoke (op : String) (args : List Value) : ARun Value := do
 def ARun.asmCalls : ARun (List String) := do
   let st ← get
   pure st.asmCalls
+
+/-- `Compiler.registerConstant`: intern by identity and return the index. -/
+def ARun.registerConstantV (v : Value) : ARun Value := do
+  let st ← get
+  match st.constants.findIdx? (fun x => identicalV x v) with
+  | some i => pure (.long i)
+  | none =>
+      set { st with constants := st.constants ++ [v] }
+      pure (.long st.constants.length)
+
+def ARun.getConstants : ARun Value := do
+  let st ← get
+  pure (.vec st.constants)
 
 def methodNameOf (v : Value) : String :=
   let s := argString v

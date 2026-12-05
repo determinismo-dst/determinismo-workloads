@@ -26,6 +26,23 @@ def emitAnalyzed (label src : String) : IO Unit :=
   | some lit => IO.println (label ++ " " ++ hex (classBytes lit))
   | none => IO.println (label ++ " ERR")
 
+/-- Read `(fn* [] 42)`, run the translated analyzer, take the first long constant from the
+resulting FnExpr, and assemble the class with the general encoder. -/
+def analyzedConstFnBytes (src : String) : Option (List UInt8) :=
+  let call := CompilerAnalyzeGen.javaCall 1000
+  match Clj.readString src with
+  | .ok form =>
+      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", form]) with
+      | .ok e =>
+          match jget? e "constants" with
+          | some (.vec cs) =>
+              match cs.find? (fun v => match v with | .long _ => true | _ => false) with
+              | some (.long n) => some (constFnClassBytes n.toNat)
+              | _ => none
+          | _ => none
+      | .error _ => none
+  | .error _ => none
+
 def main : IO Unit := do
   IO.println ("nil " ++ hex (classBytes .nil))
   IO.println ("long " ++ hex (classBytes (.long 42)))
@@ -78,3 +95,6 @@ def main : IO Unit := do
       IO.println "objexpr-recorded ERR"
   IO.println ("objexpr-methods " ++ hex (objExprClassBytes "clj/lean/Probe"))
   IO.println ("const-fn " ++ hex (constFnClassBytes 42))
+  match analyzedConstFnBytes "(fn* [] 42)" with
+  | some b => IO.println ("analyzed-const-fn " ++ hex b)
+  | none => IO.println "analyzed-const-fn ERR"

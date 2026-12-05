@@ -667,6 +667,8 @@ class Multi:
             if name == "applyTo" and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.xInvokeAnalyzed r {names[0]}"])
+            if name == "deref" and len(args) == 0 and fld == "CONSTANTS":
+                return "Clj.ARun.getConstants"
             if name == "deref" and len(args) == 0 and fld in (
                     "SOURCE", "SOURCE_PATH", "LINE_BEFORE", "LINE_AFTER",
                     "COLUMN_BEFORE", "COLUMN_AFTER", "COMPILE_FILES"):
@@ -846,7 +848,8 @@ class Multi:
             if owner == "clojure.lang.LazilyPersistentVector" and name in ("create", "createOwning"):
                 return do_block(binds + [f"Clj.vecFrom {names[0]}"])
             if owner == "clojure.lang.Compiler" and name == "registerConstant":
-                return "pure (Value.long 0)"
+                binds, names = self.bind_args(args, env, ci)
+                return do_block(binds + [f"Clj.ARun.registerConstantV {names[0]}"])
             owner_ci = self.class_info(owner)
             if owner_ci is not None:
                 mn = owner_ci.names.get((name, len(args)))

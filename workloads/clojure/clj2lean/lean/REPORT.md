@@ -30,11 +30,12 @@ proof modules.
 ### Code generation
 
 - the class-file encoder emits real `CAFEBABE` classes: literals, an identity-function body,
-  `FnMethod.doEmit` recorder output, and the `__meta` field plus constructor/`meta`/`withMeta`/
-  `<clinit>` methods from `ObjExpr.compile`;
+  `FnMethod.doEmit` recorder output, the `__meta` field plus constructor/`meta`/`withMeta`/
+  `<clinit>` methods from `ObjExpr.compile`, and the analyzed `(fn* [] 42)` constant taken from
+  the translated analyzer's `FnExpr.constants`;
 - 64-bit long constants, JVM modified UTF-8 (NUL and emoji), and a modeled
   `DynamicClassLoader`;
-- 17/17 Lean-produced classes are loaded and invoked on the JVM.
+- 18/18 Lean-produced classes are loaded and invoked on the JVM.
 
 ### Proofs
 
@@ -53,7 +54,7 @@ proof modules.
 | `Clj/DynamicClassLoader.lean` | 5 loader laws |
 | `Clj/ClojureProofs.lean` | 7 translated-Java method laws |
 
-## Real bugs found and fixed
+## Replica defects found and fixed (not upstream Clojure bugs)
 
 - UTF-16: `(count "😀")` was 1, now 2; string seqs now yield `Character` objects; `charAt`
   and index arithmetic use UTF-16 code units.
@@ -92,7 +93,7 @@ reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
 compiler-analyze: all 85 cases agree
 compiler-state: all 10 checks agree
-bytecode: all 17 classes ran on the JVM
+bytecode: all 18 classes ran on the JVM
 runtime: all 54 cases agree
 classloader: loaded clj/lean/Probe bytes=479 classes=1
 ```

@@ -115,7 +115,9 @@ def NumberExpr__init_ (call : Value → String → List Value → ARun Value) (t
           Clj.jset this "n" v)
         do
           let this ← (do
-            let v ← (pure (Value.long 0))
+            let v ← (do
+              let a0 ← (pure n)
+              Clj.ARun.registerConstantV a0)
             Clj.jset this "id" v)
           pure this
 
@@ -153,7 +155,9 @@ def ConstantExpr__init_ (call : Value → String → List Value → ARun Value) 
           Clj.jset this "v" v)
         do
           let this ← (do
-            let v ← (pure (Value.long 0))
+            let v ← (do
+              let a0 ← (pure v)
+              Clj.ARun.registerConstantV a0)
             Clj.jset this "id" v)
           pure this
 
@@ -10239,9 +10243,7 @@ mutual
                                                                                     fn := (← (Clj.jset fn "vars" v))
                                                                                   do
                                                                                     do
-                                                                                      let v ← (do
-                                                                                        let r ← (pure Value.nil)
-                                                                                        pure Value.nil)
+                                                                                      let v ← (Clj.ARun.getConstants)
                                                                                       fn := (← (Clj.jset fn "constants" v))
                                                                                     do
                                                                                       do
@@ -10508,9 +10510,7 @@ mutual
                                                                                   fn := (← (Clj.jset fn "vars" v))
                                                                                 do
                                                                                   do
-                                                                                    let v ← (do
-                                                                                      let r ← (pure Value.nil)
-                                                                                      pure Value.nil)
+                                                                                    let v ← (Clj.ARun.getConstants)
                                                                                     fn := (← (Clj.jset fn "constants" v))
                                                                                   do
                                                                                     do

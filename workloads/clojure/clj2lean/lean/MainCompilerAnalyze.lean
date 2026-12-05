@@ -63,3 +63,5 @@ def main : IO Unit := do
   row "binding-init-init-eval" (bindV bir (fun bi => bindV (call bi "init" []) (fun e => call e "eval" [])))
   row "fn-class" (bindV (formOf "(fn* [] 42)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "let-class" (bindV (formOf "(let* [x 1] 42)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
+  row "fn-eval" (bindV (formOf "((fn* [] 42))") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
+  row "let-eval" (bindV (formOf "(let* [x 1] x)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))

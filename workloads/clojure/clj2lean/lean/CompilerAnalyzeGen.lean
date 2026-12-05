@@ -5920,7 +5920,7 @@ mutual
                   let a0 ← (pure argvs)
                   pure a0)
                 Clj.seqV a0)
-              Clj.invokeValue r a0
+              Clj.invokeAnalyzed r a0
   partial def FnExpr_parse (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
     if args.length != 3 then
       .error (.arity "clojure.lang.Compiler.FnExpr/parse" args.length)
@@ -5931,9 +5931,9 @@ mutual
       do
         let origForm ← (pure form)
         do
-          let fn ← (do
+          let mut fn := (← (do
             let a0 ← (pure Value.nil)
-            FnExpr_new call [a0])
+            FnExpr_new call [a0]))
           do
             let c ← (do
               let a0 ← (pure context)
@@ -5943,9 +5943,8 @@ mutual
             if b then
               do
                 do
-                  let o ← (pure fn)
                   let v ← (pure (Value.bool true))
-                  let _ ← (Clj.jset o "letfn" v)
+                  fn := (← (Clj.jset fn "letfn" v))
                 do
                   context := (← (pure (Value.kw "EXPRESSION")))
                   pure ()
@@ -5960,21 +5959,19 @@ mutual
                   Clj.getV a0 a1)
                 do
                   do
-                    let o ← (pure fn)
                     let v ← (pure form)
-                    let _ ← (Clj.jset o "src" v)
+                    fn := (← (Clj.jset fn "src" v))
                   do
                     let enclosingMethod ← (do
                       let r ← (pure Value.nil)
                       pure Value.nil)
                     do
                       do
-                        let o ← (pure fn)
                         let v ← (do
                           let a0 ← (pure enclosingMethod)
                           let a1 ← (pure Value.nil)
                           pure (Value.bool ((!Clj.identicalV a0 a1))))
-                        let _ ← (Clj.jset o "hasEnclosingMethod" v)
+                        fn := (← (Clj.jset fn "hasEnclosingMethod" v))
                       do
                         let c ← (do
                           let a0 ← (do
@@ -5988,7 +5985,6 @@ mutual
                         if b then
                           do
                             do
-                              let o ← (pure fn)
                               let v ← (do
                                 let a0 ← (do
                                   let a0 ← (pure Value.nil)
@@ -5996,7 +5992,7 @@ mutual
                                   Clj.getV a0 a1)
                                 let b ← Clj.asBool a0
                                 pure (Value.bool b))
-                              let _ ← (Clj.jset o "onceOnly" v)
+                              fn := (← (Clj.jset fn "onceOnly" v))
                             pure ()
                         else
                           pure ()
@@ -6114,7 +6110,6 @@ mutual
                                   Clj.strReplaceV r a0 a1)
                                 do
                                   do
-                                    let o ← (pure fn)
                                     let v ← (do
                                       let a0 ← (pure basename)
                                       let a1 ← (pure simpleName)
@@ -6123,10 +6118,9 @@ mutual
                                       let xs ← (match x with | Value.str _ => pure x | .jobj _ _ => call x "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure x)
                                       let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure y)
                                       Clj.strConcat xs ys)
-                                    let _ ← (Clj.jset o "name" v)
+                                    fn := (← (Clj.jset fn "name" v))
                                   do
                                     do
-                                      let o ← (pure fn)
                                       let v ← (do
                                         let r ← (do
                                           let o ← (pure fn)
@@ -6134,12 +6128,11 @@ mutual
                                         let a0 ← (pure (Value.long 46))
                                         let a1 ← (pure (Value.long 47))
                                         Clj.strReplaceV r a0 a1)
-                                      let _ ← (Clj.jset o "internalName" v)
+                                      fn := (← (Clj.jset fn "internalName" v))
                                     do
                                       do
-                                        let o ← (pure fn)
                                         let v ← (pure Value.nil)
-                                        let _ ← (Clj.jset o "objtype" v)
+                                        fn := (← (Clj.jset fn "objtype" v))
                                       do
                                         let prims ← (pure (Value.vec []))
                                         do
@@ -6153,11 +6146,10 @@ mutual
                                             if b then
                                               do
                                                 do
-                                                  let o ← (pure fn)
                                                   let v ← (do
                                                     let o ← (pure nm_267)
                                                     Clj.jfield o "name")
-                                                  let _ ← (Clj.jset o "thisName" v)
+                                                  fn := (← (Clj.jset fn "thisName" v))
                                                 do
                                                   form := (← (do
                                                     let a0 ← (pure (Value.sym "fn*"))
@@ -6191,14 +6183,12 @@ mutual
                                                 pure ()
                                               do
                                                 do
-                                                  let o ← (pure fn)
                                                   let v ← (pure (Value.long 0))
-                                                  let _ ← (Clj.jset o "line" v)
+                                                  fn := (← (Clj.jset fn "line" v))
                                                 do
                                                   do
-                                                    let o ← (pure fn)
                                                     let v ← (pure (Value.long 0))
-                                                    let _ ← (Clj.jset o "column" v)
+                                                    fn := (← (Clj.jset fn "column" v))
                                                   do
                                                     let mut methodArray_345 := (← (do
                                                       let n ← (do
@@ -6388,7 +6378,6 @@ mutual
                                                                         done224 := true
                                                                 do
                                                                   do
-                                                                    let o ← (pure fn)
                                                                     let v ← ((do
                                                                       let x ← ((do
                                                                       let x ← (do
@@ -6421,7 +6410,7 @@ mutual
                                                                           let q ← Clj.asBool y
                                                                           pure (Value.bool q))
                                                                       else pure (Value.bool false)))
-                                                                    let _ ← (Clj.jset o "canBeDirect" v)
+                                                                    fn := (← (Clj.jset fn "canBeDirect" v))
                                                                   do
                                                                     let mut methods_349 := (← (pure Value.nil))
                                                                     do
@@ -6513,7 +6502,7 @@ mutual
                                                                                             let mut idx222 := 0
                                                                                             while idx222 < xs222.length do
                                                                                               do
-                                                                                                let lb := xs222.getD idx222 Value.nil
+                                                                                                let mut lb := xs222.getD idx222 Value.nil
                                                                                                 do
                                                                                                   let c ← (do
                                                                                                     let o ← (pure lb)
@@ -6522,9 +6511,8 @@ mutual
                                                                                                   if b then
                                                                                                     do
                                                                                                       do
-                                                                                                        let o ← (pure lb)
                                                                                                         let v ← (pure (Value.long 1))
-                                                                                                        let _ ← (Clj.jset o "idx" v)
+                                                                                                        lb := (← (Clj.jset lb "idx" v))
                                                                                                       pure ()
                                                                                                   else
                                                                                                     pure ()
@@ -6540,64 +6528,55 @@ mutual
                                                                             pure ()
                                                                           do
                                                                             do
-                                                                              let o ← (pure fn)
                                                                               let v ← (pure methods_349)
-                                                                              let _ ← (Clj.jset o "methods" v)
+                                                                              fn := (← (Clj.jset fn "methods" v))
                                                                             do
                                                                               do
-                                                                                let o ← (pure fn)
                                                                                 let v ← (pure variadicMethod_346)
-                                                                                let _ ← (Clj.jset o "variadicMethod" v)
+                                                                                fn := (← (Clj.jset fn "variadicMethod" v))
                                                                               do
                                                                                 do
-                                                                                  let o ← (pure fn)
                                                                                   let v ← (do
                                                                                     let r ← (pure Value.nil)
                                                                                     pure Value.nil)
-                                                                                  let _ ← (Clj.jset o "keywords" v)
+                                                                                  fn := (← (Clj.jset fn "keywords" v))
                                                                                 do
                                                                                   do
-                                                                                    let o ← (pure fn)
                                                                                     let v ← (do
                                                                                       let r ← (pure Value.nil)
                                                                                       pure Value.nil)
-                                                                                    let _ ← (Clj.jset o "vars" v)
+                                                                                    fn := (← (Clj.jset fn "vars" v))
                                                                                   do
                                                                                     do
-                                                                                      let o ← (pure fn)
                                                                                       let v ← (do
                                                                                         let r ← (pure Value.nil)
                                                                                         pure Value.nil)
-                                                                                      let _ ← (Clj.jset o "constants" v)
+                                                                                      fn := (← (Clj.jset fn "constants" v))
                                                                                     do
                                                                                       do
-                                                                                        let o ← (pure fn)
                                                                                         let v ← (do
                                                                                           let r ← (pure Value.nil)
                                                                                           pure Value.nil)
-                                                                                        let _ ← (Clj.jset o "keywordCallsites" v)
+                                                                                        fn := (← (Clj.jset fn "keywordCallsites" v))
                                                                                       do
                                                                                         do
-                                                                                          let o ← (pure fn)
                                                                                           let v ← (do
                                                                                             let r ← (pure Value.nil)
                                                                                             pure Value.nil)
-                                                                                          let _ ← (Clj.jset o "protocolCallsites" v)
+                                                                                          fn := (← (Clj.jset fn "protocolCallsites" v))
                                                                                         do
                                                                                           do
-                                                                                            let o ← (pure fn)
                                                                                             let v ← (pure (Value.long 0))
-                                                                                            let _ ← (Clj.jset o "constantsID" v)
+                                                                                            fn := (← (Clj.jset fn "constantsID" v))
                                                                                           do
                                                                                             do
-                                                                                              let o ← (pure fn)
                                                                                               let v ← (do
                                                                                                 let a0 ← (do
                                                                                                   let r ← (pure prims)
                                                                                                   Clj.javaCountV r)
                                                                                                 let a1 ← (pure (Value.long 0))
                                                                                                 Clj.gt a0 a1)
-                                                                                              let _ ← (Clj.jset o "hasPrimSigs" v)
+                                                                                              fn := (← (Clj.jset fn "hasPrimSigs" v))
                                                                                             do
                                                                                               let mut fmeta_354 := (← (pure Value.nil))
                                                                                               do
@@ -6626,14 +6605,13 @@ mutual
                                                                                                   pure ()
                                                                                                 do
                                                                                                   do
-                                                                                                    let o ← (pure fn)
                                                                                                     let v ← (do
                                                                                                       let a0 ← (do
                                                                                                         let a0 ← (pure fmeta_354)
                                                                                                         Clj.javaCountV a0)
                                                                                                       let a1 ← (pure (Value.long 0))
                                                                                                       Clj.gt a0 a1)
-                                                                                                    let _ ← (Clj.jset o "hasMeta" v)
+                                                                                                    fn := (← (Clj.jset fn "hasMeta" v))
                                                                                                   do
                                                                                                     let _ ← (do
                                                                                                       let r ← (pure fn)
@@ -6669,7 +6647,6 @@ mutual
                                                             else
                                                               do
                                                                 do
-                                                                  let o ← (pure fn)
                                                                   let v ← ((do
                                                                     let x ← ((do
                                                                     let x ← (do
@@ -6702,7 +6679,7 @@ mutual
                                                                         let q ← Clj.asBool y
                                                                         pure (Value.bool q))
                                                                     else pure (Value.bool false)))
-                                                                  let _ ← (Clj.jset o "canBeDirect" v)
+                                                                  fn := (← (Clj.jset fn "canBeDirect" v))
                                                                 do
                                                                   let mut methods_349 := (← (pure Value.nil))
                                                                   do
@@ -6794,7 +6771,7 @@ mutual
                                                                                           let mut idx222 := 0
                                                                                           while idx222 < xs222.length do
                                                                                             do
-                                                                                              let lb := xs222.getD idx222 Value.nil
+                                                                                              let mut lb := xs222.getD idx222 Value.nil
                                                                                               do
                                                                                                 let c ← (do
                                                                                                   let o ← (pure lb)
@@ -6803,9 +6780,8 @@ mutual
                                                                                                 if b then
                                                                                                   do
                                                                                                     do
-                                                                                                      let o ← (pure lb)
                                                                                                       let v ← (pure (Value.long 1))
-                                                                                                      let _ ← (Clj.jset o "idx" v)
+                                                                                                      lb := (← (Clj.jset lb "idx" v))
                                                                                                     pure ()
                                                                                                 else
                                                                                                   pure ()
@@ -6821,64 +6797,55 @@ mutual
                                                                           pure ()
                                                                         do
                                                                           do
-                                                                            let o ← (pure fn)
                                                                             let v ← (pure methods_349)
-                                                                            let _ ← (Clj.jset o "methods" v)
+                                                                            fn := (← (Clj.jset fn "methods" v))
                                                                           do
                                                                             do
-                                                                              let o ← (pure fn)
                                                                               let v ← (pure variadicMethod_346)
-                                                                              let _ ← (Clj.jset o "variadicMethod" v)
+                                                                              fn := (← (Clj.jset fn "variadicMethod" v))
                                                                             do
                                                                               do
-                                                                                let o ← (pure fn)
                                                                                 let v ← (do
                                                                                   let r ← (pure Value.nil)
                                                                                   pure Value.nil)
-                                                                                let _ ← (Clj.jset o "keywords" v)
+                                                                                fn := (← (Clj.jset fn "keywords" v))
                                                                               do
                                                                                 do
-                                                                                  let o ← (pure fn)
                                                                                   let v ← (do
                                                                                     let r ← (pure Value.nil)
                                                                                     pure Value.nil)
-                                                                                  let _ ← (Clj.jset o "vars" v)
+                                                                                  fn := (← (Clj.jset fn "vars" v))
                                                                                 do
                                                                                   do
-                                                                                    let o ← (pure fn)
                                                                                     let v ← (do
                                                                                       let r ← (pure Value.nil)
                                                                                       pure Value.nil)
-                                                                                    let _ ← (Clj.jset o "constants" v)
+                                                                                    fn := (← (Clj.jset fn "constants" v))
                                                                                   do
                                                                                     do
-                                                                                      let o ← (pure fn)
                                                                                       let v ← (do
                                                                                         let r ← (pure Value.nil)
                                                                                         pure Value.nil)
-                                                                                      let _ ← (Clj.jset o "keywordCallsites" v)
+                                                                                      fn := (← (Clj.jset fn "keywordCallsites" v))
                                                                                     do
                                                                                       do
-                                                                                        let o ← (pure fn)
                                                                                         let v ← (do
                                                                                           let r ← (pure Value.nil)
                                                                                           pure Value.nil)
-                                                                                        let _ ← (Clj.jset o "protocolCallsites" v)
+                                                                                        fn := (← (Clj.jset fn "protocolCallsites" v))
                                                                                       do
                                                                                         do
-                                                                                          let o ← (pure fn)
                                                                                           let v ← (pure (Value.long 0))
-                                                                                          let _ ← (Clj.jset o "constantsID" v)
+                                                                                          fn := (← (Clj.jset fn "constantsID" v))
                                                                                         do
                                                                                           do
-                                                                                            let o ← (pure fn)
                                                                                             let v ← (do
                                                                                               let a0 ← (do
                                                                                                 let r ← (pure prims)
                                                                                                 Clj.javaCountV r)
                                                                                               let a1 ← (pure (Value.long 0))
                                                                                               Clj.gt a0 a1)
-                                                                                            let _ ← (Clj.jset o "hasPrimSigs" v)
+                                                                                            fn := (← (Clj.jset fn "hasPrimSigs" v))
                                                                                           do
                                                                                             let mut fmeta_354 := (← (pure Value.nil))
                                                                                             do
@@ -6907,14 +6874,13 @@ mutual
                                                                                                 pure ()
                                                                                               do
                                                                                                 do
-                                                                                                  let o ← (pure fn)
                                                                                                   let v ← (do
                                                                                                     let a0 ← (do
                                                                                                       let a0 ← (pure fmeta_354)
                                                                                                       Clj.javaCountV a0)
                                                                                                     let a1 ← (pure (Value.long 0))
                                                                                                     Clj.gt a0 a1)
-                                                                                                  let _ ← (Clj.jset o "hasMeta" v)
+                                                                                                  fn := (← (Clj.jset fn "hasMeta" v))
                                                                                                 do
                                                                                                   let _ ← (do
                                                                                                     let r ← (pure fn)
@@ -7187,9 +7153,9 @@ mutual
                             Compiler_analyze_2 call [a0, a1]
                         else
                           do
-                            let method ← (do
+                            let mut method := (← (do
                               let r ← (pure Value.nil)
-                              pure Value.nil)
+                              pure Value.nil))
                             do
                               let backupMethodLocals ← (do
                                 let o ← (pure method)
@@ -7239,14 +7205,12 @@ mutual
                                                 let mut dynamicBindings := (← (pure (Value.mapv [])))
                                                 do
                                                   do
-                                                    let o ← (pure method)
                                                     let v ← (pure backupMethodLocals)
-                                                    let _ ← (Clj.jset o "locals" v)
+                                                    method := (← (Clj.jset method "locals" v))
                                                   do
                                                     do
-                                                      let o ← (pure method)
                                                       let v ← (pure backupMethodIndexLocals)
-                                                      let _ ← (Clj.jset o "indexlocals" v)
+                                                      method := (← (Clj.jset method "indexlocals" v))
                                                     do
                                                       let looproot ← (Clj.externalV "unmodeled new: clojure.lang.Compiler.PathNode")
                                                       do
@@ -7923,7 +7887,7 @@ mutual
                                         let a0 ← (do
                                           let a0 ← (pure form)
                                           Clj.nextV a0)
-                                        Clj.invokeValue r a0)
+                                        Clj.invokeAnalyzed r a0)
                                       do
                                         let c ← (do
                                           let a0 ← (pure iform)
@@ -8072,6 +8036,10 @@ partial def javaCallAt (call : Value → String → List Value → Run Value)
   | "clojure.lang.Compiler.BindingInit", "binding" => some (BindingInit_binding call recv args)
   | "clojure.lang.Compiler.BindingInit", "init" => some (BindingInit_init call recv args)
   | "clojure.lang.Compiler.LetExpr.Parser", "parse" => some (LetExprParser_parse call recv args)
+  | "clojure.lang.Compiler.FnExpr", "eval" =>
+      some (match Clj.jget? recv "src" with
+        | some src => Clj.fnFromSrc src
+        | none => .error (.type "FnExpr without src"))
   | _, _ =>
       match superOf cls with
       | some s => javaCallAt call s recv name args

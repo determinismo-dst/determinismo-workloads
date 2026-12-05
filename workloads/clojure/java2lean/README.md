@@ -143,16 +143,18 @@ application). The differential reads 25 forms, runs `Compiler.analyze(C.EVAL, fo
 the result; it agrees 25/25, including empty collections, nested vectors/maps, a double,
 `(quote x)`, `(quote (a b))`, `(quote [1 2])`, `(do 1 2)`, `(do)`, `(:a {:a 1})`, `([1 2] 0)`,
 `({:a 1} :a)`, `(#{1 2} 1)`, the local-frame `LocalBinding`/`BindingInit` values, and the
-analyzed classes for `(fn* [] 42)` (`FnExpr`) and `(let* [x 1] 42)` (`InvokeExpr`) — 32/32 in
-total. A sequence-if code-generation fix keeps `FnExpr.parse` from exponentially duplicating
+analyzed classes for `(fn* [] 42)` (`FnExpr`) and `(let* [x 1] 42)` (`InvokeExpr`), and the
+evaluation of `((fn* [] 42))` → 42 and `(let* [x 1] x)` → 1 — 34/34 in total. Function/let
+evaluation uses `Clj/EvalForm.lean`, a runtime interpreter boundary over `FnExpr.src`
+(quote/do/if/let*/fn*/invocation with an explicit lexical environment). A sequence-if code-generation fix keeps `FnExpr.parse` from exponentially duplicating
 its fall-through code. `Clj/CompilerState.lean` models locals/next-slot/method-depth with proven
 register/lookup laws. This exercises the `try` wrapper (success path), class identity via a
 native `classOfV`, `instanceof`, `RT.meta`/`RT.seq`, the map-entry `key`/`val` paths,
 assignment-in-condition hoisting, the special-form parser dispatch table (mapped to the
-translated quote/do parsers), and keyword/vector/map/set application. `FnExpr.parse` and `LetExpr.Parser` are translated for
-literal bodies, but still use a stub `FnMethod.parse`; threading the real local-frame state
-through them and evaluating functions/let bodies is the next step, for which the model and
-binding classes are now in place.
+translated quote/do parsers), and keyword/vector/map/set application. `FnExpr.parse` and `LetExpr.Parser` are translated, but still use a
+stub `FnMethod.parse`; threading the real local-frame state through them and replacing the
+`EvalForm` interpreter with translated local-frame/codegen execution is the next step, for
+which the model and binding classes are in place.
 
 ## Not yet
 

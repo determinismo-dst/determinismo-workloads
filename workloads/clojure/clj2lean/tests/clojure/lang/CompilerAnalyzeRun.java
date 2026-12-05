@@ -64,5 +64,7 @@ public final class CompilerAnalyzeRun {
         row("binding-init-init-eval", bi.init().eval());
         analyzeClass("fn-class", "(fn* [] 42)");
         analyzeClass("let-class", "(let* [x 1] 42)");
+        analyze("fn-eval", "((fn* [] 42))");
+        analyze("let-eval", "(let* [x 1] x)");
     }
 }

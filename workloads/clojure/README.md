@@ -34,7 +34,8 @@ translated code and the same cases on real Clojure and compares them.
   `Compiler.analyzeSeq` dispatches `quote` through `ConstantExpr.Parser` and `do` through
   `BodyExpr.Parser`, `InvokeExpr` handles keyword/vector/map/set invocation, the local-frame model plus
   `LocalBinding`/`BindingInit` are covered, and `FnExpr.parse`/`LetExpr.Parser` now analyze
-  simple function/let forms (32/32 against the JVM; class-level comparison for fn/let).
+  simple function/let forms and `((fn* [] 42))`/`(let* [x 1] x)` evaluate through the
+  `EvalForm` interpreter boundary (34/34 against the JVM).
 - The first reader layer (`Clj/Reader.lean`) reads a 32-form corpus (strings, longs, symbols,
   keywords, lists, vectors, maps, sets, quote, deref, comments/discard) and agrees with
   `clojure.lang.LispReader` on all 22; syntax quote, regex, characters and I/O are not modelled

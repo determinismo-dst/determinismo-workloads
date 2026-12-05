@@ -404,7 +404,7 @@ class Multi:
                 return do_block([f"let r ← ({target})", "pure r"])
             if name == "applyTo" and len(args) == 1:
                 binds, names = self.bind_args(args, env, ci)
-                return do_block([f"let r ← ({target})"] + binds + [f"Clj.invokeValue r {names[0]}"])
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.invokeAnalyzed r {names[0]}"])
             if name == "deref" and len(args) == 0 and self.class_info(owner) is None \
                and self.class_info((e.get("recv") or {}).get("type", "")) is None:
                 return do_block([f"let r ← ({target})", "pure Value.nil"])
@@ -569,8 +569,13 @@ class Multi:
             v = self.expr(rhs, env, ci)
             return do_block([f"let v ← ({v})", f"Clj.jset this {lq(lhs['name'])} v"])
         if lhs.get("op") == "select" and lhs.get("kind") == "FIELD":
-            obj = self.expr(lhs["expr"], env, ci)
+            base = lhs.get("expr", {})
             v = self.expr(rhs, env, ci)
+            if base.get("op") == "name" and base.get("name") in env:
+                nm = env[base["name"]]
+                return do_block([f"let v ← ({v})",
+                                 f"{nm} := (← (Clj.jset {nm} {lq(lhs['name'])} v))", "pure v"])
+            obj = self.expr(base, env, ci)
             return do_block([f"let o ← ({obj})", f"let v ← ({v})",
                              f"Clj.jset o {lq(lhs['name'])} v"])
         if lhs.get("op") == "name" and lhs.get("name") in env and lhs.get("name") in self.mutables:
@@ -674,6 +679,9 @@ class Multi:
                         out.add(lhs["name"])
                     if lhs.get("op") == "array-get" and lhs.get("array", {}).get("op") == "name":
                         out.add(lhs["array"]["name"])
+                    if lhs.get("op") == "select" and lhs.get("expr", {}).get("op") == "name" \
+                       and lhs["expr"].get("name") not in ("this",):
+                        out.add(lhs["expr"]["name"])
                 if v.get("op") == "for":
                     for init in v.get("init", []):
                         if init.get("op") == "var":
@@ -796,10 +804,16 @@ class Multi:
                             stmt = do_block([f"let v ← ({rh})", f"let {name} ← ({fn} {name} v)"])
                 elif lhs.get("op") == "select" and lhs.get("kind") == "FIELD" \
                      and lhs.get("expr", {}).get("name") != "this":
-                    obj = self.expr(lhs["expr"], env, ci)
+                    base = lhs["expr"]
                     v = self.expr(inner["rhs"], env, ci)
-                    stmt = do_block([f"let o ← ({obj})", f"let v ← ({v})",
-                                     f"let _ ← (Clj.jset o {lq(lhs['name'])} v)"])
+                    if base.get("op") == "name" and base.get("name") in env:
+                        nm = env[base["name"]]
+                        stmt = do_block([f"let v ← ({v})",
+                                         f"{nm} := (← (Clj.jset {nm} {lq(lhs['name'])} v))"])
+                    else:
+                        obj = self.expr(base, env, ci)
+                        stmt = do_block([f"let o ← ({obj})", f"let v ← ({v})",
+                                         f"let _ ← (Clj.jset o {lq(lhs['name'])} v)"])
                 elif (lhs.get("op") == "select" and lhs.get("expr", {}).get("name") == "this") or \
                      (lhs.get("op") == "name" and lhs.get("kind") == "FIELD"):
                     stmt = f"let this ← ({self.assign(inner, env, ci)})"
@@ -896,8 +910,10 @@ class Multi:
                 f"let {xs} ← Clj.seqList srcv",
                 f"let mut {idx} := 0",
                 f"while {idx} < {xs}.length do",
-                indent(do_block([f"let {nm} := {xs}.getD {idx} Value.nil", body,
-                                 f"{idx} := {idx} + 1"]), 2)])
+                indent(do_block([
+                    (f"let mut {nm} := {xs}.getD {idx} Value.nil"
+                     if vnode["name"] in self.mutables else f"let {nm} := {xs}.getD {idx} Value.nil"),
+                    body, f"{idx} := {idx} + 1"]), 2)])
             return do_block([loop, self.seq(rest, env, ci, ctor, fallthrough)])
         if op in ("break", "continue"):
             return do_block([f'let _ ← (Clj.externalV "Java {op}")'])
@@ -1069,6 +1085,11 @@ class Multi:
                 for n, m in ms:
                     lines.append(f"      | {len(m['params'])} => some ({n} call recv args)")
                 lines.append("      | _ => none")
+        if self.class_info("clojure.lang.Compiler.FnExpr") is not None:
+            lines.append('  | "clojure.lang.Compiler.FnExpr", "eval" =>')
+            lines.append('      some (match Clj.jget? recv "src" with')
+            lines.append('        | some src => Clj.fnFromSrc src')
+            lines.append('        | none => .error (.type "FnExpr without src"))')
         if self.class_info("clojure.lang.Var") is not None:
             lines.append('  | "clojure.lang.Var", "setMeta" =>')
             lines.append("      match args with")
@@ -1188,7 +1209,9 @@ class Multi:
                  '  row "binding-init-binding-name" (bindV bir (fun bi => bindV (call bi "binding" []) (fun lb => Clj.jfield lb "name")))',
                  '  row "binding-init-init-eval" (bindV bir (fun bi => bindV (call bi "init" []) (fun e => call e "eval" [])))',
                  '  row "fn-class" (bindV (formOf "(fn* [] 42)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
-                 '  row "let-class" (bindV (formOf "(let* [x 1] 42)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))']
+                 '  row "let-class" (bindV (formOf "(let* [x 1] 42)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "fn-eval" (bindV (formOf "((fn* [] 42))") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "let-eval" (bindV (formOf "(let* [x 1] x)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))']
         return "\n".join(lines) + "\n"
 
     def compiler_analyzer_main(self):

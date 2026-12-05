@@ -463,6 +463,11 @@ def identicalV (a b : Value) : Bool :=
   | .double x, .double y => x == y
   | .kw x, .kw y => x == y
   | .jobj c xs, .jobj d ys => c == d && xs.length == ys.length && (xs.zip ys).all (fun ((n1, v1), (n2, v2)) => n1 == n2 && equiv v1 v2)
+  | .sym x, .sym y => x == y
+  | .vec _, .vec _ => equiv a b
+  | .lst _, .lst _ => equiv a b
+  | .setv _, .setv _ => equiv a b
+  | .mapv _, .mapv _ => equiv a b
   | .closure x _, .closure y _ => x == y
   | _, _ => false
 

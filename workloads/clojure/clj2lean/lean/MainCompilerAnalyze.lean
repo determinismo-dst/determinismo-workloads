@@ -39,3 +39,8 @@ def main : IO Unit := do
   row "set" (bindV (formOf "#{1 2}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
   row "nested-vector" (bindV (formOf "[[1] 2]") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
   row "nested-map" (bindV (formOf "{:a [1] :b 2}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
+  row "quote-symbol" (bindV (formOf "(quote x)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
+  row "quote-list" (bindV (formOf "(quote (a b))") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
+  row "quote-vector" (bindV (formOf "(quote [1 2])") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
+  row "do" (bindV (formOf "(do 1 2)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))
+  row "do-empty" (bindV (formOf "(do)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))

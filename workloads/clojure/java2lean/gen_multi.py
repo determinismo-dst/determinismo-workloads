@@ -71,7 +71,9 @@ SUITE = {
     "clojure.lang.Compiler.BodyExpr": {"<init>/1", "eval/0"},
     "clojure.lang.Compiler.ConstantExpr": {"<init>/1", "val/0"},
     "clojure.lang.Compiler.MetaExpr": {"<init>/2", "eval/0"},
-    "clojure.lang.Compiler": {"analyze/2", "analyze/3"},
+    "clojure.lang.Compiler.ConstantExpr.Parser": {"<init>/0", "parse/2"},
+    "clojure.lang.Compiler.BodyExpr.Parser": {"<init>/0", "parse/2"},
+    "clojure.lang.Compiler": {"analyze/2", "analyze/3", "analyzeSeq/3"},
 }
 
 EMPTY_CLASS = "clojure.lang.PersistentList.EmptyList"
@@ -81,7 +83,10 @@ class ClassInfo:
     def __init__(self, raw, select):
         self.raw = raw
         self.name = raw["name"]
-        self.simple = self.name.split(".")[-1]
+        parts = self.name.split(".")
+        self.simple = parts[-1]
+        if self.simple == "Parser" and len(parts) > 1:
+            self.simple = parts[-2] + "Parser"
         self.super = raw.get("super")
         self.fields = [f for f in raw["fields"] if "static" not in f["modifiers"]]
         self.static_fields = [f for f in raw["fields"] if "static" in f["modifiers"]]
@@ -112,9 +117,7 @@ class Multi:
         self.by_name = {}
         for ir in irs:
             for raw in ir["classes"]:
-                self.add(raw)
-                for nested in raw.get("nested", []):
-                    self.add(nested)
+                self.add_all(raw)
         for c in self.classes:
             select = SUITE.get(c["raw"]["name"])
             if select is None:
@@ -125,6 +128,11 @@ class Multi:
         self.externals = []
         self.partial_methods = False
         self.var_id = 0
+
+    def add_all(self, raw):
+        self.add(raw)
+        for nested in raw.get("nested", []) or []:
+            self.add_all(nested)
 
     def add(self, raw):
         if any(c["raw"]["name"] == raw["name"] for c in self.classes):
@@ -252,8 +260,17 @@ class Multi:
             return 'pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool true)])'
         if key == "clojure.lang.Compiler/FALSE_EXPR":
             return 'pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool false)])'
-        if key == "clojure.lang.Compiler.C/EVAL" or key == "clojure.lang.Compiler.C/EXPRESSION":
+        if key in ("clojure.lang.Compiler.C/EVAL", "clojure.lang.Compiler.C/EXPRESSION",
+                   "clojure.lang.Compiler.C/STATEMENT"):
             return f'pure (Value.kw {lq(name)})'
+        if key == "clojure.lang.Compiler/DO":
+            return 'pure (Value.sym "do")'
+        if key == "clojure.lang.Compiler/FN":
+            return 'pure (Value.sym "fn")'
+        if key == "clojure.lang.RT/LINE_KEY":
+            return 'pure (Value.kw "line")'
+        if key == "clojure.lang.RT/COLUMN_KEY":
+            return 'pure (Value.kw "column")'
         if key == "clojure.lang.Symbol/class":
             return 'pure (Value.str "clojure.lang.Symbol")'
         if key == "clojure.lang.Keyword/class":
@@ -301,6 +318,14 @@ class Multi:
         kind, owner, name = e.get("kind"), e.get("owner"), e.get("name")
         args = e.get("args", [])
         if kind in ("virtual", "interface"):
+            recv0 = e.get("recv") or {}
+            if name == "valAt" and recv0.get("op") == "name" and recv0.get("name") == "specials":
+                binds, names = self.bind_args(args, env, ci)
+                return do_block(binds + [
+                    f"match {names[0]} with",
+                    '  | .sym "quote" => ConstantExprParser_new call []',
+                    '  | .sym "do" => BodyExprParser_new call []',
+                    "  | _ => pure Value.nil"])
             if owner in ("java.util.concurrent.atomic.AtomicReference", "java.util.concurrent.atomic.AtomicBoolean"):
                 if name in ("set", "get"):
                     binds, names = self.bind_args(args, env, ci)
@@ -324,6 +349,9 @@ class Multi:
                 return do_block([f"let r ← ({target})", "pure r"])
             if name == "meta" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "pure Value.nil"])
+            if name == "containsKey" and len(args) == 1:
+                binds, names = self.bind_args(args, env, ci)
+                return do_block([f"let r ← ({target})"] + binds + [f"Clj.containsV r {names[0]}"])
             if name == "first" and len(args) == 0 \
                and self.class_info((e.get("recv") or {}).get("type", "")) is None:
                 return do_block([f"let r ← ({target})", "Clj.firstV r"])
@@ -376,12 +404,20 @@ class Multi:
                 return do_block(binds + [f"Clj.firstV {names[0]}"])
             if owner == "clojure.lang.RT" and name == "next":
                 return do_block(binds + [f"Clj.nextV {names[0]}"])
+            if owner == "clojure.lang.RT" and name == "second":
+                return do_block(binds + [f"Clj.secondV {names[0]}"])
+            if owner == "clojure.lang.Util" and name == "equals":
+                return do_block(binds + [f"Clj.equivV {names[0]} {names[1]}"])
+            if owner == "clojure.lang.Compiler" and name == "isInline":
+                return "pure Value.nil"
+            if owner == "clojure.lang.Var" and name in ("pushThreadBindings", "popThreadBindings"):
+                return "pure Value.nil"
             if owner == "clojure.lang.Compiler" and name == "registerKeyword":
                 return do_block(binds + [f"KeywordExpr_new call [{names[0]}]"])
             if owner == "clojure.lang.Compiler" and name in ("lineDeref", "columnDeref"):
                 return "pure (Value.long 0)"
             if owner == "clojure.lang.Compiler" and name == "macroexpand1":
-                return f"pure {names[0]}"
+                return do_block(binds + [f"pure {names[0]}"])
             if owner == "clojure.lang.RT" and name == "assoc":
                 return do_block(binds + [f"Clj.assocV {names[0]} {names[1]} {names[2]}"])
             if owner == "clojure.lang.RT" and name == "get" and len(args) == 2:
@@ -444,6 +480,10 @@ class Multi:
         if lhs.get("op") == "name" and lhs.get("kind") == "FIELD":
             v = self.expr(rhs, env, ci)
             return do_block([f"let v ← ({v})", f"Clj.jset this {lq(lhs['name'])} v"])
+        if lhs.get("op") == "name" and lhs.get("name") in env and lhs.get("name") in self.mutables:
+            name = env[lhs["name"]]
+            v = self.expr(rhs, env, ci)
+            return do_block([f"let v ← ({v})", f"{name} := v", "pure v"])
         if lhs.get("op") == "array-get":
             a = self.expr(lhs["array"], env, ci)
             i = self.expr(lhs["index"], env, ci)
@@ -544,6 +584,22 @@ class Multi:
 
         walk(node)
         return out
+
+    def hoist_assigns(self, node, env, ci, pre):
+        if isinstance(node, dict):
+            if node.get("op") == "assign":
+                lhs = node.get("lhs", {})
+                if lhs.get("op") == "name" and lhs.get("name") in env \
+                   and lhs["name"] in self.mutables:
+                    nm = env[lhs["name"]]
+                    rhs = self.expr(node["rhs"], env, ci)
+                    pre.append(f"{nm} := (← ({rhs}))")
+                    return {"op": "name", "name": lhs["name"], "kind": "LOCAL_VARIABLE",
+                            "static": False, "type": lhs.get("type", "")}
+            return {k: self.hoist_assigns(v, env, ci, pre) for k, v in node.items()}
+        if isinstance(node, list):
+            return [self.hoist_assigns(v, env, ci, pre) for v in node]
+        return node
 
     def bind_args(self, args, env, ci):
         binds, names = [], []
@@ -649,7 +705,8 @@ class Multi:
                 return "pure this" if ctor else "pure Value.nil"
             return self.expr(s["expr"], env, ci)
         if op == "if":
-            cond = self.expr(s["cond"], env, ci)
+            pre = []
+            cond = self.expr(self.hoist_assigns(s["cond"], env, ci, pre), env, ci)
             tail = self.seq(rest, env, ci, ctor, fallthrough)
 
             def branch(x):
@@ -659,8 +716,8 @@ class Multi:
 
             then = self.seq(branch(s["then"]), env, ci, ctor, tail)
             els = self.seq(branch(s.get("else")), env, ci, ctor, tail)
-            return do_block([f"let c ← ({cond})", "let b ← Clj.asBool c",
-                             f"if b then\n{indent(then, 2)}\nelse\n{indent(els, 2)}"])
+            return do_block(pre + [f"let c ← ({cond})", "let b ← Clj.asBool c",
+                                   f"if b then\n{indent(then, 2)}\nelse\n{indent(els, 2)}"])
         if op == "for":
             inner_env = dict(env)
             lines = []
@@ -977,7 +1034,12 @@ class Multi:
                  '  row "map" (bindV (formOf "{:a 1}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
                  '  row "set" (bindV (formOf "#{1 2}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
                  '  row "nested-vector" (bindV (formOf "[[1] 2]") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
-                 '  row "nested-map" (bindV (formOf "{:a [1] :b 2}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))']
+                 '  row "nested-map" (bindV (formOf "{:a [1] :b 2}") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "quote-symbol" (bindV (formOf "(quote x)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "quote-list" (bindV (formOf "(quote (a b))") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "quote-vector" (bindV (formOf "(quote [1 2])") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "do" (bindV (formOf "(do 1 2)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))',
+                 '  row "do-empty" (bindV (formOf "(do)") (fun f => bindV (analyze f) (fun e => call e "eval" [])))']
         return "\n".join(lines) + "\n"
 
     def compiler_analyzer_main(self):

@@ -64,6 +64,20 @@ def NumberExpr_new (call : Value → String → List Value → Run Value) (args 
   | 1 => NumberExpr__init_ call this args
   | _ => pure this
 
+def ConstantExprParser__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.Compiler.ConstantExpr.Parser/<init>" args.length)
+  else
+    do
+      let this ← (pure this)
+      pure this
+
+def ConstantExprParser_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  let this := Value.jobj "clojure.lang.Compiler.ConstantExpr.Parser" []
+  match args.length with
+  | 0 => ConstantExprParser__init_ call this args
+  | _ => pure this
+
 def ConstantExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 1 then
     .error (.arity "clojure.lang.Compiler.ConstantExpr/<init>" args.length)
@@ -301,6 +315,20 @@ def VectorExpr_new (call : Value → String → List Value → Run Value) (args 
   | 1 => VectorExpr__init_ call this args
   | _ => pure this
 
+def BodyExprParser__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+  if args.length != 0 then
+    .error (.arity "clojure.lang.Compiler.BodyExpr.Parser/<init>" args.length)
+  else
+    do
+      let this ← (pure this)
+      pure this
+
+def BodyExprParser_new (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+  let this := Value.jobj "clojure.lang.Compiler.BodyExpr.Parser" []
+  match args.length with
+  | 0 => BodyExprParser__init_ call this args
+  | _ => pure this
+
 def BodyExpr__init_ (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
   if args.length != 1 then
     .error (.arity "clojure.lang.Compiler.BodyExpr/<init>" args.length)
@@ -386,6 +414,138 @@ mutual
       .error (.arity "clojure.lang.Compiler.NumberExpr/val" args.length)
     else
       Clj.jfield this "n"
+  partial def ConstantExprParser_parse (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+    if args.length != 2 then
+      .error (.arity "clojure.lang.Compiler.ConstantExpr.Parser/parse" args.length)
+    else
+      let context := args.getD 0 Value.nil
+      let form := args.getD 1 Value.nil
+      do
+        let argCount ← (do
+          let a0 ← (do
+            let a0 ← (pure form)
+            Clj.javaCountV a0)
+          let a1 ← (pure (Value.long 1))
+          Clj.intSub a0 a1)
+        do
+          let c ← (do
+            let a0 ← (pure argCount)
+            let a1 ← (pure (Value.long 1))
+            pure (Value.bool ((!Clj.identicalV a0 a1))))
+          let b ← Clj.asBool c
+          if b then
+            do
+              let exData ← (Clj.externalV "unmodeled new: clojure.lang.PersistentArrayMap")
+              Clj.externalV "Java throw at line None"
+          else
+            do
+              let v ← (do
+                let a0 ← (pure form)
+                Clj.secondV a0)
+              do
+                let c ← (do
+                  let a0 ← (pure v)
+                  let a1 ← (pure Value.nil)
+                  pure (Value.bool (Clj.identicalV a0 a1)))
+                let b ← Clj.asBool c
+                if b then
+                  pure (Value.jobj "clojure.lang.Compiler.NilExpr" [])
+                else
+                  do
+                    let c ← (do
+                      let a0 ← (pure v)
+                      let a1 ← (pure (Value.bool true))
+                      pure (Value.bool (Clj.identicalV a0 a1)))
+                    let b ← Clj.asBool c
+                    if b then
+                      pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool true)])
+                    else
+                      do
+                        let c ← (do
+                          let a0 ← (pure v)
+                          let a1 ← (pure (Value.bool false))
+                          pure (Value.bool (Clj.identicalV a0 a1)))
+                        let b ← Clj.asBool c
+                        if b then
+                          pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool false)])
+                        else
+                          do
+                            let c ← (do
+                              let x ← (pure v)
+                              let b ← Clj.isInstance x "java.lang.Number"
+                              pure (Value.bool b))
+                            let b ← Clj.asBool c
+                            if b then
+                              do
+                                let a0 ← (pure v)
+                                NumberExpr_parse call [a0]
+                            else
+                              do
+                                let c ← (do
+                                  let x ← (pure v)
+                                  let b ← Clj.isInstance x "java.lang.String"
+                                  pure (Value.bool b))
+                                let b ← Clj.asBool c
+                                if b then
+                                  do
+                                    let a0 ← (pure v)
+                                    StringExpr_new call [a0]
+                                else
+                                  do
+                                    let c ← ((do
+                                      let x ← ((do
+                                      let x ← (do
+                                      let x ← (pure v)
+                                      let b ← Clj.isInstance x "clojure.lang.IPersistentCollection"
+                                      pure (Value.bool b))
+                                      let p ← Clj.asBool x
+                                      if p then
+                                        (do
+                                          let y ← (do
+                                      let a0 ← (do
+                                        let r ← (pure v)
+                                        Clj.javaCountV r)
+                                      let a1 ← (pure (Value.long 0))
+                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                          let q ← Clj.asBool y
+                                          pure (Value.bool q))
+                                      else pure (Value.bool false)))
+                                      let p ← Clj.asBool x
+                                      if p then
+                                        (do
+                                          let y ← ((do
+                                      let x ← (do
+                                      let x ← (do
+                                        let x ← (pure v)
+                                        let b ← Clj.isInstance x "clojure.lang.IObj"
+                                        pure (Value.bool b))
+                                      let b ← Clj.asBool x
+                                      pure (Value.bool (!b)))
+                                      let p ← Clj.asBool x
+                                      if p then
+                                        pure (Value.bool true)
+                                      else
+                                        (do
+                                          let y ← (do
+                                      let a0 ← (do
+                                        let r ← (pure v)
+                                        pure Value.nil)
+                                      let a1 ← (pure Value.nil)
+                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                          let q ← Clj.asBool y
+                                          pure (Value.bool q))))
+                                          let q ← Clj.asBool y
+                                          pure (Value.bool q))
+                                      else pure (Value.bool false)))
+                                    let b ← Clj.asBool c
+                                    if b then
+                                      do
+                                        let a0 ← (pure v)
+                                        EmptyExpr_new call [a0]
+                                    else
+                                      do
+                                        let a0 ← (pure v)
+                                        ConstantExpr_new call [a0]
   partial def ConstantExpr_val (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
     if args.length != 0 then
       .error (.arity "clojure.lang.Compiler.ConstantExpr/val" args.length)
@@ -1215,6 +1375,212 @@ mutual
                 else
                   done1 := true
           pure ret
+  partial def BodyExprParser_parse (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
+    if args.length != 2 then
+      .error (.arity "clojure.lang.Compiler.BodyExpr.Parser/parse" args.length)
+    else
+      let context := args.getD 0 Value.nil
+      let frms := args.getD 1 Value.nil
+      do
+        let mut forms := (← (pure frms))
+        do
+          let c ← (do
+            let a0 ← (do
+              let a0 ← (pure forms)
+              Clj.firstV a0)
+            let a1 ← (pure (Value.sym "do"))
+            Clj.equivV a0 a1)
+          let b ← Clj.asBool c
+          if b then
+            do
+              forms := (← (do
+                let a0 ← (pure forms)
+                Clj.nextV a0))
+              do
+                let mut exprs := (← (pure (Value.vec [])))
+                do
+                  do
+                    let mut done1 := false
+                    while !done1 do
+                      do
+                        let c ← (do
+                          let a0 ← (pure forms)
+                          let a1 ← (pure Value.nil)
+                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                        let b ← Clj.asBool c
+                        if b then
+                          do
+                            let e ← ((do
+                              let x ← ((do
+                              let x ← (do
+                              let a0 ← (pure context)
+                              let a1 ← (pure (Value.kw "EVAL"))
+                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                              let p ← Clj.asBool x
+                              if p then
+                                (do
+                                  let y ← ((do
+                              let x ← (do
+                              let a0 ← (pure context)
+                              let a1 ← (pure (Value.kw "STATEMENT"))
+                              pure (Value.bool (Clj.identicalV a0 a1)))
+                              let p ← Clj.asBool x
+                              if p then
+                                pure (Value.bool true)
+                              else
+                                (do
+                                  let y ← (do
+                              let a0 ← (do
+                                let r ← (pure forms)
+                                Clj.nextV r)
+                              let a1 ← (pure Value.nil)
+                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                  let q ← Clj.asBool y
+                                  pure (Value.bool q))))
+                                  let q ← Clj.asBool y
+                                  pure (Value.bool q))
+                              else pure (Value.bool false)))
+                              let p ← Clj.asBool x
+                              if p then
+                                do
+                                  let a0 ← (pure (Value.kw "STATEMENT"))
+                                  let a1 ← (do
+                                    let r ← (pure forms)
+                                    Clj.firstV r)
+                                  Compiler_analyze_2 call [a0, a1]
+                              else
+                                do
+                                  let a0 ← (pure context)
+                                  let a1 ← (do
+                                    let r ← (pure forms)
+                                    Clj.firstV r)
+                                  Compiler_analyze_2 call [a0, a1]))
+                            do
+                              exprs := (← (do
+                                let r ← (pure exprs)
+                                let a0 ← (pure e)
+                                Clj.conjV r a0))
+                              do
+                                forms := (← (do
+                                  let r ← (pure forms)
+                                  Clj.nextV r))
+                                pure ()
+                        else
+                          done1 := true
+                  do
+                    let c ← (do
+                      let a0 ← (do
+                        let r ← (pure exprs)
+                        Clj.javaCountV r)
+                      let a1 ← (pure (Value.long 0))
+                      pure (Value.bool (Clj.identicalV a0 a1)))
+                    let b ← Clj.asBool c
+                    if b then
+                      do
+                        exprs := (← (do
+                          let r ← (pure exprs)
+                          let a0 ← (pure (Value.jobj "clojure.lang.Compiler.NilExpr" []))
+                          Clj.conjV r a0))
+                        do
+                          let a0 ← (pure exprs)
+                          BodyExpr_new call [a0]
+                    else
+                      do
+                        let a0 ← (pure exprs)
+                        BodyExpr_new call [a0]
+          else
+            do
+              let mut exprs := (← (pure (Value.vec [])))
+              do
+                do
+                  let mut done1 := false
+                  while !done1 do
+                    do
+                      let c ← (do
+                        let a0 ← (pure forms)
+                        let a1 ← (pure Value.nil)
+                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                      let b ← Clj.asBool c
+                      if b then
+                        do
+                          let e ← ((do
+                            let x ← ((do
+                            let x ← (do
+                            let a0 ← (pure context)
+                            let a1 ← (pure (Value.kw "EVAL"))
+                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                            let p ← Clj.asBool x
+                            if p then
+                              (do
+                                let y ← ((do
+                            let x ← (do
+                            let a0 ← (pure context)
+                            let a1 ← (pure (Value.kw "STATEMENT"))
+                            pure (Value.bool (Clj.identicalV a0 a1)))
+                            let p ← Clj.asBool x
+                            if p then
+                              pure (Value.bool true)
+                            else
+                              (do
+                                let y ← (do
+                            let a0 ← (do
+                              let r ← (pure forms)
+                              Clj.nextV r)
+                            let a1 ← (pure Value.nil)
+                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                let q ← Clj.asBool y
+                                pure (Value.bool q))))
+                                let q ← Clj.asBool y
+                                pure (Value.bool q))
+                            else pure (Value.bool false)))
+                            let p ← Clj.asBool x
+                            if p then
+                              do
+                                let a0 ← (pure (Value.kw "STATEMENT"))
+                                let a1 ← (do
+                                  let r ← (pure forms)
+                                  Clj.firstV r)
+                                Compiler_analyze_2 call [a0, a1]
+                            else
+                              do
+                                let a0 ← (pure context)
+                                let a1 ← (do
+                                  let r ← (pure forms)
+                                  Clj.firstV r)
+                                Compiler_analyze_2 call [a0, a1]))
+                          do
+                            exprs := (← (do
+                              let r ← (pure exprs)
+                              let a0 ← (pure e)
+                              Clj.conjV r a0))
+                            do
+                              forms := (← (do
+                                let r ← (pure forms)
+                                Clj.nextV r))
+                              pure ()
+                      else
+                        done1 := true
+                do
+                  let c ← (do
+                    let a0 ← (do
+                      let r ← (pure exprs)
+                      Clj.javaCountV r)
+                    let a1 ← (pure (Value.long 0))
+                    pure (Value.bool (Clj.identicalV a0 a1)))
+                  let b ← Clj.asBool c
+                  if b then
+                    do
+                      exprs := (← (do
+                        let r ← (pure exprs)
+                        let a0 ← (pure (Value.jobj "clojure.lang.Compiler.NilExpr" []))
+                        Clj.conjV r a0))
+                      do
+                        let a0 ← (pure exprs)
+                        BodyExpr_new call [a0]
+                  else
+                    do
+                      let a0 ← (pure exprs)
+                      BodyExpr_new call [a0]
   partial def BodyExpr_eval (call : Value → String → List Value → Run Value) (this : Value) (args : List Value) : Run Value := do
     if args.length != 0 then
       .error (.arity "clojure.lang.Compiler.BodyExpr/eval" args.length)
@@ -1441,7 +1807,7 @@ mutual
                                                               let a0 ← (pure context)
                                                               let a1 ← (pure form)
                                                               let a2 ← (pure name)
-                                                              Clj.externalV "unmodeled static: clojure.lang.Compiler/analyzeSeq"
+                                                              Compiler_analyzeSeq call [a0, a1, a2]
                                                           else
                                                             do
                                                               let c ← (do
@@ -1679,7 +2045,7 @@ mutual
                                                             let a0 ← (pure context)
                                                             let a1 ← (pure form)
                                                             let a2 ← (pure name)
-                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler/analyzeSeq"
+                                                            Compiler_analyzeSeq call [a0, a1, a2]
                                                         else
                                                           do
                                                             let c ← (do
@@ -1913,7 +2279,7 @@ mutual
                                                   let a0 ← (pure context)
                                                   let a1 ← (pure form)
                                                   let a2 ← (pure name)
-                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler/analyzeSeq"
+                                                  Compiler_analyzeSeq call [a0, a1, a2]
                                               else
                                                 do
                                                   let c ← (do
@@ -1976,6 +2342,657 @@ mutual
                                                                     do
                                                                       let a0 ← (pure form)
                                                                       ConstantExpr_new call [a0]
+  partial def Compiler_analyzeSeq (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
+    if args.length != 3 then
+      .error (.arity "clojure.lang.Compiler/analyzeSeq" args.length)
+    else
+      let context := args.getD 0 Value.nil
+      let form := args.getD 1 Value.nil
+      let name := args.getD 2 Value.nil
+      do
+        let mut line := (← (pure (Value.long 0)))
+        do
+          let mut column := (← (pure (Value.long 0)))
+          do
+            let c ← ((do
+              let x ← (do
+              let a0 ← (pure Value.nil)
+              let a1 ← (pure Value.nil)
+              pure (Value.bool ((!Clj.identicalV a0 a1))))
+              let p ← Clj.asBool x
+              if p then
+                (do
+                  let y ← (do
+              let r ← (pure Value.nil)
+              let a0 ← (pure (Value.kw "line"))
+              Clj.containsV r a0)
+                  let q ← Clj.asBool y
+                  pure (Value.bool q))
+              else pure (Value.bool false)))
+            let b ← Clj.asBool c
+            if b then
+              do
+                line := (← (do
+                  let r ← (pure Value.nil)
+                  let a0 ← (pure (Value.kw "line"))
+                  call r "valAt" [a0]))
+                do
+                  let c ← ((do
+                    let x ← (do
+                    let a0 ← (pure Value.nil)
+                    let a1 ← (pure Value.nil)
+                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                    let p ← Clj.asBool x
+                    if p then
+                      (do
+                        let y ← (do
+                    let r ← (pure Value.nil)
+                    let a0 ← (pure (Value.kw "column"))
+                    Clj.containsV r a0)
+                        let q ← Clj.asBool y
+                        pure (Value.bool q))
+                    else pure (Value.bool false)))
+                  let b ← Clj.asBool c
+                  if b then
+                    do
+                      column := (← (do
+                        let r ← (pure Value.nil)
+                        let a0 ← (pure (Value.kw "column"))
+                        call r "valAt" [a0]))
+                      do
+                        let _ ← (pure Value.nil)
+                        do
+                          let mut op := (← (pure Value.nil))
+                          do
+                            let me ← (do
+                              let a0 ← (pure form)
+                              pure a0)
+                            do
+                              let c ← (do
+                                let a0 ← (pure me)
+                                let a1 ← (pure form)
+                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                              let b ← Clj.asBool c
+                              if b then
+                                do
+                                  let a0 ← (pure context)
+                                  let a1 ← (pure me)
+                                  let a2 ← (pure name)
+                                  Compiler_analyze_3 call [a0, a1, a2]
+                              else
+                                do
+                                  op := (← (do
+                                    let a0 ← (pure form)
+                                    Clj.firstV a0))
+                                  do
+                                    let c ← (do
+                                      let a0 ← (pure op)
+                                      let a1 ← (pure Value.nil)
+                                      pure (Value.bool (Clj.identicalV a0 a1)))
+                                    let b ← Clj.asBool c
+                                    if b then
+                                      Clj.externalV "Java throw at line None"
+                                    else
+                                      do
+                                        let inline ← (pure Value.nil)
+                                        do
+                                          let c ← (do
+                                            let a0 ← (pure inline)
+                                            let a1 ← (pure Value.nil)
+                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                          let b ← Clj.asBool c
+                                          if b then
+                                            do
+                                              let iform ← (do
+                                                let r ← (pure inline)
+                                                let a0 ← (do
+                                                  let a0 ← (pure form)
+                                                  Clj.nextV a0)
+                                                call r "applyTo" [a0])
+                                              do
+                                                let c ← (do
+                                                  let a0 ← (pure iform)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let a0 ← (pure context)
+                                                    let a1 ← (do
+                                                      let a0 ← (pure form)
+                                                      let a1 ← (pure iform)
+                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler/preserveTag")
+                                                    Compiler_analyze_2 call [a0, a1]
+                                                else
+                                                  do
+                                                    let mut p := Value.nil
+                                                    do
+                                                      let c ← (do
+                                                        let r ← (pure op)
+                                                        let a0 ← (pure (Value.sym "fn"))
+                                                        Clj.equivV r a0)
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let a0 ← (pure context)
+                                                          let a1 ← (pure form)
+                                                          let a2 ← (pure name)
+                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.FnExpr/parse"
+                                                      else
+                                                        do
+                                                          p := (← (do
+                                                            let a0 ← (pure op)
+                                                            match a0 with
+                                                              | .sym "quote" => ConstantExprParser_new call []
+                                                              | .sym "do" => BodyExprParser_new call []
+                                                              | _ => pure Value.nil))
+                                                          let c ← (do
+                                                            let a0 ← (pure p)
+                                                            let a1 ← (pure Value.nil)
+                                                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                          let b ← Clj.asBool c
+                                                          if b then
+                                                            do
+                                                              let r ← (pure p)
+                                                              let a0 ← (pure context)
+                                                              let a1 ← (pure form)
+                                                              call r "parse" [a0, a1]
+                                                          else
+                                                            do
+                                                              let a0 ← (pure context)
+                                                              let a1 ← (pure form)
+                                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                          else
+                                            do
+                                              let mut p := Value.nil
+                                              do
+                                                let c ← (do
+                                                  let r ← (pure op)
+                                                  let a0 ← (pure (Value.sym "fn"))
+                                                  Clj.equivV r a0)
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let a0 ← (pure context)
+                                                    let a1 ← (pure form)
+                                                    let a2 ← (pure name)
+                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler.FnExpr/parse"
+                                                else
+                                                  do
+                                                    p := (← (do
+                                                      let a0 ← (pure op)
+                                                      match a0 with
+                                                        | .sym "quote" => ConstantExprParser_new call []
+                                                        | .sym "do" => BodyExprParser_new call []
+                                                        | _ => pure Value.nil))
+                                                    let c ← (do
+                                                      let a0 ← (pure p)
+                                                      let a1 ← (pure Value.nil)
+                                                      pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let r ← (pure p)
+                                                        let a0 ← (pure context)
+                                                        let a1 ← (pure form)
+                                                        call r "parse" [a0, a1]
+                                                    else
+                                                      do
+                                                        let a0 ← (pure context)
+                                                        let a1 ← (pure form)
+                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                  else
+                    do
+                      let _ ← (pure Value.nil)
+                      do
+                        let mut op := (← (pure Value.nil))
+                        do
+                          let me ← (do
+                            let a0 ← (pure form)
+                            pure a0)
+                          do
+                            let c ← (do
+                              let a0 ← (pure me)
+                              let a1 ← (pure form)
+                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                            let b ← Clj.asBool c
+                            if b then
+                              do
+                                let a0 ← (pure context)
+                                let a1 ← (pure me)
+                                let a2 ← (pure name)
+                                Compiler_analyze_3 call [a0, a1, a2]
+                            else
+                              do
+                                op := (← (do
+                                  let a0 ← (pure form)
+                                  Clj.firstV a0))
+                                do
+                                  let c ← (do
+                                    let a0 ← (pure op)
+                                    let a1 ← (pure Value.nil)
+                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                  let b ← Clj.asBool c
+                                  if b then
+                                    Clj.externalV "Java throw at line None"
+                                  else
+                                    do
+                                      let inline ← (pure Value.nil)
+                                      do
+                                        let c ← (do
+                                          let a0 ← (pure inline)
+                                          let a1 ← (pure Value.nil)
+                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                        let b ← Clj.asBool c
+                                        if b then
+                                          do
+                                            let iform ← (do
+                                              let r ← (pure inline)
+                                              let a0 ← (do
+                                                let a0 ← (pure form)
+                                                Clj.nextV a0)
+                                              call r "applyTo" [a0])
+                                            do
+                                              let c ← (do
+                                                let a0 ← (pure iform)
+                                                let a1 ← (pure Value.nil)
+                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let a0 ← (pure context)
+                                                  let a1 ← (do
+                                                    let a0 ← (pure form)
+                                                    let a1 ← (pure iform)
+                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler/preserveTag")
+                                                  Compiler_analyze_2 call [a0, a1]
+                                              else
+                                                do
+                                                  let mut p := Value.nil
+                                                  do
+                                                    let c ← (do
+                                                      let r ← (pure op)
+                                                      let a0 ← (pure (Value.sym "fn"))
+                                                      Clj.equivV r a0)
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let a0 ← (pure context)
+                                                        let a1 ← (pure form)
+                                                        let a2 ← (pure name)
+                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.FnExpr/parse"
+                                                    else
+                                                      do
+                                                        p := (← (do
+                                                          let a0 ← (pure op)
+                                                          match a0 with
+                                                            | .sym "quote" => ConstantExprParser_new call []
+                                                            | .sym "do" => BodyExprParser_new call []
+                                                            | _ => pure Value.nil))
+                                                        let c ← (do
+                                                          let a0 ← (pure p)
+                                                          let a1 ← (pure Value.nil)
+                                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          do
+                                                            let r ← (pure p)
+                                                            let a0 ← (pure context)
+                                                            let a1 ← (pure form)
+                                                            call r "parse" [a0, a1]
+                                                        else
+                                                          do
+                                                            let a0 ← (pure context)
+                                                            let a1 ← (pure form)
+                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                        else
+                                          do
+                                            let mut p := Value.nil
+                                            do
+                                              let c ← (do
+                                                let r ← (pure op)
+                                                let a0 ← (pure (Value.sym "fn"))
+                                                Clj.equivV r a0)
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let a0 ← (pure context)
+                                                  let a1 ← (pure form)
+                                                  let a2 ← (pure name)
+                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.FnExpr/parse"
+                                              else
+                                                do
+                                                  p := (← (do
+                                                    let a0 ← (pure op)
+                                                    match a0 with
+                                                      | .sym "quote" => ConstantExprParser_new call []
+                                                      | .sym "do" => BodyExprParser_new call []
+                                                      | _ => pure Value.nil))
+                                                  let c ← (do
+                                                    let a0 ← (pure p)
+                                                    let a1 ← (pure Value.nil)
+                                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      let r ← (pure p)
+                                                      let a0 ← (pure context)
+                                                      let a1 ← (pure form)
+                                                      call r "parse" [a0, a1]
+                                                  else
+                                                    do
+                                                      let a0 ← (pure context)
+                                                      let a1 ← (pure form)
+                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+            else
+              do
+                let c ← ((do
+                  let x ← (do
+                  let a0 ← (pure Value.nil)
+                  let a1 ← (pure Value.nil)
+                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                  let p ← Clj.asBool x
+                  if p then
+                    (do
+                      let y ← (do
+                  let r ← (pure Value.nil)
+                  let a0 ← (pure (Value.kw "column"))
+                  Clj.containsV r a0)
+                      let q ← Clj.asBool y
+                      pure (Value.bool q))
+                  else pure (Value.bool false)))
+                let b ← Clj.asBool c
+                if b then
+                  do
+                    column := (← (do
+                      let r ← (pure Value.nil)
+                      let a0 ← (pure (Value.kw "column"))
+                      call r "valAt" [a0]))
+                    do
+                      let _ ← (pure Value.nil)
+                      do
+                        let mut op := (← (pure Value.nil))
+                        do
+                          let me ← (do
+                            let a0 ← (pure form)
+                            pure a0)
+                          do
+                            let c ← (do
+                              let a0 ← (pure me)
+                              let a1 ← (pure form)
+                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                            let b ← Clj.asBool c
+                            if b then
+                              do
+                                let a0 ← (pure context)
+                                let a1 ← (pure me)
+                                let a2 ← (pure name)
+                                Compiler_analyze_3 call [a0, a1, a2]
+                            else
+                              do
+                                op := (← (do
+                                  let a0 ← (pure form)
+                                  Clj.firstV a0))
+                                do
+                                  let c ← (do
+                                    let a0 ← (pure op)
+                                    let a1 ← (pure Value.nil)
+                                    pure (Value.bool (Clj.identicalV a0 a1)))
+                                  let b ← Clj.asBool c
+                                  if b then
+                                    Clj.externalV "Java throw at line None"
+                                  else
+                                    do
+                                      let inline ← (pure Value.nil)
+                                      do
+                                        let c ← (do
+                                          let a0 ← (pure inline)
+                                          let a1 ← (pure Value.nil)
+                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                        let b ← Clj.asBool c
+                                        if b then
+                                          do
+                                            let iform ← (do
+                                              let r ← (pure inline)
+                                              let a0 ← (do
+                                                let a0 ← (pure form)
+                                                Clj.nextV a0)
+                                              call r "applyTo" [a0])
+                                            do
+                                              let c ← (do
+                                                let a0 ← (pure iform)
+                                                let a1 ← (pure Value.nil)
+                                                pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let a0 ← (pure context)
+                                                  let a1 ← (do
+                                                    let a0 ← (pure form)
+                                                    let a1 ← (pure iform)
+                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler/preserveTag")
+                                                  Compiler_analyze_2 call [a0, a1]
+                                              else
+                                                do
+                                                  let mut p := Value.nil
+                                                  do
+                                                    let c ← (do
+                                                      let r ← (pure op)
+                                                      let a0 ← (pure (Value.sym "fn"))
+                                                      Clj.equivV r a0)
+                                                    let b ← Clj.asBool c
+                                                    if b then
+                                                      do
+                                                        let a0 ← (pure context)
+                                                        let a1 ← (pure form)
+                                                        let a2 ← (pure name)
+                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.FnExpr/parse"
+                                                    else
+                                                      do
+                                                        p := (← (do
+                                                          let a0 ← (pure op)
+                                                          match a0 with
+                                                            | .sym "quote" => ConstantExprParser_new call []
+                                                            | .sym "do" => BodyExprParser_new call []
+                                                            | _ => pure Value.nil))
+                                                        let c ← (do
+                                                          let a0 ← (pure p)
+                                                          let a1 ← (pure Value.nil)
+                                                          pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                        let b ← Clj.asBool c
+                                                        if b then
+                                                          do
+                                                            let r ← (pure p)
+                                                            let a0 ← (pure context)
+                                                            let a1 ← (pure form)
+                                                            call r "parse" [a0, a1]
+                                                        else
+                                                          do
+                                                            let a0 ← (pure context)
+                                                            let a1 ← (pure form)
+                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                        else
+                                          do
+                                            let mut p := Value.nil
+                                            do
+                                              let c ← (do
+                                                let r ← (pure op)
+                                                let a0 ← (pure (Value.sym "fn"))
+                                                Clj.equivV r a0)
+                                              let b ← Clj.asBool c
+                                              if b then
+                                                do
+                                                  let a0 ← (pure context)
+                                                  let a1 ← (pure form)
+                                                  let a2 ← (pure name)
+                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.FnExpr/parse"
+                                              else
+                                                do
+                                                  p := (← (do
+                                                    let a0 ← (pure op)
+                                                    match a0 with
+                                                      | .sym "quote" => ConstantExprParser_new call []
+                                                      | .sym "do" => BodyExprParser_new call []
+                                                      | _ => pure Value.nil))
+                                                  let c ← (do
+                                                    let a0 ← (pure p)
+                                                    let a1 ← (pure Value.nil)
+                                                    pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      let r ← (pure p)
+                                                      let a0 ← (pure context)
+                                                      let a1 ← (pure form)
+                                                      call r "parse" [a0, a1]
+                                                  else
+                                                    do
+                                                      let a0 ← (pure context)
+                                                      let a1 ← (pure form)
+                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                else
+                  do
+                    let _ ← (pure Value.nil)
+                    do
+                      let mut op := (← (pure Value.nil))
+                      do
+                        let me ← (do
+                          let a0 ← (pure form)
+                          pure a0)
+                        do
+                          let c ← (do
+                            let a0 ← (pure me)
+                            let a1 ← (pure form)
+                            pure (Value.bool ((!Clj.identicalV a0 a1))))
+                          let b ← Clj.asBool c
+                          if b then
+                            do
+                              let a0 ← (pure context)
+                              let a1 ← (pure me)
+                              let a2 ← (pure name)
+                              Compiler_analyze_3 call [a0, a1, a2]
+                          else
+                            do
+                              op := (← (do
+                                let a0 ← (pure form)
+                                Clj.firstV a0))
+                              do
+                                let c ← (do
+                                  let a0 ← (pure op)
+                                  let a1 ← (pure Value.nil)
+                                  pure (Value.bool (Clj.identicalV a0 a1)))
+                                let b ← Clj.asBool c
+                                if b then
+                                  Clj.externalV "Java throw at line None"
+                                else
+                                  do
+                                    let inline ← (pure Value.nil)
+                                    do
+                                      let c ← (do
+                                        let a0 ← (pure inline)
+                                        let a1 ← (pure Value.nil)
+                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                      let b ← Clj.asBool c
+                                      if b then
+                                        do
+                                          let iform ← (do
+                                            let r ← (pure inline)
+                                            let a0 ← (do
+                                              let a0 ← (pure form)
+                                              Clj.nextV a0)
+                                            call r "applyTo" [a0])
+                                          do
+                                            let c ← (do
+                                              let a0 ← (pure iform)
+                                              let a1 ← (pure Value.nil)
+                                              pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                            let b ← Clj.asBool c
+                                            if b then
+                                              do
+                                                let a0 ← (pure context)
+                                                let a1 ← (do
+                                                  let a0 ← (pure form)
+                                                  let a1 ← (pure iform)
+                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler/preserveTag")
+                                                Compiler_analyze_2 call [a0, a1]
+                                            else
+                                              do
+                                                let mut p := Value.nil
+                                                do
+                                                  let c ← (do
+                                                    let r ← (pure op)
+                                                    let a0 ← (pure (Value.sym "fn"))
+                                                    Clj.equivV r a0)
+                                                  let b ← Clj.asBool c
+                                                  if b then
+                                                    do
+                                                      let a0 ← (pure context)
+                                                      let a1 ← (pure form)
+                                                      let a2 ← (pure name)
+                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.FnExpr/parse"
+                                                  else
+                                                    do
+                                                      p := (← (do
+                                                        let a0 ← (pure op)
+                                                        match a0 with
+                                                          | .sym "quote" => ConstantExprParser_new call []
+                                                          | .sym "do" => BodyExprParser_new call []
+                                                          | _ => pure Value.nil))
+                                                      let c ← (do
+                                                        let a0 ← (pure p)
+                                                        let a1 ← (pure Value.nil)
+                                                        pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                      let b ← Clj.asBool c
+                                                      if b then
+                                                        do
+                                                          let r ← (pure p)
+                                                          let a0 ← (pure context)
+                                                          let a1 ← (pure form)
+                                                          call r "parse" [a0, a1]
+                                                      else
+                                                        do
+                                                          let a0 ← (pure context)
+                                                          let a1 ← (pure form)
+                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
+                                      else
+                                        do
+                                          let mut p := Value.nil
+                                          do
+                                            let c ← (do
+                                              let r ← (pure op)
+                                              let a0 ← (pure (Value.sym "fn"))
+                                              Clj.equivV r a0)
+                                            let b ← Clj.asBool c
+                                            if b then
+                                              do
+                                                let a0 ← (pure context)
+                                                let a1 ← (pure form)
+                                                let a2 ← (pure name)
+                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.FnExpr/parse"
+                                            else
+                                              do
+                                                p := (← (do
+                                                  let a0 ← (pure op)
+                                                  match a0 with
+                                                    | .sym "quote" => ConstantExprParser_new call []
+                                                    | .sym "do" => BodyExprParser_new call []
+                                                    | _ => pure Value.nil))
+                                                let c ← (do
+                                                  let a0 ← (pure p)
+                                                  let a1 ← (pure Value.nil)
+                                                  pure (Value.bool ((!Clj.identicalV a0 a1))))
+                                                let b ← Clj.asBool c
+                                                if b then
+                                                  do
+                                                    let r ← (pure p)
+                                                    let a0 ← (pure context)
+                                                    let a1 ← (pure form)
+                                                    call r "parse" [a0, a1]
+                                                else
+                                                  do
+                                                    let a0 ← (pure context)
+                                                    let a1 ← (pure form)
+                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/parse"
   partial def Compiler_analyze_2 (call : Value → String → List Value → Run Value) (args : List Value) : Run Value := do
     if args.length != 2 then
       .error (.arity "clojure.lang.Compiler/analyze" args.length)
@@ -2010,6 +3027,7 @@ partial def javaCallAt (call : Value → String → List Value → Run Value)
   | "clojure.lang.Compiler.LiteralExpr", "eval" => some (LiteralExpr_eval call recv args)
   | "clojure.lang.Compiler.NumberExpr", "val" => some (NumberExpr_val call recv args)
   | "clojure.lang.Compiler.ConstantExpr", "val" => some (ConstantExpr_val call recv args)
+  | "clojure.lang.Compiler.ConstantExpr.Parser", "parse" => some (ConstantExprParser_parse call recv args)
   | "clojure.lang.Compiler.NilExpr", "val" => some (NilExpr_val call recv args)
   | "clojure.lang.Compiler.BooleanExpr", "val" => some (BooleanExpr_val call recv args)
   | "clojure.lang.Compiler.StringExpr", "val" => some (StringExpr_val call recv args)
@@ -2021,6 +3039,7 @@ partial def javaCallAt (call : Value → String → List Value → Run Value)
   | "clojure.lang.Compiler.SetExpr", "eval" => some (SetExpr_eval call recv args)
   | "clojure.lang.Compiler.VectorExpr", "eval" => some (VectorExpr_eval call recv args)
   | "clojure.lang.Compiler.BodyExpr", "eval" => some (BodyExpr_eval call recv args)
+  | "clojure.lang.Compiler.BodyExpr.Parser", "parse" => some (BodyExprParser_parse call recv args)
   | _, _ =>
       match superOf cls with
       | some s => javaCallAt call s recv name args

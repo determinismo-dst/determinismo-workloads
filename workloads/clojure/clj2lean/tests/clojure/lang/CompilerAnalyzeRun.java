@@ -33,5 +33,10 @@ public final class CompilerAnalyzeRun {
         analyze("set", "#{1 2}");
         analyze("nested-vector", "[[1] 2]");
         analyze("nested-map", "{:a [1] :b 2}");
+        analyze("quote-symbol", "(quote x)");
+        analyze("quote-list", "(quote (a b))");
+        analyze("quote-vector", "(quote [1 2])");
+        analyze("do", "(do 1 2)");
+        analyze("do-empty", "(do)");
     }
 }

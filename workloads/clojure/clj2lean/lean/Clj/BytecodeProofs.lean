@@ -81,6 +81,16 @@ theorem fnMethodClassBytesNamed_magic (name : String) (calls : List String) :
     (fnMethodClassBytesNamed name calls).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
   rfl
 
+theorem reifyCallsClass_magic (calls : List String) :
+    (reifyCallsClassBytes calls).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
+  rfl
+
+theorem deftypeNilClass_magic (calls : List String) :
+    (deftypeNilClassBytes calls).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
+  rfl
+
+#print axioms reifyCallsClass_magic
+#print axioms deftypeNilClass_magic
 theorem fnIdentityInvokeCode_exact : fnIdentityInvokeCode = [0x2B, 0xB0] := by
   rfl
 

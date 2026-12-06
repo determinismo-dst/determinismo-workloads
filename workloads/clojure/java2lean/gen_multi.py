@@ -777,6 +777,9 @@ class Multi:
             if name == "visitField":
                 return do_block(binds + [f'let _ ← Clj.ARun.classVisitField {" ".join(names)}',
                                          'pure (Value.jobj "clojure.asm.FieldVisitor" [])'])
+            if name == "visitMethod":
+                return do_block(binds + [f'let _ ← Clj.ARun.asmInvoke "visitMethod" [{", ".join(names)}]',
+                                         'pure (Value.jobj "clojure.asm.MethodVisitor" [])'])
             if name == "visitEnd":
                 return do_block(binds + ['let _ ← Clj.ARun.classVisitEnd',
                                          'pure ()'])

@@ -16438,7 +16438,6 @@ mutual
                                 Clj.javaCountV r)
                               do
                                 let mv ← (do
-                                  let r ← (pure cv)
                                   let a0 ← (pure (Value.str "ACC_PUBLIC+ACC_STATIC"))
                                   let a1 ← (pure (Value.str "create"))
                                   let a2 ← (do
@@ -16458,7 +16457,8 @@ mutual
                                     Clj.strConcat xs ys)
                                   let a3 ← (pure Value.nil)
                                   let a4 ← (pure Value.nil)
-                                  call r "visitMethod" [a0, a1, a2, a3, a4])
+                                  let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1, a2, a3, a4]
+                                  pure (Value.jobj "clojure.asm.MethodVisitor" []))
                                 do
                                   let _ ← (do
                                     Clj.ARun.asmInvoke "visitCode" [])

@@ -23,6 +23,10 @@ namespace Diff
 #print axioms eval_load_intCells4_zero
 #print axioms eval_store_int4_base
 #print axioms eval_release_gt_one
+#print axioms extract_cons
+#print axioms eval_memcmp_first_diff
+#print axioms eval_body_ret_scope
+#print axioms eval_scope_ret_scope
 
 #print axioms wrap4_false_idem
 #print axioms wrap4_false_eq

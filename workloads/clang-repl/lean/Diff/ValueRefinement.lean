@@ -708,6 +708,78 @@ theorem eval_release_gt_one (w : World) (sb : Nat) (blw : Block) (c : Int)
   simp [hneq]
   simp [w0, W, releaseGtOneWorld, blw0]
 
+/-! ## Memcmp/IsAlive sublemmas -/
+
+/-- The extraction of `n > 0` cells starts with the cell at the offset. -/
+theorem extract_cons {a : Array Cell} {i n : Nat} (hn : 0 < n) (h : i < a.size) :
+    ∃ rest, (a.extract i (i + n)).toList = a[i] :: rest := by
+  rw [Array.toList_extract, List.extract_eq_take_drop]
+  rw [show i + n - i = n by omega]
+  cases n with
+  | zero => omega
+  | succ k =>
+    rw [List.drop_eq_getElem_cons (by simpa using h)]
+    rw [List.take_succ_cons]
+    refine ⟨List.take k (List.drop (i + 1) a.toList), ?_⟩
+    rw [Array.getElem_toList (by simpa using h)]
+
+/-- `memcmp` of eight-byte regions whose first bytes differ: the result is the first byte
+difference, with the world unchanged. -/
+theorem eval_memcmp_first_diff (w : World) (b1 b2 : Nat) (o1 o2 : Nat) (bl1 bl2 : Block)
+    (x y : UInt8)
+    (hb1 : b1 ≠ 0) (hb2 : b2 ≠ 0)
+    (h1 : w.mem[b1]? = some bl1) (h2 : w.mem[b2]? = some bl2)
+    (hl1 : bl1.live = true) (hl2 : bl2.live = true)
+    (hbd1 : o1 + 8 ≤ bl1.cells.size) (hbd2 : o2 + 8 ≤ bl2.cells.size)
+    (hc1 : bl1.cells[o1]? = some (.byte x)) (hc2 : bl2.cells[o2]? = some (.byte y))
+    (hne : x ≠ y) :
+    Eval (Cpp.memcmp (.ptr b1 (o1 : Int)) (.ptr b2 (o2 : Int)) 8) w =
+      (Except.ok ((x.toNat : Int) - (y.toNat : Int)), w) := by
+  unfold Cpp.memcmp
+  have h8 : ((8 == 0) = true) = False := by decide
+  simp only [h8, ite_false]
+  simp only [eval_bind, eval_pure]
+  rw [eval_block_success w b1 (o1 : Int) bl1 8 "memcmp" hb1 h1 hl1 (by omega) (by omega)]
+  dsimp only
+  rw [eval_block_success w b2 (o2 : Int) bl2 8 "memcmp" hb2 h2 hl2 (by omega) (by omega)]
+  dsimp only
+  obtain ⟨rest1, hx⟩ := extract_cons (a := bl1.cells) (i := o1) (n := 8) (by omega) (by omega)
+  obtain ⟨rest2, hy⟩ := extract_cons (a := bl2.cells) (i := o2) (n := 8) (by omega) (by omega)
+  have hcell1 : bl1.cells[o1] = .byte x := by
+    have := hc1
+    rw [Array.getElem?_eq_getElem (by omega)] at this
+    exact Option.some.inj this
+  have hcell2 : bl2.cells[o2] = .byte y := by
+    have := hc2
+    rw [Array.getElem?_eq_getElem (by omega)] at this
+    exact Option.some.inj this
+  have hx' : (bl1.cells.extract o1 (o1 + 8)).toList = (.byte x) :: rest1 := by
+    rw [hx, hcell1]
+  have hy' : (bl2.cells.extract o2 (o2 + 8)).toList = (.byte y) :: rest2 := by
+    rw [hy, hcell2]
+  have ho1 : ((o1 : Int)).toNat = o1 := by omega
+  have ho2 : ((o2 : Int)).toNat = o2 := by omega
+  rw [ho1, ho2, hx', hy', Cpp.memcmp.go.eq_1]
+  simp [hne]
+
+/-- `Cpp.body` of a body that returns through `.ret`. -/
+theorem eval_body_ret_scope (body : M Unit) (w w' : World) (v : Val)
+    (h : Eval body w = (.error (.ret v), w')) :
+    Eval (Cpp.body body) w = (.ok v, w') := by
+  unfold Cpp.body
+  simp [h, eval_tryCatch, eval_pure]
+
+/-- `Cpp.scope` over a body that returns through `.ret`: it removes its pushed empty frame,
+runs no cleanups, and rethrows the `.ret`. -/
+theorem eval_scope_ret_scope (dtor : String → Val → M Unit) (body : M Unit)
+    (w : World) (s : List (List Cleanup)) (w' : World) (v : Val)
+    (h : Eval body { w with scopes := [] :: s } = (.error (.ret v), { w' with scopes := [] :: s })) :
+    Eval (Cpp.scope dtor body) { w with scopes := s } = (.error (.ret v), { w' with scopes := s }) := by
+  unfold Cpp.scope
+  simp only [eval_bind, eval_modify, eval_get]
+  rw [eval_tryCatch]
+  simp [h, eval_bind, eval_pure, eval_runCleanups_nil, eval_throw]
+
 /-! ## What is checked here and what remains
 
 Checked: the construct success/preservation of `SimCore`; the storage/liveness/refcount/destructor-
@@ -718,7 +790,9 @@ wrappers used by `Release`; and the live `Release` with `RefCnt > 1`
 (`eval_release_gt_one`, assuming the assert message literal is already cached).
 
 Not yet checked:
-* `Release` with `RefCnt = 1` (the destructor loop, `IsAlive`/canary, stride and free path);
+* `Release` with `RefCnt = 1`: `eval_memcmp_first_diff` is checked, but the generated `IsAlive`
+  wrapper, the assert on `Elements`, the stride, the destructor loop/events and the free path
+  remain;
 * `clear` and `destroy`.  `clear` on the manual branch calls `getFromPayload(getPtr)`, hence
   `getPayloadOffset` (with the global `Dummy` initialization); the non-manual branch still needs
   the four generated stores and the slot/storage frame.

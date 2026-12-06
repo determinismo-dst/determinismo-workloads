@@ -163,6 +163,11 @@ theorem findMethodsV_single :
   rfl
 
 #print axioms findMethodsV_single
+theorem subvecV_empty :
+    Clj.subvecV (.vec []) (.long 0) (.long 0) = .ok (.vec []) := by
+  rfl
+
+#print axioms subvecV_empty
 #print axioms subvecV_slice
 #print axioms pushLoop_pop
 #print axioms recurLoopLocalsFor_stack

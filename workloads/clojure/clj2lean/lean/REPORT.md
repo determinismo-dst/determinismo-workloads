@@ -52,8 +52,9 @@ proof modules.
   both `NewInstanceExpr.gatherMethods` overloads, `build`, `considerMethod`, `compileStub`,
   `interfaceNames`, `slashname`, `NewInstanceMethod.parse`, and `NewInstanceMethod.emit` are
   translated; `build` is wired into both parsers, with stub/class and reflection hooks
-  supplied by the host. `NewInstanceExpr.emitStatics`/`emitMethods` remain blocked by the
-  generator's loop-variable mutability lowering.
+  supplied by the host. `NewInstanceMethod.emit` is translated; `NewInstanceExpr.emitStatics`/
+  `emitMethods` remain blocked by the generator's loop-variable mutability lowering, where a
+  loop induction variable is assigned inside a nested `do`.
   A loop-frame selector in the recur parser restores the matching enclosing loop arity.
   This is complete analyzer coverage of the corpus, not end-to-end evaluation/compilation of
   `clojure.core`; emitter construction and analyzer soundness proofs remain.
@@ -72,7 +73,7 @@ proof modules.
 
 ### Proofs
 
-327 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+328 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -80,7 +81,7 @@ proof modules.
 | `Clj/RealWorldProofs.lean` | 117 real runtime/World laws |
 | `Clj/RuntimeProofs.lean` | 50 runtime operation laws, including exact JVM `hash` values |
 | `Clj/SemanticProofs.lean` | 45 semantic laws |
-| `Clj/LanguageProofs.lean` | 32 local-frame/World/string laws |
+| `Clj/LanguageProofs.lean` | 33 local-frame/World/string laws |
 | `Clj/Proofs.lean` | 8 arithmetic/hash laws |
 | `Clj/BytecodeProofs.lean` | 21 class-file encoder laws |
 | `Clj/ConcurrentProofs.lean` | 14 thread-local binding and failed-read laws |

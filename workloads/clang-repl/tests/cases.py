@@ -705,6 +705,45 @@ CASES = [
         "expected": "`(unsigned long) 2`",
     },
     {
+        "name": "map-lambda-comparator-crashes",
+        "theorem": "ClangRepl.LambdaMapContainers.map_lambda_crashes",
+        "doc": "A global `std::map<int,int,decltype(cmp)>` with a lambda comparator gets a "
+               "different object/symbol per PTU; reading `m.size()` after inserts in a later PTU "
+               "SIGSEGVs. A const-callable named functor, the same lambda within one PTU, and a "
+               "function-body read work; native clang++/libc++ returns 2. The earlier non-const "
+               "functor map failure was a libc++ diagnose_if warning, not a REPL bug.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <map>", "auto cmp = [](int a, int b){ return a < b; };",
+                  "std::map<int,int,decltype(cmp)> m(cmp);",
+                  "m[1]=2; m[2]=3;", "m.size()", "1"],
+        "control": ["#include <map>",
+                    "struct C { bool operator()(int a, int b) const { return a < b; } };",
+                    "std::map<int,int,C> m;", "m[1]=2; m[2]=3;", "m.size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(unsigned long) 2" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(unsigned long) 2" in out
+                    and "(int) 1" in out,
+        "expected": "`(unsigned long) 2`",
+    },
+    {
+        "name": "unordered-lambda-hash-aborts",
+        "theorem": "ClangRepl.LambdaMapContainers.unordered_lambda_aborts",
+        "doc": "A global `std::unordered_map<int,int,decltype(h)>` with a lambda hash gets a "
+               "different object/symbol per PTU; the later insert/size uses a corrupt duplicate "
+               "and aborts with `libc++abi: terminating due to uncaught exception of type "
+               "std::overflow_error: __next_prime overflow`. A const hash functor, the same "
+               "lambda within one PTU, and a function-body access work; native returns 1.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <unordered_map>", "auto h = [](int x){ return (unsigned long)x; };",
+                  "std::unordered_map<int,int,decltype(h)> m(0,h);", "m[1]=2;", "m.size()", "1"],
+        "control": ["#include <unordered_map>",
+                    "struct H { unsigned long operator()(int x) const { return (unsigned long)x; } };",
+                    "std::unordered_map<int,int,H> m;", "m[1]=2;", "m.size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(unsigned long) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(unsigned long) 1" in out
+                    and "(int) 1" in out,
+        "expected": "`(unsigned long) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

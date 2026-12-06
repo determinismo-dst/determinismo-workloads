@@ -600,6 +600,42 @@ Seen: SIGSEGV (exit -11), no output. Expected: `(unsigned long) 2`, then `(int) 
 `struct C { bool operator()(int,int){ return a < b; } }; std::set<int, C> s;` with the same
 inserts → `(unsigned long) 2`, `(int) 1`.
 
+- [ ] **C48: a global `std::map` with a lambda comparator crashes after inserts**
+  The lambda comparator type has no stable identity across PTUs; inserts and a later `m.size()`
+  see different maps and the size read SIGSEGVs. A const-callable named functor, the same lambda
+  in one PTU, and a function-body read work. (A *non-const* functor is rejected by libc++'s
+  `diagnose_if` warning; that earlier materialization failure is not a REPL bug.)
+
+```
+#include <map>
+auto cmp = [](int a, int b){ return a < b; };
+std::map<int,int,decltype(cmp)> m(cmp);
+m[1]=2; m[2]=3;
+m.size()
+1
+```
+
+Seen: SIGSEGV (exit -11), no output. Expected: `(unsigned long) 2`, then `(int) 1`. Control:
+a `const` functor comparator → `(unsigned long) 2`, `(int) 1`.
+
+- [ ] **C49: a global `std::unordered_map` with a lambda hash aborts**
+  The lambda hash type has no stable identity across PTUs; the later insert/size uses a corrupt
+  duplicate and libc++abi terminates with `std::overflow_error: __next_prime overflow`. A const
+  hash functor, the same lambda in one PTU, and a function-body access work.
+
+```
+#include <unordered_map>
+auto h = [](int x){ return (unsigned long)x; };
+std::unordered_map<int,int,decltype(h)> m(0,h);
+m[1]=2;
+m.size()
+1
+```
+
+Seen: SIGABRT (exit -6), `libc++abi: terminating due to uncaught exception of type
+std::overflow_error: __next_prime overflow`, no output. Expected: `(unsigned long) 1`, then
+`(int) 1`. Control: a `const` hash functor → `(unsigned long) 1`, `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

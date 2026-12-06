@@ -294,6 +294,21 @@ def valueLen : Value → Nat
   | .lst xs => xs.length
   | _ => 0
 
+/-- Analyze `reify*`/`deftype*` method bodies by reusing the translated `FnMethod` parser:
+turn each `(name [params] body...)` into `(fn* [params] body...)`, analyze it, and keep the
+resulting `FnExpr` plus the method name. This is the analysis half of `NewInstanceMethod.parse`;
+reflection/emit remain host slices. -/
+partial def ARun.analyzeInstanceMethods (analyze : Value → ARun Value) (forms : List Value) : ARun Value := do
+  let mut out : List Value := []
+  for m in forms do
+    match m with
+    | .lst (name :: params :: body) =>
+        let fnForm := Value.lst (Value.sym "fn*" :: params :: body)
+        let fe ← analyze fnForm
+        out := out ++ [.jobj "clj.lean.NewInstanceMethod" [("name", name), ("fn", fe)]]
+    | _ => pure ()
+  pure (.vec out)
+
 /-- Select the innermost saved loop-local frame with the requested arity. Nested function
 bodies currently replace `loopLocals` without a matching restore; this recovers the frame the
 recur belongs to. -/

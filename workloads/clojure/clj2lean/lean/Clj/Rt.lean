@@ -924,6 +924,13 @@ def countPairString (a b : Value) : Value :=
   | .long x, .long y => .str (toString x ++ "/" ++ toString y)
   | _, _ => .str "?"
 
+def instanceMethodForms : Value → List Value
+  | .lst xs =>
+      xs.filter (fun x => match x with
+        | .lst (_ :: .vec _ :: _) => true
+        | _ => false)
+  | _ => []
+
 def mapEntrySetV : Value → Run Value
   | .mapv xs =>
       pure (.lst (xs.map (fun (k, v) =>

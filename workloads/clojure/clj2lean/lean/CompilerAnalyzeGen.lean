@@ -17668,11 +17668,19 @@ partial def javaCallAt (call : Value → String → List Value → ARun Value)
   | "clojure.lang.Compiler.QualifiedMethodExpr", "getJavaClass" => some (pure Value.nil)
   | "clj.lean.ReifyExprParser", "parse" =>
       match args with
-      | [context, form] => some (pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form)]))
+      | [context, form] => some (do
+          let ms ← Clj.ARun.analyzeInstanceMethods
+            (fun x => Compiler_analyze_2 call [Value.kw "EXPRESSION", x])
+            (Clj.instanceMethodForms form)
+          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", ms)]))
       | _ => none
   | "clj.lean.DeftypeExprParser", "parse" =>
       match args with
-      | [context, form] => some (pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form)]))
+      | [context, form] => some (do
+          let ms ← Clj.ARun.analyzeInstanceMethods
+            (fun x => Compiler_analyze_2 call [Value.kw "EXPRESSION", x])
+            (Clj.instanceMethodForms form)
+          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", ms)]))
       | _ => none
   | "clj.lean.SetExprParser", "parse" =>
       match args with

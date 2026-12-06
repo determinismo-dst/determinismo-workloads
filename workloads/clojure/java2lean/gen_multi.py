@@ -1866,11 +1866,19 @@ class Multi:
         lines.append('  | "clojure.lang.Compiler.QualifiedMethodExpr", "getJavaClass" => some (pure Value.nil)')
         lines.append('  | "clj.lean.ReifyExprParser", "parse" =>')
         lines.append('      match args with')
-        lines.append('      | [context, form] => some (pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form)]))')
+        lines.append('      | [context, form] => some (do')
+        lines.append('          let ms ← Clj.ARun.analyzeInstanceMethods')
+        lines.append('            (fun x => Compiler_analyze_2 call [Value.kw "EXPRESSION", x])')
+        lines.append('            (Clj.instanceMethodForms form)')
+        lines.append('          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", ms)]))')
         lines.append('      | _ => none')
         lines.append('  | "clj.lean.DeftypeExprParser", "parse" =>')
         lines.append('      match args with')
-        lines.append('      | [context, form] => some (pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form)]))')
+        lines.append('      | [context, form] => some (do')
+        lines.append('          let ms ← Clj.ARun.analyzeInstanceMethods')
+        lines.append('            (fun x => Compiler_analyze_2 call [Value.kw "EXPRESSION", x])')
+        lines.append('            (Clj.instanceMethodForms form)')
+        lines.append('          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", ms)]))')
         lines.append('      | _ => none')
         lines.append('  | "clj.lean.SetExprParser", "parse" =>')
         lines.append('      match args with')
@@ -2045,6 +2053,7 @@ class Multi:
                  '  row "set-assign-class" (bindV (formOf "(set! clojure.lang.Agent/pooledExecutor nil)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "import-star-class" (bindV (formOf "(clojure.core/import* \\"java.lang.String\\")") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "reify-class" (bindV (formOf "(reify* [clojure.lang.IFn] (invoke [_] 42))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "deftype-class" (bindV (formOf "(deftype* Foo user.Foo [x] :implements [clojure.lang.ILookup] (valAt [_ k] nil))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "macroexpanded-defmacro" (do',
                  '    let f ← formOf "(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn)) (var core-macro-fn))"',
                  '    let e ← analyze f',

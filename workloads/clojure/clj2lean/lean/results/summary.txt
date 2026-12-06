@@ -62,7 +62,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:621:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:636:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -404,11 +404,11 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [49/58] Built JavaGen (259ms)
-✔ [51/58] Built MapGen (293ms)
-✔ [53/58] Built ListGen (345ms)
-✔ [55/58] Built VectorGen (432ms)
-ℹ [57/58] Built Clj.ClojureProofs (349ms)
+✔ [49/58] Built JavaGen (330ms)
+✔ [51/58] Built ListGen (416ms)
+✔ [53/58] Built MapGen (364ms)
+✔ [55/58] Built VectorGen (510ms)
+ℹ [57/58] Built Clj.ClojureProofs (353ms)
 info: Clj/ClojureProofs.lean:216:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:217:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:218:0: 'Clj.mapEntry_key_field' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -505,7 +505,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:621:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:636:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -847,22 +847,36 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [84/143] Built GenTotal (697ms)
-✔ [87/143] Built MainJava (644ms)
-✔ [91/143] Built MainUtil (648ms)
-✔ [95/143] Built MainSymbol (646ms)
-✔ [99/143] Built KeywordGen (700ms)
-✔ [102/143] Built MainList (646ms)
-✔ [106/143] Built MainMap (645ms)
-✔ [110/143] Built MainVector (662ms)
-✔ [114/143] Built MainVar (642ms)
-✔ [118/143] Built MainWorld (659ms)
-✔ [122/143] Built ReaderMacrosGen (736ms)
-✔ [125/143] Built MainTotal (202ms)
-✔ [129/143] Built GenSet (909ms)
-✔ [132/143] Built MainKeyword (188ms)
-✔ [136/143] Built MainReaderMacros (196ms)
-✔ [140/143] Built MainSet (204ms)
+✔ [80/143] Built MainJava (563ms)
+✔ [83/143] Built MainUtil (578ms)
+✔ [86/143] Built MainSymbol (567ms)
+✔ [89/143] Built MainList (570ms)
+✔ [92/143] Built MainMap (570ms)
+✔ [95/143] Built MainVector (589ms)
+✔ [98/143] Built MainVar (556ms)
+✔ [101/143] Built MainWorld (581ms)
+✔ [104/143] Built MainReader (557ms)
+✔ [107/143] Built GenTotal (641ms)
+✔ [110/143] Built «java-model»:exe (129ms)
+✔ [111/143] Built «util-model»:exe (122ms)
+✔ [112/143] Built «symbol-model»:exe (132ms)
+✔ [113/143] Built KeywordGen (648ms)
+✔ [116/143] Built «list-model»:exe (134ms)
+✔ [117/143] Built «map-model»:exe (131ms)
+✔ [118/143] Built «vector-model»:exe (123ms)
+✔ [119/143] Built «var-model»:exe (133ms)
+✔ [120/143] Built «world-model»:exe (124ms)
+✔ [121/143] Built «reader-model»:exe (132ms)
+✔ [122/143] Built ReaderMacrosGen (710ms)
+✔ [125/143] Built MainTotal (224ms)
+✔ [128/143] Built GenSet (902ms)
+✔ [131/143] Built MainKeyword (208ms)
+✔ [134/143] Built MainReaderMacros (201ms)
+✔ [137/143] Built «total-model»:exe (99ms)
+✔ [138/143] Built «keyword-model»:exe (106ms)
+✔ [139/143] Built «reader-macros-model»:exe (100ms)
+✔ [140/143] Built MainSet (225ms)
+✔ [143/143] Built «set-model»:exe (96ms)
 Build completed successfully (143 jobs).
 ℹ [6/57] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -928,7 +942,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:621:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:636:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -1303,7 +1317,7 @@ info: Clj/ClojureProofs.lean:244:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (57 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpky4uarbl/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpovxrgh03/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 reader: all 34 cases agree
@@ -1311,7 +1325,7 @@ reader-macros: all 8 cases agree
 reader-io: all 7 cases agree
 reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
-compiler-analyze: all 101 cases agree
+compiler-analyze: all 102 cases agree
 compiler-state: all 10 checks agree
 bytecode: all 18 classes ran on the JVM
 runtime: all 54 cases agree

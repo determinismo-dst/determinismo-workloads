@@ -213,6 +213,14 @@ theorem defExpr_init_absent (call : Value → String → List Value → ARun Val
       Clj.jfield e "initProvided") = .ok (.bool false) := by
   rfl
 
+theorem newInstanceMethod_msig_empty
+    (call : Value → String → List Value → ARun Value) :
+    ARun.run (CompilerAnalyzeGen.NewInstanceMethod_msig call
+      [Value.str "m", Value.jarray []]) =
+      .ok (Value.vec [Value.str "m", Value.nil]) := by
+  rfl
+
+#print axioms newInstanceMethod_msig_empty
 #print axioms mapEntry_key_create
 #print axioms mapEntry_val_create
 #print axioms mapEntry_key_field

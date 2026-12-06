@@ -52,7 +52,8 @@
               (println "core-expand:" n "forms ->" out)
               (do
                 (binding [*out* w]
-                  (prn (sanitize (normalize (walk/macroexpand-all f)))))
+                  (binding [*ns* (the-ns (quote clojure.core))]
+                    (prn (sanitize (normalize (walk/macroexpand-all f))))))
                 (recur (inc n))))))))))
 
 (apply main *command-line-args*)

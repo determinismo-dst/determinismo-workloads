@@ -57,7 +57,9 @@
 (defn main [src expanded]
   (let [orig (read-forms src)
         got (read-forms expanded)
-        want (mapv (comp sanitize normalize walk/macroexpand-all) orig)]
+        want (mapv (comp sanitize normalize
+                   (fn [f] (binding [*ns* (the-ns (quote clojure.core))]
+                             (walk/macroexpand-all f)))) orig)]
     (when (not= (count got) (count want))
       (println "core-expand: count differs" (count got) (count want))
       (System/exit 1))

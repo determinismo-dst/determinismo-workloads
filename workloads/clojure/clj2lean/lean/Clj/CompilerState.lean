@@ -414,7 +414,7 @@ def ARun.importJavaLang : ARun Unit := do
   let names := ["Object", "String", "Character", "Boolean", "Byte", "Short", "Integer", "Long",
                 "Float", "Double", "Number", "Math", "System", "Class", "Throwable", "Exception",
                 "RuntimeException", "Iterable", "Comparable", "CharSequence", "StringBuilder",
-                "Thread", "Void", "Package", "Cloneable", "AutoCloseable"]
+                "Thread", "Void", "Package", "Cloneable", "AutoCloseable", "StackTraceElement"]
   for n in names do
     ARun.importClass n ("java.lang." ++ n)
 
@@ -466,6 +466,16 @@ def ARun.defineVar (symName : String) (root : Value) : ARun Value := do
   let v1 ← jset v0 "root" root
   ARun.storeVar v1
 
+/-- Intern a Var in an arbitrary namespace, creating the namespace if needed. -/
+def ARun.defineVarIn (nsName symName : String) (root : Value) : ARun Value := do
+  let st ← get
+  set { st with currentNSName := nsName }
+  let _ ← ARun.getCurrentNS
+  let v ← ARun.defineVar symName root
+  let st' ← get
+  set { st' with currentNSName := st.currentNSName }
+  pure v
+
 /-- Static state that `RT.init` installs before `core.clj` is loaded. -/
 def ARun.bootstrapRT : ARun Unit := do
   let _ ← ARun.defineVar "*unchecked-math*" (.bool false)
@@ -500,6 +510,20 @@ def ARun.bootstrapRT : ARun Unit := do
   let _ ← ARun.defineVar "*use-context-classloader*" (.bool true)
   let _ ← ARun.defineVar "*loaded-libs*" (.setv [])
   let _ ← ARun.defineVar "*loading-verbose*" (.bool true)
+  let _ ← ARun.defineVar "*deserialize-code*" .nil
+  let _ ← ARun.defineVar "load-file" .nil
+  let _ ← ARun.defineVar "extend" .nil
+  let _ ← ARun.defineVar "satisfies?" .nil
+  let _ ← ARun.defineVar "inst-ms*" .nil
+  let _ ← ARun.defineVar "assert-same-protocol" .nil
+  let _ ← ARun.defineVar "-cache-protocol-fn" .nil
+  let _ ← ARun.defineVar "-reset-methods" .nil
+  let _ ← ARun.defineVar "in-ns" .nil
+  let _ ← ARun.defineVarIn "jio" "reader" .nil
+  let _ ← ARun.defineVarIn "jio" "writer" .nil
+  let _ ← ARun.defineVarIn "jio" "copy" .nil
+  let _ ← ARun.defineVarIn "clojure.instant" "read-instant-date" .nil
+  let _ ← ARun.defineVarIn "clojure.uuid" "default-uuid-reader" .nil
   ARun.importClass "BigInteger" "java.math.BigInteger"
   ARun.importClass "BigDecimal" "java.math.BigDecimal"
   for n in ["ISeq", "IPersistentMap", "IPersistentVector", "IPersistentSet",

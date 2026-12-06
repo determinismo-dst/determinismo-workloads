@@ -1150,6 +1150,7 @@ dlerror() != nullptr
 Seen: `(bool) false`, then `(int) 1`. Expected: `(bool) true`, then `(int) 1`. Control:
 `(dlopen("/tmp/determinismo_no_such_lib.dylib", RTLD_NOW), (const char*)dlerror()) != nullptr`
 → `(bool) true`, `(int) 1`. Native reports the error.
+Model: `Diff.gen_jit_lookup_clobbers_state` runs the generated `Interpreter::Execute` for each PTU; the next PTU's `addModule` step is the external JIT lookup that clears `dlerror`, so a later read is false while a same-PTU read still reports the error.
 
 - [ ] **C70: JIT symbol resolution clobbers `errno` between inputs**
   `errno` is set to 42 in one PTU but the next PTU reads 2 (ENOENT): the JIT performs its own
@@ -1168,6 +1169,7 @@ errno
 Seen: `(int) 2`, then `(int) 1`. Expected: `(int) 42`, then `(int) 1`. Control:
 `errno = 42; errno` on one input → `(int) 42`, `(int) 1`; a function that sets `errno` and
 returns it in the same call also returns 42. Native reads 42.
+Model: `Diff.gen_jit_lookup_clobbers_state` runs the generated `Interpreter::Execute` for each PTU; the next PTU's `addModule` step is the external JIT lookup that sets `errno`, so a later read sees 2 while a same-PTU read sees 42.
 
 - [ ] **C71: a top-level `file_status` temporary misses its destructor symbol**
   With a named path (so C50's path temporary is not involved), `status(p)` returns a

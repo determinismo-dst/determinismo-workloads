@@ -1107,7 +1107,7 @@ CASES = [
     },
     {
         "name": "dlerror-cleared-by-jit-lookup",
-        "theorem": "ClangRepl.DlerrorState.later_ptu_cleared",
+        "theorem": "Diff.gen_jit_lookup_clobbers_state",
         "doc": "A failed `dlopen` sets the thread-local `dlerror` state, but the JIT performs its "
                "own `dlsym` lookups between PTUs; those calls clear the state, so a later "
                "`dlerror() != nullptr` is false. Calling `dlopen` and `dlerror` in one input (or "
@@ -1129,7 +1129,7 @@ CASES = [
     },
     {
         "name": "errno-clobbered-between-ptu",
-        "theorem": "ClangRepl.ErrnoState.later_ptu_2",
+        "theorem": "Diff.gen_jit_lookup_clobbers_state",
         "doc": "`errno` is set to 42 in one PTU but the next PTU reads 2 (ENOENT): the JIT "
                "performs its own symbol lookups before running the input, and those lookups set "
                "`errno`. Setting `errno` to 0 or 123 has the same result, and `errno == 42` is "

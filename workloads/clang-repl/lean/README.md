@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 743 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 744 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -261,6 +261,9 @@ identifier is mangled, while the member-template top-level lambda's null identif
 
 `gen_mangle_source_bad_identifier` (C51/C103) runs the same generated `mangleSourceName` on an
 invalid non-null identifier pointer, the shape seen for the lambda temporary's mangled name.
+
+`gen_jit_lookup_clobbers_state` (C69/C70) runs the generated `Interpreter::Execute` once per PTU:
+the next PTU's generated `addModule` step clears `dlerror` and sets `errno` before the read.
 
 `gen_braced_return_falls_through` (C28 braced control) runs the reduced generated no-function
 return bail: a top-level braced `return` is dropped and the following write runs, while a function

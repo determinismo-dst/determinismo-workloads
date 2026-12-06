@@ -33,6 +33,7 @@ import Diff.StaticLinkage
 import Diff.LambdaLinkage
 import Diff.MangleAnon
 import Diff.MangleSource
+import Diff.JitState
 import Diff.ReturnStmt
 
 /-!
@@ -284,6 +285,7 @@ theorem gen_refines_cases :
 #print axioms gen_mangle_anon_non_tag_crash
 #print axioms gen_mangle_source_null_identifier
 #print axioms gen_mangle_source_bad_identifier
+#print axioms gen_jit_lookup_clobbers_state
 #print axioms gen_braced_return_falls_through
 
 end Diff

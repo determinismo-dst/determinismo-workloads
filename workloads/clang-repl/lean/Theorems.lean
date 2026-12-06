@@ -594,3 +594,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.WstringConvertTemp.temp_differs
 #print axioms ClangRepl.WstringConvertTemp.native_ok
 #print axioms ClangRepl.WstringConvertTemp.convert_line_action
+#print axioms ClangRepl.RegexIteratorTemp.temp_iterator_missing
+#print axioms ClangRepl.RegexIteratorTemp.named_iterator_ok
+#print axioms ClangRepl.RegexIteratorTemp.function_body_ok
+#print axioms ClangRepl.RegexIteratorTemp.temp_differs
+#print axioms ClangRepl.RegexIteratorTemp.native_ok
+#print axioms ClangRepl.RegexIteratorTemp.iterator_line_action

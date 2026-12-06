@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 735 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 736 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -234,6 +234,10 @@ rejected at the PTU boundary, while a balanced same-line region is not.
 
 `gen_anon_namespace_fresh_tu` (C57) runs the reduced generated anonymous-namespace identity
 branch: a fresh TU creates a new anonymous namespace, while a TU that already has one reuses it.
+
+`gen_genModule_null_release` (C36/C100) runs the generated `IncrementalAction::GenModule` with a
+null `CodeGenerator::ReleaseModule` result: it calls `M->getContext()` on the null module and
+faults, matching the real `GenModule+172` crash for invalid `ifunc` and weak aliases.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

@@ -453,7 +453,7 @@ CASES = [
     },
     {
         "name": "ifunc-invalid-resolver-crashes-genmodule",
-        "theorem": "ClangRepl.Ifunc.buggy_genmodule_crashes",
+        "theorem": "Diff.gen_genModule_null_release",
         "doc": "In C++ an `ifunc` resolver must be named by its mangled name. Sema emits the "
                "correct diagnostic and note (`ifunc must point to a defined function`, mangled "
                "as `_Z8resolverv`), and native clang++ stops with a normal error. clang-repl "
@@ -1805,7 +1805,7 @@ CASES = [
     },
     {
         "name": "pragma-weak-alias-crashes",
-        "theorem": "ClangRepl.WeakPragmaAlias.weak_alias_declared_crashes",
+        "theorem": "Diff.gen_genModule_null_release",
         "doc": "A valid `#pragma weak alias = target` SIGSEGVs in `GenModule` once the target is "
                "declared. Native clang++ and clang compile and run the same pragma. Sema's "
                "`ActOnPragmaWeakAlias` (`SemaDecl.cpp:21271-21287`) clones the target into a "

@@ -441,6 +441,10 @@ Seen: `error: ifunc must point to a defined function` with the note that the nam
 `(int) 1`. Expected: the diagnostic, then `(int) 1`, exit 0. Native C++ emits the same
 diagnostic and exits with a compiler error (no crash). Control: `extern "C"` on all three
 functions → `f()` prints `(int) 7`, then `(int) 1`. The mangled-name C++ form also works.
+Model: `Diff.gen_genModule_null_release` runs the generated `IncrementalAction::GenModule` with a
+null `CodeGenerator::ReleaseModule()` result; the generated `M->getContext()` dereferences null and
+faults at the same `GenModule+172` load seen in the real binary.
+
 
 - [ ] **C37: `char8_t` scalar values abort the REPL; arrays print unknown-builtin errors**
   With C++20, `char8_t` is builtin kind 457 and has no case in
@@ -1802,6 +1806,10 @@ Seen: SIGSEGV (exit -11), no stdout; stack in `IncrementalAction::GenModule`. Ex
 exit 0. Native:
 `extern "C" int target(){ return 3; } #pragma weak alias = target` and a call to `alias()`
 prints `3` in C++ and `4` in C.
+Model: `Diff.gen_genModule_null_release` runs the generated `IncrementalAction::GenModule` with a
+null `CodeGenerator::ReleaseModule()` result; the generated `M->getContext()` dereferences null and
+faults at the same `GenModule+172` load seen in the real binary.
+
 
 - [ ] **C101: a temporary `std::shared_ptr` misses libc++ helpers at top level**
   A temporary `std::shared_ptr<int>` constructed directly from a raw pointer fails to

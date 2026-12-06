@@ -289,6 +289,19 @@ def ARun.popBindingsV : ARun Value := do
   | [] => pure ()
   pure .nil
 
+def valueLen : Value → Nat
+  | .vec xs => xs.length
+  | .lst xs => xs.length
+  | _ => 0
+
+/-- Select the innermost saved loop-local frame with the requested arity. Nested function
+bodies currently replace `loopLocals` without a matching restore; this recovers the frame the
+recur belongs to. -/
+def ARun.recurLoopLocalsFor (n : Nat) : ARun Value := do
+  let st ← get
+  let frames := st.loopLocals :: st.loopLocalsStack
+  pure ((frames.find? (fun v => valueLen v == n)).getD st.loopLocals)
+
 def ARun.setLoopLocals (v : Value) : ARun Value := do
   let st ← get
   set { st with loopLocals := v }

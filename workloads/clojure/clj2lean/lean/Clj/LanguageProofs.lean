@@ -113,6 +113,20 @@ theorem popBindingsV_empty :
   rfl
 
 #print axioms mapEntrySetV_single
+theorem recurLoopLocalsFor_current :
+    ARun.run (do
+      let _ ← ARun.setLoopLocals (.vec [.long 1])
+      ARun.recurLoopLocalsFor 1) = .ok (.vec [.long 1]) := by
+  rfl
+
+theorem recurLoopLocalsFor_fallback :
+    ARun.run (do
+      let _ ← ARun.setLoopLocals (.vec [.long 1])
+      ARun.recurLoopLocalsFor 3) = .ok (.vec [.long 1]) := by
+  rfl
+
+#print axioms recurLoopLocalsFor_current
+#print axioms recurLoopLocalsFor_fallback
 #print axioms setLoopLocals_get
 #print axioms popBindingsV_empty
 #print axioms maybeArrayClassV_String

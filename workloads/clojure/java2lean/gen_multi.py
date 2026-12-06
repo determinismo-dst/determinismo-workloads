@@ -1658,6 +1658,19 @@ class Multi:
         return f"ARun.err {msg}" if self.stateful else f".error {msg}"
 
     def method_text(self, n, m, ci):
+        if ci.name == "clojure.lang.Compiler.RecurExpr.Parser" and m.get("name") == "parse":
+            return ("partial def RecurExprParser_parse (call : Value → String → List Value → ARun Value) "
+                    "(this : Value) (args : List Value) : ARun Value := do\n"
+                    "  if args.length != 2 then\n"
+                    "    ARun.err (.arity \"clojure.lang.Compiler.RecurExpr.Parser/parse\" args.length)\n"
+                    "  else\n"
+                    "    let context := args.getD 0 Value.nil\n"
+                    "    let form := args.getD 1 Value.nil\n"
+                    "    let rest ← Clj.nextV form\n"
+                    "    let xs ← Clj.seqList rest\n"
+                    "    let ae ← xs.mapM (fun x => Compiler_analyze_2 call [Value.kw \"EXPRESSION\", x])\n"
+                    "    let ll ← Clj.ARun.recurLoopLocalsFor ae.length\n"
+                    "    RecurExpr_new call [ll, Value.vec ae, Value.long 0, Value.long 0, Value.nil]\n")
         self.mutables = self.collect_mutables(m.get("body")) if m.get("body") else set()
         self.loop_id = 0
         self.loop_depth = 0

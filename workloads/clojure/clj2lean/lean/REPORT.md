@@ -43,7 +43,7 @@ proof modules.
   (var core-macro-fn))` followed by `(core-macro-fn 1)` expands to `42`, matching the JVM;
 - the Lean reader accepts the whole serialized corpus (`core-reader: read 736 forms`),
   including namespaced maps (`#:ns{...}`) and delimiter character literals (`\,`);
-- a sequential-analysis probe (`core-analyze`) currently analyzes 733/736 expanded core forms
+- a sequential-analysis probe (`core-analyze`) currently analyzes 736/736 expanded core forms
   with only `CState` and the translated analyzer; the remaining forms stop at unmodeled host
   interop/static class/symbol fields, the `.` host form, `new`, array-class resolution and
   java.lang imports. `Compiler.VarExpr`, `RT.classForName`, `HostExpr.maybeClass`/
@@ -53,8 +53,9 @@ proof modules.
   `core_expand` now runs `macroexpand-all` in the `clojure.core` namespace, so private
   core macros such as `def-aset` expand correctly. The `CaseExpr.Parser` path for `case*`
   is translated (with a host `CaseExpr` object), and `reify*`/`deftype*` have analysis
-  slices returning host `NewInstanceExpr` objects; remaining blocker is three `recur`
-  loop-local count mismatches;
+  slices returning host `NewInstanceExpr` objects. A loop-frame selector in the recur parser
+  restores the matching enclosing loop arity, and all 736/736 macroexpanded core forms now
+  analyze; `reify*`/`deftype*` still have analysis slices rather than full emitter translation;
   constant symbol/keyword static field initializers are now folded mechanically, and throw
   diagnostics name the failing call rather than only its line. This is a coverage probe, not a claim that core.clj is compiling yet.
 
@@ -72,7 +73,7 @@ proof modules.
 
 ### Proofs
 
-321 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+323 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -80,7 +81,7 @@ proof modules.
 | `Clj/RealWorldProofs.lean` | 117 real runtime/World laws |
 | `Clj/RuntimeProofs.lean` | 50 runtime operation laws, including exact JVM `hash` values |
 | `Clj/SemanticProofs.lean` | 45 semantic laws |
-| `Clj/LanguageProofs.lean` | 26 local-frame/World/string laws |
+| `Clj/LanguageProofs.lean` | 28 local-frame/World/string laws |
 | `Clj/Proofs.lean` | 8 arithmetic/hash laws |
 | `Clj/BytecodeProofs.lean` | 21 class-file encoder laws |
 | `Clj/ConcurrentProofs.lean` | 14 thread-local binding and failed-read laws |
@@ -151,7 +152,7 @@ classloader: loaded clj/lean/Probe bytes=479 classes=1
   `BytecodeRun`).
 - Full evaluation/emission for `reify*`/`deftype*` (analysis slices exist) and the three
   `recur` loop-local count mismatches.
-- Sequential analysis of the expanded core corpus reaches 733/736 forms; the remaining forms
+- Sequential analysis of the expanded core corpus reaches 736/736 forms; the remaining forms
   stop at unmodeled host interop and static class/symbol fields (`RT/classForName`,
   `Compiler/ISEQ`, `HostExpr`), before core Vars are bootstrapped.
 - Full `clojure.core`, the 50-library corpus, full HAMT/vector trees, complete reader macros,

@@ -9,8 +9,9 @@ describes that finding itself.
 Each block is piped to `clang-repl` (`printf '...' | clang-repl`), as clang/test/Interpreter's
 tests are. `P` stands for `extern "C" int printf(const char *, ...);`.
 
-The missing-helper findings (`temp-*`, `temporary-*`, C21's emulated TLS, and the consteval symbol
-errors) all reach the same generated path: `IncrementalExecutor::addModule` returns a
+The missing-symbol findings (`temp-*`, `temporary-*`, C21's emulated TLS, the consteval symbol
+errors, a forward-declared global initializer, and file-scope asm) all reach the same generated
+path: `IncrementalExecutor::addModule` returns a
 materialization error, generated `Interpreter::Execute` skips `runCtors`, and generated
 `ParseAndExecute` returns the error before touching the value. That path is
 `Diff.gen_parseAndExecute_addModule_error`; the case's `Symbols not found` list is the external JIT

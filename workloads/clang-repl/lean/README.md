@@ -165,8 +165,9 @@ code is materialized into the reused block, the same `gp` call silently returns 
 word. Without `%undo` the block stays live, the next module gets a different one, and `gp` still
 returns 42.
 
-The missing-helper family (C21's emulated TLS, the consteval symbol errors, C43/C44, and the
-`temp-*`/`temporary-*` helper cases) shares `Diff.gen_parseAndExecute_addModule_error`: the
+The missing-symbol family (C21's emulated TLS, the consteval symbol errors, C43/C44, the
+`temp-*`/`temporary-*` helper cases, a forward-declared global initializer, and file-scope asm)
+shares `Diff.gen_parseAndExecute_addModule_error`: the
 generated `Interpreter::Execute` returns the executor's `addModule` error before `runCtors`, and
 the generated `Interpreter::ParseAndExecute` returns it before touching the caller's `Value`, so
 the value line is lost. The missing-symbol list printed by the binary is the external JIT

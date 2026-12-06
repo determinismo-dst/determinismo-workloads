@@ -837,7 +837,7 @@ CASES = [
     },
     {
         "name": "global-init-forward-definition-fails",
-        "theorem": "ClangRepl.ForwardGlobalInit.forward_init_fails",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A global dynamic initializer that calls a function only forward-declared at the "
                "initializer's PTU is materialized before the function is defined: the JIT "
                "reports `Symbols not found: [ __Z1fv ]`, fails the initializer and `_a`, and "
@@ -1025,7 +1025,7 @@ CASES = [
     },
     {
         "name": "file-scope-asm-symbols-missing",
-        "theorem": "ClangRepl.FileScopeAsm.file_asm_data_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A file-scope asm input is accepted without a diagnostic, but clang-repl never "
                "emits it into the JIT, so the `_mydata` symbol it defines is missing: `mydata` "
                "reports `Symbols not found: [ _mydata ]`. A file-scope asm function (`_myfn`) "

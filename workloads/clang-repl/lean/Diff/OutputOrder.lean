@@ -1,11 +1,12 @@
 import Diff.Print
+import Diff.RuntimeModels
 
 /-!
 # C18: values are flushed through `llvm::outs` before buffered libc stdout
 
 The REPL prints a value through `llvm::outs`, which writes immediately.  User `printf` writes to
-libc stdout, which is block-buffered when stdout is a pipe.  The generated `Value::print` for the
-`(int) 5` value is the value side; the libc buffer is the explicit external model below.
+libc stdout, which is block-buffered when stdout is a pipe.  The generated `Value::print` produces
+the value line; the libc buffer is the shared external model in `Diff/RuntimeModels.lean`.
 -/
 
 namespace Diff
@@ -28,40 +29,36 @@ def genValuePrintN (n : Int) : Option String :=
   | .error (.fault m) => some s!"fault: {m}"
   | .error _ => some "stopped"
 
-/-- The translated value line for `int x = printf("init\n")` (the call returns 5). -/
-theorem gen_value_print_five : genValuePrintN 5 = some "(int) 5\n" := by
+/-- The value line the generated printer produces for `int x = printf("init\n")` (the call
+returns 5). -/
+def valueLine : String := "(int) 5\n"
+
+theorem gen_value_print_five : genValuePrintN 5 = some valueLine := by
   decide +kernel
 
-/-- The explicit libc stdout buffer. -/
-structure Stdout where
-  pending : List String := []
-  shown : List String := []
-  deriving Repr, DecidableEq
-
-def Stdout.effect (s : Stdout) (x : String) : Stdout :=
-  { s with pending := s.pending ++ [x] }
-
-def Stdout.value (s : Stdout) (x : String) : Stdout :=
-  { s with shown := s.shown ++ [x] }
-
-def Stdout.flush (s : Stdout) : Stdout :=
-  { s with shown := s.shown ++ s.pending, pending := [] }
-
-def Stdout.exit (s : Stdout) : List String := s.shown ++ s.pending
-
-/-- Piped stdout without an explicit flush: the immediate value line comes before the buffered
-`init`; with `fflush(stdout)` the effect is shown first. -/
-def printfPipeRun (flush : Bool) : List String :=
-  let s := ({} : Stdout).effect "init\n"
+/-- Piped stdout with a given immediate value line: without an explicit flush the value line is
+shown before the buffered `init`; with `fflush(stdout)` the effect is shown first. -/
+def printfPipeOrdered (line : String) (flush : Bool) : List String :=
+  let s := ({} : Runtime.Stdout).effect "init\n"
   let s := if flush then s.flush else s
-  let s := s.value "(int) 5\n"
+  let s := s.value line
   s.exit
 
-/-- **C18 on generated value printing**: the generated `Value::print` line is in `shown` before
-the buffered libc `init`; `fflush` moves `init` first. -/
+/-- The ordering for any immediate value line. -/
+theorem printfPipeOrdered_spec (line : String) :
+    printfPipeOrdered line false = [line, "init\n"] ∧
+    printfPipeOrdered line true = ["init\n", line] := by
+  constructor <;> rfl
+
+/-- **C18 on generated value printing**: the line fed to the libc stdout model is the one the
+generated `Value::print` produces, not an assumption; the immediate line is in `shown` before the
+buffered `init`, and `fflush` moves `init` first. -/
 theorem gen_printf_pipe_order :
-    printfPipeRun false = ["(int) 5\n", "init\n"] ∧
-    printfPipeRun true = ["init\n", "(int) 5\n"] :=
-  ⟨by decide +kernel, by decide +kernel⟩
+    (genValuePrintN 5).map (fun line => printfPipeOrdered line false) =
+      some ["(int) 5\n", "init\n"] ∧
+    (genValuePrintN 5).map (fun line => printfPipeOrdered line true) =
+      some ["init\n", "(int) 5\n"] := by
+  rw [gen_value_print_five]
+  exact ⟨rfl, rfl⟩
 
 end Diff

@@ -1,4 +1,5 @@
 import Diff.Pending
+import Diff.RuntimeModels
 
 /-!
 # C19: an uncaught top-level throw terminates the process
@@ -15,17 +16,20 @@ namespace Diff
 
 open Cpp Gen
 
+/-- The `runCtors` step is where the input's JIT code runs.  Its exception outcome is the shared
+libc++abi model: an uncaught throw terminates the process; a caught throw returns normally. -/
 def throwExt (name : String) (args : List Val) : M Val := do
   match name, args with
   | "_ZNK5clang19IncrementalExecutor8runCtorsEv", [_, err] => do
-      let caught := match (← get).extState.lookup "throwCaught" with
-        | some (.int 1) => true
-        | _ => false
-      if caught then
-        store err .ptr .null
-        pure .unit
-      else
-        fault "libc++abi: terminating due to uncaught exception"
+      let kind := match (← get).extState.lookup "throwCaught" with
+        | some (.int 1) => Runtime.InputKind.caughtThrow
+        | _ => Runtime.InputKind.uncaughtThrow
+      match Runtime.evalInput kind with
+      | .terminated =>
+          fault "libc++abi: terminating due to uncaught exception"
+      | .value _ =>
+          store err .ptr .null
+          pure .unit
   | _, _ => pendingExt (fun s a => Gen.run pendingExt 30000 (Fn.ofName s) a) name args
 
 def throwCall (f : Fn) (args : List Val) : M Val :=

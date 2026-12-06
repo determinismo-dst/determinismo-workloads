@@ -265,19 +265,22 @@ invalid non-null identifier pointer, the shape seen for the lambda temporary's m
 `gen_jit_lookup_clobbers_state` (C69/C70) runs the generated `Interpreter::Execute` once per PTU:
 the next PTU's generated `addModule` step clears `dlerror` and sets `errno` before the read.
 
-`gen_printf_pipe_order` (C18) runs the generated `Value::print` for the `(int) 5` value through an
-explicit libc stdout buffer: the immediate value line comes before buffered `init`, and
-`fflush` restores execution order.
+`gen_printf_pipe_order` (C18) takes the line from the generated `Value::print` itself
+(`gen_value_print_five`) and feeds it through the shared libc stdout model in
+`Diff/RuntimeModels.lean`: the immediate value line comes before buffered `init`, and `fflush`
+restores execution order.
 
 `gen_c23_thread_reuses_code` (C23) extends the generated executor reuse proof to a detached
 thread's PC: after `%undo`, the next PTU's code is materialized at that address, so the thread's
 next fetch sees the reused code; without undo the block is still live.
 
-`gen_uncaught_throw_terminates` (C19) runs the generated `Interpreter::Execute`; the uncaught
-throw reaches the external libc++abi termination boundary, while the try/catch input completes.
+`gen_uncaught_throw_terminates` (C19) runs the generated `Interpreter::Execute`; the `runCtors`
+step consults the shared libc++abi model in `Diff/RuntimeModels.lean`, so the uncaught throw
+terminates while the try/catch input completes.
 
-`gen_ctrl_c_keeps_line` (C105) runs the generated driver loop with the external line-editor model:
-Ctrl-C keeps `123`, so Enter reaches `ParseAndExecute`; Ctrl-U returns no line.
+`gen_ctrl_c_keeps_line` (C105) composes the shared line-editor model in `Diff/RuntimeModels.lean`
+with the generated driver loop: Ctrl-C keeps `123`, so Enter reaches `ParseAndExecute`; Ctrl-U
+returns no line.
 
 `gen_braced_return_falls_through` (C28 braced control) runs the reduced generated no-function
 return bail: a top-level braced `return` is dropped and the following write runs, while a function

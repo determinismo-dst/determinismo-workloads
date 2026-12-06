@@ -1953,8 +1953,9 @@ removed.
   PTY bytes: `123`, `0x03`, `\n`, `2\n`, `%quit\n`.
   Seen: `(int) 123`, `(int) 2`, exit 0. Expected: only `(int) 2`. Control: `123`, `0x15`
   (Ctrl-U), `\n`, `2\n`, `%quit\n` → `(int) 2`, exit 0.
-Model: `Diff.gen_ctrl_c_keeps_line` runs the generated driver loop with the explicit line-editor
-model: Ctrl-C keeps `123`, so Enter reaches `ParseAndExecute`; Ctrl-U clears it.
+Model: `Diff.gen_ctrl_c_keeps_line` composes the shared line-editor model in
+`Diff/RuntimeModels.lean` with the generated driver loop: Ctrl-C keeps `123`, so Enter reaches
+`ParseAndExecute`; Ctrl-U clears it.
 
 
 - [ ] **C106: a failed overload redefinition removes the earlier overload and changes resolution**
@@ -2023,9 +2024,10 @@ x
 
 Seen: `(int) 5`, `(int) 1`, then `init`. Expected: `init` before `(int) 5`. Control: add
 `extern "C" int fflush(void *); fflush(0);` before `x` → `init`, then `(int) 5`, `(int) 1`.
-Model: `Diff.gen_printf_pipe_order` uses the generated `Value::print` line for `(int) 5` with an
-explicit libc stdout buffer: the immediate value line comes before buffered `init`, while
-`fflush` restores execution order.
+Model: `Diff.gen_printf_pipe_order` takes the line from the generated `Value::print` itself
+(`gen_value_print_five`) and feeds it through the shared libc stdout model in
+`Diff/RuntimeModels.lean`: the immediate value line comes before buffered `init`, while `fflush`
+restores execution order.
 
 
 - [ ] **C17: `_Float16`/`__bf16` value lines print nothing at all**
@@ -2065,9 +2067,9 @@ throw 1;
 Seen: SIGABRT, no `(int) 1`. Expected: the REPL reports the error and the next line prints
 `(int) 1`. Control: `int x = 0; try { throw 1; } catch (...) { x = 2; } x` → `(int) 2`, then
 `(int) 1`.
-Model: `Diff.gen_uncaught_throw_terminates` runs the generated `Interpreter::Execute`; the
-uncaught throw reaches the explicit libc++abi termination boundary, while a try/catch input
-completes.
+Model: `Diff.gen_uncaught_throw_terminates` runs the generated `Interpreter::Execute`; its
+`runCtors` step consults the shared libc++abi model in `Diff/RuntimeModels.lean`, so the uncaught
+throw terminates while a try/catch input completes.
 
 
 - [ ] **C16: an immediately invoked global-scope lambda crashes CodeGen's mangler**

@@ -669,6 +669,24 @@ Seen: SIGSEGV (exit -11), no output. Expected: `(int) 2`, then `(int) 1`. Contro
 `std::function<int(int)> f = [](int x){ return x + 1; }; f(1)` → `(int) 2`, `(int) 1`. A
 function-body temporary also returns 2.
 
+- [ ] **C52: a temporary `std::unique_ptr` misses libc++ helpers at top level**
+  A top-level temporary `std::unique_ptr<int>(new int(7)).get() != 0` misses libc++ unique_ptr
+  helpers (`D1`, `__compressed_pair`, `default_delete`, `__value_init_tag`,
+  `__clang_call_terminate`, ...), so materialization fails. A named unique_ptr, a
+  function-body temporary, and native clang++/libc++ work; `make_unique` and
+  `unique_ptr<int[]>` temporaries fail the same way. The bare temporary prints an address but
+  reports the missing `D2` destructor. This is the C44/C50/C51 temporary-helper family.
+
+```
+#include <memory>
+std::unique_ptr<int>(new int(7)).get() != 0
+1
+```
+
+Seen: `Symbols not found` for the unique_ptr helpers, no `(bool) true`, exit 0. Expected:
+`(bool) true`, then `(int) 1`. Control: `std::unique_ptr<int> p(new int(7)); p.get() != 0` →
+`(bool) true`, `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

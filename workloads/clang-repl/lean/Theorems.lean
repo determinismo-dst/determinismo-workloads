@@ -385,3 +385,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.TemporaryFunction.named_ok
 #print axioms ClangRepl.TemporaryFunction.fnbody_ok
 #print axioms ClangRepl.TemporaryFunction.call_line_action
+#print axioms ClangRepl.UniquePtrTemp.temp_unique_missing
+#print axioms ClangRepl.UniquePtrTemp.named_unique_ok
+#print axioms ClangRepl.UniquePtrTemp.fnbody_ok
+#print axioms ClangRepl.UniquePtrTemp.make_unique_missing
+#print axioms ClangRepl.UniquePtrTemp.temp_array_missing
+#print axioms ClangRepl.UniquePtrTemp.call_line_action

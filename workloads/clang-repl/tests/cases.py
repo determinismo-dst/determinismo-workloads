@@ -780,6 +780,23 @@ CASES = [
         "expected": "`(int) 2`",
     },
     {
+        "name": "temporary-unique-ptr-missing-helpers",
+        "theorem": "ClangRepl.UniquePtrTemp.temp_unique_missing",
+        "doc": "A top-level temporary `std::unique_ptr<int>(new int(7)).get() != 0` misses libc++ "
+               "unique_ptr/compressed_pair/default_delete helper symbols (`D1`, `__value_init_tag`, "
+               "`__clang_call_terminate`, ...), so materialization fails. A named unique_ptr, a "
+               "function-body temporary, and native clang++/libc++ work; `make_unique` and "
+               "`unique_ptr<int[]>` temporaries fail the same way. This is the C44/C50/C51 "
+               "temporary-helper family for std::unique_ptr.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <memory>", "std::unique_ptr<int>(new int(7)).get() != 0", "1"],
+        "control": ["#include <memory>", "std::unique_ptr<int> p(new int(7));", "p.get() != 0", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(bool) true" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(bool) true" in out
+                    and "(int) 1" in out,
+        "expected": "`(bool) true`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

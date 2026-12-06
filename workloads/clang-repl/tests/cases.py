@@ -184,7 +184,7 @@ CASES = [
     },
     {
         "name": "undo-atexit-handler-crash",
-        "theorem": "ClangRepl.RuntimeProps.c22_undo_dangles_atexit",
+        "theorem": "Diff.gen_c22_undo_dangles_atexit",
         "doc": "`atexit(f)` leaves an entry in the JIT module's deinit list. Undoing the PTU that "
                "both defined `f` and ran the registration does not remove the entry, and the next "
                "PTU reuses the freed code address. With a value-producing input there, the address "

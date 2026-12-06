@@ -231,6 +231,7 @@ theorem gen_refines_cases :
 #print axioms gen_c20_array_dangling_destructor
 #print axioms gen_c20_virtual_dangling_destructor
 #print axioms gen_c20_static_local_dangling_destructor
+#print axioms gen_c22_undo_dangles_atexit
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

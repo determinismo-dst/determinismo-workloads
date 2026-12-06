@@ -152,7 +152,10 @@ registration survives and the generated teardown helper calls the removed destru
 `gen_c20_undo_leaves_dangling_destructor` is C20's scalar proof, and
 `gen_c20_array_dangling_destructor` / `gen_c20_virtual_dangling_destructor` /
 `gen_c20_static_local_dangling_destructor` cover two array element registrations and the
-virtual/static-local forms.
+virtual/static-local forms. `gen_c22_undo_dangles_atexit` does the same for `atexit(f)`: after the
+undo, a later value PTU reuses the address with its `__stmts__` wrapper, and the generated
+teardown helper reaches the generated `Value::Value` constructor on the destroyed interpreter and
+faults in the value printer; without the value-printer reuse, teardown is harmless.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

@@ -1,5 +1,6 @@
 import GenJIT.Run
 import Diff.Undo
+import Diff.Print
 
 set_option maxRecDepth 12000
 set_option maxHeartbeats 8000000
@@ -23,6 +24,32 @@ namespace Diff
 
 open Cpp GenJIT
 
+/-- The value-printer `__stmts__` wrapper calls `__clang_Interpreter_SetValueNoAlloc`; on a
+half-destroyed interpreter its `Value::Value` constructor is the crash point. -/
+def c22ValueExt (call : String → List Val → M Val) (name : String) (args : List Val) : M Val := do
+  match name, args with
+  | "_ZN5clang5ValueC1EPKNS_11InterpreterEPv", _ =>
+      fault "value printer on destroyed interpreter"
+  | "__assert_fail", _ => pure .unit
+  | "__builtin_expect", [v, _] => pure v
+  | "memset", [d, c, n] => do memset d (← c.toInt) (← n.toInt).toNat; pure d
+  | "memcpy", [d, s, n] | "__builtin_memcpy", [d, s, n] => do
+      memcpy d s (← n.toInt).toNat; pure d
+  | _, _ => fault s!"unmodeled C22 value-printer ext: {name} / {args.length}"
+
+/-- What the stale value-printer wrapper does at its crash point: construct a `clang::Value`
+from the destroyed interpreter. -/
+def runValuePrinter : M Unit := do
+  let this ← alloc 48 "Value"
+  let inCell ← alloc 8 "Interpreter"
+  store inCell .ptr .null
+  let tyCell ← alloc 8 "OpaqueType"
+  store tyCell .ptr (.ptr 0 0x7000)
+  let _ ← Gen.run c22ValueExt 8000
+    Gen.Fn.«clang::Value::Value(const Interpreter *, void *)» [this, inCell, tyCell]
+  pure ()
+
+
 /-- The external `ItaniumCXAAtExitSupport` registry used by the generated helpers. -/
 def atExitExt (call : String → List Val → M Val) (name : String) (args : List Val) : M Val := do
   match name, args with
@@ -44,10 +71,15 @@ def atExitExt (call : String → List Val → M Val) (name : String) (args : Lis
       let calls ← global "atExitCalls" 8
       store calls (.int 8 false) (.int cnt)
       if cnt != 0 && (← valEq saved dso) then do
-        let f ← load c .ptr
-        let called ← global "atExitCalled" 8
-        store called .ptr f
-        event "atexitCall" [f]
+        let reuse ← global "atExitReuse" 8
+        let r ← (← load reuse (.int 8 false)).toInt
+        if r != 0 then
+          runValuePrinter
+        else do
+          let f ← load c .ptr
+          let called ← global "atExitCalled" 8
+          store called .ptr f
+          event "atexitCall" [f]
         store n (.int 8 false) (.int 0)
       else pure ()
       pure .unit
@@ -56,7 +88,6 @@ def atExitExt (call : String → List Val → M Val) (name : String) (args : Lis
   | _, _ => fault s!"unmodeled atexit ext: {name} / {args.length}"
 
 def atExitCall (f : Fn) (args : List Val) : M Val := GenJIT.run atExitExt 4000 f args
-
 /-- Register `n` copies of a stale destructor pointer for DSO `0x7100`, run the generated
 `Interpreter::Undo(1)`/executor path, then run the generated atexit helper.  Returns
 (registrations after undo, undo success, handler after undo, calls at teardown, called handler). -/
@@ -121,4 +152,38 @@ function's PTU and is called by the generated teardown helper. -/
 theorem gen_c20_static_local_dangling_destructor :
     atExitRunN 0x9300 1 = some (1, true, 0x9300, 1, 0x9300) := by
   decide +kernel
+/-- C22: register `atexit(f)`, remove the PTU with generated Undo, optionally let the next value
+PTU reuse the freed address with its value-printer wrapper, then run the generated teardown
+helper.  `true` means teardown faulted in the value printer. -/
+def atExitC22Run (reuseWithValuePrinter : Bool) : Option Bool :=
+  let go : M Unit := do
+    let platform ← alloc 160 "GenericLLVMIRPlatformSupport"
+    memset platform 0 160
+    let _ ← atExitCall
+      Fn.«LLJIT.cpp:(anonymous namespace)::GenericLLVMIRPlatformSupport::registerAtExitHelper(void *, void *, void (*)(void))»
+      [platform, .ptr 0 0x7100, .ptr 0 0x9000]
+    let _ := (summary (genUndoWithExec [.ptr 0 1001] 1 0 true false)).map (fun r => r.1)
+    let reuse ← global "atExitReuse" 8
+    store reuse (.int 8 false) (.int (if reuseWithValuePrinter then 1 else 0))
+    let _ ← atExitCall
+      Fn.«LLJIT.cpp:(anonymous namespace)::GenericLLVMIRPlatformSupport::runAtExitsHelper(void *, void *)»
+      [platform, .ptr 0 0x7100]
+    pure ()
+  match ((go.run).run {}).1 with
+  | .ok _ => some false
+  | .error (.fault _) => some true
+  | _ => none
+
+#eval atExitC22Run true
+#eval atExitC22Run false
+
+/-- **C22 on generated source**: after `atexit(f)` records `0x9000`, generated `Undo(1)` removes
+the PTU but not the registration.  If the next value PTU reuses the address with its
+`__stmts__` wrapper, the generated teardown helper calls the generated
+`__clang_Interpreter_SetValueNoAlloc` on a destroyed interpreter and faults in the value printer.
+Without the value-printer reuse, teardown is harmless. -/
+theorem gen_c22_undo_dangles_atexit :
+    atExitC22Run true = some true ∧ atExitC22Run false = some false :=
+  ⟨by decide +kernel, by decide +kernel⟩
+
 end Diff

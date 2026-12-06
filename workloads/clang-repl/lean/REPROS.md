@@ -113,7 +113,11 @@ Seen: SIGSEGV (139), empty stdout, stack `Value::Value` ‚Üê `SetValueNoAlloc` ‚Ü
 
 Address reuse, measured with `dprintf` (stderr): `f=0x10ac4c000` before `%undo`, then `g` in the
 next PTU is at `g=0x10ac4c000` (exit 0, because `g` is harmless). Control without `%undo` exits 0
-and prints `(int) 1`.
+and prints `(int) 1`. Model: `Diff.gen_c22_undo_dangles_atexit` registers `0x9000` through the
+generated `LLJIT` atexit helper, runs generated `Undo(1)`, lets the next value PTU reuse the
+address with its value-printer wrapper, and shows the generated teardown helper reaches the
+generated `Value::Value` constructor on the destroyed interpreter and faults. Without the
+value-printer reuse it returns harmlessly.
 
 
 - [ ] **C23: `%undo` reuses a PTU's code address under a live JIT-started thread**

@@ -449,3 +449,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.VirtualKeyFunction.heap_after_missing
 #print axioms ClangRepl.VirtualKeyFunction.native_ok
 #print axioms ClangRepl.VirtualKeyFunction.use_line_action
+#print axioms ClangRepl.VirtualRTTI.typeid_out_of_line_duplicate
+#print axioms ClangRepl.VirtualRTTI.typeid_inline_ok
+#print axioms ClangRepl.VirtualRTTI.typeid_same_ptu_ok
+#print axioms ClangRepl.VirtualRTTI.typeid_duplicate_differs
+#print axioms ClangRepl.VirtualRTTI.typeid_native_ok
+#print axioms ClangRepl.VirtualRTTI.typeid_line_action

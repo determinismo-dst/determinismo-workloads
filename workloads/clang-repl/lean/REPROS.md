@@ -810,7 +810,9 @@ destructor, and temporary in one input (`struct S { int x; ~S(); }; S::~S(){...}
   `B`'s virtual destructor is its key function, so defining `B::~B` in an earlier PTU emits
   B's RTTI there. A global `D obj;` in a later PTU re-emits the base RTTI and the JIT reports
   `duplicate definition of symbol '__ZTI1B'` (or `__ZTS1B`); the `_obj` initializer then fails
-  to materialize, `obj.d` and the following input print nothing. An inline key function,
+  to materialize, `obj.d` and the following input print nothing. Direct `typeid` (C61),
+  `dynamic_cast`, exceptions caught by a polymorphic base, and virtual-inheritance construction
+  hit the same duplicate RTTI. An inline key function,
   defining everything in one PTU, a class definition alone, and a `D*` pointer work. Native
   clang++ prints `d=2 b=1`.
 
@@ -846,6 +848,26 @@ obj.f()
 Seen: `Symbols not found: [ __ZTV1B ]`, `_obj` fails, no output, exit 0. Expected:
 `(int) 7`, then `(int) 1`. Control: define `int B::f(){ return 7; }` before `B obj;` →
 `(int) 7`, `(int) 1`; an implicit destructor avoids the key-function ordering.
+
+- [ ] **C61: a direct `typeid` use re-emits the polymorphic base's RTTI**
+  `B`'s out-of-line virtual destructor is its key function, so defining `B::~B` in an earlier
+  PTU emits B's RTTI there. A direct `typeid(B) == typeid(B)` in a later PTU re-emits `__ZTI1B`
+  and the JIT reports a duplicate definition; the `(bool) true` value line is lost. An inline
+  virtual destructor (no out-of-line key function) or defining the key function and using typeid
+  in one PTU works. This is the direct-RTTI form of C59; `dynamic_cast`, exceptions caught by a
+  polymorphic base, and virtual-inheritance construction hit the same duplicate RTTI.
+
+```
+#include <typeinfo>
+struct B { virtual ~B(); };
+B::~B(){}
+typeid(B) == typeid(B)
+1
+```
+
+Seen: `error: In incr_module_4, duplicate definition of symbol '__ZTI1B'`, only the final
+`(int) 1`, exit 0. Expected: `(bool) true`, then `(int) 1`. Control:
+`struct B { virtual ~B(){} };` then the same typeid comparison → `(bool) true`, `(int) 1`.
 
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on

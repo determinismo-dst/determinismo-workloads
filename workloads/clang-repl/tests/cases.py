@@ -942,6 +942,26 @@ CASES = [
         "expected": "`(int) 7` for `obj.f()`, then `(int) 1`",
     },
     {
+        "name": "typeid-duplicate-base-rtti",
+        "theorem": "ClangRepl.VirtualRTTI.typeid_out_of_line_duplicate",
+        "doc": "A polymorphic `B` with an out-of-line virtual destructor has its key function "
+               "defined in an earlier PTU, so B's RTTI is emitted there. A direct "
+               "`typeid(B) == typeid(B)` use in a later PTU re-emits `__ZTI1B` and the JIT reports "
+               "a duplicate definition; the `(bool) true` value line is lost. An inline virtual "
+               "destructor (no out-of-line key function) or defining the key function and using "
+               "typeid in one PTU works. Native clang++ prints true, then 1.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <typeinfo>", "struct B { virtual ~B(); };", "B::~B(){}",
+                  "typeid(B) == typeid(B)", "1"],
+        "control": ["#include <typeinfo>", "struct B { virtual ~B(){} };",
+                    "typeid(B) == typeid(B)", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(bool) true" in out and "(int) 1" in out
+                    and "duplicate definition" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and "(bool) true" in out
+                    and "(int) 1" in out,
+        "expected": "`(bool) true`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

@@ -79,4 +79,37 @@ theorem object_line_action :
     ClangRepl.step [] "D obj;".toList = .act (.parseAndExecute "D obj;".toList) := by
   decide
 
+/-- A direct `typeid(B) == typeid(B)` comparison. -/
+def typeidUse : BaseKey → Outcome
+  | .inlineKey => .ok 1
+  | .outOfLineEarlier => .duplicate "__ZTI1B"
+  | .outOfLineSamePtu => .ok 1
+
+/-- Native one-TU `typeid` use works. -/
+def typeidNative : Outcome := .ok 1
+
+/-- A direct typeid use duplicates the base RTTI too. -/
+theorem typeid_out_of_line_duplicate :
+    typeidUse .outOfLineEarlier = .duplicate "__ZTI1B" := rfl
+
+/-- An inline key function keeps typeid working. -/
+theorem typeid_inline_ok : typeidUse .inlineKey = .ok 1 := rfl
+
+/-- Defining the key function and using typeid in one PTU works. -/
+theorem typeid_same_ptu_ok : typeidUse .outOfLineSamePtu = .ok 1 := rfl
+
+/-- The typeid duplicate differs from the inline success. -/
+theorem typeid_duplicate_differs :
+    typeidUse .outOfLineEarlier ≠ typeidUse .inlineKey := by
+  decide
+
+/-- Native one-TU typeid works. -/
+theorem typeid_native_ok : typeidNative = .ok 1 := rfl
+
+/-- The driver hands the typeid comparison to `ParseAndExecute`. -/
+theorem typeid_line_action :
+    ClangRepl.step [] "typeid(B) == typeid(B)".toList =
+      .act (.parseAndExecute "typeid(B) == typeid(B)".toList) := by
+  decide
+
 end ClangRepl.VirtualRTTI

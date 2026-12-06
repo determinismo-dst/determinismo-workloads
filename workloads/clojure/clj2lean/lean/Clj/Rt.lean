@@ -66,7 +66,7 @@ def Err.brief : Err → String
   | .unsupported s => "unsupported " ++ (s.take 80).toString
   | .fuel => "fuel"
   | .recur _ => "recur"
-  | .thrown _ => "thrown"
+  | .thrown v => "thrown " ++ ((repr v).pretty.take 200).toString
 
 abbrev Run α := Except Err α
 

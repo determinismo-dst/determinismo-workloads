@@ -665,7 +665,7 @@ partial def ARun.hostParse (analyze : Value → ARun Value) (form : Value) : ARu
         let mname := valueString (symbolField member "name")
         if mname == "alterMeta" || mname == "alterRoot" || mname == "startsWith" ||
            mname == "substring" || mname == "getResourceAsStream" || mname == "shiftLeft" ||
-           mname == "addMethod" then
+           mname == "addMethod" || mname == "setMeta" then
           let rest ← StateT.lift (Clj.nextV (← StateT.lift (Clj.nextV (← StateT.lift (Clj.nextV form)))))
           let args ← StateT.lift (Clj.seqList rest)
           let ae ← args.mapM analyze
@@ -733,8 +733,9 @@ def ARun.defineVarIn (nsName symName : String) (root : Value) : ARun Value := do
 def ARun.installHostStubs : ARun Unit := do
   for n in ["print-sequential", "print-object", "pr-on", "print-ctor", "print-dup",
             "print-integer", "print-ratio", "print-bigint", "print-bigdec",
-            "print-prefix-map", "print-map", "extend"] do
-    let root := if n == "extend" then
+            "print-prefix-map", "print-map", "extend", "assert-same-protocol",
+            "-reset-methods"] do
+    let root := if n == "extend" || n == "assert-same-protocol" || n == "-reset-methods" then
       Value.jobj "clj.lean.HostBoundaryFn" [("name", .str n)]
     else .nil
     let _ ← ARun.defineVar n root

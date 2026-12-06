@@ -173,6 +173,12 @@ mutual
               | some (_, .str s) => s
               | _ => ""
             pure (.bool (instanceOfV cname x))
+        | "withMeta", .sym sym, [md] =>
+            pure (.jobj "clojure.lang.Symbol"
+              [("ns", symbolField (.sym sym) "ns"), ("name", symbolField (.sym sym) "name"),
+               ("_meta", md), ("_hasheq", .long 0), ("_str", .nil)])
+        | "withMeta", target, [md] => Clj.jset target "_meta" md
+        | "setMeta", target, [md] => Clj.jset target "_meta" md
         | "getResourceAsStream", _, [_] => pure .nil
         | "applyTo", target, [argseq] => do
             let xs ← Clj.seqList argseq
@@ -476,11 +482,13 @@ mutual
         | some m =>
             let params := sortParams (asVec (jgetD m "reqParms"))
             let restP := jgetD m "restParm"
-            let rec run (argv : List Value) : Run Value := do
+            let rec run (argv : List Value) (isRecur : Bool) : Run Value := do
               let fixed := argv.take params.length
-              let restv := match argv.drop params.length with
-                | [] => .nil
-                | rs => .lst rs
+              let restv := if isRecur then
+                  (argv.drop params.length).headD .nil
+                else match argv.drop params.length with
+                  | [] => .nil
+                  | rs => .lst rs
               let rec bind (env : LocalEnv) : List Value → List Value → Run LocalEnv
                 | [], [] => pure env
                 | p :: ps, v :: vs => bind (lxExtend env (asIdx (jgetD p "idx")) v) ps vs
@@ -491,9 +499,9 @@ mutual
                 | p => lxExtend env' (asIdx (jgetD p "idx")) restv
               match xEvalExpr (jgetD m "body") env'' with
               | .ok v => pure v
-              | .error (.recur newArgs) => run newArgs
+              | .error (.recur newArgs) => run newArgs true
               | .error err => .error err
-            run args
+            run args false
         | none => .error (.arity "fn invocation" args.length)
     | _ =>
         match applyValue f args with
@@ -530,6 +538,12 @@ mutual
     | "clojure.lang.Compiler.LetExpr" =>
         xEvalTopLet (match jgetD e "isLoop" with | .bool b => b | _ => false)
           (asVec (jgetD e "bindingInits")) (jgetD e "body") env
+    | "clojure.lang.Compiler.MapExpr" => do
+        let kvs ← (asVec (jgetD e "keyvals")).mapM (fun a => xEvalTopEnv a env)
+        let rec pairs : List Value → List (Value × Value)
+          | k :: v :: rest => (k, v) :: pairs rest
+          | _ => []
+        pure (.mapv (pairs kvs))
     | "clojure.lang.Compiler.TryExpr" =>
         xEvalTopTry e env
     | "clojure.lang.Compiler.NewExpr" =>
@@ -638,11 +652,13 @@ mutual
         | some m =>
             let params := sortParams (asVec (jgetD m "reqParms"))
             let restP := jgetD m "restParm"
-            let rec run (argv : List Value) : ARun Value := do
+            let rec run (argv : List Value) (isRecur : Bool) : ARun Value := do
               let fixed := argv.take params.length
-              let restv := match argv.drop params.length with
-                | [] => .nil
-                | rs => .lst rs
+              let restv := if isRecur then
+                  (argv.drop params.length).headD .nil
+                else match argv.drop params.length with
+                  | [] => .nil
+                  | rs => .lst rs
               let env' ← xEvalTopBindArgs cenv params fixed
               let env'' := match restP with
                 | .nil => env'
@@ -650,9 +666,9 @@ mutual
               let st ← get
               match StateT.run (xEvalTopEnv (jgetD m "body") env'') st with
               | .ok (v, st') => set st'; pure v
-              | .error (.recur newArgs) => run newArgs
+              | .error (.recur newArgs) => run newArgs true
               | .error err => .error err
-            run args
+            run args false
         | none => .error (Err.arity "fn invocation" args.length)
     | _ =>
         match applyValue f args with
@@ -678,6 +694,10 @@ mutual
     let cn := classNameOf (jgetD e "c")
     let mn := valueString (jgetD e "methodName")
     match cn, mn, args with
+    | "clojure.lang.Var", "intern", [nsv, symv] =>
+        let nsn := (namespaceNameOf nsv).getD "clojure.core"
+        let symn := valueString (symbolField symv "name")
+        Clj.ARun.defineVarIn nsn symn .nil
     | "clojure.lang.Namespace", "find", [sym] => Clj.ARun.findNamespace sym
     | "java.lang.Class", "forName", [Value.str name] =>
         pure (.jobj "java.lang.Class" [("name", .str name)])

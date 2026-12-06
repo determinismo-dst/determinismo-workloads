@@ -59,6 +59,10 @@ theorem LineEditor.ctrlC_keeps (s : LineEditor) (t : String) :
 theorem LineEditor.ctrlU_clears (s : LineEditor) (t : String) :
     (LineEditor.step (LineEditor.step s (.text t)) .ctrlU).pending = "" := rfl
 
+theorem LineEditor.run_append (ks ks' : List Key) :
+    LineEditor.run (ks ++ ks') = ks'.foldl LineEditor.step (LineEditor.run ks) := by
+  simp [LineEditor.run, List.foldl_append]
+
 /-! ## libc stdout -/
 
 @[simp] theorem Stdout.flush_pending (s : Stdout) : s.flush.pending = [] := rfl
@@ -70,6 +74,14 @@ theorem Stdout.flush_idem (s : Stdout) : s.flush.flush = s.flush := by
 
 theorem Stdout.exit_flush (s : Stdout) : s.flush.exit = s.shown ++ s.pending := by
   simp [Stdout.exit, Stdout.flush]
+
+theorem Stdout.effect_value_comm (s : Stdout) (x y : String) :
+    (s.effect x).value y = (s.value y).effect x := by
+  simp [Stdout.effect, Stdout.value]
+
+theorem Stdout.flush_effect (s : Stdout) (x : String) :
+    (s.effect x).flush = s.flush.value x := by
+  simp [Stdout.effect, Stdout.flush, Stdout.value, List.append_assoc]
 
 theorem Stdout.effect_flush (s : Stdout) (x : String) :
     (s.effect x).flush =

@@ -865,10 +865,13 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.Runtime.LineEditor.readLines_text_enter
 #print axioms Diff.Runtime.LineEditor.ctrlC_keeps
 #print axioms Diff.Runtime.LineEditor.ctrlU_clears
+#print axioms Diff.Runtime.LineEditor.run_append
 #print axioms Diff.Runtime.Stdout.flush_pending
 #print axioms Diff.Runtime.Stdout.flush_shown
 #print axioms Diff.Runtime.Stdout.flush_idem
 #print axioms Diff.Runtime.Stdout.exit_flush
+#print axioms Diff.Runtime.Stdout.effect_value_comm
+#print axioms Diff.Runtime.Stdout.flush_effect
 #print axioms Diff.Runtime.Stdout.effect_flush
 #print axioms Diff.Runtime.Stdout.value_effect_exit
 #print axioms Diff.Runtime.evalInput_uncaught

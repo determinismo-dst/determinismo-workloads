@@ -341,10 +341,13 @@ theorem gen_refines_cases :
 #print axioms Runtime.LineEditor.readLines_text_enter
 #print axioms Runtime.LineEditor.ctrlC_keeps
 #print axioms Runtime.LineEditor.ctrlU_clears
+#print axioms Runtime.LineEditor.run_append
 #print axioms Runtime.Stdout.flush_pending
 #print axioms Runtime.Stdout.flush_shown
 #print axioms Runtime.Stdout.flush_idem
 #print axioms Runtime.Stdout.exit_flush
+#print axioms Runtime.Stdout.effect_value_comm
+#print axioms Runtime.Stdout.flush_effect
 #print axioms Runtime.Stdout.effect_flush
 #print axioms Runtime.Stdout.value_effect_exit
 #print axioms Runtime.evalInput_uncaught

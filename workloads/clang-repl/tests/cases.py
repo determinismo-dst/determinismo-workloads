@@ -1827,6 +1827,28 @@ CASES = [
         "expected": "`(long) 1`, then `(int) 1`",
     },
     {
+        "name": "weak-ptr-temp-missing-helpers",
+        "theorem": "ClangRepl.WeakPtrTemp.temp_weak_missing",
+        "doc": "A top-level temporary `std::weak_ptr<int>` constructed from a shared_ptr misses "
+               "the inline libc++ `weak_ptr`/`__shared_weak_count`/`__libcpp_relaxed_load` "
+               "helpers; the JIT reports Symbols not found and the `(long) 1` line is lost. "
+               "`.expired()`, `.lock().use_count()`, and a default `std::weak_ptr<int>{}` "
+               "temporary fail the same way. A named weak_ptr and the same temporary inside a "
+               "function body work; the bare temporary prints an address but reports the "
+               "missing `D2` destructor. Native clang++/libc++ works. This is the "
+               "C44/C52/C93/C101 temporary-helper family for `std::weak_ptr`.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <memory>", "std::shared_ptr<int> sp(new int(3));",
+                  "std::weak_ptr<int>(sp).use_count()", "1"],
+        "control": ["#include <memory>", "std::shared_ptr<int> sp(new int(3));",
+                    "std::weak_ptr<int> wp(sp);", "wp.use_count()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(long) 1", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(long) 1", "(int) 1"],
+        "expected": "`(long) 1`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

@@ -1707,6 +1707,28 @@ exit 0. Expected: `(long) 1`, then `(int) 1`. Control:
 `std::shared_ptr<int> sp(new int(3)); sp.use_count()` → `(long) 1`, `(int) 1`; a
 function-body temporary → `(int) 1`; `std::make_shared<int>(4).use_count()` → `(long) 1`.
 
+- [ ] **C102: a temporary `std::weak_ptr` misses libc++ helpers at top level**
+  A top-level temporary `std::weak_ptr<int>` constructed from a shared_ptr fails to
+  materialize the inline libc++ `weak_ptr`/`__shared_weak_count`/`__libcpp_relaxed_load`
+  helpers, so the JIT reports `Symbols not found` and the `(long) 1` line is lost.
+  `.expired()`, `.lock().use_count()`, and a default `std::weak_ptr<int>{}` temporary fail the
+  same way. A named `std::weak_ptr<int> wp(sp); wp.use_count()` and the same temporary inside a
+  function body work; the bare temporary prints an address but reports the missing `D2`
+  destructor. Native clang++/libc++ works (`1 0 2` for use_count/expired/lock().use_count()).
+  This is the C44/C52/C93/C101 temporary-helper family for `std::weak_ptr`.
+
+```
+#include <memory>
+std::shared_ptr<int> sp(new int(3));
+std::weak_ptr<int>(sp).use_count()
+1
+```
+
+Seen: `Symbols not found` for the weak_ptr/shared_weak_count/relaxed_load helpers, no value,
+exit 0. Expected: `(long) 1`, then `(int) 1`. Control:
+`std::weak_ptr<int> wp(sp); wp.use_count()` → `(long) 1`, `(int) 1`; a function-body
+temporary → `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -735,3 +735,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.SharedPtrTemp.temp_differs
 #print axioms ClangRepl.SharedPtrTemp.native_ok
 #print axioms ClangRepl.SharedPtrTemp.call_line_action
+#print axioms ClangRepl.WeakPtrTemp.temp_weak_missing
+#print axioms ClangRepl.WeakPtrTemp.named_weak_ok
+#print axioms ClangRepl.WeakPtrTemp.function_body_ok
+#print axioms ClangRepl.WeakPtrTemp.default_temp_missing
+#print axioms ClangRepl.WeakPtrTemp.temp_differs
+#print axioms ClangRepl.WeakPtrTemp.native_ok
+#print axioms ClangRepl.WeakPtrTemp.call_line_action

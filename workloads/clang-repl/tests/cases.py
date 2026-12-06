@@ -368,7 +368,7 @@ CASES = [
     },
     {
         "name": "module-init-duplicate-across-ptus",
-        "theorem": "ClangRepl.ModuleDecl.two_module_ptus_duplicate",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "After a module-declaration PTU, the module purview persists in the shared Sema; "
                "every later PTU is code-generated as part of module M and emits the module "
                "initializer `__ZGIW1M` again. The JIT accepts the first definition and rejects "
@@ -552,7 +552,7 @@ CASES = [
     },
     {
         "name": "target-clones-duplicate",
-        "theorem": "ClangRepl.TargetClones.feature_clone_duplicate",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "`target_clones` generates default/feature clones and an ifunc resolver. Native "
                "clang/ld accepts the source (with a warning that the feature string is "
                "unsupported) and the native control runs. The definition-only REPL PTU works, "
@@ -889,7 +889,7 @@ CASES = [
     },
     {
         "name": "out-of-line-dtor-temp-duplicate",
-        "theorem": "ClangRepl.OutOfLineDtor.standalone_out_earlier_duplicate",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "The value printer captures a standalone `S{7}` temporary, so CodeGen needs its "
                "complete-object destructor in the current PTU. The out-of-line destructor "
                "defined in the earlier PTU is emitted again and the JIT reports a duplicate "
@@ -911,7 +911,7 @@ CASES = [
     },
     {
         "name": "derived-object-duplicate-base-rtti",
-        "theorem": "ClangRepl.VirtualRTTI.out_of_line_earlier_duplicate",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "`B`'s virtual destructor is its key function, so defining `B::~B` in an earlier "
                "PTU emits B's RTTI there. A global `D obj;` in a later PTU re-emits the base "
                "RTTI and the JIT reports `duplicate definition of symbol '__ZTI1B'` (or "
@@ -949,7 +949,7 @@ CASES = [
     },
     {
         "name": "typeid-duplicate-base-rtti",
-        "theorem": "ClangRepl.VirtualRTTI.typeid_out_of_line_duplicate",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A polymorphic `B` with an out-of-line virtual destructor has its key function "
                "defined in an earlier PTU, so B's RTTI is emitted there. A direct "
                "`typeid(B) == typeid(B)` use in a later PTU re-emits `__ZTI1B` and the JIT reports "

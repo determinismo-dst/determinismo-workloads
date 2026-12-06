@@ -9,13 +9,13 @@ describes that finding itself.
 Each block is piped to `clang-repl` (`printf '...' | clang-repl`), as clang/test/Interpreter's
 tests are. `P` stands for `extern "C" int printf(const char *, ...);`.
 
-The missing-symbol findings (`temp-*`, `temporary-*`, C21's emulated TLS, the consteval symbol
-errors, a forward-declared global initializer, file-scope asm, and a global object whose vtable is missing) all reach the same generated
-path: `IncrementalExecutor::addModule` returns a
-materialization error, generated `Interpreter::Execute` skips `runCtors`, and generated
-`ParseAndExecute` returns the error before touching the value. That path is
-`Diff.gen_parseAndExecute_addModule_error`; the case's `Symbols not found` list is the external JIT
-boundary and the control is the named/function-body form.
+The materialization-error findings (`temp-*`, `temporary-*`, C21's emulated TLS, the consteval
+symbol errors, a forward-declared global initializer, file-scope asm, a global object whose vtable
+is missing, and the duplicate-definition cases) all reach the same generated path:
+`IncrementalExecutor::addModule` returns a materialization error, generated `Interpreter::Execute`
+skips `runCtors`, and generated `ParseAndExecute` returns the error before touching the value.
+That path is `Diff.gen_parseAndExecute_addModule_error`; the case's `Symbols not found` or
+duplicate-definition list is the external JIT boundary and the control is the working form.
 
 ## State
 

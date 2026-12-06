@@ -44,7 +44,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 716 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 713 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -87,19 +87,13 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
 - `gen_cleanup_function_erases` / `gen_cleanup_prior_keeps`: the generated `CleanUpPTU` all-current
   branch erases the lookup key through `KeysToErase`/`DenseMap::erase`, while a prior-PTU entry
   keeps it (C97); the hand `FunctionRedefLoss` model was removed;
-- `core_define_does_not_relink`: the actual release `Core.cpp` `defineImpl` body (`GenJITCore`,
-  214 functions with the DenseMap/vector/Error methods external) completes without a
-  link/materialization call; proved with `native_decide` because the external-name string
-  dispatch is not kernel-reducible;
-- `gen_c98_full_no_rebind`: the full generated `JITDylib::defineImpl` (GenJIT) does not reach a
-  link/materialization call for a later strong definition, and the generated JITLink one-shot
-  model fixes the call slot at its first target, refuses a second link, and lets a later
-  definition update only the symbol table (C98); all three JITLink one-shot steps are
-  kernel-checked, the full GenJIT `defineImpl` term uses `native_decide`, and
-  `reduced_define_does_not_relink` remains the kernel-checked ORC cross-check;
-  `gen_c98_reduced_kernel` is the fully kernel-checked combination of the reduced ORC and
-  JITLink one-shot models and is the C98 case theorem; `gen_c98_full_no_rebind` is the
-  full-source supplementary theorem (native_decide); the hand `NewReplacement` model was removed;
+- `core_define_does_not_relink` / `gen_c98_kernel`: the actual release `Core.cpp` `defineImpl`
+  body (`GenJITCore`, 214 functions, containers external) completes without a link/materialization
+  call, and the generated JITLink one-shot model fixes the call slot, refuses a second link, and
+  lets a later definition update only the symbol table (C98); exact-name external dispatch makes
+  the Core body kernel-reducible, and the whole C98 case is kernel-checked; the full `GenJIT`
+  header slice is integrated but no longer carries a native theorem; the hand `NewReplacement`
+  model was removed;
 - `gen_addModule_creates_main_rt`: the generated `OrcIncrementalExecutor::addModule` creates the
   resource tracker on `getMainJITDylib()` and passes it to `addIRModule` (C98); the ORC lazy-stub
   patch itself is an external JIT boundary;

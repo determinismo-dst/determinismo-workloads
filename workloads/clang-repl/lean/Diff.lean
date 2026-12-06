@@ -4,8 +4,6 @@ import Diff.Overload
 import Diff.Orc
 import Diff.JitCore
 import Diff.JitLink
-import Diff.JitFull
-import Diff.ReducedOrc
 import Diff.Undo
 import Diff.UndoRefine3
 import Diff.UndoRefine4

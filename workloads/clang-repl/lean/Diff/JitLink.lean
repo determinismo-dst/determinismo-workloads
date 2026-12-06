@@ -1,5 +1,5 @@
 import GenReduced
-import Diff.JitFull
+import Diff.JitCore
 
 set_option maxRecDepth 20000
 set_option maxHeartbeats 4000000
@@ -132,23 +132,13 @@ theorem jitlink_one_shot_does_not_rebind :
     defineLater = some ⟨0x2000⟩ :=
   ⟨jitlink_link_once, jitlink_link_again, jitlink_define_later⟩
 
-/-- Kernel-only C98 combination: the reduced generated ORC `defineImpl` does not re-enter the
-linker, and the generated JITLink one-shot model keeps the slot at its first target. -/
-theorem gen_c98_reduced_kernel :
-    reducedDefine = some (1, true, false) ∧
+/-- Kernel C98: the actual release `Core.cpp` `defineImpl` body does not re-enter the linker,
+and the generated JITLink one-shot model keeps the call slot at its first target. -/
+theorem gen_c98_kernel :
+    coreDefine = some true ∧
     linkOnce = some ⟨1, 0x1000, 1⟩ ∧
     linkAgain = some ⟨0, 0x1000, 1⟩ ∧
     defineLater = some ⟨0x2000⟩ :=
-  ⟨reduced_define_does_not_relink, jitlink_link_once, jitlink_link_again, jitlink_define_later⟩
-
-/-- C98 end-to-end: the full generated `JITDylib::defineImpl` does not re-enter the linker for
-the later strong definition, and the generated JITLink one-shot model keeps the call slot at its
-first target. -/
-theorem gen_c98_full_no_rebind :
-    genLaterDefineCompleted = true ∧ genLaterDefineLinked = false ∧
-    linkOnce = some ⟨1, 0x1000, 1⟩ ∧ linkAgain = some ⟨0, 0x1000, 1⟩ ∧
-    defineLater = some ⟨0x2000⟩ :=
-  ⟨gen_later_define_full_no_relink.1, gen_later_define_full_no_relink.2,
-   jitlink_link_once, jitlink_link_again, jitlink_define_later⟩
+  ⟨core_define_does_not_relink, jitlink_link_once, jitlink_link_again, jitlink_define_later⟩
 
 end Diff

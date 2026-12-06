@@ -1750,7 +1750,7 @@ CASES = [
     },
     {
         "name": "operator-new-late-replacement-not-used",
-        "theorem": "Diff.gen_c98_reduced_kernel",
+        "theorem": "Diff.gen_c98_kernel",
         "doc": "A call site that allocates before a later global `operator new` replacement is "
                "resolved to libc++'s `operator new` and is not rebound when the replacement is "
                "defined. `alloc()` before and after the replacement prints no `NEW`; the same "
@@ -1761,14 +1761,12 @@ CASES = [
                "not update an already-patched stub. This is the symbol-interposition "
                "counterpart of C55's eager global initializer. The generated `addModule` body "
                "is checked by `Diff.gen_addModule_creates_main_rt` (it creates the resource "
-               "tracker on `getMainJITDylib()`). `Diff.gen_c98_reduced_kernel` is the fully "
-               "kernel-checked combination of the reduced generated ORC `defineImpl` (it does "
-               "not re-enter the linker for the later definition) and the generated JITLink "
-               "one-shot model: the first link fixes the call slot at 0x1000, a second link is "
-               "refused, and a later definition changes only the symbol table (to 0x2000), so "
-               "the call site keeps its first binding. The full GenJIT `defineImpl` is also "
-               "checked with Lean's native evaluator in `Diff.gen_c98_full_no_rebind`; the full "
-               "term exceeds the kernel's reduction budget.",
+               "tracker on `getMainJITDylib()`). `Diff.gen_c98_kernel` is fully kernel-checked: "
+               "the actual release `Core.cpp` `defineImpl` body (`GenJITCore`, containers "
+               "external) completes without a link/materialization call, and the generated "
+               "JITLink one-shot model fixes the call slot at 0x1000, refuses a second link, "
+               "and lets a later definition change only the symbol table (to 0x2000), so the "
+               "call site keeps its first binding.",
         "args": STDCXX_ARGS,
         "lines": ["#include <cstdio>", "#include <cstdlib>", "#include <new>",
                   "void* alloc(){ return new int(5); }", "alloc()",

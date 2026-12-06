@@ -1640,30 +1640,21 @@ then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(i
   counterpart of C55's eager global initializer. The generated `addModule` body is checked by
   `Diff.gen_addModule_creates_main_rt`: on a fake `LLJIT` it records
   `getMainJITDylib,createResourceTracker,addIRModule`, i.e. the resource tracker is created on
-  the main dylib. The full ORC/LLJIT slice is integrated under `GenJIT` (5,339 functions, release `-DNDEBUG`,
-  `LLJIT.cpp`/`Core.cpp`/`ObjectLinkingLayer.cpp`/`IRCompileLayer.cpp`).
-  `Diff.gen_later_define_full_no_relink` runs the full generated `JITDylib::defineImpl` for one
-  strong definition with a fake empty symbol table and proves `(completed=true, linked=false)`:
-  the later definition only updates the symbol table and never reaches a link/materialization
-  call. The full term is checked with Lean's native evaluator (`native_decide`); kernel
-  reduction of the full term exceeds Lean's recursion budget, so
-  `Diff.reduced_define_does_not_relink` remains as the kernel-checked reduced ORC cross-check
-  (`reduced/OrcDefine.cpp`, `GenReduced`).
-  The actual release `Core.cpp` `defineImpl` body is also translated without header-follow
-  (`GenJITCore`, 214 functions, containers external); `Diff.core_define_does_not_relink` proves
-  it completes with `(completed=true, linked=false)` using `native_decide`, because the
-  external-name string dispatch is not kernel-reducible.
-  The JITLink one-shot fixup is a second reduced, mechanically translated model
-  (`reduced/JITLinkOneShot.cpp`, `GenReduced`): `Diff.jitlink_link_once` (kernel-checked) writes
-  the call slot at 0x1000 and marks the graph linked; `Diff.jitlink_link_again` (kernel)
-  returns 0 without changing the slot; `Diff.jitlink_define_later` (kernel) changes only the
-  symbol table to 0x2000. `Diff.gen_c98_full_no_rebind` combines the full ORC no-relink result
-  with this one-shot model: the call site keeps its first binding. All three JITLink steps are
-  kernel-checked; the combined theorem's only native axiom is the full GenJIT `defineImpl` term.
-  `Diff.gen_c98_reduced_kernel` is the fully kernel-checked combination of the reduced ORC and
-  JITLink one-shot models and is the C98 case theorem; `Diff.gen_c98_full_no_rebind` is the
-  full-source supplementary theorem. `ClangRepl.NewReplacement` was removed.
-
+  the main dylib. The full ORC/LLJIT slice is integrated under `GenJIT` (5,339 functions,
+  release `-DNDEBUG`, `LLJIT.cpp`/`Core.cpp`/`ObjectLinkingLayer.cpp`/`IRCompileLayer.cpp`);
+  the kernel proof uses the actual release `Core.cpp` `defineImpl` body translated with no
+  header-follow (`GenJITCore`, 214 functions, DenseMap/vector/Error methods external). The
+  external-container calls are dispatched by **exact** mangled names (kernel-reducible `String`
+  equality), so `Diff.core_define_does_not_relink` proves the actual body completes with
+  `(completed=true, linked=false)` by the kernel.
+  The JITLink one-shot fixup is a reduced, mechanically translated model
+  (`reduced/JITLinkOneShot.cpp`, `GenReduced`): `Diff.jitlink_link_once` writes the call slot at
+  0x1000 and marks the graph linked; `Diff.jitlink_link_again` returns 0 without changing the
+  slot; `Diff.jitlink_define_later` changes only the symbol table to 0x2000. All three are
+  kernel-checked.
+  `Diff.gen_c98_kernel` combines the actual Core body with this one-shot model and is the C98
+  case theorem: fully kernel-checked, standard axioms only. The full JITLink library is still
+  external; the one-shot model is reduced. `ClangRepl.NewReplacement` was removed.
 ```
 #include <cstdio>
 #include <cstdlib>

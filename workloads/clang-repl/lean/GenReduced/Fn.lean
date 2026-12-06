@@ -7,14 +7,6 @@ open Cpp
 
 /-- Translated functions, part 1. -/
 inductive F0 where
-  | «link_graph(LinkGraph &, SymTab &)»
-  | «link_again(LinkGraph &)»
-  | «define_later(SymTab &, int)»
-  | «Flags::Flags(const Flags &) [implicit]»
-  | «Flags::operator=(const Flags &) [implicit]»
-  | «OrcDefine.cpp:isStrong(Flags)»
-  | «OrcDefine.cpp:find(SymTable &, Symbol *)»
-  | «orc_define_later(SymMap *, SymTable *)»
   | «ReducedDriver.cpp:rd_len(const char *)»
   | «ReducedDriver.cpp:rd_space(char)»
   | «ReducedDriver.cpp:rd_eq(const char *, int, const char *)»
@@ -22,6 +14,9 @@ inductive F0 where
   | «ReducedDriver.cpp:rd_append(char *, int &, const char *, int)»
   | «ReducedDriver.cpp:rd_step(char *, int &, const char *)»
   | «main()»
+  | «link_graph(LinkGraph &, SymTab &)»
+  | «link_again(LinkGraph &)»
+  | «define_later(SymTab &, int)»
   deriving Repr, Inhabited
 
 /-- Every translated function, and `ext` for any other. -/
@@ -30,14 +25,6 @@ inductive Fn where
   | ext (name : String)
   deriving Repr, Inhabited
 
-@[match_pattern] abbrev Fn.«link_graph(LinkGraph &, SymTab &)» : Fn := .c0 .«link_graph(LinkGraph &, SymTab &)»
-@[match_pattern] abbrev Fn.«link_again(LinkGraph &)» : Fn := .c0 .«link_again(LinkGraph &)»
-@[match_pattern] abbrev Fn.«define_later(SymTab &, int)» : Fn := .c0 .«define_later(SymTab &, int)»
-@[match_pattern] abbrev Fn.«Flags::Flags(const Flags &) [implicit]» : Fn := .c0 .«Flags::Flags(const Flags &) [implicit]»
-@[match_pattern] abbrev Fn.«Flags::operator=(const Flags &) [implicit]» : Fn := .c0 .«Flags::operator=(const Flags &) [implicit]»
-@[match_pattern] abbrev Fn.«OrcDefine.cpp:isStrong(Flags)» : Fn := .c0 .«OrcDefine.cpp:isStrong(Flags)»
-@[match_pattern] abbrev Fn.«OrcDefine.cpp:find(SymTable &, Symbol *)» : Fn := .c0 .«OrcDefine.cpp:find(SymTable &, Symbol *)»
-@[match_pattern] abbrev Fn.«orc_define_later(SymMap *, SymTable *)» : Fn := .c0 .«orc_define_later(SymMap *, SymTable *)»
 @[match_pattern] abbrev Fn.«ReducedDriver.cpp:rd_len(const char *)» : Fn := .c0 .«ReducedDriver.cpp:rd_len(const char *)»
 @[match_pattern] abbrev Fn.«ReducedDriver.cpp:rd_space(char)» : Fn := .c0 .«ReducedDriver.cpp:rd_space(char)»
 @[match_pattern] abbrev Fn.«ReducedDriver.cpp:rd_eq(const char *, int, const char *)» : Fn := .c0 .«ReducedDriver.cpp:rd_eq(const char *, int, const char *)»
@@ -45,6 +32,9 @@ inductive Fn where
 @[match_pattern] abbrev Fn.«ReducedDriver.cpp:rd_append(char *, int &, const char *, int)» : Fn := .c0 .«ReducedDriver.cpp:rd_append(char *, int &, const char *, int)»
 @[match_pattern] abbrev Fn.«ReducedDriver.cpp:rd_step(char *, int &, const char *)» : Fn := .c0 .«ReducedDriver.cpp:rd_step(char *, int &, const char *)»
 @[match_pattern] abbrev Fn.«main()» : Fn := .c0 .«main()»
+@[match_pattern] abbrev Fn.«link_graph(LinkGraph &, SymTab &)» : Fn := .c0 .«link_graph(LinkGraph &, SymTab &)»
+@[match_pattern] abbrev Fn.«link_again(LinkGraph &)» : Fn := .c0 .«link_again(LinkGraph &)»
+@[match_pattern] abbrev Fn.«define_later(SymTab &, int)» : Fn := .c0 .«define_later(SymTab &, int)»
 
 def Fn.ofName4 : String → Fn
   | "main" => Fn.«main()»
@@ -59,19 +49,9 @@ def Fn.ofName12 : String → Fn
   | "define_later" => Fn.«define_later(SymTab &, int)»
   | s => .ext s
 
-def Fn.ofName16 : String → Fn
-  | "_ZN5FlagsC1ERKS_" => Fn.«Flags::Flags(const Flags &) [implicit]»
-  | "_ZN5FlagsaSERKS_" => Fn.«Flags::operator=(const Flags &) [implicit]»
-  | "orc_define_later" => Fn.«orc_define_later(SymMap *, SymTable *)»
-  | s => .ext s
-
 def Fn.ofName30 : String → Fn
   | "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/ReducedDriver.cpp:_ZL6rd_lenPKc" => Fn.«ReducedDriver.cpp:rd_len(const char *)»
   | "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/ReducedDriver.cpp:_ZL8rd_spacec" => Fn.«ReducedDriver.cpp:rd_space(char)»
-  | s => .ext s
-
-def Fn.ofName31 : String → Fn
-  | "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/OrcDefine.cpp:_ZL8isStrong5Flags" => Fn.«OrcDefine.cpp:isStrong(Flags)»
   | s => .ext s
 
 def Fn.ofName33 : String → Fn
@@ -90,24 +70,17 @@ def Fn.ofName38 : String → Fn
   | "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/ReducedDriver.cpp:_ZL9rd_appendPcRiPKci" => Fn.«ReducedDriver.cpp:rd_append(char *, int &, const char *, int)»
   | s => .ext s
 
-def Fn.ofName39 : String → Fn
-  | "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/OrcDefine.cpp:_ZL4findR8SymTableP6Symbol" => Fn.«OrcDefine.cpp:find(SymTable &, Symbol *)»
-  | s => .ext s
-
 /-- A function by its mangled name (internal ones prefixed with their file). -/
 def Fn.ofName (s : String) : Fn :=
   match s.length % 97 with
   | 4 => Fn.ofName4 s
   | 10 => Fn.ofName10 s
   | 12 => Fn.ofName12 s
-  | 16 => Fn.ofName16 s
   | 30 => Fn.ofName30 s
-  | 31 => Fn.ofName31 s
   | 33 => Fn.ofName33 s
   | 35 => Fn.ofName35 s
   | 37 => Fn.ofName37 s
   | 38 => Fn.ofName38 s
-  | 39 => Fn.ofName39 s
   | _ => .ext s
 
 /-- Each polymorphic class's final overriders: (class, method) to the function to call. -/

@@ -114,11 +114,12 @@ the Lean with:
     R=... S=... OUT=ir-jit ./extract-jit.sh
     python3 gen.py ir-jit/*.json --out ../lean/GenJIT --namespace GenJIT
 
-`../lean/GenJIT` is the checked-in generated slice. Its full `defineImpl` term is too large for
-Lean's kernel, so it is checked with `native_decide`; `reduced/OrcDefine.cpp` is a reduced copy
-of the same find/Duplicates/override/insert control flow, generated into `GenReduced`, and
-`Diff/ReducedOrc.lean` proves the reduced generated `orc_define_later` does not reach a link
-call. `Diff/JitLink.lean` proves the reduced JITLink one-shot slot behavior.
+`../lean/GenJIT` is the checked-in full slice (5,339 functions). The kernel proof uses
+`GenJITCore`, the actual release `Core.cpp` `defineImpl` body translated with no header-follow
+(214 functions; DenseMap/vector/Error methods external). The external calls are dispatched by
+exact mangled names, which keeps the actual body kernel-reducible; `Diff/JitCore.lean`
+proves it reaches no link call. The reduced `OrcDefine` source was removed. `Diff/JitLink.lean`
+proves the reduced JITLink one-shot slot behavior. The full JITLink library remains external.
 
 ## Running it
 

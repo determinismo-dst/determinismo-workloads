@@ -65,3 +65,4 @@ import ClangRepl.SStringStreamTemp
 import ClangRepl.VariantStringTemp
 import ClangRepl.OptionalStringTemp
 import ClangRepl.TupleStringTemp
+import ClangRepl.ArrayStringTemp

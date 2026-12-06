@@ -1610,6 +1610,28 @@ CASES = [
         "expected": "`(unsigned long) 2`, then `(int) 1`",
     },
     {
+        "name": "array-string-temp-missing-helpers",
+        "theorem": "ClangRepl.ArrayStringTemp.temp_array_missing",
+        "doc": "A top-level temporary `std::array<std::string,1>` used for its value-returning "
+               "`[0].size()` emits its construction/index calls but not the inline libc++ "
+               "array/string helpers; the JIT reports Symbols not found and the `(unsigned long) "
+               "2` line is lost. A named array and the same temporary inside a function body "
+               "work. Native clang++/libc++ returns 2. This is the "
+               "C44/C66/C76/C81/C89/C91 temporary-helper family for tuple/array vocabulary "
+               "types with string payloads.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <array>", "#include <string>",
+                  "std::array<std::string,1>{std::string(\"hi\")}[0].size()", "1"],
+        "control": ["#include <array>", "#include <string>",
+                    "std::array<std::string,1> a{std::string(\"hi\")};",
+                    "a[0].size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"],
+        "expected": "`(unsigned long) 2`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

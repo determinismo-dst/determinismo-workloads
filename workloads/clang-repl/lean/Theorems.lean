@@ -668,3 +668,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.TupleStringTemp.temp_differs
 #print axioms ClangRepl.TupleStringTemp.native_ok
 #print axioms ClangRepl.TupleStringTemp.tuple_line_action
+#print axioms ClangRepl.ArrayStringTemp.temp_array_missing
+#print axioms ClangRepl.ArrayStringTemp.named_array_ok
+#print axioms ClangRepl.ArrayStringTemp.function_body_ok
+#print axioms ClangRepl.ArrayStringTemp.temp_differs
+#print axioms ClangRepl.ArrayStringTemp.native_ok
+#print axioms ClangRepl.ArrayStringTemp.array_line_action

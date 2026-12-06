@@ -675,6 +675,22 @@ theorem inv_step (m : M) (hI : Inv m) (op : Op) (hop : ∀ i, op ≠ .copyAssign
         exact inv_set_plain m hI i (slot_lt hv) (fun d => by rw [hv]; exact own_plain d v hm) none (fun d => rfl)
     · exact hI
 
+/-- Every operation preserves the number of slots. -/
+theorem step_slots_length (m : M) (op : Op) :
+    (step m op).slots.length = m.slots.length := by
+  cases op <;> simp only [step] <;>
+    repeat' (first | split | simp [setSlot, release, retain, List.length_set])
+
+/-- A whole run preserves the number of slots. -/
+theorem run_slots_length (m : M) (ops : List Op) :
+    (run m ops).slots.length = m.slots.length := by
+  induction ops generalizing m with
+  | nil => rfl
+  | cons op rest ih =>
+    simp only [run, List.foldl_cons]
+    change (run (step m op) rest).slots.length = m.slots.length
+    rw [ih (step m op), step_slots_length]
+
 /-- The empty machine: `n` empty slots, no storage. -/
 def empty (n : Nat) : M := { slots := List.replicate n none }
 

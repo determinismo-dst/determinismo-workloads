@@ -1249,6 +1249,28 @@ CASES = [
         "expected": "`(int) 7`, then `(int) 1`",
     },
     {
+        "name": "temporary-future-from-named-producer",
+        "theorem": "ClangRepl.TemporaryFuture.promise_temp_missing",
+        "doc": "The producer is named, but `p.get_future()` returns a temporary std::future and "
+               "the member call `.valid()` needs its inline future/async helpers. They are not "
+               "emitted: the JIT reports Symbols not found for future/lock_guard/mutex/shared-"
+               "count machinery, and the `(bool) true` line is lost. Storing the future in a "
+               "named variable (`auto f = p.get_future(); f.valid()`) and the same expression "
+               "inside a function body work. A named std::packaged_task with "
+               "`t.get_future().valid()` fails the same way; a named future from it works. "
+               "Optional/variant/tuple/array temporaries with string payloads fail the same "
+               "temporary-helper way.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <future>", "std::promise<int> p;", "p.get_future().valid()", "1"],
+        "control": ["#include <future>", "std::promise<int> p;",
+                    "auto f = p.get_future();", "f.valid()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(bool) true", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(bool) true", "(int) 1"],
+        "expected": "`(bool) true`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

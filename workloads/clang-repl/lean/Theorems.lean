@@ -567,3 +567,12 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.PragmaAttributeRegion.native_assume_ok
 #print axioms ClangRepl.PragmaAttributeRegion.assume_differs
 #print axioms ClangRepl.PragmaAttributeRegion.push_line_action
+#print axioms ClangRepl.TemporaryFuture.promise_temp_missing
+#print axioms ClangRepl.TemporaryFuture.promise_named_ok
+#print axioms ClangRepl.TemporaryFuture.promise_fnbody_ok
+#print axioms ClangRepl.TemporaryFuture.packaged_temp_missing
+#print axioms ClangRepl.TemporaryFuture.packaged_named_ok
+#print axioms ClangRepl.TemporaryFuture.packaged_fnbody_ok
+#print axioms ClangRepl.TemporaryFuture.temp_differs
+#print axioms ClangRepl.TemporaryFuture.native_ok
+#print axioms ClangRepl.TemporaryFuture.future_line_action

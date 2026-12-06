@@ -1163,6 +1163,28 @@ the final `(int) 1`, exit 0. Expected: `(int) 7`, then `(int) 1`. Control: same-
 `(int) 7`, `(int) 1`. `assume_nonnull` begin/end across inputs gives `was not ended within this
 file` / `not currently inside`; same-line `_Pragma`s work.
 
+- [ ] **C76: a temporary future from a named promise/packaged_task misses helpers**
+  The producer is named, but `p.get_future()` returns a temporary `std::future` and the member
+  call `.valid()` needs its inline future/async helpers. They are not emitted: the JIT reports
+  `Symbols not found` for `future`/`lock_guard`/`mutex`/shared-count machinery, and the
+  `(bool) true` line is lost. Storing the future in a named variable (`auto f = p.get_future();
+  f.valid()`) and the same expression inside a function body work. A named
+  `std::packaged_task` with `t.get_future().valid()` fails the same way; a named future from it
+  works. Native clang++/libc++ returns true. Optional/variant/tuple/array temporaries with
+  string payloads fail the same temporary-helper way.
+
+```
+#include <future>
+std::promise<int> p;
+p.get_future().valid()
+1
+```
+
+Seen: `Symbols not found` for the future/mutex/shared-count helpers, no value, exit 0.
+Expected: `(bool) true`, then `(int) 1`. Control: `auto f = p.get_future(); f.valid()` →
+`(bool) true`, `(int) 1`; a function-body `p.get_future().valid()` also returns true. A named
+`std::packaged_task` with `t.get_future().valid()` fails the same way.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

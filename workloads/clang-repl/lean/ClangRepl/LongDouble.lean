@@ -21,6 +21,26 @@ long double tau = 6.2831853; tau -> (long double) 6.28318530000L
 The argument is passed as a `double`, so the conversions are correct and the C5 bug cannot
 manifest. The real case `long-double-integral` is therefore NOT REPRODUCED on this machine,
 not a failure of the prediction.
+
+## x86_64 verification under Rosetta
+
+The official clang-repl binary here is arm64-only, the LLVM 23 build has no X86 target, and
+`-Xcc -mlong-double-80`/`-128` are ignored (`sizeof(long double)` stays 8,
+`__LDBL_MANT_DIG__` stays 53). No x86_64 clang-repl is installed, so the arm64 JIT cannot run an
+80-bit-long-double case.
+
+The root is verified independently with
+`tests/long_double_x86_verify.c`, which mirrors the exact `formatFloating` branches, compiled
+with Apple clang `-arch x86_64` and run under Rosetta:
+
+```
+sizeof=16 mant=64 one=0.0L tau=6.28318530000L
+```
+
+`sizeof(long double)` is 16 and the mantissa is 64 bits; the integral branch (`%.1f` without
+`L`) prints `0.0L` instead of `1.0L`, while the normal long-double branch (`%#.12Lg`) prints
+`tau` correctly. This confirms C5 needs the x86_64 80-bit ABI, not that the prediction is
+wrong.
 -/
 
 namespace ClangRepl.LongDouble
@@ -66,6 +86,10 @@ theorem arm64_mantissa : mantissaBits (format .arm64MacOS) = 53 := rfl
 theorem arm64_longDouble_is_double : format .arm64MacOS = .binary64 := rfl
 
 theorem arm64_c5_not_applicable : c5Applies .arm64MacOS = false := rfl
+
+theorem x86_size : sizeOf (format .x86_64MacOS) = 16 := rfl
+
+theorem x86_mantissa : mantissaBits (format .x86_64MacOS) = 64 := rfl
 
 theorem x86_c5_applicable : c5Applies .x86_64MacOS = true := rfl
 

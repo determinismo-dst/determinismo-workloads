@@ -1570,6 +1570,18 @@ same as `double`, so the mismatched conversions are harmless and this case is NO
 on this machine. It requires the x86_64 80-bit `long double`. Model:
 `ClangRepl/LongDouble.lean`.
 
+x86_64 verification: the clang-repl binary is arm64-only, the LLVM 23 build has no X86 target,
+and `-Xcc -mlong-double-80`/`-128` are ignored (sizeof stays 8, mantissa 53); no x86_64
+clang-repl is installed. The exact `formatFloating` branches were cross-compiled for x86_64
+with Apple clang and run under Rosetta (`tests/long_double_x86_verify.sh`):
+
+```
+sizeof=16 mant=64 one=0.0L tau=6.28318530000L
+```
+
+The integral branch (`%.1f` without `L`) prints `0.0L` instead of `1.0L`; the normal branch
+(`%#.12Lg`) prints `tau` correctly. This confirms the C5 root on the x86_64 80-bit ABI.
+
 - [ ] **C7: `nullptr` prints an error in place of its value** (InterpreterValuePrinter.cpp 234 and
   260-263 take every builtin type, `std::nullptr_t` included, before the `nullptr` branch,
   324-325).

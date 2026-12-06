@@ -457,6 +457,37 @@ CASES = [
         "expected": "the invalid ifunc is diagnosed and the next input prints `(int) 1`",
     },
     {
+        "name": "consteval-loop-condition-symbol-error",
+        "theorem": "ClangRepl.Consteval.while_cond_symbol_error",
+        "doc": "A `consteval` call in a top-level `while` condition is not constant-evaluated by "
+               "the `__stmts__` path: `while (f())` emits a runtime call to `__Z1fv`, which does "
+               "not exist, so materialization fails before the loop or the next input runs. An "
+               "`if`/`switch` condition, a `for` initializer, a function body, and an initializer "
+               "are folded.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ["consteval int f(){ return 0; }", "while (f()) { }", "1"],
+        "control": ["int f(){ return 0; }", "while (f()) { }", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "Symbols not found" not in err
+                    and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "`while (f())` is folded; no runtime symbol, and the next input prints `(int) 1`",
+    },
+    {
+        "name": "consteval-template-symbol-error",
+        "theorem": "ClangRepl.Consteval.template_call_symbol_error",
+        "doc": "A discarded-value `id(7)` call to a consteval function template is not folded; "
+               "CodeGen references the mangled instantiation `__Z2idIiET_S0_`, which has no "
+               "runtime definition, so materialization fails. The same template without "
+               "`consteval` runs and prints 7.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ["template<typename T> consteval T id(T x){ return x; }", "id(7)", "1"],
+        "control": ["template<typename T> T id(T x){ return x; }", "id(7)", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "Symbols not found" not in err
+                    and "(int) 7" in out and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 1" in out,
+        "expected": "`id(7)` is folded; no runtime symbol, and it prints `(int) 7`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

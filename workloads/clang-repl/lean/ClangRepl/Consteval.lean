@@ -78,4 +78,71 @@ theorem call_line_action :
     ClangRepl.step [] "f();".toList = .act (.parseAndExecute "f();".toList) := by
   decide
 
+/-! ## The same failure in other top-level positions
+
+The `__stmts__` path folds a call in some positions and emits a runtime reference in others.
+The table below is measured on clang-repl 23.1.0 (macOS arm64). In particular:
+`if (f())`, `switch (f())`, a `for` initializer, a lambda body, a real function body, an
+initializer, `static_assert`, and a short-circuited expression fold; loop conditions,
+statements, case bodies, assignments, casts, comma expressions, and function templates do not.
+-/
+
+/-- A top-level position of an immediate call. -/
+inductive Position where
+  | whileCond | forCond | doWhileCond
+  | ifCond | switchCond | forInit
+  | exprStmt | ifBody | compound | caseBody
+  | assignRhs | voidCast | comma | templateCall
+  | lambdaBody | functionBody | initializer | staticAssert | shortCircuit
+  deriving Repr, DecidableEq
+
+/-- Whether the top-level `__stmts__` path constant-folds a `consteval` call in this position. -/
+def foldsAt : Position → Bool
+  | .whileCond => false
+  | .forCond => false
+  | .doWhileCond => false
+  | .ifCond => true
+  | .switchCond => true
+  | .forInit => true
+  | .exprStmt => false
+  | .ifBody => false
+  | .compound => false
+  | .caseBody => false
+  | .assignRhs => false
+  | .voidCast => false
+  | .comma => false
+  | .templateCall => false
+  | .lambdaBody => true
+  | .functionBody => true
+  | .initializer => true
+  | .staticAssert => true
+  | .shortCircuit => true
+
+/-- The symbols a call references in a position. -/
+def refsAt (p : Position) (sym : String) : List String :=
+  if foldsAt p then [] else [sym]
+
+/-- A loop condition is not folded: `while (f())` references `__Z1fv`. -/
+theorem while_cond_not_folded : refsAt .whileCond "__Z1fv" = ["__Z1fv"] := rfl
+
+/-- An `if` condition is folded. -/
+theorem if_cond_folded : refsAt .ifCond "__Z1fv" = [] := rfl
+
+/-- A function body is folded. -/
+theorem function_body_folded : refsAt .functionBody "__Z1fv" = [] := rfl
+
+/-- A consteval function template is not folded: `id(7)` references its mangled instantiation. -/
+theorem template_call_not_folded :
+    refsAt .templateCall "__Z2idIiET_S0_" = ["__Z2idIiET_S0_"] := rfl
+
+/-- `while (f())` fails to materialize `__Z1fv`. -/
+theorem while_cond_symbol_error :
+    materialize (refsAt .whileCond "__Z1fv") emittedSymbols =
+      .error (notFound "__Z1fv") := rfl
+
+/-- `id(7)` fails to materialize `__Z2idIiET_S0_`. -/
+theorem template_call_symbol_error :
+    materialize (refsAt .templateCall "__Z2idIiET_S0_") emittedSymbols =
+      .error (notFound "__Z2idIiET_S0_") := rfl
+
 end ClangRepl.Consteval

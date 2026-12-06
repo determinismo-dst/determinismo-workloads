@@ -312,3 +312,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Ifunc.valid_ifunc_works
 #print axioms ClangRepl.Ifunc.native_cpp_diagnoses
 #print axioms ClangRepl.Ifunc.call_line_action
+#print axioms ClangRepl.Consteval.while_cond_not_folded
+#print axioms ClangRepl.Consteval.if_cond_folded
+#print axioms ClangRepl.Consteval.function_body_folded
+#print axioms ClangRepl.Consteval.template_call_not_folded
+#print axioms ClangRepl.Consteval.while_cond_symbol_error
+#print axioms ClangRepl.Consteval.template_call_symbol_error

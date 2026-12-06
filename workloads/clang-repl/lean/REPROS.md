@@ -296,6 +296,27 @@ and the next input prints `(int) 1`. Native control: clang++ compilation of
 `consteval int f(){return 1;} int main(){ f(); }` emits no `__Z1fv` symbol. Variants that fail
 the same way: `(void)f();`, `f(), 1;`, `x = f();` at top level.
 
+C32 also covers other top-level positions. A loop condition is not folded:
+
+```
+consteval int f(){ return 0; }
+while (f()) { }
+1
+```
+
+Seen: `Symbols not found: [ __Z1fv ]`, no `(int) 1`; control `int f(){return 0;}` works and
+prints `(int) 1`. A consteval function template is not folded either:
+
+```
+template<typename T> consteval T id(T x){ return x; }
+id(7)
+1
+```
+
+Seen: `Symbols not found: [ __Z2idIiET_S0_ ]`, no `(int) 7`; control without `consteval` prints
+`(int) 7`, `(int) 1`. `if`/`switch` conditions, `for` initializers, lambda/function bodies,
+initializers, and `static_assert` fold.
+
 - [ ] **C33: `_Atomic` scalar values print as addresses, not numbers**
   `_Atomic(T)` is an `AtomicType`, not a `BuiltinType`; `ValueDataToString` has no case for it
   and falls through to the object/address branch. `_Atomic int a = 1; a` prints

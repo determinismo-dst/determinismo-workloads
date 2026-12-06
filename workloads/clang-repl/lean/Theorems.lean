@@ -7,6 +7,7 @@ import Diff.VoidExpr
 import Diff.IfSemi
 import Diff.TopLevelDecl
 import Diff.BraceHang
+import Diff.MemberLoop
 import Diff.JitCore
 import Diff.JitLink
 import Diff.JitLinkReal
@@ -772,6 +773,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_getSourceRange_valid_statement
 #print axioms Diff.gen_compound_body_repl_end_hangs
 #print axioms Diff.gen_inner_namespace_repl_end_hangs
+#print axioms Diff.gen_member_spec_repl_end_hangs
 #print axioms Diff.gen_cleanup_function_erases
 #print axioms Diff.gen_cleanup_prior_keeps
 #print axioms Diff.gen_function_redef_loses

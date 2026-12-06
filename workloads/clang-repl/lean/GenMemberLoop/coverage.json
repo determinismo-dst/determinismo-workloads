@@ -1,0 +1,92 @@
+[
+ {
+  "fn": "determinismo::LoopToken::isNot(tok::TokenKind)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MemberLoopSlice.cpp",
+  "line": 13,
+  "end": 13,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MemberLoopSlice"
+ },
+ {
+  "fn": "determinismo::LoopTracker::consumeClose()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MemberLoopSlice.cpp",
+  "line": 17,
+  "end": 17,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MemberLoopSlice"
+ },
+ {
+  "fn": "determinismo::MemberLoopSlice::tryParseMisplacedModuleImport()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MemberLoopSlice.cpp",
+  "line": 29,
+  "end": 29,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MemberLoopSlice"
+ },
+ {
+  "fn": "determinismo::MemberLoopSlice::ParseCXXClassMemberDeclarationWithPragmas(int, int, enum clang::TypeSpecifierType, void *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MemberLoopSlice.cpp",
+  "line": 32,
+  "end": 32,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MemberLoopSlice"
+ },
+ {
+  "fn": "determinismo::MemberLoopSlice::MaybeDestroyTemplateIds()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MemberLoopSlice.cpp",
+  "line": 34,
+  "end": 34,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MemberLoopSlice"
+ },
+ {
+  "fn": "determinismo::MemberLoopSlice::SkipUntil(tok::TokenKind)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MemberLoopSlice.cpp",
+  "line": 35,
+  "end": 35,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MemberLoopSlice"
+ },
+ {
+  "fn": "determinismo::MemberLoopSlice::setReplEnd()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MemberLoopSlice.cpp",
+  "line": 37,
+  "end": 37,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MemberLoopSlice"
+ },
+ {
+  "fn": "determinismo::MemberLoopSlice::setClose()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MemberLoopSlice.cpp",
+  "line": 38,
+  "end": 38,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MemberLoopSlice"
+ },
+ {
+  "fn": "determinismo::MemberLoopSlice::setTag(void *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MemberLoopSlice.cpp",
+  "line": 39,
+  "end": 39,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MemberLoopSlice"
+ },
+ {
+  "fn": "determinismo::MemberLoopSlice::run()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MemberLoopSlice.cpp",
+  "line": 41,
+  "end": 55,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MemberLoopSlice"
+ }
+]

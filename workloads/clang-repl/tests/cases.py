@@ -237,7 +237,7 @@ CASES = [
     },
     {
         "name": "unclosed-struct-brace-hangs-repl",
-        "theorem": "ClangRepl.BraceHang.memberSpec_replEnd",
+        "theorem": "Diff.gen_member_spec_repl_end_hangs",
         "doc": "`struct S {` opens the class member-specification loop in "
                "`ParseCXXMemberSpecification`. It has the same condition as the compound-statement "
                "loop (`!tryParseMisplacedModuleImport() && Tok.isNot(r_brace) && "

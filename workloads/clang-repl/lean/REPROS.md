@@ -204,7 +204,12 @@ Seen: 19 lines `<<< inputs >>>:1:1: error: expected expression`, then
 exit (must be killed; sampled stack in `Parser::ParseCompoundStatementBody`). Expected: the
 parse error is reported and the next input prints `(int) 1`, exit 0. Control:
 `int f() { return 1; }` then `1` → `(int) 1`, exit 0. The sibling loops for `struct S {` and
-`namespace N {` hang the same way.
+`namespace N {` hang the same way. Models: `Diff.gen_compound_body_repl_end_hangs` and
+`Diff.gen_inner_namespace_repl_end_hangs` run the extracted `ParseCompoundStatementBody` and
+`ParseInnerNamespace` loops; `Diff.gen_member_spec_repl_end_hangs` does the same for the reduced
+member-specification loop (`ParseDeclCXX.cpp:3689-3701`). The incremental end token is neither `}`
+nor `eof`, the callee does not consume it, and the generated loop exhausts its fuel; the
+closed-brace control returns.
 
 - [ ] **C27: `exit()` from a PTU skips JIT-registered `atexit` handlers and static destructors**
   LLJIT interposes `atexit`/`__cxa_atexit` (`LLJIT.cpp` 190-200) with hidden JIT definitions;
@@ -348,9 +353,6 @@ id(7)
 Seen: `Symbols not found: [ __Z2idIiET_S0_ ]`, no `(int) 7`; control without `consteval` prints
 `(int) 7`, `(int) 1`. `if`/`switch` conditions, `for` initializers, lambda/function bodies,
 initializers, and `static_assert` fold.
-Model: `Diff.gen_compound_body_repl_end_hangs` runs the extracted parser loop; the incremental end token is neither `}` nor `eof`, the callee does not consume it, and the generated loop exhausts its fuel, while the closed-brace control returns.
-
-
 - [ ] **C33: `_Atomic` scalar values print as addresses, not numbers**
   `_Atomic(T)` is an `AtomicType`, not a `BuiltinType`; `ValueDataToString` has no case for it
   and falls through to the object/address branch. `_Atomic int a = 1; a` prints
@@ -368,9 +370,6 @@ Seen: `(_Atomic(int)) @0x16dc02130`, then `(int) 1`. Expected: `(_Atomic(int)) 1
 `(int) 1`. Control: `(int)a` → `(int) 1`, then `(int) 1`.
 The generated fallback is proved by `Diff.gen_value_print_atomic`; the hand
 `atomic_prints_address`/`print_atomic` theorems were removed.
-Model: `Diff.gen_inner_namespace_repl_end_hangs` runs the extracted parser loop; the incremental end token is neither `}` nor `eof`, the callee does not consume it, and the generated loop exhausts its fuel, while the closed-brace control returns.
-
-
 - [ ] **C34: a direct top-level call to a lambda with a dynamic by-value init-capture reads zero**
   The closure is initialized correctly: calling the same `l()` through a function returns 2,
   and the same-PTU form (`...; l()` on one line) returns 2. The direct top-level call goes

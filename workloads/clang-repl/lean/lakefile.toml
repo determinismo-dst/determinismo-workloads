@@ -38,6 +38,9 @@ name = "GenTopLevel"
 [[lean_lib]]
 name = "GenCompound"
 
+[[lean_lib]]
+name = "GenMemberLoop"
+
 
 [[lean_lib]]
 name = "GenJITCore"

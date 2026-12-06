@@ -1226,6 +1226,29 @@ CASES = [
         "expected": "`(int) 7`, then `(int) 1`",
     },
     {
+        "name": "pragma-attribute-region-per-ptu",
+        "theorem": "ClangRepl.PragmaAttributeRegion.separate_push_rejected",
+        "doc": "Native clang++ accepts a `#pragma clang attribute push(noinline)` / function / "
+               "`pop` sequence and returns 7. Each clang-repl input is a separate file for "
+               "pragma-region accounting, so the push is reported as `unterminated '#pragma "
+               "clang attribute push' at end of file`, the function inside the region is lost "
+               "(`f` undeclared), and the pop cannot match. A same-line `_Pragma` push/function/"
+               "pop sequence works. `#pragma clang assume_nonnull begin`/`end` has the same "
+               "problem (begin `was not ended within this file`, end `not currently inside`), "
+               "while same-line `_Pragma`s work.",
+        "args": STDCXX_ARGS,
+        "lines": ["#pragma clang attribute push(__attribute__((noinline)), apply_to=function)",
+                  "int f(){ return 7; }", "#pragma clang attribute pop", "f()", "1"],
+        "control": ['_Pragma("clang attribute push(__attribute__((noinline)), '
+                    'apply_to=function)") int f(){ return 7; } '
+                    '_Pragma("clang attribute pop")', "f()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 1" in out
+                    and "unterminated" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(int) 7", "(int) 1"],
+        "expected": "`(int) 7`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

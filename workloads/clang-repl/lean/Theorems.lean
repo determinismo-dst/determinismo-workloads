@@ -558,3 +558,12 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.AsyncTemp.temp_differs
 #print axioms ClangRepl.AsyncTemp.native_ok
 #print axioms ClangRepl.AsyncTemp.async_line_action
+#print axioms ClangRepl.PragmaAttributeRegion.separate_push_rejected
+#print axioms ClangRepl.PragmaAttributeRegion.same_line_push_ok
+#print axioms ClangRepl.PragmaAttributeRegion.native_push_ok
+#print axioms ClangRepl.PragmaAttributeRegion.push_differs
+#print axioms ClangRepl.PragmaAttributeRegion.separate_assume_rejected
+#print axioms ClangRepl.PragmaAttributeRegion.same_line_assume_ok
+#print axioms ClangRepl.PragmaAttributeRegion.native_assume_ok
+#print axioms ClangRepl.PragmaAttributeRegion.assume_differs
+#print axioms ClangRepl.PragmaAttributeRegion.push_line_action

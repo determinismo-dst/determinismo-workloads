@@ -48,3 +48,4 @@ import ClangRepl.FileStatusTemp
 import ClangRepl.U8StringTemp
 import ClangRepl.Utf16StringTemp
 import ClangRepl.AsyncTemp
+import ClangRepl.PragmaAttributeRegion

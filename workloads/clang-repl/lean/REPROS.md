@@ -1139,6 +1139,30 @@ Seen: `Symbols not found` for async/future helpers, no value, exit 0. Expected: 
 .get_future().valid()` and a named `std::promise`/`std::packaged_task` at top level also fail
 with missing helpers; function-body forms return true.
 
+- [ ] **C75: `#pragma clang attribute`/`assume_nonnull` regions cannot span PTUs**
+  Native clang++ accepts a `#pragma clang attribute push(noinline)` / function /
+  `#pragma clang attribute pop` sequence and returns 7. In clang-repl each input line is a
+  separate file for pragma-region accounting, so the push is reported as `unterminated '#pragma
+  clang attribute push' at end of file`, the function inside the region is lost (`f` is
+  undeclared), and the pop cannot match. A same-line `_Pragma` push/function/pop sequence works.
+  `#pragma clang assume_nonnull begin`/`end` has the same problem: begin reports `was not ended
+  within this file`, end reports `not currently inside`, while same-line `_Pragma`s work.
+  Native accepts both.
+
+```
+#pragma clang attribute push(__attribute__((noinline)), apply_to=function)
+int f(){ return 7; }
+#pragma clang attribute pop
+f()
+1
+```
+
+Seen: `error: unterminated '#pragma clang attribute push' at end of file`, `f` undeclared, only
+the final `(int) 1`, exit 0. Expected: `(int) 7`, then `(int) 1`. Control: same-line
+`_Pragma("clang attribute push(...)") int f(){ return 7; } _Pragma("clang attribute pop")` →
+`(int) 7`, `(int) 1`. `assume_nonnull` begin/end across inputs gives `was not ended within this
+file` / `not currently inside`; same-line `_Pragma`s work.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

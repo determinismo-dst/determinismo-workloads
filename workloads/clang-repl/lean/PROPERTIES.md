@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **905 axiom checks** (118 cases, 64 distinct case theorems, 140 general laws).
+Current total: **907 axiom checks** (118 cases, 64 distinct case theorems, 142 general laws).
 
 ## Driver and session
 
@@ -82,7 +82,8 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
 - scope/wrapper building blocks `eval_setCells_scopes`, `eval_store_int4_scopes`,
   `eval_free_ptr_zero_scopes`, `eval_body_ok`, `eval_scope_ok`;
 - `run_isAlive_64`, `run_getPayload2_63`, `run_ext_63` fuel-step equations;
-- `eval_memcmp_ext` — the generated external `memcmp` call;
+- `eval_memcmp_ext`, `eval_memcmp_ext_scope`, `world_scopes2` — external memcmp and the
+  record-literal/scope-update normalization;
 - `eval_gl14_cached_scope`, `eval_memcmp_first_diff_scope` — scope-framed canary/memcmp lemmas;
 - `eval_getPayload2_body`, `eval_gl14_cached`, `extract_cons`, `eval_memcmp_first_diff`,
   `eval_body_ret_scope`, `eval_scope_ret_scope` —

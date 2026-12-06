@@ -395,6 +395,8 @@ theorem gen_refines_cases :
 #print axioms eval_memcmp_first_diff
 #print axioms run_ext_63
 #print axioms eval_memcmp_ext
+#print axioms world_scopes2
+#print axioms eval_memcmp_ext_scope
 #print axioms eval_getPayload2_body
 #print axioms run_isAlive_64
 #print axioms run_getPayload2_63

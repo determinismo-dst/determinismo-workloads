@@ -574,6 +574,30 @@ CASES = [
         "expected": "`(int) 7`",
     },
     {
+        "name": "deferred-print-destroyed-temporary",
+        "theorem": "ClangRepl.TemporaryLifetime.printAfter_ptr_garbage",
+        "doc": "The REPL captures the last value and prints it after the input's full-expression. "
+               "A `const char*` returned from a temporary points into the temporary's stack "
+               "buffer; the temporary is destroyed before the deferred dump, so `get(S{})` prints "
+               "garbage. The named-lvalue control `S s; get(s)` prints hello, native "
+               "`printf(\"%s\", get(S{}))` prints hello, and a char array `S{}.b` survives because "
+               "the REPL copies the array bytes.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ["struct S { char b[6]; S(); ~S(); };",
+                  "S::S(){ b[0]='h'; b[1]='e'; b[2]='l'; b[3]='l'; b[4]='o'; b[5]=0; }",
+                  "S::~S(){ b[0]='X'; }",
+                  "const char* get(const S& s){ return s.b; }",
+                  "get(S{})", "1"],
+        "control": ["struct S { char b[6]; S(); ~S(); };",
+                    "S::S(){ b[0]='h'; b[1]='e'; b[2]='l'; b[3]='l'; b[4]='o'; b[5]=0; }",
+                    "S::~S(){ b[0]='X'; }",
+                    "const char* get(const S& s){ return s.b; }",
+                    "S s; get(s)", "1"],
+        "expect": lambda out, err, rc: rc == 0 and '"hello"' in out,
+        "control_expect": lambda out, err, rc: rc == 0 and '"hello"' in out and "(int) 1" in out,
+        "expected": '`(const char *) "hello"`',
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

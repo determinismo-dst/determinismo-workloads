@@ -334,3 +334,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.MemberLambdaMangle.member_template_function_ok
 #print axioms ClangRepl.MemberLambdaMangle.member_template_lambda_in_function_ok
 #print axioms ClangRepl.MemberLambdaMangle.call_line_action
+#print axioms ClangRepl.TemporaryLifetime.printDuring_ptr
+#print axioms ClangRepl.TemporaryLifetime.printAfter_ptr_garbage
+#print axioms ClangRepl.TemporaryLifetime.printAfter_lvalue
+#print axioms ClangRepl.TemporaryLifetime.printAfter_copied
+#print axioms ClangRepl.TemporaryLifetime.deferred_differs_from_native
+#print axioms ClangRepl.TemporaryLifetime.call_line_action

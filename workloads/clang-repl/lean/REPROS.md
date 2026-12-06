@@ -484,6 +484,27 @@ Control: the same call inside `int g(){ return S{}.call([]{ return 7; }); }` →
 `(int) 1`. Native control: a global initializer `int x = S{}.call([]{ return 7; });` compiles
 and runs, exit 0.
 
+- [ ] **C42: deferred value printing reads a destroyed temporary**
+  The REPL captures the last value and prints it after the input's full-expression. A
+  `const char*` returned from a temporary points into the temporary's stack buffer, which is
+  destroyed before the deferred dump, so the print reads stale/garbage bytes. A named lvalue,
+  native `printf` inside the full expression, and a copied char array work.
+
+```
+struct S { char b[6]; S(); ~S(); };
+S::S(){ b[0]='h'; b[1]='e'; b[2]='l'; b[3]='l'; b[4]='o'; b[5]=0; }
+S::~S(){ b[0]='X'; }
+const char* get(const S& s){ return s.b; }
+get(S{})
+1
+```
+
+Seen: `(const char *) "<garbage>"` (varies; e.g. `"��p��D"`), then `(int) 1`. Expected:
+`(const char *) "hello"`, then `(int) 1`. Control: `S s; get(s)` → `(const char *) "hello"`,
+`(int) 1`. Native `printf("%s\n", get(S{}))` prints `hello`. `S{}.b` prints `"hello"` because
+the REPL copies array bytes into the `Value`; `std::string("hi").c_str()` and
+`std::format("hi").c_str()` show the same garbage with standard headers.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

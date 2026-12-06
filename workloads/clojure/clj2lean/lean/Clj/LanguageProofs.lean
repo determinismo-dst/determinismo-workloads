@@ -97,6 +97,24 @@ theorem maybeArrayClassV_String :
       (.jobj "clojure.lang.Symbol" [("ns", .str "String"), ("name", .str "1")])) =
       .ok (.jobj "java.lang.Class" [("name", .str "[String")]) := by rfl
 
+theorem mapEntrySetV_single :
+    Clj.mapEntrySetV (.mapv [(.kw "a", .long 1)]) =
+      .ok (.lst [.jobj "clojure.lang.MapEntry" [("_key", .kw "a"), ("_val", .long 1)]]) := by
+  rfl
+
+theorem setLoopLocals_get :
+    ARun.run (do
+      let _ ← ARun.setLoopLocals (.vec [.long 1])
+      ARun.getLoopLocals) = .ok (.vec [.long 1]) := by
+  rfl
+
+theorem popBindingsV_empty :
+    ARun.run ARun.popBindingsV = .ok .nil := by
+  rfl
+
+#print axioms mapEntrySetV_single
+#print axioms setLoopLocals_get
+#print axioms popBindingsV_empty
 #print axioms maybeArrayClassV_String
 #print axioms isPosDigitV_one
 #print axioms isPosDigitV_zero

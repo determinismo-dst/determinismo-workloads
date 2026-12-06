@@ -418,3 +418,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.PragmaPack.native_ok
 #print axioms ClangRepl.PragmaPack.werror_changes_result
 #print axioms ClangRepl.PragmaPack.size_line_action
+#print axioms ClangRepl.AnonymousNamespace.native_redefinition
+#print axioms ClangRepl.AnonymousNamespace.repl_accepts_duplicate
+#print axioms ClangRepl.AnonymousNamespace.native_x_ok
+#print axioms ClangRepl.AnonymousNamespace.repl_x_ambiguous
+#print axioms ClangRepl.AnonymousNamespace.repl_differs
+#print axioms ClangRepl.AnonymousNamespace.different_names_ok
+#print axioms ClangRepl.AnonymousNamespace.second_line_action

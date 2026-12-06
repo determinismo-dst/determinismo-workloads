@@ -763,6 +763,27 @@ exit 0. Expected: `(unsigned long) 5`, then `(int) 1`. Control: the same pragma 
 one line, `_Pragma("pack(push,1)") struct S { char c; int i; }; _Pragma("pack(pop)")
 sizeof(S)` → `(unsigned long) 5`, `(int) 1`; `__attribute__((packed))` also gives 5.
 
+- [ ] **C57: each PTU opens a fresh anonymous namespace**
+  Within one TU, all `namespace { ... }` definitions denote the same unnamed namespace, so a
+  second `int x` is a redefinition: native clang++ rejects it and the first `x` remains usable.
+  clang-repl treats the second PTU's unnamed namespace as a fresh scope, accepts the duplicate,
+  and the later `x` is ambiguous between two candidates and fails to parse. The same two
+  definitions on one line are correctly rejected, and reopening the unnamed namespace with a
+  different name works in both.
+
+```
+namespace { int x = 1; }
+namespace { int x = 2; }
+x
+1
+```
+
+Seen: no redefinition diagnostic on the second line; `x` reports `error: reference to 'x' is
+ambiguous` with two `(anonymous namespace)::x` candidates and no value line; only the final
+`(int) 1` prints. Expected: a redefinition diagnostic, then `(int) 1` for `x`, then `(int) 1`.
+Control: `namespace { int x = 1; } namespace { int y = 2; } x y` → `(int) 1`, `(int) 2`,
+`(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

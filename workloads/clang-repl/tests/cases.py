@@ -864,6 +864,23 @@ CASES = [
         "expected": "`(unsigned long) 5`, then `(int) 1`",
     },
     {
+        "name": "anon-namespace-redefinition-accepted",
+        "theorem": "ClangRepl.AnonymousNamespace.repl_x_ambiguous",
+        "doc": "Within one TU, all `namespace { ... }` definitions denote the same unnamed "
+               "namespace, so a second `int x` is a redefinition that native clang++ rejects. "
+               "clang-repl treats each PTU's unnamed namespace as a fresh scope, accepts the "
+               "duplicate, and the later `x` is ambiguous between two candidates and fails to "
+               "parse. The same two definitions on one line are correctly rejected, and "
+               "reopening the unnamed namespace with a different name works.",
+        "lines": ["namespace { int x = 1; }", "namespace { int x = 2; }", "x", "1"],
+        "control": ["namespace { int x = 1; }", "namespace { int y = 2; }", "x", "y", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "redefinition of 'x'" in err
+                    and out.count("(int) 1") >= 2,
+        "control_expect": lambda out, err, rc: rc == 0 and out.count("(int) 1") >= 2
+                    and "(int) 2" in out,
+        "expected": "a redefinition diagnostic, then `(int) 1` for `x` and `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

@@ -39,3 +39,4 @@ import ClangRepl.NamespaceRollback
 import ClangRepl.StaticIdentity
 import ClangRepl.TentativeDefinition
 import ClangRepl.FileScopeAsm
+import ClangRepl.TupleCatTemp

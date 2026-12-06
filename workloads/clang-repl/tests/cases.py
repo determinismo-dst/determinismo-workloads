@@ -1036,6 +1036,30 @@ CASES = [
         "expected": "`(long) 7`, then `(int) 1`",
     },
     {
+        "name": "tuple-cat-temp-missing-helpers",
+        "theorem": "ClangRepl.TupleCatTemp.top_level_missing",
+        "doc": "A top-level `std::tuple_cat` returns a tuple temporary that the value printer "
+               "captures, so CodeGen needs the inline libc++ tuple constructors/destructors and "
+               "`__tuple_cat` helpers in the current PTU. They are not emitted: the JIT reports "
+               "Symbols not found for `tuple<...>::~tuple`, `__tuple_cat`, `forward_as_tuple`, "
+               "`__tuple_leaf`, string helpers, and the value line is lost. The same call in a "
+               "real function body works, and a named tuple with `std::get` works. Native "
+               "clang++/libc++ prints 2. This is the C44/C50/C53 temporary-helper family.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <tuple>", "#include <string>",
+                  'std::tuple<std::string> a{"hi"}; std::tuple<int> b{2};',
+                  "std::get<0>(std::tuple_cat(a,b)).size()", "1"],
+        "control": ["#include <tuple>", "#include <string>",
+                    'std::tuple<std::string> a{"hi"}; std::tuple<int> b{2};',
+                    "int f(){ return (int)std::get<0>(std::tuple_cat(a,b)).size(); }",
+                    "f()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(int) 2", "(int) 1"],
+        "expected": "`(unsigned long) 2`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

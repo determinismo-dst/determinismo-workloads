@@ -485,3 +485,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.FileScopeAsm.asm_differs
 #print axioms ClangRepl.FileScopeAsm.native_emits
 #print axioms ClangRepl.FileScopeAsm.asm_line_action
+#print axioms ClangRepl.TupleCatTemp.top_level_missing
+#print axioms ClangRepl.TupleCatTemp.function_body_ok
+#print axioms ClangRepl.TupleCatTemp.named_tuple_ok
+#print axioms ClangRepl.TupleCatTemp.top_level_differs
+#print axioms ClangRepl.TupleCatTemp.native_ok
+#print axioms ClangRepl.TupleCatTemp.tuple_cat_line_action

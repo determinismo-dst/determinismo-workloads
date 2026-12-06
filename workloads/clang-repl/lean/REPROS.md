@@ -955,6 +955,26 @@ Seen: `JIT session error: Symbols not found: [ _mydata ]`, no value, exit 0. Exp
 `(long) 7`, then `(int) 1`. Control: `long mydata = 7;` then `mydata` → `(long) 7`,
 `(int) 1`. A file-scope asm `_myfn` is likewise missing while a normal function works.
 
+- [ ] **C66: a top-level `std::tuple_cat` misses libc++ tuple helpers**
+  The `std::tuple_cat` call returns a tuple temporary that the value printer captures, so CodeGen
+  needs the inline libc++ tuple constructors/destructors and `__tuple_cat` helpers in the current
+  PTU. They are not emitted: the JIT reports `Symbols not found` for `tuple<...>::~tuple`,
+  `__tuple_cat`, `forward_as_tuple`, `__tuple_leaf`, string helpers, and so on, and the value
+  line is lost. The same call inside a real function body works, and a named tuple with
+  `std::get` works. This is the C44/C50/C53 temporary-helper family for `std::tuple_cat`.
+
+```
+#include <tuple>
+#include <string>
+std::tuple<std::string> a{"hi"}; std::tuple<int> b{2};
+std::get<0>(std::tuple_cat(a,b)).size()
+1
+```
+
+Seen: `JIT session error: Symbols not found: [ __ZNSt3__15tupleIJ...EED1Ev ]` and other tuple
+helpers, no value, exit 0. Expected: `(unsigned long) 2`, then `(int) 1`. Control: the same
+`tuple_cat` inside `int f(){...}` → `(int) 2`, `(int) 1`. Native clang++/libc++ prints 2.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

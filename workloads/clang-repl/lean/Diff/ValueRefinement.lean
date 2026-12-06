@@ -1,26 +1,230 @@
 import Diff.ValueSim
+import Diff.UndoRefine
+import Diff.Value
 
 /-!
-# A semantic core for the generated/hand Value refinement
-
-`SimCore` covers the parts of the state that `construct` does not change: the slot array
-length, the storage array length, and which slots are constructed.  Payload bytes, refcounts,
-and events are separate layers.
-
-The `construct` lemma below is the first refinement step.  It is deliberately conditional on
-the generated operation returning the same `CSide`: the remaining work is to prove that
-success/no-fault fact from `WellFormedOp` and the payload bounds.
+# Generated `Value` construct: success and simulation
 -/
 
 namespace Diff
 
-/-- Core semantic relation: the generated `CSide` has the same slot/storage shape and the same
-constructed/unconstructed slots as the hand model. -/
-structure SimCore (m : ClangRepl.Value.M) (c : CSide) : Prop where
-  slots_len : c.slots.size = m.slots.length
-  storages_len : c.storages.size = m.heap.length
-  live_iff : ∀ i, i < m.slots.length →
-    (c.live[i]! = true ↔ (ClangRepl.Value.slot m i).isSome)
+open Cpp Gen
+
+set_option maxHeartbeats 8000000
+set_option maxRecDepth 1000000
+
+/-! ## Loading concrete cell patterns -/
+
+/-- One byte at offset 36: `isManuallyAlloc`. -/
+theorem eval_load_bool_byte (w : World) (b : Nat) (off : Nat) (bl : Block) (m : Bool)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hbound : off + 48 ≤ bl.cells.size)
+    (hext : bl.cells.extract (off + 36) (off + 37) = #[.byte (if m then 1 else 0)]) :
+    Eval (Cpp.load (.ptr b ((off : Int) + 36)) .bool) w = (.ok (Cpp.ofBool m), w) := by
+  simp only [Cpp.load, Ty.size]
+  rw [eval_bind]
+  rw [eval_block_success w b _ bl 1 "load" hb hbl hlive (by omega) (by omega)]
+  dsimp only
+  have h36 : ((off : Int) + 36).toNat = off + 36 := by omega
+  rw [h36, show off + 36 + 1 = off + 37 by omega, hext]
+  simp [Cpp.decode]
+  cases m <;> rfl
+
+/-- The Kind word at offset 32 is `K_PtrOrObj` (17). -/
+theorem eval_load_int_17 (w : World) (b : Nat) (off : Nat) (bl : Block)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hbound : off + 48 ≤ bl.cells.size)
+    (hext : bl.cells.extract (off + 32) (off + 36) = #[.byte 17, .byte 0, .byte 0, .byte 0]) :
+    Eval (Cpp.load (.ptr b ((off : Int) + 32)) (.int 4 false)) w = (.ok (.int 17), w) := by
+  simp only [Cpp.load, Ty.size]
+  rw [eval_bind]
+  rw [eval_block_success w b _ bl 4 "load" hb hbl hlive (by omega) (by omega)]
+  dsimp only
+  have h32 : ((off : Int) + 32).toNat = off + 32 := by omega
+  rw [h32, show off + 32 + 4 = off + 36 by omega, hext]
+  simp [Cpp.decode, Cpp.wrap]
+
+/-- The eight pointer fragments at offset 16. -/
+theorem eval_load_ptr_frags (w : World) (b : Nat) (off : Nat) (bl : Block) (p : Val)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hbound : off + 48 ≤ bl.cells.size)
+    (hext : bl.cells.extract (off + 16) (off + 24) =
+      #[.frag p 0 8, .frag p 1 8, .frag p 2 8, .frag p 3 8,
+        .frag p 4 8, .frag p 5 8, .frag p 6 8, .frag p 7 8]) :
+    Eval (Cpp.load (.ptr b ((off : Int) + 16)) .ptr) w = (.ok p, w) := by
+  simp only [Cpp.load, Ty.size]
+  rw [eval_bind]
+  rw [eval_block_success w b _ bl 8 "load" hb hbl hlive (by omega) (by omega)]
+  dsimp only
+  have h16 : ((off : Int) + 16).toNat = off + 16 := by omega
+  rw [h16, show off + 16 + 8 = off + 24 by omega, hext]
+  simp
+
+/-! ## The generated `isManuallyAlloc` and `getPtr` -/
+
+theorem fn_ofName_isManual : Fn.ofName mIsManual = Fn.«clang::Value::isManuallyAlloc()» := rfl
+
+theorem run_isManual_64 (ext : (String → List Val → M Val) → String → List Val → M Val)
+    (args : List Val) :
+    Gen.run ext 64 Fn.«clang::Value::isManuallyAlloc()» args =
+      Gen.«clang::Value::isManuallyAlloc()» (Gen.run ext 63) 63 args := rfl
+
+/-- **The generated `isManuallyAlloc` succeeds and returns the hand flag.** -/
+theorem eval_isManuallyAlloc (w : World) (b : Nat) (off : Nat) (bl : Block) (manual : Bool)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hbound : off + 48 ≤ bl.cells.size)
+    (hext : bl.cells.extract (off + 36) (off + 37) = #[.byte (if manual then 1 else 0)]) :
+    Eval (callN mIsManual [.ptr b (off : Int)]) w = (.ok (Cpp.ofBool manual), w) := by
+  simp only [callN, fuel, fn_ofName_isManual]
+  rw [run_isManual_64]
+  simp only [Gen.«clang::Value::isManuallyAlloc()», Cpp.body, Cpp.scope, Cpp.arg, Cpp.ptrAdd]
+  simp only [Cpp.load, Cpp.block]
+  have h36 : ((off : Int) + 36).toNat = off + 36 := by omega
+  have hbnd : ¬ ((off : Int) + 36 < 0 ∨ bl.cells.size < ((off : Int) + 36).toNat + 1) := by
+    rw [h36]
+    omega
+  have htake : List.take 1 (List.drop ((off : Int) + 36).toNat bl.cells.toList) =
+      [Cell.byte (if manual then 1 else 0)] := by
+    have h := congrArg Array.toList hext
+    simp only [Array.toList_extract, List.extract_eq_take_drop] at h
+    have h1 : off + 37 - (off + 36) = 1 := by omega
+    simpa [h36, h1] using h
+  simp [Ty.size, hb, hbl, hlive, hbnd, htake, Cpp.decode]
+  cases manual <;> rfl
+
+theorem fn_ofName_getPtr : Fn.ofName mGetPtr = Fn.«clang::Value::getPtr()» := rfl
+
+theorem run_getPtr_64 (ext : (String → List Val → M Val) → String → List Val → M Val)
+    (args : List Val) :
+    Gen.run ext 64 Fn.«clang::Value::getPtr()» args =
+      Gen.«clang::Value::getPtr()» (Gen.run ext 63) 63 args := rfl
+
+/-- **The generated `getPtr` succeeds** when the Kind is `K_PtrOrObj` and the pointer field is
+the eight fragments of `p`. -/
+theorem eval_getPtr (w : World) (b : Nat) (off : Nat) (bl : Block) (p : Val)
+    (hb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true)
+    (hbound : off + 48 ≤ bl.cells.size)
+    (hkind : bl.cells.extract (off + 32) (off + 36) = #[.byte 17, .byte 0, .byte 0, .byte 0])
+    (hptr : bl.cells.extract (off + 16) (off + 24) =
+      #[.frag p 0 8, .frag p 1 8, .frag p 2 8, .frag p 3 8,
+        .frag p 4 8, .frag p 5 8, .frag p 6 8, .frag p 7 8]) :
+    Eval (callN mGetPtr [.ptr b (off : Int)]) w = (.ok p, w) := by
+  simp only [callN, fuel, fn_ofName_getPtr]
+  rw [run_getPtr_64]
+  simp [Gen.«clang::Value::getPtr()», Cpp.body, Cpp.scope, Cpp.arg, Cpp.ptrAdd,
+    Cpp.valEq, Cpp.truthy, Cpp.ofBool, Cpp.Val.toInt, Cpp.wrap,
+    eval_load_int_17, eval_load_ptr_frags,
+    hb, hbl, hlive, hbound, hkind, hptr]
+
+/-! ## The `WellFormedOp` facts -/
+
+theorem wellFormedOp_construct (m : ClangRepl.Value.M) (i : Nat) (bytes : List (Nat × UInt8))
+    (h : WellFormedOp m (.construct i bytes)) :
+    ∃ v bl, i < m.slots.length ∧ ClangRepl.Value.slot m i = some v ∧ v.manual = true ∧
+      m.heap[v.ptr]? = some bl ∧ bytes.all (fun p => decide (p.1 < bl.allocSize)) = true := by
+  unfold WellFormedOp wellFormedOp at h
+  rw [Bool.and_eq_true] at h
+  obtain ⟨hi, h2⟩ := h
+  rw [decide_eq_true_eq] at hi
+  cases hs : ClangRepl.Value.slot m i with
+  | none => simp [hs] at h2
+  | some v =>
+    simp only [hs] at h2
+    rw [Bool.and_eq_true] at h2
+    obtain ⟨hm, h3⟩ := h2
+    cases hb : m.heap[v.ptr]? with
+    | none => simp [hb] at h3
+    | some bl =>
+      simp only [hb] at h3
+      exact ⟨v, bl, hi, rfl, hm, hb, h3⟩
+
+/-! ## Storing the bytes -/
+
+/-- A byte store into the storage payload: it succeeds, keeps the storage live and its size, and
+leaves every other block alone. -/
+theorem eval_store_byte (w : World) (sb k : Nat) (x : UInt8) (blw : Block)
+    (hsb : sb ≠ 0) (hblw : w.mem[sb]? = some blw) (hlive : blw.live = true)
+    (hbound : 32 + k + 1 ≤ blw.cells.size) :
+    ∃ w', Eval (Cpp.store (.ptr sb ((32 : Int) + (k : Int))) (.int 1 false) (.int (x.toNat : Int))) w =
+      (.ok (), w') ∧
+      (∃ blw', w'.mem[sb]? = some blw' ∧ blw'.live = true ∧ blw'.cells.size = blw.cells.size) ∧
+      ∀ b, b ≠ sb → w'.mem[b]? = w.mem[b]? := by
+  simp only [Cpp.store, Ty.size]
+  rw [eval_bind]
+  have hoff : 0 ≤ (32 : Int) + (k : Int) := by omega
+  have hbnd : ((32 : Int) + (k : Int)).toNat + 1 ≤ blw.cells.size := by
+    have h : ((32 : Int) + (k : Int)).toNat = 32 + k := by omega
+    omega
+  rw [eval_block_success w sb _ blw 1 "store" hsb hblw hlive hoff hbnd]
+  dsimp only
+  let blw' : Block := { blw with cells := Cpp.setCellsGo blw.cells ((32 : Int) + (k : Int)).toNat (Cpp.bytesOf 1 (x.toNat : Int)) }
+  let w' : World := { w with mem := w.mem.set! sb blw' }
+  refine ⟨w', ?_, ?_, ?_⟩
+  · simp only [w', blw', Cpp.Val.toInt, eval_bind, eval_pure]
+    rw [eval_setCells]
+    simp [hblw]
+  · have hlt : sb < w.mem.size := (Array.getElem?_eq_some_iff.mp hblw).1
+    refine ⟨blw', ?_, ?_, ?_⟩
+    · simp [w', blw', hlt]
+    · simp [w', blw', hlt, hlive]
+    · simp [w', blw', hlt, setCellsGo_size]
+  · intro b hne
+    simp only [w', blw', Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+    have : ¬ (sb = b) := fun h => hne h.symm
+    simp [this]
+
+/-- The loop invariant while writing bytes: the target block is live with the given size, and
+every other block is untouched from the start. -/
+def StoreLoopInv (w0 : World) (sb size : Nat) (w : World) : Prop :=
+  (∃ blw, w.mem[sb]? = some blw ∧ blw.live = true ∧ blw.cells.size = size) ∧
+  ∀ b, b ≠ sb → w.mem[b]? = w0.mem[b]?
+
+theorem storeLoopInv_init (w : World) (sb size : Nat) (blw : Block)
+    (h : w.mem[sb]? = some blw) (hl : blw.live = true) (hs : blw.cells.size = size) :
+    StoreLoopInv w sb size w :=
+  ⟨⟨blw, h, hl, hs⟩, fun _ _ => rfl⟩
+
+/-- One byte of the loop. -/
+theorem storeLoop_step (w0 w : World) (sb size : Nat) (p : Nat × UInt8)
+    (hsb : sb ≠ 0) (hinv : StoreLoopInv w0 sb size w) (hp : 32 + p.1 + 1 ≤ size) :
+    ∃ w', Eval (do
+        let q ← Cpp.ptrAdd (.ptr sb (32 : Int)) (p.1 : Int)
+        Cpp.store q (.int 1 false) (.int (p.2.toNat : Int))
+        pure (ForInStep.yield PUnit.unit)) w = (.ok (ForInStep.yield PUnit.unit), w') ∧
+      StoreLoopInv w0 sb size w' := by
+  obtain ⟨⟨blw, hblw, hlive, hsize⟩, hframe⟩ := hinv
+  have hbound : 32 + p.1 + 1 ≤ blw.cells.size := by
+    rw [hsize]
+    exact hp
+  obtain ⟨w', hstore, ⟨blw', hblw', hlive', hsize'⟩, hframe'⟩ :=
+    eval_store_byte w sb p.1 p.2 blw hsb hblw hlive hbound
+  refine ⟨w', ?_, ⟨⟨blw', hblw', hlive', by rw [hsize', hsize]⟩, ?_⟩⟩
+  · simp only [Cpp.ptrAdd, eval_bind, eval_pure, hstore]
+  · intro b hb
+    rw [hframe' b hb]
+    exact hframe b hb
+
+/-- **The generated byte-writing loop succeeds**, preserving the loop invariant. -/
+theorem eval_store_bytes (w0 w : World) (sb size : Nat) (hsb : sb ≠ 0)
+    (bytes : List (Nat × UInt8)) (hinv : StoreLoopInv w0 sb size w)
+    (hbytes : ∀ p ∈ bytes, 32 + p.1 + 1 ≤ size) :
+    ∃ w', Eval (forIn bytes PUnit.unit (fun (p : Nat × UInt8) _ => do
+        let q ← Cpp.ptrAdd (.ptr sb (32 : Int)) (p.1 : Int)
+        Cpp.store q (.int 1 false) (.int (p.2.toNat : Int))
+        pure (ForInStep.yield PUnit.unit))) w = (.ok PUnit.unit, w') ∧
+      StoreLoopInv w0 sb size w' := by
+  induction bytes generalizing w with
+  | nil =>
+    exact ⟨w, by simp, hinv⟩
+  | cons p ps ih =>
+    rw [List.forIn_cons]
+    have hp : 32 + p.1 + 1 ≤ size := hbytes p (by simp)
+    obtain ⟨w1, hstep, hinv1⟩ := storeLoop_step w0 w sb size p hsb hinv hp
+    simp only [eval_bind, hstep]
+    exact ih w1 hinv1 (fun q hq => hbytes q (by simp [hq]))
+
+
+/-! ## The hand `construct` changes only the payload -/
 
 theorem step_construct_slots (m : ClangRepl.Value.M) (i : Nat) (bytes : List (Nat × UInt8)) :
     (ClangRepl.Value.step m (.construct i bytes)).slots = m.slots := by
@@ -39,17 +243,230 @@ theorem step_construct_heap_length (m : ClangRepl.Value.M) (i : Nat)
   simp only [ClangRepl.Value.step]
   repeat' (first | split | simp)
 
-/-- A successful generated `construct` preserves the core relation: `Value.step` changes only
-the payload, and `op` returns the same `CSide` (the conditional success hypothesis). -/
-theorem op_construct_simCore (m : ClangRepl.Value.M) (c : CSide) (w : Cpp.World)
+/-- A block present after `construct` was present before, with the same `AllocSize` (the
+operation changes only a payload). -/
+theorem step_construct_heap_exists (m : ClangRepl.Value.M) (i : Nat) (bytes : List (Nat × UInt8))
+    (k : Nat) (bl : ClangRepl.Value.Block)
+    (h : (ClangRepl.Value.step m (.construct i bytes)).heap[k]? = some bl) :
+    ∃ bl0, m.heap[k]? = some bl0 ∧ bl.allocSize = bl0.allocSize := by
+  simp only [ClangRepl.Value.step] at h
+  cases hs : ClangRepl.Value.slot m i with
+  | none => simp [hs] at h; exact ⟨bl, h, rfl⟩
+  | some v =>
+    simp only [hs] at h
+    by_cases hm : v.manual = true
+    · simp only [hm, ite_true] at h
+      cases hb : m.heap[v.ptr]? with
+      | none => simp [hb] at h; exact ⟨bl, h, rfl⟩
+      | some bl0 =>
+        simp only [hb] at h
+        have hlt : v.ptr < m.heap.length := (List.getElem?_eq_some_iff.mp hb).1
+        rw [ClangRepl.Value.getElem?_heap_set hlt] at h
+        by_cases hk : v.ptr = k
+        · subst hk
+          simp only [ite_true, Option.some.injEq] at h
+          subst h
+          exact ⟨bl0, hb, rfl⟩
+        · simp only [hk, ite_false] at h
+          exact ⟨bl, h, rfl⟩
+    · simp only [hm] at h
+      exact ⟨bl, h, rfl⟩
+
+/-! ## The extended simulation relation -/
+
+/-- The eight fragments of a pointer, as `setPtr` writes them. -/
+def ptrCells (p : Val) : Array Cell :=
+  #[.frag p 0 8, .frag p 1 8, .frag p 2 8, .frag p 3 8,
+    .frag p 4 8, .frag p 5 8, .frag p 6 8, .frag p 7 8]
+
+/-- The byte `IsManuallyAlloc` reads at offset 36. -/
+def manualByte (manual : Bool) : Array Cell :=
+  #[.byte (if manual then 1 else 0)]
+
+/-- The word `getKind` reads at offset 32 for a pointer or object value. -/
+def kindWord : Array Cell :=
+  #[.byte 17, .byte 0, .byte 0, .byte 0]
+
+/-- The simulation relation for `Value` with the world: slot shape and liveness, the generated
+`Value` object of every constructed slot (live, `IsManuallyAlloc` at 36, Kind at 32, `getPtr` at
+16, for manual values), and the generated storage blocks (live, payload of at least
+`32 + AllocSize` bytes). -/
+structure SimCore (m : ClangRepl.Value.M) (c : CSide) (w : World) : Prop where
+  slots_len : c.slots.size = m.slots.length
+  storages_len : c.storages.size = m.heap.length
+  live_iff : ∀ (i : Nat), i < m.slots.length →
+    (c.live[i]! = true ↔ (ClangRepl.Value.slot m i).isSome)
+  value_obj : ∀ (i : Nat) (v : ClangRepl.Value.Val), ClangRepl.Value.slot m i = some v →
+    ∃ (b : Nat) (off : Int) (bl : Block),
+      (c.slots[i]! : Val) = Val.ptr b off ∧ b ≠ 0 ∧ w.mem[b]? = some bl ∧ bl.live = true ∧
+      0 ≤ off ∧ off.toNat + valueSize ≤ (bl.cells : Array Cell).size ∧
+      (bl.cells : Array Cell).extract (off.toNat + 36) (off.toNat + 37) = manualByte v.manual ∧
+      (v.manual = true →
+        (bl.cells : Array Cell).extract (off.toNat + 32) (off.toNat + 36) = kindWord) ∧
+      (v.manual = true →
+        (bl.cells : Array Cell).extract (off.toNat + 16) (off.toNat + 24) =
+          ptrCells (Val.ptr (c.storages[v.ptr]!) payloadOffset))
+  storage_obj : ∀ (k : Nat) (bl : ClangRepl.Value.Block), m.heap[k]? = some bl →
+    ∃ (blw : Block), (c.storages[k]!) ≠ 0 ∧ w.mem[(c.storages[k]!)]? = some blw ∧ blw.live = true ∧
+      payloadOffset.toNat + bl.allocSize ≤ blw.cells.size
+  slot_ne_storage : ∀ (i : Nat) (v : ClangRepl.Value.Val) (k : Nat) (bl : ClangRepl.Value.Block)
+      (b : Nat) (off : Int),
+    ClangRepl.Value.slot m i = some v → m.heap[k]? = some bl →
+    c.slots[i]! = .ptr b off → (c.storages[k]!) ≠ b
+  storages_distinct : ∀ (k l : Nat), k < m.heap.length → l < m.heap.length → k ≠ l →
+    (c.storages[k]!) ≠ (c.storages[l]!)
+
+
+/-- Evaluating a bind whose head is known, without a `match`. -/
+theorem eval_bind_ok {α β : Type} (x : M α) (f : α → M β) (w w' : World) (a : α)
+    (hx : Eval x w = (.ok a, w')) :
+    Eval (x >>= f) w = Eval (f a) w' := by
+  rw [eval_bind, hx]
+
+/-- `(fun _ => yield ()) <$> m` is the same loop step as `m; pure (yield ())`. -/
+theorem map_yield (m : M Unit) :
+    ((fun _ => ForInStep.yield PUnit.unit) <$> m : M (ForInStep PUnit)) =
+      (do m; pure (ForInStep.yield PUnit.unit)) := rfl
+
+/-! ## The generated `op` on `construct` -/
+
+theorem op_construct_success_frame (m : ClangRepl.Value.M) (c : CSide) (w : World)
     (i : Nat) (bytes : List (Nat × UInt8))
-    (h : SimCore m c)
-    (_hrun : ∃ w', (op c (.construct i bytes)).run w = (.ok c, w')) :
-    SimCore (ClangRepl.Value.step m (.construct i bytes)) c := by
-  refine ⟨?_, ?_, ?_⟩
-  · simpa [step_construct_slots] using h.slots_len
-  · simpa [step_construct_heap_length] using h.storages_len
+    (h : SimCore m c w) (hwf : WellFormedOp m (.construct i bytes)) :
+    ∃ (v : ClangRepl.Value.Val) (bl : ClangRepl.Value.Block) (blw : Block) (w' : World),
+      ClangRepl.Value.slot m i = some v ∧ m.heap[v.ptr]? = some bl ∧
+      w.mem[(c.storages[v.ptr]!)]? = some blw ∧
+      (op c (.construct i bytes)).run w = (.ok c, w') ∧
+      StoreLoopInv w (c.storages[v.ptr]!) blw.cells.size w' := by
+  obtain ⟨v, bl, hi, hslot, hman, hheap, hall⟩ := wellFormedOp_construct m i bytes hwf
+  obtain ⟨b, off, blv, hslots, hb, hmem, hlive, hoff, hbound, hmanual, hkind, hptr⟩ :=
+    h.value_obj i v hslot
+  obtain ⟨blw, hsb0, hmemw, hlivew, hsize⟩ := h.storage_obj v.ptr bl hheap
+  have hic : i < c.slots.size := by rw [h.slots_len]; exact hi
+  have hlivec : c.live[i]! = true := (h.live_iff i hi).mpr (by rw [hslot]; rfl)
+  have hpo : payloadOffset.toNat = 32 := rfl
+  have hbytes : ∀ p ∈ bytes, 32 + p.1 + 1 ≤ blw.cells.size := by
+    intro p hp
+    have hp' : p.1 < bl.allocSize := by
+      have := (List.all_eq_true.mp hall) p hp
+      simpa using this
+    omega
+  have hcond : (decide (i < c.slots.size) && c.live[i]!) = true := by
+    rw [Bool.and_eq_true]
+    exact ⟨by rw [decide_eq_true_eq]; exact hic, hlivec⟩
+  have hoff_int : ((off.toNat : Int)) = off := Int.toNat_of_nonneg hoff
+  have hmanual_byte : blv.cells.extract (off.toNat + 36) (off.toNat + 37) =
+      #[.byte (if true then 1 else 0)] := by
+    simpa [manualByte, hman] using hmanual
+  have hkind' : blv.cells.extract (off.toNat + 32) (off.toNat + 36) = kindWord :=
+    hkind hman
+  have hptr' : blv.cells.extract (off.toNat + 16) (off.toNat + 24) =
+      ptrCells (Val.ptr (c.storages[v.ptr]!) payloadOffset) :=
+    hptr hman
+  have hslots' : c.slots[i]! = Val.ptr b (off.toNat : Int) := by
+    rw [hslots]
+    congr 1
+    exact hoff_int.symm
+  have hmanual_run : Eval (callN mIsManual [Val.ptr b (off.toNat : Int)]) w =
+      (.ok (Cpp.ofBool true), w) :=
+    eval_isManuallyAlloc w b off.toNat blv true hb hmem hlive (by simpa [valueSize] using hbound)
+      hmanual_byte
+  have htruthy_run : Eval (Cpp.truthy (Cpp.ofBool true)) w = (.ok true, w) := by
+    simp [Cpp.truthy, Cpp.ofBool]
+  have hget_run : Eval (callN mGetPtr [Val.ptr b (off.toNat : Int)]) w =
+      (.ok (Val.ptr (c.storages[v.ptr]!) payloadOffset), w) :=
+    eval_getPtr w b off.toNat blv (Val.ptr (c.storages[v.ptr]!) payloadOffset) hb hmem hlive
+      (by simpa [valueSize] using hbound) (by simpa [kindWord] using hkind')
+      (by simpa [ptrCells] using hptr')
+  obtain ⟨w', hloop, hinv⟩ := eval_store_bytes w w (c.storages[v.ptr]!) blw.cells.size hsb0 bytes
+    (storeLoopInv_init w (c.storages[v.ptr]!) blw.cells.size blw hmemw hlivew rfl) hbytes
+  refine ⟨v, bl, blw, w', hslot, hheap, hmemw, ?_, hinv⟩
+  change Eval (op c (.construct i bytes)) w = (.ok c, w')
+  simp only [op, hcond, ite_true]
+  rw [hslots']
+  change Eval (
+      callN mIsManual [Val.ptr b (off.toNat : Int)] >>= fun m =>
+      Cpp.truthy m >>= fun t =>
+      (if t = true then
+        (callN mGetPtr [Val.ptr b (off.toNat : Int)] >>= fun p =>
+         (forIn bytes PUnit.unit (fun (x : Nat × UInt8) _ => do
+            let q ← Cpp.ptrAdd p (x.1 : Int)
+            Cpp.store q (.int 1 false) (.int (x.2.toNat : Int))
+            pure (ForInStep.yield PUnit.unit))) >>= fun _ => pure c)
+       else pure c)) w = (.ok c, w')
+  rw [eval_bind_ok (callN mIsManual [Val.ptr b (off.toNat : Int)]) _ w w _ hmanual_run]
+  rw [eval_bind_ok (Cpp.truthy (Cpp.ofBool true)) _ w w _ htruthy_run]
+  simp only [ite_true]
+  rw [eval_bind_ok (callN mGetPtr [Val.ptr b (off.toNat : Int)]) _ w w _ hget_run]
+  have hloop' : Eval (forIn bytes PUnit.unit (fun (x : Nat × UInt8) _ => do
+        let q ← Cpp.ptrAdd (Val.ptr (c.storages[v.ptr]!) payloadOffset) (x.1 : Int)
+        Cpp.store q (.int 1 false) (.int (x.2.toNat : Int))
+        pure (ForInStep.yield PUnit.unit))) w = (.ok PUnit.unit, w') := by
+    simpa [payloadOffset] using hloop
+  rw [eval_bind_ok _ (fun _ => pure c) w w' PUnit.unit hloop']
+  simp only [eval_pure]
+
+/-- **The generated `construct` succeeds** under the semantic relation and well-formedness. -/
+theorem op_construct_success (m : ClangRepl.Value.M) (c : CSide) (w : World)
+    (i : Nat) (bytes : List (Nat × UInt8))
+    (h : SimCore m c w) (hwf : WellFormedOp m (.construct i bytes)) :
+    ∃ w', (op c (.construct i bytes)).run w = (.ok c, w') := by
+  obtain ⟨v, bl, blw, w', -, -, -, hrun, -⟩ := op_construct_success_frame m c w i bytes h hwf
+  exact ⟨w', hrun⟩
+
+/-- **A successful generated `construct` preserves the full relation**: the hand `construct`
+changes only the payload, and the generated operation writes only the target storage block's
+payload, so every slot object and every storage block is unchanged. -/
+theorem op_construct_simCore (m : ClangRepl.Value.M) (c : CSide) (w : World)
+    (i : Nat) (bytes : List (Nat × UInt8))
+    (h : SimCore m c w) (hwf : WellFormedOp m (.construct i bytes)) :
+    ∃ w', (op c (.construct i bytes)).run w = (.ok c, w') ∧
+      SimCore (ClangRepl.Value.step m (.construct i bytes)) c w' := by
+  obtain ⟨v, bl, blw, w', hslot, hheap, hmemw, hrun, hinv⟩ :=
+    op_construct_success_frame m c w i bytes h hwf
+  refine ⟨w', hrun, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [step_construct_slots]; exact h.slots_len
+  · rw [step_construct_heap_length]; exact h.storages_len
   · intro j hj
-    simpa [step_construct_slot] using h.live_iff j (by simpa [step_construct_slots] using hj)
+    rw [step_construct_slot]
+    exact h.live_iff j (by simpa [step_construct_slots] using hj)
+  · intro j wj hj
+    have hjm : ClangRepl.Value.slot m j = some wj := by
+      simpa [step_construct_slot] using hj
+    obtain ⟨b, off, blv, hslotw, hb, hmem, hlive, hoff, hbound, hmanual, hkind, hptr⟩ :=
+      h.value_obj j wj hjm
+    refine ⟨b, off, blv, hslotw, hb, ?_, hlive, hoff, hbound, hmanual, hkind, hptr⟩
+    by_cases hbne : b = (c.storages[v.ptr]!)
+    · have hdisj := h.slot_ne_storage j wj v.ptr bl b off hjm hheap hslotw
+      exact (hdisj hbne.symm).elim
+    · rw [hinv.2 b hbne]
+      exact hmem
+  · intro k blk hk
+    obtain ⟨blk0, hk0, hsize_eq⟩ := step_construct_heap_exists m i bytes k blk hk
+    obtain ⟨blwk, hsb0, hmemk, hlivek, hsizek⟩ := h.storage_obj k blk0 hk0
+    by_cases hkv : k = v.ptr
+    · subst hkv
+      obtain ⟨blw', hmemw', hlivew', hsize'⟩ := hinv.1
+      have hblwk : blwk = blw := by
+        rw [hmemw] at hmemk
+        exact (Option.some.inj hmemk).symm
+      subst hblwk
+      exact ⟨blw', hsb0, hmemw', hlivew', by rw [hsize', hsize_eq]; exact hsizek⟩
+    · have hklt : k < m.heap.length := (List.getElem?_eq_some_iff.mp hk0).1
+      have hvlt : v.ptr < m.heap.length := (List.getElem?_eq_some_iff.mp hheap).1
+      have hne : (c.storages[k]!) ≠ (c.storages[v.ptr]!) :=
+        h.storages_distinct k v.ptr hklt hvlt hkv
+      exact ⟨blwk, hsb0, by rw [hinv.2 (c.storages[k]!) hne]; exact hmemk, hlivek,
+        by rw [hsize_eq]; exact hsizek⟩
+  · intro j wj k blk b off hj hk hslotj
+    have hj' : ClangRepl.Value.slot m j = some wj := by
+      simpa [step_construct_slot] using hj
+    obtain ⟨blk0, hk0, -⟩ := step_construct_heap_exists m i bytes k blk hk
+    exact h.slot_ne_storage j wj k blk0 b off hj' hk0 hslotj
+  · intro k l hk hl hne
+    exact h.storages_distinct k l
+      (by simpa [step_construct_heap_length] using hk)
+      (by simpa [step_construct_heap_length] using hl) hne
 
 end Diff

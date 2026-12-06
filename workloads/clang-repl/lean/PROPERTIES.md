@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **853 axiom checks** (118 cases, 64 distinct case theorems, 88 general laws).
+Current total: **855 axiom checks** (118 cases, 64 distinct case theorems, 90 general laws).
 
 ## Driver and session
 
@@ -70,10 +70,10 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
 
 - the translated operations and the `value-diff` comparison over 168,420 sequences of length
   four and the first 1,000,000 of length five (executable cross-check);
-- `SimCore` and the first construct-preservation lemma `op_construct_simCore` (conditional on
-  the generated run returning the same `CSide`; the success/no-fault proof is the remaining
-  refinement step), plus `step_construct_slots`, `step_construct_slot`,
-  `step_construct_heap_length`;
+- `SimCore` and the construct success/no-fault proof: `op_construct_success`,
+  `op_construct_success_frame`, `op_construct_simCore` (no run hypothesis), plus
+  `step_construct_slots`, `step_construct_slot`, `step_construct_heap_length`;
+  the remaining operation/refcount/event layers are still open;
 - the simulation relation `Sim` (the propositional form of `compare`) and initial-state checks
   `sim_start_zero`, `sim_start_one`, `sim_start_two`, `sim_initial`;
 - `well_formed_create`, `well_formed_construct`, `out_of_range_construct_not_well_formed` —

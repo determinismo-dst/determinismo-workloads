@@ -381,5 +381,8 @@ theorem gen_refines_cases :
 #print axioms step_construct_heap_length
 #print axioms op_construct_simCore
 
+#print axioms op_construct_success
+#print axioms op_construct_success_frame
+
 end Diff
 #print axioms Diff.buildNodes_nil_general

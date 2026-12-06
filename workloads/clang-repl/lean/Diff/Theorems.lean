@@ -12,6 +12,7 @@ import Diff.Reject
 import Diff.ParseWrap
 import Diff.AtExit
 import Diff.Orc
+import Diff.ExecuteError
 
 /-!
 # Theorems about the translated Value.cpp
@@ -235,6 +236,8 @@ theorem gen_refines_cases :
 #print axioms gen_c22_undo_dangles_atexit
 #print axioms gen_c27_exit_skips_atexit
 #print axioms gen_c24_undo_reuses_code
+#print axioms gen_parseAndExecute_addModule_error
+#print axioms gen_parseAndExecute_addModule_ok
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

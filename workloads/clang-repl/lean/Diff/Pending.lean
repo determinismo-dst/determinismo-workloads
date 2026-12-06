@@ -61,11 +61,18 @@ def pendingExt (call : String → List Val → M Val) (name : String) (args : Li
   | "_ZN5clang19IncrementalExecutor9addModuleERNS_22PartialTranslationUnitE", [_, err, ptu] => do
       let m ← load (← ptrAdd ptu 8) .ptr
       event "addModule" [m]
-      store err .ptr .null
+      let fails := match (← get).extState.lookup "addModuleFails" with
+        | some (.int 1) => true
+        | _ => false
+      if fails then store err .ptr (.ptr 0 0xdead) else store err .ptr .null
       pure .unit
   | "_ZNK5clang19IncrementalExecutor8runCtorsEv", [_, err] => do
+      event "runCtors" []
       store err .ptr .null; pure .unit
   | "_ZN4llvm5ErrorD1Ev", _ => pure .unit
+  | "_ZNSt17reference_wrapperIN5clang22PartialTranslationUnitEED1Ev", _ => pure .unit
+  | "_ZN4llvm8ExpectedIRN5clang22PartialTranslationUnitEEUt_D1Ev", _ => pure .unit
+  | "_ZN4llvm8ExpectedIRN5clang22PartialTranslationUnitEED1Ev", _ => pure .unit
   -- libc
   | "__builtin_memcpy", [d, s, n] | "memcpy", [d, s, n] => do
       memcpy d s (← n.toInt).toNat; pure d
@@ -155,6 +162,33 @@ def executeRun : Option Int :=
 #eval genModuleRun
 #eval registerPTURun
 #eval executeRun
+/-- Run the generated `Interpreter::Execute` and report the returned error's address, how many
+times `addModule` ran, and how many times `runCtors` ran.  `addModuleFails` makes the executor's
+`addModule` return the opaque error `0xdead` (the JIT's missing-symbol error). -/
+def executeCountsRun (addModuleFails : Bool) : Option (Int × Nat × Nat) :=
+  let go : M (Int × Nat × Nat) := do
+    let interp ← alloc 96 "Interpreter"
+    memset interp 0 96
+    let exec ← alloc 16 "Executor"
+    memset exec 0 16
+    store (← ptrAdd interp 32) .ptr exec
+    let ptu ← alloc 16 "PTU"
+    memset ptu 0 16
+    store (← ptrAdd ptu 8) .ptr (.ptr 0 0x9000)
+    let err ← alloc 8 "Error"
+    let _ ← pendingCall Fn.«clang::Interpreter::Execute(PartialTranslationUnit &)» [interp, err, ptu]
+    let e ← (← load err .ptr).toInt
+    let evs := (← get).events.toList
+    let add := evs.filter (fun e => e.what == "addModule") |>.length
+    let ctor := evs.filter (fun e => e.what == "runCtors") |>.length
+    pure (e, add, ctor)
+  let w : World := if addModuleFails then { ({} : World) with extState := [("addModuleFails", .int 1)] } else {}
+  match ((go.run).run w).1 with
+  | .ok r => some r
+  | _ => none
+
+#eval executeCountsRun true
+#eval executeCountsRun false
 
 /-- The pending CodeGen module is released by the generated `GenModule`. -/
 theorem gen_module_releases_pending : genModuleRun = some 0x9000 := by
@@ -179,5 +213,18 @@ theorem gen_statement_before_error_runs_later :
     executeRun = some 0x9000 :=
   ⟨parse_error_registers_no_ptu, gen_module_releases_pending,
    gen_register_stores_pending, gen_execute_adds_pending⟩
+
+/-- **The JIT's `addModule` failure aborts the generated `Execute` before `runCtors`**: the opaque
+error is returned and the constructor pass is skipped.  This is the generated control flow every
+missing-helper materialization failure takes; the specific missing-symbol error is the external
+JIT boundary. -/
+theorem gen_execute_addModule_error_skips_ctors :
+    executeCountsRun true = some (0xdead, 1, 0) := by
+  decide +kernel
+
+/-- The control: a successful `addModule` runs the constructor pass and returns success. -/
+theorem gen_execute_addModule_ok_runs_ctors :
+    executeCountsRun false = some (0, 1, 1) := by
+  decide +kernel
 
 end Diff

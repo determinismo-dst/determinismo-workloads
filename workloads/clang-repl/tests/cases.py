@@ -386,7 +386,7 @@ CASES = [
     },
     {
         "name": "consteval-discarded-call-symbol-error",
-        "theorem": "ClangRepl.Consteval.topLevelStmt_symbol_error",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A `consteval` function is an immediate function with no runtime definition. "
                "clang-repl's top-level `__stmts__` path does not constant-evaluate a "
                "discarded-value call: `f();` is emitted as a runtime call to `__Z1fv`, which "
@@ -471,7 +471,7 @@ CASES = [
     },
     {
         "name": "consteval-loop-condition-symbol-error",
-        "theorem": "ClangRepl.Consteval.while_cond_symbol_error",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A `consteval` call in a top-level `while` condition is not constant-evaluated by "
                "the `__stmts__` path: `while (f())` emits a runtime call to `__Z1fv`, which does "
                "not exist, so materialization fails before the loop or the next input runs. An "
@@ -487,7 +487,7 @@ CASES = [
     },
     {
         "name": "consteval-template-symbol-error",
-        "theorem": "ClangRepl.Consteval.template_call_symbol_error",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A discarded-value `id(7)` call to a consteval function template is not folded; "
                "CodeGen references the mangled instantiation `__Z2idIiET_S0_`, which has no "
                "runtime definition, so materialization fails. The same template without "
@@ -612,7 +612,7 @@ CASES = [
     },
     {
         "name": "top-level-temp-inline-dtor-missing",
-        "theorem": "ClangRepl.TemporaryDtor.member_inline_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level member access on a temporary of a class with a user-provided inline "
                "destructor (`S{}.x` with `~S(){}`) emits a call to the complete-object "
                "destructor `__ZN1SD1Ev`, but the inline destructor is not emitted, so the JIT "
@@ -631,7 +631,7 @@ CASES = [
     },
     {
         "name": "temp-vector-missing-helpers",
-        "theorem": "ClangRepl.StdVectorTemp.temp_vector_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::vector` emits construction/destruction calls but not "
                "the inline libc++ template helpers they use (`__unwrap_range_impl`, "
                "`__to_address`, `__unwrap_iter_impl`, `__advance`, ...), so materialization "
@@ -752,7 +752,7 @@ CASES = [
     },
     {
         "name": "fs-temp-path-missing-helpers",
-        "theorem": "ClangRepl.FsPathTemp.temp_path_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::filesystem::path` (`temp_directory_path()`, or the "
                "implicit path in `file_size(\"/tmp/...\")`) misses libc++ path/string helpers "
                "(`path::~path`, `__compressed_pair...first`, `__get_short_size`, ...), so "
@@ -788,7 +788,7 @@ CASES = [
     },
     {
         "name": "temporary-unique-ptr-missing-helpers",
-        "theorem": "ClangRepl.UniquePtrTemp.temp_unique_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::unique_ptr<int>(new int(7)).get() != 0` misses libc++ "
                "unique_ptr/compressed_pair/default_delete helper symbols (`D1`, `__value_init_tag`, "
                "`__clang_call_terminate`, ...), so materialization fails. A named unique_ptr, a "
@@ -805,7 +805,7 @@ CASES = [
     },
     {
         "name": "temporary-list-missing-helpers",
-        "theorem": "ClangRepl.StdContainerTemp.temp_list_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::list<int>{1,2,3}.size()` misses libc++ list/node "
                "helpers (`__list_node`, `__compressed_pair`, `__is_overaligned_for_new`, ...), so "
                "materialization fails. Named list/deque/stack work; temporary deque, multiset, "
@@ -822,7 +822,7 @@ CASES = [
     },
     {
         "name": "temporary-any-missing-helpers",
-        "theorem": "ClangRepl.AnyTemp.temp_any_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::any_cast<int>(std::any(7))` misses libc++ any/storage "
                "helpers (`__any_imp::_SmallHandler`, `_Storage`, `bad_any_cast`, ...), so "
                "materialization fails. A named std::any returns 7; temporary weak_ptr and "
@@ -1043,7 +1043,7 @@ CASES = [
     },
     {
         "name": "tuple-cat-temp-missing-helpers",
-        "theorem": "ClangRepl.TupleCatTemp.top_level_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level `std::tuple_cat` returns a tuple temporary that the value printer "
                "captures, so CodeGen needs the inline libc++ tuple constructors/destructors and "
                "`__tuple_cat` helpers in the current PTU. They are not emitted: the JIT reports "
@@ -1146,7 +1146,7 @@ CASES = [
     },
     {
         "name": "file-status-temp-missing-dtor",
-        "theorem": "ClangRepl.FileStatusTemp.temp_status_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "With a named path (so C50's path temporary is not involved), `status(p)` returns "
                "a file_status temporary. The expression emits its complete-object destructor "
                "call but not the destructor definition, so the JIT reports Symbols not found "
@@ -1170,7 +1170,7 @@ CASES = [
     },
     {
         "name": "u8string-temp-missing-helpers",
-        "theorem": "ClangRepl.U8StringTemp.temp_direct_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary std::basic_string<char8_t> emits its constructors/destructor "
                "calls but not the inline libc++ char8_t string helpers; the JIT reports Symbols "
                "not found for basic_string<char8_t>::~basic_string and allocator<char8_t>, "
@@ -1190,7 +1190,7 @@ CASES = [
     },
     {
         "name": "u16string-temp-missing-helpers",
-        "theorem": "ClangRepl.Utf16StringTemp.u16_temp_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary std::basic_string<char16_t> constructed from a literal "
                "emits its constructor/destructor calls but not the inline char16_t string "
                "helpers; the JIT reports Symbols not found for basic_string<char16_t>::~"
@@ -1211,7 +1211,7 @@ CASES = [
     },
     {
         "name": "temporary-async-future-missing-helpers",
-        "theorem": "ClangRepl.AsyncTemp.temp_async_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::future` produced by `std::async` emits its "
                "construction/destruction and async-state calls but not the inline future/async "
                "helpers; the JIT reports Symbols not found for the thread-struct/default-delete/"
@@ -1256,7 +1256,7 @@ CASES = [
     },
     {
         "name": "temporary-future-from-named-producer",
-        "theorem": "ClangRepl.TemporaryFuture.promise_temp_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "The producer is named, but `p.get_future()` returns a temporary std::future and "
                "the member call `.valid()` needs its inline future/async helpers. They are not "
                "emitted: the JIT reports Symbols not found for future/lock_guard/mutex/shared-"
@@ -1278,7 +1278,7 @@ CASES = [
     },
     {
         "name": "directory-iterator-temp-missing-helpers",
-        "theorem": "ClangRepl.DirectoryIteratorTemp.temp_iterator_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "With a named path (so C50's path temporary is not involved), a top-level "
                "temporary `directory_iterator(p)` is dereferenced. The expression emits the "
                "iterator and entry path/string calls but not the inline libc++ definitions: the "
@@ -1304,7 +1304,7 @@ CASES = [
     },
     {
         "name": "seed-seq-temp-missing-helpers",
-        "theorem": "ClangRepl.SeedSeqTemp.temp_value_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::seed_seq` used for its value-returning `.size()` "
                "emits the construction/size call but not the inline libc++ helpers "
                "(`allocator<unsigned>`, `min`, and related code); the JIT reports Symbols not "
@@ -1324,7 +1324,7 @@ CASES = [
     },
     {
         "name": "wstring-convert-temp-missing-helpers",
-        "theorem": "ClangRepl.WstringConvertTemp.temp_convert_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::wstring_convert` used for its value-returning "
                "`.to_bytes(L\"hi\").size()` emits the conversion call but not the inline libc++ "
                "string/codecvt helpers; the JIT reports Symbols not found and the `(unsigned "
@@ -1347,7 +1347,7 @@ CASES = [
     },
     {
         "name": "regex-iterator-temp-missing-helpers",
-        "theorem": "ClangRepl.RegexIteratorTemp.temp_iterator_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::sregex_iterator` is dereferenced to get the first "
                "match. The expression emits the iterator/match calls but not the inline libc++ "
                "regex/vector helpers; the JIT reports Symbols not found for the match/vector "
@@ -1373,7 +1373,7 @@ CASES = [
     },
     {
         "name": "expected-string-temp-missing-helpers",
-        "theorem": "ClangRepl.ExpectedStringTemp.temp_expected_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::expected<std::string,int>` used for its "
                "value-returning `.value().size()` emits the construction/value calls but not "
                "the inline libc++ expected/string helpers (`expected::value`, "
@@ -1397,7 +1397,7 @@ CASES = [
     },
     {
         "name": "pmr-string-temp-missing-helpers",
-        "theorem": "ClangRepl.PmrStringTemp.temp_pmr_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::pmr::string` used for its value-returning `.size()` "
                "emits its construction/size calls but not the inline libc++ pmr/string helpers; "
                "the JIT reports Symbols not found and the `(unsigned long) 2` line is lost. A "
@@ -1417,7 +1417,7 @@ CASES = [
     },
     {
         "name": "stringbuf-temp-missing-helpers",
-        "theorem": "ClangRepl.StringBufTemp.temp_buf_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::stringbuf` used for its value-returning "
                "`.str().size()` emits its construction/str calls but not the inline libc++ "
                "stream-buffer/string helpers (`basic_stringbuf::__init_buf_ptrs`, string "
@@ -1438,7 +1438,7 @@ CASES = [
     },
     {
         "name": "match-results-temp-missing-helpers",
-        "theorem": "ClangRepl.MatchResultsTemp.temp_results_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::match_results` used for its value-returning "
                "`.empty()` emits its construction/empty call but not the inline libc++ "
                "regex/vector helpers (`sub_match` storage, allocator deallocate, and related "
@@ -1460,7 +1460,7 @@ CASES = [
     },
     {
         "name": "recursive-iterator-temp-missing-helpers",
-        "theorem": "ClangRepl.RecursiveIteratorTemp.temp_iterator_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "With a named path, a top-level temporary "
                "`recursive_directory_iterator(p)` is dereferenced. The expression emits the "
                "iterator/entry path calls but not the inline libc++ iterator/string definitions; "
@@ -1485,7 +1485,7 @@ CASES = [
     },
     {
         "name": "istringstream-temp-missing-helpers",
-        "theorem": "ClangRepl.IStringStreamTemp.temp_stream_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::istringstream` used for its value-returning "
                "`.get()` emits its construction/get calls but not the inline libc++ "
                "stream/string helpers (`basic_streambuf::setg`, string storage, and related "
@@ -1505,7 +1505,7 @@ CASES = [
     },
     {
         "name": "ostringstream-temp-missing-helpers",
-        "theorem": "ClangRepl.OStringStreamTemp.temp_stream_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::ostringstream` used for its value-returning "
                "`.str().size()` emits its construction/str calls but not the inline libc++ "
                "stream/string helpers; the JIT reports Symbols not found and the `(unsigned "
@@ -1524,7 +1524,7 @@ CASES = [
     },
     {
         "name": "stringstream-temp-missing-helpers",
-        "theorem": "ClangRepl.SStringStreamTemp.temp_stream_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::stringstream` used for its value-returning "
                "`.str().size()` emits its construction/str calls but not the inline libc++ "
                "stream/string helpers; the JIT reports Symbols not found and the `(unsigned "
@@ -1544,7 +1544,7 @@ CASES = [
     },
     {
         "name": "variant-string-temp-missing-helpers",
-        "theorem": "ClangRepl.VariantStringTemp.temp_variant_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::variant<std::string,int>` used for its "
                "value-returning `std::get<...>().size()` emits its construction/get calls but "
                "not the inline libc++ variant/string helpers; the JIT reports Symbols not found "
@@ -1569,7 +1569,7 @@ CASES = [
     },
     {
         "name": "optional-string-temp-missing-helpers",
-        "theorem": "ClangRepl.OptionalStringTemp.temp_optional_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::optional<std::string>` used for its value-returning "
                "`.value().size()` emits its construction/value calls but not the inline libc++ "
                "optional/string helpers; the JIT reports Symbols not found and the `(unsigned "
@@ -1592,7 +1592,7 @@ CASES = [
     },
     {
         "name": "tuple-string-temp-missing-helpers",
-        "theorem": "ClangRepl.TupleStringTemp.temp_tuple_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::tuple<std::string>` used for its value-returning "
                "`std::get<0>(...).size()` emits its construction/get calls but not the inline "
                "libc++ tuple/string helpers; the JIT reports Symbols not found and the `(unsigned "
@@ -1615,7 +1615,7 @@ CASES = [
     },
     {
         "name": "array-string-temp-missing-helpers",
-        "theorem": "ClangRepl.ArrayStringTemp.temp_array_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::array<std::string,1>` used for its value-returning "
                "`[0].size()` emits its construction/index calls but not the inline libc++ "
                "array/string helpers; the JIT reports Symbols not found and the `(unsigned long) "
@@ -1637,7 +1637,7 @@ CASES = [
     },
     {
         "name": "shared-future-temp-missing-helpers",
-        "theorem": "ClangRepl.SharedFutureTemp.temp_shared_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::shared_future` produced by `future::share()` used "
                "for its value-returning `.valid()` emits the share/valid calls but not the inline "
                "libc++ shared-future helpers; the JIT reports Symbols not found and the `(bool) "
@@ -1660,7 +1660,7 @@ CASES = [
     },
     {
         "name": "pair-string-temp-missing-helpers",
-        "theorem": "ClangRepl.PairStringTemp.temp_pair_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::pair<std::string,int>` used for its value-returning "
                "`.first.size()` emits its construction/first calls but not the inline libc++ "
                "pair/string helpers; the JIT reports Symbols not found and the `(unsigned long) "
@@ -1681,7 +1681,7 @@ CASES = [
     },
     {
         "name": "valarray-temp-missing-helpers",
-        "theorem": "ClangRepl.ValarrayTemp.temp_valarray_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::valarray<int>` used for its value-returning "
                "`.sum()` emits its construction/sum calls but not the inline libc++ valarray "
                "helpers; the JIT reports Symbols not found and the `(int) 6` line is lost. A "
@@ -1823,7 +1823,7 @@ CASES = [
     },
     {
         "name": "shared-ptr-temp-missing-helpers",
-        "theorem": "ClangRepl.SharedPtrTemp.temp_shared_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::shared_ptr<int>` constructed directly from a raw "
                "pointer misses the inline libc++ `__shared_ptr_pointer`, `__compressed_pair`, "
                "deleter, and `__libcpp_deallocate` helpers; the JIT reports Symbols not found "
@@ -1845,7 +1845,7 @@ CASES = [
     },
     {
         "name": "weak-ptr-temp-missing-helpers",
-        "theorem": "ClangRepl.WeakPtrTemp.temp_weak_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A top-level temporary `std::weak_ptr<int>` constructed from a shared_ptr misses "
                "the inline libc++ `weak_ptr`/`__shared_weak_count`/`__libcpp_relaxed_load` "
                "helpers; the JIT reports Symbols not found and the `(long) 1` line is lost. "
@@ -1993,7 +1993,7 @@ CASES = [
     },
     {
         "name": "thread-local-jit-failure",
-        "theorem": "ClangRepl.RuntimeProps.c21_thread_local_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "A valid `thread_local` input is accepted by Sema but the JIT fails to materialize "
                "it (`Symbols not found: [ ___emutls_get_address ]`); the value line prints nothing. "
                "A non-thread-local control works.",

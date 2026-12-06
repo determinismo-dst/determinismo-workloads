@@ -1,5 +1,6 @@
 import GenReduced
 import Diff.JitCore
+import Diff.JitLinkReal
 
 set_option maxRecDepth 20000
 set_option maxHeartbeats 4000000
@@ -135,10 +136,11 @@ theorem jitlink_one_shot_does_not_rebind :
 /-- Kernel C98: the actual release `Core.cpp` `defineImpl` body does not re-enter the linker,
 and the generated JITLink one-shot model keeps the call slot at its first target. -/
 theorem gen_c98_kernel :
-    coreDefine = some true ∧
+    coreDefine = some true ∧ applyFixupOk = true ∧
     linkOnce = some ⟨1, 0x1000, 1⟩ ∧
     linkAgain = some ⟨0, 0x1000, 1⟩ ∧
     defineLater = some ⟨0x2000⟩ :=
-  ⟨core_define_does_not_relink, jitlink_link_once, jitlink_link_again, jitlink_define_later⟩
+  ⟨core_define_does_not_relink, jitlink_real_applyFixup_pointer64,
+   jitlink_link_once, jitlink_link_again, jitlink_define_later⟩
 
 end Diff

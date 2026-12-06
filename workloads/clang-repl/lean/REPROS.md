@@ -1653,8 +1653,14 @@ then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(i
   slot; `Diff.jitlink_define_later` changes only the symbol table to 0x2000. All three are
   kernel-checked.
   `Diff.gen_c98_kernel` combines the actual Core body with this one-shot model and is the C98
-  case theorem: fully kernel-checked, standard axioms only. The full JITLink library is still
-  external; the one-shot model is reduced. `ClangRepl.NewReplacement` was removed.
+  case theorem: fully kernel-checked, standard axioms only. The real JITLink source slice is
+  integrated under `GenJITLink` (2,318 functions, `JITLink.cpp`/`JITLinkGeneric.cpp`/
+  `MachO_x86_64.cpp`/`x86_64.cpp`, release `-DNDEBUG`), including the actual
+  `x86_64::applyFixup`, `MachOJITLinker_x86_64::fixUpBlocks`, and `JITLinkerBase::linkPhase3`.
+  `Diff.jitlink_real_applyFixup_pointer64` kernel-proves the actual `x86_64::applyFixup` writes
+  the Pointer64 target 0x1000 into the call slot. The second-link gate and later definition
+  still use the reduced one-shot model; the exact-name harness for the real
+  `fixUpBlocks`/`linkPhase3` path is the next step. `ClangRepl.NewReplacement` was removed.
 ```
 #include <cstdio>
 #include <cstdlib>

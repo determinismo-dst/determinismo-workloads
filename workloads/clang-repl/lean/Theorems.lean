@@ -3,6 +3,7 @@ import Diff.Overload
 import Diff.Orc
 import Diff.JitCore
 import Diff.JitLink
+import Diff.JitLinkReal
 import Diff.UndoRefine27
 import Diff.UndoRefine26
 import Diff.UndoRefine25
@@ -761,3 +762,4 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.jitlink_one_shot_does_not_rebind
 #print axioms Diff.core_define_does_not_relink
 #print axioms Diff.gen_c98_kernel
+#print axioms Diff.jitlink_real_applyFixup_pointer64

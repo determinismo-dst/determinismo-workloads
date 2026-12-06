@@ -91,8 +91,11 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
   body (`GenJITCore`, 214 functions, containers external) completes without a link/materialization
   call, and the generated JITLink one-shot model fixes the call slot, refuses a second link, and
   lets a later definition update only the symbol table (C98); exact-name external dispatch makes
-  the Core body kernel-reducible, and the whole C98 case is kernel-checked; the full `GenJIT`
-  header slice is integrated but no longer carries a native theorem; the hand `NewReplacement`
+  the Core body kernel-reducible, and the whole C98 case is kernel-checked; the real JITLink
+  source slice (`GenJITLink`, 2,318 functions) is integrated, and
+  `jitlink_real_applyFixup_pointer64` kernel-proves the actual `x86_64::applyFixup` writes the
+  Pointer64 slot; the second-link gate and later definition remain a reduced one-shot model
+  whose real `fixUpBlocks`/`linkPhase3` harness is the next step; the hand `NewReplacement`
   model was removed;
 - `gen_addModule_creates_main_rt`: the generated `OrcIncrementalExecutor::addModule` creates the
   resource tracker on `getMainJITDylib()` and passes it to `addIRModule` (C98); the ORC lazy-stub

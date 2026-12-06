@@ -118,8 +118,18 @@ the Lean with:
 `GenJITCore`, the actual release `Core.cpp` `defineImpl` body translated with no header-follow
 (214 functions; DenseMap/vector/Error methods external). The external calls are dispatched by
 exact mangled names, which keeps the actual body kernel-reducible; `Diff/JitCore.lean`
-proves it reaches no link call. The reduced `OrcDefine` source was removed. `Diff/JitLink.lean`
-proves the reduced JITLink one-shot slot behavior. The full JITLink library remains external.
+proves it reaches no link call. The reduced `OrcDefine` source was removed.
+`Diff/JitLinkReal.lean` kernel-proves the real `x86_64::applyFixup` Pointer64 write.
+
+## The JITLink one-shot slice
+
+`extract-jitlink.sh` translates the real JITLink source: `JITLink.cpp`, `JITLinkGeneric.cpp`,
+`MachO_x86_64.cpp`, and `x86_64.cpp` with their JITLink headers, release `-DNDEBUG` (2,318
+functions, 0 untranslated constructs). The generated `GenJITLink` contains the actual
+`x86_64::applyFixup`, `MachOJITLinker_x86_64::fixUpBlocks`, `JITLinkerBase::linkPhase3`, and the
+`JITLinker<MachOJITLinker_x86_64>::link` entry point. `Diff/JitLinkReal.lean` kernel-proves the
+real `x86_64::applyFixup` Pointer64 write; the exact-name harness for the real
+`fixUpBlocks`/`linkPhase3` path is the next proof step.
 
 ## Running it
 

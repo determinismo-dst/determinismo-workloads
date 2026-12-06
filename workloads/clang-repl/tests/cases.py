@@ -1763,10 +1763,11 @@ CASES = [
                "is checked by `Diff.gen_addModule_creates_main_rt` (it creates the resource "
                "tracker on `getMainJITDylib()`). `Diff.gen_c98_kernel` is fully kernel-checked: "
                "the actual release `Core.cpp` `defineImpl` body (`GenJITCore`, containers "
-               "external) completes without a link/materialization call, and the generated "
-               "JITLink one-shot model fixes the call slot at 0x1000, refuses a second link, "
-               "and lets a later definition change only the symbol table (to 0x2000), so the "
-               "call site keeps its first binding.",
+               "external) completes without a link/materialization call; the actual JITLink "
+               "`x86_64::applyFixup` (`GenJITLink`) writes the Pointer64 call slot at 0x1000; "
+               "the generated one-shot gate refuses a second link and lets a later definition "
+               "change only the symbol table (to 0x2000), so the call site keeps its first "
+               "binding.",
         "args": STDCXX_ARGS,
         "lines": ["#include <cstdio>", "#include <cstdlib>", "#include <new>",
                   "void* alloc(){ return new int(5); }", "alloc()",

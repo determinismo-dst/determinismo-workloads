@@ -780,6 +780,16 @@ theorem eval_scope_ret_scope (dtor : String → Val → M Unit) (body : M Unit)
   rw [eval_tryCatch]
   simp [h, eval_bind, eval_pure, eval_runCleanups_nil, eval_throw]
 
+theorem run_isAlive_64 (ext : (String → List Val → M Val) → String → List Val → M Val)
+    (args : List Val) :
+    Gen.run ext 64 Fn.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()» args =
+      Gen.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()» (Gen.run ext 63) 63 args := rfl
+
+theorem run_getPayload2_63 (ext : (String → List Val → M Val) → String → List Val → M Val)
+    (args : List Val) :
+    Gen.run ext 63 Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload() #2» args =
+      Gen.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload() #2» (Gen.run ext 62) 62 args := rfl
+
 /-- The generated `ValueStorage::getPayload()` returns `this + 32` and leaves the world alone. -/
 theorem eval_getPayload2_body (w : World) (call : Fn → List Val → M Val) (fuel : Nat)
     (b : Nat) (off : Int) :

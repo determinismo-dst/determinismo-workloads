@@ -32,6 +32,9 @@ name = "GenReplLoop"
 
 [[lean_lib]]
 name = "GenJITLink"
+[[lean_lib]]
+name = "GenTopLevel"
+
 
 [[lean_lib]]
 name = "GenJITCore"

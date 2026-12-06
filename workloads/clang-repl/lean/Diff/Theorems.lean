@@ -15,6 +15,7 @@ import Diff.Orc
 import Diff.ExecuteError
 import Diff.VoidExpr
 import Diff.IfSemi
+import Diff.TopLevelDecl
 
 /-!
 # Theorems about the translated Value.cpp
@@ -244,6 +245,8 @@ theorem gen_refines_cases :
 #print axioms gen_visitBuiltin_float_keeps_expr
 #print axioms gen_ifSemi_passes_nonExpr
 #print axioms gen_ifSemi_semicolon_skips
+#print axioms gen_getSourceRange_null_statement
+#print axioms gen_getSourceRange_valid_statement
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

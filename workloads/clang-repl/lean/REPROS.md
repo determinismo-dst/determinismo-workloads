@@ -250,6 +250,10 @@ return 0;
 Seen: SIGSEGV (exit -11; stack in `TopLevelStmtDecl::getSourceRange` from
 `CodeGenModule::EmitTopLevelStmt`), no stdout. Expected: a diagnostic and `(int) 1`.
 Control: `(int) 0`, `(int) 1`.
+Model: `Diff.gen_getSourceRange_null_statement` runs the extracted
+`TopLevelStmtDecl::getSourceRange` from `Decl.cpp:5883-5885`; with a null `Statement` the
+generated function calls `Stmt::getEndLoc` on null and faults, while the valid statement is the
+control. C67's deprecated-use crash reaches the same function before the statement is attached.
 
 - [ ] **C29: an expression statement inside a namespace body crashes the REPL**
   `namespace N { 42; }` is invalid C++ (a namespace body takes declarations), but the parser

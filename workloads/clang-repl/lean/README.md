@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 721 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 723 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -180,6 +180,12 @@ appending the expression to `Args`, while the `float` control appends it.
 `InProcessPrintingASTConsumer::HandleTopLevelDecl`: a semi-missing `TopLevelStmtDecl` whose
 statement is an `IfStmt` is cast to `Expr` and passed to `convertExprToValue`, the SIGSEGV point;
 the semicolon control skips the conversion.
+
+`gen_getSourceRange_null_statement` (C28/C67) runs the extracted `Decl.cpp:5883-5885`
+`TopLevelStmtDecl::getSourceRange`: a null `Statement` is loaded and passed to
+`Stmt::getEndLoc`, the SIGSEGV point; the valid statement is the control. The parser/Sema fact
+that a top-level `return` (or a deprecation diagnostic before the statement is attached) leaves
+`Statement` null is the external front-end premise.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

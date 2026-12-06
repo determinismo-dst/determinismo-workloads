@@ -290,7 +290,7 @@ CASES = [
     },
     {
         "name": "top-level-return-crashes",
-        "theorem": "ClangRepl.TopLevelReturn.top_return_crashes",
+        "theorem": "Diff.gen_getSourceRange_null_statement",
         "doc": "A top-level `return` is rejected by Sema, so `ParseTopLevelStmtDecl` calls "
                "`ActOnFinishTopLevelStmtDecl(TLSD, R.get())` with a null statement; the "
                "`ActOnNullStmt` fallback after it is assigned to the local `R` and never attached "
@@ -305,7 +305,7 @@ CASES = [
     },
     {
         "name": "top-level-unreachable-return-crashes",
-        "theorem": "ClangRepl.TopLevelReturn.unreachable_return_crashes",
+        "theorem": "Diff.gen_getSourceRange_null_statement",
         "doc": "`if (0) return 0;` is a top-level statement whose Sema result is invalid because "
                "the body `return` is rejected, so the same null `Statement` reaches CodeGen and "
                "SIGSEGVs even though the return is unreachable. Control: the same shape inside a "
@@ -1067,7 +1067,7 @@ CASES = [
     },
     {
         "name": "deprecated-function-use-crashes",
-        "theorem": "ClangRepl.DeprecatedContext.deprecated_function_crashes",
+        "theorem": "Diff.gen_getSourceRange_null_statement",
         "doc": "Sema's deprecation path calls ShouldDiagnoseAvailabilityInContext, which asks "
                "the enclosing TopLevelStmtDecl for its source range; "
                "TopLevelStmtDecl::getSourceRange() recurses and the process SIGSEGVs before the "

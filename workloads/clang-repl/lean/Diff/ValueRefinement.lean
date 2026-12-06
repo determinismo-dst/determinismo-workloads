@@ -917,6 +917,8 @@ theorem eval_memcmp_first_diff_record (w : World) (s : List (List Cleanup))
   simpa using eval_memcmp_first_diff_scope w s b1 b2 o1 o2 bl1 bl2 x y
     hb1 hb2 h1 h2 hl1 hl2 hbd1 hbd2 hc1 hc2 hne
 
+theorem getD_singleton_val (a : Val) : ([a][0]?).getD .undef = a := rfl
+
 theorem eval_gl14_cached_record (call : Fn → List Val → M Val) (fuel : Nat)
     (w : World) (s : List (List Cleanup)) (cb : Nat) (coff : Int)
     (h : w.globals.lookup "_ZN12_GLOBAL__N_112ValueStorage6CanaryE" = some (Val.ptr cb coff)) :

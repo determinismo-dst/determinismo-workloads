@@ -924,6 +924,7 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.world_scopes_self
 #print axioms Diff.eval_memcmp_ext_scope
 #print axioms Diff.eval_getPayload2_body
+#print axioms Diff.getD_singleton_val
 #print axioms Diff.run_isAlive_64
 #print axioms Diff.run_getPayload2_63
 #print axioms Diff.eval_gl14_cached

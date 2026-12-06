@@ -45,4 +45,5 @@ namespace Diff
 #print axioms eval_gl14_cached_record
 #print axioms eval_memcmp_ext_direct_record
 #print axioms eval_memcmp_first_diff_record
+#print axioms getD_singleton_val
 end Diff

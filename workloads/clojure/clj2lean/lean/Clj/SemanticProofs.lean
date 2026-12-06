@@ -334,6 +334,36 @@ theorem localsOfMap_toValue (ls : List LocalBinding)
       have h1' : x.primitive = none := of_decide_eq_true h1
       simp [ofValue_toValue x h1', ih h2]
 
+/-- Pushing a `LOCAL_ENV` binding installs exactly the decoded locals. -/
+theorem pushBindingsV_local_env (v : Value) (st : CState) (a : Value) (st' : CState)
+    (hne : localsOfMap v ≠ [])
+    (h : StateT.run (ARun.pushBindingsV (Value.mapv [(Value.kw "LOCAL_ENV", v)])) st = .ok (a, st')) :
+    st'.locals = localsOfMap v := by
+  unfold ARun.pushBindingsV at h
+  simp [bindingKey, hne] at h
+  cases h
+  rfl
+
+/-- Pushing a `LOCAL_ENV` frame and popping it restores the caller's local slots and
+next-slot counter. -/
+theorem push_pop_local_env (v : Value) (st : CState) (a : Value) (st' : CState)
+    (hne : localsOfMap v ≠ [])
+    (h : StateT.run (ARun.pushBindingsV (Value.mapv [(Value.kw "LOCAL_ENV", v)]) >>= fun _ => ARun.popBindingsV) st = .ok (a, st')) :
+    st'.locals = st.locals ∧ st'.nextLocal = st.nextLocal := by
+  unfold ARun.pushBindingsV ARun.popBindingsV at h
+  simp [bindingKey, hne] at h
+  cases hs : st.loopLocalsStack with
+  | nil =>
+      simp [hs] at h
+      cases h
+      simp
+  | cons prev rest =>
+      simp [hs] at h
+      cases h
+      simp
+
+#print axioms pushBindingsV_local_env
+#print axioms push_pop_local_env
 #print axioms withSavedLocals_run
 #print axioms ofValue_toValue
 #print axioms localsOfMap_toValue

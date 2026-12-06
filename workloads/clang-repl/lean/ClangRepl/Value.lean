@@ -681,6 +681,14 @@ theorem step_slots_length (m : M) (op : Op) :
   cases op <;> simp only [step] <;>
     repeat' (first | split | simp [setSlot, release, retain, List.length_set])
 
+/-- Every operation either preserves the heap length or appends exactly one storage. -/
+theorem step_heap_length (m : M) (op : Op) :
+    (step m op).heap.length = m.heap.length ∨
+      (step m op).heap.length = m.heap.length + 1 := by
+  cases op <;> simp only [step] <;>
+    repeat' (first | split | simp [setSlot, release, retain])
+  all_goals omega
+
 /-- A whole run preserves the number of slots. -/
 theorem run_slots_length (m : M) (ops : List Op) :
     (run m ops).slots.length = m.slots.length := by

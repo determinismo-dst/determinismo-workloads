@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 852 with `#print axioms` (the hand replica, every `Diff.*` theorem
+`Theorems.lean` lists all 853 with `#print axioms` (the hand replica, every `Diff.*` theorem
 referenced by `tests/cases.py`, and the general law modules): each rests on `propext`,
 `Quot.sound` and `Classical.choice` at most; no `sorry`, no `native_decide`.
 

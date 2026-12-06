@@ -919,6 +919,18 @@ def conjV (coll x : Value) : Run Value :=
       | none, _ => .error (.type "PersistentArrayMap conj")
   | _ => .error (.type "conj")
 
+def mapEntrySetV : Value → Run Value
+  | .mapv xs =>
+      pure (.lst (xs.map (fun (k, v) =>
+        .jobj "clojure.lang.MapEntry" [("_key", k), ("_val", v)])))
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs =>
+          pure (.lst (xs.map (fun (k, v) =>
+            .jobj "clojure.lang.MapEntry" [("_key", k), ("_val", v)])))
+      | none => pure (.lst [])
+  | _ => pure (.lst [])
+
 def nthV (coll i : Value) : Run Value :=
   match coll with
   | .nil => pure .nil

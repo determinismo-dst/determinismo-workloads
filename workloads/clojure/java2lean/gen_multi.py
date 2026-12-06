@@ -106,6 +106,7 @@ SUITE = {
     "clojure.lang.Compiler.RecurExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.VarExpr": {"<init>/2", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.ImportExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
+    "clojure.lang.Compiler.CaseExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.ImportExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.TheVarExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.TheVarExpr.Parser": {"<init>/0", "parse/2"},
@@ -315,7 +316,9 @@ class Multi:
             args = ", ".join(self.describe_ir(a, depth+1) for a in e.get("args", []))
             return f"{owner}/{e.get('name')}({args})"
         if op == "new":
-            return f"new {e.get('type')}"
+            cls = e.get("class") or e.get("type")
+            args = ", ".join(self.describe_ir(a, depth+1) for a in e.get("args", []))
+            return f"new {cls}({args})"
         if op == "cond":
             return f"(if {self.describe_ir(e.get('cond'), depth+1)} ...)"
         return str(op)
@@ -387,6 +390,10 @@ class Multi:
             return f'pure (Value.kw {lq(name)})'
         if key.startswith("clojure.lang.Compiler.C/"):
             return f'pure (Value.kw {lq(name)})'
+        if key.startswith("clojure.lang.Compiler.CaseExpr/"):
+            kw = {"intKey": "int", "compactKey": "compact", "sparseKey": "sparse",
+                  "hashIdentityKey": "hash-identity", "hashEquivKey": "hash-equiv"}.get(name, name)
+            return f'pure (Value.kw {lq(kw)})'
         if key.startswith("clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/"):
             return f'pure (Value.kw {lq(name)})'
         if key in ("clojure.lang.RT/NS_VAR", "clojure.lang.RT/IN_NS_VAR", "clojure.lang.Compiler/COMPILE_STUB_CLASS"):
@@ -453,7 +460,7 @@ class Multi:
         if key == "clojure.lang.Compiler/specials":
             syms = ["quote", "do", "if", "let*", "loop*", "fn*", "def", "var", "set!", "new",
                     ".", "throw", "try", "monitor-enter", "monitor-exit", "import", "reify",
-                    "deftype*", "case*", "letfn*", "recur", "set-macro!", "clojure.core/import*"]
+                    "deftype*", "case*", "letfn*", "recur", "set-macro!", "clojure.core/import*", "case*"]
             pairs = ", ".join(f'(Value.sym {lq(x)}, Value.nil)' for x in syms)
             return f'pure (Value.mapv [{pairs}])'
         if key in ("clojure.lang.Compiler/LINE", "clojure.lang.Compiler/COLUMN"):
@@ -610,6 +617,12 @@ class Multi:
             return do_block(binds + [f"Clj.ARun.findNamespace {names[0]}"])
         if kind == "static" and owner == "clojure.lang.Keyword" and name == "intern":
             return "pure (Value.kw \"kw\")"
+        if kind == "static" and owner == "clojure.lang.RT" and name == "nth":
+            binds, names = self.bind_args(args, env, ci)
+            if len(names) == 2:
+                return do_block(binds + [f"Clj.nthV {names[0]} {names[1]}"])
+            if len(names) == 3:
+                return do_block(binds + [f"Clj.nthV {names[0]} {names[1]}"])
         if kind == "static" and owner == "clojure.lang.RT" and name == "cons":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"Clj.consV {names[0]} {names[1]}"])
@@ -730,6 +743,19 @@ class Multi:
             if name == "toByteArray":
                 return do_block(binds + ['let _ ← Clj.ARun.asmInvoke "classToByteArray" []',
                                          'pure (Value.str "BYTES")'])
+        if kind in ("virtual", "interface") and name == "entrySet" and len(args) == 0:
+            tgt = self.expr(e.get("recv"), env, ci)
+            return do_block([f"let r ← ({tgt})", "Clj.mapEntrySetV r"])
+        if kind in ("virtual", "interface") and name in ("getKey", "getValue") and len(args) == 0:
+            tgt = self.expr(e.get("recv"), env, ci)
+            fld = "_key" if name == "getKey" else "_val"
+            return do_block([f"let r ← ({tgt})", f"Clj.jfield r {lq(fld)}"])
+        if kind in ("virtual", "interface") and name == "put" and len(args) == 2:
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + ["pure Value.nil"])
+        if kind in ("virtual", "interface") and name in ("intValue", "longValue", "doubleValue", "floatValue", "shortValue", "byteValue") and len(args) == 0:
+            binds, names = self.bind_args(args, env, ci)
+            return do_block([f"let r ← ({self.expr(e.get('recv'), env, ci)})", "pure r"])
         if kind in ("virtual", "interface") and owner == "java.io.PrintWriter" and name in (
                 "format", "println", "print", "flush", "close", "printf"):
             binds, names = self.bind_args(args, env, ci)
@@ -803,6 +829,7 @@ class Multi:
                     '  | .sym "set!" => pure (.jobj "clj.lean.SetExprParser" [])',
                     '  | .sym "import*" => ImportExprParser_new call []',
                     '  | .sym "clojure.core/import*" => ImportExprParser_new call []',
+                    '  | .sym "case*" => CaseExprParser_new call []',
                     '  | .sym "do" => BodyExprParser_new call []',
                     '  | .sym "let*" => LetExprParser_new call []',
                     '  | .sym "loop*" => LetExprParser_new call []',
@@ -1100,7 +1127,7 @@ class Multi:
         cls = e["class"]
         if cls == "java.util.ArrayList":
             return "pure (Value.vec [])"
-        if cls in ("java.util.IdentityHashMap", "java.util.HashMap"):
+        if cls in ("java.util.IdentityHashMap", "java.util.HashMap", "java.util.TreeMap"):
             return "pure (Value.mapv [])"
         if cls == "clojure.asm.commons.GeneratorAdapter":
             binds, names = self.bind_args(e.get("args", []), env, ci)
@@ -1120,6 +1147,9 @@ class Multi:
         if cls == "clojure.lang.Var.Unbound":
             binds, names = self.bind_args(e.get("args", []), env, ci)
             return do_block(binds + [f"pure (Value.jobj \"clojure.lang.Var.Unbound\" [(\"v\", {names[0]})])"])
+        if cls == "clojure.lang.Compiler.CaseExpr":
+            binds, names = self.bind_args(e.get("args", []), env, ci)
+            return do_block(binds + [f'pure (Value.jobj {lq(cls)} [("expr", {names[2]}), ("defaultExpr", {names[7]}), ("thens", {names[9]})])'])
         if cls == "clojure.lang.Compiler.QualifiedMethodExpr":
             binds, names = self.bind_args(e.get("args", []), env, ci)
             return do_block(binds + [f'pure (Value.jobj {lq(cls)} [("c", {names[0]}), ("sym", {names[1]}), ("kind", Value.kw "STATIC")])'])
@@ -1807,6 +1837,8 @@ class Multi:
         if self.class_info("clojure.lang.Compiler.FnExpr") is not None:
             lines.append('  | "clojure.lang.Compiler.FnExpr", "eval" =>')
             lines.append('      some (pure (Value.jobj "clj.lean.FnExprClosure" [("expr", recv), ("env", Value.vec [])]))')
+        lines.append('  | "clojure.lang.Compiler.CaseExpr", "hasJavaClass" => some (pure (Value.bool false))')
+        lines.append('  | "clojure.lang.Compiler.CaseExpr", "getJavaClass" => some (pure Value.nil)')
         lines.append('  | "clojure.lang.Compiler.StaticMethodExpr", "hasJavaClass" => some (pure (Value.bool true))')
         lines.append('  | "clojure.lang.Compiler.StaticMethodExpr", "getJavaClass" => some (pure Value.nil)')
         lines.append('  | "clojure.lang.Compiler.QualifiedMethodExpr", "hasJavaClass" => some (pure (Value.bool true))')

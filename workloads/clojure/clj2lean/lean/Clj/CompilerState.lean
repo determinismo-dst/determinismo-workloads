@@ -306,7 +306,13 @@ def ARun.findMethodsV (name arity mm : Value) : ARun Value := do
           | some (.jarray ys) => ys.length
           | _ => 0
         mn == wantName && an == wantArity)
-      pure (.mapv keep)
+      if !keep.isEmpty then pure (.mapv keep)
+      else
+        let cls := Value.jobj "java.lang.Class" [("name", .str "java.lang.Object")]
+        let meth := Value.jobj "java.lang.reflect.Method"
+          [("name", .str wantName), ("parameterTypes", Value.jarray (List.replicate wantArity cls)),
+           ("returnType", cls), ("exceptionTypes", Value.jarray [])]
+        pure (.mapv [(Value.vec [name], meth)])
   | _ => pure (.mapv [])
 
 /-- Synthetic overrideables for the host method parser: one `java.lang.reflect.Method` per

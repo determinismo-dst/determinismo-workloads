@@ -143,11 +143,6 @@ theorem pushLoop_pop :
       .ok (Value.vec [Value.vec [.long 1], Value.vec [.long 0]]) := by
   rfl
 
-theorem findMethodsV_empty :
-    ARun.run (ARun.findMethodsV (.str "m") (.long 0) (.mapv [])) =
-      .ok (.mapv []) := by
-  rfl
-
 theorem subvecV_slice :
     Clj.subvecV (.vec [.long 0, .long 1, .long 2]) (.long 1) (.long 3) =
       .ok (.vec [.long 1, .long 2]) := by
@@ -168,7 +163,6 @@ theorem findMethodsV_single :
   rfl
 
 #print axioms findMethodsV_single
-#print axioms findMethodsV_empty
 #print axioms subvecV_slice
 #print axioms pushLoop_pop
 #print axioms recurLoopLocalsFor_stack

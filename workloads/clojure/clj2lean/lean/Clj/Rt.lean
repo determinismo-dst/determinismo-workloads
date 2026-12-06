@@ -85,7 +85,9 @@ def jarrayGet (a i : Value) : Run Value :=
   match a, i with
   | .jarray xs, .long n =>
       if n < 0 || n >= (xs.length : Int) then .error (.bounds "array index") else pure (xs.getD n.toNat Value.nil)
-  | _, _ => .error (.type "array get")
+  | o, idx =>
+      dbg_trace s!"jarrayGet failed: {repr o} / {repr idx}"
+      .error (.type "array get")
 
 def jarraySet (a i v : Value) : Run Value :=
   match a, i with

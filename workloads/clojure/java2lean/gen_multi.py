@@ -108,7 +108,7 @@ SUITE = {
     "clojure.lang.Compiler.VarExpr": {"<init>/2", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.ImportExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.CaseExpr.Parser": {"<init>/0", "parse/2"},
-    "clojure.lang.Compiler.NewInstanceExpr": {"<init>/1", "build/9", "considerMethod/2", "compileStub/4", "interfaceNames/1", "slashname/1"},
+    "clojure.lang.Compiler.NewInstanceExpr": {"<init>/1", "build/9", "gatherMethods/2", "considerMethod/2", "compileStub/4", "interfaceNames/1", "slashname/1"},
     "clojure.lang.Compiler.NewInstanceMethod": {"<init>/2", "numParams/0", "getMethodName/0", "getReturnType/0", "getArgTypes/0", "msig/2", "parse/4", "findMethodsWithNameAndArity/3", "findMethodsWithName/2"},
     "clojure.lang.Compiler.MethodParamExpr": {"<init>/1", "eval/0", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.ImportExpr.Parser": {"<init>/0", "parse/2"},
@@ -146,13 +146,24 @@ class ClassInfo:
             if sig in select:
                 selected.append(m)
         counts = {}
+        arity_counts = {}
         for m in selected:
             b = f"{mangle(self.simple)}_{mangle(m['name'])}"
             counts[b] = counts.get(b, 0) + 1
+            arity_counts[(b, len(m["params"]))] = arity_counts.get((b, len(m["params"])), 0) + 1
+        self.overloads = {}
         for m in selected:
             base = f"{mangle(self.simple)}_{mangle(m['name'])}"
-            n = base + (f"_{len(m['params'])}" if counts[base] > 1 else "")
-            self.names[(m["name"], len(m["params"]))] = n
+            arity = len(m["params"])
+            types = tuple(p.get("type", "") for p in m["params"])
+            if arity_counts.get((base, arity), 0) > 1:
+                suffix = "_".join(mangle(t.split(".")[-1].replace("[]", "Array")) for t in types)
+                n = f"{base}_{arity}_{suffix}"
+            else:
+                n = base + (f"_{arity}" if counts[base] > 1 else "")
+            self.overloads.setdefault((m["name"], arity), []).append((n, m, types))
+            if counts[base] == 1:
+                self.names[(m["name"], arity)] = n
             self.methods.append((n, m))
 
 
@@ -402,6 +413,8 @@ class Multi:
             return f'pure (Value.kw {lq(name)})'
         if key in ("clojure.lang.RT/NS_VAR", "clojure.lang.RT/IN_NS_VAR", "clojure.lang.Compiler/COMPILE_STUB_CLASS"):
             return 'pure (Value.jobj "clojure.lang.Var" [("ns", Value.nil), ("sym", Value.sym "ns"), ("root", Value.nil)])'
+        if key == "clojure.lang.Compiler/LOADER":
+            return 'pure (Value.jobj "clojure.lang.Var" [("root", Value.jobj "clojure.lang.DynamicClassLoader" [])])'
         if key == "clojure.lang.Compiler/IN_CATCH_FINALLY":
             return 'pure (Value.kw "IN_CATCH_FINALLY")'
         if key == "clojure.lang.Compiler/INSTANCE":
@@ -625,6 +638,9 @@ class Multi:
             return do_block(binds + [f"Clj.ARun.findNamespace {names[0]}"])
         if kind == "static" and owner == "clojure.lang.Keyword" and name == "intern":
             return "pure (Value.kw \"kw\")"
+        if kind in ("virtual", "interface") and owner == "clojure.lang.DynamicClassLoader" and name == "defineClass" and len(args) == 3:
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f'pure (Value.jobj "java.lang.Class" [("name", {names[0]})])'])
         if kind == "static" and owner == "clojure.lang.Compiler.NewInstanceMethod" and name == "findMethodsWithNameAndArity":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"Clj.ARun.findMethodsV {names[0]} {names[1]} {names[2]}"])
@@ -757,6 +773,12 @@ class Multi:
             if name == "toByteArray":
                 return do_block(binds + ['let _ ← Clj.ARun.asmInvoke "classToByteArray" []',
                                          'pure (Value.str "BYTES")'])
+        if kind in ("virtual", "interface") and owner == "java.lang.Class" and name == "isInterface" and len(args) == 0:
+            return "pure (Value.bool true)"
+        if kind in ("virtual", "interface") and owner == "java.lang.Class" and name in ("getDeclaredMethods", "getMethods", "getConstructors") and len(args) == 0:
+            return "pure (Value.jarray [])"
+        if kind in ("virtual", "interface") and owner == "java.lang.Class" and name == "getSuperclass" and len(args) == 0:
+            return "pure Value.nil"
         if kind in ("virtual", "interface") and owner == "java.lang.reflect.Method" and name in (
                 "getName", "getParameterTypes", "getReturnType", "getExceptionTypes") and len(args) == 0:
             tgt = self.expr(e.get("recv"), env, ci)
@@ -1151,11 +1173,33 @@ class Multi:
                 return do_block(binds + [f"Clj.ARun.registerConstantV {names[0]}"])
             owner_ci = self.class_info(owner)
             if owner_ci is not None:
-                mn = owner_ci.names.get((name, len(args)))
-                if mn is not None:
-                    m = next((mm for nn, mm in owner_ci.methods if nn == mn), None)
-                    if m is not None and "static" in m.get("modifiers", []):
-                        return do_block(binds + [f"{mn} call [{', '.join(names)}]"])
+                cands = owner_ci.overloads.get((name, len(args)), [])
+                mn, m = None, None
+                if len(cands) == 1:
+                    mn, m, _ = cands[0]
+                elif len(cands) > 1:
+                    if owner == "clojure.lang.Compiler.NewInstanceExpr" and name == "gatherMethods" and len(args) == 2 \
+                       and args[1].get("op") == "call" and args[1].get("name") == "seq":
+                        for cand in cands:
+                            if "iseq" in cand[2][1].lower():
+                                mn, m, _ = cand
+                                break
+                    argtypes = [str(a.get("type", "")).split(".")[-1].lower() for a in args]
+                    def compatible(param, at):
+                        ps = param.split(".")[-1].lower()
+                        return ps in at or at in ps
+                    if mn is None:
+                        for cand in cands:
+                            if all(compatible(cand[2][i], argtypes[i]) for i in range(len(argtypes))):
+                                mn, m, _ = cand
+                                break
+                    if mn is None:
+                        mn, m, _ = cands[0]
+                if mn is not None and m is not None and "static" in m.get("modifiers", []):
+                    call_expr = f"{mn} call [{', '.join(names)}]"
+                    if owner == "clojure.lang.Compiler.NewInstanceExpr" and name in ("gatherMethods", "interfaceNames", "slashname", "compileStub") and names:
+                        call_expr = f"Clj.ARun.withValueContext {lq(name)} {names[-1]} ({call_expr})"
+                    return do_block(binds + [call_expr])
             self.externals.append(f"static {owner}/{name}")
             return do_block(binds + [f'Clj.externalV "unmodeled static: {owner}/{name}"'])
         if kind == "constructor":
@@ -1170,6 +1214,10 @@ class Multi:
         cls = e["class"]
         if cls == "java.util.ArrayList":
             return "pure (Value.vec [])"
+        if cls.startswith("java.util.HashMap") or cls.startswith("java.util.IdentityHashMap") or cls.startswith("java.util.TreeMap"):
+            return "pure (Value.mapv [])"
+        if cls.startswith("java.util.HashSet"):
+            return "pure (Value.setv [])"
         if cls in ("java.util.IdentityHashMap", "java.util.HashMap", "java.util.TreeMap"):
             return "pure (Value.mapv [])"
         if cls == "clojure.asm.commons.GeneratorAdapter":
@@ -1910,7 +1958,7 @@ class Multi:
         lines.append('          let thistag := Clj.symbolNew none "this"')
         lines.append('          let mut ms : List Value := []')
         lines.append('          for m in fs do')
-        lines.append('            let mm ← NewInstanceMethod_parse call [objx, m, thistag, ov]')
+        lines.append('            let mm ← Clj.ARun.withValueContext "nim-parse" m (NewInstanceMethod_parse call [objx, m, thistag, ov])')
         lines.append('            ms := ms ++ [mm]')
         lines.append('          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", Value.vec ms)]))')
         lines.append('      | _ => none')
@@ -1923,7 +1971,7 @@ class Multi:
         lines.append('          let thistag := Clj.symbolNew none "this"')
         lines.append('          let mut ms : List Value := []')
         lines.append('          for m in fs do')
-        lines.append('            let mm ← NewInstanceMethod_parse call [objx, m, thistag, ov]')
+        lines.append('            let mm ← Clj.ARun.withValueContext "nim-parse" m (NewInstanceMethod_parse call [objx, m, thistag, ov])')
         lines.append('            ms := ms ++ [mm]')
         lines.append('          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", Value.vec ms)]))')
         lines.append('      | _ => none')

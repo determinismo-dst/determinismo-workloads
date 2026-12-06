@@ -1317,6 +1317,29 @@ CASES = [
         "expected": "`(unsigned long) 3`, then `(int) 1`",
     },
     {
+        "name": "wstring-convert-temp-missing-helpers",
+        "theorem": "ClangRepl.WstringConvertTemp.temp_convert_missing",
+        "doc": "A top-level temporary `std::wstring_convert` used for its value-returning "
+               "`.to_bytes(L\"hi\").size()` emits the conversion call but not the inline libc++ "
+               "string/codecvt helpers; the JIT reports Symbols not found and the `(unsigned "
+               "long) 2` line is lost. A named converter and the same temporary inside a "
+               "function body work. Native clang++/libc++ returns 2. The facility is deprecated "
+               "but present; this is the C44/C72/C73 temporary-string-helper family for the "
+               "codecvt converter.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <codecvt>", "#include <locale>", "#include <string>",
+                  "std::wstring_convert<std::codecvt_utf8<wchar_t>>{}.to_bytes(L\"hi\").size()",
+                  "1"],
+        "control": ["#include <codecvt>", "#include <locale>", "#include <string>",
+                    "std::wstring_convert<std::codecvt_utf8<wchar_t>> c;",
+                    "c.to_bytes(L\"hi\").size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"],
+        "expected": "`(unsigned long) 2`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

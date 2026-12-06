@@ -1226,6 +1226,27 @@ Seen: `Symbols not found` for `allocator<unsigned>`/`min` helpers, no value, exi
 `(unsigned long) 3`, then `(int) 1`. Control: `std::seed_seq s{1,2,3}; s.size()` →
 `(unsigned long) 3`, `(int) 1`; a function-body temporary → `(int) 3`.
 
+- [ ] **C79: a temporary `std::wstring_convert` misses string/codecvt helpers**
+  A top-level temporary `std::wstring_convert` used for its value-returning
+  `.to_bytes(L"hi").size()` emits the conversion call but not the inline libc++ string/codecvt
+  helpers; the JIT reports `Symbols not found` and the size line is lost. A named converter and
+  the same temporary inside a function body work. Native clang++/libc++ returns 2. The facility
+  is deprecated but still present in this libc++; this is the C44/C72/C73 temporary-string-helper
+  family for the codecvt converter.
+
+```
+#include <codecvt>
+#include <locale>
+#include <string>
+std::wstring_convert<std::codecvt_utf8<wchar_t>>{}.to_bytes(L"hi").size()
+1
+```
+
+Seen: `Symbols not found` for the string/codecvt helpers, no value, exit 0. Expected:
+`(unsigned long) 2`, then `(int) 1`. Control:
+`std::wstring_convert<std::codecvt_utf8<wchar_t>> c; c.to_bytes(L"hi").size()` →
+`(unsigned long) 2`, `(int) 1`; a function-body temporary → `(int) 2`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -77,16 +77,29 @@ proof modules.
 - the translated `PersistentArrayMap` valAt/containsKey/count methods agree with real Clojure on
   11/11 cases.
 
+### Core evaluation
+
+- the gate now runs the real macroexpanded `clojure.core` corpus through analysis **and**
+  evaluation in sequence, threading Var/Namespace roots: the 735 ordinary forms are 735/735
+  analyzed and 669/735 analyzed+evaluated (the bootstrap `in-ns`/thread-binding form is
+  analysis-covered but is host initialization, so it is started past);
+- the 66 evaluation gaps are explicit feature buckets, not silent failures:
+  `StaticMethodExpr` (21), nested `DefExpr` (9), arity mismatches (10), unbound locals (11),
+  `MapExpr` (4), `HostMember` (4), `ImportExpr` (3), `TryExpr` (2), `NewInstanceExpr` (1);
+- this probe exposed a model bug: structural `Var` equality descended into Var roots and
+  diverged once a root held an analyzed `FnExpr`. Vars now compare by their namespace/symbol
+  identity key, matching Clojure's reference equality, which unblocked the evaluation run.
+
 ### Proofs
 
-337 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+338 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
 |---|---:|
 | `Clj/RealWorldProofs.lean` | 117 real runtime/World laws |
 | `Clj/RuntimeProofs.lean` | 50 runtime operation laws, including exact JVM `hash` values |
-| `Clj/SemanticProofs.lean` | 45 semantic laws |
+| `Clj/SemanticProofs.lean` | 46 semantic laws |
 | `Clj/LanguageProofs.lean` | 33 local-frame/World/string laws |
 | `Clj/Proofs.lean` | 8 arithmetic/hash laws |
 | `Clj/BytecodeProofs.lean` | 29 class-file encoder laws |

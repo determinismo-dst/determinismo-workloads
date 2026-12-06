@@ -545,6 +545,36 @@ Clojure's `=`: numbers of different kinds are not equal (`(= 1 1.0)` is false), 
 collections compare elementwise across vector/list, sets and maps compare by membership. This
 is the subset the first slice observes. -/
 
+def fieldStr? (fs : List (String × Value)) (name : String) : Option String :=
+  match fs.find? (fun (k, _) => k == name) with
+  | some (_, .str v) => some v
+  | _ => none
+
+def symbolNameOf : Value → Option String
+  | .jobj "clojure.lang.Symbol" fs => fieldStr? fs "name"
+  | .sym s => some s
+  | _ => none
+
+def namespaceNameOf : Value → Option String
+  | .jobj "clojure.lang.Namespace" fs =>
+      match fs.find? (fun (k, _) => k == "name") with
+      | some (_, v) => symbolNameOf v
+      | none => none
+  | _ => none
+
+/-- Clojure `Var` equality is reference equality. Interned Vars are uniquely identified by
+their namespace and symbol, so compare that shallow key instead of descending into the Var's
+root. Structural comparison of roots can reach analyzed function expressions and cycle. -/
+def varIdKey? : Value → Option String
+  | .jobj "clojure.lang.Var" fs =>
+      match fs.find? (fun (k, _) => k == "ns"), fs.find? (fun (k, _) => k == "sym") with
+      | some (_, ns), some (_, sym) =>
+          match namespaceNameOf ns, symbolNameOf sym with
+          | some a, some b => some (a ++ "/" ++ b)
+          | _, _ => none
+      | _, _ => none
+  | _ => none
+
 /-- Fueled equality. Clojure equality can compare nested collections, so a small fuel counter
 keeps the definition total and computable in the kernel (and therefore usable by proofs). -/
 def equivFuel : Nat → Value → Value → Bool
@@ -572,6 +602,10 @@ def equivFuel : Nat → Value → Value → Bool
             | none => false)
       | .closure x ex, .closure y ey =>
           x == y && ex.length == ey.length && (ex.zip ey).all (fun (a, b) => equivFuel n a b)
+      | .jobj "clojure.lang.Var" _, .jobj "clojure.lang.Var" _ =>
+          match varIdKey? a, varIdKey? b with
+          | some x, some y => x == y
+          | _, _ => false
       | .sym x, .jobj "clojure.lang.Symbol" fs =>
           match fs.find? (fun (n, _) => n == "ns"),
                 fs.find? (fun (n, _) => n == "name") with

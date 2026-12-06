@@ -42,6 +42,13 @@ translated code and the same cases on real Clojure and compares them.
   analyzer differential to 104/104 against the JVM (including evaluated `loop*`/`recur` forms, a macroexpanded `defmacro` bootstrap form, a VarExpr call and class resolution) (including generated `DefExpr.Parser`,
   `TheVarExpr.Parser`, `Compiler.lookupVar`/`namespaceFor`/`registerVar`, `set-macro!`); a real
   class-file encoder assembles and runs nil/long/string methods on the JVM (3/3).
+- The 735 ordinary macroexpanded `clojure.core` forms now run through analysis and evaluation in
+  sequence with threaded Var/Namespace state: 735/735 analyze and 669/735 analyze+evaluate
+  end-to-end in the gate (`tests/core_expand_diff.py`). The remaining 66 are explicit evaluator
+  feature gaps (`StaticMethodExpr`, nested `DefExpr`, `MapExpr`, `TryExpr`, host members,
+  `ImportExpr`, `NewInstanceExpr`, arity/unbound-local cases). Building this probe exposed
+  structural Var equality recursively comparing Var roots; Vars now compare by namespace/symbol
+  identity, matching Clojure.
 - The runtime model was corrected to real JVM behavior, not documented divergences: strings are
   UTF-16 code-unit sequences (`(count "😀")` = 2), string seqs yield `Character` objects, vector
   `assoc`, list `get`, `MapEntry`/`PersistentArrayMap` lookup and update, `keys`/`vals` on empty

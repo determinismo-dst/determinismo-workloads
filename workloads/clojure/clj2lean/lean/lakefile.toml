@@ -142,3 +142,8 @@ root = "MainBytecode"
 [[lean_exe]]
 name = "compiler-state-model"
 root = "MainCompilerState"
+
+[[lean_exe]]
+name = "core-eval"
+srcDir = "."
+root = "MainCoreEval"

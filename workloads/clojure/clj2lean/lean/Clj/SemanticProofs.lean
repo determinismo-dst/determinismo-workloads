@@ -270,6 +270,28 @@ theorem varGet_popBindings (w : World) (pairs : List (String × Value)) (v : Val
     simp [pushBindings, popBindings]
   rw [h]
 
+/-- A successful compiler-side `Var` store publishes the Var in the world mapping under its
+own key, independently of whether the namespace map update succeeded. -/
+theorem storeVar_world_lookup (v : Value) (k : String) (st st' : CState)
+    (hk : varKey? v = some k)
+    (h : StateT.run (ARun.storeVar v) st = .ok (v, st')) :
+    wfind? st'.world.vars k = some v := by
+  unfold ARun.storeVar at h
+  simp only [hk] at h
+  simp [StateT.run_bind, StateT.run_get, StateT.run_set] at h
+  cases ha : Clj.assocV ((wfind? st.nsMappings ((k.splitOn "/").head?.getD "")).getD (Value.mapv []))
+      (Value.jobj "clojure.lang.Symbol"
+        [("ns", Value.nil), ("name", Value.str ((k.splitOn "/").getLast?.getD k))]) v with
+  | error e =>
+      rw [ha] at h
+      cases h
+  | ok a =>
+      rw [ha] at h
+      cases h
+      simp [wfind?_wassoc_same]
+
+#print axioms storeVar_world_lookup
+
 /-! ## Runtime primitives -/
 
 theorem jarrayGet_in_bounds (xs : List Value) (i : Int)

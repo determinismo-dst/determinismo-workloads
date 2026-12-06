@@ -30,6 +30,7 @@ import Diff.AnonNamespace
 import Diff.AliasRelease
 import Diff.Tentative
 import Diff.StaticLinkage
+import Diff.ReturnStmt
 
 /-!
 # Theorems about the translated Value.cpp
@@ -276,6 +277,7 @@ theorem gen_refines_cases :
 #print axioms gen_genModule_null_release
 #print axioms gen_tentative_definition_emitted_per_ptu
 #print axioms gen_static_internal_linkage
+#print axioms gen_braced_return_falls_through
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

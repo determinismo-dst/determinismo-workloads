@@ -318,7 +318,7 @@ CASES = [
     },
     {
         "name": "braced-return-falls-through",
-        "theorem": "ClangRepl.TopLevelReturn.braced_return_does_not_return",
+        "theorem": "Diff.gen_braced_return_falls_through",
         "doc": "A braced top-level `{ ... }` is a usable CompoundStmt, so CodeGen does not crash, "
                "but its `return` is silently ignored: `{ printf(AAA); return 0; printf(BBB); }` "
                "prints both, and a statement after the compound also runs. The control puts the "

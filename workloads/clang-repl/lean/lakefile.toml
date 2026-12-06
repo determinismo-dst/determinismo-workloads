@@ -68,6 +68,9 @@ name = "GenTentative"
 [[lean_lib]]
 name = "GenStaticLinkage"
 
+[[lean_lib]]
+name = "GenReturnStmt"
+
 
 [[lean_lib]]
 name = "GenJITCore"

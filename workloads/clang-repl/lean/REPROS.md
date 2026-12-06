@@ -260,6 +260,9 @@ Model: `Diff.gen_getSourceRange_null_statement` runs the extracted
 `TopLevelStmtDecl::getSourceRange` from `Decl.cpp:5883-5885`; with a null `Statement` the
 generated function calls `Stmt::getEndLoc` on null and faults, while the valid statement is the
 control. C67's deprecated-use crash reaches the same function before the statement is attached.
+Model (braced control): `Diff.gen_braced_return_falls_through` runs the reduced generated
+`BuildReturnStmt` no-function bail: a top-level braced `return` is rejected/dropped and the rest of
+the compound runs, while a function return is retained and stops.
 
 - [ ] **C29: an expression statement inside a namespace body crashes the REPL**
   `namespace N { 42; }` is invalid C++ (a namespace body takes declarations), but the parser

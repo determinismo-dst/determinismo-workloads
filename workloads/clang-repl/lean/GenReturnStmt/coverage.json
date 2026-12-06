@@ -1,0 +1,38 @@
+[
+ {
+  "fn": "determinismo::buildReturn(_Bool)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ReturnStmtSlice.cpp",
+  "line": 10,
+  "end": 14,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReturnStmtSlice"
+ },
+ {
+  "fn": "determinismo::runBraced(_Bool)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ReturnStmtSlice.cpp",
+  "line": 16,
+  "end": 24,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReturnStmtSlice"
+ },
+ {
+  "fn": "determinismo::topLevelBraced()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ReturnStmtSlice.cpp",
+  "line": 26,
+  "end": 26,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReturnStmtSlice"
+ },
+ {
+  "fn": "determinismo::functionBraced()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ReturnStmtSlice.cpp",
+  "line": 27,
+  "end": 27,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReturnStmtSlice"
+ }
+]

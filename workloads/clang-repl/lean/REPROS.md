@@ -156,7 +156,11 @@ int f(){ printf("F called\n"); return 42; } setgp();
 
 Seen: `(int) 1`, then `(int) 1124230416` (address-reused code), exit 0. Expected: `(int) 42`, or
 a diagnostic instead of silently executing the wrong code. Control (no `%undo`): `(int) 42` and
-`F called`.
+`F called`. Model: `Diff.gen_c24_undo_reuses_code` runs the generated
+`OrcIncrementalExecutor::removeModule`/`addModule` bodies with the JITLink block allocator as an
+explicit model: after removal the block stays mapped (immediate `gp()` = 42), the next module
+reuses the freed block and overwrites its code word, so the same `gp()` returns 788867344; without
+removal the block is still live and the next module gets a different block (control = 42).
 
 - [ ] **C25: `_BitInt(N)` values print as addresses, not numbers**
   `_BitInt(N)` is a builtin integer, but `ValueDataToString` falls through to the object/address

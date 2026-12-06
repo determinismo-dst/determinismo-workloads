@@ -1,6 +1,7 @@
 import Diff.Print
 import Diff.Overload
 import Diff.Orc
+import Diff.AtExit
 import Diff.JitCore
 import Diff.JitLink
 import Diff.JitLinkReal
@@ -752,6 +753,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_failed_int_redef_changes_resolution
 #print axioms Diff.control_int_resolves_int
 #print axioms Diff.gen_addModule_creates_main_rt
+#print axioms Diff.gen_c22_undo_dangles_atexit
+#print axioms Diff.gen_c27_exit_skips_atexit
+#print axioms Diff.gen_c24_undo_reuses_code
 #print axioms Diff.gen_cleanup_function_erases
 #print axioms Diff.gen_cleanup_prior_keeps
 #print axioms Diff.gen_function_redef_loses

@@ -200,7 +200,7 @@ CASES = [
     },
     {
         "name": "undo-function-pointer-runs-reused-code",
-        "theorem": "ClangRepl.RuntimeProps.c24_reuse_garbage",
+        "theorem": "Diff.gen_c24_undo_reuses_code",
         "doc": "A global `void *gp` captures `f`'s address via a setter function, then `f` is "
                "defined and the setter called in the same last PTU. `%undo` removes that PTU but "
                "leaves `gp`; the old code stays mapped, so an immediate call still returns 42. "

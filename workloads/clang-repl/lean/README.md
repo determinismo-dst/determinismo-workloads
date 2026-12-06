@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 711 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 714 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -159,6 +159,11 @@ faults in the value printer; without the value-printer reuse, teardown is harmle
 `gen_c27_exit_skips_atexit` proves the contrasting termination paths: `%quit`/EOF reaches the
 generated `runAtExitsHelper` and calls the registered handler, while a libc `exit()` from JIT code
 is the explicit external boundary that never reaches the destructor, leaving the handler pending.
+`gen_c24_undo_reuses_code` runs the generated `OrcIncrementalExecutor::removeModule`/`addModule`:
+after `%undo`, a saved `gp` still points at the mapped `f` block and returns 42; when the next PTU's
+code is materialized into the reused block, the same `gp` call silently returns the new code's
+word. Without `%undo` the block stays live, the next module gets a different one, and `gp` still
+returns 42.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

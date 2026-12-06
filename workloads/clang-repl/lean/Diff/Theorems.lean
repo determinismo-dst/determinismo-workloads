@@ -11,6 +11,7 @@ import Diff.Pending
 import Diff.Reject
 import Diff.ParseWrap
 import Diff.AtExit
+import Diff.Orc
 
 /-!
 # Theorems about the translated Value.cpp
@@ -233,6 +234,7 @@ theorem gen_refines_cases :
 #print axioms gen_c20_static_local_dangling_destructor
 #print axioms gen_c22_undo_dangles_atexit
 #print axioms gen_c27_exit_skips_atexit
+#print axioms gen_c24_undo_reuses_code
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

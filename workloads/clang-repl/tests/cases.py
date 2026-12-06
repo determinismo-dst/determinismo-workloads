@@ -598,6 +598,24 @@ CASES = [
         "expected": '`(const char *) "hello"`',
     },
     {
+        "name": "top-level-temp-inline-dtor-missing",
+        "theorem": "ClangRepl.TemporaryDtor.member_inline_missing",
+        "doc": "A top-level member access on a temporary of a class with a user-provided inline "
+               "destructor (`S{}.x` with `~S(){}`) emits a call to the complete-object "
+               "destructor `__ZN1SD1Ev`, but the inline destructor is not emitted, so the JIT "
+               "fails with Symbols not found. `S{}` alone, an lvalue `S s; s.x`, an out-of-line "
+               "or defaulted destructor, a temporary inside a function body, and passing a "
+               "temporary to a function all work. Native clang++ compiles and runs the same "
+               "expression. The `S{}.get()` variant also misses `__ZN1S3getEv`.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ["struct S { int x = 1; ~S(){} };", "S{}.x", "1"],
+        "control": ["struct S { int x = 1; ~S(){} };", "S s; s.x", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "Symbols not found" not in err
+                    and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "`(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

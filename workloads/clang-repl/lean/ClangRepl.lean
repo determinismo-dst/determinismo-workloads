@@ -18,3 +18,4 @@ import ClangRepl.Ifunc
 import ClangRepl.TargetClones
 import ClangRepl.MemberLambdaMangle
 import ClangRepl.TemporaryLifetime
+import ClangRepl.TemporaryDtor

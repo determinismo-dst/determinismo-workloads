@@ -505,6 +505,23 @@ Seen: `(const char *) "<garbage>"` (varies; e.g. `"��p��D"`), then `(int
 the REPL copies array bytes into the `Value`; `std::string("hi").c_str()` and
 `std::format("hi").c_str()` show the same garbage with standard headers.
 
+- [ ] **C43: a top-level temporary with an inline destructor misses the destructor symbol**
+  A top-level member access on a temporary of a class with a user-provided inline destructor
+  emits the complete-object destructor call but does not emit the inline destructor definition.
+  `S{}` alone (copied, no cleanup), an lvalue, an out-of-line or defaulted destructor, a
+  temporary in a real function body, and passing a temporary to a function all work.
+
+```
+struct S { int x = 1; ~S(){} };
+S{}.x
+1
+```
+
+Seen: `JIT session error: Symbols not found: [ __ZN1SD1Ev ]`, no `(int) 1`, exit 0. Expected:
+`(int) 1`, then `(int) 1`. Control: `S s; s.x` → `(int) 1`, `(int) 1`. Native clang++ runs the
+same expression, exit 0. `S{}.get()` with an inline `get` additionally misses
+`__ZN1S3getEv`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

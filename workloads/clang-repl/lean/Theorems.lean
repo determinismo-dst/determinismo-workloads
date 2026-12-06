@@ -340,3 +340,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.TemporaryLifetime.printAfter_copied
 #print axioms ClangRepl.TemporaryLifetime.deferred_differs_from_native
 #print axioms ClangRepl.TemporaryLifetime.call_line_action
+#print axioms ClangRepl.TemporaryDtor.member_inline_missing
+#print axioms ClangRepl.TemporaryDtor.object_only_ok
+#print axioms ClangRepl.TemporaryDtor.lvalue_ok
+#print axioms ClangRepl.TemporaryDtor.out_of_line_ok
+#print axioms ClangRepl.TemporaryDtor.defaulted_ok
+#print axioms ClangRepl.TemporaryDtor.function_body_ok
+#print axioms ClangRepl.TemporaryDtor.call_line_action

@@ -1993,7 +1993,7 @@ CASES = [
     },
     {
         "name": "thread-local-jit-failure",
-        "theorem": "ClangRepl.Session.thread_local_jit_failure",
+        "theorem": "ClangRepl.RuntimeProps.c21_thread_local_missing",
         "doc": "A valid `thread_local` input is accepted by Sema but the JIT fails to materialize "
                "it (`Symbols not found: [ ___emutls_get_address ]`); the value line prints nothing. "
                "A non-thread-local control works.",
@@ -2005,7 +2005,7 @@ CASES = [
     },
     {
         "name": "uncaught-throw-aborts-repl",
-        "theorem": "ClangRepl.Session.uncaught_throw_aborts",
+        "theorem": "ClangRepl.RuntimeProps.c19_uncaught_terminates",
         "doc": "A top-level `throw` with no handler terminates the process through libc++abi "
                "(`terminating due to uncaught exception of type int`, exit 134). A REPL should "
                "report the runtime error and keep going; the try/catch control does.",
@@ -2017,7 +2017,7 @@ CASES = [
     },
     {
         "name": "printf-output-order-pipe",
-        "theorem": "ClangRepl.Session.printf_value_order",
+        "theorem": "ClangRepl.RuntimeProps.c18_value_before_buffered_effect",
         "doc": "Values are printed through llvm::outs() while user printf writes to libc stdout. "
                "On a pipe libc stdout is block-buffered, so program output printed before a value "
                "appears after that value; fflush(stdout) restores execution order. Interactive "
@@ -2067,7 +2067,7 @@ CASES = [
     },
     {
         "name": "immediate-lambda-call-crashes",
-        "theorem": "ClangRepl.Session.immediate_lambda_crash",
+        "theorem": "ClangRepl.MemberLambdaMangle.immediate_lambda_top_crashes",
         "doc": "A global-scope lambda invoked immediately (`[]{ return 1; }()`) crashes in Clang's "
                "Itanium mangler (CXXNameMangler::manglePrefix recursion) while naming the closure's "
                "operator(); assigning it to `auto` first and then calling it works.",

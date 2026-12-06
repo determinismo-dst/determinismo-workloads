@@ -317,6 +317,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.TargetClones.feature_clone_reemitted
 #print axioms ClangRepl.TargetClones.call_line_action
 #print axioms ClangRepl.MemberLambdaMangle.member_template_lambda_top_crashes
+#print axioms ClangRepl.MemberLambdaMangle.immediate_lambda_top_crashes
 #print axioms ClangRepl.MemberLambdaMangle.free_template_lambda_ok
 #print axioms ClangRepl.MemberLambdaMangle.member_template_function_ok
 #print axioms ClangRepl.MemberLambdaMangle.member_template_lambda_in_function_ok

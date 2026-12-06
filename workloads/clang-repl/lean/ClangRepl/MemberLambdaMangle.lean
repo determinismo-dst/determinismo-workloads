@@ -83,6 +83,30 @@ theorem member_template_function_ok :
 theorem member_template_lambda_in_function_ok :
     mangle .memberTemplate .lambda .functionBody = .ok := rfl
 
+/-- An immediately-invoked top-level lambda: the closure's `operator()` is named in the same
+context-less top-level position, so it hits the same mangler root. -/
+inductive LambdaCall where
+  | immediate
+  | named
+  deriving Repr, DecidableEq
+
+def topLambdaResult : LambdaCall → Result
+  | .immediate => .crash
+  | .named => .ok
+
+/-- `[]{ return 1; }()` crashes in the mangler. -/
+theorem immediate_lambda_top_crashes :
+    topLambdaResult .immediate = .crash := rfl
+
+/-- Assigning the lambda first gives its `operator()` a named object context and works. -/
+theorem named_lambda_ok : topLambdaResult .named = .ok := rfl
+
+/-- The driver hands the immediate call to `ParseAndExecute`. -/
+theorem immediate_lambda_line_action :
+    ClangRepl.step [] "[]{ return 1; }()".toList =
+      .act (.parseAndExecute "[]{ return 1; }()".toList) := by
+  decide
+
 /-- The driver hands the top-level call to `ParseAndExecute`. -/
 theorem call_line_action :
     ClangRepl.step [] "S{}.call([]{ return 7; })".toList =

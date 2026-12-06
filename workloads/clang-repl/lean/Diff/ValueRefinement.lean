@@ -780,6 +780,27 @@ theorem eval_scope_ret_scope (dtor : String → Val → M Unit) (body : M Unit)
   rw [eval_tryCatch]
   simp [h, eval_bind, eval_pure, eval_runCleanups_nil, eval_throw]
 
+/-- The generated `ValueStorage::getPayload()` returns `this + 32` and leaves the world alone. -/
+theorem eval_getPayload2_body (w : World) (call : Fn → List Val → M Val) (fuel : Nat)
+    (b : Nat) (off : Int) :
+    Eval (Gen.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload() #2» call fuel
+      [.ptr b off]) w = (.ok (.ptr b (off + 32)), w) := by
+  simp only [Gen.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload() #2», Cpp.arg, Cpp.ptrAdd]
+  apply eval_body_ret_scope
+  apply eval_scope_ret_scope (w := w) (s := w.scopes) (w' := w)
+  rw [eval_bind]
+  rw [eval_scope_ret_scope (w := { w with scopes := [] :: w.scopes }) (s := [] :: w.scopes)
+    (w' := { w with scopes := [] :: w.scopes })]
+  simp [eval_pure]
+
+/-- The canary global `gl_14`, when already cached, evaluates to the cached pointer without
+allocating. -/
+theorem eval_gl14_cached (call : Fn → List Val → M Val) (fuel : Nat) (w : World)
+    (cb : Nat) (coff : Int)
+    (h : w.globals.lookup "_ZN12_GLOBAL__N_112ValueStorage6CanaryE" = some (Val.ptr cb coff)) :
+    Eval (gl_14 call fuel) w = (.ok (Val.ptr cb coff), w) := by
+  simp [gl_14, Cpp.global, h]
+
 /-! ## What is checked here and what remains
 
 Checked: the construct success/preservation of `SimCore`; the storage/liveness/refcount/destructor-
@@ -790,9 +811,10 @@ wrappers used by `Release`; and the live `Release` with `RefCnt > 1`
 (`eval_release_gt_one`, assuming the assert message literal is already cached).
 
 Not yet checked:
-* `Release` with `RefCnt = 1`: `eval_memcmp_first_diff` is checked, but the generated `IsAlive`
-  wrapper, the assert on `Elements`, the stride, the destructor loop/events and the free path
-  remain;
+* `Release` with `RefCnt = 1`: `eval_memcmp_first_diff`, `eval_getPayload2_body` and
+  `eval_gl14_cached` are checked, but the generated `IsAlive` still needs the final memcmp
+  world rewrite, and the assert on `Elements`, the stride, the destructor loop/events and the
+  free path remain;
 * `clear` and `destroy`.  `clear` on the manual branch calls `getFromPayload(getPtr)`, hence
   `getPayloadOffset` (with the global `Dummy` initialization); the non-manual branch still needs
   the four generated stores and the slot/storage frame.

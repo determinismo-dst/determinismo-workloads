@@ -393,6 +393,8 @@ theorem gen_refines_cases :
 #print axioms eval_release_gt_one
 #print axioms extract_cons
 #print axioms eval_memcmp_first_diff
+#print axioms eval_getPayload2_body
+#print axioms eval_gl14_cached
 #print axioms eval_body_ret_scope
 #print axioms eval_scope_ret_scope
 #print axioms eval_setCells_scopes

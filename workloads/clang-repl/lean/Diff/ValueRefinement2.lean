@@ -27,6 +27,8 @@ namespace Diff
 #print axioms eval_memcmp_first_diff
 #print axioms eval_body_ret_scope
 #print axioms eval_scope_ret_scope
+#print axioms eval_getPayload2_body
+#print axioms eval_gl14_cached
 
 #print axioms wrap4_false_idem
 #print axioms wrap4_false_eq

@@ -1770,6 +1770,23 @@ CASES = [
                     "replacement to both calls",
     },
     {
+        "name": "if-expression-body-missing-semicolon-crashes",
+        "theorem": "ClangRepl.IfSemiCrash.if_no_semi_crashes",
+        "doc": "A top-level `if` whose body is an expression and whose final semicolon is "
+               "missing (`if (1) 2`) is accepted as an `IfStmt` and marked semi-missing at the "
+               "end of the input. `InProcessPrintingASTConsumer::HandleTopLevelDecl` "
+               "(`IncrementalAction.cpp:143-153`) then does `cast<Expr>(TLSD->getStmt())` "
+               "without checking the statement kind and passes the `IfStmt` to "
+               "`convertExprToValue`, which SIGSEGVs. `if (1) 2;` and `if (1) { }` are fine; "
+               "`if (1) f()` and `if (1) x=1` crash the same way. This is a distinct non-Expr "
+               "cast from C28's null `return` statement and C96's valid void expression.",
+        "lines": ["if (1) 2", "1"],
+        "control": ["if (1) 2;", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the malformed `if` is diagnosed and the next input prints `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

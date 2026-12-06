@@ -714,3 +714,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.NewReplacement.early_then_late_differs
 #print axioms ClangRepl.NewReplacement.resolved_site_ignores_new_definition
 #print axioms ClangRepl.NewReplacement.alloc_line_action
+#print axioms ClangRepl.IfSemiCrash.if_no_semi_crashes
+#print axioms ClangRepl.IfSemiCrash.if_semi_executes
+#print axioms ClangRepl.IfSemiCrash.if_block_executes
+#print axioms ClangRepl.IfSemiCrash.int_expr_survives
+#print axioms ClangRepl.IfSemiCrash.if_forms_differ
+#print axioms ClangRepl.IfSemiCrash.non_expr_semi_missing_not_convertible
+#print axioms ClangRepl.IfSemiCrash.if_line_action

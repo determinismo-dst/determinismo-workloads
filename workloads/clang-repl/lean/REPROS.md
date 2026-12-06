@@ -1642,6 +1642,25 @@ prints `NEW` (the first call necessarily used libc++ because the replacement did
 yet). Control: define the replacement before the only `alloc()` → one `NEW`, plus
 `(int) 1`. Native: both calls use the replacement.
 
+- [ ] **C99: a top-level `if` expression body with no final semicolon SIGSEGVs**
+  `if (1) 2` is malformed (the body expression lacks its semicolon), but incremental parsing
+  accepts it as an `IfStmt` and marks the `TopLevelStmtDecl` as semi-missing at the end of the
+  input. `InProcessPrintingASTConsumer::HandleTopLevelDecl`
+  (`IncrementalAction.cpp:143-153`) then does `cast<Expr>(TLSD->getStmt())` without checking
+  the statement kind and passes the `IfStmt` to `convertExprToValue`, which treats it as an
+  `Expr` and SIGSEGVs. `if (1) 2;` and `if (1) { }` are fine; `if (1) f()`, `if (1) x=1`, and
+  `if (0) 1; else 2` crash the same way. This is a distinct non-`Expr` cast from C28's null
+  `return` statement and C96's valid void expression.
+
+```
+if (1) 2
+1
+```
+
+Seen: SIGSEGV (exit -11), no stdout; the stack is in `convertExprToValue` from
+`InProcessPrintingASTConsumer::HandleTopLevelDecl`. Expected: a diagnostic and `(int) 1`.
+Control: `if (1) 2;` → `(int) 1`, exit 0.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

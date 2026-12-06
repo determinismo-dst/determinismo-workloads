@@ -108,4 +108,118 @@ theorem eval_int_toInt_scopes (w : World) (s : List (List Cleanup)) (v : Val) :
   | undef => simp [Cpp.Val.toInt]
   | unit => simp [Cpp.Val.toInt]
 
+/-- `Cpp.load` commutes with a scope-frame update. -/
+theorem eval_load_scopes (w : World) (s : List (List Cleanup)) (p : Val) (t : Ty) :
+    Eval (Cpp.load p t) { w with scopes := s } =
+      (match Eval (Cpp.load p t) w with
+       | (.ok a, w') => (.ok a, { w' with scopes := s })
+       | (.error e, w') => (.error e, { w' with scopes := s })) := by
+  simp only [Cpp.load]
+  simp only [eval_bind, eval_block_scopes]
+  cases hb : Eval (Cpp.block p t.size "load") w with
+  | mk r w' =>
+    cases r with
+    | error e =>
+      simp only [hb]
+    | ok a =>
+      simp only [hb]
+      obtain ⟨b, off, bl⟩ := a
+      cases t with
+      | int sz sg =>
+        dsimp only
+        cases hdec : Cpp.decode (bl.cells.extract off (off + (Ty.int sz sg).size)).toList with
+        | some n => simp [hdec]
+        | none =>
+          simp only [hdec]
+          cases hcs : (bl.cells.extract off (off + (Ty.int sz sg).size)).toList with
+          | nil => simp [hcs]
+          | cons c rest =>
+            cases c with
+            | frag v i n =>
+              by_cases hi : i = 0 <;> by_cases hn : n = 8
+              · subst hi
+                subst hn
+                by_cases hsz : (sz == 8) = true
+                · simp only [hsz, ite_true]
+                  change Eval (Val.int <$> Cpp.Val.toInt v) { w' with scopes := s } =
+                    (match Eval (Val.int <$> Cpp.Val.toInt v) w' with
+                     | (.ok a, w'') => (.ok a, { w'' with scopes := s })
+                     | (.error e, w'') => (.error e, { w'' with scopes := s }))
+                  exact eval_int_toInt_scopes w' s v
+                · simp [hsz]
+              · simp [hi, hn]
+              · simp [hi, hn]
+              · simp [hi, hn]
+            | byte x => simp [hcs]
+            | undef => simp [hcs]
+      | bool =>
+        dsimp only
+        cases hdec : Cpp.decode (bl.cells.extract off (off + Ty.bool.size)).toList <;> simp [hdec]
+      | ptr =>
+        dsimp only
+        cases hcs : (bl.cells.extract off (off + Ty.ptr.size)).toList with
+        | nil => cases hdec : Cpp.decode [] <;> simp [hcs, hdec]
+        | cons c rest =>
+          cases c with
+          | frag v i n =>
+            by_cases hi : i = 0 <;> by_cases hn : n = 8
+            · subst hi
+              subst hn
+              change Eval
+                  (if (rest.length == 7 &&
+                      (rest.zipIdx.all fun x => match x.fst with
+                        | Cell.frag _ j 8 => j == x.snd + 1
+                        | _ => false)) = true then
+                    pure v
+                  else pure Val.undef) { w' with scopes := s } =
+                (match Eval
+                    (if (rest.length == 7 &&
+                        (rest.zipIdx.all fun x => match x.fst with
+                          | Cell.frag _ j 8 => j == x.snd + 1
+                          | _ => false)) = true then
+                      pure v
+                    else pure Val.undef) w' with
+                 | (.ok a, w'') => (.ok a, { w'' with scopes := s })
+                 | (.error e, w'') => (.error e, { w'' with scopes := s }))
+              by_cases hcond :
+                  (rest.length == 7 &&
+                    (rest.zipIdx.all fun x => match x.fst with
+                      | Cell.frag _ j 8 => j == x.snd + 1
+                      | _ => false)) = true <;> simp [hcond, eval_pure]
+            · subst hi
+              simp [hn]
+              cases hdec : Cpp.decode (Cell.frag v 0 n :: rest) <;> simp [hdec, eval_pure]
+            · subst hn
+              simp [hi]
+              cases hdec : Cpp.decode (Cell.frag v i 8 :: rest) <;> simp [hdec, eval_pure]
+            · simp [hi, hn]
+              cases hdec : Cpp.decode (Cell.frag v i n :: rest) <;> simp [hdec, eval_pure]
+          | byte x =>
+            cases hdec : Cpp.decode (Cell.byte x :: rest) <;> simp [hdec, eval_pure]
+          | undef =>
+            cases hdec : Cpp.decode (Cell.undef :: rest) <;> simp [hdec, eval_pure]
+      | flt sz =>
+        dsimp only
+        cases hcs : (bl.cells.extract off (off + (Ty.flt sz).size)).toList with
+        | nil => simp [hcs, eval_pure]
+        | cons c rest =>
+          cases c with
+          | frag v i n =>
+            by_cases hi : i = 0
+            · subst hi
+              change Eval (pure v) { w' with scopes := s } =
+                (match Eval (pure v) w' with
+                 | (.ok a, w'') => (.ok a, { w'' with scopes := s })
+                 | (.error e, w'') => (.error e, { w'' with scopes := s }))
+              simp [eval_pure]
+            · simp [hi, eval_pure]
+          | byte x => simp [hcs, eval_pure]
+          | undef => simp [hcs, eval_pure]
+      | bytes =>
+        dsimp only
+        simp [eval_pure]
+      | void =>
+        dsimp only
+        simp [eval_pure]
+
 end Diff

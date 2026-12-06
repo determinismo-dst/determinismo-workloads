@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **865 axiom checks** (118 cases, 64 distinct case theorems, 100 general laws).
+Current total: **866 axiom checks** (118 cases, 64 distinct case theorems, 101 general laws).
 
 ## Driver and session
 
@@ -71,8 +71,8 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
 
 - the translated operations and the `value-diff` comparison over 168,420 sequences of length
   four and the first 1,000,000 of length five (executable cross-check);
-- `eval_block_scopes`, `eval_map_scopes`, `eval_toInt_scopes`, `eval_toInt_match_scopes`,
-  `eval_int_toInt_scopes` — scope-frame laws for
+- `eval_block_scopes`, `eval_load_scopes`, `eval_map_scopes`, `eval_toInt_scopes`,
+  `eval_toInt_match_scopes`, `eval_int_toInt_scopes` — scope-frame laws for
   `Cpp.block` and `Val.toInt`;
 - `SimFull` (refcount/freed/dtor/event layer) and the generated `Release`-on-freed fault lemmas
   `eval_release_freed_fault`, `simFull_release_fault_of_freed`; live-block Release and

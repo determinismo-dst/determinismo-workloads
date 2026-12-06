@@ -10,6 +10,7 @@ import Diff.Seam
 import Diff.Pending
 import Diff.Reject
 import Diff.ParseWrap
+import Diff.AtExit
 
 /-!
 # Theorems about the translated Value.cpp
@@ -226,6 +227,7 @@ theorem gen_refines_cases :
 #print axioms pw_next_diag_error
 #print axioms pw_after_reset_ok
 #print axioms gen_rejected_value_fails_next_input
+#print axioms gen_c20_undo_leaves_dangling_destructor
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

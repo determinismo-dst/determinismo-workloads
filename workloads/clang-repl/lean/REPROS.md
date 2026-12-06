@@ -71,7 +71,10 @@ struct S { ~S() {} }; S s;
 
 Seen: SIGSEGV, no `(int) 1`. Expected: the REPL survives and prints `(int) 1` (whether the
 destructor runs at undo or is discarded). Control: the same declaration without `%undo` exits 0
-and prints `(int) 1`.
+and prints `(int) 1`. Model: `Diff.gen_c20_undo_leaves_dangling_destructor` runs the generated
+`LLJIT.cpp` `registerAtExitHelper`/`runAtExitsHelper`, the generated `Interpreter::Undo(1)` with
+an executor, and shows the atexit registry still holds the removed destructor (`0x9000`) and the
+generated teardown helper calls it.
 
 - [ ] **C21: a valid `thread_local` input is accepted, then the JIT cannot materialize it**
   `thread_local int t = 1; t` parses and Sema accepts it, but materialization fails with

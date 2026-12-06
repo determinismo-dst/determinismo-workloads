@@ -146,6 +146,11 @@ real clang-repl takes) and `gen_undo_exec_remove_error_keeps_list` (an error fro
 returns before `pop_back`), and `gen_undo_keeps_pending` (a failed input's pending-module marker
 survives `Undo`).
 
+`Diff/AtExit.lean` extends the generated Undo/executor harness with the actual `LLJIT.cpp`
+`registerAtExitHelper`/`runAtExitsHelper`: after `Undo(1)` removes the PTU's module, the
+registration survives and the generated teardown helper calls the removed destructor (`0x9000`);
+`gen_c20_undo_leaves_dangling_destructor` is C20's generated proof.
+
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`
 (`parse_error_registers_no_ptu`), with the successful control `parse_ok_registers_ptu`.

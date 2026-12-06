@@ -135,7 +135,7 @@ CASES = [
     },
     {
         "name": "undo-global-destructor-crash",
-        "theorem": "ClangRepl.Session.undo_global_destructor",
+        "theorem": "Diff.gen_c20_undo_leaves_dangling_destructor",
         "doc": "Undo pops the PTU and removes its module, but the global object's destructor "
                "registration survives; at interpreter destruction the removed JIT code is called "
                "(SIGSEGV in Interpreter::~Interpreter). A trivial destructor (struct S { int x; }) "

@@ -1349,6 +1349,26 @@ Seen: `Symbols not found` for the `sub_match`/vector helpers, no value, exit 0. 
 `(bool) true`, then `(int) 1`. Control: `std::match_results<...> m; m.empty()` →
 `(bool) true`, `(int) 1`; a function-body temporary → `(bool) true`.
 
+- [ ] **C85: a temporary `recursive_directory_iterator` misses libc++ helpers**
+  With a named path, a top-level temporary `recursive_directory_iterator(p)` is dereferenced.
+  The expression emits the iterator/entry path calls but not the inline libc++ iterator/string
+  definitions; the JIT reports `Symbols not found` for
+  `recursive_directory_iterator::~recursive_directory_iterator`, `directory_entry::path`, and
+  related helpers, and the `(bool) true` line is lost. A named iterator and the same expression
+  inside a function body work, as does a range-for. Native clang++/libc++ returns true. This is
+  the C77/C83/C84 temporary-helper family for the recursive iterator.
+
+```
+#include <filesystem>
+std::filesystem::path p("/tmp");
+(*std::filesystem::recursive_directory_iterator(p)).path().string().size() != 0
+1
+```
+
+Seen: `Symbols not found` for the recursive iterator/path helpers, no value, exit 0. Expected:
+`(bool) true`, then `(int) 1`. Control: `recursive_directory_iterator it(p); (*it).path()...`
+→ `(bool) true`, `(int) 1`; a function-body dereference also works.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

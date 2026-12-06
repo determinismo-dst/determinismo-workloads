@@ -1455,6 +1455,31 @@ CASES = [
         "expected": "`(bool) true`, then `(int) 1`",
     },
     {
+        "name": "recursive-iterator-temp-missing-helpers",
+        "theorem": "ClangRepl.RecursiveIteratorTemp.temp_iterator_missing",
+        "doc": "With a named path, a top-level temporary "
+               "`recursive_directory_iterator(p)` is dereferenced. The expression emits the "
+               "iterator/entry path calls but not the inline libc++ iterator/string definitions; "
+               "the JIT reports Symbols not found for "
+               "`recursive_directory_iterator::~recursive_directory_iterator`, "
+               "`directory_entry::path`, and related helpers, and the `(bool) true` line is "
+               "lost. A named iterator and the same expression inside a function body work, as "
+               "does a range-for. Native clang++/libc++ returns true. This is the "
+               "C77/C83/C84 temporary-helper family for the recursive iterator.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <filesystem>", 'std::filesystem::path p("/tmp");',
+                  "(*std::filesystem::recursive_directory_iterator(p)).path().string().size() != 0",
+                  "1"],
+        "control": ["#include <filesystem>", 'std::filesystem::path p("/tmp");',
+                    "std::filesystem::recursive_directory_iterator it(p);",
+                    "(*it).path().string().size() != 0", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(bool) true", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(bool) true", "(int) 1"],
+        "expected": "`(bool) true`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

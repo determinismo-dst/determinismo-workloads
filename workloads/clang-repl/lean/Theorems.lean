@@ -523,3 +523,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.ErrnoState.stored_42
 #print axioms ClangRepl.ErrnoState.function_42
 #print axioms ClangRepl.ErrnoState.errno_line_action
+#print axioms ClangRepl.FileStatusTemp.temp_status_missing
+#print axioms ClangRepl.FileStatusTemp.named_status_ok
+#print axioms ClangRepl.FileStatusTemp.function_body_ok
+#print axioms ClangRepl.FileStatusTemp.temp_entry_missing
+#print axioms ClangRepl.FileStatusTemp.named_entry_ok
+#print axioms ClangRepl.FileStatusTemp.temp_differs
+#print axioms ClangRepl.FileStatusTemp.native_ok
+#print axioms ClangRepl.FileStatusTemp.status_line_action

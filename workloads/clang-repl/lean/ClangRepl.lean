@@ -44,3 +44,4 @@ import ClangRepl.DeprecatedContext
 import ClangRepl.CtorPriority
 import ClangRepl.DlerrorState
 import ClangRepl.ErrnoState
+import ClangRepl.FileStatusTemp

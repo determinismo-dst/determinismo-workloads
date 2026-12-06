@@ -1139,6 +1139,30 @@ CASES = [
         "expected": "`(int) 42`, then `(int) 1`",
     },
     {
+        "name": "file-status-temp-missing-dtor",
+        "theorem": "ClangRepl.FileStatusTemp.temp_status_missing",
+        "doc": "With a named path (so C50's path temporary is not involved), `status(p)` returns "
+               "a file_status temporary. The expression emits its complete-object destructor "
+               "call but not the destructor definition, so the JIT reports Symbols not found "
+               "for `__ZNSt3__14__fs10filesystem11file_statusD1B8ne180100Ev` and the `(bool) "
+               "true` line is lost. A named `file_status st = status(p); st.type()` and the same "
+               "expression inside a function body work. A temporary "
+               "`directory_entry(p).exists()` misses `directory_entry::~directory_entry`; a named "
+               "entry works. Native clang++/libc++ returns true.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <filesystem>", 'std::filesystem::path p("/tmp");',
+                  "std::filesystem::status(p).type() == std::filesystem::file_type::directory",
+                  "1"],
+        "control": ["#include <filesystem>", 'std::filesystem::path p("/tmp");',
+                    "std::filesystem::file_status st = std::filesystem::status(p);",
+                    "st.type() == std::filesystem::file_type::directory", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] == ["(bool) true", "(int) 1"]
+                    and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(bool) true", "(int) 1"],
+        "expected": "`(bool) true`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

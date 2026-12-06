@@ -1052,6 +1052,30 @@ Seen: `(int) 2`, then `(int) 1`. Expected: `(int) 42`, then `(int) 1`. Control:
 `errno = 42; errno` on one input → `(int) 42`, `(int) 1`; a function that sets `errno` and
 returns it in the same call also returns 42. Native reads 42.
 
+- [ ] **C71: a top-level `file_status` temporary misses its destructor symbol**
+  With a named path (so C50's path temporary is not involved), `status(p)` returns a
+  `file_status` temporary. The expression emits its complete-object destructor call but not the
+  destructor definition, so the JIT reports `Symbols not found: [
+  __ZNSt3__14__fs10filesystem11file_statusD1B8ne180100Ev ]` and the `(bool) true` line is lost.
+  A named `file_status st = status(p); st.type()` and the same expression inside a function body
+  work. A temporary `directory_entry(p).exists()` misses
+  `directory_entry::~directory_entry`; a named entry works. `status(p)` alone prints an address
+  but reports the `D2` destructor missing. This is the C43/C50 temporary-helper family for the
+  filesystem status and entry classes.
+
+```
+#include <filesystem>
+std::filesystem::path p("/tmp");
+std::filesystem::status(p).type() == std::filesystem::file_type::directory
+1
+```
+
+Seen: `JIT session error: Symbols not found: [
+__ZNSt3__14__fs10filesystem11file_statusD1B8ne180100Ev ]`, no `(bool) true`, exit 0. Expected:
+`(bool) true`, then `(int) 1`. Control: `std::filesystem::file_status st =
+std::filesystem::status(p); st.type() == ...` → `(bool) true`, `(int) 1`; a function-body
+`status(p).type()` also works. Native clang++/libc++ returns true.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -1751,6 +1751,25 @@ recursion from `getMangledName`. Expected: `(long) 1`, then `(int) 1`. Control:
 `std::shared_ptr<int> sp(new int(3), [](int* p){ delete p; }); sp.use_count()` →
 `(long) 1`, `(int) 1`; a function-body temporary → `(int) 1`.
 
+- [ ] **C104: a scalar `char` value is printed unescaped**
+  The value printer writes the raw byte between single quotes
+  (`InterpreterValuePrinter.cpp:267-278`), so a newline becomes a literal newline inside the
+  quotes and the value line is split: `(char) '` then `'`. A quote prints `(char) '''`, a
+  backslash prints `(char) '\'`, NUL and non-ASCII bytes are emitted raw, and only printable
+  characters like `'A'` look right. C++ character literals require escapes (`'\n'`, `'\''`,
+  `'\\'`, `'\0'`, `'\xNN'`).
+
+```
+char c = 10;
+c
+1
+```
+
+Seen: the value line is a literal newline inside the quotes (`(char) '`, newline, `'`), then
+`(int) 1`. Expected: `(char) '\n'` (backslash and n), then `(int) 1`. Control:
+`char c = 65; c` → `(char) 'A'`, `(int) 1`. Also seen: `char c = 39` → `(char) '''`;
+`char c = 92` → `(char) '\'`; `char c = 0` and `unsigned char c = 200` emit raw bytes.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

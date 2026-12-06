@@ -1874,6 +1874,25 @@ CASES = [
         "expected": "`(long) 1`, then `(int) 1`",
     },
     {
+        "name": "char-value-unescaped",
+        "theorem": "ClangRepl.CharPrint.newline_not_escaped",
+        "doc": "The value printer writes a scalar char's raw byte between single quotes "
+               "(`InterpreterValuePrinter.cpp:267-278`), so a newline becomes a literal newline "
+               "inside the quotes and the value line is split: `(char) '` then `'`. A quote "
+               "prints `(char) '''`, a backslash prints `(char) '\\'`, NUL and non-ASCII bytes "
+               "are emitted raw, and only printable characters like `'A'` look right. C++ "
+               "character literals require escapes (`'\\n'`, `'\\''`, `'\\\\'`, `'\\0'`, "
+               "`'\\xNN'`); the printable control prints `(char) 'A'`.",
+        "lines": ["char c = 10;", "c", "1"],
+        "control": ["char c = 65;", "c", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(char) '\\n'", "(int) 1"],
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(char) 'A'", "(int) 1"],
+        "expected": "`(char) '\\n'` (backslash and n, not a literal newline), then "
+                    "`(int) 1`; the printable control prints `(char) 'A'`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

@@ -748,3 +748,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.CustomDeleterMangler.temp_differs
 #print axioms ClangRepl.CustomDeleterMangler.native_ok
 #print axioms ClangRepl.CustomDeleterMangler.call_line_action
+#print axioms ClangRepl.CharPrint.newline_not_escaped
+#print axioms ClangRepl.CharPrint.newline_differs
+#print axioms ClangRepl.CharPrint.quote_not_escaped
+#print axioms ClangRepl.CharPrint.quote_differs
+#print axioms ClangRepl.CharPrint.backslash_not_escaped
+#print axioms ClangRepl.CharPrint.printable_ok
+#print axioms ClangRepl.CharPrint.char_line_action

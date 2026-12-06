@@ -130,9 +130,12 @@ result is proved equal to the hand post-`%undo` state.
 - `c14_generated_pending_kept`, `c14_generated_undo`: the generated `Undo(1)` pops the `printf`
   unit and leaves the pending marker and the post-undo PTU list exactly as the hand state says.
 
-`Diff/Reduced.lean` translates a reduced copy of the driver loop (`ReducedDriver.cpp`: trim,
-backslash continuation, the `%` commands, `ParseAndExecute`) and proves the blank-line, `%undo`
-and `#define`-continuation behaviors by the kernel (`driver_blank`, `driver_undo`,
-`driver_define_continuation`). The full `main` harness remains in `Diff/Driver.lean` as
-`runScriptFull`, an executable cross-check; kernel reduction over that `main` does not fit in
-memory. No Lean source uses `native_decide`.
+`Diff/ReplLoop.lean` runs the translation of a mechanically extracted function-level slice of
+the actual loop (`ClangRepl.cpp` 373 and 375-422: `std::string Input;` and the interactive loop;
+`cpp2lean/extract-repl-loop.py` copies it, only the function signature is added). The line editor,
+interpreter, and libstdc++ `std::string` operations are explicit external models; `llvm::StringRef`
+is translated from LLVM's headers. It proves the blank-line, `%undo`, `#define`-continuation,
+`%help`, bare-`%lib` and bad-`%` behaviors by the kernel (`driver_blank`, `driver_undo`,
+`driver_define_continuation`, `driver_help`, `driver_lib_noarg`, `driver_bad_percent`). The full
+`main` harness remains in `Diff/Driver.lean` as `runScriptFull`, an executable cross-check; kernel
+reduction over that `main` does not fit in memory. No Lean source uses `native_decide`.

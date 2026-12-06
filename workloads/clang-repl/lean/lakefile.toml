@@ -22,6 +22,9 @@ name = "Cpp"
 name = "Gen"
 
 [[lean_lib]]
+name = "GenReplLoop"
+
+[[lean_lib]]
 name = "GenJITLink"
 
 [[lean_lib]]
@@ -29,9 +32,6 @@ name = "GenJITCore"
 
 [[lean_lib]]
 name = "GenJIT"
-
-[[lean_lib]]
-name = "GenReduced"
 
 [[lean_lib]]
 name = "Diff"

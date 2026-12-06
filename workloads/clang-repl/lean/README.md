@@ -148,21 +148,24 @@ survives `Undo`).
 `c14_hand_pending_kept` / `c14_hand_pending_still_A`, and `c14_generated_pending_kept` /
 `c14_generated_undo`. C13 and C14 therefore hold about `Gen`, not only the hand replica.
 
-`Diff/Reduced.lean` translates `ReducedDriver.cpp`, a reduced copy of the same loop (trim,
-backslash continuation, `%` commands, `ParseAndExecute`) on char buffers, and proves by the kernel:
+`Diff/ReplLoop.lean` runs the translation of `cpp2lean/slices/ReplLoopSlice.cpp`, which is
+extracted mechanically from the actual `ClangRepl.cpp` lines 373-422 (the `std::string Input;`
+declaration and the interactive loop). The line editor, interpreter, and libstdc++
+`std::string`/`std::optional` operations are explicit external models; `llvm::StringRef` is
+translated from LLVM's headers. It proves by the kernel:
 
 - `driver_blank`: a blank line becomes `ParseAndExecute("")`;
 - `driver_undo`: `%undo` becomes `Interpreter::Undo(1)`;
 - `driver_define_continuation`: `#define TWO \` and the next line become one input,
   `#define TWO \n2`.
 
-It also proves `reduced_help`, `reduced_lib_noarg` and `reduced_bad_percent`, and
-`reduced_refines_blank` / `reduced_refines_undo` / `reduced_refines_define`: the reduced driver's
-log maps back to exactly `ClangRepl.actions` for the three scripts.
+It also proves `driver_help`, `driver_lib_noarg` and `driver_bad_percent`, and
+`driver_refines_blank` / `driver_refines_undo` / `driver_refines_define`: the actual loop's log
+maps back to exactly `ClangRepl.actions` for the three scripts.
 
 `Diff/Driver.lean` still runs the full translated `Gen.«main(int, const char **)»` on a line
 script as `runScriptFull`, an executable cross-check; it is not used by a proof. Kernel reduction
-over that `main` does not fit in memory, which is why the reduced translation carries the three
+over that `main` does not fit in memory, which is why the function-level slice carries the
 theorems. No `native_decide` is used anywhere in the Lean sources.
 
 ## Running it

@@ -94,13 +94,17 @@ handled for the constant families the REPL reaches (`std::integral_constant`'s v
 `npos` constants, in `CONST_INIT`); a general constant evaluator for every header `static
 constexpr` is the next step.
 
-## The reduced driver
+## The driver loop slice
 
-`reduced/ReducedDriver.cpp` is a reduced copy of `ClangRepl.cpp`'s line loop (trim, backslash
-continuation, `%` commands, `ParseAndExecute`) on char buffers, with the line editor and
-interpreter external. `gen.py --namespace ReducedGen` translates it into `../lean/GenReduced`, so
-`Diff/Reduced.lean` can prove the driver's action sequence by the kernel without reducing the
-whole translated `main`.
+`extract-repl-loop.py` copies the actual `ClangRepl.cpp` driver loop (lines 373 and 375-422: the
+`std::string Input;` declaration and the interactive `while (std::optional<std::string> Line =
+LE.readLine())` loop) verbatim into `slices/ReplLoopSlice.cpp`; only the enclosing function
+signature and a `return 0` are added. `extract-repl-loop.sh` translates that slice into
+`../lean/GenReplLoop`. `Diff/ReplLoop.lean` runs the actual loop with explicit external models
+for the line editor, the interpreter, and the libstdc++ `std::string`/`std::optional`
+operations; `llvm::StringRef` itself is translated from LLVM's headers. The full `main` remains
+an executable cross-check in `Diff/Driver.lean`, but its kernel reduction does not fit in
+memory, so the function-level slice carries the driver proofs.
 
 ## The ORC/LLJIT slice (C98)
 

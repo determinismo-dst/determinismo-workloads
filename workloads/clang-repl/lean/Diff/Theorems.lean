@@ -2,7 +2,7 @@ import Diff.Value
 import Diff.ListProps
 import Diff.InterpProps
 import Diff.MoreUndoProps
-import Diff.Reduced
+import Diff.ReplLoop
 import Diff.DriverTheorems
 import Diff.Undo
 import Diff.UndoRefine3
@@ -157,16 +157,16 @@ theorem gen_refines_cases :
 #print axioms gen_effective_2_2
 #print axioms gen_markUserCodeStart_two
 
--- DriverTheorems.lean: the reduced, separately translated driver
+-- DriverTheorems.lean: the actual translated ClangRepl.cpp loop slice
 #print axioms driver_blank
 #print axioms driver_undo
 #print axioms driver_define_continuation
-#print axioms reduced_help
-#print axioms reduced_lib_noarg
-#print axioms reduced_bad_percent
-#print axioms reduced_refines_blank
-#print axioms reduced_refines_undo
-#print axioms reduced_refines_define
+#print axioms driver_help
+#print axioms driver_lib_noarg
+#print axioms driver_bad_percent
+#print axioms driver_refines_blank
+#print axioms driver_refines_undo
+#print axioms driver_refines_define
 
 -- Undo.lean: the translated `Interpreter::Undo` on a real libstdc++ list
 #print axioms gen_undo_empty_error

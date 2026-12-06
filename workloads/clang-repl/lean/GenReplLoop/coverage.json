@@ -1,0 +1,407 @@
+[
+ {
+  "fn": "repl_loop_slice(llvm::LineEditor &, std::unique_ptr<clang::Interpreter> &)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ReplLoopSlice.cpp",
+  "line": 16,
+  "end": 68,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::StringRef(const std::string &)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 103,
+  "end": 104,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::operator=(StringRef &&) [implicit]",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 56,
+  "end": 56,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::trim(StringRef)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 856,
+  "end": 858,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::StringRef(const char *)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 94,
+  "end": 95,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::ends_with(StringRef)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 270,
+  "end": 274,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::operator+=(std::string &, StringRef)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 941,
+  "end": 943,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::drop_back(size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 642,
+  "end": 645,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::starts_with(char)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 262,
+  "end": 264,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::StringRef(const StringRef &) [implicit]",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 56,
+  "end": 56,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::Error::~Error()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 232,
+  "end": 235,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::Error::operator bool()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 240,
+  "end": 243,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::Error::Error(Error &&)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 196,
+  "end": 199,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::Twine::Twine(const char *)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h",
+  "line": 257,
+  "end": 266,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::raw_ostream::operator<<(const char *)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/raw_ostream.h",
+  "line": 254,
+  "end": 259,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::make_error(const char (&)[56], class std::error_code &&)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 340,
+  "end": 342,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::make_error(class llvm::formatv_object<class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> &> > > &&, class std::error_code &&)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 340,
+  "end": 342,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::formatv(const char *, class std::basic_string<char> &)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h",
+  "line": 254,
+  "end": 256,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::rtrim(StringRef)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 844,
+  "end": 846,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::ltrim(StringRef)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 832,
+  "end": 834,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::StringRef(std::string_view)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 107,
+  "end": 108,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::size()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 144,
+  "end": 144,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::compareMemory(const char *, const char *, size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 76,
+  "end": 80,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::end()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 116,
+  "end": 116,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::data()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 138,
+  "end": 138,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::substr(size_t, size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 597,
+  "end": 601,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::empty()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 141,
+  "end": 141,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::front()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 147,
+  "end": 150,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::Error::assertIsChecked()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 268,
+  "end": 273,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::Error::getPtr()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 275,
+  "end": 283,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::ErrorInfoBase::~ErrorInfoBase()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 46,
+  "end": 46,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::Error::setChecked(_Bool)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 304,
+  "end": 311,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::Error::operator=(Error &&)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 215,
+  "end": 228,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::Twine::Child::Child() [implicit]",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h",
+  "line": 138,
+  "end": 138,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::raw_ostream::operator<<(StringRef)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/raw_ostream.h",
+  "line": 225,
+  "end": 238,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 203,
+  "end": 206,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::formatv(_Bool, const char *, class std::basic_string<char> &)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h",
+  "line": 247,
+  "end": 251,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::drop_front(size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 635,
+  "end": 638,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::StringRef::StringRef(const char *, size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 98,
+  "end": 100,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::Error::setPtr(ErrorInfoBase *)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 285,
+  "end": 294,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::support::detail::FormatFunctor<std::basic_string<char> &>::FormatFunctor(class std::basic_string<char> &)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadicDetails.h",
+  "line": 64,
+  "end": 64,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::formatv_object<std::tuple<llvm::support::detail::FormatFunctor<std::basic_string<char> &>>>::formatv_object(StringRef, class std::tuple<class llvm::support::detail::FormatFunctor<class std::basic_string<char> &> > &&, _Bool)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h",
+  "line": 142,
+  "end": 146,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::formatv_object_base::formatv_object_base(StringRef, ArrayRef<support::detail::FormatFunctorRef>, _Bool)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h",
+  "line": 71,
+  "end": 74,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::ArrayRef<llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>>::ArrayRef(const struct std::array<class llvm::function_ref<void (class llvm::raw_ostream &, class llvm::StringRef)>, 1> &)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ArrayRef.h",
+  "line": 93,
+  "end": 94,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ },
+ {
+  "fn": "llvm::ArrayRef<llvm::function_ref<void (llvm::raw_ostream &, llvm::StringRef)>>::ArrayRef(const ArrayRef<class llvm::function_ref<void (class llvm::raw_ostream &, class llvm::StringRef)> > &) [implicit]",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ArrayRef.h",
+  "line": 40,
+  "end": 40,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "ReplLoopSlice"
+ }
+]

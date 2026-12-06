@@ -399,7 +399,7 @@ CASES = [
     },
     {
         "name": "atomic-print-address",
-        "theorem": "ClangRepl.Print.atomic_prints_address",
+        "theorem": "Diff.gen_value_print_atomic",
         "doc": "`_Atomic int`/`_Atomic long` are scalar atomic types, but ValueDataToString has no "
                "AtomicType case: `_Atomic int a = 1; a` prints `(_Atomic(int)) @0x...` (a stack "
                "address), and an atomic array prints element addresses. Casting to `int` prints "
@@ -513,7 +513,7 @@ CASES = [
     },
     {
         "name": "complex-print-address",
-        "theorem": "ClangRepl.Print.complex_prints_address",
+        "theorem": "Diff.gen_value_print_complex",
         "doc": "In C mode, `_Complex double`/`float`/`long double` are `ComplexType`, not "
                "`BuiltinType`; `ValueDataToString` has no case and falls through to the "
                "object/address branch. `z` prints `(_Complex double) @0x...`; `__real__ z` and "
@@ -530,7 +530,7 @@ CASES = [
     },
     {
         "name": "vector-print-address",
-        "theorem": "ClangRepl.Print.vector_prints_address",
+        "theorem": "Diff.gen_value_print_vector",
         "doc": "A vector is `VectorType`, not `BuiltinType` or `ConstantArrayType`; "
                "`ValueDataToString` falls through to the object/address branch. "
                "`v4si a = {1,2,3,4}; a` prints the long `__attribute__((__vector_size__(4 * "
@@ -1941,7 +1941,7 @@ CASES = [
     },
     {
         "name": "bitint-print-address",
-        "theorem": "ClangRepl.Print.print_bitInt_one",
+        "theorem": "Diff.gen_value_print_bitint",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "
                "object/address branch: `_BitInt(17) x = 1; x` prints `(_BitInt(17)) @0x...` (a stack "
                "address), even for zero; a `_BitInt` array prints element addresses. Casting to "

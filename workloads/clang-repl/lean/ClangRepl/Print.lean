@@ -254,32 +254,6 @@ prints as `"a"`, the `b` hidden. -/
 theorem print_charArray_hides : print "char[4]" (.charArray ['a', '\x00', 'b', '\x00']) = .text "(char[4]) \"a\"\n" := by
   decide
 
-/-- **A scalar `_BitInt(N)` prints as a stack address, not its value** (C25): the printer
-classifies it like an object and emits `@0x...`. Even zero prints an address; a `_BitInt` array
-prints the element addresses. -/
-theorem bitInt_prints_address (a : Nat) :
-    dataToString (.bitInt a) = dataToString (.addr a) := rfl
-
-/-- The exact value line for `_BitInt(17) x = 1; x`. -/
-theorem print_bitInt_one :
-    print "_BitInt(17)" (.bitInt 1) = .text "(_BitInt(17)) @0x1\n" := by
-  decide
-
-/-- The control: casting to `long long` prints the value, so the value itself is fine. -/
-theorem print_bitInt_cast : print "long long" (.int 1) = .text "(long long) 1\n" := by
-  decide
-
-/-- **An `_Atomic(T)` scalar prints as a stack address, not its value** (C33): `AtomicType` is
-not a builtin type and has no printer case, so it falls through to the object/address branch.
-`_Atomic int a = 1; a` prints `(_Atomic(int)) @0x...`; an atomic array prints element addresses. -/
-theorem atomic_prints_address (a : Nat) :
-    dataToString (.atomic a) = dataToString (.addr a) := rfl
-
-/-- The exact shape of an `_Atomic(int)` value line, for an address `a`. -/
-theorem print_atomic (a : Nat) :
-    print "_Atomic(int)" (.atomic a) =
-      .text ("(_Atomic(int)) @0x" ++ String.ofList (Nat.toDigits 16 a) ++ "\n") := rfl
-
 /-- **A scalar `char8_t` aborts the REPL** (C37): kind 457 is absent from the
 `SetValueNoAlloc` switch, like the wide-character kinds in C15. -/
 theorem print_char8_crash : print "char8_t" .char8 = .crash := by
@@ -315,27 +289,5 @@ theorem print_longDouble_inf : print "long double" (.floating .longDouble { nanO
 /-- pretty-print.c: `const char* c_null_str = 0; c_null_str` prints `(const char *) 0`; and
 `int * ptr = (int*)0x123; ptr` prints the address. A `char` pointer to the same address crashes. -/
 theorem print_null_charPtr : print "const char *" (.charPtr none) = .text "(const char *) 0\n" := rfl
-
-/-- **A `_Complex` scalar prints as a stack address, not its value** (C38): `ComplexType` is
-not a builtin type and has no printer case, so it falls through to the object/address branch.
-`__real__`/`__imag__` show the components correctly. -/
-theorem complex_prints_address (a : Nat) :
-    dataToString (.complex a) = dataToString (.addr a) := rfl
-
-/-- The exact shape of a `_Complex double` value line, for an address `a`. -/
-theorem print_complex (a : Nat) :
-    print "_Complex double" (.complex a) =
-      .text ("(_Complex double) @0x" ++ String.ofList (Nat.toDigits 16 a) ++ "\n") := rfl
-
-/-- **A vector value prints as a stack address, not its elements** (C39): `VectorType` is not
-a `BuiltinType` or a constant array, so it falls through to the object/address branch. -/
-theorem vector_prints_address (a : Nat) :
-    dataToString (.vector a) = dataToString (.addr a) := rfl
-
-/-- The exact shape of a vector value line, for a type label `ty` and address `a`. -/
-theorem print_vector (ty : String) (a : Nat) :
-    print ty (.vector a) =
-      .text ((("(" ++ ty ++ ") ") ++ ("@0x" ++ String.ofList (Nat.toDigits 16 a))) ++ "\n") :=
-  rfl
 
 end ClangRepl.Print

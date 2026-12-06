@@ -1,6 +1,9 @@
 import Gen.Run
 import ClangRepl.Print
 
+set_option maxRecDepth 8000
+set_option maxHeartbeats 4000000
+
 /-!
 # The translated value printer
 
@@ -56,6 +59,16 @@ def readStdString (p : Val) : M String := do
   let d ← load p .ptr
   let bs ← readBytes d n.toNat
   pure (String.ofList (bs.map fun b => Char.ofNat b.toNat))
+
+/-- Write a `std::string` object at `p` with the given contents (data at 0, size at 8,
+capacity at 16). -/
+def writeStdString (p : Val) (s : String) : M Unit := do
+  let bytes := s.toUTF8.toList
+  let data ← alloc (bytes.length + 1) "string buffer"
+  writeBytes data bytes
+  store p .ptr data
+  store (← ptrAdd p 8) (.int 8 false) (.int bytes.length)
+  store (← ptrAdd p 16) (.int 8 false) (.int bytes.length)
 
 /-- `std::string::_M_create(size_type &, size_type)`: libstdc++ (basic_string.tcc) allocates the
 requested capacity plus one, writes the capacity back through the reference, and returns the
@@ -152,6 +165,12 @@ def builtinKind : M Int := do
   match (← get).extState.lookup "builtinKind" with
   | some (.int k) => pure k
   | _ => pure 505
+
+/-- Whether the fake type is a builtin. `typeIsBuiltin = 0` selects the object/address fallback. -/
+def typeIsBuiltin : M Bool := do
+  match (← get).extState.lookup "typeIsBuiltin" with
+  | some (.int 0) => pure false
+  | _ => pure true
 
 /-- The `std::string` a `raw_string_ostream` writes into: the pointer at offset 48. -/
 def streamString (this : Val) : M Val := do load (← ptrAdd this 48) .ptr
@@ -266,7 +285,8 @@ def printExt (call : String → List Val → M Val) (name : String) (args : List
       store sret .ptr (← load q .ptr); pure sret
   | "_ZNK5clang8QualType14getAsOpaquePtrEv", [q] => load q .ptr
   | "_ZNK5clang8QualTypeptEv", [q] => load q .ptr
-  | "_ZNK5clang4Type5getAsINS_11BuiltinTypeEEEPKT_v", [t] => pure t
+  | "_ZNK5clang4Type5getAsINS_11BuiltinTypeEEEPKT_v", [t] => do
+      if (← typeIsBuiltin) then pure t else pure .null
   -- The type printer is Clang's (`QualTypeToString`); for the int value it says "int".
   | "_ZNK5clang11Interpreter17ValueTypeToStringB5cxx11ERKNS_5ValueE", [_, sret, _] => do
       let name := match (← get).extState.lookup "typeName" with
@@ -286,14 +306,22 @@ def printExt (call : String → List Val → M Val) (name : String) (args : List
   | "_ZNK4llvm9StringRef21ends_with_insensitiveES0_", [this, suffix] =>
       endsWithInsensitive this suffix
   | "_ZNK5clang4Type10isVoidTypeEv", _ => pure (.int 0)
-  | "_ZNK5clang4Type13isBuiltinTypeEv", _ => pure (.int 1)
+  | "_ZNK5clang4Type13isBuiltinTypeEv", _ => do
+      pure (.int (if (← typeIsBuiltin) then 1 else 0))
   | "_ZNK5clang11BuiltinType7getKindEv", _ => pure (.int (← builtinKind))
   | "_ZNK5clang4Type13isPointerTypeEv", _ => pure (.int 0)
   | "_ZNK5clang4Type19isMemberPointerTypeEv", _ => pure (.int 0)
   | "_ZNK5clang4Type14isFunctionTypeEv", _ => pure (.int 0)
   | "_ZNK5clang4Type14isEnumeralTypeEv", _ => pure (.int 0)
   | "_ZNK5clang4Type13isNullPtrTypeEv", _ => do
-      pure (.int (if (← builtinKind) == 505 then 1 else 0))
+      pure (.int (if (← typeIsBuiltin) && (← builtinKind) == 505 then 1 else 0))
+  | "_ZNK5clang5Value6getPtrEv", [v] => load (← ptrAdd v 16) .ptr
+  | "_ZN4llvm11raw_ostreamlsEPKv", [this, p] => do
+      let s := match p with
+        | .ptr _ o => "0x" ++ String.ofList (Nat.toDigits 16 o.toNat)
+        | _ => "0x0"
+      streamAppendString this s
+      pure this
   | "__builtin_strlen", [p] => do let s ← readCString p; pure (.int s.length)
   | "strlen", [p] => do let s ← readCString p; pure (.int s.length)
   | "__builtin_memcpy", [d, s, n] => memcpy d s (← n.toInt).toNat; pure d
@@ -355,6 +383,28 @@ dozen calls. -/
 def printFuel : Nat := 4000
 
 def printCall (f : Fn) (args : List Val) : M Val := run printExt printFuel f args
+
+/-- A dispatcher for the non-builtin printer: the generated `Value::print`/`printData`/
+`ValueDataToString` bodies run, while the one library call that needs heap-grown `std::string`
+concatenation (`std::operator+(const char *, string &&)`) is modeled directly. This is an
+external-library stub; the clang-repl function bodies remain generated. -/
+def addrCall : Nat → Fn → List Val → M Val
+  | 0, _, _ => throw .fuel
+  | n + 1, .c9 .«std::operator+(const char *, basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &&)»,
+      [sret, a, b] => do
+    let sa ← readCString a
+    let sb ← readStdString b
+    writeStdString sret (sa ++ sb)
+    pure sret
+  | _ + 1, .c9 .«std::operator+(const char *, basic_string<char, struct std::char_traits<char>, class std::allocator<char> > &&)», _ =>
+    fault "operator+ arguments"
+  | n + 1, .c21 .«clang::Interpreter::ValueDataToString(const Value &)», args =>
+    Gen.«clang::Interpreter::ValueDataToString(const Value &)» (addrCall n) n args
+  | n + 1, .c24 .«clang::Value::printData(llvm::raw_ostream &)», args =>
+    Gen.«clang::Value::printData(llvm::raw_ostream &)» (addrCall n) n args
+  | n + 1, .ext "_ZNK5clang11Interpreter17ValueDataToStringB5cxx11ERKNS_5ValueE", args =>
+    Gen.«clang::Interpreter::ValueDataToString(const Value &)» (addrCall n) n args
+  | n + 1, f, args => Gen.run printExt n f args
 
 /-- `CharPtrToString(const char *)`'s mangled name is internal to the file; the generated `Fn`
 constructor is the direct way in. -/
@@ -452,6 +502,16 @@ def mkCharValue (c : Int) : M Val := do
   store (← ptrAdd v 32) (.int 4 false) (.int 17)
   pure v
 
+/-- A `Value` holding a pointer (the object/address fallback path). -/
+def mkPtrValue (p : Val) : M Val := do
+  let v ← alloc 48 "Value"
+  memset v 0 48
+  store (← ptrAdd v 0) .ptr (.ptr 0 99)
+  store (← ptrAdd v 8) .ptr (.ptr 0 0x1234)
+  store (← ptrAdd v 16) .ptr p
+  store (← ptrAdd v 32) (.int 4 false) (.int 17)
+  pure v
+
 /-- Run the translated `ValueDataToString` with the fake type's kind set to `kind`. -/
 def genValueDataWith (kind : Int) (mk : M Val) : Option String :=
   let go : M String := do
@@ -545,6 +605,45 @@ def genValuePrintChar : Option String :=
 emits the raw newline, and the external type printer contributes `(char) `. -/
 theorem gen_value_print_char :
     genValuePrintChar = some "(char) '\n'\n" := by
+  decide +kernel
+
+/-- Run the translated `Value::print` on a non-builtin pointer value, with the external type
+printer returning `typeName`. This is the shared object/address fallback of C25/C33/C38/C39. -/
+def genValuePrintAddress (typeName : String) : Option String :=
+  let go : M String := do
+    let v ← mkPtrValue (.ptr 0 99)
+    let outStr ← alloc 32 "out string"
+    let _ ← printCall Fn.«std::basic_string<char>::basic_string()» [outStr]
+    let ss ← alloc 56 "raw_string_ostream"
+    let _ ← printCall Fn.«llvm::raw_string_ostream::raw_string_ostream(std::string &)» [ss, outStr]
+    let _ ← Gen.«clang::Value::print(llvm::raw_ostream &)» (addrCall 4000) 4000 [v, ss]
+    readStdString outStr
+  match ((go.run).run { ({} : World) with extState :=
+      [("typeIsBuiltin", .int 0), ("builtinKind", .int 469),
+       ("typeName", .fn typeName)] }).1 with
+  | .ok s => some s
+  | .error (.fault m) => some s!"fault: {m}"
+  | .error _ => some "stopped"
+
+/-- The generated object/address fallback for `_Atomic(int)` (C33). -/
+theorem gen_value_print_atomic :
+    genValuePrintAddress "_Atomic(int)" = some "(_Atomic(int)) @0x63\n" := by
+  decide +kernel
+
+/-- The generated object/address fallback for `_BitInt(17)` (C25). -/
+theorem gen_value_print_bitint :
+    genValuePrintAddress "_BitInt(17)" = some "(_BitInt(17)) @0x63\n" := by
+  decide +kernel
+
+/-- The generated object/address fallback for `_Complex double` (C38). -/
+theorem gen_value_print_complex :
+    genValuePrintAddress "_Complex double" = some "(_Complex double) @0x63\n" := by
+  decide +kernel
+
+/-- The generated object/address fallback for a vector type (C39). The exact type text is the
+external `ValueTypeToString` model; the value path is generated. -/
+theorem gen_value_print_vector :
+    genValuePrintAddress "v4si" = some "(v4si) @0x63\n" := by
   decide +kernel
 
 /-- `Interpreter::getEffectivePTUSize` on a zeroed `Interpreter`: the PTU list is empty and

@@ -44,7 +44,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 726 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 722 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -81,6 +81,10 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
   newline between quotes; `gen_value_print_char` is the full translated `Value::print` line,
   `(char) '\n'\n` (C104). The earlier hand `CharPrint` model was removed in favor of these
   generated theorems;
+- `gen_value_print_atomic`, `gen_value_print_bitint`, `gen_value_print_complex`,
+  `gen_value_print_vector`: the generated object/address fallback (C25/C33/C38/C39); the hand
+  `*_prints_address`/`print_atomic`/`print_complex`/`print_vector`/`print_bitInt_one` theorems
+  were removed;
 - `gen_valueData_nullptr`: `ValueDataToString` on a `std::nullptr_t` returns
   `{ error: unknown builtin type '505 '}`: the builtin switch runs before the `nullptr` branch,
   as C7 predicts;

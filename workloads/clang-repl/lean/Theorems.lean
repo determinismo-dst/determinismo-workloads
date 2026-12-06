@@ -224,9 +224,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.erase_unhook_sem_live
 #print axioms Diff.lastOr_mem_or
 #print axioms Diff.erase_sem
-#print axioms ClangRepl.Print.print_bitInt_one
 #print axioms ClangRepl.Print.print_bitInt_cast
-#print axioms ClangRepl.Print.bitInt_prints_address
 #print axioms ClangRepl.RuntimeProps.c24_undo_keeps_code
 #print axioms ClangRepl.RuntimeProps.c24_reuse_garbage
 #print axioms ClangRepl.RuntimeProps.c24_reuse_crash
@@ -285,8 +283,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Consteval.constant_materializes
 #print axioms ClangRepl.Consteval.topLevelStmt_symbol_error
 #print axioms ClangRepl.Consteval.call_line_action
-#print axioms ClangRepl.Print.atomic_prints_address
-#print axioms ClangRepl.Print.print_atomic
 #print axioms ClangRepl.LambdaCapture.top_dynamic_zero
 #print axioms ClangRepl.LambdaCapture.top_const_two
 #print axioms ClangRepl.LambdaCapture.top_const_five
@@ -319,10 +315,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Consteval.template_call_symbol_error
 #print axioms ClangRepl.Print.print_char8_crash
 #print axioms ClangRepl.Print.print_char8_array
-#print axioms ClangRepl.Print.complex_prints_address
-#print axioms ClangRepl.Print.print_complex
-#print axioms ClangRepl.Print.vector_prints_address
-#print axioms ClangRepl.Print.print_vector
 #print axioms ClangRepl.TargetClones.feature_clone_duplicate
 #print axioms ClangRepl.TargetClones.default_clone_ok
 #print axioms ClangRepl.TargetClones.plain_ok
@@ -770,3 +762,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_charPtr_bad_fault
 #print axioms Diff.gen_valueData_nullptr
 #print axioms Diff.gen_value_print_char
+#print axioms Diff.gen_value_print_atomic
+#print axioms Diff.gen_value_print_bitint
+#print axioms Diff.gen_value_print_complex
+#print axioms Diff.gen_value_print_vector

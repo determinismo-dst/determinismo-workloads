@@ -160,6 +160,8 @@ x
 
 Seen: `(_BitInt(17)) @0x16d9e6170`, then `(int) 1`. Expected: `(_BitInt(17)) 1`, then
 `(int) 1`. Control: `(long long)x` → `(long long) 1`, then `(int) 1`.
+The generated fallback is proved by `Diff.gen_value_print_bitint`; the hand
+`bitInt_prints_address`/`print_bitInt_one` theorems were removed.
 
 - [ ] **C26: an unclosed `{` at the end of an input hangs the REPL forever**
   In incremental mode an input ends with `tok::annot_repl_input_end`, not `tok::eof`
@@ -332,6 +334,8 @@ a
 
 Seen: `(_Atomic(int)) @0x16dc02130`, then `(int) 1`. Expected: `(_Atomic(int)) 1`, then
 `(int) 1`. Control: `(int)a` → `(int) 1`, then `(int) 1`.
+The generated fallback is proved by `Diff.gen_value_print_atomic`; the hand
+`atomic_prints_address`/`print_atomic` theorems were removed.
 
 - [ ] **C34: a direct top-level call to a lambda with a dynamic by-value init-capture reads zero**
   The closure is initialized correctly: calling the same `l()` through a function returns 2,
@@ -425,7 +429,8 @@ z
 Seen: `(_Complex double) @0x16cfd2130`, then `(int) 1`. Expected: a numeric `_Complex` value,
 then `(int) 1`. Control: `__real__ z` → `(double) 1.0`, then `(int) 1`. `_Complex float` and
 `_Complex long double` print addresses too; `_Complex double a[2]` prints
-`{ @0x..., @0x... }`.
+`{ @0x..., @0x... }`. The generated fallback is proved by `Diff.gen_value_print_complex`; the
+hand `complex_prints_address`/`print_complex` theorems were removed.
 
 - [ ] **C39: vector values print as addresses, not elements**
   A vector is `VectorType`, not `BuiltinType` or `ConstantArrayType`; `ValueDataToString` has
@@ -444,7 +449,9 @@ a
 
 Seen: `(__attribute__((__vector_size__(4 * sizeof(int)))) int) @0x16fd16150`, then `(int) 1`.
 Expected: a vector value line, then `(int) 1`. Control: `a[0]` → `(int) 1`, `a[3]` → `(int) 4`,
-then `(int) 1`.
+then `(int) 1`. The generated fallback is proved by `Diff.gen_value_print_vector` (the exact
+type text is the external `ValueTypeToString` model, so the proof uses the `v4si` label); the
+hand `vector_prints_address`/`print_vector` theorems were removed.
 
 - [ ] **C40: a `target_clones` feature clone is re-emitted, duplicate symbol**
   `target_clones` generates a default clone, a feature clone, an ifunc resolver, and dispatch

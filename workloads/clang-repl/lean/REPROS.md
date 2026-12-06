@@ -992,6 +992,10 @@ f()
 Seen: `(int) 1`, `(int) 1`, `(int) 1`, `(int) 1`, exit 0. Expected: `(int) 1`, `(int) 2`,
 `(int) 3`, then `(int) 1`. Control: `inline int f(){ static int n = 0; return ++n; }` →
 `(int) 1`, `(int) 2`, `(int) 3`, `(int) 1`.
+Model: `Diff.gen_static_internal_linkage` runs the reduced generated linkage branch: an internal
+declaration maps to `InternalLinkage`, so each PTU's module emits its own copy; external linkage
+maps to `ExternalLinkage`.
+
 
 - [ ] **C64: a C tentative definition and a later initialized definition are two objects**
   In C, `int x;` is a tentative definition; a later `int x = 5;` in the same translation unit is

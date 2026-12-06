@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 737 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 738 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -242,6 +242,10 @@ faults, matching the real `GenModule+172` crash for invalid `ifunc` and weak ali
 `gen_tentative_definition_emitted_per_ptu` (C64) runs the reduced generated
 `EmitTentativeDefinition` branch: a fresh PTU module emits its zero-initialized tentative
 definition, an existing definition stops it, and an unreferenced one is deferred.
+
+`gen_static_internal_linkage` (C63) runs the reduced generated linkage branch: an internal
+declaration maps to `InternalLinkage` (a fresh copy in each PTU's module), while an external one
+maps to `ExternalLinkage`.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

@@ -988,7 +988,7 @@ CASES = [
     },
     {
         "name": "static-function-state-resets",
-        "theorem": "ClangRepl.StaticIdentity.static_counter_resets",
+        "theorem": "Diff.gen_static_internal_linkage",
         "doc": "`f` has internal linkage, so each later PTU emits its own copy instead of "
                "referring to the one entity. The static local resets: three calls print 1, 1, 1 "
                "instead of 1, 2, 3. `auto p = &f;` then `p == &f` is false, and a write to "

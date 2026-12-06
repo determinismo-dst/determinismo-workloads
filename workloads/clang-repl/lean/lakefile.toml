@@ -65,6 +65,9 @@ name = "GenAnonNamespace"
 [[lean_lib]]
 name = "GenTentative"
 
+[[lean_lib]]
+name = "GenStaticLinkage"
+
 
 [[lean_lib]]
 name = "GenJITCore"

@@ -1,0 +1,29 @@
+[
+ {
+  "fn": "determinismo::linkageFor(GVA)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/StaticLinkageSlice.cpp",
+  "line": 16,
+  "end": 20,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "StaticLinkageSlice"
+ },
+ {
+  "fn": "determinismo::staticLinkage()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/StaticLinkageSlice.cpp",
+  "line": 22,
+  "end": 22,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "StaticLinkageSlice"
+ },
+ {
+  "fn": "determinismo::externalLinkage()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/StaticLinkageSlice.cpp",
+  "line": 23,
+  "end": 23,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "StaticLinkageSlice"
+ }
+]

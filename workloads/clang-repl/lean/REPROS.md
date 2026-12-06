@@ -2015,6 +2015,10 @@ x
 
 Seen: `(int) 5`, `(int) 1`, then `init`. Expected: `init` before `(int) 5`. Control: add
 `extern "C" int fflush(void *); fflush(0);` before `x` → `init`, then `(int) 5`, `(int) 1`.
+Model: `Diff.gen_printf_pipe_order` uses the generated `Value::print` line for `(int) 5` with an
+explicit libc stdout buffer: the immediate value line comes before buffered `init`, while
+`fflush` restores execution order.
+
 
 - [ ] **C17: `_Float16`/`__bf16` value lines print nothing at all**
   A scalar value line for `_Float16` (and `__bf16`) produces no output, not even an error; casting

@@ -2017,7 +2017,7 @@ CASES = [
     },
     {
         "name": "printf-output-order-pipe",
-        "theorem": "ClangRepl.RuntimeProps.c18_value_before_buffered_effect",
+        "theorem": "Diff.gen_printf_pipe_order",
         "doc": "Values are printed through llvm::outs() while user printf writes to libc stdout. "
                "On a pipe libc stdout is block-buffered, so program output printed before a value "
                "appears after that value; fflush(stdout) restores execution order. Interactive "

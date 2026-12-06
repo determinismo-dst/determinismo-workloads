@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 744 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 746 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -264,6 +264,10 @@ invalid non-null identifier pointer, the shape seen for the lambda temporary's m
 
 `gen_jit_lookup_clobbers_state` (C69/C70) runs the generated `Interpreter::Execute` once per PTU:
 the next PTU's generated `addModule` step clears `dlerror` and sets `errno` before the read.
+
+`gen_printf_pipe_order` (C18) runs the generated `Value::print` for the `(int) 5` value through an
+explicit libc stdout buffer: the immediate value line comes before buffered `init`, and
+`fflush` restores execution order.
 
 `gen_braced_return_falls_through` (C28 braced control) runs the reduced generated no-function
 return bail: a top-level braced `return` is dropped and the following write runs, while a function

@@ -975,6 +975,24 @@ Seen: `JIT session error: Symbols not found: [ __ZNSt3__15tupleIJ...EED1Ev ]` an
 helpers, no value, exit 0. Expected: `(unsigned long) 2`, then `(int) 1`. Control: the same
 `tuple_cat` inside `int f(){...}` → `(int) 2`, `(int) 1`. Native clang++/libc++ prints 2.
 
+- [ ] **C67: using a deprecated function/variable/method at top level crashes**
+  Sema's deprecation path calls `ShouldDiagnoseAvailabilityInContext`, which asks the enclosing
+  `TopLevelStmtDecl` for its source range; `TopLevelStmtDecl::getSourceRange()` recurses and the
+  process SIGSEGVs before the warning or the value line. A deprecated variable, member function,
+  and function template crash the same way, and `-Wno-deprecated-declarations` does not help. A
+  deprecated *type* (`struct [[deprecated]] S; S s;`) only warns and works, as does a
+  non-deprecated function. Native clang++ warns and returns 7.
+
+```
+[[deprecated]] int f(){ return 7; }
+f()
+1
+```
+
+Seen: SIGSEGV (exit -11; stack in `ShouldDiagnoseAvailabilityInContext` /
+`TopLevelStmtDecl::getSourceRange`), no output. Expected: a deprecation warning, `(int) 7`, then
+`(int) 1`. Control: `int f(){ return 7; } f()` → `(int) 7`, `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

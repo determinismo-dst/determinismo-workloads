@@ -1060,6 +1060,23 @@ CASES = [
         "expected": "`(unsigned long) 2`, then `(int) 1`",
     },
     {
+        "name": "deprecated-function-use-crashes",
+        "theorem": "ClangRepl.DeprecatedContext.deprecated_function_crashes",
+        "doc": "Sema's deprecation path calls ShouldDiagnoseAvailabilityInContext, which asks "
+               "the enclosing TopLevelStmtDecl for its source range; "
+               "TopLevelStmtDecl::getSourceRange() recurses and the process SIGSEGVs before the "
+               "warning or the value line. A deprecated variable, member function, and function "
+               "template crash the same way, and -Wno-deprecated-declarations does not help. A "
+               "deprecated type only warns and works, as does a non-deprecated function. Native "
+               "clang++ warns and returns 7.",
+        "args": STDCXX_ARGS,
+        "lines": ["[[deprecated]] int f(){ return 7; }", "f()", "1"],
+        "control": ["int f(){ return 7; }", "f()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 1" in out,
+        "expected": "a deprecation warning, `(int) 7`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

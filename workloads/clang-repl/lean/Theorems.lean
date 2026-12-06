@@ -491,3 +491,12 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.TupleCatTemp.top_level_differs
 #print axioms ClangRepl.TupleCatTemp.native_ok
 #print axioms ClangRepl.TupleCatTemp.tuple_cat_line_action
+#print axioms ClangRepl.DeprecatedContext.deprecated_function_crashes
+#print axioms ClangRepl.DeprecatedContext.deprecated_variable_crashes
+#print axioms ClangRepl.DeprecatedContext.deprecated_method_crashes
+#print axioms ClangRepl.DeprecatedContext.deprecated_template_crashes
+#print axioms ClangRepl.DeprecatedContext.deprecated_type_ok
+#print axioms ClangRepl.DeprecatedContext.plain_function_ok
+#print axioms ClangRepl.DeprecatedContext.native_ok
+#print axioms ClangRepl.DeprecatedContext.crash_differs
+#print axioms ClangRepl.DeprecatedContext.call_line_action

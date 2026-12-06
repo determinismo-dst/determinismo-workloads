@@ -50,6 +50,9 @@ name = "GenSectionProt"
 [[lean_lib]]
 name = "GenCleanup"
 
+[[lean_lib]]
+name = "GenModuleDecl"
+
 
 [[lean_lib]]
 name = "GenJITCore"

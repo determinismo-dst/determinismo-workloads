@@ -350,7 +350,7 @@ CASES = [
     },
     {
         "name": "module-declaration-rejected-as-include",
-        "theorem": "ClangRepl.ModuleDecl.module_rejected_in_ptu",
+        "theorem": "Diff.gen_module_decl_rejected_in_ptu",
         "doc": "With `-std=c++20`, `export module M;` is rejected as a module declaration from an "
                "`#include`. Every incremental input is entered while the previous lexer is still "
                "current, so `Preprocessor::EnterSourceFileWithLexer` pushes it onto "

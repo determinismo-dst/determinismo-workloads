@@ -1,0 +1,56 @@
+[
+ {
+  "fn": "determinismo::PP::PushIncludeMacroStack()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ModuleDeclSlice.cpp",
+  "line": 11,
+  "end": 11,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ModuleDeclSlice"
+ },
+ {
+  "fn": "determinismo::PP::enter(void *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ModuleDeclSlice.cpp",
+  "line": 13,
+  "end": 19,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ModuleDeclSlice"
+ },
+ {
+  "fn": "determinismo::PP::moduleCheck()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ModuleDeclSlice.cpp",
+  "line": 21,
+  "end": 26,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ModuleDeclSlice"
+ },
+ {
+  "fn": "determinismo::PP::PP() [implicit]",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ModuleDeclSlice.cpp",
+  "line": 5,
+  "end": 5,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "ModuleDeclSlice"
+ },
+ {
+  "fn": "determinismo::incrementalModuleDecl(void *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ModuleDeclSlice.cpp",
+  "line": 29,
+  "end": 34,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ModuleDeclSlice"
+ },
+ {
+  "fn": "determinismo::mainModuleDecl(void *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ModuleDeclSlice.cpp",
+  "line": 36,
+  "end": 40,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ModuleDeclSlice"
+ }
+]

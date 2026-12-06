@@ -303,6 +303,11 @@ With `-Xcc -std=c++20`: seen `input_line_1:1:8: error: module declaration must n
 an #include directive`, then `(int) 1`, exit 0. Expected: the declaration is accepted, then
 `(int) 1`. Native control: `clang++ -std=c++20 -fsyntax-only` on a file containing
 `export module M;` succeeds.
+Model: `Diff.gen_module_decl_rejected_in_ptu` runs the reduced generated include-stack model from
+`PPLexerChange.cpp:109-113` and the `!IncludeMacroStack.empty()` rejection from
+`PPDirectives.cpp:4452-4455`: an incremental entry with a current lexer pushes the stack and is
+rejected, while a real main file is accepted.
+
 
 - [ ] **C31: a module interface spanning PTUs re-emits `__ZGIW1M`**
   After the module declaration, the module purview persists in the shared `Sema`; every later

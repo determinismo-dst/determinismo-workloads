@@ -455,3 +455,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.VirtualRTTI.typeid_duplicate_differs
 #print axioms ClangRepl.VirtualRTTI.typeid_native_ok
 #print axioms ClangRepl.VirtualRTTI.typeid_line_action
+#print axioms ClangRepl.NamespaceRollback.namespace_error_loses
+#print axioms ClangRepl.NamespaceRollback.namespace_ok_keeps
+#print axioms ClangRepl.NamespaceRollback.unrelated_error_keeps
+#print axioms ClangRepl.NamespaceRollback.redeclare_creates_fresh
+#print axioms ClangRepl.NamespaceRollback.native_keeps
+#print axioms ClangRepl.NamespaceRollback.error_differs
+#print axioms ClangRepl.NamespaceRollback.extend_line_action

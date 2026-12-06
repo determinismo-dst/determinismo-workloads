@@ -869,6 +869,29 @@ Seen: `error: In incr_module_4, duplicate definition of symbol '__ZTI1B'`, only 
 `(int) 1`, exit 0. Expected: `(bool) true`, then `(int) 1`. Control:
 `struct B { virtual ~B(){} };` then the same typeid comparison → `(bool) true`, `(int) 1`.
 
+- [ ] **C62: a failed namespace definition removes the earlier namespace**
+  The first input defines `N::x`. A later failed extension of `N` (a parse error, a
+  redefinition, or a semantic error inside the braces) rolls the PTU back and removes the
+  `NamespaceDecl` for `N` from its parent scope, so `N` is no longer declared: `N::x` reports
+  `use of undeclared identifier 'N'` and prints nothing. A later successful
+  `namespace N { int z = 3; }` creates a fresh `N` with only `z`; `N::x` stays gone. A
+  successful extension, a failed unrelated input, a failed expression that mentions `N`, and a
+  failed class redefinition all keep the earlier entity. Native C++ keeps `N::x` after the
+  failed extension.
+
+```
+namespace N { int x = 1; }
+namespace N { int y = ; }
+N::x
+1
+```
+
+Seen: `error: expected expression` for the failed extension, then
+`error: use of undeclared identifier 'N'` for `N::x`, only the final `(int) 1`, exit 0.
+Expected: the extension error, then `(int) 1` for `N::x`, then `(int) 1`. Control:
+`namespace N { int x = 1; } namespace N { int y = 2; } N::x N::y` → `(int) 1`, `(int) 2`,
+`(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -962,6 +962,25 @@ CASES = [
         "expected": "`(bool) true`, then `(int) 1`",
     },
     {
+        "name": "failed-namespace-extension-loses-namespace",
+        "theorem": "ClangRepl.NamespaceRollback.namespace_error_loses",
+        "doc": "A failed extension of an already-defined namespace rolls the PTU back and removes "
+               "the `NamespaceDecl` for `N` from its parent scope, so the earlier `N::x` becomes "
+               "invisible: `N::x` reports `use of undeclared identifier 'N'` and prints nothing. "
+               "A later successful `namespace N { int z = 3; }` creates a fresh N with only z. "
+               "A successful extension, a failed unrelated input, a failed expression mentioning "
+               "N, and a failed class redefinition all keep the earlier entity. Native C++ keeps "
+               "N::x after the failed extension.",
+        "lines": ["namespace N { int x = 1; }", "namespace N { int y = ; }", "N::x", "1"],
+        "control": ["namespace N { int x = 1; }", "namespace N { int y = 2; }",
+                    "N::x", "N::y", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.count("(int) 1") >= 2
+                    and "undeclared identifier 'N'" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.count("(int) 1") >= 2
+                    and "(int) 2" in out,
+        "expected": "the extension error, then `(int) 1` for `N::x` and `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

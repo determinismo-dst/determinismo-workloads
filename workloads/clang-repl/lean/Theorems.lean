@@ -4,6 +4,7 @@ import Diff.Orc
 import Diff.AtExit
 import Diff.ExecuteError
 import Diff.VoidExpr
+import Diff.IfSemi
 import Diff.JitCore
 import Diff.JitLink
 import Diff.JitLinkReal
@@ -763,6 +764,8 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_parseAndExecute_addModule_ok
 #print axioms Diff.gen_visitBuiltin_void_drops_expr
 #print axioms Diff.gen_visitBuiltin_float_keeps_expr
+#print axioms Diff.gen_ifSemi_passes_nonExpr
+#print axioms Diff.gen_ifSemi_semicolon_skips
 #print axioms Diff.gen_cleanup_function_erases
 #print axioms Diff.gen_cleanup_prior_keeps
 #print axioms Diff.gen_function_redef_loses

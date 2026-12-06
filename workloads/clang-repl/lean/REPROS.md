@@ -1727,6 +1727,10 @@ if (1) 2
 Seen: SIGSEGV (exit -11), no stdout; the stack is in `convertExprToValue` from
 `InProcessPrintingASTConsumer::HandleTopLevelDecl`. Expected: a diagnostic and `(int) 1`.
 Control: `if (1) 2;` → `(int) 1`, exit 0.
+Model: `Diff.gen_ifSemi_passes_nonExpr` runs the generated
+`InProcessPrintingASTConsumer::HandleTopLevelDecl` on a semi-missing `TopLevelStmtDecl`
+whose statement is an `IfStmt`; the generated `cast<Expr>` and call reach `convertExprToValue`
+with a non-`Expr`, while `gen_ifSemi_semicolon_skips` shows the semicolon control skipping it.
 
 - [ ] **C100: a valid `#pragma weak alias = target` SIGSEGVs in `GenModule`**
   Native clang++ and clang compile and run `#pragma weak alias = target`, with `alias()`

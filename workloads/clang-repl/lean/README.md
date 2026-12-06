@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 719 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 721 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -175,6 +175,11 @@ boundary; each case's control exercises the named or function-body form.
 `gen_visitBuiltin_void_drops_expr` (C96) runs the generated
 `InterfaceKindVisitor::VisitBuiltinType`: a `void` builtin type returns `NoAlloc` without
 appending the expression to `Args`, while the `float` control appends it.
+
+`gen_ifSemi_passes_nonExpr` (C99) runs the generated
+`InProcessPrintingASTConsumer::HandleTopLevelDecl`: a semi-missing `TopLevelStmtDecl` whose
+statement is an `IfStmt` is cast to `Expr` and passed to `convertExprToValue`, the SIGSEGV point;
+the semicolon control skips the conversion.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

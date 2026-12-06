@@ -1788,7 +1788,7 @@ CASES = [
     },
     {
         "name": "if-expression-body-missing-semicolon-crashes",
-        "theorem": "ClangRepl.IfSemiCrash.if_no_semi_crashes",
+        "theorem": "Diff.gen_ifSemi_passes_nonExpr",
         "doc": "A top-level `if` whose body is an expression and whose final semicolon is "
                "missing (`if (1) 2`) is accepted as an `IfStmt` and marked semi-missing at the "
                "end of the input. `InProcessPrintingASTConsumer::HandleTopLevelDecl` "

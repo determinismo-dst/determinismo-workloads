@@ -1466,6 +1466,27 @@ Seen: `Symbols not found` for optional/string helpers, no value, exit 0. Expecte
 o(std::string("hi")); o.value().size()` → `(unsigned long) 2`, `(int) 1`; a function-body
 temporary → `(int) 2`.
 
+- [ ] **C91: a temporary `tuple<std::string>` misses libc++ tuple helpers**
+  A top-level temporary `std::tuple<std::string>` used for its value-returning
+  `std::get<0>(...).size()` emits its construction/get calls but not the inline libc++ tuple/string
+  helpers; the JIT reports `Symbols not found` and the size line is lost. A named tuple and the
+  same temporary inside a function body work. A temporary `std::array<std::string,1>` fails the
+  same way while named/function-body forms work. Native clang++/libc++ returns 2. This is the
+  C44/C66/C76/C81/C89 temporary-helper family for tuple/array vocabulary types with string
+  payloads.
+
+```
+#include <tuple>
+#include <string>
+std::get<0>(std::tuple<std::string>(std::string("hi"))).size()
+1
+```
+
+Seen: `Symbols not found` for tuple/string helpers, no value, exit 0. Expected:
+`(unsigned long) 2`, then `(int) 1`. Control: `std::tuple<std::string>
+t(std::string("hi")); std::get<0>(t).size()` → `(unsigned long) 2`, `(int) 1`; a function-body
+temporary → `(int) 2`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

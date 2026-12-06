@@ -30,3 +30,4 @@ import ClangRepl.UniquePtrTemp
 import ClangRepl.StdContainerTemp
 import ClangRepl.AnyTemp
 import ClangRepl.ForwardGlobalInit
+import ClangRepl.PragmaPack

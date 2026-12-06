@@ -845,6 +845,25 @@ CASES = [
         "expected": "`(int) 7`, then `(int) 1`",
     },
     {
+        "name": "pragma-pack-werror-rejects",
+        "theorem": "ClangRepl.PragmaPack.line_werror_rejected",
+        "doc": "A standalone `#pragma pack(push,1)` input ends its PTU while the pack stack is "
+               "still pushed, so the preprocessor diagnoses `unterminated '#pragma pack (push, "
+               "...)' at end of file` and `the current #pragma pack alignment value is modified "
+               "in the included file`. With `-Werror` the directive fails, `struct S` is not "
+               "declared, and `sizeof(S)` prints nothing; native clang++ accepts it and gives 5. "
+               "With plain warnings the layout is correct (5) but the diagnostics are spurious. "
+               "A same-line `_Pragma(...)`/struct sequence works under `-Werror`.",
+        "args": STDCXX_ARGS + ["-Xcc", "-Werror"],
+        "lines": ["#pragma pack(push,1)", "struct S { char c; int i; };", "sizeof(S)", "1"],
+        "control": ['_Pragma("pack(push,1)") struct S { char c; int i; }; '
+                    '_Pragma("pack(pop)") sizeof(S)', "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(unsigned long) 5" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(unsigned long) 5" in out
+                    and "(int) 1" in out,
+        "expected": "`(unsigned long) 5`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

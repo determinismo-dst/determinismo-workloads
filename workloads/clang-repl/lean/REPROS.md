@@ -742,6 +742,27 @@ for `$.incr_module_2.__inits.0` and `_a`, no `(int) 7`, exit 0. Expected: `(int)
 pointer `int (*p)() = &f;` defined before a later `f` (no call at init time), and a
 function-local `static` whose initializer calls a later definition (runs on first call).
 
+- [ ] **C56: `#pragma pack(push, ...)` across input lines is rejected under `-Werror`**
+  Each input line is its own PTU, so a standalone `#pragma pack(push,1)` ends with the pack stack
+  still pushed. The preprocessor warns `unterminated '#pragma pack (push, ...)' at end of file`
+  and `the current #pragma pack alignment value is modified in the included file`. With warnings
+  the packing still applies (`(unsigned long) 5`) but the diagnostics repeat; with `-Werror` the
+  directive fails, `struct S` is not declared, and `sizeof(S)` prints nothing. Native clang++
+  with `-Werror` accepts the same sequence and prints 5.
+
+```
+#pragma pack(push,1)
+struct S { char c; int i; };
+sizeof(S)
+1
+```
+
+Seen with `-Werror`: no output, `error: unterminated '#pragma pack (push, ...)' at end of file
+[-Werror,-Wpragma-pack]`, `error: Parsing failed.`, then `use of undeclared identifier 'S'`,
+exit 0. Expected: `(unsigned long) 5`, then `(int) 1`. Control: the same pragma and struct on
+one line, `_Pragma("pack(push,1)") struct S { char c; int i; }; _Pragma("pack(pop)")
+sizeof(S)` → `(unsigned long) 5`, `(int) 1`; `__attribute__((packed))` also gives 5.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

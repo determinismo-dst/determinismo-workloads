@@ -411,3 +411,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.ForwardGlobalInit.pointer_init_ok
 #print axioms ClangRepl.ForwardGlobalInit.lazy_static_ok
 #print axioms ClangRepl.ForwardGlobalInit.use_line_action
+#print axioms ClangRepl.PragmaPack.line_werror_rejected
+#print axioms ClangRepl.PragmaPack.line_warn_packed
+#print axioms ClangRepl.PragmaPack.line_suppressed_packed
+#print axioms ClangRepl.PragmaPack.same_line_ok
+#print axioms ClangRepl.PragmaPack.native_ok
+#print axioms ClangRepl.PragmaPack.werror_changes_result
+#print axioms ClangRepl.PragmaPack.size_line_action

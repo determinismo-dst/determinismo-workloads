@@ -81,6 +81,9 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
   newline between quotes; `gen_value_print_char` is the full translated `Value::print` line,
   `(char) '\n'\n` (C104). The earlier hand `CharPrint` model was removed in favor of these
   generated theorems;
+- `gen_longDouble_integral_format` / `gen_longDouble_tau_format`: the generated long-double
+  `formatFloating` lambda selects `%.1f` (no `L`) for `1.0L`, and `%#.12Lg` (with `L`) for tau;
+  the hand `longDouble_mismatched`/`longDouble_ok` theorems were removed;
 - `gen_value_print_atomic`, `gen_value_print_bitint`, `gen_value_print_complex`,
   `gen_value_print_vector`: the generated object/address fallback (C25/C33/C38/C39); the hand
   `*_prints_address`/`print_atomic`/`print_complex`/`print_vector`/`print_bitInt_one` theorems

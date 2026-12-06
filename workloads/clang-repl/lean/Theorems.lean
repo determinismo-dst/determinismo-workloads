@@ -118,8 +118,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Print.print_int128_crash
 #print axioms ClangRepl.Print.print_wideChar_crash
 #print axioms ClangRepl.Print.print_int
-#print axioms ClangRepl.Print.longDouble_mismatched
-#print axioms ClangRepl.Print.longDouble_ok
 #print axioms ClangRepl.Print.double_ok
 #print axioms ClangRepl.Print.float_ok
 #print axioms ClangRepl.Print.print_longDouble_one
@@ -766,3 +764,5 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_value_print_bitint
 #print axioms Diff.gen_value_print_complex
 #print axioms Diff.gen_value_print_vector
+#print axioms Diff.gen_longDouble_integral_format
+#print axioms Diff.gen_longDouble_tau_format

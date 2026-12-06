@@ -85,14 +85,16 @@ CASES = [
     },
     {
         "name": "long-double-integral",
-        "theorem": "ClangRepl.Print.longDouble_mismatched",
+        "theorem": "Diff.gen_longDouble_integral_format",
         "doc": "pretty-print.c: `long double tau = 6.2831853; tau` prints `(long double) "
                "6.28318530000L`; integral floating values print with `.0` (`1.0`, `2.0` in `darr`).",
         "lines": ["long double one = 1; one"],
         "control": ["long double tau = 6.2831853; tau"],
         "expect": lambda out, err, rc: "(long double) 1.0L" in out,
         "control_expect": lambda out, err, rc: "(long double) 6.28318530000L" in out,
-        "expected": "`(long double) 1.0L`",
+        "expected": "`(long double) 1.0L`; the generated lambda selects `%.1f` without `L` "
+                    "(`Diff.gen_longDouble_integral_format`), the x86_64 C5 bug. The arm64 "
+                    "case remains NOT REPRODUCED because `long double` is binary64.",
     },
     {
         "name": "char-pointer-not-a-string",

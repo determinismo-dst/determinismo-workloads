@@ -269,6 +269,15 @@ def printExt (call : String → List Val → M Val) (name : String) (args : List
   recordExt name
   match name, args with
   | "__builtin_is_constant_evaluated", [] => pure (.int 0)
+  | "__builtin_isnan", [v] => match v with
+      | .flt x => pure (.int (if x.isNaN then 1 else 0))
+      | _ => fault "__builtin_isnan: not a float"
+  | "__builtin_isinf", [v] => match v with
+      | .flt x => pure (.int (if x.isInf then 1 else 0))
+      | _ => fault "__builtin_isinf: not a float"
+  | "__builtin_fabsl", [v] => match v with
+      | .flt x => pure (.flt (if x < 0.0 then -x else x))
+      | _ => fault "__builtin_fabsl: not a float"
   | "__builtin_expect", [v, _] => pure v
   -- Clang's type queries: the fake type is a `BuiltinType`, kind 505 (`std::nullptr_t`), and
   -- every predicate not on the nullptr path answers "no".
@@ -405,6 +414,20 @@ def addrCall : Nat → Fn → List Val → M Val
   | n + 1, .ext "_ZNK5clang11Interpreter17ValueDataToStringB5cxx11ERKNS_5ValueE", args =>
     Gen.«clang::Interpreter::ValueDataToString(const Value &)» (addrCall n) n args
   | n + 1, f, args => Gen.run printExt n f args
+
+/-- The external formatting boundary for the long-double `formatFloating` lambda. `llvm::format`
+records the chosen format string in the fake `format_object`; `operator<<` appends a marker
+`FMT(<format>)`, so the theorem can see the exact conversion the generated branch selected. -/
+def fmtCall (n : Nat) : Fn → List Val → M Val
+  | .c22 .«llvm::format(const char *, const long double &)», [sret, fmt, _] => do
+      store sret .ptr fmt
+      pure sret
+  | .c22 .«llvm::operator<<(raw_ostream &, format_object<long double>)», [os, obj] => do
+      let fmt ← load obj .ptr
+      let s ← readCString fmt
+      streamAppendString os ("FMT(" ++ s ++ ")")
+      pure os
+  | f, args => Gen.run printExt n f args
 
 /-- `CharPtrToString(const char *)`'s mangled name is internal to the file; the generated `Fn`
 constructor is the direct way in. -/
@@ -644,6 +667,31 @@ theorem gen_value_print_complex :
 external `ValueTypeToString` model; the value path is generated. -/
 theorem gen_value_print_vector :
     genValuePrintAddress "v4si" = some "(v4si) @0x63\n" := by
+  decide +kernel
+
+/-- Call the generated long-double `formatFloating` lambda with the external format boundary.
+`suffix` is `'L'` (76) for `long double`. -/
+def genLongDoubleFormat (x : Float) (suffix : Int) : Option String :=
+  let go : M String := do
+    let sret ← alloc 32 "result string"
+    let _ ← Gen.«InterpreterValuePrinter.cpp:clang::Interpreter::ValueDataToString(const Value &)::(lambda)::operator()(long double, char)»
+      (fmtCall 4000) 4000 [.null, sret, .flt x, .int suffix]
+    readStdString sret
+  match ((go.run).run { ({} : World) with extState := [("typeName", .fn "long double")] }).1 with
+  | .ok s => some s
+  | .error (.fault m) => some s!"fault: {m}"
+  | .error _ => some "stopped"
+
+/-- **The generated long-double integral branch selects `%.1f` without the `L` modifier**:
+`1.0L` is integral, so the formatFloating lambda calls `llvm::format("%.1f", Val)`; on x86-64
+this is the C5 ABI mismatch. -/
+theorem gen_longDouble_integral_format :
+    genLongDoubleFormat 1.0 76 = some "FMT(%.1f)L" := by
+  decide +kernel
+
+/-- The non-integral control selects the correct `%#.12Lg` (with `L`). -/
+theorem gen_longDouble_tau_format :
+    genLongDoubleFormat 6.2831853 76 = some "FMT(%#.12Lg)L" := by
   decide +kernel
 
 /-- `Interpreter::getEffectivePTUSize` on a zeroed `Interpreter`: the PTU list is empty and

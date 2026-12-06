@@ -220,21 +220,6 @@ theorem print_wideChar_crash :
 /-- Every other builtin prints on one line. -/
 theorem print_int (n : Int) : print "int" (.int n) = .text ("(int) " ++ toString n ++ "\n") := rfl
 
-/-- **`long double` values that are integral, very small or very large are printed with a `double`
-conversion** (244-247): the `%.1f`, `%#.6g` and `%g` branches have no `L` modifier, but the lambda
-passes its `long double` argument. Only the remaining branch (`%#.12Lg`) is right. -/
-theorem longDouble_mismatched (v : FVal) (h : v.nanOrInf = true ∨ v.integral = true ∨ v.extreme = true) :
-    (formatCall .longDouble v).mismatched = true := by
-  have key : ∀ n i e : Bool, (n = true ∨ i = true ∨ e = true) →
-      (FmtCall.mk (chooseSpec .longDouble n i e) .longDouble).mismatched = true := by decide
-  exact key _ _ _ h
-
-/-- The one `long double` branch that reads its argument right: a non-integral value between
-`1e-4` and `1e6`. -/
-theorem longDouble_ok (v : FVal) (h1 : v.nanOrInf = false) (h2 : v.integral = false) (h3 : v.extreme = false) :
-    (formatCall .longDouble v).mismatched = false := by
-  simp only [formatCall, h1, h2, h3]; decide
-
 /-- `float` and `double` always match their conversion. -/
 theorem double_ok (v : FVal) : (formatCall .double v).mismatched = false := rfl
 

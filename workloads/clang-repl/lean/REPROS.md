@@ -2014,6 +2014,10 @@ sizeof=16 mant=64 one=0.0L tau=6.28318530000L
 
 The integral branch (`%.1f` without `L`) prints `0.0L` instead of `1.0L`; the normal branch
 (`%#.12Lg`) prints `tau` correctly. This confirms the C5 root on the x86_64 80-bit ABI.
+The generated `formatFloating` lambda now proves the branch choice: `1.0L` selects
+`llvm::format("%.1f", Val)` (`Diff.gen_longDouble_integral_format` → `FMT(%.1f)L`), while tau
+selects `%#.12Lg` (`Diff.gen_longDouble_tau_format`). The hand `longDouble_mismatched` and
+`longDouble_ok` theorems were removed.
 
 - [ ] **C7: `nullptr` prints an error in place of its value** (InterpreterValuePrinter.cpp 234 and
   260-263 take every builtin type, `std::nullptr_t` included, before the `nullptr` branch,

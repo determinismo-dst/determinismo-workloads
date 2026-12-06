@@ -493,6 +493,7 @@ public final class CompilerAnalyzeRun {
         row("class-resolve", Compiler.eval(RT.readString("java.lang.String")));
         analyzeClass("new-class", "(new java.lang.String \"hi\")");
         analyzeClass("array-class", "String/1");
+        analyzeClass("qualified-static-symbol", "clojure.lang.RT/conj");
         try {
             Compiler.eval(RT.readString("(do (def core-macro-fn (fn* [&form &env x] 42)) (. (var core-macro-fn) (setMacro)) (var core-macro-fn))"));
             row("macroexpanded-defmacro", Compiler.macroexpand1(RT.readString("(core-macro-fn 1)")));

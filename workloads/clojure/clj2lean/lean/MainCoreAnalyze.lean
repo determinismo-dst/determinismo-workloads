@@ -27,7 +27,11 @@ def main (args : List String) : IO Unit := do
       match StateT.run Clj.ARun.importJavaLang stInit with
       | .ok (_, s) => s
       | .error _ => stInit
-    let mut st : CState := stImported
+    let stBoot : CState :=
+      match StateT.run Clj.ARun.bootstrapRT stImported with
+      | .ok (_, s) => s
+      | .error _ => stImported
+    let mut st : CState := stBoot
     let mut ok := 0
     let mut fail := 0
     let mut failures : List String := []

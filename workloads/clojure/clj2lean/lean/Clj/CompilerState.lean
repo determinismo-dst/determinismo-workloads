@@ -393,6 +393,14 @@ def ARun.maybeArrayClassV (sym : Value) : ARun Value := do
       else pure .nil
   | _, _ => pure .nil
 
+/-- Host representation of `InvokeExpr.toHostExpr` for a qualified static method. -/
+def ARun.hostStaticExpr (qm args : Value) : ARun Value := do
+  let c := (jget? qm "c").getD .nil
+  let sym := (jget? qm "sym").getD .nil
+  let meth := valueString (symbolField sym "name")
+  pure (.jobj "clojure.lang.Compiler.StaticMethodExpr"
+    [("c", c), ("methodName", .str meth), ("args", args)])
+
 /-- Model `Namespace.importClass`: add the simple class name to the current namespace mappings. -/
 def ARun.importClass (simpleName fullName : String) : ARun Unit := do
   let st ← get
@@ -449,6 +457,40 @@ def ARun.getCurrentNS : ARun Value := do
       set { st' with world := { st'.world with
         namespaces := st'.world.namespaces ++ [(st.currentNSName, ns)] } }
       pure ns
+
+/-- Intern a Var with a root in the current namespace. -/
+def ARun.defineVar (symName : String) (root : Value) : ARun Value := do
+  let nsV ← ARun.getCurrentNS
+  let symV := symbolNew none symName
+  let v0 := varNew nsV symV
+  let v1 ← jset v0 "root" root
+  ARun.storeVar v1
+
+/-- Static state that `RT.init` installs before `core.clj` is loaded. -/
+def ARun.bootstrapRT : ARun Unit := do
+  let _ ← ARun.defineVar "*unchecked-math*" (.bool false)
+  let _ ← ARun.defineVar "*warn-on-reflection*" (.bool false)
+  let _ ← ARun.defineVar "*assert*" (.bool true)
+  let _ ← ARun.defineVar "*read-eval*" (.bool true)
+  let _ ← ARun.defineVar "*allow-unresolved-vars*" (.bool false)
+  let _ ← ARun.defineVar "*compile-files*" (.bool false)
+  let _ ← ARun.defineVar "*print-readably*" (.bool true)
+  let nsV ← ARun.getCurrentNS
+  let _ ← ARun.defineVar "*ns*" nsV
+  let _ ← ARun.defineVar "*in*" (.jobj "java.io.Reader" [])
+  let _ ← ARun.defineVar "*out*" (.jobj "java.io.Writer" [])
+  let _ ← ARun.defineVar "*err*" (.jobj "java.io.Writer" [])
+  let _ ← ARun.defineVar "*file*" (.str "NO_SOURCE_FILE")
+  let _ ← ARun.defineVar "*1" .nil
+  let _ ← ARun.defineVar "*2" .nil
+  let _ ← ARun.defineVar "*3" .nil
+  let _ ← ARun.defineVar "*e" .nil
+  let _ ← ARun.defineVar "*print-length*" .nil
+  let _ ← ARun.defineVar "*print-level*" .nil
+  let _ ← ARun.defineVar "*print-meta*" (.bool false)
+  let _ ← ARun.defineVar "*print-dup*" (.bool false)
+  ARun.importClass "BigInteger" "java.math.BigInteger"
+  ARun.importClass "BigDecimal" "java.math.BigDecimal"
 
 def cellOwner (cell : Value) : String :=
   match jget? cell "owner" with

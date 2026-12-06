@@ -385,6 +385,8 @@ class Multi:
             return f'pure (Value.kw {lq(name)})'
         if key.startswith("clojure.lang.Compiler.C/"):
             return f'pure (Value.kw {lq(name)})'
+        if key.startswith("clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/"):
+            return f'pure (Value.kw {lq(name)})'
         if key == "clojure.lang.Compiler/IN_CATCH_FINALLY":
             return 'pure (Value.kw "IN_CATCH_FINALLY")'
         if key == "clojure.lang.Compiler/INSTANCE":
@@ -573,6 +575,11 @@ class Multi:
             return "pure (Value.bool false)"
         if kind == "static" and owner == "clojure.lang.Compiler.InvokeExpr" and name == "sigTag":
             return "pure Value.nil"
+        if kind == "static" and owner == "clojure.lang.Reflector" and name == "getField":
+            return "pure Value.nil"
+        if kind == "static" and owner == "clojure.lang.Compiler.InvokeExpr" and name == "toHostExpr":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"Clj.ARun.hostStaticExpr {names[0]} {names[6]}"])
         if owner == "clojure.asm.Type" and name == "getObjectType":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"pure {names[0]}"])
@@ -585,6 +592,8 @@ class Multi:
             return do_block(binds + [f'Clj.ARun.withValueContext "resolve" {names[0]} (Compiler_resolve call [{names[0]}])'])
         if kind == "static" and owner == "clojure.lang.RT" and name == "nextID":
             return "pure (Value.long 0)"
+        if kind == "static" and owner in ("clojure.lang.RT", "clojure.lang.Compiler") and name == "errPrintWriter":
+            return 'pure (Value.jobj "java.io.PrintWriter" [])'
         if kind == "static" and owner == "clojure.lang.Util" and name == "isPosDigit":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"pure (Clj.isPosDigitV {names[0]})"])
@@ -717,6 +726,10 @@ class Multi:
             if name == "toByteArray":
                 return do_block(binds + ['let _ ← Clj.ARun.asmInvoke "classToByteArray" []',
                                          'pure (Value.str "BYTES")'])
+        if kind in ("virtual", "interface") and owner == "java.io.PrintWriter" and name in (
+                "format", "println", "print", "flush", "close", "printf"):
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + ["pure Value.nil"])
         if kind in ("virtual", "interface"):
             recv0 = e.get("recv") or {}
             fld = recv0.get("name") if recv0.get("op") == "name" and recv0.get("kind") == "FIELD" else (
@@ -1100,6 +1113,9 @@ class Multi:
         if cls == "clojure.lang.Var.Unbound":
             binds, names = self.bind_args(e.get("args", []), env, ci)
             return do_block(binds + [f"pure (Value.jobj \"clojure.lang.Var.Unbound\" [(\"v\", {names[0]})])"])
+        if cls == "clojure.lang.Compiler.QualifiedMethodExpr":
+            binds, names = self.bind_args(e.get("args", []), env, ci)
+            return do_block(binds + [f'pure (Value.jobj {lq(cls)} [("c", {names[0]}), ("sym", {names[1]}), ("kind", Value.kw "STATIC")])'])
         target = self.class_info(cls)
         if target is None:
             self.externals.append(f"new {cls}")
@@ -1784,6 +1800,10 @@ class Multi:
         if self.class_info("clojure.lang.Compiler.FnExpr") is not None:
             lines.append('  | "clojure.lang.Compiler.FnExpr", "eval" =>')
             lines.append('      some (pure (Value.jobj "clj.lean.FnExprClosure" [("expr", recv), ("env", Value.vec [])]))')
+        lines.append('  | "clojure.lang.Compiler.StaticMethodExpr", "hasJavaClass" => some (pure (Value.bool true))')
+        lines.append('  | "clojure.lang.Compiler.StaticMethodExpr", "getJavaClass" => some (pure Value.nil)')
+        lines.append('  | "clojure.lang.Compiler.QualifiedMethodExpr", "hasJavaClass" => some (pure (Value.bool true))')
+        lines.append('  | "clojure.lang.Compiler.QualifiedMethodExpr", "getJavaClass" => some (pure Value.nil)')
         lines.append('  | "clj.lean.HostExprParser", "parse" =>')
         lines.append('      match args with')
         lines.append('      | [context, form] => some (Clj.ARun.hostParse (fun x => Compiler_analyze_2 call [context, x]) form)')
@@ -1944,6 +1964,7 @@ class Multi:
                  '  row "class-resolve" (bindV (formOf "java.lang.String") (fun f => bindV (analyze f) (fun e => Clj.ARun.liftRun (Clj.evalAnalyzed e))))',
                  '  row "new-class" (bindV (formOf "(new java.lang.String \\\"hi\\\")") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "array-class" (bindV (formOf "String/1") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "qualified-static-symbol" (bindV (formOf "clojure.lang.RT/conj") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "macroexpanded-defmacro" (do',
                  '    let f ← formOf "(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn)) (var core-macro-fn))"',
                  '    let e ← analyze f',

@@ -1703,8 +1703,6 @@ mutual
                                                   if condb365 then
                                                     do
                                                       let _ ← (do
-                                                        let r ← (do
-                                                          Clj.externalV "unmodeled static: clojure.lang.RT/errPrintWriter")
                                                         let a0 ← (pure (Value.str "Warning: %1$s not declared dynamic and thus is not dynamically rebindable, but its name suggests otherwise. Please either indicate ^:dynamic %1$s or change the name. (%2$s:%3$d)\n"))
                                                         let a1 ← (pure sym)
                                                         let a2 ← (do
@@ -1713,7 +1711,7 @@ mutual
                                                         let a3 ← (do
                                                           let r ← (pure (Value.jobj "clojure.lang.Var" [("root", Value.long 0)]))
                                                           Clj.jfield r "root")
-                                                        call r "format" [a0, a1, a2, a3])
+                                                        pure Value.nil)
                                                       pure ()
                                                   else
                                                     pure ()
@@ -1942,8 +1940,6 @@ mutual
                                           if condb365 then
                                             do
                                               let _ ← (do
-                                                let r ← (do
-                                                  Clj.externalV "unmodeled static: clojure.lang.RT/errPrintWriter")
                                                 let a0 ← (pure (Value.str "Warning: %1$s not declared dynamic and thus is not dynamically rebindable, but its name suggests otherwise. Please either indicate ^:dynamic %1$s or change the name. (%2$s:%3$d)\n"))
                                                 let a1 ← (pure sym)
                                                 let a2 ← (do
@@ -1952,7 +1948,7 @@ mutual
                                                 let a3 ← (do
                                                   let r ← (pure (Value.jobj "clojure.lang.Var" [("root", Value.long 0)]))
                                                   Clj.jfield r "root")
-                                                call r "format" [a0, a1, a2, a3])
+                                                pure Value.nil)
                                               pure ()
                                           else
                                             pure ()
@@ -5718,7 +5714,7 @@ mutual
                                                                                         let a0 ← (do
                                                                                           let o ← (pure qmexpr)
                                                                                           Clj.jfield o "kind")
-                                                                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                                        let a1 ← (pure (Value.kw "INSTANCE"))
                                                                                         pure (Value.bool (Clj.identicalV a0 a1)))
                                                                                         let andp1240 ← Clj.asBool andx1239
                                                                                         if andp1240 then
@@ -5746,7 +5742,7 @@ mutual
                                                                                           let a4 ← (pure Value.nil)
                                                                                           let a5 ← (pure tailPosition)
                                                                                           let a6 ← (pure args_1233)
-                                                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                                          Clj.ARun.hostStaticExpr a0 a6
                                                                                 else
                                                                                   do
                                                                                     let a0 ← (do
@@ -5867,7 +5863,7 @@ mutual
                                                                                 let a0 ← (do
                                                                                   let o ← (pure qmexpr)
                                                                                   Clj.jfield o "kind")
-                                                                                let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                                let a1 ← (pure (Value.kw "INSTANCE"))
                                                                                 pure (Value.bool (Clj.identicalV a0 a1)))
                                                                                 let andp1240 ← Clj.asBool andx1239
                                                                                 if andp1240 then
@@ -5895,7 +5891,7 @@ mutual
                                                                                   let a4 ← (pure Value.nil)
                                                                                   let a5 ← (pure tailPosition)
                                                                                   let a6 ← (pure args_1233)
-                                                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                                  Clj.ARun.hostStaticExpr a0 a6
                                                                         else
                                                                           do
                                                                             let a0 ← (do
@@ -6106,7 +6102,7 @@ mutual
                                                                         let a0 ← (do
                                                                           let o ← (pure qmexpr)
                                                                           Clj.jfield o "kind")
-                                                                        let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                        let a1 ← (pure (Value.kw "INSTANCE"))
                                                                         pure (Value.bool (Clj.identicalV a0 a1)))
                                                                         let andp1240 ← Clj.asBool andx1239
                                                                         if andp1240 then
@@ -6134,7 +6130,7 @@ mutual
                                                                           let a4 ← (pure Value.nil)
                                                                           let a5 ← (pure tailPosition)
                                                                           let a6 ← (pure args_1233)
-                                                                          Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                          Clj.ARun.hostStaticExpr a0 a6
                                                                 else
                                                                   do
                                                                     let a0 ← (do
@@ -6255,7 +6251,7 @@ mutual
                                                                 let a0 ← (do
                                                                   let o ← (pure qmexpr)
                                                                   Clj.jfield o "kind")
-                                                                let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                let a1 ← (pure (Value.kw "INSTANCE"))
                                                                 pure (Value.bool (Clj.identicalV a0 a1)))
                                                                 let andp1240 ← Clj.asBool andx1239
                                                                 if andp1240 then
@@ -6283,7 +6279,7 @@ mutual
                                                                   let a4 ← (pure Value.nil)
                                                                   let a5 ← (pure tailPosition)
                                                                   let a6 ← (pure args_1233)
-                                                                  Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                  Clj.ARun.hostStaticExpr a0 a6
                                                         else
                                                           do
                                                             let a0 ← (do
@@ -6494,7 +6490,7 @@ mutual
                                                                   let a0 ← (do
                                                                     let o ← (pure qmexpr)
                                                                     Clj.jfield o "kind")
-                                                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                  let a1 ← (pure (Value.kw "INSTANCE"))
                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
                                                                   let andp1240 ← Clj.asBool andx1239
                                                                   if andp1240 then
@@ -6522,7 +6518,7 @@ mutual
                                                                     let a4 ← (pure Value.nil)
                                                                     let a5 ← (pure tailPosition)
                                                                     let a6 ← (pure args_1233)
-                                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                    Clj.ARun.hostStaticExpr a0 a6
                                                           else
                                                             do
                                                               let a0 ← (do
@@ -6643,7 +6639,7 @@ mutual
                                                           let a0 ← (do
                                                             let o ← (pure qmexpr)
                                                             Clj.jfield o "kind")
-                                                          let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                          let a1 ← (pure (Value.kw "INSTANCE"))
                                                           pure (Value.bool (Clj.identicalV a0 a1)))
                                                           let andp1240 ← Clj.asBool andx1239
                                                           if andp1240 then
@@ -6671,7 +6667,7 @@ mutual
                                                             let a4 ← (pure Value.nil)
                                                             let a5 ← (pure tailPosition)
                                                             let a6 ← (pure args_1233)
-                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                            Clj.ARun.hostStaticExpr a0 a6
                                                   else
                                                     do
                                                       let a0 ← (do
@@ -6998,7 +6994,7 @@ mutual
                                                                                   let a0 ← (do
                                                                                     let o ← (pure qmexpr)
                                                                                     Clj.jfield o "kind")
-                                                                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                                  let a1 ← (pure (Value.kw "INSTANCE"))
                                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
                                                                                   let andp1240 ← Clj.asBool andx1239
                                                                                   if andp1240 then
@@ -7026,7 +7022,7 @@ mutual
                                                                                     let a4 ← (pure Value.nil)
                                                                                     let a5 ← (pure tailPosition)
                                                                                     let a6 ← (pure args_1233)
-                                                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                                    Clj.ARun.hostStaticExpr a0 a6
                                                                           else
                                                                             do
                                                                               let a0 ← (do
@@ -7147,7 +7143,7 @@ mutual
                                                                           let a0 ← (do
                                                                             let o ← (pure qmexpr)
                                                                             Clj.jfield o "kind")
-                                                                          let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                          let a1 ← (pure (Value.kw "INSTANCE"))
                                                                           pure (Value.bool (Clj.identicalV a0 a1)))
                                                                           let andp1240 ← Clj.asBool andx1239
                                                                           if andp1240 then
@@ -7175,7 +7171,7 @@ mutual
                                                                             let a4 ← (pure Value.nil)
                                                                             let a5 ← (pure tailPosition)
                                                                             let a6 ← (pure args_1233)
-                                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                            Clj.ARun.hostStaticExpr a0 a6
                                                                   else
                                                                     do
                                                                       let a0 ← (do
@@ -7386,7 +7382,7 @@ mutual
                                                                   let a0 ← (do
                                                                     let o ← (pure qmexpr)
                                                                     Clj.jfield o "kind")
-                                                                  let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                  let a1 ← (pure (Value.kw "INSTANCE"))
                                                                   pure (Value.bool (Clj.identicalV a0 a1)))
                                                                   let andp1240 ← Clj.asBool andx1239
                                                                   if andp1240 then
@@ -7414,7 +7410,7 @@ mutual
                                                                     let a4 ← (pure Value.nil)
                                                                     let a5 ← (pure tailPosition)
                                                                     let a6 ← (pure args_1233)
-                                                                    Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                    Clj.ARun.hostStaticExpr a0 a6
                                                           else
                                                             do
                                                               let a0 ← (do
@@ -7535,7 +7531,7 @@ mutual
                                                           let a0 ← (do
                                                             let o ← (pure qmexpr)
                                                             Clj.jfield o "kind")
-                                                          let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                          let a1 ← (pure (Value.kw "INSTANCE"))
                                                           pure (Value.bool (Clj.identicalV a0 a1)))
                                                           let andp1240 ← Clj.asBool andx1239
                                                           if andp1240 then
@@ -7563,7 +7559,7 @@ mutual
                                                             let a4 ← (pure Value.nil)
                                                             let a5 ← (pure tailPosition)
                                                             let a6 ← (pure args_1233)
-                                                            Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                            Clj.ARun.hostStaticExpr a0 a6
                                                   else
                                                     do
                                                       let a0 ← (do
@@ -7774,7 +7770,7 @@ mutual
                                                             let a0 ← (do
                                                               let o ← (pure qmexpr)
                                                               Clj.jfield o "kind")
-                                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                            let a1 ← (pure (Value.kw "INSTANCE"))
                                                             pure (Value.bool (Clj.identicalV a0 a1)))
                                                             let andp1240 ← Clj.asBool andx1239
                                                             if andp1240 then
@@ -7802,7 +7798,7 @@ mutual
                                                               let a4 ← (pure Value.nil)
                                                               let a5 ← (pure tailPosition)
                                                               let a6 ← (pure args_1233)
-                                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                              Clj.ARun.hostStaticExpr a0 a6
                                                     else
                                                       do
                                                         let a0 ← (do
@@ -7923,7 +7919,7 @@ mutual
                                                     let a0 ← (do
                                                       let o ← (pure qmexpr)
                                                       Clj.jfield o "kind")
-                                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                    let a1 ← (pure (Value.kw "INSTANCE"))
                                                     pure (Value.bool (Clj.identicalV a0 a1)))
                                                     let andp1240 ← Clj.asBool andx1239
                                                     if andp1240 then
@@ -7951,7 +7947,7 @@ mutual
                                                       let a4 ← (pure Value.nil)
                                                       let a5 ← (pure tailPosition)
                                                       let a6 ← (pure args_1233)
-                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                      Clj.ARun.hostStaticExpr a0 a6
                                             else
                                               do
                                                 let a0 ← (do
@@ -8278,7 +8274,7 @@ mutual
                                                                             let a0 ← (do
                                                                               let o ← (pure qmexpr)
                                                                               Clj.jfield o "kind")
-                                                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                            let a1 ← (pure (Value.kw "INSTANCE"))
                                                                             pure (Value.bool (Clj.identicalV a0 a1)))
                                                                             let andp1240 ← Clj.asBool andx1239
                                                                             if andp1240 then
@@ -8306,7 +8302,7 @@ mutual
                                                                               let a4 ← (pure Value.nil)
                                                                               let a5 ← (pure tailPosition)
                                                                               let a6 ← (pure args_1233)
-                                                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                              Clj.ARun.hostStaticExpr a0 a6
                                                                     else
                                                                       do
                                                                         let a0 ← (do
@@ -8427,7 +8423,7 @@ mutual
                                                                     let a0 ← (do
                                                                       let o ← (pure qmexpr)
                                                                       Clj.jfield o "kind")
-                                                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                                    let a1 ← (pure (Value.kw "INSTANCE"))
                                                                     pure (Value.bool (Clj.identicalV a0 a1)))
                                                                     let andp1240 ← Clj.asBool andx1239
                                                                     if andp1240 then
@@ -8455,7 +8451,7 @@ mutual
                                                                       let a4 ← (pure Value.nil)
                                                                       let a5 ← (pure tailPosition)
                                                                       let a6 ← (pure args_1233)
-                                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                                      Clj.ARun.hostStaticExpr a0 a6
                                                             else
                                                               do
                                                                 let a0 ← (do
@@ -8666,7 +8662,7 @@ mutual
                                                             let a0 ← (do
                                                               let o ← (pure qmexpr)
                                                               Clj.jfield o "kind")
-                                                            let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                            let a1 ← (pure (Value.kw "INSTANCE"))
                                                             pure (Value.bool (Clj.identicalV a0 a1)))
                                                             let andp1240 ← Clj.asBool andx1239
                                                             if andp1240 then
@@ -8694,7 +8690,7 @@ mutual
                                                               let a4 ← (pure Value.nil)
                                                               let a5 ← (pure tailPosition)
                                                               let a6 ← (pure args_1233)
-                                                              Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                              Clj.ARun.hostStaticExpr a0 a6
                                                     else
                                                       do
                                                         let a0 ← (do
@@ -8815,7 +8811,7 @@ mutual
                                                     let a0 ← (do
                                                       let o ← (pure qmexpr)
                                                       Clj.jfield o "kind")
-                                                    let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                    let a1 ← (pure (Value.kw "INSTANCE"))
                                                     pure (Value.bool (Clj.identicalV a0 a1)))
                                                     let andp1240 ← Clj.asBool andx1239
                                                     if andp1240 then
@@ -8843,7 +8839,7 @@ mutual
                                                       let a4 ← (pure Value.nil)
                                                       let a5 ← (pure tailPosition)
                                                       let a6 ← (pure args_1233)
-                                                      Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                      Clj.ARun.hostStaticExpr a0 a6
                                             else
                                               do
                                                 let a0 ← (do
@@ -9054,7 +9050,7 @@ mutual
                                                       let a0 ← (do
                                                         let o ← (pure qmexpr)
                                                         Clj.jfield o "kind")
-                                                      let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                                      let a1 ← (pure (Value.kw "INSTANCE"))
                                                       pure (Value.bool (Clj.identicalV a0 a1)))
                                                       let andp1240 ← Clj.asBool andx1239
                                                       if andp1240 then
@@ -9082,7 +9078,7 @@ mutual
                                                         let a4 ← (pure Value.nil)
                                                         let a5 ← (pure tailPosition)
                                                         let a6 ← (pure args_1233)
-                                                        Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                        Clj.ARun.hostStaticExpr a0 a6
                                               else
                                                 do
                                                   let a0 ← (do
@@ -9203,7 +9199,7 @@ mutual
                                               let a0 ← (do
                                                 let o ← (pure qmexpr)
                                                 Clj.jfield o "kind")
-                                              let a1 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/INSTANCE")
+                                              let a1 ← (pure (Value.kw "INSTANCE"))
                                               pure (Value.bool (Clj.identicalV a0 a1)))
                                               let andp1240 ← Clj.asBool andx1239
                                               if andp1240 then
@@ -9231,7 +9227,7 @@ mutual
                                                 let a4 ← (pure Value.nil)
                                                 let a5 ← (pure tailPosition)
                                                 let a6 ← (pure args_1233)
-                                                Clj.externalV "unmodeled static: clojure.lang.Compiler.InvokeExpr/toHostExpr"
+                                                Clj.ARun.hostStaticExpr a0 a6
                                       else
                                         do
                                           let a0 ← (do
@@ -13877,8 +13873,6 @@ mutual
                                                                                                         if condb10702 then
                                                                                                           do
                                                                                                             let _ ← (do
-                                                                                                              let r ← (do
-                                                                                                                Clj.externalV "unmodeled static: clojure.lang.RT/errPrintWriter")
                                                                                                               let a0 ← (do
                                                                                                                 let a0 ← (pure (Value.str "Auto-boxing loop arg: "))
                                                                                                                 let a1 ← (pure sym)
@@ -13887,7 +13881,7 @@ mutual
                                                                                                                 let xs ← (match x with | Value.str _ => pure x | .jobj _ _ => call x "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure x)
                                                                                                                 let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure y)
                                                                                                                 Clj.strConcat xs ys)
-                                                                                                              call r "println" [a0])
+                                                                                                              pure Value.nil)
                                                                                                             pure ()
                                                                                                         else
                                                                                                           pure ()
@@ -14662,8 +14656,6 @@ mutual
                                                                     if condb10913 then
                                                                       do
                                                                         let _ ← (do
-                                                                          let r ← (do
-                                                                            Clj.externalV "unmodeled static: clojure.lang.RT/errPrintWriter")
                                                                           let a0 ← (do
                                                                             let a0 ← (do
                                                                               let a0 ← (do
@@ -14736,7 +14728,7 @@ mutual
                                                                             let xs ← (match x with | Value.str _ => pure x | .jobj _ _ => call x "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure x)
                                                                             let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure y)
                                                                             Clj.strConcat xs ys)
-                                                                          call r "println" [a0])
+                                                                          pure Value.nil)
                                                                         pure ()
                                                                     else
                                                                       pure ()
@@ -16673,13 +16665,7 @@ mutual
                       if condb11271 then
                         do
                           let condv11272 ← (do
-                            let a0 ← (do
-                              let a0 ← (pure c)
-                              let a1 ← (do
-                                let r ← (pure sym)
-                                pure (Clj.symbolField r "name"))
-                              let a2 ← (pure (Value.bool true))
-                              Clj.externalV "unmodeled static: clojure.lang.Reflector/getField")
+                            let a0 ← (pure Value.nil)
                             let a1 ← (pure Value.nil)
                             pure (Value.bool ((!Clj.identicalV a0 a1))))
                           let condb11273 ← Clj.asBool condv11272
@@ -16690,7 +16676,7 @@ mutual
                                 let a1 ← (do
                                   let r ← (pure sym)
                                   pure (Clj.symbolField r "name"))
-                                let a2 ← (Clj.externalV "unmodeled static field: clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/STATIC")
+                                let a2 ← (pure (Value.kw "STATIC"))
                                 Clj.externalV "unmodeled static: clojure.lang.Compiler.QualifiedMethodExpr/methodOverloads")
                               do
                                 let condv11274 ← (do
@@ -16700,9 +16686,16 @@ mutual
                                 if condb11275 then
                                   Clj.externalV "unmodeled new: clojure.lang.Compiler.StaticFieldExpr"
                                 else
-                                  Clj.externalV "unmodeled new: clojure.lang.Compiler.QualifiedMethodExpr"
+                                  do
+                                    let a0 ← (pure c)
+                                    let a1 ← (pure sym)
+                                    let a2 ← (Clj.externalV "unmodeled new: clojure.lang.Compiler.StaticFieldExpr")
+                                    pure (Value.jobj "clojure.lang.Compiler.QualifiedMethodExpr" [("c", a0), ("sym", a1), ("kind", Value.kw "STATIC")])
                           else
-                            Clj.externalV "unmodeled new: clojure.lang.Compiler.QualifiedMethodExpr"
+                            do
+                              let a0 ← (pure c)
+                              let a1 ← (pure sym)
+                              pure (Value.jobj "clojure.lang.Compiler.QualifiedMethodExpr" [("c", a0), ("sym", a1), ("kind", Value.kw "STATIC")])
                       else
                         do
                           let o ← (do
@@ -17104,8 +17097,6 @@ mutual
                     if condb11293 then
                       do
                         let _ ← (do
-                          let r ← (do
-                            Clj.externalV "unmodeled static: clojure.lang.RT/errPrintWriter")
                           let a0 ← (do
                             let a0 ← (do
                               let a0 ← (do
@@ -17149,15 +17140,13 @@ mutual
                             let xs ← (match x with | Value.str _ => pure x | .jobj _ _ => call x "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure x)
                             let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure y)
                             Clj.strConcat xs ys)
-                          call r "println" [a0])
+                          pure Value.nil)
                         pure (Value.bool false)
                     else
                       pure (Value.bool false)
                 else
                   do
                     let _ ← (do
-                      let r ← (do
-                        Clj.externalV "unmodeled static: clojure.lang.RT/errPrintWriter")
                       let a0 ← (do
                         let a0 ← (do
                           let a0 ← (do
@@ -17208,13 +17197,11 @@ mutual
                         let xs ← (match x with | Value.str _ => pure x | .jobj _ _ => call x "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure x)
                         let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure y)
                         Clj.strConcat xs ys)
-                      call r "println" [a0])
+                      pure Value.nil)
                     pure (Value.bool true)
         else
           do
             let _ ← (do
-              let r ← (do
-                Clj.externalV "unmodeled static: clojure.lang.RT/errPrintWriter")
               let a0 ← (do
                 let a0 ← (do
                   let a0 ← (do
@@ -17265,7 +17252,7 @@ mutual
                 let xs ← (match x with | Value.str _ => pure x | .jobj _ _ => call x "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure x)
                 let ys ← (match y with | Value.str _ => pure y | .jobj _ _ => call y "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure y)
                 Clj.strConcat xs ys)
-              call r "println" [a0])
+              pure Value.nil)
             pure (Value.bool true)
   partial def Namespace_isInternedMapping (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
@@ -17653,6 +17640,10 @@ partial def javaCallAt (call : Value → String → List Value → ARun Value)
       some (Clj.ARun.asmInvoke "emitLetFnInits" [])
   | "clojure.lang.Compiler.FnExpr", "eval" =>
       some (pure (Value.jobj "clj.lean.FnExprClosure" [("expr", recv), ("env", Value.vec [])]))
+  | "clojure.lang.Compiler.StaticMethodExpr", "hasJavaClass" => some (pure (Value.bool true))
+  | "clojure.lang.Compiler.StaticMethodExpr", "getJavaClass" => some (pure Value.nil)
+  | "clojure.lang.Compiler.QualifiedMethodExpr", "hasJavaClass" => some (pure (Value.bool true))
+  | "clojure.lang.Compiler.QualifiedMethodExpr", "getJavaClass" => some (pure Value.nil)
   | "clj.lean.HostExprParser", "parse" =>
       match args with
       | [context, form] => some (Clj.ARun.hostParse (fun x => Compiler_analyze_2 call [context, x]) form)

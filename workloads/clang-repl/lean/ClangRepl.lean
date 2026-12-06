@@ -27,3 +27,4 @@ import ClangRepl.LambdaMapContainers
 import ClangRepl.FsPathTemp
 import ClangRepl.TemporaryFunction
 import ClangRepl.UniquePtrTemp
+import ClangRepl.StdContainerTemp

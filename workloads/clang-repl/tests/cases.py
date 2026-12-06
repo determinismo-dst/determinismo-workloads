@@ -797,6 +797,23 @@ CASES = [
         "expected": "`(bool) true`",
     },
     {
+        "name": "temporary-list-missing-helpers",
+        "theorem": "ClangRepl.StdContainerTemp.temp_list_missing",
+        "doc": "A top-level temporary `std::list<int>{1,2,3}.size()` misses libc++ list/node "
+               "helpers (`__list_node`, `__compressed_pair`, `__is_overaligned_for_new`, ...), so "
+               "materialization fails. Named list/deque/stack work; temporary deque, multiset, "
+               "multimap, unordered_multiset, priority_queue, stack, and queue fail the same way. "
+               "Native clang++/libc++ returns 3. This is the C44 temporary-helper family for the "
+               "node/adaptor containers.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <list>", "std::list<int>{1,2,3}.size()", "1"],
+        "control": ["#include <list>", "std::list<int> l{1,2,3};", "l.size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(unsigned long) 3" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(unsigned long) 3" in out
+                    and "(int) 1" in out,
+        "expected": "`(unsigned long) 3`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

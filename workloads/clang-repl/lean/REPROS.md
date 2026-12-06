@@ -687,6 +687,23 @@ Seen: `Symbols not found` for the unique_ptr helpers, no `(bool) true`, exit 0. 
 `(bool) true`, then `(int) 1`. Control: `std::unique_ptr<int> p(new int(7)); p.get() != 0` →
 `(bool) true`, `(int) 1`.
 
+- [ ] **C53: temporary node/adaptor containers miss libc++ helpers at top level**
+  A top-level temporary `std::list<int>{1,2,3}.size()` misses libc++ list/node helpers
+  (`__list_node`, `__compressed_pair`, `__is_overaligned_for_new`, ...), so materialization
+  fails. Named list/deque/stack work. Temporary `deque`, `multiset`, `multimap`,
+  `unordered_multiset`, `priority_queue`, `stack`, and `queue` fail the same way. This is the
+  C44 temporary-helper family for the node/adaptor containers.
+
+```
+#include <list>
+std::list<int>{1,2,3}.size()
+1
+```
+
+Seen: `Symbols not found` for the list/node helpers, no `(unsigned long) 3`, exit 0. Expected:
+`(unsigned long) 3`, then `(int) 1`. Control: `std::list<int> l{1,2,3}; l.size()` →
+`(unsigned long) 3`, `(int) 1`. Native clang++/libc++ returns 3.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

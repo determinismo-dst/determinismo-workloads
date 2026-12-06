@@ -465,6 +465,25 @@ Seen: the warning, then `error: In incr_module_2, duplicate definition of symbol
 Control: `int f(){ return 7; }` → `(int) 7`, `(int) 1`. Native control:
 `/usr/bin/clang -isysroot $(xcrun --show-sdk-path) -arch arm64` on the same source runs, exit 0.
 
+- [ ] **C41: a top-level member-template lambda argument crashes the Itanium mangler**
+  Passing a lambda to a member function template in a top-level statement SIGSEGVs in the
+  mangler, not at runtime. The lambda has no enclosing function context at namespace/top
+  level, so mangling the member-template specialization dereferences a missing context. A free
+  function template, a function argument, and the same call inside a real function body work.
+
+```
+struct S { template<typename F> int call(F f){ return f(); } };
+S{}.call([]{ return 7; })
+1
+```
+
+Seen: SIGSEGV (exit -11), no output; stack in
+`CXXNameMangler::mangleUnqualifiedName` ← `mangleTemplateArg` ← `mangleFunctionEncoding` ←
+`getMangledName` ← `CodeGenModule::getMangledName`. Expected: `(int) 7`, then `(int) 1`.
+Control: the same call inside `int g(){ return S{}.call([]{ return 7; }); }` → `(int) 7`,
+`(int) 1`. Native control: a global initializer `int x = S{}.call([]{ return 7; });` compiles
+and runs, exit 0.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

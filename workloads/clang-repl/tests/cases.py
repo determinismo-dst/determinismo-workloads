@@ -555,6 +555,25 @@ CASES = [
         "expected": "`(int) 7` (the target_clones function is callable)",
     },
     {
+        "name": "member-template-lambda-mangler-crash",
+        "theorem": "ClangRepl.MemberLambdaMangle.member_template_lambda_top_crashes",
+        "doc": "Passing a lambda as a template argument to a member function template at top "
+               "level (`S{}.call([]{ return 7; });`) SIGSEGVs in the Itanium mangler: "
+               "CXXNameMangler::mangleUnqualifiedName <- mangleTemplateArg <- getMangledName. "
+               "The top-level lambda has no enclosing function context. A free function "
+               "template with the same lambda works, a function argument works, and the same "
+               "member call inside a real function returns 7. Native clang++ runs the global "
+               "initializer control.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ["struct S { template<typename F> int call(F f){ return f(); } };",
+                  "S{}.call([]{ return 7; })", "1"],
+        "control": ["struct S { template<typename F> int call(F f){ return f(); } };",
+                    "int g(){ return S{}.call([]{ return 7; }); }", "g()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 7" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 1" in out,
+        "expected": "`(int) 7`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

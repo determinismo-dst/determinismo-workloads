@@ -394,6 +394,9 @@ theorem gen_refines_cases :
 
 #print axioms eval_block_scopes
 #print axioms eval_load_scopes
+#print axioms eval_load_int4_scopes
+#print axioms eval_load_ptr_scopes
+#print axioms eval_load_bool_scopes
 #print axioms eval_map_scopes
 #print axioms eval_int_toInt_scopes
 #print axioms eval_toInt_scopes

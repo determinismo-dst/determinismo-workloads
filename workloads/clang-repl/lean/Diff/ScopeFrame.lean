@@ -222,4 +222,28 @@ theorem eval_load_scopes (w : World) (s : List (List Cleanup)) (p : Val) (t : Ty
         dsimp only
         simp [eval_pure]
 
+/-- The generated 4-byte integer load under a scope frame. -/
+theorem eval_load_int4_scopes (w : World) (s : List (List Cleanup)) (p : Val) :
+    Eval (Cpp.load p (.int 4 false)) { w with scopes := s } =
+      (match Eval (Cpp.load p (.int 4 false)) w with
+       | (.ok a, w') => (.ok a, { w' with scopes := s })
+       | (.error e, w') => (.error e, { w' with scopes := s })) :=
+  eval_load_scopes w s p (.int 4 false)
+
+/-- The generated pointer load under a scope frame. -/
+theorem eval_load_ptr_scopes (w : World) (s : List (List Cleanup)) (p : Val) :
+    Eval (Cpp.load p .ptr) { w with scopes := s } =
+      (match Eval (Cpp.load p .ptr) w with
+       | (.ok a, w') => (.ok a, { w' with scopes := s })
+       | (.error e, w') => (.error e, { w' with scopes := s })) :=
+  eval_load_scopes w s p .ptr
+
+/-- The generated boolean load under a scope frame. -/
+theorem eval_load_bool_scopes (w : World) (s : List (List Cleanup)) (p : Val) :
+    Eval (Cpp.load p .bool) { w with scopes := s } =
+      (match Eval (Cpp.load p .bool) w with
+       | (.ok a, w') => (.ok a, { w' with scopes := s })
+       | (.error e, w') => (.error e, { w' with scopes := s })) :=
+  eval_load_scopes w s p .bool
+
 end Diff

@@ -1686,6 +1686,27 @@ exit 0. Native:
 `extern "C" int target(){ return 3; } #pragma weak alias = target` and a call to `alias()`
 prints `3` in C++ and `4` in C.
 
+- [ ] **C101: a temporary `std::shared_ptr` misses libc++ helpers at top level**
+  A temporary `std::shared_ptr<int>` constructed directly from a raw pointer fails to
+  materialize the inline libc++ `__shared_ptr_pointer`, `__compressed_pair`, deleter, and
+  `__libcpp_deallocate` helpers, so the JIT reports `Symbols not found` and the
+  `(long) 1` line is lost. A named `std::shared_ptr<int> sp(new int(3)); sp.use_count()`,
+  the same temporary inside a function body, and `std::make_shared<int>(4).use_count()` all
+  work. The bare temporary prints an address but reports the missing `D2` destructor. Native
+  clang++/libc++ prints 1. This is the C44/C52/C93 temporary-helper family for
+  `std::shared_ptr`.
+
+```
+#include <memory>
+std::shared_ptr<int>(new int(3)).use_count()
+1
+```
+
+Seen: `Symbols not found` for the shared_ptr/deleter/compressed_pair helpers, no value,
+exit 0. Expected: `(long) 1`, then `(int) 1`. Control:
+`std::shared_ptr<int> sp(new int(3)); sp.use_count()` → `(long) 1`, `(int) 1`; a
+function-body temporary → `(int) 1`; `std::make_shared<int>(4).use_count()` → `(long) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -74,3 +74,4 @@ import ClangRepl.FunctionRedefLoss
 import ClangRepl.NewReplacement
 import ClangRepl.IfSemiCrash
 import ClangRepl.WeakPragmaAlias
+import ClangRepl.SharedPtrTemp

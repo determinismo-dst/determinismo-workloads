@@ -1805,6 +1805,28 @@ CASES = [
         "expected": "the alias pragma is accepted and the next input prints `(int) 1`",
     },
     {
+        "name": "shared-ptr-temp-missing-helpers",
+        "theorem": "ClangRepl.SharedPtrTemp.temp_shared_missing",
+        "doc": "A top-level temporary `std::shared_ptr<int>` constructed directly from a raw "
+               "pointer misses the inline libc++ `__shared_ptr_pointer`, `__compressed_pair`, "
+               "deleter, and `__libcpp_deallocate` helpers; the JIT reports Symbols not found "
+               "and the `(long) 1` line is lost. A named shared_ptr, the same temporary inside "
+               "a function body, and `std::make_shared<int>(4).use_count()` all work. The bare "
+               "temporary prints an address but reports the missing `D2` destructor. Native "
+               "clang++/libc++ prints 1. This is the C44/C52/C93 temporary-helper family for "
+               "`std::shared_ptr`.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <memory>",
+                  "std::shared_ptr<int>(new int(3)).use_count()", "1"],
+        "control": ["#include <memory>", "std::shared_ptr<int> sp(new int(3));",
+                    "sp.use_count()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(long) 1", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(long) 1", "(int) 1"],
+        "expected": "`(long) 1`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

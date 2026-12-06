@@ -728,3 +728,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.WeakPragmaAlias.alias_differs_from_weak
 #print axioms ClangRepl.WeakPragmaAlias.alias_decl_pushed
 #print axioms ClangRepl.WeakPragmaAlias.alias_line_action
+#print axioms ClangRepl.SharedPtrTemp.temp_shared_missing
+#print axioms ClangRepl.SharedPtrTemp.named_shared_ok
+#print axioms ClangRepl.SharedPtrTemp.function_body_ok
+#print axioms ClangRepl.SharedPtrTemp.make_shared_ok
+#print axioms ClangRepl.SharedPtrTemp.temp_differs
+#print axioms ClangRepl.SharedPtrTemp.native_ok
+#print axioms ClangRepl.SharedPtrTemp.call_line_action

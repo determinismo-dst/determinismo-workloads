@@ -1,6 +1,7 @@
 import Diff.Value
 import Diff.ValueSim
 import Diff.ValueRefinement
+import Diff.ScopeFrame
 import Diff.Print
 import Diff.Overload
 import Diff.ListProps
@@ -385,6 +386,10 @@ theorem gen_refines_cases :
 #print axioms op_construct_success_frame
 #print axioms eval_release_freed_fault
 #print axioms simFull_release_fault_of_freed
+
+#print axioms eval_block_scopes
+#print axioms eval_toInt_scopes
+#print axioms eval_toInt_match_scopes
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

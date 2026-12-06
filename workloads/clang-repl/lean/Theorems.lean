@@ -891,6 +891,9 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.op_construct_simCore
 #print axioms Diff.op_construct_success
 #print axioms Diff.op_construct_success_frame
+#print axioms Diff.eval_block_scopes
+#print axioms Diff.eval_toInt_scopes
+#print axioms Diff.eval_toInt_match_scopes
 #print axioms Diff.eval_release_freed_fault
 #print axioms Diff.simFull_release_fault_of_freed
 #print axioms Diff.sim_start_zero

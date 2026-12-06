@@ -98,3 +98,36 @@ theorem session_append (o : Oracle) (xs ys : List String) :
 @[simp] theorem outputs_nil : outputs [] = [] := rfl
 
 end ClangRepl.Session
+
+namespace ClangRepl.Interp
+
+/-! ## Frame laws -/
+
+theorem cleanUpPTU_pending (s : State α) (t : Nat) :
+    (cleanUpPTU s t).pending = s.pending := rfl
+
+theorem cleanUpPTU_errorOccurred (s : State α) (t : Nat) :
+    (cleanUpPTU s t).errorOccurred = s.errorOccurred := rfl
+
+theorem cleanUpPTU_inputCount (s : State α) (t : Nat) :
+    (cleanUpPTU s t).inputCount = s.inputCount := rfl
+
+theorem cleanUpPTU_nextTU (s : State α) (t : Nat) :
+    (cleanUpPTU s t).nextTU = s.nextTU := rfl
+
+theorem registerPTU_lookup (s : State α) (t : Nat) :
+    (registerPTU s t).lookup = s.lookup := rfl
+
+theorem registerPTU_errorOccurred (s : State α) (t : Nat) :
+    (registerPTU s t).errorOccurred = s.errorOccurred := rfl
+
+theorem execute_ptus (s : State α) (p : PTU α) :
+    (execute s p).1.ptus = s.ptus := rfl
+
+theorem execute_lookup (s : State α) (p : PTU α) :
+    (execute s p).1.lookup = s.lookup := rfl
+
+theorem execute_pending (s : State α) (p : PTU α) :
+    (execute s p).1.pending = s.pending := rfl
+
+end ClangRepl.Interp

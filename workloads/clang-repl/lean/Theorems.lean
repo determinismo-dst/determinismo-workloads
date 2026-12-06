@@ -892,6 +892,15 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms ClangRepl.Interp.registerPTU_ptus
 #print axioms ClangRepl.Interp.registerPTU_pending
 #print axioms ClangRepl.Interp.cleanUpPTU_lookup_idem
+#print axioms ClangRepl.Interp.cleanUpPTU_pending
+#print axioms ClangRepl.Interp.cleanUpPTU_errorOccurred
+#print axioms ClangRepl.Interp.cleanUpPTU_inputCount
+#print axioms ClangRepl.Interp.cleanUpPTU_nextTU
+#print axioms ClangRepl.Interp.registerPTU_lookup
+#print axioms ClangRepl.Interp.registerPTU_errorOccurred
+#print axioms ClangRepl.Interp.execute_ptus
+#print axioms ClangRepl.Interp.execute_lookup
+#print axioms ClangRepl.Interp.execute_pending
 #print axioms ClangRepl.Session.session_nil
 #print axioms ClangRepl.Session.session_append
 #print axioms ClangRepl.Session.outputs_nil

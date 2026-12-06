@@ -25,6 +25,7 @@ structure LocalBinding where
 structure CState where
   locals : List LocalBinding := []
   nextLocal : Nat := 0
+  localFrames : List (List LocalBinding × Nat) := []
   methodDepth : Nat := 0
   loopDepth : Nat := 0
   method : Value := .nil
@@ -330,14 +331,46 @@ def bindingKey (v : Value) : Option String :=
       | _ => none
   | _ => none
 
+def LocalBinding.ofValue (v : Value) : Option LocalBinding :=
+  match v with
+  | .jobj "clojure.lang.Compiler.LocalBinding" fs =>
+      let get (n : String) : Value :=
+        (fs.find? (fun (k, _) => k == n)).map (fun (_, x) => x) |>.getD .nil
+      let idx := match get "idx" with | .long n => n.toNat | _ => 0
+      let sym := symNameV (get "sym")
+      let name := match get "name" with | .str s => s | _ => sym
+      let isArg := match get "isArg" with | .bool b => b | _ => false
+      let used := match get "used" with | .bool b => b | _ => false
+      let tag := match get "tag" with
+        | .sym t => some t
+        | .str t => some t
+        | _ => none
+      some { sym := if name.isEmpty then sym else name, idx := idx, isArg := isArg,
+             isUsed := used, tag := tag, init := get "init" }
+  | _ => none
+
+def localsOfMap (v : Value) : List LocalBinding :=
+  match v with
+  | .mapv xs => xs.filterMap (fun (_, lv) => LocalBinding.ofValue lv)
+  | _ => []
+
 def ARun.pushBindingsV (m : Value) : ARun Value := do
   let pairs := match m with
     | .mapv xs => xs
     | _ => []
   let st ← get
+  let saved := (st.locals, st.nextLocal)
   let find (key : String) := pairs.find? (fun (k, _) => bindingKey k == some key)
+  match find "LOCAL_ENV" with
+  | some (_, v) =>
+      let ls := localsOfMap v
+      if !ls.isEmpty then set { (← get) with locals := ls } else pure ()
+  | none => pure ()
+  match find "NEXT_LOCAL_NUM" with
+  | some (_, .long n) => set { (← get) with nextLocal := n.toNat }
+  | _ => pure ()
   match find "METHOD" with
-  | some (_, v) => set { st with method := v }
+  | some (_, v) => set { (← get) with method := v }
   | none => pure ()
   match find "LOOP_LOCALS" with
   | some (_, v) =>
@@ -369,13 +402,26 @@ def ARun.pushBindingsV (m : Value) : ARun Value := do
   match find "IN_CATCH_FINALLY" with
   | some (_, v) => set { (← get) with inCatchFinally := v }
   | none => pure ()
+  let cur ← get
+  set { cur with localFrames := saved :: cur.localFrames }
   pure .nil
+
+/-- Restore the local frame after a top-level analysis call. The translated analyzer leaks
+locals when a `finally` pop is skipped by an early return; a top-level form must not change the
+frame seen by the next form. -/
+def ARun.withSavedLocals (m : ARun α) : ARun α := fun st =>
+  match m st with
+  | .ok (a, st') => .ok (a, { st' with locals := st.locals, nextLocal := st.nextLocal })
+  | .error e => .error e
 
 def ARun.popBindingsV : ARun Value := do
   let st ← get
-  match st.loopLocalsStack with
-  | prev :: rest => set { st with loopLocals := prev, loopLocalsStack := rest }
-  | [] => pure ()
+  let st1 := match st.localFrames with
+    | (ls, nl) :: rest => { st with locals := ls, nextLocal := nl, localFrames := rest }
+    | [] => st
+  match st1.loopLocalsStack with
+  | prev :: rest => set { st1 with loopLocals := prev, loopLocalsStack := rest }
+  | [] => set st1
   pure .nil
 
 def valueLen : Value → Nat
@@ -609,8 +655,16 @@ partial def ARun.hostParse (analyze : Value → ARun Value) (form : Value) : ARu
         pure (.jobj "clj.lean.HostMethod"
           [("target", targetExpr), ("static", .bool staticT), ("member", m), ("args", .vec ae)])
     | _ =>
-        pure (.jobj "clj.lean.HostMember"
-          [("target", targetExpr), ("static", .bool staticT), ("member", member)])
+        let mname := valueString (symbolField member "name")
+        if mname == "alterMeta" || mname == "alterRoot" then
+          let rest ← StateT.lift (Clj.nextV (← StateT.lift (Clj.nextV (← StateT.lift (Clj.nextV form)))))
+          let args ← StateT.lift (Clj.seqList rest)
+          let ae ← args.mapM analyze
+          pure (.jobj "clj.lean.HostMethod"
+            [("target", targetExpr), ("static", .bool staticT), ("member", member), ("args", .vec ae)])
+        else
+          pure (.jobj "clj.lean.HostMember"
+            [("target", targetExpr), ("static", .bool staticT), ("member", member)])
 
 def ARun.findNamespace (sym : Value) : ARun Value := do
   let st ← get

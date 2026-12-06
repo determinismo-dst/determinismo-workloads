@@ -88,6 +88,16 @@ def instanceOfV (clsName : String) (x : Value) : Bool :=
   let c := argString (classOfV x)
   c == clsName || (classParents c).contains clsName
 
+def classNameOf (c : Value) : String :=
+  match c with
+  | .jobj "java.lang.Class" fs =>
+      match fs.find? (fun (k, _) => k == "name") with
+      | some (_, v) => valueString v
+      | none => ""
+  | .str s => s
+  | .sym s => s
+  | _ => valueString c
+
 def methodArity (m : Value) : Nat := (asVec (jgetD m "reqParms")).length
 
 def methodVariadic (m : Value) : Bool :=
@@ -120,7 +130,7 @@ mutual
         let idx := asIdx (jgetD (jgetD e "b") "idx")
         match lxLookup env idx with
         | some v => pure v
-        | none => .error (.external s!"unbound local {idx}")
+        | none => .error (.external s!"unbound local {idx} env {env.map Prod.fst}")
     | "clojure.lang.Compiler.BodyExpr" =>
         xEvalBody (asVec (jgetD e "exprs")) env
     | "clojure.lang.Compiler.IfExpr" => do
@@ -156,6 +166,20 @@ mutual
             | .jobj "clojure.lang.Var.Unbound" _ => pure (.bool false)
             | _ => pure (.bool true)
         | _, _ => .error (Err.external s!"HostMember {member}")
+    | "clojure.lang.Compiler.StaticMethodExpr" => do
+        let args ← (asVec (jgetD e "args")).mapM (xEvalExpr · env)
+        let cn := classNameOf (jgetD e "c")
+        let mn := valueString (jgetD e "methodName")
+        match cn, mn, args with
+        | "clojure.lang.RT", "assoc", [coll, k, v] => Clj.assocV coll k v
+        | "clojure.lang.RT", "find", [m, k] => do
+            let v ← Clj.getV m k
+            match v with
+            | .nil => pure .nil
+            | v => pure (.jobj "clojure.lang.MapEntry" [("key", k), ("val", v)])
+        | "java.lang.System", "getProperty", [.str "line.separator"] => pure (.str "\n")
+        | "clojure.lang.RT", "baseLoader", [] => pure (.jobj "clojure.lang.DynamicClassLoader" [])
+        | _, _, _ => .error (Err.external s!"StaticMethodExpr {cn}/{mn}")
     | "clojure.lang.Compiler.ImportExpr" => pure .nil
     | "clojure.lang.Compiler.MapExpr" => do
         let kvs ← (asVec (jgetD e "keyvals")).mapM (xEvalExpr · env)
@@ -375,9 +399,17 @@ mutual
     | _, _ => .error (Err.arity "fn parameters" vs.length)
 
   partial def xEvalTopInvoke (e : Value) (env : LocalEnv) : ARun Value := do
-    let f ← xEvalTopEnv (jgetD e "fexpr") env
-    let args ← (asVec (jgetD e "args")).mapM (fun a => xEvalTopEnv a env)
-    xEvalTopApply f args
+    let st ← get
+    match StateT.run (xEvalTopEnv (jgetD e "fexpr") env) st with
+    | .error err => .error (Err.external s!"fexpr {argString (classOfV (jgetD e "fexpr"))}: {repr err}")
+    | .ok (f, st1) =>
+        match StateT.run ((asVec (jgetD e "args")).mapM (fun a => xEvalTopEnv a env)) st1 with
+        | .error err => .error (Err.external s!"arg: {repr err}")
+        | .ok (args, st2) =>
+            match StateT.run (xEvalTopApply f args) st2 with
+            | .ok (v, st3) => set st3; pure v
+            | .error err =>
+                .error (Err.external s!"invoke {argString (classOfV f)} argc {args.length} env {env.map Prod.fst}: {repr err}")
 
   partial def xEvalTopBody (xs : List Value) (env : LocalEnv) : ARun Value :=
     match xs with

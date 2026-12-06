@@ -81,14 +81,16 @@ proof modules.
 
 - the gate now runs the real macroexpanded `clojure.core` corpus through analysis **and**
   evaluation in sequence, threading Var/Namespace roots: the 735 ordinary forms are 735/735
-  analyzed and 680/735 analyzed+evaluated (the bootstrap `in-ns`/thread-binding form is
+  analyzed and 693/735 analyzed+evaluated (the bootstrap `in-ns`/thread-binding form is
   analysis-covered but is host initialization, so it is started past);
 - the evaluator now handles map literals, imports, top-level `let*`/`invoke` wrappers with
-  nested `def` forms, variadic/rest parameters, Var `hasRoot`/`deref`, and class `isInstance`;
-- the 55 remaining evaluation gaps are explicit feature buckets, not silent failures:
-  `StaticMethodExpr` (22), `HostMember` Var metadata mutation (`alterMeta`/`alterRoot`, 11),
-  unbound local indices (13), `TryExpr` (3), `NewInstanceExpr` (1), `QualifiedMethodExpr` (1),
-  and a few apply/arity cases;
+  nested `def` forms, variadic/rest parameters, Var `hasRoot`/`deref`/`alterMeta`/`alterRoot`,
+  RT `assoc`/`find`, `System/getProperty`, class `isInstance`, and deftype field locals;
+- fixing this slice exposed two analyzer-state bugs: `pushBindingsV` overwrote a just-installed
+  `LOCAL_ENV` with the stale pre-push state, and `NewInstanceExpr.isDeftype` was not modeled, so
+  deftype fields were never installed. Both are fixed;
+- the 42 remaining gaps are host/namespace loading (`load`/`require`/resource streams),
+  `TryExpr`, MultiFn `addMethod`, `QualifiedMethodExpr`, and a few apply/arity cases;
 - this probe exposed a model bug: structural `Var` equality descended into Var roots and
   diverged once a root held an analyzed `FnExpr`. Vars now compare by their namespace/symbol
   identity key, matching Clojure's reference equality, which unblocked the evaluation run.

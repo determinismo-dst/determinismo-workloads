@@ -1968,6 +1968,10 @@ class Multi:
                     lines.append(f"      | {len(m['params'])} => some ({n} call recv args)")
                 lines.append("      | _ => none")
         if self.class_info("clojure.lang.Compiler.ObjExpr") is not None:
+            lines.append('  | "clojure.lang.Compiler.NewInstanceExpr", "isDeftype" =>')
+            lines.append('      some (do let f ← Clj.jfield recv "fields"; pure (Value.bool (!Clj.identicalV f Value.nil)))')
+            lines.append('  | "clojure.lang.Compiler.NewInstanceExpr", "supportsMeta" =>')
+            lines.append('      some (do let f ← Clj.jfield recv "fields"; pure (Value.bool (Clj.identicalV f Value.nil)))')
             for helper, val in (("supportsMeta", "Value.bool true"), ("isDeftype", "Value.bool false"),
                                 ("isVolatile", "Value.bool false"), ("isMutable", "Value.bool false")):
                 lines.append(f'  | "clojure.lang.Compiler.ObjExpr", "{helper}" =>')

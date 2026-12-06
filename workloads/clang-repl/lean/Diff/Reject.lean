@@ -99,11 +99,11 @@ handling the declaration. -/
 theorem gen_after_error_skips : rejectRun true = some 1 := by
   decide +kernel
 
-/-- **C-candidate on generated source**: the rejected value makes `HandleTopLevelDecl` return
+/-- The rejected value on generated source: `HandleTopLevelDecl` returns
 `false`; the next input's consumer call sees the diagnostic error and returns `true` without
 handling it.  The parser loop's `hasErrorOccurred` branch (IncrementalParser.cpp 86-93) then
 returns "Parsing failed."; the failed parse branch is `parse_error_registers_no_ptu`. -/
-theorem gen_rejected_value_fails_next_input :
+theorem gen_rejected_value_handles :
     (rejectRun false = some 0) ∧
     (rejectRun true = some 1) ∧
     (parseSliceRun true = some (true, 0)) :=

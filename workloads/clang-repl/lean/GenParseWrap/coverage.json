@@ -1,0 +1,137 @@
+[
+ {
+  "fn": "clang::parse_or_wrap_slice(Parser &, ASTConsumer &, Sema &, ASTContext &, void (*)(TranslationUnitDecl *))",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ParseOrWrapSlice.cpp",
+  "line": 17,
+  "end": 41,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::TranslationUnitDecl *>::Expected(Error &&)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 507,
+  "end": 516,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::make_error(const char (&)[45], class std::error_code &&)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 340,
+  "end": 342,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::Error::~Error()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 232,
+  "end": 235,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::make_error(const char (&)[16], class std::error_code &&)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 340,
+  "end": 342,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::TranslationUnitDecl *>::Expected(class clang::TranslationUnitDecl *&&, std::enable_if_t<std::is_convertible_v<class clang::TranslationUnitDecl *, class clang::TranslationUnitDecl *> > *)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 526,
+  "end": 536,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::TranslationUnitDecl *>::getErrorStorage()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 695,
+  "end": 698,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::Error::takePayload()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 313,
+  "end": 318,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 203,
+  "end": 206,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::Error::assertIsChecked()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 268,
+  "end": 273,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::Error::getPtr()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 275,
+  "end": 283,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::ErrorInfoBase::~ErrorInfoBase()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 46,
+  "end": 46,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::TranslationUnitDecl *>::getStorage()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 685,
+  "end": 688,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::Error::setPtr(ErrorInfoBase *)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 285,
+  "end": 294,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ },
+ {
+  "fn": "llvm::Error::setChecked(_Bool)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 304,
+  "end": 311,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseOrWrapSlice"
+ }
+]

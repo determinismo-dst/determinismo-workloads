@@ -9,6 +9,7 @@ import Diff.UndoRefine3
 import Diff.Seam
 import Diff.Pending
 import Diff.Reject
+import Diff.ParseWrap
 
 /-!
 # Theorems about the translated Value.cpp
@@ -220,6 +221,10 @@ theorem gen_refines_cases :
 #print axioms gen_statement_before_error_runs_later
 #print axioms gen_reject_value_returns_false
 #print axioms gen_after_error_skips
+#print axioms gen_rejected_value_handles
+#print axioms pw_reject_returns_error
+#print axioms pw_next_diag_error
+#print axioms pw_after_reset_ok
 #print axioms gen_rejected_value_fails_next_input
 
 end Diff

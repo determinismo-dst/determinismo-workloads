@@ -2117,7 +2117,10 @@ Seen: `int a = 1;` fails with `error: Parsing failed.` and no diagnostic; `a` is
 Expected: `(int) 1`. Model: `Diff.gen_rejected_value_fails_next_input` runs the generated
 `InProcessPrintingASTConsumer::HandleTopLevelDecl`; the failed `convertExprToValue` returns
 `false`, and the next call sees the diagnostic error and returns `true` without handling the
-declaration. `Diff/InterpParse.lean` gives the failed-parse branch (no `RegisterPTU`).
+declaration. `Diff/ParseWrap.lean` runs the extracted `ParseOrWrapTopLevelDecl` slice: the next
+input's `hasErrorOccurred` branch calls `CleanUpPTU`, resets the diagnostics, and returns
+"Parsing failed."; the control after the reset succeeds. `Diff/InterpParse.lean` gives the
+failed-parse branch (no `RegisterPTU`).
 
 - [ ] **C4: a `#define` continued with `\` ends at its first line** (ClangRepl.cpp 378-382 replace
   a directive line's `\` with a newline).

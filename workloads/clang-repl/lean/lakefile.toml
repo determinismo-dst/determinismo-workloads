@@ -22,6 +22,9 @@ name = "Cpp"
 name = "Gen"
 
 [[lean_lib]]
+name = "GenParseWrap"
+
+[[lean_lib]]
 name = "GenInterpParse"
 
 [[lean_lib]]

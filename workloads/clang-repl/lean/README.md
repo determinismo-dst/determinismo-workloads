@@ -167,8 +167,12 @@ does not call `RegisterPTU`, and `Diff/Pending.lean` proves the generated
 hands it to the executor. The rejected-value case is `gen_rejected_value_fails_next_input`:
 `Diff/Reject.lean` runs the generated `InProcessPrintingASTConsumer::HandleTopLevelDecl`, which
 returns `false` when `convertExprToValue` fails and returns `true` without handling the next
-declaration once the diagnostic error is set. C13, C14, C1, C2 and the rejected-value case
-therefore hold about `Gen`/`GenInterpParse`/`GenReplLoop`, not only the hand replica.
+declaration once the diagnostic error is set. `Diff/ParseWrap.lean` runs the extracted
+`IncrementalParser::ParseOrWrapTopLevelDecl` slice: the next input's `hasErrorOccurred` branch
+calls `CleanUpPTU`, resets the diagnostics, and returns "Parsing failed." (`pw_next_diag_error`),
+while the control after the reset returns a TU (`pw_after_reset_ok`). C13, C14, C1, C2 and the
+rejected-value case therefore hold about `Gen`/`GenInterpParse`/`GenReplLoop`/`GenParseWrap`, not
+only the hand replica.
 
 `Diff/ReplLoop.lean` runs the translation of `cpp2lean/slices/ReplLoopSlice.cpp`, which is
 extracted mechanically from the actual `ClangRepl.cpp` lines 373-422 (the `std::string Input;`

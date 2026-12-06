@@ -106,6 +106,14 @@ operations; `llvm::StringRef` itself is translated from LLVM's headers. The full
 an executable cross-check in `Diff/Driver.lean`, but its kernel reduction does not fit in
 memory, so the function-level slice carries the driver proofs.
 
+## The `ParseOrWrapTopLevelDecl` error slice
+
+`slices/ParseOrWrapSlice.cpp` is the function-level slice of `IncrementalParser.cpp` 76-96: the
+actual parse loop, the consumer-rejection return, and the `DiagnosticsEngine::hasErrorOccurred`
+branch (with `CleanUpPTU` passed as the callback). `extract-parse-wrap.sh` translates it into
+`../lean/GenParseWrap`; `Diff/ParseWrap.lean` proves the rejected input's error, the next input's
+reset-and-error branch, and the successful control after the reset.
+
 ## The `Interpreter::Parse` error slice
 
 `extract-interp-parse.py` copies `Interpreter.cpp:565-571` verbatim — the

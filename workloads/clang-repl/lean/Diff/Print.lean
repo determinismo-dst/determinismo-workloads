@@ -298,6 +298,9 @@ def printExt (call : String → List Val → M Val) (name : String) (args : List
   | "_ZNK5clang16CompilerInstance7getSemaEv", _ => pure (.ptr 101 0)
   | "_ZNK5clang4Sema13getASTContextEv", _ => pure (.ptr 102 0)
   | "_ZNK5clang10ASTContext22getAsConstantArrayTypeENS_8QualTypeE", _ => pure .null
+  | "_ZN5clang10ASTContext11hasSameTypeENS_8QualTypeES1_", _ => pure (.int 0)
+  | "_ZNK5clang7CanQualINS_4TypeEEcvNS_8QualTypeEEv", [_, sret] => do
+      store sret .ptr .null; pure sret
   | "_ZN5clang8QualType16getFromOpaquePtrEPKv", [sret, p] => store sret .ptr p; pure sret
   | "_ZNK5clang8QualType16getCanonicalTypeEv", [q, sret] => do
       store sret .ptr (← load q .ptr); pure sret
@@ -709,6 +712,67 @@ theorem gen_longDouble_tau_format :
     genLongDoubleFormat 6.2831853 76 = some "FMT(%#.12Lg)L" := by
   decide +kernel
 
+/-- The generated `ConvertQualTypeToKind` default path has `assert(false)` before returning
+`K_Unspecified`. The real binary is an optimized build, so assertions are compiled out: this
+dispatcher models NDEBUG by treating `__assert_fail` as a no-op (all other externals still go
+through `printExt`). -/
+def releaseExt (call : String → List Val → M Val) (name : String) (args : List Val) : M Val :=
+  if name == "__assert_fail" then pure .unit else printExt call name args
+
+/-- `printCall` with NDEBUG assertion semantics. -/
+def releaseCall (f : Fn) (args : List Val) : M Val := run releaseExt printFuel f args
+
+/-- Run the generated `ConvertQualTypeToKind` on a builtin type of the given `BuiltinType::Kind`.
+The fake `ASTContext`/`QualType` only feed the stubbed Clang queries; the switch is generated. -/
+def genConvertKind (kind : Int) : Option Int :=
+  let go : M Int := do
+    let ctx ← alloc 19008 "ASTContext"
+    memset ctx 0 19008
+    let qt ← alloc 8 "QualType"
+    store qt .ptr (.ptr 0 0x1234)
+    let r ← Gen.«Value.cpp:clang::ConvertQualTypeToKind(const ASTContext &, QualType)»
+      releaseCall 4000 [ctx, qt]
+    r.toInt
+  match ((go.run).run { ({} : World) with extState := [("builtinKind", .int kind)] }).1 with
+  | .ok k => some k
+  | .error (.fault m) => some (-1)
+  | .error _ => none
+
+/-- A `Value` whose `ValueKind` is `K_Unspecified` (18), with a non-null opaque type. -/
+def mkInvalidValue : M Val := do
+  let v ← alloc 48 "Value"
+  memset v 0 48
+  store (← ptrAdd v 0) .ptr (.ptr 0 99)
+  store (← ptrAdd v 8) .ptr (.ptr 0 0x1234)
+  store (← ptrAdd v 32) (.int 4 false) (.int 18)
+  pure v
+
+/-- Run the generated `Value::print` on an invalid (K_Unspecified) value. -/
+def genValuePrintInvalid : Option String :=
+  let go : M String := do
+    let v ← mkInvalidValue
+    let outStr ← alloc 32 "out string"
+    let _ ← printCall Fn.«std::basic_string<char>::basic_string()» [outStr]
+    let ss ← alloc 56 "raw_string_ostream"
+    let _ ← printCall Fn.«llvm::raw_string_ostream::raw_string_ostream(std::string &)» [ss, outStr]
+    let _ ← printCall Fn.«clang::Value::print(llvm::raw_ostream &)» [v, ss]
+    readStdString outStr
+  match ((go.run).run { ({} : World) with extState := [("builtinKind", .int 501)] }).1 with
+  | .ok s => some s
+  | .error (.fault m) => some s!"fault: {m}"
+  | .error _ => some "stopped"
+
+/-- **C17: `_Float16`/`__bf16` value lines are silent.** The generated
+`ConvertQualTypeToKind` has no `Float16` (501) or `BFloat16` (502) case and returns
+`K_Unspecified` (18) on its default path (NDEBUG); the generated `Value::print` returns before
+`printType`/`printData` for an invalid value. The optimized binary's unchecked jump table also
+explains why the generated `SetValueNoAlloc` default does not trap: 501/502 index past the
+48-entry table (453..500), and the adjacent zero bytes alias the shared 8-byte store path. -/
+theorem gen_float16_bfloat16_silent :
+    genConvertKind 501 = some 18 ∧ genConvertKind 502 = some 18 ∧
+    genValuePrintInvalid = some "" := by
+  decide +kernel
+
 /-- Call the generated `__clang_Interpreter_SetValueNoAlloc` switch with a fake `Value` and type
 kind. Returns the fault message for a missing switch case. -/
 def genSetValueFault (kind : Int) : Option String :=
@@ -743,8 +807,8 @@ theorem gen_setValue_char8 : genSetValueFault 457 = some "llvm_unreachable" := b
 theorem gen_setValue_int128 : genSetValueFault 472 = some "llvm_unreachable" := by
   decide +kernel
 
-/-- The generated switch has no `Half`/`__fp16` case. -/
-theorem gen_setValue_fp16 : genSetValueFault 501 = some "llvm_unreachable" := by
+/-- The generated switch has no `Half`/`__fp16` (497) case. -/
+theorem gen_setValue_fp16 : genSetValueFault 497 = some "llvm_unreachable" := by
   decide +kernel
 
 /-- `Interpreter::getEffectivePTUSize` on a zeroed `Interpreter`: the PTU list is empty and

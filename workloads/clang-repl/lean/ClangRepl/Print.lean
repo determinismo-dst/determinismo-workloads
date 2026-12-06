@@ -183,12 +183,6 @@ def print (ty : String) (v : PV) : Printed :=
 
 /-! ## Theorems -/
 
-/-- **_Float16/__bf16 value printing is silent**: the line produces no output at all, unlike
-the aborting `__fp16`; `(float)h` does print (C17). -/
-theorem print_half_silent :
-    print "_Float16" .half = .silent := by
-  decide
-
 /-- Every other builtin prints on one line. -/
 theorem print_int (n : Int) : print "int" (.int n) = .text ("(int) " ++ toString n ++ "\n") := rfl
 

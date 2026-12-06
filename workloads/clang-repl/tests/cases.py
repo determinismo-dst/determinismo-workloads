@@ -2016,7 +2016,7 @@ CASES = [
     },
     {
         "name": "float16-print-silent",
-        "theorem": "ClangRepl.Print.print_half_silent",
+        "theorem": "Diff.gen_float16_bfloat16_silent",
         "doc": "A value line for `_Float16` (and `__bf16`) produces no output at all, while "
                "casting to float prints. `__fp16` is different: it aborts (C15).",
         "lines": ["_Float16 h = 1;", "h", "1"],

@@ -111,7 +111,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Value.dtorEvents_small
 
 -- Print.lean
-#print axioms ClangRepl.Print.print_half_silent
 #print axioms ClangRepl.Print.print_int
 #print axioms ClangRepl.Print.double_ok
 #print axioms ClangRepl.Print.float_ok
@@ -765,3 +764,4 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_setValue_char8
 #print axioms Diff.gen_setValue_int128
 #print axioms Diff.gen_setValue_fp16
+#print axioms Diff.gen_float16_bfloat16_silent

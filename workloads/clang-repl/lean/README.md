@@ -84,6 +84,10 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
 - `gen_setValue_wchar`/`char16`/`char32`/`char8`/`int128`/`fp16`: the generated
   `__clang_Interpreter_SetValueNoAlloc` switch's default `llvm_unreachable` for the C15/C37
   missing kinds; the hand crash theorems were removed;
+- `gen_float16_bfloat16_silent`: the generated `ConvertQualTypeToKind` maps `_Float16`/`__bf16`
+  to `K_Unspecified` and the generated `Value::print` returns silently for an invalid value (C17);
+  the binary's unchecked `SetValueNoAlloc` jump table indexes past its 48 entries for 501/502;
+  the hand `print_half_silent` theorem was removed;
 - `gen_longDouble_integral_format` / `gen_longDouble_tau_format`: the generated long-double
   `formatFloating` lambda selects `%.1f` (no `L`) for `1.0L`, and `%#.12Lg` (with `L`) for tau;
   the hand `longDouble_mismatched`/`longDouble_ok` theorems were removed;

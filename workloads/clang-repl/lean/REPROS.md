@@ -1838,7 +1838,7 @@ Seen: crash (SIGTRAP, no output). Expected: the `wchar_t` value, then `(int) 1`.
 `(__int128)x = 1; (long long)x` → `(long long) 1`.
 The generated switch is proved for the missing kinds: `Diff.gen_setValue_wchar` (467),
 `gen_setValue_char16` (458), `gen_setValue_char32` (459), `gen_setValue_int128` (472), and
-`gen_setValue_fp16` (501) all return the default `llvm_unreachable`; the hand crash theorems
+`gen_setValue_fp16` (497, Half) all return the default `llvm_unreachable`; the hand crash theorems
 were removed.
 
 - [ ] **C18: with stdout on a pipe, user `printf` output appears after the value lines**
@@ -1870,6 +1870,16 @@ h
 
 Seen: only `(int) 1`. Expected: a value line for `h`, then `(int) 1`. Control:
 `(float)h` → `(float) 1.0f`, then `(int) 1`.
+The generated `ConvertQualTypeToKind` maps `Float16` (501) and `BFloat16` (502) to
+`K_Unspecified` (18) on its `assert(false)` default path; the generated `Value::print` returns
+before `printType`/`printData` for an invalid value. `Diff.gen_float16_bfloat16_silent` proves
+`genConvertKind 501 = some 18`, `genConvertKind 502 = some 18`, and
+`genValuePrintInvalid = some ""`; the hand `print_half_silent` theorem was removed.
+The binary reaches the printer because the optimized `SetValueNoAlloc` switch is an unchecked
+jump table over `Bool=453 .. LongDouble=500`: 501/502 index one/two bytes past the 48-entry table
+into adjacent zero bytes, which alias the shared 8-byte store case; missing kinds inside the
+range (`WChar=467`, `Char8/16/32=457/458/459`, `Int128=472`, `Half=497`) hit the table's default
+entry, `brk #1` at `clang-repl+0x1010a8934` (SIGTRAP). This is why C15 aborts but C17 is silent.
 
 - [ ] **C19: an uncaught top-level `throw` terminates the whole REPL**
   `throw 1;` reaches libc++abi's uncaught-exception handler (`terminating due to uncaught

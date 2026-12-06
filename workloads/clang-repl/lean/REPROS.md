@@ -2040,17 +2040,27 @@ same as `double`, so the mismatched conversions are harmless and this case is NO
 on this machine. It requires the x86_64 80-bit `long double`. Model:
 `ClangRepl/LongDouble.lean`.
 
-x86_64 verification: the clang-repl binary is arm64-only, the LLVM 23 build has no X86 target,
-and `-Xcc -mlong-double-80`/`-128` are ignored (sizeof stays 8, mantissa 53); no x86_64
-clang-repl is installed. The exact `formatFloating` branches were cross-compiled for x86_64
-with Apple clang and run under Rosetta (`tests/long_double_x86_verify.sh`):
+x86_64 verification: the same 23.1.0 source was built for x86_64 (`build-x86_64`, X86 target,
+native arm64 tablegen tools via `LLVM_TABLEGEN`/`CLANG_TABLEGEN`, ad-hoc signed for Rosetta).
+The full REPL reproduces the case:
+
+```
+long double one = 1; one       -> (long double) 0.0L
+long double tau = 6.2831853; tau -> (long double) 6.28318530000L
+```
+
+`tests/results/clang-repl-23.1.0-macos-x86_64-long-double.json` records the C5 case as
+CONFIRMED with exit 0 and a correct control. The exact `formatFloating` branches were also
+cross-compiled for x86_64 with Apple clang and run under Rosetta
+(`tests/long_double_x86_verify.sh`):
 
 ```
 sizeof=16 mant=64 one=0.0L tau=6.28318530000L
 ```
 
 The integral branch (`%.1f` without `L`) prints `0.0L` instead of `1.0L`; the normal branch
-(`%#.12Lg`) prints `tau` correctly. This confirms the C5 root on the x86_64 80-bit ABI.
+(`%#.12Lg`) prints `tau` correctly. This confirms the C5 root on the x86_64 80-bit ABI; on
+arm64 the same case remains NOT REPRODUCED because `long double` is binary64.
 The generated `formatFloating` lambda now proves the branch choice: `1.0L` selects
 `llvm::format("%.1f", Val)` (`Diff.gen_longDouble_integral_format` → `FMT(%.1f)L`), while tau
 selects `%#.12Lg` (`Diff.gen_longDouble_tau_format`). The hand `longDouble_mismatched` and

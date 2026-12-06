@@ -93,7 +93,9 @@ CASES = [
         "expect": lambda out, err, rc: "(long double) 1.0L" in out,
         "control_expect": lambda out, err, rc: "(long double) 6.28318530000L" in out,
         "expected": "`(long double) 1.0L`; the generated lambda selects `%.1f` without `L` "
-                    "(`Diff.gen_longDouble_integral_format`), the x86_64 C5 bug. The arm64 "
+                    "(`Diff.gen_longDouble_integral_format`), the x86_64 C5 bug. The exact "
+                    "23.1.0 x86_64 REPL reproduces `(long double) 0.0L` (CONFIRMED; "
+                    "`results/clang-repl-23.1.0-macos-x86_64-long-double.json`); the arm64 "
                     "case remains NOT REPRODUCED because `long double` is binary64.",
     },
     {

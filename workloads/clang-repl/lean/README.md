@@ -105,7 +105,9 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
   the hand `print_half_silent` theorem was removed;
 - `gen_longDouble_integral_format` / `gen_longDouble_tau_format`: the generated long-double
   `formatFloating` lambda selects `%.1f` (no `L`) for `1.0L`, and `%#.12Lg` (with `L`) for tau;
-  the hand `longDouble_mismatched`/`longDouble_ok` theorems were removed;
+  the hand `longDouble_mismatched`/`longDouble_ok` theorems were removed. The exact 23.1.0
+  x86_64 REPL reproduces `(long double) 0.0L` (C5 CONFIRMED); the arm64 suite remains NOT
+  REPRODUCED because `long double` is binary64;
 - `gen_value_print_atomic`, `gen_value_print_bitint`, `gen_value_print_complex`,
   `gen_value_print_vector`: the generated object/address fallback (C25/C33/C38/C39); the hand
   `*_prints_address`/`print_atomic`/`print_complex`/`print_vector`/`print_bitInt_one` theorems

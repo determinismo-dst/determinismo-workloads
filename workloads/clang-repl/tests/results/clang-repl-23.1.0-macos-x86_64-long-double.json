@@ -1,0 +1,12 @@
+[
+ {
+  "name": "long-double-integral",
+  "verdict": "CONFIRMED",
+  "expected": "`(long double) 1.0L`; the generated lambda selects `%.1f` without `L` (`Diff.gen_longDouble_integral_format`), the x86_64 C5 bug. The arm64 case remains NOT REPRODUCED because `long double` is binary64.",
+  "stdout": "(long double) 0.0L\n\n",
+  "stderr": "",
+  "exit": 0,
+  "control_stdout": "(long double) 6.28318530000L\n\n",
+  "control_exit": 0
+ }
+]

@@ -59,6 +59,9 @@ name = "GenPragmaPack"
 [[lean_lib]]
 name = "GenPragmaAttribute"
 
+[[lean_lib]]
+name = "GenAnonNamespace"
+
 
 [[lean_lib]]
 name = "GenJITCore"

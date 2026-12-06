@@ -872,7 +872,7 @@ CASES = [
     },
     {
         "name": "anon-namespace-redefinition-accepted",
-        "theorem": "ClangRepl.AnonymousNamespace.repl_x_ambiguous",
+        "theorem": "Diff.gen_anon_namespace_fresh_tu",
         "doc": "Within one TU, all `namespace { ... }` definitions denote the same unnamed "
                "namespace, so a second `int x` is a redefinition that native clang++ rejects. "
                "clang-repl treats each PTU's unnamed namespace as a fresh scope, accepts the "

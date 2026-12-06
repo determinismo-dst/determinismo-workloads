@@ -26,6 +26,7 @@ import Diff.Cleanup
 import Diff.ModuleDecl
 import Diff.PragmaPack
 import Diff.PragmaAttribute
+import Diff.AnonNamespace
 
 /-!
 # Theorems about the translated Value.cpp
@@ -268,6 +269,7 @@ theorem gen_refines_cases :
 #print axioms gen_module_decl_rejected_in_ptu
 #print axioms gen_pragma_pack_werror_rejected
 #print axioms gen_pragma_attribute_unterminated
+#print axioms gen_anon_namespace_fresh_tu
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

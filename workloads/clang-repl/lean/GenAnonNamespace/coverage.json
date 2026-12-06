@@ -1,0 +1,38 @@
+[
+ {
+  "fn": "determinismo::NamespaceDecl::NamespaceDecl() [implicit]",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/AnonNamespaceSlice.cpp",
+  "line": 9,
+  "end": 9,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "AnonNamespaceSlice"
+ },
+ {
+  "fn": "determinismo::createAnon(TU *, NamespaceDecl *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/AnonNamespaceSlice.cpp",
+  "line": 13,
+  "end": 20,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "AnonNamespaceSlice"
+ },
+ {
+  "fn": "determinismo::anonOnFreshTU()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/AnonNamespaceSlice.cpp",
+  "line": 22,
+  "end": 27,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "AnonNamespaceSlice"
+ },
+ {
+  "fn": "determinismo::anonOnExistingTU()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/AnonNamespaceSlice.cpp",
+  "line": 29,
+  "end": 36,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "AnonNamespaceSlice"
+ }
+]

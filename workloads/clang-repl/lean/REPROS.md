@@ -849,6 +849,9 @@ ambiguous` with two `(anonymous namespace)::x` candidates and no value line; onl
 `(int) 1` prints. Expected: a redefinition diagnostic, then `(int) 1` for `x`, then `(int) 1`.
 Control: `namespace { int x = 1; } namespace { int y = 2; } x y` → `(int) 1`, `(int) 2`,
 `(int) 1`.
+Model: `Diff.gen_anon_namespace_fresh_tu` runs the reduced generated identity branch: a fresh TU
+has no anonymous namespace and creates a new one, while a TU that already has one reuses it.
+
 
 - [ ] **C58: a standalone top-level temporary re-emits an out-of-line destructor**
   The value printer captures a standalone `S{7}` temporary, so CodeGen needs its complete-object

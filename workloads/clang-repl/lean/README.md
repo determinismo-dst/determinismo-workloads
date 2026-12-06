@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 734 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 735 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -231,6 +231,9 @@ empty stack or warning-only policy does not reject.
 `gen_pragma_attribute_unterminated` (C75) runs the reduced generated
 `DiagnoseUnterminatedPragmaAttribute`: a leftover `#pragma clang attribute push` region is
 rejected at the PTU boundary, while a balanced same-line region is not.
+
+`gen_anon_namespace_fresh_tu` (C57) runs the reduced generated anonymous-namespace identity
+branch: a fresh TU creates a new anonymous namespace, while a TU that already has one reuses it.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

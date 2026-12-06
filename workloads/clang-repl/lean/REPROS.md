@@ -898,10 +898,12 @@ Expected: the extension error, then `(int) 1` for `N::x`, then `(int) 1`. Contro
   `f` has internal linkage, so the later PTUs emit their own copy instead of referring to the
   one entity. Its static local resets: three calls print `1`, `1`, `1` instead of `1`, `2`, `3`.
   `auto p = &f;` then `p == &f` is false, and a write to `static int x` in one PTU is lost when
-  a later PTU reads its own copy (`x = 1;` then `x` prints 0). Anonymous-namespace functions
-  behave the same. External, inline, template, and static-member functions share one entity and
-  count 1, 2, 3; inline/global/constexpr variables have stable addresses. Native C++ counts
-  1, 2, 3.
+  a later PTU reads its own copy (`x = 1;` then `x` prints 0). Anonymous-namespace and
+  named-namespace functions/variables behave the same, and a static object with a dynamic
+  initializer is re-initialized per PTU (`static int x = f();` reads 0 and `f` runs twice; a
+  `static S s;` with a printing constructor/destructor prints `ctor ctor` and `dtor dtor`).
+  External, inline, template, and static-member functions share one entity and count 1, 2, 3;
+  inline/global/constexpr variables have stable addresses. Native C++ counts 1, 2, 3.
 
 ```
 static int f(){ static int n = 0; return ++n; }
@@ -914,6 +916,27 @@ f()
 Seen: `(int) 1`, `(int) 1`, `(int) 1`, `(int) 1`, exit 0. Expected: `(int) 1`, `(int) 2`,
 `(int) 3`, then `(int) 1`. Control: `inline int f(){ static int n = 0; return ++n; }` →
 `(int) 1`, `(int) 2`, `(int) 3`, `(int) 1`.
+
+- [ ] **C64: a C tentative definition and a later initialized definition are two objects**
+  In C, `int x;` is a tentative definition; a later `int x = 5;` in the same translation unit is
+  the definition of the same object, so `x` is 5. clang-repl emits the tentative definition as a
+  real definition in its PTU, so the later initialized definition is rejected as a duplicate
+  (`error: In incr_module_2, duplicate definition of symbol '_x'`) and the read sees the
+  zero-initialized tentative object: `x` prints 0. Arrays and struct objects fail the same way.
+  Putting both definitions in one input, defining `x = 5` directly, or assigning after the
+  tentative definition works. Native clang 23 C prints 5 (array/struct elements 1 and 7).
+
+```
+int x;
+int x = 5;
+x
+1
+```
+
+Seen with `-xc -std=c23`: `duplicate definition of symbol '_x'`, then `(int) 0`, `(int) 1`,
+exit 0. Expected: `(int) 5`, then `(int) 1`. Control: `int x; int x = 5;` on one input →
+`(int) 5`, `(int) 1`. `int a[3]; int a[3] = {1,2,3}; a[0]` prints 0 instead of 1, and
+`struct S s; struct S s = {7}; s.v` prints 0 instead of 7.
 
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on

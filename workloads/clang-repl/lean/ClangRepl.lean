@@ -37,3 +37,4 @@ import ClangRepl.VirtualRTTI
 import ClangRepl.VirtualKeyFunction
 import ClangRepl.NamespaceRollback
 import ClangRepl.StaticIdentity
+import ClangRepl.TentativeDefinition

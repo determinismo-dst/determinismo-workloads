@@ -999,6 +999,25 @@ CASES = [
         "expected": "`(int) 1`, `(int) 2`, `(int) 3`, then `(int) 1`",
     },
     {
+        "name": "c-tentative-definition-double",
+        "theorem": "ClangRepl.TentativeDefinition.later_definition_reads_zero",
+        "doc": "In C, `int x;` is a tentative definition; a later `int x = 5;` in the same TU "
+               "defines the same object, so x is 5. clang-repl emits the tentative definition as "
+               "a real definition in its PTU, so the later initialized definition is rejected as "
+               "a duplicate (`duplicate definition of symbol '_x'`) and the read sees the "
+               "zero-initialized tentative object: x prints 0. Arrays and struct objects fail "
+               "the same way. The same two definitions in one input, `int x = 5;`, or assigning "
+               "after the tentative definition works. Native clang 23 C prints 5.",
+        "args": ["-Xcc", "-xc", "-Xcc", "-std=c23"],
+        "lines": ["int x;", "int x = 5;", "x", "1"],
+        "control": ["int x; int x = 5;", "x", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] == ["(int) 5", "(int) 1"]
+                    and "duplicate definition" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(int) 5", "(int) 1"],
+        "expected": "`(int) 5`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

@@ -470,3 +470,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.StaticIdentity.static_write_lost
 #print axioms ClangRepl.StaticIdentity.native_counts
 #print axioms ClangRepl.StaticIdentity.call_line_action
+#print axioms ClangRepl.TentativeDefinition.later_definition_reads_zero
+#print axioms ClangRepl.TentativeDefinition.same_ptu_reads_five
+#print axioms ClangRepl.TentativeDefinition.initialized_alone_ok
+#print axioms ClangRepl.TentativeDefinition.later_duplicate_error
+#print axioms ClangRepl.TentativeDefinition.same_ptu_no_error
+#print axioms ClangRepl.TentativeDefinition.reads_differ
+#print axioms ClangRepl.TentativeDefinition.native_reads_five
+#print axioms ClangRepl.TentativeDefinition.definition_line_action

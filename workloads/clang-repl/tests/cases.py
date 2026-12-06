@@ -1204,6 +1204,28 @@ CASES = [
         "expected": "`(unsigned long) 8`, then `(int) 1`",
     },
     {
+        "name": "temporary-async-future-missing-helpers",
+        "theorem": "ClangRepl.AsyncTemp.temp_async_missing",
+        "doc": "A top-level temporary `std::future` produced by `std::async` emits its "
+               "construction/destruction and async-state calls but not the inline future/async "
+               "helpers; the JIT reports Symbols not found for the thread-struct/default-delete/"
+               "tuple machinery, and the `(int) 7` line is lost. A named `auto fut = "
+               "std::async(std::launch::async, f); fut.get()` and the same one-liner inside a "
+               "function body work. Named top-level `std::promise`/`std::packaged_task` forms "
+               "also miss their helpers while function-body forms work. Native clang++/libc++ "
+               "returns 7.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <future>", "int f(){ return 7; }",
+                  "std::async(std::launch::async, f).get()", "1"],
+        "control": ["#include <future>", "int f(){ return 7; }",
+                    "auto fut = std::async(std::launch::async, f);", "fut.get()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] == ["(int) 7", "(int) 1"]
+                    and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(int) 7", "(int) 1"],
+        "expected": "`(int) 7`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

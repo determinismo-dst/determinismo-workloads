@@ -550,3 +550,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Utf16StringTemp.temp_differs
 #print axioms ClangRepl.Utf16StringTemp.native_ok
 #print axioms ClangRepl.Utf16StringTemp.u16string_line_action
+#print axioms ClangRepl.AsyncTemp.temp_async_missing
+#print axioms ClangRepl.AsyncTemp.named_future_ok
+#print axioms ClangRepl.AsyncTemp.function_body_ok
+#print axioms ClangRepl.AsyncTemp.named_promise_missing
+#print axioms ClangRepl.AsyncTemp.named_packaged_missing
+#print axioms ClangRepl.AsyncTemp.temp_differs
+#print axioms ClangRepl.AsyncTemp.native_ok
+#print axioms ClangRepl.AsyncTemp.async_line_action

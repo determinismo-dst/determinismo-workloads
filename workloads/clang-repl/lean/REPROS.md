@@ -1118,6 +1118,27 @@ Seen: missing char16_t string helpers/destructor, no value, exit 0. Expected:
 `(unsigned long) 8`, `(int) 1`; a function-body temporary → `(int) 8`. `std::u32string` from
 `U"/tmp/abc"` fails the same way. Native clang++/libc++ prints 8.
 
+- [ ] **C74: a top-level `std::async(...).get()` future misses async helpers**
+  A top-level temporary `std::future` produced by `std::async` emits its construction/destruction
+  and async-state calls but not the inline future/async helpers; the JIT reports `Symbols not
+  found` for the thread-struct/default-delete/tuple machinery and the value line is lost. A
+  named `auto fut = std::async(std::launch::async, f); fut.get()` and the same one-liner inside
+  a function body work. Named top-level `std::promise`/`std::packaged_task` forms also miss
+  their helpers while function-body forms work. Native clang++/libc++ returns 7.
+
+```
+#include <future>
+int f(){ return 7; }
+std::async(std::launch::async, f).get()
+1
+```
+
+Seen: `Symbols not found` for async/future helpers, no value, exit 0. Expected: `(int) 7`, then
+`(int) 1`. Control: `auto fut = std::async(std::launch::async, f); fut.get()` → `(int) 7`,
+`(int) 1`. A function-body `std::async(...).get()` also returns 7. `std::promise<int>{}
+.get_future().valid()` and a named `std::promise`/`std::packaged_task` at top level also fail
+with missing helpers; function-body forms return true.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

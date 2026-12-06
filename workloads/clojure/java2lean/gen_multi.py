@@ -773,6 +773,10 @@ class Multi:
             if name == "toByteArray":
                 return do_block(binds + ['let _ ← Clj.ARun.asmInvoke "classToByteArray" []',
                                          'pure (Value.str "BYTES")'])
+        if kind in ("virtual", "interface") and name == "toString" and len(args) == 0 and \
+           (e.get("recv") or {}).get("type") in ("clojure.lang.Symbol", "clojure.lang.Keyword", "java.lang.String"):
+            tgt = self.expr(e.get("recv"), env, ci)
+            return do_block([f"let r ← ({tgt})", "pure (Value.str (Clj.valueString r))"])
         if kind in ("virtual", "interface") and owner == "java.lang.Class" and name == "isInterface" and len(args) == 0:
             return "pure (Value.bool true)"
         if kind in ("virtual", "interface") and owner == "java.lang.Class" and name in ("getDeclaredMethods", "getMethods", "getConstructors") and len(args) == 0:
@@ -1214,6 +1218,8 @@ class Multi:
         cls = e["class"]
         if cls == "java.util.ArrayList":
             return "pure (Value.vec [])"
+        if cls == "clojure.lang.PersistentArrayMap":
+            return "pure (Value.mapv [])"
         if cls.startswith("java.util.HashMap") or cls.startswith("java.util.IdentityHashMap") or cls.startswith("java.util.TreeMap"):
             return "pure (Value.mapv [])"
         if cls.startswith("java.util.HashSet"):
@@ -1952,28 +1958,17 @@ class Multi:
         lines.append('  | "clj.lean.ReifyExprParser", "parse" =>')
         lines.append('      match args with')
         lines.append('      | [context, form] => some (do')
-        lines.append('          let fs := Clj.instanceMethodForms form')
-        lines.append('          let ov ← Clj.ARun.instanceOverrideables fs')
-        lines.append('          let objx := Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("name", Value.str "host")]')
-        lines.append('          let thistag := Clj.symbolNew none "this"')
-        lines.append('          let mut ms : List Value := []')
-        lines.append('          for m in fs do')
-        lines.append('            let mm ← Clj.ARun.withValueContext "nim-parse" m (NewInstanceMethod_parse call [objx, m, thistag, ov])')
-        lines.append('            ms := ms ++ [mm]')
-        lines.append('          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", Value.vec ms)]))')
+        lines.append('          let ifaces ← Clj.secondV form')
+        lines.append('          let rest ← Clj.nextV (← Clj.nextV form)')
+        lines.append('          let ms ← Clj.seqList rest')
+        lines.append('          let cls := Clj.symbolNew none "reify"')
+        lines.append('          Clj.ARun.withValueContext "reify-build" form (NewInstanceExpr_build call [ifaces, Value.nil, Value.nil, Value.str "reify", cls, Value.nil, Value.lst ms, form, Value.nil]))')
         lines.append('      | _ => none')
         lines.append('  | "clj.lean.DeftypeExprParser", "parse" =>')
         lines.append('      match args with')
         lines.append('      | [context, form] => some (do')
-        lines.append('          let fs := Clj.instanceMethodForms form')
-        lines.append('          let ov ← Clj.ARun.instanceOverrideables fs')
-        lines.append('          let objx := Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("name", Value.str "host")]')
-        lines.append('          let thistag := Clj.symbolNew none "this"')
-        lines.append('          let mut ms : List Value := []')
-        lines.append('          for m in fs do')
-        lines.append('            let mm ← Clj.ARun.withValueContext "nim-parse" m (NewInstanceMethod_parse call [objx, m, thistag, ov])')
-        lines.append('            ms := ms ++ [mm]')
-        lines.append('          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", Value.vec ms)]))')
+        lines.append('          let p ← Clj.ARun.deftypeParts form')
+        lines.append('          Clj.ARun.withValueContext "deftype-build" form (NewInstanceExpr_build call [Clj.jgetD p "ifaces", Clj.jgetD p "fields", Value.nil, Clj.jgetD p "tagName", Clj.jgetD p "className", Clj.jgetD p "typeTag", Clj.jgetD p "methods", form, Clj.jgetD p "opts"]))')
         lines.append('      | _ => none')
         lines.append('  | "clj.lean.SetExprParser", "parse" =>')
         lines.append('      match args with')

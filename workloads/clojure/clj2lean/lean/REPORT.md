@@ -43,21 +43,18 @@ proof modules.
   (var core-macro-fn))` followed by `(core-macro-fn 1)` expands to `42`, matching the JVM;
 - the Lean reader accepts the whole serialized corpus (`core-reader: read 736 forms`),
   including namespaced maps (`#:ns{...}`) and delimiter character literals (`\,`);
-- a sequential-analysis probe (`core-analyze`) currently analyzes 736/736 expanded core forms
-  with only `CState` and the translated analyzer; the remaining forms stop at unmodeled host
-  interop/static class/symbol fields, the `.` host form, `new`, array-class resolution and
-  java.lang imports. `Compiler.VarExpr`, `RT.classForName`, `HostExpr.maybeClass`/
-  `maybeArrayClass`, a host `new` slice, and a `QualifiedMethodExpr`/`StaticMethodExpr` host
-  slice for qualified static calls are now translated/modeled; `set!`, `import*`, and a
-  pre-declaration pass for top-level defs are in place; the probe reaches 728/736.
-  `core_expand` now runs `macroexpand-all` in the `clojure.core` namespace, so private
-  core macros such as `def-aset` expand correctly. The `CaseExpr.Parser` path for `case*`
-  is translated (with a host `CaseExpr` object), and `reify*`/`deftype*` have analysis
-  slices returning host `NewInstanceExpr` objects. A loop-frame selector in the recur parser
-  restores the matching enclosing loop arity, and all 736/736 macroexpanded core forms now
-  analyze; `reify*`/`deftype*` still have analysis slices rather than full emitter translation;
-  constant symbol/keyword static field initializers are now folded mechanically, and throw
-  diagnostics name the failing call rather than only its line. This is a coverage probe, not a claim that core.clj is compiling yet.
+- a sequential-analysis probe (`core-analyze`) analyzes 736/736 expanded core forms with
+  `CState` and the translated analyzer. `Compiler.VarExpr`, `RT.classForName`,
+  `HostExpr.maybeClass`/`maybeArrayClass`, the `.`/`new` host form, `QualifiedMethodExpr`/
+  `StaticMethodExpr`, `set!`, `import*`, `CaseExpr.Parser`, and a pre-declaration pass for
+  top-level defs are in place. `core_expand` runs `macroexpand-all` in the `clojure.core`
+  namespace, so private core macros such as `def-aset` expand correctly. For reify*/deftype*,
+  both `NewInstanceExpr.gatherMethods` overloads, `build`, `considerMethod`, `compileStub`,
+  `interfaceNames`, `slashname`, and `NewInstanceMethod.parse` are translated; `build` is
+  wired into both parsers, with stub/class and reflection hooks supplied by the host.
+  A loop-frame selector in the recur parser restores the matching enclosing loop arity.
+  This is complete analyzer coverage of the corpus, not end-to-end evaluation/compilation of
+  `clojure.core`; emitter construction and analyzer soundness proofs remain.
 
 ### Code generation
 
@@ -150,10 +147,8 @@ classloader: loaded clj/lean/Probe bytes=479 classes=1
   bodies are next.
 - JVM-side `DynamicClassLoader` loading (the model exists; the JVM loads the same bytes through
   `BytecodeRun`).
-- Full evaluation/emission for `reify*`/`deftype*` (analysis slices exist) and the three
-  `recur` loop-local count mismatches.
-- Sequential analysis of the expanded core corpus reaches 736/736 forms; the remaining forms
-  stop at unmodeled host interop and static class/symbol fields (`RT/classForName`,
-  `Compiler/ISEQ`, `HostExpr`), before core Vars are bootstrapped.
+- Full emitter construction for `reify*`/`deftype*` (the parser/build path is translated;
+  reflection and class-stub hooks remain host-side), and end-to-end evaluation/compilation of
+  `clojure.core` rather than analyzer coverage.
 - Full `clojure.core`, the 50-library corpus, full HAMT/vector trees, complete reader macros,
   mechanical `PushbackReader` I/O, and compiler-level correctness theorems.

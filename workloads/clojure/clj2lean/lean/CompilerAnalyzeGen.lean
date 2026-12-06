@@ -825,7 +825,7 @@ def InvokeExpr__init_ (call : Value → String → List Value → ARun Value) (t
                                                         let r ← (do
                                                           let o ← (pure mmapVal)
                                                           Clj.jfield o "sym")
-                                                        call r "toString" [])
+                                                        pure (Value.str (Clj.valueString r)))
                                                       pure a0)
                                                     do
                                                       let methods ← (do
@@ -2795,7 +2795,7 @@ mutual
           let condb534 ← Clj.asBool condv533
           if condb534 then
             do
-              let exData ← (Clj.externalV "unmodeled new: clojure.lang.PersistentArrayMap")
+              let exData ← (pure (Value.mapv []))
               Clj.externalV "Java throw at line 2512: new clojure.lang.ExceptionInfo(((Wrong number of args ( PLUS argCount) PLUS ) passed to quote), exData)"
           else
             do
@@ -14924,7 +14924,7 @@ mutual
             do
               let v ← (do
                 let r ← (pure className)
-                call r "toString" [])
+                pure (Value.str (Clj.valueString r)))
               ret := (← (Clj.jset ret "name" v))
             do
               do
@@ -15051,7 +15051,7 @@ mutual
                                         done12 := true
                                 do
                                   do
-                                    let v ← (Clj.externalV "unmodeled new: clojure.lang.PersistentArrayMap")
+                                    let v ← (pure (Value.mapv []))
                                     ret := (← (Clj.jset ret "closes" v))
                                   do
                                     do
@@ -19268,7 +19268,7 @@ mutual
                 if condp11424 then
                   do
                     let r ← (Clj.jfield this "sym")
-                    call r "toString" []
+                    pure (Value.str (Clj.valueString r))
                 else
                   pure (Value.str "--unnamed--")))
               let x := a0
@@ -19762,7 +19762,7 @@ mutual
     else
       do
         let r ← (Clj.jfield this "name")
-        call r "toString" []
+        pure (Value.str (Clj.valueString r))
   partial def Namespace_getName (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 0 then
       ARun.err (.arity "clojure.lang.Namespace/getName" args.length)
@@ -19940,28 +19940,17 @@ partial def javaCallAt (call : Value → String → List Value → ARun Value)
   | "clj.lean.ReifyExprParser", "parse" =>
       match args with
       | [context, form] => some (do
-          let fs := Clj.instanceMethodForms form
-          let ov ← Clj.ARun.instanceOverrideables fs
-          let objx := Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("name", Value.str "host")]
-          let thistag := Clj.symbolNew none "this"
-          let mut ms : List Value := []
-          for m in fs do
-            let mm ← Clj.ARun.withValueContext "nim-parse" m (NewInstanceMethod_parse call [objx, m, thistag, ov])
-            ms := ms ++ [mm]
-          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", Value.vec ms)]))
+          let ifaces ← Clj.secondV form
+          let rest ← Clj.nextV (← Clj.nextV form)
+          let ms ← Clj.seqList rest
+          let cls := Clj.symbolNew none "reify"
+          Clj.ARun.withValueContext "reify-build" form (NewInstanceExpr_build call [ifaces, Value.nil, Value.nil, Value.str "reify", cls, Value.nil, Value.lst ms, form, Value.nil]))
       | _ => none
   | "clj.lean.DeftypeExprParser", "parse" =>
       match args with
       | [context, form] => some (do
-          let fs := Clj.instanceMethodForms form
-          let ov ← Clj.ARun.instanceOverrideables fs
-          let objx := Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("name", Value.str "host")]
-          let thistag := Clj.symbolNew none "this"
-          let mut ms : List Value := []
-          for m in fs do
-            let mm ← Clj.ARun.withValueContext "nim-parse" m (NewInstanceMethod_parse call [objx, m, thistag, ov])
-            ms := ms ++ [mm]
-          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", Value.vec ms)]))
+          let p ← Clj.ARun.deftypeParts form
+          Clj.ARun.withValueContext "deftype-build" form (NewInstanceExpr_build call [Clj.jgetD p "ifaces", Clj.jgetD p "fields", Value.nil, Clj.jgetD p "tagName", Clj.jgetD p "className", Clj.jgetD p "typeTag", Clj.jgetD p "methods", form, Clj.jgetD p "opts"]))
       | _ => none
   | "clj.lean.SetExprParser", "parse" =>
       match args with

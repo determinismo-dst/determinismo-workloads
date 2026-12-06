@@ -315,6 +315,22 @@ def ARun.findMethodsV (name arity mm : Value) : ARun Value := do
         pure (.mapv [(Value.vec [name], meth)])
   | _ => pure (.mapv [])
 
+/-- Split a `deftype*` form into the arguments expected by `NewInstanceExpr.build`. -/
+def ARun.deftypeParts (form : Value) : ARun Value := do
+  match form with
+  | .lst (_ :: tag :: cls :: .vec fields :: rest) =>
+      let rec scan : List Value → List (Value × Value) → List Value × List (Value × Value)
+        | .kw k :: v :: xs, opts => scan xs (opts ++ [(.kw k, v)])
+        | xs, opts => (xs, opts)
+      let (methods, opts) := scan rest []
+      let findOpt (k : String) : Value :=
+        (opts.find? (fun (k', _) => identicalV k' (.kw k))).map (fun (_, v) => v) |>.getD .nil
+      pure (.jobj "clj.lean.DeftypeParts"
+        [("ifaces", findOpt "implements"), ("fields", .vec fields),
+         ("tagName", .str (valueString (symbolField tag "name"))), ("className", cls),
+         ("typeTag", findOpt "tag"), ("methods", .lst methods), ("opts", .mapv opts)])
+  | _ => StateT.lift (.error (.type "deftype* form"))
+
 /-- Synthetic overrideables for the host method parser: one `java.lang.reflect.Method` per
 method form, with the visible arity and Object parameter/return types. -/
 partial def ARun.instanceOverrideables (forms : List Value) : ARun Value := do

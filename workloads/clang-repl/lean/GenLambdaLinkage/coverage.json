@@ -1,0 +1,38 @@
+[
+ {
+  "fn": "determinismo::lambdaLinkage(_Bool, _Bool, unsigned int)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/LambdaLinkageSlice.cpp",
+  "line": 15,
+  "end": 21,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "LambdaLinkageSlice"
+ },
+ {
+  "fn": "determinismo::topLevelLambda()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/LambdaLinkageSlice.cpp",
+  "line": 23,
+  "end": 25,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "LambdaLinkageSlice"
+ },
+ {
+  "fn": "determinismo::numberedLambda()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/LambdaLinkageSlice.cpp",
+  "line": 27,
+  "end": 29,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "LambdaLinkageSlice"
+ },
+ {
+  "fn": "determinismo::namedFunctor()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/LambdaLinkageSlice.cpp",
+  "line": 31,
+  "end": 33,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "LambdaLinkageSlice"
+ }
+]

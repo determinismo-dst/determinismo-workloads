@@ -402,6 +402,10 @@ called through `int g(){ return l(); }` → `(int) 2`, then `(int) 1`. Other obs
 `[x = 2]` → 2, `[x = 2, y = 3]` → 5, `[x = 2, y = a + 1]` → 0,
 `[x = a + 1, &r = a]` → 1, mutable `[x = a + 1]` → 1 on each top-level call (function path
 gives 3 then 4), and `struct F { int x; int operator()(){ return x; } } f{a + 1}; f()` → 2.
+Model: `Diff.gen_lambda_type_internal_linkage` runs the reduced generated lambda-linkage branch: a
+top-level lambda with no mangling number has internal linkage, so the later PTU references a
+fresh zeroed `l` instead of the initialized one; a numbered lambda or named functor is shared.
+
 
 - [ ] **C35: a function in a custom `__TEXT` section SIGBUSes when called**
   A function placed in a custom Mach-O text section is valid; the native control runs and
@@ -629,6 +633,10 @@ q.size()
 Seen: `(unsigned long) 0`, then `(int) 1`. Expected: `(unsigned long) 3`, then `(int) 1`.
 Control: `struct C { bool operator()(int,int){...} }; priority_queue<...,C> q;` with the same
 pushes → `(unsigned long) 3`, `(int) 1`. A later `q.top()` on the lambda queue SIGSEGVs.
+Model: `Diff.gen_lambda_type_internal_linkage` runs the reduced generated lambda-linkage branch: a
+top-level lambda with no mangling number has internal linkage and is emitted per PTU, while a
+numbered lambda or named functor is shared.
+
 
 - [ ] **C46: a global `std::barrier` with a lambda completion crashes in a later PTU**
   The lambda completion type does not have a stable identity across PTUs, so the barrier object
@@ -647,6 +655,10 @@ b.arrive_and_wait();
 
 Seen: SIGSEGV (exit -11), no output. Expected: `C`, then `(int) 1`. Control:
 `struct C { void operator()(){ puts("C"); } }; std::barrier<C> b(1, C{});` → `(int) 1`, `C`.
+Model: `Diff.gen_lambda_type_internal_linkage` runs the reduced generated lambda-linkage branch: a
+top-level lambda with no mangling number has internal linkage and is emitted per PTU, while a
+numbered lambda or named functor is shared.
+
 
 - [ ] **C47: a global `std::set` with a lambda comparator crashes after inserts**
   The lambda comparator type does not have a stable identity across PTUs, so the inserts and
@@ -668,6 +680,10 @@ s.size()
 Seen: SIGSEGV (exit -11), no output. Expected: `(unsigned long) 2`, then `(int) 1`. Control:
 `struct C { bool operator()(int,int){ return a < b; } }; std::set<int, C> s;` with the same
 inserts → `(unsigned long) 2`, `(int) 1`.
+Model: `Diff.gen_lambda_type_internal_linkage` runs the reduced generated lambda-linkage branch: a
+top-level lambda with no mangling number has internal linkage and is emitted per PTU, while a
+numbered lambda or named functor is shared.
+
 
 - [ ] **C48: a global `std::map` with a lambda comparator crashes after inserts**
   The lambda comparator type has no stable identity across PTUs; inserts and a later `m.size()`
@@ -686,6 +702,10 @@ m.size()
 
 Seen: SIGSEGV (exit -11), no output. Expected: `(unsigned long) 2`, then `(int) 1`. Control:
 a `const` functor comparator → `(unsigned long) 2`, `(int) 1`.
+Model: `Diff.gen_lambda_type_internal_linkage` runs the reduced generated lambda-linkage branch: a
+top-level lambda with no mangling number has internal linkage and is emitted per PTU, while a
+numbered lambda or named functor is shared.
+
 
 - [ ] **C49: a global `std::unordered_map` with a lambda hash aborts**
   The lambda hash type has no stable identity across PTUs; the later insert/size uses a corrupt

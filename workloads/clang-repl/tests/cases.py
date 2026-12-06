@@ -418,7 +418,7 @@ CASES = [
     },
     {
         "name": "lambda-init-capture-zero",
-        "theorem": "ClangRepl.LambdaCapture.top_dynamic_zero",
+        "theorem": "Diff.gen_lambda_type_internal_linkage",
         "doc": "A namespace-scope lambda with a dynamic by-value init capture is initialized "
                "correctly: the same `l()` called through a function returns 2. But the direct "
                "top-level `l()` goes through the `__stmts__` call path and reads a zeroed closure "
@@ -650,7 +650,7 @@ CASES = [
     },
     {
         "name": "lambda-comparator-priority-queue-loses-pushes",
-        "theorem": "ClangRepl.LambdaGlobalTemplate.lambda_loses_pushes",
+        "theorem": "Diff.gen_lambda_type_internal_linkage",
         "doc": "A global `std::priority_queue<int, std::vector<int>, decltype(cmp)>` whose "
                "comparator is a lambda gets a different symbol/object per PTU: the pushes in one "
                "PTU are lost, so a later `q.size()` returns 0 (and `q.top()` crashes on the "
@@ -673,7 +673,7 @@ CASES = [
     },
     {
         "name": "barrier-lambda-completion-crashes",
-        "theorem": "ClangRepl.BarrierLambda.lambda_cross_ptu_crashes",
+        "theorem": "Diff.gen_lambda_type_internal_linkage",
         "doc": "A global `std::barrier` with a lambda completion gets a different object/symbol "
                "per PTU; `arrive_and_wait()` in a later PTU calls an invalid completion pointer "
                "and SIGSEGVs. A named functor completion, a function pointer, no completion, the "
@@ -692,7 +692,7 @@ CASES = [
     },
     {
         "name": "lambda-comparator-set-crashes",
-        "theorem": "ClangRepl.SetLambda.lambda_cross_ptu_crashes",
+        "theorem": "Diff.gen_lambda_type_internal_linkage",
         "doc": "A global `std::set<int, decltype(cmp)>` with a lambda comparator gets a different "
                "object/symbol per PTU; reading `s.size()` after inserts in a later PTU SIGSEGVs. "
                "The same lambda within one PTU, a function-body read, a named functor comparator, "
@@ -713,7 +713,7 @@ CASES = [
     },
     {
         "name": "map-lambda-comparator-crashes",
-        "theorem": "ClangRepl.LambdaMapContainers.map_lambda_crashes",
+        "theorem": "Diff.gen_lambda_type_internal_linkage",
         "doc": "A global `std::map<int,int,decltype(cmp)>` with a lambda comparator gets a "
                "different object/symbol per PTU; reading `m.size()` after inserts in a later PTU "
                "SIGSEGVs. A const-callable named functor, the same lambda within one PTU, and a "
@@ -733,7 +733,7 @@ CASES = [
     },
     {
         "name": "unordered-lambda-hash-aborts",
-        "theorem": "ClangRepl.LambdaMapContainers.unordered_lambda_aborts",
+        "theorem": "Diff.gen_lambda_type_internal_linkage",
         "doc": "A global `std::unordered_map<int,int,decltype(h)>` with a lambda hash gets a "
                "different object/symbol per PTU; the later insert/size uses a corrupt duplicate "
                "and aborts with `libc++abi: terminating due to uncaught exception of type "

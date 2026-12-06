@@ -829,6 +829,22 @@ CASES = [
         "expected": "`(int) 7`",
     },
     {
+        "name": "global-init-forward-definition-fails",
+        "theorem": "ClangRepl.ForwardGlobalInit.forward_init_fails",
+        "doc": "A global dynamic initializer that calls a function only forward-declared at the "
+               "initializer's PTU is materialized before the function is defined: the JIT "
+               "reports `Symbols not found: [ __Z1fv ]`, fails the initializer and `_a`, and "
+               "defining the function later does not retry. The later `a` line reports "
+               "`Failed to materialize symbols: { (main, { _a }) }`. Defining the callee first, "
+               "declaring and defining it in the same PTU, a pointer initializer, and a "
+               "function-local static initializer all work; native clang++ prints 7.",
+        "lines": ["int f();", "int a = f();", "int f(){ return 7; }", "a", "1"],
+        "control": ["int f(){ return 7; }", "int a = f();", "a", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 7" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 1" in out,
+        "expected": "`(int) 7`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

@@ -405,3 +405,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.AnyTemp.temp_pmr_missing
 #print axioms ClangRepl.AnyTemp.named_pmr_ok
 #print axioms ClangRepl.AnyTemp.call_line_action
+#print axioms ClangRepl.ForwardGlobalInit.forward_init_fails
+#print axioms ClangRepl.ForwardGlobalInit.defined_before_ok
+#print axioms ClangRepl.ForwardGlobalInit.later_definition_does_not_recover
+#print axioms ClangRepl.ForwardGlobalInit.pointer_init_ok
+#print axioms ClangRepl.ForwardGlobalInit.lazy_static_ok
+#print axioms ClangRepl.ForwardGlobalInit.use_line_action

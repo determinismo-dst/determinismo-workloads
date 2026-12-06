@@ -720,6 +720,28 @@ std::any_cast<int>(std::any(7))
 Seen: `Symbols not found` for the any helpers, no `(int) 7`, exit 0. Expected: `(int) 7`, then
 `(int) 1`. Control: `std::any a(7); std::any_cast<int>(a)` → `(int) 7`, `(int) 1`.
 
+- [ ] **C55: a global initializer cannot call a function defined in a later PTU**
+  A valid single-TU program forward-declares a function, initializes a global from it, and only
+  defines the function later. The initializer is materialized when its own PTU is added, before
+  the definition exists; the JIT reports `Symbols not found: [ __Z1fv ]`, fails to materialize
+  the initializer and `_a`, and the later definition does not retry. The next `a` line reports
+  `Failed to materialize symbols: { (main, { _a }) }`. Native clang++ (one TU) prints 7.
+
+```
+int f();
+int a = f();
+int f(){ return 7; }
+a
+1
+```
+
+Seen: `JIT session error: Symbols not found: [ __Z1fv ]`, then `Failed to materialize symbols`
+for `$.incr_module_2.__inits.0` and `_a`, no `(int) 7`, exit 0. Expected: `(int) 7`, then
+`(int) 1`. Control: `int f(){ return 7; } int a = f(); a` → `(int) 7`, `(int) 1`.
+`int f(); int a = f(); int f(){ return 7; }` in **one** PTU also prints 7, as does a function
+pointer `int (*p)() = &f;` defined before a later `f` (no call at init time), and a
+function-local `static` whose initializer calls a later definition (runs on first call).
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

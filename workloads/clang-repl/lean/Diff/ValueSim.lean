@@ -47,6 +47,44 @@ theorem sim_initial :
 
 
 
+/-- Executable well-formedness: slot indices are in range, object creation has at least one
+element, and `construct` bytes lie inside the object's payload. -/
+def wellFormedOp (m : ClangRepl.Value.M) : ClangRepl.Value.Op → Bool
+  | .create i alloc _dtor _size elems =>
+      decide (i < m.slots.length) && (!alloc || decide (elems > 0))
+  | .construct i bytes =>
+      decide (i < m.slots.length) &&
+      (match ClangRepl.Value.slot m i with
+       | some v =>
+           v.manual &&
+           (match m.heap[v.ptr]? with
+            | some bl => bytes.all (fun p => decide (p.1 < bl.allocSize))
+            | none => false)
+       | none => false)
+  | .copyCtor i j | .moveCtor i j | .copyAssign i j | .moveAssign i j =>
+      decide (i < m.slots.length) && decide (j < m.slots.length)
+  | .clear i | .destroy i =>
+      decide (i < m.slots.length)
+
+def WellFormedOp (m : ClangRepl.Value.M) (op : ClangRepl.Value.Op) : Prop :=
+  wellFormedOp m op = true
+
+theorem well_formed_create :
+    wellFormedOp (ClangRepl.Value.empty 2) (.create 0 true (some 1) 8 1) = true := by
+  decide +kernel
+
+theorem well_formed_construct :
+    wellFormedOp
+      (ClangRepl.Value.run (ClangRepl.Value.empty 2) [.create 0 true (some 1) 8 1])
+      (.construct 0 [(0, 1)]) = true := by
+  decide +kernel
+
+theorem out_of_range_construct_not_well_formed :
+    wellFormedOp
+      (ClangRepl.Value.run (ClangRepl.Value.empty 2) [.create 0 true (some 1) 8 1])
+      (.construct 0 [(100, 1)]) = false := by
+  decide +kernel
+
 /-- **The raw `Op` type is not refined by the generated code for every value.**  `construct`
 with an out-of-range byte index is a no-op in the hand replica (`List.set`), while the generated
 `Value` writes through the object pointer and faults.  The `diff` checker reports the mismatch.

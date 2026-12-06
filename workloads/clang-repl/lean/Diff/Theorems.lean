@@ -371,6 +371,9 @@ theorem gen_refines_cases :
 #print axioms sim_start_two
 #print axioms sim_initial
 #print axioms value_diff_out_of_range_construct
+#print axioms well_formed_create
+#print axioms well_formed_construct
+#print axioms out_of_range_construct_not_well_formed
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

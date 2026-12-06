@@ -884,6 +884,9 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.sim_start_two
 #print axioms Diff.sim_initial
 #print axioms Diff.value_diff_out_of_range_construct
+#print axioms Diff.well_formed_create
+#print axioms Diff.well_formed_construct
+#print axioms Diff.out_of_range_construct_not_well_formed
 #print axioms Diff.value_diff_nil
 #print axioms Diff.value_diff_create_destroy
 #print axioms Diff.value_diff_copy_destroy

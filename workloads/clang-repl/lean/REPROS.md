@@ -1291,6 +1291,24 @@ Expected: `(unsigned long) 2`, then `(int) 1`. Control:
 `(unsigned long) 2`, `(int) 1`; a function-body temporary → `(int) 2`. A temporary
 `std::pmr::string(std::pmr::string("hi")).size()` fails the same way.
 
+- [ ] **C82: a temporary `std::pmr::string` misses pmr/string helpers**
+  A top-level temporary `std::pmr::string` used for its value-returning `.size()` emits its
+  construction/size calls but not the inline libc++ pmr/string helpers; the JIT reports
+  `Symbols not found` and the size line is lost. A named `std::pmr::string s("hi"); s.size()`
+  and the same temporary inside a function body work. Native clang++/libc++ returns 2. This is
+  the C44/C72/C81 temporary-helper family for allocator-aware strings.
+
+```
+#include <memory_resource>
+#include <string>
+std::pmr::string(std::pmr::string("hi")).size()
+1
+```
+
+Seen: `Symbols not found` for the pmr/string helpers, no value, exit 0. Expected:
+`(unsigned long) 2`, then `(int) 1`. Control: `std::pmr::string s("hi"); s.size()` →
+`(unsigned long) 2`, `(int) 1`; a function-body temporary → `(int) 2`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -1392,6 +1392,26 @@ CASES = [
         "expected": "`(unsigned long) 2`, then `(int) 1`",
     },
     {
+        "name": "pmr-string-temp-missing-helpers",
+        "theorem": "ClangRepl.PmrStringTemp.temp_pmr_missing",
+        "doc": "A top-level temporary `std::pmr::string` used for its value-returning `.size()` "
+               "emits its construction/size calls but not the inline libc++ pmr/string helpers; "
+               "the JIT reports Symbols not found and the `(unsigned long) 2` line is lost. A "
+               "named `std::pmr::string s(\"hi\"); s.size()` and the same temporary inside a "
+               "function body work. Native clang++/libc++ returns 2. This is the "
+               "C44/C72/C81 temporary-helper family for allocator-aware strings.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <memory_resource>", "#include <string>",
+                  "std::pmr::string(std::pmr::string(\"hi\")).size()", "1"],
+        "control": ["#include <memory_resource>", "#include <string>",
+                    "std::pmr::string s(\"hi\");", "s.size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"],
+        "expected": "`(unsigned long) 2`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

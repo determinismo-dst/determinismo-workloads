@@ -606,3 +606,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.ExpectedStringTemp.temp_differs
 #print axioms ClangRepl.ExpectedStringTemp.native_ok
 #print axioms ClangRepl.ExpectedStringTemp.expected_line_action
+#print axioms ClangRepl.PmrStringTemp.temp_pmr_missing
+#print axioms ClangRepl.PmrStringTemp.named_pmr_ok
+#print axioms ClangRepl.PmrStringTemp.function_body_ok
+#print axioms ClangRepl.PmrStringTemp.temp_differs
+#print axioms ClangRepl.PmrStringTemp.native_ok
+#print axioms ClangRepl.PmrStringTemp.pmr_line_action

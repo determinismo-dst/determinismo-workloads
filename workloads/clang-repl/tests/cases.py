@@ -2131,7 +2131,7 @@ CASES = [
     },
     {
         "name": "two-dimensional-array-not-destroyed",
-        "theorem": "ClangRepl.Value.storageOf_array2",
+        "theorem": "Diff.gen_two_dimensional_array_not_destroyed",
         "doc": "ClangRepl.rst: \"In case of objects, the ``Value`` class provides reference-counted "
                "memory management.\"",
         "lines": [PRINTF, 'struct D { int x; ~D() { printf("~D %d\\n", x); } };',

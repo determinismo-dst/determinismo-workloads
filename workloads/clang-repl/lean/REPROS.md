@@ -2012,7 +2012,9 @@ D a2[1][1] = {{{7}}};
 a2
 printf("--\n");
 ```
-Seen: no `~D 7` before `--` (only the global's, at exit). `D a1[1]` prints it.
+Seen: no `~D 7` before `--` (only the global's, at exit). `D a1[1]` prints it. Model:
+`Diff.gen_two_dimensional_array_not_destroyed` runs the generated `ValueStorage` path with the
+2-D array's null `DtorF`, size 4 and one element; the generated `Release` calls no destructor.
 
 ## Wrong values
 

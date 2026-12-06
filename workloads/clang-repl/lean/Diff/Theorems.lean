@@ -93,6 +93,14 @@ theorem gen_small_array_second_reads_canary :
     payloadByte [.create 0 true (some 7) 2 2, .construct 0 [(0, 1), (1, 2)]] 0 4 = some 45 := by
   decide +kernel
 
+/-- **A two-dimensional array is never destroyed** (Value.cpp 137-156): for `D a2[1][1]`, the
+generated type computation selects no destructor (`DtorTy` is the element type one level down, an
+array), so `ValueStorage::CreatePayload` gets a null `DtorF`; the generated `Release` then calls no
+destructor even though the object's bytes were written. -/
+theorem gen_two_dimensional_array_not_destroyed :
+    scenario [.create 0 true none 4 1, .construct 0 [(0, 7)], .destroy 0] = (none, []) := by
+  decide +kernel
+
 /-- A copy raises the count to 2. -/
 theorem gen_copy_counts : refCnt [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)], .copyCtor 1 0] 0 = some 2 := by
   decide +kernel

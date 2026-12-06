@@ -35,7 +35,9 @@ The main ones:
   copy-assignment of a sole owner is a use after free.
 - `Value.empty_class_not_destroyed`, `canary_object_not_destroyed`, `small_array_wrong_offsets`,
   `small_array_second_reads_canary`, `dtorEvents_small`, `storageOf_array2`: which destructor calls
-  a release makes, and where.
+  a release makes, and where. The translated-value counterparts are the `Diff.gen_*` theorems in
+  `Diff/Theorems.lean`, including `gen_two_dimensional_array_not_destroyed` (a null `DtorF` for
+  the 2-D array lets the generated `Release` run without calling a destructor).
 - `Interp.parse_error_restores`, `undo_after_input`, `undo_after_blank`, `reject_poisons_next`,
   `statement_before_error_runs_later`: what a failed input leaves, what `Undo` takes away.
 - `Print.longDouble_mismatched`, `print_bad_charPtr`, `print_nullptr`.

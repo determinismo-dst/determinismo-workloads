@@ -1076,6 +1076,27 @@ __ZNSt3__14__fs10filesystem11file_statusD1B8ne180100Ev ]`, no `(bool) true`, exi
 std::filesystem::status(p); st.type() == ...` → `(bool) true`, `(int) 1`; a function-body
 `status(p).type()` also works. Native clang++/libc++ returns true.
 
+- [ ] **C72: a top-level temporary `std::u8string` misses char8_t string helpers**
+  A temporary `std::basic_string<char8_t>` at top level emits its constructors/destructor calls
+  but not the inline libc++ char8_t string helpers; the JIT reports `Symbols not found` for
+  `basic_string<char8_t>::~basic_string` (`D1`), `allocator<char8_t>`, `__libcpp_operator_new`,
+  `__get_short_size`, `__wrap_iter`, and related helpers, and the size line is lost. A named
+  `std::u8string s = u8"/tmp/abc"; s.size()` and the same temporary inside a function body work.
+  `path::u8string()` at top level fails the same way; storing it in a named u8string works. C37
+  is the char8_t value printer; this is the string-helper counterpart.
+
+```
+#include <string>
+std::u8string(u8"/tmp/abc").size()
+1
+```
+
+Seen: `Symbols not found: [
+__ZNSt3__112basic_stringIDuNS_11char_traitsIDuEENS_9allocatorIDuEEED1Ev ]` and other char8_t
+string helpers, no value, exit 0. Expected: `(unsigned long) 8`, then `(int) 1`. Control:
+`std::u8string s = u8"/tmp/abc"; s.size()` → `(unsigned long) 8`, `(int) 1`; a function-body
+`std::u8string(u8"/tmp/abc").size()` → `(int) 8`. Native clang++/libc++ prints 8.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

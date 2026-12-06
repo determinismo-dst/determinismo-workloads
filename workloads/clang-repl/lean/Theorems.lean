@@ -531,3 +531,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.FileStatusTemp.temp_differs
 #print axioms ClangRepl.FileStatusTemp.native_ok
 #print axioms ClangRepl.FileStatusTemp.status_line_action
+#print axioms ClangRepl.U8StringTemp.temp_direct_missing
+#print axioms ClangRepl.U8StringTemp.named_direct_ok
+#print axioms ClangRepl.U8StringTemp.function_body_ok
+#print axioms ClangRepl.U8StringTemp.temp_path_missing
+#print axioms ClangRepl.U8StringTemp.named_path_ok
+#print axioms ClangRepl.U8StringTemp.temp_differs
+#print axioms ClangRepl.U8StringTemp.native_ok
+#print axioms ClangRepl.U8StringTemp.u8string_line_action

@@ -1163,6 +1163,26 @@ CASES = [
         "expected": "`(bool) true`, then `(int) 1`",
     },
     {
+        "name": "u8string-temp-missing-helpers",
+        "theorem": "ClangRepl.U8StringTemp.temp_direct_missing",
+        "doc": "A top-level temporary std::basic_string<char8_t> emits its constructors/destructor "
+               "calls but not the inline libc++ char8_t string helpers; the JIT reports Symbols "
+               "not found for basic_string<char8_t>::~basic_string and allocator<char8_t>, "
+               "__libcpp_operator_new, __get_short_size, __wrap_iter, and related helpers, so "
+               "the size line is lost. A named `std::u8string s = u8\"/tmp/abc\"; s.size()` and "
+               "the same temporary inside a function body work. `path::u8string()` at top level "
+               "fails the same way; storing it in a named u8string works. C37 is the char8_t value "
+               "printer; this is the string-helper counterpart.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <string>", 'std::u8string(u8"/tmp/abc").size()', "1"],
+        "control": ["#include <string>", 'std::u8string s = u8"/tmp/abc";', "s.size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 8", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 8", "(int) 1"],
+        "expected": "`(unsigned long) 8`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **876 axiom checks** (118 cases, 64 distinct case theorems, 111 general laws).
+Current total: **882 axiom checks** (118 cases, 64 distinct case theorems, 117 general laws).
 
 ## Driver and session
 
@@ -42,7 +42,9 @@ Generated loop (`Diff/DriverLaws.lean`, `Diff/ReplLoop.lean`):
 - `cleanUpPTU_lookup`, `cleanUpPTU_tus`, `cleanUpPTU_ptus`, `cleanUpPTU_lookup_idem`,
   `cleanUpPTU_pending`, `cleanUpPTU_errorOccurred`, `cleanUpPTU_inputCount`,
   `cleanUpPTU_nextTU`;
-- `execute_ptus`, `execute_lookup`, `execute_pending`;
+- `execute_ptus`, `execute_lookup`, `execute_pending`, `execute_tus`, `execute_inputCount`,
+  `execute_nextTU`, `execute_initPTUSize`;
+- `cleanUpPTU_trackers`, `cleanUpPTU_lastValue`;
 - `empty_input_registers`, `undo_after_blank`.
 
 Generated slices:

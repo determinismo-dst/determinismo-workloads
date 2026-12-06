@@ -130,4 +130,22 @@ theorem execute_lookup (s : State α) (p : PTU α) :
 theorem execute_pending (s : State α) (p : PTU α) :
     (execute s p).1.pending = s.pending := rfl
 
+theorem execute_tus (s : State α) (p : PTU α) :
+    (execute s p).1.tus = s.tus := rfl
+
+theorem execute_inputCount (s : State α) (p : PTU α) :
+    (execute s p).1.inputCount = s.inputCount := rfl
+
+theorem execute_nextTU (s : State α) (p : PTU α) :
+    (execute s p).1.nextTU = s.nextTU := rfl
+
+theorem execute_initPTUSize (s : State α) (p : PTU α) :
+    (execute s p).1.initPTUSize = s.initPTUSize := rfl
+
+theorem cleanUpPTU_trackers (s : State α) (t : Nat) :
+    (cleanUpPTU s t).trackers = s.trackers := rfl
+
+theorem cleanUpPTU_lastValue (s : State α) (t : Nat) :
+    (cleanUpPTU s t).lastValue = s.lastValue := rfl
+
 end ClangRepl.Interp

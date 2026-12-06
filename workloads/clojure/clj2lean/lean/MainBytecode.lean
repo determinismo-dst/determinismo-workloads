@@ -82,7 +82,7 @@ def analyzedReifyEmittedBytes (src : String) : Option (List UInt8) :=
                 match jget? x "n" with
                 | some (.long n) =>
                     if calls.any (fun c => c.startsWith "emitConstant") then
-                      pure (some (reifyCallsClassBytes calls))
+                      pure (some (asmClassBytes "clj/lean/Reify" "clojure/lang/IFn" [42] calls))
                     else pure none
                 | _ => pure none
             | _ => pure none
@@ -102,8 +102,35 @@ def analyzedDeftypeEmittedBytes (src : String) : Option (List UInt8) :=
         let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitMethods call e [cv]
         let calls ← ARun.asmCalls
         if calls.any (fun c => c == "endMethod") then
-          pure (some (deftypeNilClassBytes calls))
+          pure (some (asmClassBytes "clj/lean/Deftype" "clojure/lang/ILookup" [] calls))
         else pure none) with
+      | .ok b => b
+      | .error _ => none
+  | .error _ => none
+
+def analyzedReifyArgEmittedBytes (src : String) : Option (List UInt8) :=
+  let call := CompilerAnalyzeGen.javaCall 1000
+  match Clj.readString src with
+  | .ok form =>
+      match ARun.run (do
+        let e ← CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", form]
+        let cv := Value.jobj "clojure.asm.ClassVisitor" []
+        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitStatics call e [cv]
+        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitMethods call e [cv]
+        let calls ← ARun.asmCalls
+        let methods := jgetD e "methods"
+        match methods with
+        | .vec (m :: _) | .lst (m :: _) =>
+            let body := jgetD m "body"
+            match jget? body "exprs" with
+            | some (.vec (x :: _)) =>
+                if calls.any (fun c => c.startsWith "loadArg") then
+                  let cv2 := Value.jobj "clojure.asm.ClassVisitor" []
+                  let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitStatics call e [cv2]
+                  pure (some (asmClassBytes "clj/lean/ReifyArg" "clojure/lang/IFn" [] calls))
+                else pure none
+            | _ => pure none
+        | _ => pure none) with
       | .ok b => b
       | .error _ => none
   | .error _ => none
@@ -169,6 +196,9 @@ def main : IO Unit := do
   match analyzedReifyEmittedBytes "(reify* [clojure.lang.IFn] (invoke [_] 42))" with
   | some b => IO.println ("reify-emit-class " ++ hex b)
   | none => IO.println "reify-emit-class ERR"
+  match analyzedReifyArgEmittedBytes "(reify* [clojure.lang.IFn] (invoke [_ x] x))" with
+  | some b => IO.println ("reify-arg-class " ++ hex b)
+  | none => IO.println "reify-arg-class ERR"
   match analyzedDeftypeEmittedBytes "(deftype* Foo user.Foo [x] :implements [clojure.lang.ILookup] (valAt [_ k] nil))" with
   | some b => IO.println ("deftype-emit-class " ++ hex b)
   | none => IO.println "deftype-emit-class ERR"

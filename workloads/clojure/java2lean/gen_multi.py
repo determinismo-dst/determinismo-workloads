@@ -80,7 +80,7 @@ SUITE = {
     "clojure.lang.Compiler.MetaExpr": {"<init>/2", "eval/0"},
     "clojure.lang.Compiler.InvokeExpr": {"<init>/7", "parse/2", "eval/0", "emit/3", "emitArgsAndCall/4"},
     "clojure.lang.Compiler.LocalBinding": {"<init>/6"},
-    "clojure.lang.Compiler.ObjExpr": {"<init>/1", "compile/3", "ctorTypes/0"},
+    "clojure.lang.Compiler.ObjExpr": {"<init>/1", "compile/3", "ctorTypes/0", "emitLocal/3"},
     "clojure.lang.Compiler.FnExpr": {"<init>/1", "parse/3"},
     "clojure.lang.Compiler.LetExpr": {"<init>/3", "emit/3", "doEmit/4"},
     "clojure.lang.Compiler.LetExpr.Parser": {"<init>/0", "parse/2"},
@@ -90,6 +90,7 @@ SUITE = {
                                          "getMethodName/0", "isVariadic/0",
                                          "getReturnType/0", "getArgTypes/0", "numParams/0"},
     "clojure.lang.Compiler.BindingInit": {"<init>/2", "binding/0", "init/0"},
+    "clojure.lang.Compiler.LocalBindingExpr": {"<init>/2", "emit/3", "emitUnboxed/3"},
     "clojure.lang.Compiler.ConstantExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.IfExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.MonitorEnterExpr": {"<init>/1"},
@@ -613,6 +614,9 @@ class Multi:
             return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Reflector" and name == "getField":
             return "pure Value.nil"
+        if kind == "static" and owner == "clojure.lang.Compiler.HostExpr" and name == "emitBoxReturn":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + ['Clj.ARun.asmInvoke "emitBoxReturn" []'])
         if kind == "static" and owner == "clojure.lang.Compiler.InvokeExpr" and name == "toHostExpr":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"Clj.ARun.hostStaticExpr {names[0]} {names[6]}"])
@@ -778,7 +782,7 @@ class Multi:
                 return do_block(binds + [f'let _ ← Clj.ARun.classVisitField {" ".join(names)}',
                                          'pure (Value.jobj "clojure.asm.FieldVisitor" [])'])
             if name == "visitMethod":
-                return do_block(binds + [f'let _ ← Clj.ARun.asmInvoke "visitMethod" [{", ".join(names)}]',
+                return do_block(binds + [f'let _ ← Clj.ARun.asmInvoke "visitMethod" [{names[0]}, Value.str (Clj.argString {names[1]} ++ Clj.argString {names[2]})]',
                                          'pure (Value.jobj "clojure.asm.MethodVisitor" [])'])
             if name == "visitEnd":
                 return do_block(binds + ['let _ ← Clj.ARun.classVisitEnd',
@@ -1244,16 +1248,18 @@ class Multi:
         if cls == "clojure.asm.commons.GeneratorAdapter":
             binds, names = self.bind_args(e.get("args", []), env, ci)
             return do_block(binds + [f'let _ ← Clj.ARun.classMethod {names[1]}',
-                                     f'let _ ← Clj.ARun.asmInvoke "visitMethod" [{names[0]}, {names[1]}]',
+                                     f'let _ ← Clj.ARun.asmMethodHeader {names[0]} {names[1]}',
                                      'pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])'])
         if cls == "clojure.asm.commons.Method":
             binds, names = self.bind_args(e.get("args", []), env, ci)
-            return do_block(binds + [f"pure {names[0]}"])
+            n1 = names[1] if len(names) > 1 else "Value.nil"
+            n2 = names[2] if len(names) > 2 else "Value.nil"
+            return do_block(binds + [f"Clj.ARun.asmMethod {names[0]} {n1} {n2}"])
         if cls == "clojure.lang.Compiler.PathNode":
             return f'pure (Value.jobj {lq(cls)} [])'
         if cls == "clojure.lang.Compiler.LocalBindingExpr":
             binds, names = self.bind_args(e.get("args", []), env, ci)
-            return do_block(binds + [f'pure (Value.jobj {lq(cls)} [("b", {names[0]}), ("tag", {names[1]})])'])
+            return do_block(binds + [f'pure (Value.jobj {lq(cls)} [("b", {names[0]}), ("tag", {names[1]}), ("shouldClear", Value.bool false), ("clearPath", Value.nil), ("clearRoot", Value.nil)])'])
         if cls == "java.util.concurrent.atomic.AtomicBoolean":
             binds, names = self.bind_args(e.get("args", []), env, ci)
             return do_block(binds + [f"pure {names[0]}"])

@@ -149,7 +149,89 @@ def argString : Value → String
   | .sym s => s
   | .bool b => if b then "true" else "false"
   | .nil => "nil"
+  | .jobj "clojure.asm.commons.Method" fs =>
+      match fs.find? (fun (k, _) => k == "name") with
+      | some (_, .str s) => s
+      | some (_, .nil) => "nil"
+      | _ => "?"
   | _ => "?"
+
+/-- JVM descriptor for a type spelling: `void` and the primitives map to their one-letter
+codes, class names to `L...;`, and already-descriptor-shaped strings pass through. -/
+def namedTypeDescriptor (s : String) : String :=
+  if s.startsWith "(" || s.startsWith "[" then s.replace "." "/"
+  else "L" ++ s.replace "." "/" ++ ";"
+
+/-- JVM field descriptor for a modeled ASM `Type`. Nested field types default to
+`Ljava/lang/Object;` because the current model stores absent types as nil. -/
+def typeDescriptor : Value → String
+  | .str "void" => "V"
+  | .str "boolean" => "Z"
+  | .str "byte" => "B"
+  | .str "char" => "C"
+  | .str "short" => "S"
+  | .str "int" => "I"
+  | .str "long" => "J"
+  | .str "float" => "F"
+  | .str "double" => "D"
+  | .str s => namedTypeDescriptor s
+  | .nil => "Ljava/lang/Object;"
+  | .jobj "java.lang.Class" fs =>
+      match fs.find? (fun (k, _) => k == "name") with
+      | some (_, .str s) => namedTypeDescriptor s
+      | _ => "Ljava/lang/Object;"
+  | _ => "Ljava/lang/Object;"
+
+/-- The descriptor of `clojure.asm.commons.Method`, computed from its return and argument
+`Type`s exactly as ASM does. `nil` is the model's absent type and becomes `Object`, which is the
+shape of the reflect-derived overrideables the analyzer stubs supply. -/
+def methodDescriptor (name : Value) (ret : Value) (args : Value) : String :=
+  match ret with
+  | .str s => if s.startsWith "(" then s else
+      let argDescs := match args with
+        | .jarray xs => xs.map typeDescriptor
+        | .vec xs => xs.map typeDescriptor
+        | .lst xs => xs.map typeDescriptor
+        | _ => []
+      "(" ++ String.join argDescs ++ ")" ++ typeDescriptor ret
+  | _ =>
+      let argDescs := match args with
+        | .jarray xs => xs.map typeDescriptor
+        | .vec xs => xs.map typeDescriptor
+        | .lst xs => xs.map typeDescriptor
+        | _ => []
+      "(" ++ String.join argDescs ++ ")" ++ typeDescriptor ret
+
+/-- The modeled ASM `Method` value: its name plus the descriptor computed from the return and
+argument `Type`s. -/
+def methodValue (name ret args : Value) : Value :=
+  .jobj "clojure.asm.commons.Method"
+    [("name", name), ("desc", .str (methodDescriptor name ret args))]
+
+/-- Construct a modeled ASM `Method` from a name, return `Type`, and argument `Type`s. -/
+def ARun.asmMethod (name ret args : Value) : ARun Value := do
+  pure (methodValue name ret args)
+
+/-- Descriptor recorded on a modeled ASM `Method`, including `Method.getMethod` declaration
+strings of the form `ret name (args)`. -/
+def methodDescOf (v : Value) : String :=
+  match v with
+  | .jobj "clojure.asm.commons.Method" fs =>
+      ((fs.find? (fun (k, _) => k == "desc")).map (fun (_, d) => argString d)).getD "()V"
+  | .str s =>
+      let parts := s.splitOn "("
+      match parts with
+      | decl :: _ :: argParts =>
+          let words := (decl.splitOn " ").filter (fun x => !x.isEmpty)
+          let ret := words.headD "void"
+          let argText := "(" ++ String.intercalate "(" argParts
+          let inner := ((argText.drop 1).dropRight 1).toString
+          let argTypes := inner.splitOn ","
+          let showArg (a : String) : String :=
+            if a.isEmpty then "" else typeDescriptor (.str a)
+          "(" ++ String.join (argTypes.map showArg) ++ ")" ++ typeDescriptor (.str ret)
+      | _ => "()V"
+  | _ => "()V"
 
 def ARun.asmInvoke (op : String) (args : List Value) : ARun Value := do
   let st ← get
@@ -181,6 +263,13 @@ def methodNameOf (v : Value) : String :=
   match parts.reverse.find? (fun p => !p.isEmpty) with
   | some name => name
   | none => before
+
+/-- Record a `ClassVisitor.visitMethod` header from a `GeneratorAdapter` construction,
+including the descriptor carried by the modeled `Method`. -/
+def ARun.asmMethodHeader (access m : Value) : ARun Value := do
+  let name := methodNameOf m
+  let desc := methodDescOf m
+  ARun.asmInvoke "visitMethod" [access, Value.str (name ++ desc)]
 
 def ARun.classVisit (version access name sig super interfaces : Value) : ARun Value := do
   let st ← get

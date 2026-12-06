@@ -129,13 +129,14 @@ def constFnClassBytes (n : Nat) : List UInt8 :=
   classFileBytes cp15 codeName 0x0031 thisC superC [fieldDef] [ctor, clinit, invoke]
 
 /-- Parse a `visitMethod <access> <name(desc)ret>` recorder header. -/
-def parseAsmMethodHeader (c : String) : Option (Nat × String × String) :=
+def parseAsmMethodHeader (c : String) : Option (Nat × String × Option String) :=
   match c.splitOn " " with
   | "visitMethod" :: acc :: m :: _ =>
-      let name := (m.splitOn "(").headD m
-      let desc := match m.splitOn "(" with
-        | _ :: rest => "(" ++ String.intercalate "(" rest
-        | _ => "()V"
+      let parts := m.splitOn "("
+      let name := parts.headD m
+      let desc := if parts.length > 1 then
+          some ("(" ++ String.intercalate "(" (parts.drop 1))
+        else none
       some ((String.toNat? acc).getD 1, name, desc)
   | _ => none
 
@@ -149,6 +150,13 @@ def asmBodyBytes (objInit valueOf : Nat) (consts : List Nat) (desc : String)
            c.startsWith "visitLineNumber" || c.startsWith "visitLocalVariable" then
           go rest consts out
         else if c == "loadThis" then go rest consts (out ++ [0x2A])
+        else if c.startsWith "loadArg " then
+          match natFromCall c with
+          | some n =>
+              let i := n + 1
+              if i <= 3 then go rest consts (out ++ [UInt8.ofNat (0x2A + i)])
+              else go rest consts (out ++ [0x19, UInt8.ofNat i])
+          | none => go rest consts out
         else if c == "visitInsn ACONST_NULL" then go rest consts (out ++ [0x01])
         else if c.startsWith "invokeConstructor java/lang/Object" then
           go rest consts (out ++ [0xB7] ++ u2 objInit)
@@ -167,8 +175,8 @@ def asmBodyBytes (objInit valueOf : Nat) (consts : List Nat) (desc : String)
 
 /-- Generic class encoder over an ASM recorder stream. Method headers and bodies come from
 recorded `visitMethod` lines; `consts` supplies the long constants in `emitConstant` order. -/
-def asmClassBytes (className interfaceName : String) (consts : List Nat)
-    (calls : List String) : List UInt8 :=
+def asmClassBytesD (className interfaceName : String) (consts : List Nat)
+    (descs : List (String × String)) (calls : List String) : List UInt8 :=
   let (cp1, thisC) := CP.class {} className
   let (cp2, superC) := CP.class cp1 "java/lang/Object"
   let (cp3, ifaceC) := CP.class cp2 interfaceName
@@ -188,19 +196,23 @@ def asmClassBytes (className interfaceName : String) (consts : List Nat)
     match bs with
     | [] => (cp, ms)
     | b :: rest =>
-        match b.head? with
-        | some h =>
-            match parseAsmMethodHeader h with
-            | some (access, name, desc) =>
-                let (cp1, ni) := cp.utf8 name
-                let (cp2, di) := cp1.utf8 desc
-                let code := asmBodyBytes objInit valueOf constIdxs desc b
-                let m : MethodDef := { access := access, name := ni, desc := di, code := code,
-                                       maxStack := 3, maxLocals := 4 }
-                addMethods cp2 rest (ms ++ [m])
-            | none => addMethods cp rest ms
+        match b.findSome? (fun c => if c.startsWith "visitMethod" then parseAsmMethodHeader c else none) with
+        | some (access, name, hdesc) =>
+            let desc := match hdesc with
+              | some d => d
+              | none => (descs.find? (fun (n, _) => n == name)).map (fun (_, d) => d) |>.getD "()V"
+            let (cp1, ni) := cp.utf8 name
+            let (cp2, di) := cp1.utf8 desc
+            let code := asmBodyBytes objInit valueOf constIdxs desc b
+            let m : MethodDef := { access := access, name := ni, desc := di, code := code,
+                                   maxStack := 3, maxLocals := 4 }
+            addMethods cp2 rest (ms ++ [m])
         | none => addMethods cp rest ms
   let (cp8, methods) := addMethods cp7 bodies []
   classFileBytesI cp8 codeName 0x0021 thisC superC [ifaceC] [] methods
+
+def asmClassBytes (className interfaceName : String) (consts : List Nat)
+    (calls : List String) : List UInt8 :=
+  asmClassBytesD className interfaceName consts [] calls
 
 end Clj

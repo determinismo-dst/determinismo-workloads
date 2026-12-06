@@ -1,5 +1,6 @@
 import Clj.Bytecode
 import Clj.Classfile
+import Clj.CompilerState
 
 /-! Kernel-checked facts about the real class-file encoder.
 
@@ -80,6 +81,31 @@ theorem objExprClass_length : (objExprClassBytes "clj/lean/Probe").length = 479 
 theorem fnMethodClassBytesNamed_magic (name : String) (calls : List String) :
     (fnMethodClassBytesNamed name calls).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
   rfl
+
+theorem typeDescriptor_void : typeDescriptor (.str "void") = "V" := by
+  rfl
+
+theorem typeDescriptor_absent : typeDescriptor (.nil) = "Ljava/lang/Object;" := by
+  rfl
+
+theorem methodDescriptor_reifyInvoke :
+    methodDescriptor (.str "invoke") .nil (.jarray []) = "()Ljava/lang/Object;" := by
+  rfl
+
+theorem methodDescriptor_deftypeValAt :
+    methodDescriptor (.str "valAt") .nil (.jarray [.nil]) =
+      "(Ljava/lang/Object;)Ljava/lang/Object;" := by
+  rfl
+
+theorem methodDescOf_methodValue (name ret args : Value) :
+    methodDescOf (methodValue name ret args) = methodDescriptor name ret args := by
+  rfl
+
+#print axioms typeDescriptor_void
+#print axioms typeDescriptor_absent
+#print axioms methodDescriptor_reifyInvoke
+#print axioms methodDescriptor_deftypeValAt
+#print axioms methodDescOf_methodValue
 
 theorem asmClassBytes_magic (calls : List String) (consts : List Nat) :
     (asmClassBytes "clj/lean/Asm" "java/lang/Object" consts calls).take 4 =

@@ -68,15 +68,18 @@ proof modules.
   the translated analyzer's `FnExpr.constants`;
 - 64-bit long constants, JVM modified UTF-8 (NUL and emoji), and a modeled
   `DynamicClassLoader`;
-- 21/21 Lean-produced classes are loaded and invoked on the JVM, including reify-shaped
-  classes implementing `clojure.lang.IFn` and a deftype-shaped `clojure.lang.ILookup` class,
-  driven through the translated `NewInstanceExpr.emitStatics`/`emitMethods` call stream;
+- 22/22 Lean-produced classes are loaded and invoked on the JVM, including reify-shaped
+  classes implementing `clojure.lang.IFn`, a parameterized reify whose `invoke` loads and
+  returns its argument, and a deftype-shaped `clojure.lang.ILookup` class. These class bytes are
+  assembled entirely from the translated `NewInstanceExpr.emitStatics`/`emitMethods` call
+  stream: `visitMethod` headers carry descriptors computed from the modeled ASM `Method`
+  return/argument types, and the bodies come from the recorded opcode calls;
 - the translated `PersistentArrayMap` valAt/containsKey/count methods agree with real Clojure on
   11/11 cases.
 
 ### Proofs
 
-332 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+337 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -86,7 +89,7 @@ proof modules.
 | `Clj/SemanticProofs.lean` | 45 semantic laws |
 | `Clj/LanguageProofs.lean` | 33 local-frame/World/string laws |
 | `Clj/Proofs.lean` | 8 arithmetic/hash laws |
-| `Clj/BytecodeProofs.lean` | 24 class-file encoder laws |
+| `Clj/BytecodeProofs.lean` | 29 class-file encoder laws |
 | `Clj/ConcurrentProofs.lean` | 14 thread-local binding and failed-read laws |
 | `Clj/DynamicClassLoader.lean` | 5 loader laws |
 | `Clj/AtomicProofs.lean` | 3 Var-root laws plus 3 mapping-cell laws |
@@ -138,7 +141,7 @@ reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
 compiler-analyze: all 104 cases agree
 compiler-state: all 10 checks agree
-bytecode: all 21 classes ran on the JVM
+bytecode: all 22 classes ran on the JVM
 runtime: all 54 cases agree
 map: all 11 cases agree
 vector: all 22 cases agree

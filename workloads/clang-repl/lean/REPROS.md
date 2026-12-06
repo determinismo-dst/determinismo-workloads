@@ -1507,6 +1507,27 @@ Seen: `Symbols not found` for array/string helpers, no value, exit 0. Expected:
 a{std::string("hi")}; a[0].size()` → `(unsigned long) 2`, `(int) 1`; a function-body
 temporary → `(int) 2`.
 
+- [ ] **C93: a temporary `shared_future` misses libc++ helpers**
+  A top-level temporary `std::shared_future` produced by `future::share()` used for its
+  value-returning `.valid()` emits the share/valid calls but not the inline libc++ shared-future
+  helpers; the JIT reports `Symbols not found` and the `(bool) true` line is lost. A named
+  `auto sf = fut.share(); sf.valid()` and the same temporary inside a function body work. Native
+  clang++/libc++ returns true. `.share().get()` on a temporary additionally returns a reference
+  whose shared state is destroyed before deferred printing (the C42 dangling-result pattern).
+  This is the C44/C74/C76 temporary-helper family for future objects.
+
+```
+#include <future>
+int f(){ return 7; }
+auto fut = std::async(std::launch::async, f);
+fut.share().valid()
+1
+```
+
+Seen: `Symbols not found` for the shared-future helpers, no value, exit 0. Expected:
+`(bool) true`, then `(int) 1`. Control: `auto sf = fut.share(); sf.valid()` → `(bool) true`,
+`(int) 1`; a function-body temporary → `(bool) true`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

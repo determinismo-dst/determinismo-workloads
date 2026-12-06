@@ -674,3 +674,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.ArrayStringTemp.temp_differs
 #print axioms ClangRepl.ArrayStringTemp.native_ok
 #print axioms ClangRepl.ArrayStringTemp.array_line_action
+#print axioms ClangRepl.SharedFutureTemp.temp_shared_missing
+#print axioms ClangRepl.SharedFutureTemp.named_shared_ok
+#print axioms ClangRepl.SharedFutureTemp.function_body_ok
+#print axioms ClangRepl.SharedFutureTemp.temp_differs
+#print axioms ClangRepl.SharedFutureTemp.native_ok
+#print axioms ClangRepl.SharedFutureTemp.share_line_action

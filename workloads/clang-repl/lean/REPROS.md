@@ -1800,9 +1800,13 @@ removed.
   mixed lookup branch (`IncrementalParser.cpp:203-214`) removes the current-PTU `f(int)`
   redeclaration; the earlier `f(int)` definition is hidden behind it and is not a separate
   lookup entry, while the earlier `f(double)` entry remains, so the call falls back. This is
-  the overload-set counterpart of C97. The model's invariant "a failed input preserves prior
-  overload resolution" produces this counterexample (2 instead of 1); the real binary confirms
-  it. A failed redefinition of `f(double)` symmetrically makes `f(1.0)` resolve to `f(int)`;
+  the overload-set counterpart of C97. `Diff.gen_failed_int_redef_changes_resolution` runs the
+  translated `CleanUpPTU` on a fake `StoredDeclsMap` whose `f` entry is `[f(int) current,
+  f(double) previous]`: the generated mixed branch sets `RemoveAll = false`, calls
+  `StoredDeclsList::remove` on the current `f(int)`, and leaves `[f(double)]` (the key survives).
+  The surviving lookup resolves the int call to 2; the control (both overloads) resolves to 1.
+  The real binary confirms it. A failed redefinition of `f(double)` symmetrically makes
+  `f(1.0)` resolve to `f(int)`;
   operator overloads behave the same way. Other overloads survive a failed overload addition
   with a different signature.
 

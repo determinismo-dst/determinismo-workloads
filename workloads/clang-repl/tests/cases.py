@@ -1919,17 +1919,19 @@ CASES = [
     },
     {
         "name": "failed-overload-redef-changes-resolution",
-        "theorem": "ClangRepl.OverloadRedefLoss.failed_int_call_resolves_double",
+        "theorem": "Diff.gen_failed_int_redef_changes_resolution",
         "doc": "A failed redefinition of one overload removes that overload's earlier "
                "definition and changes overload resolution. With f(int)=1 and f(double)=2, a "
                "rejected `f(int){ return unknown; }` makes f(1) resolve to f(double) and print "
                "2; f(1.0) still prints 2. `CleanUpPTU`'s mixed lookup branch "
                "(`IncrementalParser.cpp:203-214`) removes the current-PTU f(int) redeclaration "
                "(the earlier f(int) is hidden behind it) while the earlier f(double) entry "
-               "remains, so the call falls back. This is the overload-set counterpart of C97; "
-               "the model's invariant that a failed input preserves prior overload resolution "
-               "produces this witness. The control without the failed redefinition prints "
-               "1, 2, 1, 2, 1.",
+               "remains, so the call falls back. This is the overload-set counterpart of C97. "
+               "`Diff.gen_failed_int_redef_changes_resolution` runs the translated "
+               "`CleanUpPTU` on a fake map with `[f(int) current, f(double) previous]`: the "
+               "generated mixed branch keeps the key, removes the current f(int), and the "
+               "surviving lookup resolves the int call to 2. The control without the failed "
+               "redefinition prints 1, 2, 1, 2, 1.",
         "lines": ["int f(int x){ return 1; }", "int f(double x){ return 2; }", "f(1)",
                   "f(1.0)", "int f(int x){ return unknown; }", "f(1)", "f(1.0)", "1"],
         "control": ["int f(int x){ return 1; }", "int f(double x){ return 2; }", "f(1)",

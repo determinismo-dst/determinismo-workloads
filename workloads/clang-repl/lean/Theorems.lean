@@ -1,4 +1,5 @@
 import Diff.Print
+import Diff.Overload
 import Diff.UndoRefine27
 import Diff.UndoRefine26
 import Diff.UndoRefine25
@@ -737,14 +738,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.InteractiveCtrlC.ctrl_c_concats
 #print axioms ClangRepl.InteractiveCtrlC.ctrl_u_next
 #print axioms ClangRepl.InteractiveCtrlC.ctrl_c_line_action
-#print axioms ClangRepl.OverloadRedefLoss.failed_int_removes_int
-#print axioms ClangRepl.OverloadRedefLoss.failed_int_call_resolves_double
-#print axioms ClangRepl.OverloadRedefLoss.failed_double_removes_double
-#print axioms ClangRepl.OverloadRedefLoss.failed_double_call_resolves_int
-#print axioms ClangRepl.OverloadRedefLoss.control_int
-#print axioms ClangRepl.OverloadRedefLoss.control_double
-#print axioms ClangRepl.OverloadRedefLoss.failed_int_violates
-#print axioms ClangRepl.OverloadRedefLoss.overload_line_action
 #print axioms Diff.gen_valueData_char_newline
 #print axioms Diff.gen_valueData_char_A
 #print axioms Diff.gen_valueData_char_quote
@@ -765,3 +758,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_setValue_int128
 #print axioms Diff.gen_setValue_fp16
 #print axioms Diff.gen_float16_bfloat16_silent
+#print axioms Diff.gen_cleanup_mixed_removes_int
+#print axioms Diff.gen_failed_int_redef_changes_resolution
+#print axioms Diff.control_int_resolves_int

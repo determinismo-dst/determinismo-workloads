@@ -1564,6 +1564,33 @@ Seen: `Symbols not found` for valarray helpers, no value, exit 0. Expected: `(in
 `(int) 1`. Control: `std::valarray<int> v{1,2,3}; v.sum()` → `(int) 6`, `(int) 1`; a
 function-body temporary → `(int) 6`.
 
+- [ ] **C96: a top-level void expression without a semicolon is silently dropped**
+  A top-level void-returning expression without a trailing semicolon is not evaluated at all.
+  `f()` does not run `f`; `f();` does. The value-printing wrapper built by
+  `convertExprToValue` (`InterpreterValuePrinter.cpp:427-429`) handles a `void` type by
+  returning `NoAlloc` without appending `E` to the synthesized
+  `__clang_Interpreter_SetValueNoAlloc` call, so `E` is never a subexpression of the executed
+  call. The semicolon form bypasses `convertExprToValue` and is emitted as an ordinary
+  statement. `(void)printf("X")`, `static_cast<void>(...)`, `f(), f()`,
+  `true ? f() : f()`, and void lambda calls are dropped the same way. Most seriously,
+  `exit(0)` and `abort()` are silently ignored without the semicolon, while `exit(0);`
+  exits and `abort();` raises SIGABRT. Non-void calls, `{ f(); }`, and `if (1) f();` run
+  normally. Native C++ runs the call in every form.
+
+```
+int n = 0;
+void f(){ ++n; }
+f()
+f();
+n
+1
+```
+
+Seen: `(int) 1`, `(int) 1` (n was incremented once; the first `f()` did not run). Control
+`f(); f(); n` → `(int) 2`, `(int) 1`. Also: `#include <cstdlib>` + `exit(0)` + `1` prints
+`(int) 1` and the process stays alive; `exit(0);` exits with no output; `abort()` is ignored;
+`abort();` raises SIGABRT; `std::terminate()` is ignored; `std::terminate();` aborts.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

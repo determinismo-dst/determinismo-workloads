@@ -1695,6 +1695,30 @@ CASES = [
         "expected": "`(int) 6`, then `(int) 1`",
     },
     {
+        "name": "void-expr-no-semicolon-dropped",
+        "theorem": "ClangRepl.VoidExprDrop.void_expr_no_semi_dropped",
+        "doc": "A top-level void-returning expression without a trailing semicolon is "
+               "silently not evaluated: `f()` neither runs `f` nor prints anything, while "
+               "`f();` runs it. The value-printing wrapper from `convertExprToValue` "
+               "(`InterpreterValuePrinter.cpp:427-429`) has a `void` branch that returns "
+               "NoAlloc without appending the expression to the synthesized "
+               "`__clang_Interpreter_SetValueNoAlloc` call, so the parsed expression is never "
+               "a subexpression of the code that runs. The semicolon path skips "
+               "`convertExprToValue` and emits an ordinary statement. `(void)printf`, "
+               "`static_cast<void>`, comma/conditional void expressions, and void lambdas are "
+               "dropped the same way; `exit(0)` and `abort()` are silently ignored without the "
+               "semicolon, while `exit(0);` exits and `abort();` raises SIGABRT. Non-void calls "
+               "and `{ f(); }` run normally. Native C++ runs the call in every form.",
+        "lines": ["int n = 0;", "void f(){ ++n; }", "f()", "f();", "n", "1"],
+        "control": ["int n = 0;", "void f(){ ++n; }", "f();", "f();", "n", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(int) 2", "(int) 1"] and "error" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(int) 2", "(int) 1"],
+        "expected": "`(int) 2`, then `(int) 1`: both `f()` calls run; the control with both "
+                    "semicolons prints the same",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

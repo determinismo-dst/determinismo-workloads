@@ -692,3 +692,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.ValarrayTemp.temp_differs
 #print axioms ClangRepl.ValarrayTemp.native_ok
 #print axioms ClangRepl.ValarrayTemp.valarray_line_action
+#print axioms ClangRepl.VoidExprDrop.void_expr_no_semi_dropped
+#print axioms ClangRepl.VoidExprDrop.void_expr_semi_runs
+#print axioms ClangRepl.VoidExprDrop.int_expr_no_semi_runs
+#print axioms ClangRepl.VoidExprDrop.void_block_runs
+#print axioms ClangRepl.VoidExprDrop.semi_differs
+#print axioms ClangRepl.VoidExprDrop.mixed_increments
+#print axioms ClangRepl.VoidExprDrop.control_increments
+#print axioms ClangRepl.VoidExprDrop.void_line_action

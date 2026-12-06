@@ -55,6 +55,10 @@ def blank := ""
 def undoCmd := "%undo"
 /-- A statement, then an error in the same input (fail.cpp's `1aap = 42;`). -/
 def stmtThenError := "printf(\"A\\n\"); 1aap = 42;"
+/-- A declaration whose initializer prints `A`, then a value the consumer rejects in the same
+input.  The consumer-rejection branch returns before `CleanUpPTU`, so the declaration and its
+pending initializer can survive. -/
+def declThenReject := "int y = printf(\"A\\n\"); static_cast<NC &&>(nc)"
 def stmtB := "printf(\"B\\n\");"
 /-- A class that cannot be moved or copied, and an object of it. -/
 def declNC := "struct NC { NC() = default; NC(NC &&) = delete; }; NC nc;"
@@ -62,7 +66,8 @@ def declNC := "struct NC { NC() = default; NC(NC &&) = delete; }; NC nc;"
 (`new (...) NC(static_cast<NC &&>(nc))`, InterpreterValuePrinter.cpp 600-610), which is deleted. -/
 def printNC := "static_cast<NC &&>(nc)"
 
-def alphabet : List String := [declPrintf, declA, useA, blank, undoCmd, stmtThenError, stmtB, declNC, printNC]
+def alphabet : List String :=
+  [declPrintf, declA, useA, blank, undoCmd, stmtThenError, declThenReject, stmtB, declNC, printNC]
 
 /-- The oracle for the alphabet: Sema's verdict on each input given the declared names. -/
 def oracle : Oracle := fun l code =>
@@ -72,6 +77,10 @@ def oracle : Oracle := fun l code =>
   else if code == useA then (if n.contains "a" then [.value ("int", .int 1)] else [.error])
   else if code == "" then []
   else if code == stmtThenError then (if n.contains "printf" then [.stmt ["A\n"], .error] else [.error])
+  else if code == declThenReject then
+    (if n.contains "printf" && n.contains "nc" then
+      [Interp.Item.decl "y" false ["A\n"], Interp.Item.reject]
+     else [Interp.Item.error])
   else if code == stmtB then (if n.contains "printf" then [.stmt ["B\n"]] else [.error])
   else if code == declNC then (if n.contains "NC" || n.contains "nc" then [.error] else [.decl "NC", .decl "nc"])
   else if code == printNC then (if n.contains "nc" then [.reject] else [.error])
@@ -226,5 +235,21 @@ theorem undo_does_not_clear_pending :
     outputs [declPrintf, stmtThenError, undoCmd, declPrintf] =
       [.err "error: Parsing failed.", .out "A\n"] := by
   decide
+
+end ClangRepl.Session
+
+namespace ClangRepl.Session
+
+/-- **A consumer-rejected input leaves the declaration before the rejected value**: the
+rejection branch (`IncrementalParser.cpp:80-83`) returns before `CleanUpPTU`, so `y` remains in
+the lookup table after the failed input.  A later input can then use `y` although the input that
+declared it was rejected.  Found by the Lean search (`Props.check`, property `reject-cleanup`,
+length 3 after 197 timelines). -/
+theorem reject_decl_leak :
+    outputs [declPrintf, declNC, declThenReject] =
+      [.err "error: Parsing failed. The consumer rejected a decl"] ∧
+    names (session [declPrintf, declNC, declThenReject]).interp.lookup =
+      ["__clang_Interpreter_SetValueNoAlloc", "printf", "NC", "nc", "y"] := by
+  constructor <;> decide
 
 end ClangRepl.Session

@@ -12,6 +12,7 @@ import Diff.Seam
 import Diff.Pending
 import Diff.Reject
 import Diff.ParseWrap
+import Diff.RejectLeak
 import Diff.AtExit
 import Diff.Orc
 import Diff.ExecuteError
@@ -298,6 +299,7 @@ theorem gen_refines_cases :
 #print axioms gen_uncaught_throw_terminates
 #print axioms gen_ctrl_c_keeps_line
 #print axioms gen_braced_return_falls_through
+#print axioms gen_reject_decl_leak
 
 -- Case theorems from Diff/Print.lean, Diff/Overload.lean and Diff/JitLink.lean.
 #print axioms gen_charPtr_bad_fault

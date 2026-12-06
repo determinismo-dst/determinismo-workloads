@@ -66,6 +66,13 @@ def check (only : String) (lines : List String) : Option (String × String) := I
     let s' := feed oracle s l
     let new := s'.out.drop before
     let failed := new.any isErr
+    let rejected := items.any fun
+      | .reject => true
+      | _ => false
+    if only == "reject-cleanup" && rejected &&
+        names s'.interp.lookup != beforeNames then
+      return some ("reject-cleanup",
+        s!"a consumer-rejected input left declarations: {beforeNames} became {names s'.interp.lookup}")
     if only == "undo-error" && l == undoCmd && prevFailed &&
         names s'.interp.lookup != namesBeforePrev then
       return some ("undo-error",

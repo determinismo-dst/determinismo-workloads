@@ -74,6 +74,25 @@ CASES = [
         "expected": "`(int) 1`: the input after the failed one works",
     },
     {
+        "name": "rejected-value-leaves-declaration",
+        "theorem": "Diff.gen_reject_decl_leak",
+        "doc": "A consumer-rejected value returns from `ParseOrWrapTopLevelDecl` before "
+               "`CleanUpPTU` (IncrementalParser.cpp 80-83), so a declaration made earlier in the "
+               "same input survives the failed input and remains visible. Expected: a failed "
+               "input declares nothing, so `y` is undeclared after the rejection. The control has "
+               "the same declaration in a successful input, where `y` prints `(int) 2`.",
+        "lines": [PRINTF,
+                  "struct NC { NC() = default; NC(NC &&) = delete; }; NC nc;",
+                  "int y = printf(\"A\\n\"); static_cast<NC &&>(nc)", "", "y"],
+        "control": [PRINTF,
+                    "struct NC { NC() = default; NC(NC &&) = delete; }; NC nc;",
+                    "int y = printf(\"A\\n\");", "", "y"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 2" not in out and
+                    "use of undeclared identifier 'y'" in err,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 2" in out,
+        "expected": "`y` undeclared after the rejected input; the successful control prints `(int) 2`",
+    },
+    {
         "name": "define-continued-on-next-line",
         "theorem": "Diff.driver_define_case",
         "doc": "ClangRepl.rst: \"This '\\' can be used for continuation of the statements in the "

@@ -5,7 +5,7 @@ open ClangRepl ClangRepl.Props Determinismo
 /-- Runs every search and prints each property's shortest counterexample, as lines to feed to
 clang-repl and as determinismo's decisions. -/
 def main : IO Unit := do
-  for p in ["recover", "atomic", "undo", "undo-error", "undo-pending"] do
+  for p in ["recover", "atomic", "undo", "undo-error", "undo-pending", "reject-cleanup"] do
     let (r, total) := byLength (runLines p Session.alphabet) 4
     match r with
     | some (c, n) =>

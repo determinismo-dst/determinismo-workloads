@@ -93,10 +93,9 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
   `MachOJITLinker_x86_64::fixUpBlocks`/`x86_64::applyFixup` once, writes the Pointer64 call slot
   at 0x1000, and the `unique_ptr` ownership transfer plus phase-4 destruction leave the pre-link
   graph handle, the `Self` handle, and the linker's graph member null, so no graph remains to
-  relink; exact-name
-  external dispatch makes the Core body kernel-reducible, and the whole C98 case is
-  kernel-checked; the reduced `JITLinkOneShot` gate was removed; the hand `NewReplacement`
-  model was removed;
+  relink; exact-name external dispatch makes the Core body kernel-reducible, and the whole C98
+  case is kernel-checked; the reduced `JITLinkOneShot` gate was removed; the hand
+  `NewReplacement` model was removed;
 - `gen_addModule_creates_main_rt`: the generated `OrcIncrementalExecutor::addModule` creates the
   resource tracker on `getMainJITDylib()` and passes it to `addIRModule` (C98); the ORC lazy-stub
   patch itself is an external JIT boundary;

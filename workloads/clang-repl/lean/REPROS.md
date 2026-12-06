@@ -1616,6 +1616,32 @@ Seen: first `f()` → `(int) 1`; the redefinition error; second `f()` →
 then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(int) 1`,
 `(int) 1`, `(int) 1`; the variable analogue also keeps its value.
 
+- [ ] **C98: a later `operator new` replacement does not affect an already-resolved call site**
+  A call site in `alloc()` that allocates before a later global `operator new` replacement is
+  resolved to libc++'s `operator new` and is not rebound when the replacement is defined.
+  `alloc()` before and after the replacement prints no `NEW`; the same `alloc()` first called
+  after the replacement prints `NEW`. Native clang++ applies the replacement to both calls.
+  `OrcIncrementalExecutor::addModule` (`OrcIncrementalExecutor.cpp:60-66`) adds every PTU to
+  the main JITDylib; ORC's lazy call stubs are patched on first use, and a later strong
+  definition does not update an already-patched stub. This is the symbol-interposition
+  counterpart of C55's eager global initializer.
+
+```
+#include <cstdio>
+#include <cstdlib>
+#include <new>
+void* alloc(){ return new int(5); }
+alloc()
+void* operator new(unsigned long n){ std::puts("NEW"); void* p=std::malloc(n?n:1); if(!p) throw std::bad_alloc(); return p; }
+alloc()
+1
+```
+
+Seen: two `(void *)` pointer lines and `(int) 1`, no `NEW`. Expected: the second `alloc()`
+prints `NEW` (the first call necessarily used libc++ because the replacement did not exist
+yet). Control: define the replacement before the only `alloc()` → one `NEW`, plus
+`(int) 1`. Native: both calls use the replacement.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

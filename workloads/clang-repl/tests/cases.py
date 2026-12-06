@@ -1742,6 +1742,34 @@ CASES = [
                     "class-static control prints three `(int) 1` lines",
     },
     {
+        "name": "operator-new-late-replacement-not-used",
+        "theorem": "ClangRepl.NewReplacement.late_after_early_stays_libcxx",
+        "doc": "A call site that allocates before a later global `operator new` replacement is "
+               "resolved to libc++'s `operator new` and is not rebound when the replacement is "
+               "defined. `alloc()` before and after the replacement prints no `NEW`; the same "
+               "`alloc()` first called after the replacement prints `NEW`. Native clang++ "
+               "applies the replacement to both calls. `OrcIncrementalExecutor::addModule` "
+               "(`OrcIncrementalExecutor.cpp:60-66`) adds each PTU to the main JITDylib; ORC's "
+               "lazy call stubs are patched on first use, and a later strong definition does "
+               "not update an already-patched stub. This is the symbol-interposition "
+               "counterpart of C55's eager global initializer.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <cstdio>", "#include <cstdlib>", "#include <new>",
+                  "void* alloc(){ return new int(5); }", "alloc()",
+                  "void* operator new(unsigned long n){ std::puts(\"NEW\"); void* p=std::malloc(n?n:1); if(!p) throw std::bad_alloc(); return p; }",
+                  "alloc()", "1"],
+        "control": ["#include <cstdio>", "#include <cstdlib>", "#include <new>",
+                    "void* alloc(){ return new int(5); }",
+                    "void* operator new(unsigned long n){ std::puts(\"NEW\"); void* p=std::malloc(n?n:1); if(!p) throw std::bad_alloc(); return p; }",
+                    "alloc()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.count("NEW") == 1
+                    and "(int) 1" in out and "error" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.count("NEW") == 1
+                    and "(int) 1" in out,
+        "expected": "the call after the replacement prints `NEW`; native applies the "
+                    "replacement to both calls",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

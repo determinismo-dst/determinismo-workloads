@@ -707,3 +707,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.FunctionRedefLoss.cleanup_all_current_erases
 #print axioms ClangRepl.FunctionRedefLoss.cleanup_prior_keeps
 #print axioms ClangRepl.FunctionRedefLoss.function_line_action
+#print axioms ClangRepl.NewReplacement.early_call_binds_libcxx
+#print axioms ClangRepl.NewReplacement.late_after_early_stays_libcxx
+#print axioms ClangRepl.NewReplacement.late_only_uses_replacement
+#print axioms ClangRepl.NewReplacement.native_uses_replacement
+#print axioms ClangRepl.NewReplacement.early_then_late_differs
+#print axioms ClangRepl.NewReplacement.resolved_site_ignores_new_definition
+#print axioms ClangRepl.NewReplacement.alloc_line_action

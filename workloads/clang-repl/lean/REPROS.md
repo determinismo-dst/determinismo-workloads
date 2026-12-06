@@ -1633,7 +1633,11 @@ then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(i
   `OrcIncrementalExecutor::addModule` (`OrcIncrementalExecutor.cpp:60-66`) adds every PTU to
   the main JITDylib; ORC's lazy call stubs are patched on first use, and a later strong
   definition does not update an already-patched stub. This is the symbol-interposition
-  counterpart of C55's eager global initializer.
+  counterpart of C55's eager global initializer. The generated `addModule` body is checked by
+  `Diff.gen_addModule_creates_main_rt`: on a fake `LLJIT` it records
+  `getMainJITDylib,createResourceTracker,addIRModule`, i.e. the resource tracker is created on
+  the main dylib. The lazy-stub patch is inside LLVM's ORC/JITLink library, which cpp2lean
+  treats as external (`ClangRepl.NewReplacement` models that boundary).
 
 ```
 #include <cstdio>

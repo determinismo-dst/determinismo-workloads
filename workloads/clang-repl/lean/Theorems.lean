@@ -1,5 +1,6 @@
 import Diff.Print
 import Diff.Overload
+import Diff.Orc
 import Diff.UndoRefine27
 import Diff.UndoRefine26
 import Diff.UndoRefine25
@@ -761,3 +762,4 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_cleanup_mixed_removes_int
 #print axioms Diff.gen_failed_int_redef_changes_resolution
 #print axioms Diff.control_int_resolves_int
+#print axioms Diff.gen_addModule_creates_main_rt

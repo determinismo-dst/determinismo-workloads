@@ -91,6 +91,7 @@ def main (args : List String) : IO Unit := do
               st := st2
               evaluated := evaluated + 1
           | .error err =>
+              if i == 587 then IO.FS.writeFile "/tmp/eval587.txt" (repr err).pretty
               fail := fail + 1
               let msg := Err.brief err
               if failures.length < 80 then

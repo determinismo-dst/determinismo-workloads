@@ -77,25 +77,25 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ⚠ [12/93] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:451:41: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:458:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:462:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:469:37: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:562:38: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:606:38: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:572:41: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:616:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
@@ -462,26 +462,25 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _n
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: MainCoreEval.lean:99:25: Variable name `n` is not explicitly referenced.
+warning: MainCoreEval.lean:100:25: Variable name `n` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _n
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [80/93] Built JavaGen (377ms)
-✔ [82/93] Built ListGen (468ms)
-✔ [84/93] Built MapGen (412ms)
-⚠ [86/93] Built MainCoreAnalyze (453ms)
+✔ [80/93] Built JavaGen (295ms)
+✔ [82/93] Built ListGen (385ms)
+✔ [84/93] Built MapGen (330ms)
+⚠ [86/93] Built MainCoreAnalyze (382ms)
 warning: MainCoreAnalyze.lean:77:21: Variable name `n` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _n
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [88/93] Built VectorGen (559ms)
-✔ [90/93] Built MainCoreAnalyze:c.o (168ms)
-✔ [91/93] Built «core-analyze»:exe (109ms)
-ℹ [92/93] Built Clj.ClojureProofs (380ms)
+✔ [89/93] Built VectorGen (477ms)
+✔ [91/93] Built «core-analyze»:exe (123ms)
+ℹ [92/93] Built Clj.ClojureProofs (384ms)
 info: Clj/ClojureProofs.lean:223:0: 'Clj.newInstanceMethod_msig_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:224:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:225:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -594,25 +593,25 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ⚠ [12/143] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:451:41: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:458:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:462:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:469:37: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:562:38: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:606:38: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:572:41: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:616:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
@@ -972,34 +971,34 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [84/143] Built MainJava (605ms)
-✔ [87/143] Built MainUtil (605ms)
-✔ [90/143] Built MainSymbol (616ms)
-✔ [93/143] Built MainList (610ms)
-✔ [96/143] Built MainMap (604ms)
-✔ [99/143] Built MainVar (607ms)
-✔ [102/143] Built GenTotal (694ms)
-✔ [105/143] Built KeywordGen (676ms)
-✔ [108/143] Built MainVector (625ms)
-✔ [111/143] Built MainWorld (628ms)
-✔ [114/143] Built «java-model»:exe (134ms)
-✔ [115/143] Built «util-model»:exe (130ms)
-✔ [116/143] Built «symbol-model»:exe (121ms)
-✔ [117/143] Built «list-model»:exe (136ms)
-✔ [118/143] Built «map-model»:exe (132ms)
-✔ [119/143] Built «vector-model»:exe (129ms)
-✔ [120/143] Built «var-model»:exe (134ms)
-✔ [121/143] Built «world-model»:exe (119ms)
-✔ [122/143] Built ReaderMacrosGen (769ms)
-✔ [125/143] Built MainTotal (216ms)
-✔ [128/143] Built MainKeyword (226ms)
-✔ [131/143] Built «total-model»:exe (99ms)
-✔ [132/143] Built GenSet (949ms)
-✔ [135/143] Built «keyword-model»:exe (102ms)
-✔ [136/143] Built MainReaderMacros (201ms)
+✔ [84/143] Built MainJava (608ms)
+✔ [87/143] Built MainSymbol (608ms)
+✔ [90/143] Built MainList (605ms)
+✔ [93/143] Built MainUtil (615ms)
+✔ [96/143] Built KeywordGen (704ms)
+✔ [99/143] Built MainMap (616ms)
+✔ [102/143] Built MainVector (656ms)
+✔ [105/143] Built MainVar (613ms)
+✔ [108/143] Built MainWorld (618ms)
+✔ [111/143] Built GenTotal (756ms)
+✔ [114/143] Built «java-model»:exe (159ms)
+✔ [115/143] Built «util-model»:exe (154ms)
+✔ [116/143] Built «symbol-model»:exe (167ms)
+✔ [117/143] Built «list-model»:exe (151ms)
+✔ [118/143] Built «map-model»:exe (154ms)
+✔ [119/143] Built «vector-model»:exe (130ms)
+✔ [120/143] Built «var-model»:exe (159ms)
+✔ [121/143] Built «world-model»:exe (147ms)
+✔ [122/143] Built ReaderMacrosGen (793ms)
+✔ [125/143] Built MainTotal (213ms)
+✔ [128/143] Built GenSet (982ms)
+✔ [131/143] Built MainKeyword (227ms)
+✔ [134/143] Built MainReaderMacros (213ms)
+✔ [137/143] Built «total-model»:exe (105ms)
+✔ [138/143] Built «keyword-model»:exe (104ms)
 ✔ [139/143] Built «reader-macros-model»:exe (103ms)
-✔ [140/143] Built MainSet (228ms)
-✔ [143/143] Built «set-model»:exe (105ms)
+✔ [140/143] Built MainSet (239ms)
+✔ [143/143] Built «set-model»:exe (101ms)
 Build completed successfully (143 jobs).
 ℹ [6/57] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1080,25 +1079,25 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ⚠ [12/57] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:451:41: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:458:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:462:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:469:37: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:562:38: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:606:38: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:572:41: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:616:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
@@ -1492,73 +1491,12 @@ info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (57 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmp5seatttd/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpamoo3bbl/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 core-analyze: 736/736 forms analyzed, 0 failed (of 736)
-core-eval: analyzed 735/735, evaluated 709/735, failed 26 (of 736, start 1)
-core-eval: host load boundary [core_proxy, core_print, genclass, core_deftype, core/protocols, gvec, uuid]
-  first: 349 system-newline [clojure.lang.Compiler.DefExpr]: eval: external StaticMethodExpr System/getProperty
-  first: 587 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 588 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 589 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 590 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 591 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 592 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 593 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 594 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 595 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 596 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 597 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 598 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 599 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 600 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 601 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 602 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 603 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 604 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 619 Clj.Value.lst
-  [Clj.Value.sym "alter-meta!",
-   Clj.Value.lst [Clj.Value.sym "f [clojure.lang.Compiler.InvokeExpr]: eval: external arg: external invoke clj.lean.FnExprClosure argc 1 env []: external StaticMethodExpr clojure.lang.Namespace/find
-  first: 631 Clj.Value.lst
-  [Clj.Value.sym "try",
-   Clj.Value.lst [Clj.Value.sym "java.lang [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external StaticMethodExpr java.lang.Class/forName
+core-eval: analyzed 735/735, evaluated 732/735, failed 3 (of 736, start 1)
+core-eval: host load boundary [core_proxy, core_print, genclass, core_deftype, core/protocols, gvec, instant, uuid]
   first: 632 Clj.Value.lst
   [Clj.Value.sym "do",
    Clj.Value.lst
@@ -1566,22 +1504,13 @@ core-eval: host load boundary [core_proxy, core_print, genclass, core_deftype, c
   first: 664 Clj.Value.lst
   [Clj.Value.sym "let*",
    Clj.Value.vec
-     [Clj.Value.sym "pro [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 0 env [1]: external HostMember load
-  first: 665 Clj.Value.lst
-  [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  first: 709 default-data-readers [clojure.lang.Compiler.DefExpr]: eval: external arg: external invoke clj.lean.FnExprClosure argc 0 env []: external StaticMethodExpr java.lang.Class/forName
+     [Clj.Value.sym "pro [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 2 env [4, 5]: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]:
   first: 716 Clj.Value.lst
   [Clj.Value.sym "try",
-   Clj.Value.lst [Clj.Value.sym "load-data [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external HostMethod alterRoot target clojure.lang.Var argc 2
-  19x external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  1x external invoke clj.lean.FnExprClosure argc 0 env []: external HostMethod alterRoot target clojure.lang.Var argc 2
-  1x external arg: external invoke clj.lean.FnExprClosure argc 0 env []: external StaticMethodExpr java.lang.Class/forName
-  1x external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 0 env [1]: external HostMember load
+   Clj.Value.lst [Clj.Value.sym "load-data [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 2 env []: externa
+  1x external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 2 env []: externa
+  1x external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 2 env [4, 5]: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]:
   1x external invoke clojure.lang.Var argc 2 env []: external apply on Var without expansion or root
-  1x external invoke clj.lean.FnExprClosure argc 0 env []: external StaticMethodExpr java.lang.Class/forName
-  1x external arg: external invoke clj.lean.FnExprClosure argc 1 env []: external StaticMethodExpr clojure.lang.Namespace/find
-  1x external StaticMethodExpr System/getProperty
 reader: all 34 cases agree
 reader-macros: all 8 cases agree
 reader-io: all 7 cases agree

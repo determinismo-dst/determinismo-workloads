@@ -539,3 +539,14 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.U8StringTemp.temp_differs
 #print axioms ClangRepl.U8StringTemp.native_ok
 #print axioms ClangRepl.U8StringTemp.u8string_line_action
+#print axioms ClangRepl.Utf16StringTemp.u16_temp_missing
+#print axioms ClangRepl.Utf16StringTemp.u16_named_ok
+#print axioms ClangRepl.Utf16StringTemp.u16_fnbody_ok
+#print axioms ClangRepl.Utf16StringTemp.u32_temp_missing
+#print axioms ClangRepl.Utf16StringTemp.u32_named_ok
+#print axioms ClangRepl.Utf16StringTemp.u32_fnbody_ok
+#print axioms ClangRepl.Utf16StringTemp.wstring_temp_ok
+#print axioms ClangRepl.Utf16StringTemp.path_temp_ok
+#print axioms ClangRepl.Utf16StringTemp.temp_differs
+#print axioms ClangRepl.Utf16StringTemp.native_ok
+#print axioms ClangRepl.Utf16StringTemp.u16string_line_action

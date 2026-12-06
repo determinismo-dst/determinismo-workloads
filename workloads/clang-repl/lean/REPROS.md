@@ -1097,6 +1097,27 @@ string helpers, no value, exit 0. Expected: `(unsigned long) 8`, then `(int) 1`.
 `std::u8string s = u8"/tmp/abc"; s.size()` → `(unsigned long) 8`, `(int) 1`; a function-body
 `std::u8string(u8"/tmp/abc").size()` → `(int) 8`. Native clang++/libc++ prints 8.
 
+- [ ] **C73: temporary UTF-16/UTF-32 strings miss char16_t/char32_t helpers**
+  A top-level temporary `std::basic_string<char16_t>` constructed from a literal emits its
+  constructor/destructor calls but not the inline char16_t string helpers; the JIT reports
+  `Symbols not found` for `basic_string<char16_t>::~basic_string` and
+  `char_traits<char16_t>` helpers, and the size line is lost. A named
+  `std::u16string s = u"/tmp/abc"; s.size()` and the same temporary inside a function body work.
+  `std::u32string` from `U"..."` fails the same way. `std::wstring` temporaries work, and
+  `path::u16string()`/`u32string()` temporaries work (a different construction path). C15 is
+  the char16_t/char32_t value printer; C72 is the char8_t string case.
+
+```
+#include <string>
+std::u16string(u"/tmp/abc").size()
+1
+```
+
+Seen: missing char16_t string helpers/destructor, no value, exit 0. Expected:
+`(unsigned long) 8`, then `(int) 1`. Control: `std::u16string s = u"/tmp/abc"; s.size()` →
+`(unsigned long) 8`, `(int) 1`; a function-body temporary → `(int) 8`. `std::u32string` from
+`U"/tmp/abc"` fails the same way. Native clang++/libc++ prints 8.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

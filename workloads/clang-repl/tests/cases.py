@@ -1183,6 +1183,27 @@ CASES = [
         "expected": "`(unsigned long) 8`, then `(int) 1`",
     },
     {
+        "name": "u16string-temp-missing-helpers",
+        "theorem": "ClangRepl.Utf16StringTemp.u16_temp_missing",
+        "doc": "A top-level temporary std::basic_string<char16_t> constructed from a literal "
+               "emits its constructor/destructor calls but not the inline char16_t string "
+               "helpers; the JIT reports Symbols not found for basic_string<char16_t>::~"
+               "basic_string and char_traits<char16_t> helpers, and the size line is lost. A "
+               "named `std::u16string s = u\"/tmp/abc\"; s.size()` and the same temporary inside "
+               "a function body work. `std::u32string` from `U\"...\"` fails the same way. "
+               "`std::wstring` temporaries work, and `path::u16string()`/`u32string()` "
+               "temporaries work. C15 is the char16_t/char32_t value printer; C72 is the char8_t "
+               "string case.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <string>", 'std::u16string(u"/tmp/abc").size()', "1"],
+        "control": ["#include <string>", 'std::u16string s = u"/tmp/abc";', "s.size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 8", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 8", "(int) 1"],
+        "expected": "`(unsigned long) 8`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

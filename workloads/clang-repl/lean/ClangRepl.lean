@@ -46,3 +46,4 @@ import ClangRepl.DlerrorState
 import ClangRepl.ErrnoState
 import ClangRepl.FileStatusTemp
 import ClangRepl.U8StringTemp
+import ClangRepl.Utf16StringTemp

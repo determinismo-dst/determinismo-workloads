@@ -993,6 +993,27 @@ Seen: SIGSEGV (exit -11; stack in `ShouldDiagnoseAvailabilityInContext` /
 `TopLevelStmtDecl::getSourceRange`), no output. Expected: a deprecation warning, `(int) 7`, then
 `(int) 1`. Control: `int f(){ return 7; } f()` → `(int) 7`, `(int) 1`.
 
+- [ ] **C68: constructor/destructor priorities are ignored across PTUs**
+  Each PTU's constructors run when that PTU is materialized, so a later definition runs after an
+  earlier one regardless of priority: with `c3` at priority 300 defined first and `c2` at
+  priority 200 defined second, the REPL prints `c3`, `c2`, `body` while native clang++ prints
+  `c2`, `c3`, `body`. Destructors are the reverse: the REPL prints `body`, `d2`, `d3` instead of
+  native's `body`, `d3`, `d2`. `__attribute__((init_priority(...)))` objects show the same
+  order. Putting both constructors/destructors in one PTU sorts them correctly, so priorities
+  work only within a module.
+
+```
+__attribute__((constructor(300))) void c3(){ printf("c3\n"); }
+__attribute__((constructor(200))) void c2(){ printf("c2\n"); }
+printf("body\n");
+```
+
+Seen: `c3`, `c2`, `body`. Expected: `c2`, `c3`, `body`. Control: the same two constructors on
+one input → `c2`, `c3`, `body`. Destructor control on one input: `body`, `d3`, `d2`; split
+across inputs: `body`, `d2`, `d3`. `init_priority(300)`/`init_priority(200)` objects split
+across inputs construct `+s3`, `+s2` and destroy `-s2`, `-s3`; native is `+s2`, `+s3`,
+`-s3`, `-s2`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

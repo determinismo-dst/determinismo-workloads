@@ -500,3 +500,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.DeprecatedContext.native_ok
 #print axioms ClangRepl.DeprecatedContext.crash_differs
 #print axioms ClangRepl.DeprecatedContext.call_line_action
+#print axioms ClangRepl.CtorPriority.separate_ctor_swapped
+#print axioms ClangRepl.CtorPriority.same_ptu_ctor_ok
+#print axioms ClangRepl.CtorPriority.separate_dtor_swapped
+#print axioms ClangRepl.CtorPriority.same_ptu_dtor_ok
+#print axioms ClangRepl.CtorPriority.ctor_differs
+#print axioms ClangRepl.CtorPriority.native_ctor_ok
+#print axioms ClangRepl.CtorPriority.native_dtor_ok
+#print axioms ClangRepl.CtorPriority.body_line_action

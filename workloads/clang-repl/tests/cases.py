@@ -1077,6 +1077,29 @@ CASES = [
         "expected": "a deprecation warning, `(int) 7`, then `(int) 1`",
     },
     {
+        "name": "constructor-priority-cross-ptu",
+        "theorem": "ClangRepl.CtorPriority.separate_ctor_swapped",
+        "doc": "Each PTU's constructors run when that PTU is materialized, so a later definition "
+               "runs after an earlier one regardless of priority: the REPL prints c3, c2, body "
+               "while native clang++ runs priority 200 before 300 (c2, c3, body). Destructors "
+               "are the reverse (body, d2, d3 vs native body, d3, d2), and "
+               "`__attribute__((init_priority(...)))` objects show the same order. Putting both "
+               "functions in one PTU sorts them correctly.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <cstdio>",
+                  '__attribute__((constructor(300))) void c3(){ printf("c3\\n"); }',
+                  '__attribute__((constructor(200))) void c2(){ printf("c2\\n"); }',
+                  'printf("body\\n");'],
+        "control": ["#include <cstdio>",
+                    '__attribute__((constructor(300))) void c3(){ printf("c3\\n"); } '
+                    '__attribute__((constructor(200))) void c2(){ printf("c2\\n"); }',
+                    'printf("body\\n");'],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:3] == ["c2", "c3", "body"],
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:3] ==
+                    ["c2", "c3", "body"],
+        "expected": "`c2`, `c3`, then `body`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

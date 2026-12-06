@@ -721,3 +721,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.IfSemiCrash.if_forms_differ
 #print axioms ClangRepl.IfSemiCrash.non_expr_semi_missing_not_convertible
 #print axioms ClangRepl.IfSemiCrash.if_line_action
+#print axioms ClangRepl.WeakPragmaAlias.weak_alias_declared_crashes
+#print axioms ClangRepl.WeakPragmaAlias.weak_only_declared_works
+#print axioms ClangRepl.WeakPragmaAlias.weak_alias_undeclared_warns
+#print axioms ClangRepl.WeakPragmaAlias.no_pragma_works
+#print axioms ClangRepl.WeakPragmaAlias.alias_differs_from_weak
+#print axioms ClangRepl.WeakPragmaAlias.alias_decl_pushed
+#print axioms ClangRepl.WeakPragmaAlias.alias_line_action

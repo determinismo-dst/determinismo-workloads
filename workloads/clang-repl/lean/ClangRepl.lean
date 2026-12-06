@@ -73,3 +73,4 @@ import ClangRepl.VoidExprDrop
 import ClangRepl.FunctionRedefLoss
 import ClangRepl.NewReplacement
 import ClangRepl.IfSemiCrash
+import ClangRepl.WeakPragmaAlias

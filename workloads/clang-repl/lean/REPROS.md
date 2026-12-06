@@ -1661,6 +1661,31 @@ Seen: SIGSEGV (exit -11), no stdout; the stack is in `convertExprToValue` from
 `InProcessPrintingASTConsumer::HandleTopLevelDecl`. Expected: a diagnostic and `(int) 1`.
 Control: `if (1) 2;` → `(int) 1`, exit 0.
 
+- [ ] **C100: a valid `#pragma weak alias = target` SIGSEGVs in `GenModule`**
+  Native clang++ and clang compile and run `#pragma weak alias = target`, with `alias()`
+  returning the target's value. In clang-repl the pragma input SIGSEGVs (exit -11, no stdout)
+  once the target is declared, even without calling `alias`. `Sema::ActOnPragmaWeakAlias`
+  (`SemaDecl.cpp:21271-21287`) looks up the target and calls `DeclApplyPragmaWeak`; for an
+  alias, that clones the target into a new `NamedDecl` with `AliasAttr` and `WeakAttr` and
+  pushes it onto `WeakTopLevelDecl` (`SemaDeclAttr.cpp:8799-8814`).
+  `IncrementalParser::ParseOrWrapTopLevelDecl` (`IncrementalParser.cpp:96-100`) hands every
+  weak top-level decl to the AST consumer, and the subsequent
+  `IncrementalAction::GenModule()` SIGSEGVs on the cloned alias decl. `#pragma weak target`
+  (no alias) works; the alias form with an undeclared target only warns
+  `weak identifier 'target' never declared`.
+
+```
+extern "C" int target();
+#pragma weak alias = target
+1
+```
+
+Seen: SIGSEGV (exit -11), no stdout; stack in `IncrementalAction::GenModule`. Expected:
+`(int) 1`. Control: `extern "C" int target();` + `#pragma weak target` + `1` → `(int) 1`,
+exit 0. Native:
+`extern "C" int target(){ return 3; } #pragma weak alias = target` and a call to `alias()`
+prints `3` in C++ and `4` in C.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

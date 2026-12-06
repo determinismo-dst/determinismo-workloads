@@ -1787,6 +1787,24 @@ CASES = [
         "expected": "the malformed `if` is diagnosed and the next input prints `(int) 1`",
     },
     {
+        "name": "pragma-weak-alias-crashes",
+        "theorem": "ClangRepl.WeakPragmaAlias.weak_alias_declared_crashes",
+        "doc": "A valid `#pragma weak alias = target` SIGSEGVs in `GenModule` once the target is "
+               "declared. Native clang++ and clang compile and run the same pragma. Sema's "
+               "`ActOnPragmaWeakAlias` (`SemaDecl.cpp:21271-21287`) clones the target into a "
+               "new `NamedDecl` with `AliasAttr` and `WeakAttr` and pushes it onto "
+               "`WeakTopLevelDecl` (`SemaDeclAttr.cpp:8799-8814`); `IncrementalParser` hands the "
+               "weak decl to the AST consumer (`IncrementalParser.cpp:96-100`) and the "
+               "subsequent `IncrementalAction::GenModule()` crashes. The pragma does not need to "
+               "be followed by a call. `#pragma weak target` works; the alias form with an "
+               "undeclared target only warns.",
+        "lines": ["extern \"C\" int target();", "#pragma weak alias = target", "1"],
+        "control": ["extern \"C\" int target();", "#pragma weak target", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "the alias pragma is accepted and the next input prints `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

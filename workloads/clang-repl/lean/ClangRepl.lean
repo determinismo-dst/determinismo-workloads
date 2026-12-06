@@ -54,3 +54,4 @@ import ClangRepl.DirectoryIteratorTemp
 import ClangRepl.SeedSeqTemp
 import ClangRepl.WstringConvertTemp
 import ClangRepl.RegexIteratorTemp
+import ClangRepl.ExpectedStringTemp

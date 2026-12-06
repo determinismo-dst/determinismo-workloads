@@ -14,6 +14,8 @@ STDCXX_ARGS = (["-Xcc", "-std=c++20", "-Xcc", "-isysroot", "-Xcc", _SDK,
 
 PRINTF = 'extern "C" int printf(const char *, ...);'
 
+STDCXX23_ARGS = ["-Xcc", "-std=c++23"] + STDCXX_ARGS[2:]
+
 CASES = [
     {
         "name": "undo-after-blank-line",
@@ -1359,6 +1361,30 @@ CASES = [
                     'std::string s = "a1 b2"; std::regex re("[a-z][0-9]");',
                     "std::sregex_iterator it(s.begin(), s.end(), re);",
                     "(*it).str().size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"],
+        "expected": "`(unsigned long) 2`, then `(int) 1`",
+    },
+    {
+        "name": "expected-string-temp-missing-helpers",
+        "theorem": "ClangRepl.ExpectedStringTemp.temp_expected_missing",
+        "doc": "A top-level temporary `std::expected<std::string,int>` used for its "
+               "value-returning `.value().size()` emits the construction/value calls but not "
+               "the inline libc++ expected/string helpers (`expected::value`, "
+               "`bad_expected_access`, string storage, and related code); the JIT reports "
+               "Symbols not found and the `(unsigned long) 2` line is lost. A named expected and "
+               "the same temporary inside a function body work. A temporary `std::pmr::string` "
+               "fails the same way while named/function-body forms work. Native clang++/libc++ "
+               "returns 2. This is the C44/C72/C76 temporary-helper family for expected/pmr "
+               "strings.",
+        "args": STDCXX23_ARGS,
+        "lines": ["#include <expected>", "#include <string>",
+                  "std::expected<std::string,int>(std::string(\"hi\")).value().size()", "1"],
+        "control": ["#include <expected>", "#include <string>",
+                    "std::expected<std::string,int> e(std::string(\"hi\"));",
+                    "e.value().size()", "1"],
         "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
                     ["(unsigned long) 2", "(int) 1"] and "Symbols not found" not in err,
         "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==

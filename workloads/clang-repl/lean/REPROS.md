@@ -1269,6 +1269,28 @@ Seen: `Symbols not found` for regex/match/vector helpers, no value, exit 0. Expe
 (*it).str().size()` → `(unsigned long) 2`, `(int) 1`; a function-body dereference → `(int) 2`.
 A temporary `pmr::string`/`expected<string>` fails the same temporary-helper way.
 
+- [ ] **C81: a temporary `expected<std::string,int>` misses libc++ helpers**
+  A top-level temporary `std::expected<std::string,int>` used for its value-returning
+  `.value().size()` emits the construction/value calls but not the inline libc++ expected/string
+  helpers (`expected::value`, `bad_expected_access`, string storage, and related code); the JIT
+  reports `Symbols not found` and the size line is lost. A named expected and the same temporary
+  inside a function body work. A temporary `std::pmr::string` fails the same way while
+  named/function-body forms work. Native clang++/libc++ returns 2. This is the C44/C72/C76
+  temporary-helper family for expected/pmr strings.
+
+```
+#include <expected>
+#include <string>
+std::expected<std::string,int>(std::string("hi")).value().size()
+1
+```
+
+Seen: `Symbols not found` for expected/string/`bad_expected_access` helpers, no value, exit 0.
+Expected: `(unsigned long) 2`, then `(int) 1`. Control:
+`std::expected<std::string,int> e(std::string("hi")); e.value().size()` →
+`(unsigned long) 2`, `(int) 1`; a function-body temporary → `(int) 2`. A temporary
+`std::pmr::string(std::pmr::string("hi")).size()` fails the same way.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -1750,7 +1750,7 @@ CASES = [
     },
     {
         "name": "operator-new-late-replacement-not-used",
-        "theorem": "Diff.gen_late_operator_new_full_does_not_rebind",
+        "theorem": "Diff.gen_c98_full_no_rebind",
         "doc": "A call site that allocates before a later global `operator new` replacement is "
                "resolved to libc++'s `operator new` and is not rebound when the replacement is "
                "defined. `alloc()` before and after the replacement prints no `NEW`; the same "
@@ -1761,13 +1761,14 @@ CASES = [
                "not update an already-patched stub. This is the symbol-interposition "
                "counterpart of C55's eager global initializer. The generated `addModule` body "
                "is checked by `Diff.gen_addModule_creates_main_rt` (it creates the resource "
-               "tracker on `getMainJITDylib()`). `Diff.gen_later_define_full_no_relink` runs "
-               "the full generated `JITDylib::defineImpl` (GenJIT) for a later strong "
-               "definition: it only updates the symbol table, with no link/materialization call, "
-               "so the already linked call site is not rebound. The full term uses Lean's native "
-               "evaluator; `Diff.reduced_define_does_not_relink` is the kernel-checked reduced "
-               "cross-check. The first link and its libc++ binding are the external JITLink "
-               "boundary.",
+               "tracker on `getMainJITDylib()`). `Diff.gen_c98_full_no_rebind` combines the "
+               "full generated `JITDylib::defineImpl` (GenJIT) with the generated JITLink "
+               "one-shot model: the later definition only updates the symbol table, the first "
+               "link fixes the call slot at 0x1000, a second link is refused, and a later "
+               "definition changes only the symbol table (to 0x2000), so the call site keeps its "
+               "first binding. The first-link step is kernel-checked; the second-link/define "
+               "steps and the full GenJIT term use Lean's native evaluator, with the reduced "
+               "kernel proofs as cross-checks.",
         "args": STDCXX_ARGS,
         "lines": ["#include <cstdio>", "#include <cstdlib>", "#include <new>",
                   "void* alloc(){ return new int(5); }", "alloc()",

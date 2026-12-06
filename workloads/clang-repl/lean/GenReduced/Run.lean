@@ -1,3 +1,4 @@
+import GenReduced.U_JITLinkOneShot
 import GenReduced.U_OrcDefine
 import GenReduced.U_ReducedDriver
 
@@ -14,6 +15,8 @@ def run (ext : (String → List Val → M Val) → String → List Val → M Val
     let call := run ext n
     match f with
     | .c0 g => match g with
+      | .«link_graph(LinkGraph &, SymTab &)» => «link_graph(LinkGraph &, SymTab &)» call n args
+      | .«define_later(SymTab &, int, int)» => «define_later(SymTab &, int, int)» call n args
       | .«Flags::Flags(const Flags &) [implicit]» => «Flags::Flags(const Flags &) [implicit]» call n args
       | .«Flags::operator=(const Flags &) [implicit]» => «Flags::operator=(const Flags &) [implicit]» call n args
       | .«OrcDefine.cpp:isStrong(Flags)» => «OrcDefine.cpp:isStrong(Flags)» call n args

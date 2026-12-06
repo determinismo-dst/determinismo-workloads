@@ -7,6 +7,8 @@ open Cpp
 
 /-- Translated functions, part 1. -/
 inductive F0 where
+  | «link_graph(LinkGraph &, SymTab &)»
+  | «define_later(SymTab &, int, int)»
   | «Flags::Flags(const Flags &) [implicit]»
   | «Flags::operator=(const Flags &) [implicit]»
   | «OrcDefine.cpp:isStrong(Flags)»
@@ -27,6 +29,8 @@ inductive Fn where
   | ext (name : String)
   deriving Repr, Inhabited
 
+@[match_pattern] abbrev Fn.«link_graph(LinkGraph &, SymTab &)» : Fn := .c0 .«link_graph(LinkGraph &, SymTab &)»
+@[match_pattern] abbrev Fn.«define_later(SymTab &, int, int)» : Fn := .c0 .«define_later(SymTab &, int, int)»
 @[match_pattern] abbrev Fn.«Flags::Flags(const Flags &) [implicit]» : Fn := .c0 .«Flags::Flags(const Flags &) [implicit]»
 @[match_pattern] abbrev Fn.«Flags::operator=(const Flags &) [implicit]» : Fn := .c0 .«Flags::operator=(const Flags &) [implicit]»
 @[match_pattern] abbrev Fn.«OrcDefine.cpp:isStrong(Flags)» : Fn := .c0 .«OrcDefine.cpp:isStrong(Flags)»
@@ -42,6 +46,14 @@ inductive Fn where
 
 def Fn.ofName4 : String → Fn
   | "main" => Fn.«main()»
+  | s => .ext s
+
+def Fn.ofName10 : String → Fn
+  | "link_graph" => Fn.«link_graph(LinkGraph &, SymTab &)»
+  | s => .ext s
+
+def Fn.ofName12 : String → Fn
+  | "define_later" => Fn.«define_later(SymTab &, int, int)»
   | s => .ext s
 
 def Fn.ofName16 : String → Fn
@@ -83,6 +95,8 @@ def Fn.ofName39 : String → Fn
 def Fn.ofName (s : String) : Fn :=
   match s.length % 97 with
   | 4 => Fn.ofName4 s
+  | 10 => Fn.ofName10 s
+  | 12 => Fn.ofName12 s
   | 16 => Fn.ofName16 s
   | 30 => Fn.ofName30 s
   | 31 => Fn.ofName31 s

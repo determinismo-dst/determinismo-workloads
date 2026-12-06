@@ -105,16 +105,19 @@ whole translated `main`.
 
 `extract-jit.sh` extracts the ORC side of C98: `LLJIT::addIRModule`, the `JITDylib` symbol
 table/materialization core, `ObjectLinkingLayer`, and `IRCompileLayer`, with their ORC headers
-(5,463 functions, 0 untranslated constructs). The lazy call-stub fixup itself is JITLink, which
-is still external. Regenerate the Lean with:
+(5,463 functions, 0 untranslated constructs). The full JITLink library is still external;
+`reduced/JITLinkOneShot.cpp` is a reduced, mechanically translated model of its one-shot fixup
+(link once, refuse a second link, later definition only updates the symbol table). Regenerate
+the Lean with:
 
     R=... S=... OUT=ir-jit ./extract-jit.sh
     python3 gen.py ir-jit/*.json --out ../lean/GenJIT --namespace GenJIT
 
 `../lean/GenJIT` is the checked-in generated slice. Its full `defineImpl` term is too large for
-Lean's kernel, so `reduced/OrcDefine.cpp` is a reduced copy of the same find/Duplicates/
-override/insert control flow, generated into `GenReduced`; `Diff/ReducedOrc.lean` proves the
-reduced generated `orc_define_later` does not reach a link call.
+Lean's kernel, so it is checked with `native_decide`; `reduced/OrcDefine.cpp` is a reduced copy
+of the same find/Duplicates/override/insert control flow, generated into `GenReduced`, and
+`Diff/ReducedOrc.lean` proves the reduced generated `orc_define_later` does not reach a link
+call. `Diff/JitLink.lean` proves the reduced JITLink one-shot slot behavior.
 
 ## Running it
 

@@ -1647,11 +1647,15 @@ then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(i
   the later definition only updates the symbol table and never reaches a link/materialization
   call. The full term is checked with Lean's native evaluator (`native_decide`); kernel
   reduction of the full term exceeds Lean's recursion budget, so
-  `Diff.reduced_define_does_not_relink` remains as the kernel-checked reduced cross-check
-  (`reduced/OrcDefine.cpp`, `GenReduced`). The original call site is linked once by JITLink; that
-  first link (and its libc++ binding) is the external JITLink boundary.
-  `ClangRepl.NewReplacement` was removed; `Diff.gen_late_operator_new_full_does_not_rebind`
-  combines the full generated no-relink result with the external first-link fact.
+  `Diff.reduced_define_does_not_relink` remains as the kernel-checked reduced ORC cross-check
+  (`reduced/OrcDefine.cpp`, `GenReduced`).
+  The JITLink one-shot fixup is a second reduced, mechanically translated model
+  (`reduced/JITLinkOneShot.cpp`, `GenReduced`): `Diff.jitlink_link_once` (kernel-checked) writes
+  the call slot at 0x1000 and marks the graph linked; `Diff.jitlink_link_again` (native)
+  returns 0 without changing the slot; `Diff.jitlink_define_later` (native) changes only the
+  symbol table to 0x2000. `Diff.gen_c98_full_no_rebind` combines the full ORC no-relink result
+  with this one-shot model: the call site keeps its first binding. `ClangRepl.NewReplacement`
+  was removed.
 
 ```
 #include <cstdio>

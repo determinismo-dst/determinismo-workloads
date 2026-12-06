@@ -74,19 +74,4 @@ theorem reduced_define_does_not_relink :
     reducedDefine = some (1, true, false) := by
   decide +kernel
 
-/-- The first module was linked before the later `operator new` existed; the reduced generated
-`defineImpl` shows the later definition does not re-enter the linker, so the call site keeps its
-first binding. The first link is the external JITLink boundary. -/
-inductive LinkBinding where
-  | libcxx
-  | replacement
-  deriving Repr, DecidableEq
-
-def firstLink : LinkBinding := .libcxx
-
-theorem gen_late_operator_new_does_not_rebind :
-    reducedDefine = some (1, true, false) ∧ firstLink = .libcxx := by
-  refine ⟨?_, rfl⟩
-  decide +kernel
-
 end Diff

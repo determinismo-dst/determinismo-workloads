@@ -171,9 +171,4 @@ theorem gen_later_define_full_no_relink :
     genLaterDefineCompleted = true ∧ genLaterDefineLinked = false := by
   native_decide
 
-/-- The full generated `defineImpl` no-relink result with the external first-link fact. -/
-theorem gen_late_operator_new_full_does_not_rebind :
-    genLaterDefineCompleted = true ∧ genLaterDefineLinked = false ∧ firstLink = .libcxx := by
-  exact ⟨by native_decide, by native_decide, rfl⟩
-
 end Diff

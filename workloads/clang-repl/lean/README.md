@@ -44,7 +44,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 709 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 714 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -87,12 +87,13 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
 - `gen_cleanup_function_erases` / `gen_cleanup_prior_keeps`: the generated `CleanUpPTU` all-current
   branch erases the lookup key through `KeysToErase`/`DenseMap::erase`, while a prior-PTU entry
   keeps it (C97); the hand `FunctionRedefLoss` model was removed;
-- `gen_later_define_full_no_relink` / `gen_late_operator_new_full_does_not_rebind`: the full
-  generated `JITDylib::defineImpl` (GenJIT) updates the symbol table for a later strong
-  definition without a link/materialization call, so the already-linked call site keeps its first
-  binding (C98); the full term uses `native_decide` because kernel reduction exceeds Lean's
-  budget, while `reduced_define_does_not_relink` is the kernel-checked reduced cross-check; the
-  first link is the external JITLink boundary; the hand `NewReplacement` model was removed;
+- `gen_c98_full_no_rebind`: the full generated `JITDylib::defineImpl` (GenJIT) does not reach a
+  link/materialization call for a later strong definition, and the generated JITLink one-shot
+  model fixes the call slot at its first target, refuses a second link, and lets a later
+  definition update only the symbol table (C98); `jitlink_link_once` is kernel-checked, the
+  second-link/define steps and the full GenJIT term use `native_decide`, and
+  `reduced_define_does_not_relink` remains the kernel-checked ORC cross-check; the hand
+  `NewReplacement` model was removed;
 - `gen_addModule_creates_main_rt`: the generated `OrcIncrementalExecutor::addModule` creates the
   resource tracker on `getMainJITDylib()` and passes it to `addIRModule` (C98); the ORC lazy-stub
   patch itself is an external JIT boundary;

@@ -630,3 +630,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.RecursiveIteratorTemp.temp_differs
 #print axioms ClangRepl.RecursiveIteratorTemp.native_ok
 #print axioms ClangRepl.RecursiveIteratorTemp.iterator_line_action
+#print axioms ClangRepl.IStringStreamTemp.temp_stream_missing
+#print axioms ClangRepl.IStringStreamTemp.named_stream_ok
+#print axioms ClangRepl.IStringStreamTemp.function_body_ok
+#print axioms ClangRepl.IStringStreamTemp.temp_differs
+#print axioms ClangRepl.IStringStreamTemp.native_ok
+#print axioms ClangRepl.IStringStreamTemp.stream_line_action

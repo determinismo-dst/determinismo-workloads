@@ -1480,6 +1480,26 @@ CASES = [
         "expected": "`(bool) true`, then `(int) 1`",
     },
     {
+        "name": "istringstream-temp-missing-helpers",
+        "theorem": "ClangRepl.IStringStreamTemp.temp_stream_missing",
+        "doc": "A top-level temporary `std::istringstream` used for its value-returning "
+               "`.get()` emits its construction/get calls but not the inline libc++ "
+               "stream/string helpers (`basic_streambuf::setg`, string storage, and related "
+               "code); the JIT reports Symbols not found and the `(int) 52` line is lost. A "
+               "named `std::istringstream is(\"42\"); is.get()` and the same temporary inside a "
+               "function body work. `std::ostringstream` and `std::stringstream` temporaries "
+               "fail the same way. Native clang++/libc++ returns 52. This is the "
+               "C44/C83 temporary-helper family for stream objects.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <sstream>", "std::istringstream(\"42\").get()", "1"],
+        "control": ["#include <sstream>", "std::istringstream is(\"42\");", "is.get()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(int) 52", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(int) 52", "(int) 1"],
+        "expected": "`(int) 52`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

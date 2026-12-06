@@ -59,3 +59,4 @@ import ClangRepl.PmrStringTemp
 import ClangRepl.StringBufTemp
 import ClangRepl.MatchResultsTemp
 import ClangRepl.RecursiveIteratorTemp
+import ClangRepl.IStringStreamTemp

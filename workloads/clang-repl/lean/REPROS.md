@@ -28,9 +28,11 @@ printf("still here\n");
 Seen: `use of undeclared identifier 'printf'`. Expected: `printf` still declared, `still here`.
 The control, `int x = 1;` instead of the failed `a`, prints `still here`. Proved for every failed
 input in `ClangRepl/Ptu.lean` (`iparse_error_ptus`, `undo_after_error_ptus`); for the actual
-session on the translated `Interpreter::Undo` in `Diff/Seam.lean` (`c13_generated_undo`, which
-runs `Gen.«clang::Interpreter::Undo(unsigned int)»` on a real libstdc++ PTU list and gets exactly
-the hand post-`%undo` PTUs).
+session on the translated code in `Diff/Seam.lean` and `Diff/InterpParse.lean`:
+`c13_parse_error_registers_no_ptu` runs the extracted `Interpreter.cpp:565-571` error branch
+(the failed parse returns before `RegisterPTU`), and `c13_generated_undo` runs
+`Gen.«clang::Interpreter::Undo(unsigned int)»` on a real libstdc++ PTU list and gets exactly the
+hand post-`%undo` PTUs. The case theorem is `Diff.gen_c13_undo_after_failed_input`.
 
 - [ ] **C14: `%undo` does not clear a failed input's pending statement** (fail.cpp: an input with
   an error runs nothing; `Undo` pops the previous PTU but not CodeGen's `pending`). Found by the
@@ -46,8 +48,10 @@ P
 
 Seen: `A`. Expected: no `A`; the control with `1aap = 42;` (no statement) prints no `A`. Proved
 for every failed statement in `ClangRepl/Ptu.lean` (`iparse_error_pending`, `undo_pending`,
-`next_input_runs_failed_stmt`); the generated `Undo` popping the previous PTU while leaving the
-failed input's pending module is `Diff/Seam.lean` `c14_generated_pending_kept`.
+`next_input_runs_failed_stmt`); the generated parse error branch (`c13_parse_error_registers_no_ptu`)
+and the generated `Undo` popping the previous PTU while leaving the failed input's pending module
+(`c14_generated_pending_kept`) are combined in the case theorem
+`Diff.gen_c14_undo_does_not_clear_pending`.
 
 ## Crashes
 

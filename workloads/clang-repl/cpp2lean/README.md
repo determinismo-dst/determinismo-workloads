@@ -106,6 +106,15 @@ operations; `llvm::StringRef` itself is translated from LLVM's headers. The full
 an executable cross-check in `Diff/Driver.lean`, but its kernel reduction does not fit in
 memory, so the function-level slice carries the driver proofs.
 
+## The `Interpreter::Parse` error slice
+
+`extract-interp-parse.py` copies `Interpreter.cpp:565-571` verbatim — the
+`IncrParser->Parse(Code)` result check, the early error return, and the `RegisterPTU` call that
+only runs on success — into `slices/InterpParseSlice.cpp`. `extract-interp-parse.sh` translates
+it into `../lean/GenInterpParse`; `Diff/InterpParse.lean` proves on the generated code that a
+failed incremental parse returns before `RegisterPTU` (with a successful control), and
+`Diff/Seam.lean` uses it for C13/C14.
+
 ## The ORC/LLJIT slice (C98)
 
 `extract-jit.sh` extracts the ORC side of C98: `LLJIT::addIRModule`, the `JITDylib` symbol

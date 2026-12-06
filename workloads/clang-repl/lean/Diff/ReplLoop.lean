@@ -322,6 +322,15 @@ theorem repl_loop_lib_noarg : replLoopRun ["%lib", "%quit"] = some ["lib-noarg"]
 theorem repl_loop_bad_percent : replLoopRun ["%nope", "%quit"] = some ["bad"] := by
   decide +kernel
 
+/-- The actual loop's actions for the `define-continued-on-next-line` case are exactly the hand
+driver's `actions`: the directive continuation is one input, and the following lines are the
+next inputs. -/
+theorem repl_loop_define_case :
+    rlLogActions ((replLoopRun
+      ["#define TWO \\", "2", "int y = TWO;", "y + 40"]).getD []) =
+      ClangRepl.actions ["#define TWO \\", "2", "int y = TWO;", "y + 40"] := by
+  decide +kernel
+
 /-- The actual loop's actions for a blank line are exactly the hand driver's `actions`. -/
 theorem repl_loop_refines_blank :
     rlLogActions ((replLoopRun [" ", "%quit"]).getD []) = ClangRepl.actions [" ", "%quit"] := by

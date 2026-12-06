@@ -1,4 +1,5 @@
 import Diff.Undo
+import Diff.InterpParse
 import ClangRepl.Session
 
 /-!
@@ -105,5 +106,29 @@ theorem c14_generated_undo :
     (summary (genUndoWith (handPtuVals c14Pre) 1 c14Pre.initPTUSize)).map
       (fun r => r.2.2) = some (c14Post.ptus.map (fun p => (p.tu : Int))) := by
   decide +kernel
+
+/-- **C13's parse side on the generated `Interpreter::Parse` slice**: a failed
+`IncrementalParser::Parse` returns before `RegisterPTU`, so the failed input adds no PTU. -/
+theorem c13_parse_error_registers_no_ptu : parseSliceRun true = some (true, 0) :=
+  parse_error_registers_no_ptu
+
+/-- **C13 on generated source**: the generated parse slice takes the error return without
+calling `RegisterPTU`, and the generated `Interpreter::Undo(1)` on the prior PTUs removes the
+previous successful unit.  The Clang parser oracle supplies the failed input and its output; the
+two clang-repl mechanisms are kernel-checked on `GenInterpParse` and `Gen`. -/
+theorem gen_c13_undo_after_failed_input :
+    parseSliceRun true = some (true, 0) ∧
+    (summary (genUndoWith (handPtuVals c13Pre) 1 c13Pre.initPTUSize)).map
+      (fun r => r.2.2) = some (c13Post.ptus.map (fun p => (p.tu : Int))) :=
+  ⟨c13_parse_error_registers_no_ptu, c13_generated_undo⟩
+
+/-- **C14 on generated source**: the failed parse registers no PTU, and the generated
+`Interpreter::Undo(1)` does not touch the incremental parser's pending-module marker.  The
+failed statement therefore survives the undo. -/
+theorem gen_c14_undo_does_not_clear_pending :
+    parseSliceRun true = some (true, 0) ∧
+    (genUndoPending (handPtuVals c14Pre) (.ptr 0 0x9000)).map
+      (fun v => match v with | .ptr b off => (b, off) | _ => (0, -1)) = some (0, 0x9000) :=
+  ⟨c13_parse_error_registers_no_ptu, c14_generated_pending_kept⟩
 
 end Diff

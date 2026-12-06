@@ -1,0 +1,245 @@
+[
+ {
+  "fn": "clang::parse_error_slice(std::unique_ptr<IncrementalParser> &, llvm::StringRef)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/InterpParseSlice.cpp",
+  "line": 11,
+  "end": 21,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::StringRef::StringRef(const StringRef &) [implicit]",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 56,
+  "end": 56,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::TranslationUnitDecl *>::~Expected()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 565,
+  "end": 571,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::TranslationUnitDecl *>::operator bool()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 574,
+  "end": 579,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::PartialTranslationUnit &>::Expected(Error &&)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 507,
+  "end": 516,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::TranslationUnitDecl *>::takeError()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 612,
+  "end": 617,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Error::~Error()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 232,
+  "end": 235,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::TranslationUnitDecl *>::operator*()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 632,
+  "end": 635,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::PartialTranslationUnit &>::Expected(struct clang::PartialTranslationUnit &, std::enable_if_t<std::is_convertible_v<struct clang::PartialTranslationUnit &, struct clang::PartialTranslationUnit &> > *)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 526,
+  "end": 536,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::TranslationUnitDecl *>::assertIsChecked()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 727,
+  "end": 732,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::TranslationUnitDecl *>::getStorage()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 685,
+  "end": 688,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::TranslationUnitDecl *>::getErrorStorage()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 695,
+  "end": 698,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::PartialTranslationUnit &>::getErrorStorage()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 695,
+  "end": 698,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Error::takePayload()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 313,
+  "end": 318,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 203,
+  "end": 206,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Error::Error(Error &&)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 196,
+  "end": 199,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Error::success()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 336,
+  "end": 336,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::ErrorSuccess::~ErrorSuccess() [implicit]",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 334,
+  "end": 334,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Error::assertIsChecked()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 268,
+  "end": 273,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Error::getPtr()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 275,
+  "end": 283,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::ErrorInfoBase::~ErrorInfoBase()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 46,
+  "end": 46,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Expected<clang::PartialTranslationUnit &>::getStorage()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 685,
+  "end": 688,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Error::setPtr(ErrorInfoBase *)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 285,
+  "end": 294,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Error::setChecked(_Bool)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 304,
+  "end": 311,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Error::operator=(Error &&)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 215,
+  "end": 228,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::ErrorSuccess::ErrorSuccess() [implicit]",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 334,
+  "end": 334,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ },
+ {
+  "fn": "llvm::Error::Error()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h",
+  "line": 181,
+  "end": 184,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "InterpParseSlice"
+ }
+]

@@ -30,7 +30,7 @@ CASES = [
     },
     {
         "name": "undo-does-not-clear-failed-statement",
-        "theorem": "ClangRepl.Session.undo_does_not_clear_pending",
+        "theorem": "Diff.gen_c14_undo_does_not_clear_pending",
         "doc": "clang/test/Interpreter/fail.cpp: an input with an error runs nothing. The failed "
                "input's statement is in CodeGen's module; `%undo` must not leave it to run with "
                "the next input.",
@@ -41,7 +41,7 @@ CASES = [
     },
     {
         "name": "undo-after-failed-input",
-        "theorem": "ClangRepl.Session.undo_after_failed_input",
+        "theorem": "Diff.gen_c13_undo_after_failed_input",
         "doc": 'ClangRepl.rst: "The ``%undo`` command undoes the previous input." A failed input '
                "runs nothing and declares nothing, so `%undo` after it must not remove an earlier "
                "successful declaration.",
@@ -75,7 +75,7 @@ CASES = [
     },
     {
         "name": "define-continued-on-next-line",
-        "theorem": "ClangRepl.Session.define_continuation",
+        "theorem": "Diff.driver_define_case",
         "doc": "ClangRepl.rst: \"This '\\' can be used for continuation of the statements in the "
                "next line\"; in C and C++ a backslash-newline joins a directive's lines.",
         "lines": ["#define TWO \\", "2", "int y = TWO;", "y + 40"],

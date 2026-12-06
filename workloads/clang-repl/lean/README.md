@@ -52,10 +52,12 @@ The main ones:
 [REPORT-2.md](REPORT-2.md): C13, from the Lean-side session search. A failed input registers no
 PTU, so `%undo` right after it removes the previous **successful** input; `printf` declared, a
 failed `a`, `%undo`, then `printf(...)` is an undeclared identifier. The property is `undo-error`
-in [ClangRepl/Props.lean](ClangRepl/Props.lean), the theorem is
-`Session.undo_after_failed_input`, and `tests/undo-after-failed-input` is the real-service test.
-C14 (`undo-pending`): `%undo` does not clear the statement a failed input already handed to
-CodeGen; the next input runs it (`Session.undo_does_not_clear_pending`). [ClangRepl/Ptu.lean](ClangRepl/Ptu.lean)
+in [ClangRepl/Props.lean](ClangRepl/Props.lean), the hand theorem is
+`Session.undo_after_failed_input`, the generated case theorem is
+`Diff.gen_c13_undo_after_failed_input`, and `tests/undo-after-failed-input` is the real-service
+test. C14 (`undo-pending`): `%undo` does not clear the statement a failed input already handed to
+CodeGen; the next input runs it (hand `Session.undo_does_not_clear_pending`, generated
+`Diff.gen_c14_undo_does_not_clear_pending`). [ClangRepl/Ptu.lean](ClangRepl/Ptu.lean)
 proves the general mechanism: `parse_error_ptus`/`iparse_error_ptus` (no PTU on failure),
 `undo_after_error_ptus` (C13 for every failed input), `undoN_ptus`/`undo_ptus` (Undo(n) removes
 exactly the last n PTUs, for every n), and `undo_pending` (C14's pending).
@@ -142,11 +144,18 @@ real clang-repl takes) and `gen_undo_exec_remove_error_keeps_list` (an error fro
 returns before `pop_back`), and `gen_undo_keeps_pending` (a failed input's pending-module marker
 survives `Undo`).
 
+`Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
+(`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`
+(`parse_error_registers_no_ptu`), with the successful control `parse_ok_registers_ptu`.
+
 `Diff/Seam.lean` connects the actual C13/C14 session states to those generated runs:
 `c13_failed_input_added_no_ptu` (the failed input's concrete `iparse_error_ptus`),
 `c13_generated_undo` (the generated `Undo(1)` leaves exactly the hand post-`%undo` PTUs),
 `c14_hand_pending_kept` / `c14_hand_pending_still_A`, and `c14_generated_pending_kept` /
-`c14_generated_undo`. C13 and C14 therefore hold about `Gen`, not only the hand replica.
+`c14_generated_undo`. The case theorems are now `gen_c13_undo_after_failed_input` (the generated
+parse error branch plus the generated `Undo` result) and `gen_c14_undo_does_not_clear_pending`
+(the generated parse error branch plus the generated `Undo` leaving the pending marker). C13 and
+C14 therefore hold about `Gen`/`GenInterpParse`, not only the hand replica.
 
 `Diff/ReplLoop.lean` runs the translation of `cpp2lean/slices/ReplLoopSlice.cpp`, which is
 extracted mechanically from the actual `ClangRepl.cpp` lines 373-422 (the `std::string Input;`

@@ -161,6 +161,7 @@ theorem gen_refines_cases :
 #print axioms driver_blank
 #print axioms driver_undo
 #print axioms driver_define_continuation
+#print axioms driver_define_case
 #print axioms driver_help
 #print axioms driver_lib_noarg
 #print axioms driver_bad_percent
@@ -195,6 +196,9 @@ theorem gen_refines_cases :
 #print axioms c14_hand_pending_still_A
 #print axioms c14_generated_pending_kept
 #print axioms c14_generated_undo
+#print axioms c13_parse_error_registers_no_ptu
+#print axioms gen_c13_undo_after_failed_input
+#print axioms gen_c14_undo_does_not_clear_pending
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

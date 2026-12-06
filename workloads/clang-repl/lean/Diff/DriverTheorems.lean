@@ -40,6 +40,13 @@ theorem driver_lib_noarg : replLoopRun ["%lib", "%quit"] = some ["lib-noarg"] :=
 theorem driver_bad_percent : replLoopRun ["%nope", "%quit"] = some ["bad"] :=
   repl_loop_bad_percent
 
+/-- The actual loop's actions for the `define-continued-on-next-line` case. -/
+theorem driver_define_case :
+    rlLogActions ((replLoopRun
+      ["#define TWO \\", "2", "int y = TWO;", "y + 40"]).getD []) =
+      ClangRepl.actions ["#define TWO \\", "2", "int y = TWO;", "y + 40"] :=
+  repl_loop_define_case
+
 /-- The actual loop's actions for a blank line are exactly the hand driver's `actions`. -/
 theorem driver_refines_blank :
     rlLogActions ((replLoopRun [" ", "%quit"]).getD []) = ClangRepl.actions [" ", "%quit"] :=

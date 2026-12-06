@@ -498,6 +498,7 @@ public final class CompilerAnalyzeRun {
         analyzeClass("import-star-class", "(clojure.core/import* \"java.lang.String\")");
         analyzeClass("reify-class", "(reify* [clojure.lang.IFn] (invoke [_] 42))");
         analyzeClass("deftype-class", "(deftype* Foo user.Foo [x] :implements [clojure.lang.ILookup] (valAt [_ k] nil))");
+        row("new-instance-method-msig", Compiler.NewInstanceMethod.msig("m", new Class[]{}));
         try {
             Compiler.eval(RT.readString("(do (def core-macro-fn (fn* [&form &env x] 42)) (. (var core-macro-fn) (setMacro)) (var core-macro-fn))"));
             row("macroexpanded-defmacro", Compiler.macroexpand1(RT.readString("(core-macro-fn 1)")));

@@ -98,6 +98,7 @@ def main : IO Unit := do
   row "import-star-class" (bindV (formOf "(clojure.core/import* \"java.lang.String\")") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "reify-class" (bindV (formOf "(reify* [clojure.lang.IFn] (invoke [_] 42))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "deftype-class" (bindV (formOf "(deftype* Foo user.Foo [x] :implements [clojure.lang.ILookup] (valAt [_ k] nil))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
+  row "new-instance-method-msig" (CompilerAnalyzeGen.NewInstanceMethod_msig call [Value.str "m", Value.jarray []])
   row "macroexpanded-defmacro" (do
     let f ← formOf "(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn)) (var core-macro-fn))"
     let e ← analyze f

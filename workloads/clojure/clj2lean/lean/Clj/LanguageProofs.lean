@@ -132,6 +132,18 @@ theorem recurLoopLocalsFor_stack :
       .ok (.vec [.long 2, .long 3]) := by
   rfl
 
+theorem pushLoop_pop :
+    ARun.run (do
+      let _ ← ARun.setLoopLocals (Value.vec [.long 0])
+      let _ ← ARun.pushBindingsV (.mapv [(.kw "LOOP_LOCALS", Value.vec [.long 1])])
+      let mid ← ARun.getLoopLocals
+      let _ ← ARun.popBindingsV
+      let after ← ARun.getLoopLocals
+      pure (Value.vec [mid, after])) =
+      .ok (Value.vec [Value.vec [.long 1], Value.vec [.long 0]]) := by
+  rfl
+
+#print axioms pushLoop_pop
 #print axioms recurLoopLocalsFor_stack
 #print axioms recurLoopLocalsFor_current
 #print axioms recurLoopLocalsFor_fallback

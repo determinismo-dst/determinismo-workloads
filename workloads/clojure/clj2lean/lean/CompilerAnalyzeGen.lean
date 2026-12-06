@@ -1429,6 +1429,25 @@ def RecurExpr_new (call : Value → String → List Value → ARun Value) (args 
   | 5 => RecurExpr__init_ call this args
   | _ => pure this
 
+def NewInstanceMethod__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
+  if args.length != 2 then
+    ARun.err (.arity "clojure.lang.Compiler.NewInstanceMethod/<init>" args.length)
+  else
+    let objx := args.getD 0 Value.nil
+    let parent := args.getD 1 Value.nil
+    do
+      let this ← (do
+        let a0 ← (pure objx)
+        let a1 ← (pure parent)
+        ObjMethod__init_ call this [a0, a1])
+      pure this
+
+def NewInstanceMethod_new (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
+  let this := Value.jobj "clojure.lang.Compiler.NewInstanceMethod" [("parent", Value.nil), ("locals", Value.nil), ("indexlocals", Value.nil), ("body", Value.nil), ("objx", Value.nil), ("argLocals", Value.nil), ("maxLocal", Value.long 0), ("line", Value.long 0), ("column", Value.long 0), ("usesThis", Value.bool false), ("localsUsedInCatchFinally", Value.nil), ("methodMeta", Value.nil), ("clearRoot", Value.nil), ("name", Value.nil), ("argTypes", Value.jarray []), ("retType", Value.nil), ("retClass", Value.nil), ("exclasses", Value.jarray []), ("parms", Value.nil)]
+  match args.length with
+  | 2 => NewInstanceMethod__init_ call this args
+  | _ => pure this
+
 def CaseExprParser__init_ (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
   if args.length != 0 then
     ARun.err (.arity "clojure.lang.Compiler.CaseExpr.Parser/<init>" args.length)
@@ -14843,6 +14862,40 @@ mutual
       ARun.err (.arity "clojure.lang.Compiler.RecurExpr/getJavaClass" args.length)
     else
       Clj.externalV "unmodeled static field: clojure.lang.Compiler/RECUR_CLASS"
+  partial def NewInstanceMethod_msig (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
+    if args.length != 2 then
+      ARun.err (.arity "clojure.lang.Compiler.NewInstanceMethod/msig" args.length)
+    else
+      let name := args.getD 0 Value.nil
+      let paramTypes := args.getD 1 Value.nil
+      do
+        let a0 ← (pure name)
+        let a1 ← (do
+          let a0 ← (pure paramTypes)
+          Clj.seqV a0)
+        pure (Value.vec [a0, a1])
+  partial def NewInstanceMethod_numParams (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
+    if args.length != 0 then
+      ARun.err (.arity "clojure.lang.Compiler.NewInstanceMethod/numParams" args.length)
+    else
+      do
+        let r ← (Clj.jfield this "argLocals")
+        Clj.javaCountV r
+  partial def NewInstanceMethod_getMethodName (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
+    if args.length != 0 then
+      ARun.err (.arity "clojure.lang.Compiler.NewInstanceMethod/getMethodName" args.length)
+    else
+      Clj.jfield this "name"
+  partial def NewInstanceMethod_getReturnType (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
+    if args.length != 0 then
+      ARun.err (.arity "clojure.lang.Compiler.NewInstanceMethod/getReturnType" args.length)
+    else
+      Clj.jfield this "retType"
+  partial def NewInstanceMethod_getArgTypes (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
+    if args.length != 0 then
+      ARun.err (.arity "clojure.lang.Compiler.NewInstanceMethod/getArgTypes" args.length)
+    else
+      Clj.jfield this "argTypes"
   partial def CaseExprParser_parse (call : Value → String → List Value → ARun Value) (this : Value) (args : List Value) : ARun Value := do
     if args.length != 2 then
       ARun.err (.arity "clojure.lang.Compiler.CaseExpr.Parser/parse" args.length)
@@ -17532,6 +17585,7 @@ def superOf : String → Option String
   | "clojure.lang.Compiler.StringExpr" => some "clojure.lang.Compiler.LiteralExpr"
   | "clojure.lang.Compiler.FnExpr" => some "clojure.lang.Compiler.ObjExpr"
   | "clojure.lang.Compiler.FnMethod" => some "clojure.lang.Compiler.ObjMethod"
+  | "clojure.lang.Compiler.NewInstanceMethod" => some "clojure.lang.Compiler.ObjMethod"
   | _ => none
 
 partial def javaCallAt (call : Value → String → List Value → ARun Value)
@@ -17617,6 +17671,10 @@ partial def javaCallAt (call : Value → String → List Value → ARun Value)
   | "clojure.lang.Compiler.RecurExpr", "hasJavaClass" => some (RecurExpr_hasJavaClass call recv args)
   | "clojure.lang.Compiler.RecurExpr", "getJavaClass" => some (RecurExpr_getJavaClass call recv args)
   | "clojure.lang.Compiler.RecurExpr.Parser", "parse" => some (RecurExprParser_parse call recv args)
+  | "clojure.lang.Compiler.NewInstanceMethod", "numParams" => some (NewInstanceMethod_numParams call recv args)
+  | "clojure.lang.Compiler.NewInstanceMethod", "getMethodName" => some (NewInstanceMethod_getMethodName call recv args)
+  | "clojure.lang.Compiler.NewInstanceMethod", "getReturnType" => some (NewInstanceMethod_getReturnType call recv args)
+  | "clojure.lang.Compiler.NewInstanceMethod", "getArgTypes" => some (NewInstanceMethod_getArgTypes call recv args)
   | "clojure.lang.Compiler.CaseExpr.Parser", "parse" => some (CaseExprParser_parse call recv args)
   | "clojure.lang.Var", "setDynamic" =>
       match args.length with

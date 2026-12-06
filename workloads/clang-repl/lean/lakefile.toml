@@ -41,6 +41,9 @@ name = "GenCompound"
 [[lean_lib]]
 name = "GenMemberLoop"
 
+[[lean_lib]]
+name = "GenSemaNull"
+
 
 [[lean_lib]]
 name = "GenJITCore"

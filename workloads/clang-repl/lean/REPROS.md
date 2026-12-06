@@ -278,6 +278,11 @@ namespace N { 42; }
 Seen: SIGSEGV (exit -11; stack in `Sema::forRedeclarationInCurContext` from
 `Sema::HandleDeclarator`), no diagnostic, no stdout. Expected: a diagnostic and `(int) 1`.
 Control: `namespace N { 42 }` → diagnostic, then `(int) 1`, exit 0.
+Model: `Diff.gen_forRedeclaration_null_context` runs the extracted `Sema::PopDeclContext` and
+`Sema::forRedeclarationInCurContext`; with a null lexical parent the generated context is null and
+`cast<Decl>(CurContext)->getOwningModuleForLinkage()` faults, while a real parent returns
+`ForExternalRedeclaration`.
+
 
 - [ ] **C30: every incremental PTU is an included file, so `export module M;` is rejected**
   `Preprocessor::EnterSourceFileWithLexer` pushes the current lexer onto `IncludeMacroStack`

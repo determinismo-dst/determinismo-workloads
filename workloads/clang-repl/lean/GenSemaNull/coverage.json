@@ -1,0 +1,38 @@
+[
+ {
+  "fn": "clang::Sema::PopDeclContext()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/SemaNullSlice.cpp",
+  "line": 8,
+  "end": 13,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "SemaNullSlice"
+ },
+ {
+  "fn": "clang::Sema::forRedeclarationInCurContext()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/SemaNullSlice.cpp",
+  "line": 15,
+  "end": 23,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "SemaNullSlice"
+ },
+ {
+  "fn": "llvm::cast(class clang::DeclContext *)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h",
+  "line": 571,
+  "end": 574,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "SemaNullSlice"
+ },
+ {
+  "fn": "llvm::CastInfo<clang::Decl, clang::DeclContext *>::doCast(class clang::DeclContext *const &)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Casting.h",
+  "line": 481,
+  "end": 485,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "SemaNullSlice"
+ }
+]

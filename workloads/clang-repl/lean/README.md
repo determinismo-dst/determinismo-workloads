@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 726 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 727 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -195,6 +195,11 @@ generated loop exhausts its fuel; a closed-brace token returns.
 `gen_member_spec_repl_end_hangs` (C26) is the same for the reduced member-specification loop from
 `ParseCXXMemberSpecification` (`ParseDeclCXX.cpp:3689-3701` copied into `GenMemberLoop`); the full
 function's kernel reduction was too large, so the loop-only slice carries it.
+
+`gen_forRedeclaration_null_context` (C29) runs the extracted `Sema::PopDeclContext` and
+`Sema::forRedeclarationInCurContext`: a popped context whose lexical parent is null is
+dereferenced by `cast<Decl>(CurContext)`, while a real parent returns
+`ForExternalRedeclaration`.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

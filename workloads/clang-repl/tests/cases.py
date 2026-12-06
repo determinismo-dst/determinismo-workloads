@@ -334,7 +334,7 @@ CASES = [
     },
     {
         "name": "namespace-expression-statement-crashes",
-        "theorem": "ClangRepl.NamespaceRecovery.ns_stmt_crashes",
+        "theorem": "Diff.gen_forRedeclaration_null_context",
         "doc": "`namespace N { 42; }` is invalid C++ (a namespace body takes declarations), but "
                "the parser tries the top-level-statement path for `42;`. Its finish hook "
                "`ActOnFinishTopLevelStmtDecl` pops the namespace's DeclContext; the parser then "

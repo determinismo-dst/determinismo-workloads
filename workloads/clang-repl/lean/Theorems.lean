@@ -105,6 +105,7 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms ClangRepl.Value.dtorEvents_none
 #print axioms ClangRepl.Value.dtorEvents_not_alive
 #print axioms ClangRepl.Value.dtorEvents_length
+#print axioms ClangRepl.Value.dtorEvents_get
 #print axioms ClangRepl.Value.slot_eq
 #print axioms ClangRepl.Value.slot_none_of_ge
 #print axioms ClangRepl.Value.owners_setSlot

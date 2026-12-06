@@ -220,6 +220,11 @@ theorem dtorEvents_not_alive (b : Nat) (bl : Block) (h : isAlive bl = false) :
     dtorEvents b bl = [] := by
   cases hd : bl.dtor <;> simp [dtorEvents, hd, h]
 
+theorem dtorEvents_get (b : Nat) (bl : Block) (d : Nat) (i : Nat)
+    (hd : bl.dtor = some d) (ha : isAlive bl = true) (hi : i < bl.elements) :
+    (dtorEvents b bl)[i]? = some (.dtorCall d b (i * (bl.allocSize / bl.elements))) := by
+  simp [dtorEvents, hd, ha, hi]
+
 theorem dtorEvents_length (b : Nat) (bl : Block) (d : Nat)
     (hd : bl.dtor = some d) (ha : isAlive bl = true) :
     (dtorEvents b bl).length = bl.elements := by

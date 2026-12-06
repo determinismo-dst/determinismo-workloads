@@ -469,4 +469,82 @@ theorem op_construct_simCore (m : ClangRepl.Value.M) (c : CSide) (w : World)
       (by simpa [step_construct_heap_length] using hk)
       (by simpa [step_construct_heap_length] using hl) hne
 
+/-! ## The refcount/event extension of the relation -/
+
+/-- The bytes of a little-endian integer of `n` bytes. -/
+def intCells (n : Nat) (v : Int) : Array Cell := (Cpp.bytesOf n v).toArray
+
+/-- The eight pointer fragments of the generated destructor (or null when there is none). -/
+def dtorCells : Option Nat → Array Cell
+  | none => ptrCells Val.null
+  | some d => ptrCells (jitDtor d)
+
+/-- The full relation: the construct-level `SimCore` plus the storage layout, the generated
+destructor events, and the facts that make the reachable blocks safe to release. -/
+structure SimFull (m : ClangRepl.Value.M) (c : CSide) (w : World) : Prop extends SimCore m c w where
+  slots_distinct : ∀ (i j : Nat), i < m.slots.length → j < m.slots.length → i ≠ j →
+    (c.slots[i]! : Val) ≠ (c.slots[j]! : Val)
+  storage_rep : ∀ (k : Nat) (bl : ClangRepl.Value.Block), m.heap[k]? = some bl →
+    ∃ (blw : Block), (c.storages[k]!) ≠ 0 ∧ w.mem[(c.storages[k]!)]? = some blw ∧
+      blw.live = (!bl.freed) ∧
+      (bl.freed = false → blw.cells.extract 0 4 = intCells 4 (bl.refCnt : Int)) ∧
+      (bl.freed = false → bl.refCnt < 2^32) ∧
+      blw.cells.extract 8 16 = dtorCells bl.dtor ∧
+      blw.cells.extract 16 24 = intCells 8 (bl.allocSize : Int) ∧
+      blw.cells.extract 24 32 = intCells 8 (bl.elements : Int) ∧
+      payloadOffset.toNat + bl.allocSize ≤ blw.cells.size
+  events_ok : genDtors w c = handDtors m
+  no_uaf : ∀ e ∈ m.events, e.isUAF = false
+  reachable_live : ∀ (i : Nat) (v : ClangRepl.Value.Val), ClangRepl.Value.slot m i = some v →
+    v.manual = true → ∃ (k : Nat) (bl : ClangRepl.Value.Block),
+      m.heap[k]? = some bl ∧ k = v.ptr ∧ bl.freed = false ∧ 1 ≤ bl.refCnt
+
+/-! ## The generated `ValueStorage::Release`: freed blocks fault -/
+
+def mRelease := "clang/lib/Interpreter/Value.cpp:_ZN12_GLOBAL__N_112ValueStorage7ReleaseEv"
+
+theorem fn_ofName_release : Fn.ofName mRelease =
+    Fn.«Value.cpp:(anonymous namespace)::ValueStorage::Release()» := rfl
+
+theorem run_release_64 (ext : (String → List Val → M Val) → String → List Val → M Val)
+    (args : List Val) :
+    Gen.run ext 64 Fn.«Value.cpp:(anonymous namespace)::ValueStorage::Release()» args =
+      Gen.«Value.cpp:(anonymous namespace)::ValueStorage::Release()» (Gen.run ext 63) 63 args := rfl
+
+/-- **The generated `Release` faults on a freed block**: its first refcount load hits a block
+whose World liveness flag is false. -/
+theorem eval_release_freed_fault (w : World) (sb : Nat) (blw : Block)
+    (hsb : sb ≠ 0) (hbl : w.mem[sb]? = some blw) (hfree : blw.live = false) :
+    ∃ msg, Eval (callN mRelease [.ptr sb 0]) w = (.error (.fault msg), w) := by
+  simp only [callN, fuel, fn_ofName_release]
+  rw [run_release_64]
+  simp only [Gen.«Value.cpp:(anonymous namespace)::ValueStorage::Release()», Cpp.body, Cpp.scope,
+    Cpp.arg, Cpp.ptrAdd]
+  simp [Cpp.load, Cpp.block, hsb, hbl, hfree]
+
+/-- **A freed hand storage reachable from the relation makes the generated `Release` fault.** -/
+theorem simFull_release_fault_of_freed (m : ClangRepl.Value.M) (c : CSide) (w : World)
+    (k : Nat) (bl : ClangRepl.Value.Block)
+    (h : SimFull m c w) (hheap : m.heap[k]? = some bl) (hfree : bl.freed = true) :
+    ∃ msg, Eval (callN mRelease [.ptr (c.storages[k]!) 0]) w = (.error (.fault msg), w) := by
+  obtain ⟨blw, hsb0, hmem, hlive, -, -, -, -, -, -⟩ := h.storage_rep k bl hheap
+  have hlive' : blw.live = false := by
+    rw [hlive, hfree]
+    rfl
+  exact eval_release_freed_fault w (c.storages[k]!) blw hsb0 hmem hlive'
+
+/-! ## What is checked here and what remains
+
+Checked: the construct success/preservation of `SimCore`; the storage/liveness/refcount/destructor-
+event fields of `SimFull`; the generated `Release` fault on a freed block, and its use from
+`SimFull` (`simFull_release_fault_of_freed`).
+
+Not yet checked:
+* `Release` on a live block with `RefCnt > 1` (the refcount-decrement path) and with
+  `RefCnt = 1` (the destructor loop, `IsAlive`/canary, stride and free path);
+* `clear` and `destroy`.  `clear` on the manual branch calls `getFromPayload(getPtr)`, hence
+  `getPayloadOffset` (with the global `Dummy` initialization); the non-manual branch still needs
+  the four generated stores and the slot/storage frame.
+-/
+
 end Diff

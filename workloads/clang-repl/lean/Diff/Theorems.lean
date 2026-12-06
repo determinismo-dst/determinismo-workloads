@@ -383,6 +383,8 @@ theorem gen_refines_cases :
 
 #print axioms op_construct_success
 #print axioms op_construct_success_frame
+#print axioms eval_release_freed_fault
+#print axioms simFull_release_fault_of_freed
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

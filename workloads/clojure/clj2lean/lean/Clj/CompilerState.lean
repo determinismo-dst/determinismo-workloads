@@ -29,6 +29,7 @@ structure CState where
   loadedResources : List String := []
   nextMultiFn : Nat := 0
   multiMethods : List (Nat × List (Value × Value)) := []
+  protocolImpls : List (Value × Value × Value) := []
   methodDepth : Nat := 0
   loopDepth : Nat := 0
   method : Value := .nil
@@ -732,8 +733,11 @@ def ARun.defineVarIn (nsName symName : String) (root : Value) : ARun Value := do
 def ARun.installHostStubs : ARun Unit := do
   for n in ["print-sequential", "print-object", "pr-on", "print-ctor", "print-dup",
             "print-integer", "print-ratio", "print-bigint", "print-bigdec",
-            "print-prefix-map", "print-map"] do
-    let _ ← ARun.defineVar n .nil
+            "print-prefix-map", "print-map", "extend"] do
+    let root := if n == "extend" then
+      Value.jobj "clj.lean.HostBoundaryFn" [("name", .str n)]
+    else .nil
+    let _ ← ARun.defineVar n root
     pure ()
 
 /-- Static state that `RT.init` installs before `core.clj` is loaded. -/

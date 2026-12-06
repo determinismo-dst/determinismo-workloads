@@ -55,6 +55,6 @@ with tempfile.TemporaryDirectory() as tmp:
         print("core-expand: core-eval did not analyze all ordinary forms")
         sys.exit(1)
     m = re.search(r"evaluated (\d+)/735", eout)
-    if not m or int(m.group(1)) < 706:
-        print("core-expand: core-eval coverage regressed below 706/735")
+    if not m or int(m.group(1)) < 709:
+        print("core-expand: core-eval coverage regressed below 709/735")
         sys.exit(1)

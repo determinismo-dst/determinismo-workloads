@@ -447,6 +447,7 @@ mutual
           | .jobj "clojure.lang.Compiler.FnExpr" _ =>
               xEvalExpr exp [] >>= fun c => xApplyExpr c args
           | _ => pure exp
+    | .jobj "clj.lean.HostBoundaryFn" _ => pure .nil
     | .jobj "clj.lean.CollectionCreator" fs =>
         let kind := valueString (jgetD f "kind")
         let rec pairs : List Value → List (Value × Value)
@@ -556,7 +557,18 @@ mutual
           | .jobj "clojure.lang.Compiler.FnExpr" _ => do
               let c ← xEvalTopEnv exp []
               xEvalTopApply c args
+          | .jobj "clj.lean.HostBoundaryFn" _ => xEvalTopApply exp args
           | _ => pure exp
+    | .jobj "clj.lean.HostBoundaryFn" fs =>
+        let name := valueString (jgetD f "name")
+        if name == "extend" then
+          let st ← get
+          let rec triplets : List Value → List (Value × Value × Value)
+            | a :: b :: c :: rest => (a, b, c) :: triplets rest
+            | _ => []
+          set { st with protocolImpls := st.protocolImpls ++ triplets args }
+          pure .nil
+        else pure .nil
     | .jobj "clj.lean.CollectionCreator" fs =>
         let kind := valueString (jgetD f "kind")
         let rec pairs : List Value → List (Value × Value)

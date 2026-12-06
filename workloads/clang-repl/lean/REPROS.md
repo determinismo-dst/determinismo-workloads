@@ -2248,6 +2248,26 @@ Seen: `(std::nullptr_t) { error: unknown builtin type '505 '}`. Expected: `(std:
 The same output is proved about the generated `ValueDataToString`: `Diff.gen_valueData_nullptr`
 returns the error string; the hand `print_nullptr` theorem was removed.
 
+- [ ] **C119: value printing strips `ExprWithCleanups` and drops the temporary's destructor**
+  (InterpreterValuePrinter.cpp 532-534 strips the wrapper; the `WithAlloc`
+  `ActOnFinishFullExpr` at 612-613 then sees the cleanup flag already consumed).
+
+```
+struct Tmp { ~Tmp() {} };
+int f(const Tmp & = Tmp()) { return 7; }
+f()
+40 + 2
+```
+Seen: `Symbols not found: [ __ZN3TmpD1Ev ]`, no `(int) 7`, and the later `40 + 2` also fails.
+Expected: `(int) 7`, then `(int) 42`. Control: declare `~Tmp();` and define `Tmp::~Tmp() {}`
+out of line; the destructor materializes and both values print.
+Model: `Diff.gen_value_cleanup_needs_flag` runs the actual two statements extracted by
+`extract-value-cleanup.py`. The strip passes the subexpression to the external
+`ActOnFinishFullExpr`, which emits the destructor only when `Sema::NeedsCleanups` is set: with
+the consumed flag (`0`) no destructor is emitted, and restoring the flag (`1`) emits it. This
+is a reduced slice: the Sema/CodeGen emission is the explicit external model, while the
+`ExprWithCleanups` strip and the `ActOnFinishFullExpr` call are the generated source.
+
 ## Errors
 
 - [ ] **C3: after a value whose printing fails, the next input fails too** (IncrementalAction.cpp

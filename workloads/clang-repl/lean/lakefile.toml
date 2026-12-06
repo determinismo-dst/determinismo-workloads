@@ -78,6 +78,9 @@ name = "GenMangleAnon"
 name = "GenMangleSource"
 
 [[lean_lib]]
+name = "GenValueCleanup"
+
+[[lean_lib]]
 name = "GenReturnStmt"
 
 

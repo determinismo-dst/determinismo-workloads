@@ -702,6 +702,21 @@ theorem refcount_sound (n : Nat) (ops : List Op) (hops : ∀ op ∈ ops, ∀ i, 
     simp only [List.foldl_cons]
     exact ih (fun o ho => hops o (List.mem_cons_of_mem _ ho)) _ (inv_step m hm op (hops op List.mem_cons_self))
 
+/-- **The all-sequences transfer, including the self copy-assignment boundary**: for every
+sequence of operations, either the reference-count invariant holds, or the sequence contains a
+self copy-assignment.  The no-self-copy case is `refcount_sound`; the boundary case is exactly
+`self_copy_assign_uaf`. -/
+theorem refcount_sound_or_self_copy (n : Nat) (ops : List Op) :
+    Inv (run (empty n) ops) ∨ ∃ op ∈ ops, ∃ i, op = .copyAssign i i := by
+  by_cases h : ∀ op ∈ ops, ∀ i, op ≠ .copyAssign i i
+  · exact Or.inl (refcount_sound n ops h)
+  · right
+    apply Classical.byContradiction
+    intro hc
+    apply h
+    intro op hop i hEq
+    exact hc ⟨op, hop, i, hEq⟩
+
 /-- **A self copy-assignment of a value that solely owns its storage is a use after free**
 (Value.cpp 186-200): `operator=(const Value &)` releases its own storage first (freeing it, the
 count reaching zero) and then retains the same storage, already deleted. There is no
@@ -717,6 +732,16 @@ theorem self_copy_assign_uaf (m : M) (hI : Inv m) (i : Nat) (v : Val) (hv : slot
   unfold retain
   simp only [setSlot_heap, getElem?_heap_set hb, ↓reduceIte, hbl', decBlock, hrc, h1, decide_true, setSlot_events]
   simp
+
+/-- A self copy-assignment that triggers the use after free destroys the hand invariant
+(`Inv.noUAF`), so the invariant cannot be transferred across that operation. -/
+theorem self_copy_assign_breaks_inv (m : M) (hI : Inv m) (i : Nat) (v : Val) (hv : slot m i = some v)
+    (hm : v.manual = true) (h1 : owners m v.ptr = 1) :
+    ¬ Inv (step m (.copyAssign i i)) := by
+  intro h
+  have he := self_copy_assign_uaf m hI i v hv hm h1
+  have hno := h.noUAF _ he
+  simp [Event.isUAF] at hno
 
 /-! ## Which destructor calls a release makes -/
 

@@ -520,6 +520,24 @@ CASES = [
         "expected": "`(_Complex double) ...` (a numeric value, not an address)",
     },
     {
+        "name": "vector-print-address",
+        "theorem": "ClangRepl.Print.vector_prints_address",
+        "doc": "A vector is `VectorType`, not `BuiltinType` or `ConstantArrayType`; "
+               "`ValueDataToString` falls through to the object/address branch. "
+               "`v4si a = {1,2,3,4}; a` prints the long `__attribute__((__vector_size__(4 * "
+               "sizeof(int)))) int` label followed by `@0x...`. `ext_vector_type`, 32-byte "
+               "vectors, vector comparisons, and vector arrays print addresses/element "
+               "addresses; `a[0]` and `a[3]` are 1 and 4, so the elements are correct.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ["typedef int v4si __attribute__((vector_size(16)));",
+                  "v4si a = {1,2,3,4};", "a", "1"],
+        "control": ["typedef int v4si __attribute__((vector_size(16)));",
+                    "v4si a = {1,2,3,4};", "a[0]", "a[3]", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "@0x" not in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out and "(int) 4" in out,
+        "expected": "a vector value line, not an address",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

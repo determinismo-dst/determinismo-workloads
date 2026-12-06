@@ -322,3 +322,5 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Print.print_char8_array
 #print axioms ClangRepl.Print.complex_prints_address
 #print axioms ClangRepl.Print.print_complex
+#print axioms ClangRepl.Print.vector_prints_address
+#print axioms ClangRepl.Print.print_vector

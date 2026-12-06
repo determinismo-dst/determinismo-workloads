@@ -72,6 +72,9 @@ inductive PV where
   /-- A `_Complex` scalar: `ComplexType` is not a `BuiltinType`, so the printer falls
   through to the object/address branch. -/
   | complex (a : Nat)
+  /-- A vector value: `VectorType` is not a `BuiltinType` or array, so the printer falls
+  through to the object/address branch. -/
+  | vector (a : Nat)
   /-- Any other pointer or object: its address. -/
   | addr (a : Nat)
   /-- `void`. -/
@@ -163,6 +166,7 @@ def dataToString : PV → Printed
   | .bitInt a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
   | .atomic a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
   | .complex a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
+  | .vector a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
   | .addr a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
   | .void => .text ""
 
@@ -334,5 +338,16 @@ theorem complex_prints_address (a : Nat) :
 theorem print_complex (a : Nat) :
     print "_Complex double" (.complex a) =
       .text ("(_Complex double) @0x" ++ String.ofList (Nat.toDigits 16 a) ++ "\n") := rfl
+
+/-- **A vector value prints as a stack address, not its elements** (C39): `VectorType` is not
+a `BuiltinType` or a constant array, so it falls through to the object/address branch. -/
+theorem vector_prints_address (a : Nat) :
+    dataToString (.vector a) = dataToString (.addr a) := rfl
+
+/-- The exact shape of a vector value line, for a type label `ty` and address `a`. -/
+theorem print_vector (ty : String) (a : Nat) :
+    print ty (.vector a) =
+      .text ((("(" ++ ty ++ ") ") ++ ("@0x" ++ String.ofList (Nat.toDigits 16 a))) ++ "\n") :=
+  rfl
 
 end ClangRepl.Print

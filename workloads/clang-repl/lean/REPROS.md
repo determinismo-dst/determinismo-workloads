@@ -427,6 +427,25 @@ then `(int) 1`. Control: `__real__ z` → `(double) 1.0`, then `(int) 1`. `_Comp
 `_Complex long double` print addresses too; `_Complex double a[2]` prints
 `{ @0x..., @0x... }`.
 
+- [ ] **C39: vector values print as addresses, not elements**
+  A vector is `VectorType`, not `BuiltinType` or `ConstantArrayType`; `ValueDataToString` has
+  no case and falls through to the object/address branch. `v4si a = {1,2,3,4}; a` prints the
+  long `__attribute__((__vector_size__(4 * sizeof(int)))) int` label followed by `@0x...`.
+  `ext_vector_type`, 32-byte vectors, vector comparisons, and vector arrays print
+  addresses/element addresses. `a[0]` and `a[3]` are 1 and 4, so the elements are correct.
+  This is the vector counterpart of C25/C33/C38.
+
+```
+typedef int v4si __attribute__((vector_size(16)));
+v4si a = {1,2,3,4};
+a
+1
+```
+
+Seen: `(__attribute__((__vector_size__(4 * sizeof(int)))) int) @0x16fd16150`, then `(int) 1`.
+Expected: a vector value line, then `(int) 1`. Control: `a[0]` → `(int) 1`, `a[3]` → `(int) 4`,
+then `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

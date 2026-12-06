@@ -1564,6 +1564,29 @@ CASES = [
         "expected": "`(unsigned long) 2`, then `(int) 1`",
     },
     {
+        "name": "optional-string-temp-missing-helpers",
+        "theorem": "ClangRepl.OptionalStringTemp.temp_optional_missing",
+        "doc": "A top-level temporary `std::optional<std::string>` used for its value-returning "
+               "`.value().size()` emits its construction/value calls but not the inline libc++ "
+               "optional/string helpers; the JIT reports Symbols not found and the `(unsigned "
+               "long) 2` line is lost. A named optional and the same temporary inside a "
+               "function body work. Temporary `std::tuple<std::string>` and "
+               "`std::array<std::string,1>` fail the same way while named/function-body forms "
+               "work. Native clang++/libc++ returns 2. This is the C44/C76/C81/C89 "
+               "temporary-helper family for vocabulary types with string payloads.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <optional>", "#include <string>",
+                  "std::optional<std::string>(std::string(\"hi\")).value().size()", "1"],
+        "control": ["#include <optional>", "#include <string>",
+                    "std::optional<std::string> o(std::string(\"hi\"));",
+                    "o.value().size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"],
+        "expected": "`(unsigned long) 2`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

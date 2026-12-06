@@ -7,9 +7,11 @@ tested in Lean is about the code Clang compiles, not about a reading of it.
 It translates all of clang-repl's own code (`clang/tools/clang-repl` and `clang/lib/Interpreter`
 with its headers, at `llvmorg-23.1.0`) and every function of the C++ standard library and of
 LLVM's ADT and Support headers that this code reaches: 4,946 functions, 274 of them clang-repl's,
-3,148 from libstdc++ (GCC 15.2), 1,524 from LLVM's headers, about 100,000 lines of Lean. Everything else
-(Clang's parser, Sema, CodeGen, LLVM's JIT: compiled libraries, not headers) is *external*: a call
-to it goes to a model given with the run, or stops the run.
+3,148 from libstdc++ (GCC 15.2), 1,524 from LLVM's headers, about 100,000 lines of Lean. A second
+slice, `GenJIT`, translates the ORC/LLJIT side of C98 (`LLJIT.cpp`, `Core.cpp`,
+`ObjectLinkingLayer.cpp`, `IRCompileLayer.cpp`, with the ORC headers): 5,463 functions. Everything
+else (Clang's parser, Sema, CodeGen, and LLVM's JITLink: compiled libraries, not headers) is
+*external*: a call to it goes to a model given with the run, or stops the run.
 
 ## How
 
@@ -79,6 +81,9 @@ The translated REPL reached its driver loop and exposed front-end/back-end corre
   `callPtr` now treats that as a no-op instead of a fault.
 - **Bitfields.** A `storeBits` may be the first write to an uninitialized byte; an `undef` byte
   now contributes zero bits instead of stopping the run.
+- **By-reference structured bindings.** A `for (auto &[Name, Ptr] : map)` parent has `ref: true`;
+  `var` returned before emitting the `bindings`, so the `Name`/`Ptr` holdings were used but never
+  declared. It now emits them for reference parents too (found by the `GenJIT` slice).
 
 `Gen/` is regenerated from the pinned source by the fixed translator (native Clang 23.1.0,
 `--target=x86_64-unknown-linux-gnu` with libstdc++ 15.2); see the macOS recipe below.
@@ -95,6 +100,21 @@ continuation, `%` commands, `ParseAndExecute`) on char buffers, with the line ed
 interpreter external. `gen.py --namespace ReducedGen` translates it into `../lean/GenReduced`, so
 `Diff/Reduced.lean` can prove the driver's action sequence by the kernel without reducing the
 whole translated `main`.
+
+## The ORC/LLJIT slice (C98)
+
+`extract-jit.sh` extracts the ORC side of C98: `LLJIT::addIRModule`, the `JITDylib` symbol
+table/materialization core, `ObjectLinkingLayer`, and `IRCompileLayer`, with their ORC headers
+(5,463 functions, 0 untranslated constructs). The lazy call-stub fixup itself is JITLink, which
+is still external. Regenerate the Lean with:
+
+    R=... S=... OUT=ir-jit ./extract-jit.sh
+    python3 gen.py ir-jit/*.json --out ../lean/GenJIT --namespace GenJIT
+
+`../lean/GenJIT` is the checked-in generated slice. Its full `defineImpl` term is too large for
+Lean's kernel, so `reduced/OrcDefine.cpp` is a reduced copy of the same find/Duplicates/
+override/insert control flow, generated into `GenReduced`; `Diff/ReducedOrc.lean` proves the
+reduced generated `orc_define_later` does not reach a link call.
 
 ## Running it
 

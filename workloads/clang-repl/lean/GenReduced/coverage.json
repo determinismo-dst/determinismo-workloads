@@ -1,5 +1,50 @@
 [
  {
+  "fn": "Flags::Flags(const Flags &) [implicit]",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/OrcDefine.cpp",
+  "line": 9,
+  "end": 9,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "OrcDefine"
+ },
+ {
+  "fn": "Flags::operator=(const Flags &) [implicit]",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/OrcDefine.cpp",
+  "line": 9,
+  "end": 9,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "OrcDefine"
+ },
+ {
+  "fn": "OrcDefine.cpp:isStrong(Flags)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/OrcDefine.cpp",
+  "line": 17,
+  "end": 17,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "OrcDefine"
+ },
+ {
+  "fn": "OrcDefine.cpp:find(SymTable &, Symbol *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/OrcDefine.cpp",
+  "line": 19,
+  "end": 24,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "OrcDefine"
+ },
+ {
+  "fn": "orc_define_later(SymMap *, SymTable *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/OrcDefine.cpp",
+  "line": 26,
+  "end": 57,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "OrcDefine"
+ },
+ {
   "fn": "ReducedDriver.cpp:rd_len(const char *)",
   "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/ReducedDriver.cpp",
   "line": 14,

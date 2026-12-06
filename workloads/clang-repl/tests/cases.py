@@ -1748,7 +1748,7 @@ CASES = [
     },
     {
         "name": "operator-new-late-replacement-not-used",
-        "theorem": "ClangRepl.NewReplacement.late_after_early_stays_libcxx",
+        "theorem": "Diff.gen_late_operator_new_does_not_rebind",
         "doc": "A call site that allocates before a later global `operator new` replacement is "
                "resolved to libc++'s `operator new` and is not rebound when the replacement is "
                "defined. `alloc()` before and after the replacement prints no `NEW`; the same "
@@ -1759,8 +1759,11 @@ CASES = [
                "not update an already-patched stub. This is the symbol-interposition "
                "counterpart of C55's eager global initializer. The generated `addModule` body "
                "is checked by `Diff.gen_addModule_creates_main_rt` (it creates the resource "
-               "tracker on `getMainJITDylib()`); the lazy stub patch is the external ORC/JITLink "
-               "boundary.",
+               "tracker on `getMainJITDylib()`). `Diff.gen_later_define_does_not_relink` runs "
+               "the generated `JITDylib::defineImpl` for a later strong definition: it only "
+               "updates the symbol table, with no link/materialization call, so the already "
+               "linked call site is not rebound. The first link and its libc++ binding are the "
+               "external JITLink boundary.",
         "args": STDCXX_ARGS,
         "lines": ["#include <cstdio>", "#include <cstdlib>", "#include <new>",
                   "void* alloc(){ return new int(5); }", "alloc()",

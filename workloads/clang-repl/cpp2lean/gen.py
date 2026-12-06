@@ -924,6 +924,9 @@ class Body:
                 out.append(p + f'let {name} ← {self.lv(init) if init.get("cat","pr")!="pr" else self.ev(init)}')
             else:
                 out.append(p + f'let {name} := Val.null')
+            for b in v.get('bindings', []):
+                if 'holding' in b:
+                    out += self.var(b['holding'], ind)
             return out
         if v.get('static'):
             size = self.size(v['ty'])

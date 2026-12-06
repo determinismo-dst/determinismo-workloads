@@ -1640,8 +1640,17 @@ then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(i
   counterpart of C55's eager global initializer. The generated `addModule` body is checked by
   `Diff.gen_addModule_creates_main_rt`: on a fake `LLJIT` it records
   `getMainJITDylib,createResourceTracker,addIRModule`, i.e. the resource tracker is created on
-  the main dylib. The lazy-stub patch is inside LLVM's ORC/JITLink library, which cpp2lean
-  treats as external (`ClangRepl.NewReplacement` models that boundary).
+  the main dylib. The full ORC/LLJIT slice is also integrated under `GenJIT` (5,463 functions,
+  `LLJIT.cpp`/`Core.cpp`/`ObjectLinkingLayer.cpp`/`IRCompileLayer.cpp`); its full `defineImpl`
+  term is too large for Lean's kernel to reduce, so the kernel proof uses the project's
+  reduced-source pattern: `cpp2lean/reduced/OrcDefine.cpp` is a reduced copy of `defineImpl`'s
+  find/Duplicates/override/insert control flow, mechanically translated into `GenReduced`.
+  `Diff.reduced_define_does_not_relink` runs the generated `orc_define_later` for one strong
+  definition and proves `(return=1, materializer=true, linked=false)`: the later definition only
+  updates the symbol table and never reaches a link call. The original call site is linked once
+  by JITLink; that first link (and its libc++ binding) is the external JITLink boundary.
+  `ClangRepl.NewReplacement` was removed; `Diff.gen_late_operator_new_does_not_rebind` combines
+  the generated no-relink result with the external first-link fact.
 
 ```
 #include <cstdio>

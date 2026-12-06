@@ -1,6 +1,7 @@
 import Diff.Print
 import Diff.Overload
 import Diff.Orc
+import Diff.ReducedOrc
 import Diff.UndoRefine27
 import Diff.UndoRefine26
 import Diff.UndoRefine25
@@ -683,13 +684,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.VoidExprDrop.mixed_increments
 #print axioms ClangRepl.VoidExprDrop.control_increments
 #print axioms ClangRepl.VoidExprDrop.void_line_action
-#print axioms ClangRepl.NewReplacement.early_call_binds_libcxx
-#print axioms ClangRepl.NewReplacement.late_after_early_stays_libcxx
-#print axioms ClangRepl.NewReplacement.late_only_uses_replacement
-#print axioms ClangRepl.NewReplacement.native_uses_replacement
-#print axioms ClangRepl.NewReplacement.early_then_late_differs
-#print axioms ClangRepl.NewReplacement.resolved_site_ignores_new_definition
-#print axioms ClangRepl.NewReplacement.alloc_line_action
 #print axioms ClangRepl.IfSemiCrash.if_no_semi_crashes
 #print axioms ClangRepl.IfSemiCrash.if_semi_executes
 #print axioms ClangRepl.IfSemiCrash.if_block_executes
@@ -760,3 +754,5 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_cleanup_prior_keeps
 #print axioms Diff.gen_function_redef_loses
 #print axioms Diff.gen_record_redef_keeps
+#print axioms Diff.reduced_define_does_not_relink
+#print axioms Diff.gen_late_operator_new_does_not_rebind

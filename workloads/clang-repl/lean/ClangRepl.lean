@@ -57,3 +57,4 @@ import ClangRepl.RegexIteratorTemp
 import ClangRepl.ExpectedStringTemp
 import ClangRepl.PmrStringTemp
 import ClangRepl.StringBufTemp
+import ClangRepl.MatchResultsTemp

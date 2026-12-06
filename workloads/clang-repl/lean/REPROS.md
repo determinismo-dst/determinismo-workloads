@@ -1329,6 +1329,26 @@ Seen: `Symbols not found` for stringbuf/string helpers, no value, exit 0. Expect
 `(unsigned long) 2`, then `(int) 1`. Control: `std::stringbuf b("hi"); b.str().size()` →
 `(unsigned long) 2`, `(int) 1`; a function-body temporary → `(int) 2`.
 
+- [ ] **C84: a temporary `std::match_results` misses libc++ regex helpers**
+  A top-level temporary `std::match_results` used for its value-returning `.empty()` emits its
+  construction/empty call but not the inline libc++ regex/vector helpers (`sub_match` storage,
+  allocator deallocate, and related code); the JIT reports `Symbols not found` and the
+  `(bool) true` line is lost. A named match_results and the same temporary inside a function
+  body work. A temporary `recursive_directory_iterator` shows the same helper miss. Native
+  clang++/libc++ returns true. This is the C44/C77/C80/C83 temporary-helper family for
+  regex/filesystem objects.
+
+```
+#include <regex>
+#include <string>
+std::match_results<std::string::const_iterator>{}.empty()
+1
+```
+
+Seen: `Symbols not found` for the `sub_match`/vector helpers, no value, exit 0. Expected:
+`(bool) true`, then `(int) 1`. Control: `std::match_results<...> m; m.empty()` →
+`(bool) true`, `(int) 1`; a function-body temporary → `(bool) true`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

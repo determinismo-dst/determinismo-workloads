@@ -1433,6 +1433,28 @@ CASES = [
         "expected": "`(unsigned long) 2`, then `(int) 1`",
     },
     {
+        "name": "match-results-temp-missing-helpers",
+        "theorem": "ClangRepl.MatchResultsTemp.temp_results_missing",
+        "doc": "A top-level temporary `std::match_results` used for its value-returning "
+               "`.empty()` emits its construction/empty call but not the inline libc++ "
+               "regex/vector helpers (`sub_match` storage, allocator deallocate, and related "
+               "code); the JIT reports Symbols not found and the `(bool) true` line is lost. A "
+               "named match_results and the same temporary inside a function body work. A "
+               "temporary `recursive_directory_iterator` shows the same helper miss. Native "
+               "clang++/libc++ returns true. This is the C44/C77/C80/C83 temporary-helper family "
+               "for regex/filesystem objects.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <regex>", "#include <string>",
+                  "std::match_results<std::string::const_iterator>{}.empty()", "1"],
+        "control": ["#include <regex>", "#include <string>",
+                    "std::match_results<std::string::const_iterator> m;", "m.empty()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(bool) true", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(bool) true", "(int) 1"],
+        "expected": "`(bool) true`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

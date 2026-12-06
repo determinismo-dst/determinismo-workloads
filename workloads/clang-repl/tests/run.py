@@ -16,9 +16,11 @@ import json
 import os
 import pty
 import select
+import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import termios
 import time
 
@@ -26,13 +28,19 @@ from cases import CASES
 
 
 def run_pty(binary, script, timeout=120, args=None):
-    """Run a byte script on a real PTY and return (stdout+stderr, "", exit code)."""
+    """Run a byte script on a real PTY and return (stdout+stderr, "", exit code).
+
+    HOME is redirected to a fresh temporary directory so libedit's history file
+    (~/.clang-repl-history) is never written outside the test sandbox.
+    """
+    home = tempfile.mkdtemp(prefix="clang-repl-pty-")
     master, slave = pty.openpty()
     try:
         fcntl.ioctl(slave, termios.TIOCSWINSZ,
                     struct.pack("HHHH", 24, 120, 0, 0))
         env = dict(os.environ)
         env["TERM"] = "xterm-256color"
+        env["HOME"] = home
         p = subprocess.Popen([binary] + (args or []), stdin=slave,
                              stdout=slave, stderr=slave, env=env,
                              close_fds=True, preexec_fn=os.setsid)
@@ -56,33 +64,35 @@ def run_pty(binary, script, timeout=120, args=None):
             data += chunk
         return data
 
-    out = drain(1.0)
-    for chunk in script:
-        try:
-            os.write(master, chunk.encode("utf-8"))
-        except OSError:
-            break
-        out += drain(0.35)
+    try:
+        out = drain(1.0)
+        for chunk in script:
+            try:
+                os.write(master, chunk.encode("utf-8"))
+            except OSError:
+                break
+            out += drain(0.35)
 
-    deadline = time.monotonic() + min(timeout, 5)
-    while time.monotonic() < deadline and p.poll() is None:
-        out += drain(0.05)
-    if p.poll() is None:
+        deadline = time.monotonic() + min(timeout, 5)
+        while time.monotonic() < deadline and p.poll() is None:
+            out += drain(0.05)
+        if p.poll() is None:
+            try:
+                os.write(master, b"%quit\n")
+            except OSError:
+                pass
+            out += drain(0.5)
+        if p.poll() is None:
+            p.kill()
+            p.wait()
+        out += drain(0.2)
+        return out.decode("utf-8", "replace"), "", p.returncode
+    finally:
         try:
-            os.write(master, b"%quit\n")
+            os.close(master)
         except OSError:
             pass
-        out += drain(0.5)
-    if p.poll() is None:
-        p.kill()
-        p.wait()
-    out += drain(0.2)
-
-    try:
-        os.close(master)
-    except OSError:
-        pass
-    return out.decode("utf-8", "replace"), "", p.returncode
+        shutil.rmtree(home, ignore_errors=True)
 
 
 def run(binary, lines, timeout=120, args=None, pty_script=None):

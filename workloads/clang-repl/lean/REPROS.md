@@ -1610,6 +1610,10 @@ Seen: `(int) 1`, `(int) 1` (n was incremented once; the first `f()` did not run)
   previous entity as the lookup representative, so `RemoveAll` is false and the name survives.
   A failed class redefinition with a static `f`, or a failed variable redefinition, keeps the
   earlier entity; a successful overload set keeps working.
+  `Diff.gen_function_redef_loses` / `Diff.gen_record_redef_keeps` run the translated
+  `CleanUpPTU` on fake one-entry maps: the current-PTU-only entry goes through
+  `KeysToErase`/`DenseMap::erase` to zero entries, while the prior-PTU entry survives; the hand
+  `FunctionRedefLoss` model was removed.
 
 ```
 int f(){ return 1; }

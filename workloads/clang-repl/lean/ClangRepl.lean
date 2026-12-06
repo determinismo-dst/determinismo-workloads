@@ -70,7 +70,6 @@ import ClangRepl.SharedFutureTemp
 import ClangRepl.PairStringTemp
 import ClangRepl.ValarrayTemp
 import ClangRepl.VoidExprDrop
-import ClangRepl.FunctionRedefLoss
 import ClangRepl.NewReplacement
 import ClangRepl.IfSemiCrash
 import ClangRepl.WeakPragmaAlias

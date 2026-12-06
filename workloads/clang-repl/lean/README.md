@@ -44,7 +44,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 717 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 714 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -84,6 +84,9 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
 - `gen_setValue_wchar`/`char16`/`char32`/`char8`/`int128`/`fp16`: the generated
   `__clang_Interpreter_SetValueNoAlloc` switch's default `llvm_unreachable` for the C15/C37
   missing kinds; the hand crash theorems were removed;
+- `gen_cleanup_function_erases` / `gen_cleanup_prior_keeps`: the generated `CleanUpPTU` all-current
+  branch erases the lookup key through `KeysToErase`/`DenseMap::erase`, while a prior-PTU entry
+  keeps it (C97); the hand `FunctionRedefLoss` model was removed;
 - `gen_addModule_creates_main_rt`: the generated `OrcIncrementalExecutor::addModule` creates the
   resource tracker on `getMainJITDylib()` and passes it to `addIRModule` (C98); the ORC lazy-stub
   patch itself is an external JIT boundary;

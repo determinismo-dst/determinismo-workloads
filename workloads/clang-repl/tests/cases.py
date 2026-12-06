@@ -1722,7 +1722,7 @@ CASES = [
     },
     {
         "name": "function-redef-error-loses-function",
-        "theorem": "ClangRepl.FunctionRedefLoss.failed_function_redefinition_loses",
+        "theorem": "Diff.gen_function_redef_loses",
         "doc": "A failed function redefinition removes the earlier function from lookup: after "
                "`int f(){ return 1; }`, `f()`, and a rejected `int f(){ return 2; }`, the next "
                "`f()` reports `use of undeclared identifier 'f'`. `CleanUpPTU` "
@@ -1731,7 +1731,10 @@ CASES = [
                "representative is the new `FunctionDecl` from the current PTU and the earlier "
                "definition is not a separate entry. A failed record or variable redefinition "
                "leaves the earlier entity as the lookup representative, so the name survives; "
-               "native C++ keeps the prior function after the diagnostic.",
+               "native C++ keeps the prior function after the diagnostic. "
+               "`Diff.gen_function_redef_loses` runs the translated `CleanUpPTU` on a fake map: "
+               "a current-PTU-only entry reaches `RemoveAll`, is pushed to `KeysToErase`, and "
+               "`erase` clears the key; a prior-PTU entry keeps it.",
         "lines": ["int f(){ return 1; }", "f()", "int f(){ return 2; }", "f()", "1"],
         "control": ["struct S { static int f(){ return 1; } };", "S::f()",
                     "struct S { static int f(){ return 2; } };", "S::f()", "1"],

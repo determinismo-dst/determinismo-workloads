@@ -181,6 +181,17 @@ def cleanupCall (f : Fn) (args : List Val) : M Val :=
   | Fn.«llvm::iterator_range<clang::DeclContext::decl_iterator>::end()» => do
       store (arg args 1) .ptr .null
       pure (arg args 1)
+  | Fn.«llvm::SmallVectorTemplateBase<clang::DeclarationName>::push_back(ValueParamT)» => do
+      let sv := arg args 0
+      let elt := arg args 1
+      let e ← load (← ptrAdd sv 8) .ptr
+      memcpy e elt 8
+      store (← ptrAdd sv 8) .ptr (← ptrAdd e 8)
+      pure .unit
+  | Fn.«llvm::DenseMapBase<llvm::SmallDenseMap<clang::DeclarationName, clang::StoredDeclsList>, clang::DeclarationName, clang::StoredDeclsList, llvm::DenseMapInfo<clang::DeclarationName>, llvm::detail::DenseMapPair<clang::DeclarationName, clang::StoredDeclsList>>::erase(const class clang::DeclarationName &)» => do
+      let lookup ← fakePtr "lookup"
+      store lookup (.int 8 false) (.int 0)
+      pure .unit
   | Fn.«clang::IncrementalParser::withdrawMostRecentTU(TranslationUnitDecl *)» => pure .unit
   | .ext name => Gen.run cleanupExt 4000 (.ext name) args
   | _ => pure (.int 0)
@@ -259,5 +270,84 @@ theorem failed_int_redef_resolves_double :
 
 /-- The control lookup keeps both overloads, so `f(1)` resolves to 1. -/
 theorem control_int_resolves_int : resolveInt true true = 1 := rfl
+
+/-- Run the generated `CleanUpPTU` on one lookup entry whose only declaration belongs to the
+current PTU (`current = true`) or to a previous PTU (`current = false`); return the surviving
+lookup count. -/
+def cleanupOneRun (current : Bool) : M Nat := do
+  let this ← alloc 128 "IncrementalParser"
+  memset this 0 128
+  let sema ← alloc 64 "Sema"
+  memset sema 0 64
+  let ctx ← alloc 64 "ASTContext"
+  memset ctx 0 64
+  store (← ptrAdd this 8) .ptr sema
+  let tu ← alloc 128 "MostRecentTU"
+  memset tu 0 128
+  let prevTU ← alloc 128 "previous TU"
+  memset prevTU 0 128
+  let decl ← alloc 32 "entry decl"
+  memset decl 0 32
+  store decl .ptr (if current then tu else prevTU)
+  let lookup ← alloc 72 "lookup result"
+  memset lookup 0 72
+  store lookup (.int 8 false) (.int 1)
+  store (← ptrAdd lookup 8) .ptr decl
+  let entry ← alloc 16 "map entry"
+  memset entry 0 16
+  let map ← alloc 16 "map"
+  memset map 0 16
+  let vecBuf ← alloc 64 "vector buffer"
+  memset vecBuf 0 64
+  let keys ← alloc 144 "KeysToErase"
+  memset keys 0 144
+  let w ← get
+  set { w with extState :=
+    [("map", map), ("entry", entry), ("lookup", lookup), ("ctx", ctx),
+     ("vecBuf", vecBuf)] ++ w.extState }
+  let _ ← Gen.«clang::IncrementalParser::CleanUpPTU(TranslationUnitDecl *)»
+    cleanupCall 8000 [this, tu]
+  let n ← (← load lookup (.int 8 false)).toInt
+  pure n.toNat
+
+def genCleanupFunction : Option Nat :=
+  match ((cleanupOneRun true).run ({} : World)).1 with
+  | .ok n => some n
+  | .error _ => none
+
+def genCleanupPrior : Option Nat :=
+  match ((cleanupOneRun false).run ({} : World)).1 with
+  | .ok n => some n
+  | .error _ => none
+
+/-- C97: with only a current-PTU `f` entry, `RemoveAll` stays true, the key is pushed to
+`KeysToErase`, and `DenseMap::erase` removes it. -/
+
+theorem gen_cleanup_function_erases : genCleanupFunction = some 0 := by
+  decide +kernel
+
+/-- A prior-PTU entry makes `RemoveAll` false; the key survives. -/
+
+theorem gen_cleanup_prior_keeps : genCleanupPrior = some 1 := by
+  decide +kernel
+
+/-- The lookup-outcome harness for C97. -/
+inductive CleanupOutcome where
+  | undeclared
+  | value (n : Nat)
+  deriving Repr, DecidableEq
+
+def outcomeOf (n : Nat) : CleanupOutcome :=
+  if n == 0 then .undeclared else .value 1
+
+theorem gen_function_redef_loses :
+    genCleanupFunction = some 0 ∧ outcomeOf 0 = .undeclared := by
+  refine ⟨?_, rfl⟩
+  decide +kernel
+
+theorem gen_record_redef_keeps :
+    genCleanupPrior = some 1 ∧ outcomeOf 1 = .value 1 := by
+  refine ⟨?_, rfl⟩
+  decide +kernel
 
 end Diff

@@ -683,13 +683,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.VoidExprDrop.mixed_increments
 #print axioms ClangRepl.VoidExprDrop.control_increments
 #print axioms ClangRepl.VoidExprDrop.void_line_action
-#print axioms ClangRepl.FunctionRedefLoss.failed_function_redefinition_loses
-#print axioms ClangRepl.FunctionRedefLoss.failed_record_redefinition_keeps
-#print axioms ClangRepl.FunctionRedefLoss.failed_variable_redefinition_keeps
-#print axioms ClangRepl.FunctionRedefLoss.function_differs
-#print axioms ClangRepl.FunctionRedefLoss.cleanup_all_current_erases
-#print axioms ClangRepl.FunctionRedefLoss.cleanup_prior_keeps
-#print axioms ClangRepl.FunctionRedefLoss.function_line_action
 #print axioms ClangRepl.NewReplacement.early_call_binds_libcxx
 #print axioms ClangRepl.NewReplacement.late_after_early_stays_libcxx
 #print axioms ClangRepl.NewReplacement.late_only_uses_replacement
@@ -763,3 +756,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_failed_int_redef_changes_resolution
 #print axioms Diff.control_int_resolves_int
 #print axioms Diff.gen_addModule_creates_main_rt
+#print axioms Diff.gen_cleanup_function_erases
+#print axioms Diff.gen_cleanup_prior_keeps
+#print axioms Diff.gen_function_redef_loses
+#print axioms Diff.gen_record_redef_keeps

@@ -42,4 +42,7 @@ namespace Diff
 #print axioms eval_memcmp_ext_scope
 #print axioms world_scopes_self
 #print axioms eval_memcmp_ext_direct
+#print axioms eval_gl14_cached_record
+#print axioms eval_memcmp_ext_direct_record
+#print axioms eval_memcmp_first_diff_record
 end Diff

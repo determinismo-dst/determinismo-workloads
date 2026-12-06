@@ -900,4 +900,44 @@ theorem eval_memcmp_ext_scope (w : World) (s : List (List Cleanup)) (a b : Val) 
        | (.error e, w') => (.error e, w')) := by
   simpa using eval_memcmp_ext { w with scopes := s } a b
 
+theorem eval_memcmp_first_diff_record (w : World) (s : List (List Cleanup))
+    (b1 b2 : Nat) (o1 o2 : Nat) (bl1 bl2 : Block) (x y : UInt8)
+    (hb1 : b1 ≠ 0) (hb2 : b2 ≠ 0)
+    (h1 : w.mem[b1]? = some bl1) (h2 : w.mem[b2]? = some bl2)
+    (hl1 : bl1.live = true) (hl2 : bl2.live = true)
+    (hbd1 : o1 + 8 ≤ bl1.cells.size) (hbd2 : o2 + 8 ≤ bl2.cells.size)
+    (hc1 : bl1.cells[o1]? = some (.byte x)) (hc2 : bl2.cells[o2]? = some (.byte y))
+    (hne : x ≠ y) :
+    Eval (Cpp.memcmp (.ptr b1 (o1 : Int)) (.ptr b2 (o2 : Int)) 8)
+      ({ mem := w.mem, scopes := s, temps := w.temps, globals := w.globals,
+         events := w.events, extState := w.extState } : World) =
+      (.ok ((x.toNat : Int) - (y.toNat : Int)),
+        ({ mem := w.mem, scopes := s, temps := w.temps, globals := w.globals,
+           events := w.events, extState := w.extState } : World)) := by
+  simpa using eval_memcmp_first_diff_scope w s b1 b2 o1 o2 bl1 bl2 x y
+    hb1 hb2 h1 h2 hl1 hl2 hbd1 hbd2 hc1 hc2 hne
+
+theorem eval_gl14_cached_record (call : Fn → List Val → M Val) (fuel : Nat)
+    (w : World) (s : List (List Cleanup)) (cb : Nat) (coff : Int)
+    (h : w.globals.lookup "_ZN12_GLOBAL__N_112ValueStorage6CanaryE" = some (Val.ptr cb coff)) :
+    Eval (gl_14 call fuel)
+        ({ mem := w.mem, scopes := s, temps := w.temps, globals := w.globals,
+           events := w.events, extState := w.extState } : World) =
+      (.ok (Val.ptr cb coff),
+        ({ mem := w.mem, scopes := s, temps := w.temps, globals := w.globals,
+           events := w.events, extState := w.extState } : World)) := by
+  simpa using eval_gl14_cached call fuel { w with scopes := s } cb coff (by simpa using h)
+
+theorem eval_memcmp_ext_direct_record (w : World) (s : List (List Cleanup)) (a b : Val) :
+    Eval (Diff.ext (fun m a => Gen.run Diff.ext 62 (Fn.ofName m) a) "memcmp"
+      [a, b, .int 8])
+      ({ mem := w.mem, scopes := s, temps := w.temps, globals := w.globals,
+         events := w.events, extState := w.extState } : World) =
+      (match Eval (Cpp.memcmp a b 8)
+        ({ mem := w.mem, scopes := s, temps := w.temps, globals := w.globals,
+           events := w.events, extState := w.extState } : World) with
+       | (.ok i, w') => (.ok (.int i), w')
+       | (.error e, w') => (.error e, w')) := by
+  simpa using eval_memcmp_ext_direct { w with scopes := s } a b
+
 end Diff

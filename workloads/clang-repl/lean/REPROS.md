@@ -1651,11 +1651,12 @@ then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(i
   (`reduced/OrcDefine.cpp`, `GenReduced`).
   The JITLink one-shot fixup is a second reduced, mechanically translated model
   (`reduced/JITLinkOneShot.cpp`, `GenReduced`): `Diff.jitlink_link_once` (kernel-checked) writes
-  the call slot at 0x1000 and marks the graph linked; `Diff.jitlink_link_again` (native)
-  returns 0 without changing the slot; `Diff.jitlink_define_later` (native) changes only the
+  the call slot at 0x1000 and marks the graph linked; `Diff.jitlink_link_again` (kernel)
+  returns 0 without changing the slot; `Diff.jitlink_define_later` (kernel) changes only the
   symbol table to 0x2000. `Diff.gen_c98_full_no_rebind` combines the full ORC no-relink result
-  with this one-shot model: the call site keeps its first binding. `ClangRepl.NewReplacement`
-  was removed.
+  with this one-shot model: the call site keeps its first binding. All three JITLink steps are
+  kernel-checked; the combined theorem's only native axiom is the full GenJIT `defineImpl` term.
+  `ClangRepl.NewReplacement` was removed.
 
 ```
 #include <cstdio>

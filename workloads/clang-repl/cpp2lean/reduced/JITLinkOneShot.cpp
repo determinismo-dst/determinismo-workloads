@@ -1,9 +1,9 @@
 // A reduced, separately translated copy of JITLink's one-shot fixup application for the C98
-// case: one block, one call slot, one edge, one symbol, integer addresses. The slot is written
-// once from the resolved symbol; marking the graph linked prevents a second application. A later
-// strong definition only updates the symbol table, so the already-written slot keeps its first
-// target. The lookup/fixup for the single symbol are inlined so the generated term stays small;
-// the full JITLink library is compiled external.
+// case: one block, one call slot, one edge, one symbol, integer addresses. `link_graph` writes
+// the slot once and marks the graph linked; `link_again` models the already-linked branch and
+// returns 0 without touching the slot; `define_later` only updates the symbol table. The lookup/
+// fixup for the single symbol are inlined and the branches are split so each generated function
+// is small enough for the kernel. The full JITLink library is compiled external.
 
 extern "C" void jitlink_event(int kind, int addr);
 
@@ -22,9 +22,13 @@ extern "C" int link_graph(LinkGraph &g, SymTab &tab) {
   return 1;
 }
 
-extern "C" void define_later(SymTab &tab, int id, int addr) {
-  if (tab.n == 1 && tab.sym.id == id) {
-    tab.sym.addr = addr;
-    jitlink_event(1, addr);
-  }
+extern "C" int link_again(LinkGraph &g) {
+  if (g.linked)
+    return 0;
+  return 1;
+}
+
+extern "C" void define_later(SymTab &tab, int addr) {
+  tab.sym.addr = addr;
+  jitlink_event(1, addr);
 }

@@ -76,7 +76,7 @@ def linkOnceRun : M LinkState := do
 def linkAgainRun : M LinkState := do
   let f ← mkFake true 0x1000
   let r ← ReducedGen.run jitlinkExt 8
-    ReducedGen.Fn.«link_graph(LinkGraph &, SymTab &)» [f.graph, f.tab]
+    ReducedGen.Fn.«link_again(LinkGraph &)» [f.graph]
   let slot ← (← load (← ptrAdd f.graph 0) (.int 4 false)).toInt
   let linked ← (← load (← ptrAdd f.graph 20) (.int 4 false)).toInt
   let ret ← r.toInt
@@ -89,8 +89,8 @@ structure DefineState where
 def defineLaterRun : M DefineState := do
   let f ← mkFake false 0x1000
   let _ ← ReducedGen.run jitlinkExt 8
-    ReducedGen.Fn.«define_later(SymTab &, int, int)»
-    [f.tab, .int 1, .int 0x2000]
+    ReducedGen.Fn.«define_later(SymTab &, int)»
+    [f.tab, .int 0x2000]
   let addr ← (← load (← ptrAdd f.tab 4) (.int 4 false)).toInt
   pure ⟨addr⟩
 
@@ -115,29 +115,21 @@ theorem jitlink_link_once :
   rfl
 
 /-- Second link on an already linked graph: returns 0 without changing the slot. -/
-def linkAgainOk : Bool :=
-  match linkAgain with
-  | some { ret := 0, slot := 0x1000, linked := 1 } => true
-  | _ => false
-
-theorem jitlink_link_again : linkAgainOk = true := by
-  native_decide
+theorem jitlink_link_again :
+    linkAgain = some ⟨0, 0x1000, 1⟩ := by
+  rfl
 
 /-- The later strong definition updates only the symbol table, to 0x2000. -/
-def defineLaterOk : Bool :=
-  match defineLater with
-  | some { symbolAddr := 0x2000 } => true
-  | _ => false
-
-theorem jitlink_define_later : defineLaterOk = true := by
-  native_decide
+theorem jitlink_define_later :
+    defineLater = some ⟨0x2000⟩ := by
+  rfl
 
 /-- C98: the first link fixes the call slot at 0x1000; a later definition changes the symbol
 table to 0x2000, and a second link is refused, so the call site keeps the first binding. -/
 theorem jitlink_one_shot_does_not_rebind :
     linkOnce = some ⟨1, 0x1000, 1⟩ ∧
-    linkAgainOk = true ∧
-    defineLaterOk = true :=
+    linkAgain = some ⟨0, 0x1000, 1⟩ ∧
+    defineLater = some ⟨0x2000⟩ :=
   ⟨jitlink_link_once, jitlink_link_again, jitlink_define_later⟩
 
 /-- C98 end-to-end: the full generated `JITDylib::defineImpl` does not re-enter the linker for
@@ -145,7 +137,8 @@ the later strong definition, and the generated JITLink one-shot model keeps the 
 first target. -/
 theorem gen_c98_full_no_rebind :
     genLaterDefineCompleted = true ∧ genLaterDefineLinked = false ∧
-    linkOnce = some ⟨1, 0x1000, 1⟩ ∧ linkAgainOk = true ∧ defineLaterOk = true :=
+    linkOnce = some ⟨1, 0x1000, 1⟩ ∧ linkAgain = some ⟨0, 0x1000, 1⟩ ∧
+    defineLater = some ⟨0x2000⟩ :=
   ⟨gen_later_define_full_no_relink.1, gen_later_define_full_no_relink.2,
    jitlink_link_once, jitlink_link_again, jitlink_define_later⟩
 

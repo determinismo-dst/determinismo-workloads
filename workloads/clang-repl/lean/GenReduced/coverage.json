@@ -9,10 +9,19 @@
   "tu": "JITLinkOneShot"
  },
  {
-  "fn": "define_later(SymTab &, int, int)",
+  "fn": "link_again(LinkGraph &)",
   "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/JITLinkOneShot.cpp",
   "line": 25,
-  "end": 30,
+  "end": 29,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "JITLinkOneShot"
+ },
+ {
+  "fn": "define_later(SymTab &, int)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/JITLinkOneShot.cpp",
+  "line": 31,
+  "end": 34,
   "implicit": false,
   "unsupported": [],
   "tu": "JITLinkOneShot"

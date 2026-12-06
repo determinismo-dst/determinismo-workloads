@@ -33,28 +33,39 @@ def «link_graph(LinkGraph &, SymTab &)» (call : Fn → List Val → M Val) (fu
       pure ())
     pure ())
 
-/-- `define_later(SymTab &, int, int)`, /Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/JITLinkOneShot.cpp:25-30. -/
-def «define_later(SymTab &, int, int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `link_again(LinkGraph &)`, /Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/JITLinkOneShot.cpp:25-29. -/
+def «link_again(LinkGraph &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_g_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure l_g_0 : M Val)) (20 : Int)) : M Val)) (.int 4 true)) : M Val))))) : M Val))) then
+          (do
+            throw (.ret (← (pure (Val.int (0 : Int)) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      throw (.ret (← (pure (Val.int (1 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `define_later(SymTab &, int)`, /Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/reduced/JITLinkOneShot.cpp:31-34. -/
+def «define_later(SymTab &, int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l_tab_0 := arg args 0
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let l_id_1 ← param (arg args 1) (.int 4 true) "id_1"
-    let l_addr_2 ← param (arg args 2) (.int 4 true) "addr_2"
+    let l_addr_1 ← param (arg args 1) (.int 4 true) "addr_1"
     scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_tab_0 : M Val)) (8 : Int)) : M Val)) (.int 4 true)) : M Val); let b ← (pure (Val.int (1 : Int)) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← ((do ptrAdd (← (pure l_tab_0 : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)) (.int 4 true)) : M Val); let b ← ((do load (← (pure l_id_1 : M Val)) (.int 4 true)) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))))) else pure (Val.int 0)) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← ((do let v ← ((do load (← (pure l_addr_2 : M Val)) (.int 4 true)) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← (pure l_tab_0 : M Val)) (0 : Int)) : M Val)) (4 : Int)) : M Val); store p (.int 4 true) v; pure p) : M Val)
-              let _ ← ((do call (Fn.ext "jitlink_event") [(← (pure (Val.int (1 : Int)) : M Val)), (← ((do load (← (pure l_addr_2 : M Val)) (.int 4 true)) : M Val))]) : M Val)
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
+      let _ ← ((do let v ← ((do load (← (pure l_addr_1 : M Val)) (.int 4 true)) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← (pure l_tab_0 : M Val)) (0 : Int)) : M Val)) (4 : Int)) : M Val); store p (.int 4 true) v; pure p) : M Val)
+      let _ ← ((do call (Fn.ext "jitlink_event") [(← (pure (Val.int (1 : Int)) : M Val)), (← ((do load (← (pure l_addr_1 : M Val)) (.int 4 true)) : M Val))]) : M Val)
       pure ())
     pure ())
 

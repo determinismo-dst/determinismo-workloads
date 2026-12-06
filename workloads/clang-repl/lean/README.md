@@ -90,8 +90,8 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
 - `gen_c98_full_no_rebind`: the full generated `JITDylib::defineImpl` (GenJIT) does not reach a
   link/materialization call for a later strong definition, and the generated JITLink one-shot
   model fixes the call slot at its first target, refuses a second link, and lets a later
-  definition update only the symbol table (C98); `jitlink_link_once` is kernel-checked, the
-  second-link/define steps and the full GenJIT term use `native_decide`, and
+  definition update only the symbol table (C98); all three JITLink one-shot steps are
+  kernel-checked, the full GenJIT `defineImpl` term uses `native_decide`, and
   `reduced_define_does_not_relink` remains the kernel-checked ORC cross-check; the hand
   `NewReplacement` model was removed;
 - `gen_addModule_creates_main_rt`: the generated `OrcIncrementalExecutor::addModule` creates the

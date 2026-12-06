@@ -1766,9 +1766,9 @@ CASES = [
                "one-shot model: the later definition only updates the symbol table, the first "
                "link fixes the call slot at 0x1000, a second link is refused, and a later "
                "definition changes only the symbol table (to 0x2000), so the call site keeps its "
-               "first binding. The first-link step is kernel-checked; the second-link/define "
-               "steps and the full GenJIT term use Lean's native evaluator, with the reduced "
-               "kernel proofs as cross-checks.",
+               "first binding. All three JITLink one-shot steps are kernel-checked; the full "
+               "GenJIT `defineImpl` term uses Lean's native evaluator, with the reduced "
+               "`OrcDefine` proof as the kernel ORC cross-check.",
         "args": STDCXX_ARGS,
         "lines": ["#include <cstdio>", "#include <cstdlib>", "#include <new>",
                   "void* alloc(){ return new int(5); }", "alloc()",

@@ -8,7 +8,8 @@ open Cpp
 /-- Translated functions, part 1. -/
 inductive F0 where
   | «link_graph(LinkGraph &, SymTab &)»
-  | «define_later(SymTab &, int, int)»
+  | «link_again(LinkGraph &)»
+  | «define_later(SymTab &, int)»
   | «Flags::Flags(const Flags &) [implicit]»
   | «Flags::operator=(const Flags &) [implicit]»
   | «OrcDefine.cpp:isStrong(Flags)»
@@ -30,7 +31,8 @@ inductive Fn where
   deriving Repr, Inhabited
 
 @[match_pattern] abbrev Fn.«link_graph(LinkGraph &, SymTab &)» : Fn := .c0 .«link_graph(LinkGraph &, SymTab &)»
-@[match_pattern] abbrev Fn.«define_later(SymTab &, int, int)» : Fn := .c0 .«define_later(SymTab &, int, int)»
+@[match_pattern] abbrev Fn.«link_again(LinkGraph &)» : Fn := .c0 .«link_again(LinkGraph &)»
+@[match_pattern] abbrev Fn.«define_later(SymTab &, int)» : Fn := .c0 .«define_later(SymTab &, int)»
 @[match_pattern] abbrev Fn.«Flags::Flags(const Flags &) [implicit]» : Fn := .c0 .«Flags::Flags(const Flags &) [implicit]»
 @[match_pattern] abbrev Fn.«Flags::operator=(const Flags &) [implicit]» : Fn := .c0 .«Flags::operator=(const Flags &) [implicit]»
 @[match_pattern] abbrev Fn.«OrcDefine.cpp:isStrong(Flags)» : Fn := .c0 .«OrcDefine.cpp:isStrong(Flags)»
@@ -50,10 +52,11 @@ def Fn.ofName4 : String → Fn
 
 def Fn.ofName10 : String → Fn
   | "link_graph" => Fn.«link_graph(LinkGraph &, SymTab &)»
+  | "link_again" => Fn.«link_again(LinkGraph &)»
   | s => .ext s
 
 def Fn.ofName12 : String → Fn
-  | "define_later" => Fn.«define_later(SymTab &, int, int)»
+  | "define_later" => Fn.«define_later(SymTab &, int)»
   | s => .ext s
 
 def Fn.ofName16 : String → Fn

@@ -742,3 +742,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.WeakPtrTemp.temp_differs
 #print axioms ClangRepl.WeakPtrTemp.native_ok
 #print axioms ClangRepl.WeakPtrTemp.call_line_action
+#print axioms ClangRepl.CustomDeleterMangler.temp_custom_crashes
+#print axioms ClangRepl.CustomDeleterMangler.named_custom_ok
+#print axioms ClangRepl.CustomDeleterMangler.function_body_ok
+#print axioms ClangRepl.CustomDeleterMangler.temp_differs
+#print axioms ClangRepl.CustomDeleterMangler.native_ok
+#print axioms ClangRepl.CustomDeleterMangler.call_line_action

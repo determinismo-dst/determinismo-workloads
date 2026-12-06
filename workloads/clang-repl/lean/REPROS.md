@@ -1729,6 +1729,28 @@ exit 0. Expected: `(long) 1`, then `(int) 1`. Control:
 `std::weak_ptr<int> wp(sp); wp.use_count()` → `(long) 1`, `(int) 1`; a function-body
 temporary → `(int) 1`.
 
+- [ ] **C103: a lambda-deleter temporary smart pointer crashes the Itanium mangler**
+  A top-level temporary `std::shared_ptr<int>` constructed with a lambda deleter SIGSEGVs in
+  `CXXNameMangler::mangleUnqualifiedName` while naming the constructor specialization's lambda
+  closure type; the stack shows repeated mangleUnqualifiedName / manglePrefix / mangleNestedName
+  frames. The lambda has no enclosing function context at top level. A named shared_ptr with
+  the same deleter and the same temporary inside a function body work. Native clang++ prints
+  `1`. `std::unique_ptr<int, void(*)(int*)>(new int(3), lambda)` crashes the same way. This
+  is the C16/C41 top-level-lambda mangler root for smart-pointer constructor templates; a
+  free-function deleter instead hits the C101 missing-helper path, and
+  `std::default_delete<int>()` also misses helpers rather than crashing.
+
+```
+#include <memory>
+std::shared_ptr<int>(new int(3), [](int* p){ delete p; }).use_count()
+1
+```
+
+Seen: SIGSEGV (exit -11), no stdout; stack in `CXXNameMangler::mangleUnqualifiedName`
+recursion from `getMangledName`. Expected: `(long) 1`, then `(int) 1`. Control:
+`std::shared_ptr<int> sp(new int(3), [](int* p){ delete p; }); sp.use_count()` →
+`(long) 1`, `(int) 1`; a function-body temporary → `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

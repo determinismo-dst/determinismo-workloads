@@ -1849,6 +1849,31 @@ CASES = [
         "expected": "`(long) 1`, then `(int) 1`",
     },
     {
+        "name": "custom-deleter-temp-mangler-crash",
+        "theorem": "ClangRepl.CustomDeleterMangler.temp_custom_crashes",
+        "doc": "A top-level temporary `std::shared_ptr<int>` constructed with a lambda deleter "
+               "SIGSEGVs in `CXXNameMangler::mangleUnqualifiedName` (the stack shows repeated "
+               "mangleUnqualifiedName / manglePrefix / mangleNestedName frames) while naming "
+               "the constructor specialization's lambda closure type; the lambda has no "
+               "enclosing function context at top level. A named shared_ptr with the same "
+               "deleter and the same temporary inside a function body work; native clang++ "
+               "prints 1. `std::unique_ptr<int, void(*)(int*)>(new int(3), lambda)` crashes the "
+               "same way. This is the C16/C41 top-level-lambda mangler root for smart-pointer "
+               "constructor templates; a free-function deleter instead hits the C101 "
+               "missing-helper path.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <memory>",
+                  "std::shared_ptr<int>(new int(3), [](int* p){ delete p; }).use_count()", "1"],
+        "control": ["#include <memory>",
+                    "std::shared_ptr<int> sp(new int(3), [](int* p){ delete p; });",
+                    "sp.use_count()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(long) 1", "(int) 1"],
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(long) 1", "(int) 1"],
+        "expected": "`(long) 1`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

@@ -53,6 +53,9 @@ name = "GenCleanup"
 [[lean_lib]]
 name = "GenModuleDecl"
 
+[[lean_lib]]
+name = "GenPragmaPack"
+
 
 [[lean_lib]]
 name = "GenJITCore"

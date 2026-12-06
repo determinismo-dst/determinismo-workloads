@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 732 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 733 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -223,6 +223,10 @@ survives.
 `gen_module_decl_rejected_in_ptu` (C30) runs the reduced generated include-stack/module-decl
 check: entering an incremental input with a current lexer pushes the stack and rejects the module
 declaration; an empty main-file stack accepts it.
+
+`gen_pragma_pack_werror_rejected` (C56) runs the reduced generated unterminated-pack stack walk: a
+leftover `align/pack` entry warns at the PTU boundary, `-Werror` promotes it to rejection, and an
+empty stack or warning-only policy does not reject.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

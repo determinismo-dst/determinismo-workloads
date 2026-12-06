@@ -853,7 +853,7 @@ CASES = [
     },
     {
         "name": "pragma-pack-werror-rejects",
-        "theorem": "ClangRepl.PragmaPack.line_werror_rejected",
+        "theorem": "Diff.gen_pragma_pack_werror_rejected",
         "doc": "A standalone `#pragma pack(push,1)` input ends its PTU while the pack stack is "
                "still pushed, so the preprocessor diagnoses `unterminated '#pragma pack (push, "
                "...)' at end of file` and `the current #pragma pack alignment value is modified "

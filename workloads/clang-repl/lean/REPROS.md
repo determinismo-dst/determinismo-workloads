@@ -824,6 +824,10 @@ Seen with `-Werror`: no output, `error: unterminated '#pragma pack (push, ...)' 
 exit 0. Expected: `(unsigned long) 5`, then `(int) 1`. Control: the same pragma and struct on
 one line, `_Pragma("pack(push,1)") struct S { char c; int i; }; _Pragma("pack(pop)")
 sizeof(S)` → `(unsigned long) 5`, `(int) 1`; `__attribute__((packed))` also gives 5.
+Model: `Diff.gen_pragma_pack_werror_rejected` runs the reduced generated
+`DiagnoseUnterminatedPragmaAlignPack` stack walk: a leftover pack entry warns, `-Werror`
+promotes it to rejection, and an empty stack or warnings-only policy does not reject.
+
 
 - [ ] **C57: each PTU opens a fresh anonymous namespace**
   Within one TU, all `namespace { ... }` definitions denote the same unnamed namespace, so a

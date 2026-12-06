@@ -1,0 +1,74 @@
+[
+ {
+  "fn": "determinismo::StackSlot::StackSlot() [implicit]",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaPackSlice.cpp",
+  "line": 5,
+  "end": 5,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "PragmaPackSlice"
+ },
+ {
+  "fn": "determinismo::AlignPackStack::empty()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaPackSlice.cpp",
+  "line": 12,
+  "end": 12,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "PragmaPackSlice"
+ },
+ {
+  "fn": "determinismo::AlignPackStack::begin()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaPackSlice.cpp",
+  "line": 13,
+  "end": 13,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "PragmaPackSlice"
+ },
+ {
+  "fn": "determinismo::AlignPackStack::end()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaPackSlice.cpp",
+  "line": 14,
+  "end": 14,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "PragmaPackSlice"
+ },
+ {
+  "fn": "determinismo::AlignPackStack::AlignPackStack() [implicit]",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaPackSlice.cpp",
+  "line": 9,
+  "end": 9,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "PragmaPackSlice"
+ },
+ {
+  "fn": "determinismo::DiagWarning(unsigned int, _Bool)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaPackSlice.cpp",
+  "line": 17,
+  "end": 17,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "PragmaPackSlice"
+ },
+ {
+  "fn": "determinismo::diagnoseUnterminated(AlignPackStack &, _Bool)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaPackSlice.cpp",
+  "line": 19,
+  "end": 31,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "PragmaPackSlice"
+ },
+ {
+  "fn": "determinismo::diagnoseOne(_Bool, _Bool)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaPackSlice.cpp",
+  "line": 33,
+  "end": 38,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "PragmaPackSlice"
+ }
+]

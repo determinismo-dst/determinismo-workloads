@@ -94,7 +94,8 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
   kernel-checked, the full GenJIT `defineImpl` term uses `native_decide`, and
   `reduced_define_does_not_relink` remains the kernel-checked ORC cross-check;
   `gen_c98_reduced_kernel` is the fully kernel-checked combination of the reduced ORC and
-  JITLink one-shot models; the hand `NewReplacement` model was removed;
+  JITLink one-shot models and is the C98 case theorem; `gen_c98_full_no_rebind` is the
+  full-source supplementary theorem (native_decide); the hand `NewReplacement` model was removed;
 - `gen_addModule_creates_main_rt`: the generated `OrcIncrementalExecutor::addModule` creates the
   resource tracker on `getMainJITDylib()` and passes it to `addIRModule` (C98); the ORC lazy-stub
   patch itself is an external JIT boundary;

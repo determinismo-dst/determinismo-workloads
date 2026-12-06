@@ -1657,7 +1657,8 @@ then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(i
   with this one-shot model: the call site keeps its first binding. All three JITLink steps are
   kernel-checked; the combined theorem's only native axiom is the full GenJIT `defineImpl` term.
   `Diff.gen_c98_reduced_kernel` is the fully kernel-checked combination of the reduced ORC and
-  JITLink one-shot models. `ClangRepl.NewReplacement` was removed.
+  JITLink one-shot models and is the C98 case theorem; `Diff.gen_c98_full_no_rebind` is the
+  full-source supplementary theorem. `ClangRepl.NewReplacement` was removed.
 
 ```
 #include <cstdio>

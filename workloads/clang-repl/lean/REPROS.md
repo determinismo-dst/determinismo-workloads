@@ -2281,8 +2281,10 @@ y
 Seen: `(int) 2` and then `A`, exit 0. Expected: a failed input declares nothing, so `y` is
 undeclared after the rejection. The control has the same declaration in a successful input,
 where `y` prints `(int) 2`.
-Found by the Lean search (`Props.check`, property `reject-cleanup`, length 3 after 197
-timelines); the session-model theorem is `ClangRepl.Session.reject_decl_leak`.
+Hypothesized from the rejection branch and the `parseItems`/`cleanUpPTU` model; the
+`reject-cleanup` search confirms the seeded input at length 3 after 197 timelines.  The input
+shape was added to the alphabet by hand, so this is source-guided, not an independent search
+discovery.  The session-model theorem is `ClangRepl.Session.reject_decl_leak`.
 Model: `Diff.gen_reject_decl_leak` runs the extracted `ParseOrWrapTopLevelDecl` slice twice with
 explicit translation-unit identities: the rejection branch calls no cleanup, and the following
 diagnostics-error branch cleans only its own unit, so `y`'s unit is never cleaned. The control

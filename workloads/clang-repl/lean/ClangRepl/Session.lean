@@ -243,8 +243,10 @@ namespace ClangRepl.Session
 /-- **A consumer-rejected input leaves the declaration before the rejected value**: the
 rejection branch (`IncrementalParser.cpp:80-83`) returns before `CleanUpPTU`, so `y` remains in
 the lookup table after the failed input.  A later input can then use `y` although the input that
-declared it was rejected.  Found by the Lean search (`Props.check`, property `reject-cleanup`,
-length 3 after 197 timelines). -/
+declared it was rejected.  Hypothesized from the rejection branch and the
+`parseItems`/`cleanUpPTU` model; the `reject-cleanup` search confirms the seeded input at length
+3 after 197 timelines.  The input shape was added to the alphabet by hand, so this is
+source-guided, not an independent search discovery. -/
 theorem reject_decl_leak :
     outputs [declPrintf, declNC, declThenReject] =
       [.err "error: Parsing failed. The consumer rejected a decl"] ∧

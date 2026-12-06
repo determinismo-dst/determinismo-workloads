@@ -882,6 +882,17 @@ theorem world_scopes2 (w : World) :
        globals := w.globals, events := w.events, extState := w.extState } : World) =
       { w with scopes := [] :: [] :: w.scopes } := rfl
 
+theorem eval_memcmp_ext_direct (w : World) (a b : Val) :
+    Eval (Diff.ext (fun m a => Gen.run Diff.ext 62 (Fn.ofName m) a) "memcmp"
+      [a, b, .int 8]) w =
+      (match Eval (Cpp.memcmp a b 8) w with
+       | (.ok i, w') => (.ok (.int i), w')
+       | (.error e, w') => (.error e, w')) := by
+  simp [Diff.ext, Cpp.Val.toInt]
+  cases h : Eval (Cpp.memcmp a b 8) w with
+  | mk r w' =>
+    cases r <;> simp
+
 theorem eval_memcmp_ext_scope (w : World) (s : List (List Cleanup)) (a b : Val) :
     Eval (Gen.run Diff.ext 63 (.ext "memcmp") [a, b, .int 8]) { w with scopes := s } =
       (match Eval (Cpp.memcmp a b 8) { w with scopes := s } with

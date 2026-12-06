@@ -19,5 +19,11 @@ namespace Diff
 #print axioms eval_free_ptr_zero_scopes
 #print axioms eval_body_ok
 #print axioms eval_scope_ok
+#print axioms decode_intCells4
+#print axioms eval_load_intCells4_zero
+#print axioms eval_store_int4_base
+#print axioms eval_release_gt_one
 
+#print axioms wrap4_false_idem
+#print axioms wrap4_false_eq
 end Diff

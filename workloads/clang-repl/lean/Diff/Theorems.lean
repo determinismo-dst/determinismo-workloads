@@ -385,6 +385,12 @@ theorem gen_refines_cases :
 #print axioms op_construct_success
 #print axioms op_construct_success_frame
 #print axioms eval_release_freed_fault
+#print axioms decode_intCells4
+#print axioms wrap4_false_idem
+#print axioms wrap4_false_eq
+#print axioms eval_load_intCells4_zero
+#print axioms eval_store_int4_base
+#print axioms eval_release_gt_one
 #print axioms eval_setCells_scopes
 #print axioms eval_store_int4_scopes
 #print axioms eval_free_ptr_zero_scopes

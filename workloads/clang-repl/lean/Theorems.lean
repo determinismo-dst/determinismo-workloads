@@ -903,6 +903,12 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.eval_toInt_scopes
 #print axioms Diff.eval_toInt_match_scopes
 #print axioms Diff.eval_release_freed_fault
+#print axioms Diff.decode_intCells4
+#print axioms Diff.wrap4_false_idem
+#print axioms Diff.wrap4_false_eq
+#print axioms Diff.eval_load_intCells4_zero
+#print axioms Diff.eval_store_int4_base
+#print axioms Diff.eval_release_gt_one
 #print axioms Diff.eval_setCells_scopes
 #print axioms Diff.eval_store_int4_scopes
 #print axioms Diff.eval_free_ptr_zero_scopes

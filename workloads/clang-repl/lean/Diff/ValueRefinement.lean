@@ -11,7 +11,7 @@ namespace Diff
 
 open Cpp Gen
 
-set_option maxHeartbeats 8000000
+set_option maxHeartbeats 16000000
 set_option maxRecDepth 1000000
 
 /-! ## Loading concrete cell patterns -/
@@ -581,6 +581,47 @@ theorem eval_free_ptr_zero_scopes (w : World) (s : List (List Cleanup)) (sb : Na
     · simp [h, hl]
     · simp [h, hl, eval_set]
 
+/-- The little-endian bytes of a 4-byte integer decode back to its wrapped value. -/
+theorem decode_intCells4 (v : Int) : Cpp.decode (intCells 4 v).toList = some (Cpp.wrap 4 false v) := by
+  have hr : List.range 4 = [0,1,2,3] := by decide +kernel
+  simp [intCells, Cpp.bytesOf, Cpp.decode, hr, Cpp.wrap]
+  omega
+
+theorem wrap4_false_idem (v : Int) : Cpp.wrap 4 false (Cpp.wrap 4 false v) = Cpp.wrap 4 false v := by
+  simp [Cpp.wrap]
+
+theorem wrap4_false_eq (v : Int) (h0 : 0 ≤ v) (h1 : v < 2^32) : Cpp.wrap 4 false v = v := by
+  simp [Cpp.wrap]
+  omega
+
+/-- The generated 4-byte refcount load at offset 0, from the explicit byte cells. -/
+theorem eval_load_intCells4_zero (w : World) (sb : Nat) (blw : Block) (c : Int)
+    (hsb : sb ≠ 0) (hbl : w.mem[sb]? = some blw) (hlive : blw.live = true)
+    (hsize : 4 ≤ blw.cells.size) (href : blw.cells.extract 0 4 = intCells 4 c) :
+    Eval (Cpp.load (.ptr sb 0) (.int 4 false)) w =
+      (.ok (.int (Cpp.wrap 4 false c)), w) := by
+  simp only [Cpp.load, Ty.size]
+  rw [eval_bind]
+  rw [eval_block_success w sb 0 blw 4 "load" hsb hbl hlive (by omega) (by omega)]
+  dsimp only
+  have h0 : ((0 : Int)).toNat = 0 := rfl
+  rw [h0, href, decode_intCells4]
+  simp [wrap4_false_idem]
+
+/-- The generated 4-byte refcount store at an offset, with the explicit result world. -/
+theorem eval_store_int4_base (w : World) (sb : Nat) (off : Int) (n : Int) (blw : Block)
+    (hsb : sb ≠ 0) (hbl : w.mem[sb]? = some blw) (hlive : blw.live = true)
+    (hoff : 0 ≤ off) (hbound : off.toNat + 4 ≤ blw.cells.size) :
+    Eval (Cpp.store (.ptr sb off) (.int 4 false) (.int n)) w =
+      (.ok (), { w with mem := w.mem.set! sb (show Block from { blw with cells := Cpp.setCellsGo blw.cells off.toNat (Cpp.bytesOf 4 n) }) }) := by
+  simp only [Cpp.store, Ty.size]
+  rw [eval_bind]
+  rw [eval_block_success w sb off blw 4 "store" hsb hbl hlive hoff hbound]
+  dsimp only
+  simp only [Cpp.Val.toInt, eval_bind, eval_pure]
+  rw [eval_setCells]
+  simp [hbl]
+
 /-- `Cpp.body` of a body that returns normally. -/
 theorem eval_body_ok (body : M Unit) (w w' : World)
     (h : Eval body w = (.ok (), w')) :
@@ -598,17 +639,86 @@ theorem eval_scope_ok (dtor : String → Val → M Unit) (body : M Unit)
   rw [eval_tryCatch]
   simp [h, eval_bind, eval_pure, eval_runCleanups_nil]
 
+/-! ## The live `Release` with `RefCnt > 1` -/
+
+def releaseGtOneWorld (w : World) (sb : Nat) (blw : Block) (c : Int) : World :=
+  { w with mem := w.mem.set! sb { blw with cells := Cpp.setCellsGo blw.cells 0 (Cpp.bytesOf 4 (c - 1)) } }
+
+/-- **The generated `Release` on a live block with `RefCnt > 1`**: it decrements the 4-byte
+refcount at offset 0 and skips the destructor/free branch.  The hypothesis `hglobals` says the
+assert message literal is already cached, so `strLit` does not allocate during the assert. -/
+theorem eval_release_gt_one (w : World) (sb : Nat) (blw : Block) (c : Int)
+    (hsb : sb ≠ 0) (hbl : w.mem[sb]? = some blw) (hlive : blw.live = true)
+    (hsize : 32 ≤ blw.cells.size)
+    (href : blw.cells.extract 0 4 = intCells 4 c)
+    (hc : 1 < c) (hc0 : 0 ≤ c) (hc32 : c < 2^32)
+    (hglobals : ∃ (b off : Nat), b ≠ 0 ∧ w.globals.lookup "lit:Can't release if reference count is already zero" = some (Val.ptr b off)) :
+    Eval (callN mRelease [.ptr sb 0]) w = (.ok .unit, releaseGtOneWorld w sb blw c) := by
+  let W := releaseGtOneWorld w sb blw c
+  simp only [callN, fuel, fn_ofName_release]
+  rw [run_release_64]
+  simp only [Gen.«Value.cpp:(anonymous namespace)::ValueStorage::Release()»]
+  apply eval_body_ok (w := w) (w' := W)
+  apply eval_scope_ok (w := w) (s := w.scopes) (w' := W)
+  rw [eval_bind]
+  rw [eval_scope_ok (w := { w with scopes := [] :: w.scopes }) (s := [] :: w.scopes)
+    (w' := { W with scopes := [] :: w.scopes })]
+  simp [eval_pure]
+  simp [eval_load_int4_scopes, eval_load_intCells4_zero, eval_store_int4_scopes,
+    href, hbl, hlive, hsize, hc, hc0, hc32, Cpp.arg, Cpp.ptrAdd, Cpp.truthy, Cpp.valEq, Cpp.ofBool,
+    Cpp.Val.toInt, Cpp.wrap, wrap4_false_eq, wrap4_false_idem]
+  rw [eval_load_intCells4_zero w sb blw c hsb hbl hlive (by omega) href]
+  simp only [eval_pure, wrap4_false_eq c hc0 hc32]
+  have hpos : 0 < c := by omega
+  obtain ⟨b, off, hb, hp⟩ := hglobals
+  simp [hpos, Cpp.strLit]
+  rw [hp]
+  simp [Cpp.truthy, hb]
+  apply eval_scope_ok (w := { w with scopes := [] :: [] :: w.scopes }) (s := [] :: [] :: w.scopes)
+    (w' := { W with scopes := [] :: [] :: w.scopes })
+  have hcmod : (c - 1) % 4294967296 = c - 1 := by omega
+  rw [eval_bind]
+  rw [eval_load_int4_scopes w ([] :: [] :: [] :: w.scopes) (.ptr sb 0)]
+  rw [eval_load_intCells4_zero w sb blw c hsb hbl hlive (by omega) href]
+  simp only [eval_pure, wrap4_false_eq c hc0 hc32]
+  simp only [eval_bind, eval_pure, hcmod]
+  rw [eval_store_int4_scopes w ([] :: [] :: [] :: w.scopes) sb 0 (c - 1)]
+  rw [eval_store_int4_base w sb 0 (c - 1) blw hsb hbl hlive (by omega) (by omega)]
+  simp only [eval_pure]
+  simp only [Int.toNat_zero, Nat.zero_add]
+  let blw0 : Block := { blw with cells := Cpp.setCellsGo blw.cells 0 (Cpp.bytesOf 4 (c - 1)) }
+  let w0 : World := { w with mem := w.mem.set! sb blw0, scopes := [] :: [] :: [] :: w.scopes }
+  have hlt : sb < w.mem.size := (Array.getElem?_eq_some_iff.mp hbl).1
+  have hbl0 : w0.mem[sb]? = some blw0 := by
+    simp [w0, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hlt]
+  have hlive0 : blw0.live = true := by simp [blw0, hlive]
+  have hsize0 : 4 ≤ blw0.cells.size := by
+    simp [blw0, setCellsGo_size]
+    omega
+  have href0 : blw0.cells.extract 0 4 = intCells 4 (c - 1) := by
+    simp only [blw0, intCells]
+    have h4 : 4 ≤ blw.cells.size := by omega
+    have h := setCellsGo_extract (a := blw.cells) (off := 0) (cs := Cpp.bytesOf 4 (c - 1))
+      (by simpa [Cpp.bytesOf] using h4)
+    simpa [Cpp.bytesOf] using h
+  rw [eval_load_int4_scopes w0 ([] :: [] :: [] :: w.scopes) (.ptr sb 0)]
+  rw [eval_load_intCells4_zero w0 sb blw0 (c - 1) hsb hbl0 hlive0 hsize0 href0]
+  simp only [eval_pure, wrap4_false_eq (c - 1) (by omega) (by omega)]
+  have hneq : c - 1 ≠ 0 := by omega
+  simp [hneq]
+  simp [w0, W, releaseGtOneWorld, blw0]
+
 /-! ## What is checked here and what remains
 
 Checked: the construct success/preservation of `SimCore`; the storage/liveness/refcount/destructor-
 event fields of `SimFull`; the generated `Release` fault on a freed block, and its use from
 `SimFull` (`simFull_release_fault_of_freed`); the scope-frame lemmas for the generated 4-byte
 refcount store, the generated `free` of a non-null block start, and the `Cpp.body`/`Cpp.scope`
-wrappers used by `Release`.
+wrappers used by `Release`; and the live `Release` with `RefCnt > 1`
+(`eval_release_gt_one`, assuming the assert message literal is already cached).
 
 Not yet checked:
-* `Release` on a live block with `RefCnt > 1` (the refcount-decrement path) and with
-  `RefCnt = 1` (the destructor loop, `IsAlive`/canary, stride and free path);
+* `Release` with `RefCnt = 1` (the destructor loop, `IsAlive`/canary, stride and free path);
 * `clear` and `destroy`.  `clear` on the manual branch calls `getFromPayload(getPtr)`, hence
   `getPayloadOffset` (with the global `Dummy` initialization); the non-manual branch still needs
   the four generated stores and the slot/storage frame.

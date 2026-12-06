@@ -638,3 +638,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.IStringStreamTemp.stream_line_action
 #print axioms ClangRepl.LongDouble.x86_size
 #print axioms ClangRepl.LongDouble.x86_mantissa
+#print axioms ClangRepl.OStringStreamTemp.temp_stream_missing
+#print axioms ClangRepl.OStringStreamTemp.named_stream_ok
+#print axioms ClangRepl.OStringStreamTemp.function_body_ok
+#print axioms ClangRepl.OStringStreamTemp.temp_differs
+#print axioms ClangRepl.OStringStreamTemp.native_ok
+#print axioms ClangRepl.OStringStreamTemp.stream_line_action

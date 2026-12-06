@@ -755,3 +755,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.CharPrint.backslash_not_escaped
 #print axioms ClangRepl.CharPrint.printable_ok
 #print axioms ClangRepl.CharPrint.char_line_action
+#print axioms ClangRepl.InteractiveCtrlC.ctrl_c_keeps
+#print axioms ClangRepl.InteractiveCtrlC.ctrl_u_clears
+#print axioms ClangRepl.InteractiveCtrlC.ctrl_c_prints
+#print axioms ClangRepl.InteractiveCtrlC.ctrl_u_prints_nothing
+#print axioms ClangRepl.InteractiveCtrlC.actions_differ
+#print axioms ClangRepl.InteractiveCtrlC.ctrl_c_concats
+#print axioms ClangRepl.InteractiveCtrlC.ctrl_u_next
+#print axioms ClangRepl.InteractiveCtrlC.ctrl_c_line_action

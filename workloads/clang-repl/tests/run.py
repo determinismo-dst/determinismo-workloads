@@ -6,16 +6,88 @@
 For each case: its lines piped to clang-repl, then its control. A case is CONFIRMED when the
 documented result is not seen and its control passes; NOT REPRODUCED when the documented result
 is seen; CONTROL FAILED when the control does not pass (the case says nothing then).
+
+PTY cases use the `pty`/`control_pty` byte scripts instead of `lines`/`control`, because the
+behaviour only exists on a real terminal (line editing, completion, Ctrl-C).
 """
 
+import fcntl
 import json
+import os
+import pty
+import select
+import struct
 import subprocess
 import sys
+import termios
+import time
 
 from cases import CASES
 
 
-def run(binary, lines, timeout=120, args=None):
+def run_pty(binary, script, timeout=120, args=None):
+    """Run a byte script on a real PTY and return (stdout+stderr, "", exit code)."""
+    master, slave = pty.openpty()
+    try:
+        fcntl.ioctl(slave, termios.TIOCSWINSZ,
+                    struct.pack("HHHH", 24, 120, 0, 0))
+        env = dict(os.environ)
+        env["TERM"] = "xterm-256color"
+        p = subprocess.Popen([binary] + (args or []), stdin=slave,
+                             stdout=slave, stderr=slave, env=env,
+                             close_fds=True, preexec_fn=os.setsid)
+    finally:
+        os.close(slave)
+    os.set_blocking(master, False)
+
+    def drain(seconds):
+        data = b""
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            r, _, _ = select.select([master], [], [], 0.05)
+            if not r:
+                continue
+            try:
+                chunk = os.read(master, 4096)
+            except OSError:
+                break
+            if not chunk:
+                break
+            data += chunk
+        return data
+
+    out = drain(1.0)
+    for chunk in script:
+        try:
+            os.write(master, chunk.encode("utf-8"))
+        except OSError:
+            break
+        out += drain(0.35)
+
+    deadline = time.monotonic() + min(timeout, 5)
+    while time.monotonic() < deadline and p.poll() is None:
+        out += drain(0.05)
+    if p.poll() is None:
+        try:
+            os.write(master, b"%quit\n")
+        except OSError:
+            pass
+        out += drain(0.5)
+    if p.poll() is None:
+        p.kill()
+        p.wait()
+    out += drain(0.2)
+
+    try:
+        os.close(master)
+    except OSError:
+        pass
+    return out.decode("utf-8", "replace"), "", p.returncode
+
+
+def run(binary, lines, timeout=120, args=None, pty_script=None):
+    if pty_script is not None:
+        return run_pty(binary, pty_script, timeout, args)
     try:
         p = subprocess.run([binary] + (args or []), input="\n".join(lines) + "\n%quit\n",
                            capture_output=True, text=True, errors="replace", timeout=timeout)
@@ -43,8 +115,9 @@ def main():
             continue
         timeout = c.get("timeout", 120)
         args = c.get("args", [])
-        out, err, rc = run(binary, c["lines"], timeout, args)
-        cout, cerr, crc = run(binary, c["control"], timeout, args)
+        out, err, rc = run(binary, c["lines"], timeout, args, c.get("pty"))
+        cout, cerr, crc = run(binary, c["control"], timeout, args,
+                              c.get("control_pty"))
         ok = c["expect"](out, err, rc)
         cok = c.get("control_expect", c["expect"])(cout, cerr, crc)
         verdict = "CONTROL FAILED" if not cok else ("NOT REPRODUCED" if ok else "CONFIRMED")

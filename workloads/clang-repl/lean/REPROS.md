@@ -1770,6 +1770,17 @@ Seen: the value line is a literal newline inside the quotes (`(char) '`, newline
 `char c = 65; c` → `(char) 'A'`, `(int) 1`. Also seen: `char c = 39` → `(char) '''`;
 `char c = 92` → `(char) '\'`; `char c = 0` and `unsigned char c = 200` emit raw bytes.
 
+- [ ] **C105: Ctrl-C does not clear the pending line at the interactive prompt**
+  On a real PTY, type `123`, press Ctrl-C, then Enter: the REPL executes the still-pending
+  line and prints `(int) 123`; the next `2` prints `(int) 2`. Ctrl-U (kill line) clears it and
+  only `(int) 2` is printed. `LineEditor.cpp` binds Tab, Ctrl-R, Ctrl-W, and delete, but not
+  Ctrl-C; libedit leaves the line in raw mode, so `^C` is ignored. The pipe-based harness
+  cannot see this; the case uses a PTY byte script.
+
+  PTY bytes: `123`, `0x03`, `\n`, `2\n`, `%quit\n`.
+  Seen: `(int) 123`, `(int) 2`, exit 0. Expected: only `(int) 2`. Control: `123`, `0x15`
+  (Ctrl-U), `\n`, `2\n`, `%quit\n` → `(int) 2`, exit 0.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

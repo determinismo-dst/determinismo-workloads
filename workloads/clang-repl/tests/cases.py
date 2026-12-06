@@ -1893,6 +1893,27 @@ CASES = [
                     "`(int) 1`; the printable control prints `(char) 'A'`",
     },
     {
+        "name": "ctrl-c-does-not-clear-line",
+        "theorem": "ClangRepl.InteractiveCtrlC.ctrl_c_keeps",
+        "doc": "On a real PTY, Ctrl-C does not clear the pending line: typing 123, Ctrl-C, "
+               "Enter prints `(int) 123`; the next `2` prints `(int) 2`. Ctrl-U (kill line) "
+               "clears it and only `(int) 2` is printed. `LineEditor.cpp` binds Tab, Ctrl-R, "
+               "Ctrl-W, and delete, but not Ctrl-C; libedit leaves the line in raw mode, so "
+               "`^C` is ignored. The pipe-based harness cannot see this; the case uses a PTY "
+               "byte script, and run.py supports `pty`/`control_pty` for it.",
+        "args": STDCXX_ARGS,
+        "lines": ["123 <Ctrl-C>", "<Enter>", "2", "<Enter>", "%quit"],
+        "control": ["123 <Ctrl-U>", "<Enter>", "2", "<Enter>", "%quit"],
+        "pty": ["123", "\x03", "\n", "2\n", "%quit\n"],
+        "control_pty": ["123", "\x15", "\n", "2\n", "%quit\n"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 2" in out
+                    and "(int) 123" not in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 2" in out
+                    and "(int) 123" not in out,
+        "expected": "Ctrl-C aborts the pending line, so only `(int) 2` is printed; the Ctrl-U "
+                    "control does this",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

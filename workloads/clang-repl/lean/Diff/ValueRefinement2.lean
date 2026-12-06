@@ -36,4 +36,6 @@ namespace Diff
 #print axioms run_getPayload2_63
 #print axioms run_ext_63
 #print axioms eval_memcmp_ext
+#print axioms eval_gl14_cached_scope
+#print axioms eval_memcmp_first_diff_scope
 end Diff

@@ -665,6 +665,25 @@ CASES = [
         "expected": "`(unsigned long) 3`",
     },
     {
+        "name": "barrier-lambda-completion-crashes",
+        "theorem": "ClangRepl.BarrierLambda.lambda_cross_ptu_crashes",
+        "doc": "A global `std::barrier` with a lambda completion gets a different object/symbol "
+               "per PTU; `arrive_and_wait()` in a later PTU calls an invalid completion pointer "
+               "and SIGSEGVs. A named functor completion, a function pointer, no completion, the "
+               "same lambda with the arrival in one PTU, and a lambda barrier in a function body "
+               "all work. Native clang++/libc++ prints C and exits 0. This is the C45 lambda "
+               "identity issue for std::barrier.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <barrier>", "#include <cstdio>", "std::barrier b(1, []{ puts(\"C\"); });",
+                  "b.arrive_and_wait();", "1"],
+        "control": ["#include <barrier>", "#include <cstdio>",
+                    "struct C { void operator()(){ puts(\"C\"); } };",
+                    "std::barrier<C> b(1, C{});", "b.arrive_and_wait();", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out and "C" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out and "C" in out,
+        "expected": "`(int) 1` and `C`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

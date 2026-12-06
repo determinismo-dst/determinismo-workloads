@@ -561,6 +561,24 @@ Seen: `(unsigned long) 0`, then `(int) 1`. Expected: `(unsigned long) 3`, then `
 Control: `struct C { bool operator()(int,int){...} }; priority_queue<...,C> q;` with the same
 pushes → `(unsigned long) 3`, `(int) 1`. A later `q.top()` on the lambda queue SIGSEGVs.
 
+- [ ] **C46: a global `std::barrier` with a lambda completion crashes in a later PTU**
+  The lambda completion type does not have a stable identity across PTUs, so the barrier object
+  used by `arrive_and_wait()` in a later PTU has an invalid completion pointer and SIGSEGVs.
+  Named functor, function-pointer, and no-completion barriers work; the same lambda with the
+  arrival in one PTU, and a lambda barrier in a function body, also work. Native clang++/libc++
+  prints C and exits 0. This is the C45 lambda-identity issue for `std::barrier`.
+
+```
+#include <barrier>
+#include <cstdio>
+std::barrier b(1, []{ puts("C"); });
+b.arrive_and_wait();
+1
+```
+
+Seen: SIGSEGV (exit -11), no output. Expected: `C`, then `(int) 1`. Control:
+`struct C { void operator()(){ puts("C"); } }; std::barrier<C> b(1, C{});` → `(int) 1`, `C`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

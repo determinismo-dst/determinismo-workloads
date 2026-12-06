@@ -21,3 +21,4 @@ import ClangRepl.TemporaryLifetime
 import ClangRepl.TemporaryDtor
 import ClangRepl.StdVectorTemp
 import ClangRepl.LambdaGlobalTemplate
+import ClangRepl.BarrierLambda

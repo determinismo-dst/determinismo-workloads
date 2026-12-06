@@ -1406,6 +1406,24 @@ Seen: `Symbols not found` for the stream/string helpers, no value, exit 0. Expec
 `(unsigned long) 0`, then `(int) 1`. Control: `std::ostringstream os; os.str().size()` →
 `(unsigned long) 0`, `(int) 1`; a function-body temporary → `(int) 0`.
 
+- [ ] **C88: a temporary `std::stringstream` misses libc++ stream/string helpers**
+  A top-level temporary `std::stringstream` used for its value-returning `.str().size()` emits
+  its construction/str calls but not the inline libc++ stream/string helpers; the JIT reports
+  `Symbols not found` and the size line is lost. A named `std::stringstream ss; ss.str().size()`
+  and the same temporary inside a function body work. `std::istringstream` and
+  `std::ostringstream` temporaries fail the same way. Native clang++/libc++ returns 0. This is
+  the C44/C83/C86/C87 temporary-helper family for stream objects.
+
+```
+#include <sstream>
+std::stringstream().str().size()
+1
+```
+
+Seen: `Symbols not found` for the stream/string helpers, no value, exit 0. Expected:
+`(unsigned long) 0`, then `(int) 1`. Control: `std::stringstream ss; ss.str().size()` →
+`(unsigned long) 0`, `(int) 1`; a function-body temporary → `(int) 0`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

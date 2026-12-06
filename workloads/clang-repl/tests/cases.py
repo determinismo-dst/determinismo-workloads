@@ -1519,6 +1519,26 @@ CASES = [
         "expected": "`(unsigned long) 0`, then `(int) 1`",
     },
     {
+        "name": "stringstream-temp-missing-helpers",
+        "theorem": "ClangRepl.SStringStreamTemp.temp_stream_missing",
+        "doc": "A top-level temporary `std::stringstream` used for its value-returning "
+               "`.str().size()` emits its construction/str calls but not the inline libc++ "
+               "stream/string helpers; the JIT reports Symbols not found and the `(unsigned "
+               "long) 0` line is lost. A named `std::stringstream ss; ss.str().size()` and the "
+               "same temporary inside a function body work. `std::istringstream` and "
+               "`std::ostringstream` temporaries fail the same way. Native clang++/libc++ "
+               "returns 0. This is the C44/C83/C86/C87 temporary-helper family for stream "
+               "objects.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <sstream>", "std::stringstream().str().size()", "1"],
+        "control": ["#include <sstream>", "std::stringstream ss;", "ss.str().size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 0", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 0", "(int) 1"],
+        "expected": "`(unsigned long) 0`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

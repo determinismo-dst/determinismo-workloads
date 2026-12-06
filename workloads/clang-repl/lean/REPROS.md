@@ -1656,7 +1656,8 @@ then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(i
   symbol table to 0x2000. `Diff.gen_c98_full_no_rebind` combines the full ORC no-relink result
   with this one-shot model: the call site keeps its first binding. All three JITLink steps are
   kernel-checked; the combined theorem's only native axiom is the full GenJIT `defineImpl` term.
-  `ClangRepl.NewReplacement` was removed.
+  `Diff.gen_c98_reduced_kernel` is the fully kernel-checked combination of the reduced ORC and
+  JITLink one-shot models. `ClangRepl.NewReplacement` was removed.
 
 ```
 #include <cstdio>

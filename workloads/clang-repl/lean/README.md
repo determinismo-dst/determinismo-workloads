@@ -44,7 +44,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 714 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 715 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -92,8 +92,9 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
   model fixes the call slot at its first target, refuses a second link, and lets a later
   definition update only the symbol table (C98); all three JITLink one-shot steps are
   kernel-checked, the full GenJIT `defineImpl` term uses `native_decide`, and
-  `reduced_define_does_not_relink` remains the kernel-checked ORC cross-check; the hand
-  `NewReplacement` model was removed;
+  `reduced_define_does_not_relink` remains the kernel-checked ORC cross-check;
+  `gen_c98_reduced_kernel` is the fully kernel-checked combination of the reduced ORC and
+  JITLink one-shot models; the hand `NewReplacement` model was removed;
 - `gen_addModule_creates_main_rt`: the generated `OrcIncrementalExecutor::addModule` creates the
   resource tracker on `getMainJITDylib()` and passes it to `addIRModule` (C98); the ORC lazy-stub
   patch itself is an external JIT boundary;

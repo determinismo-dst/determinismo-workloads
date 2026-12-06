@@ -763,3 +763,4 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.jitlink_define_later
 #print axioms Diff.jitlink_one_shot_does_not_rebind
 #print axioms Diff.gen_c98_full_no_rebind
+#print axioms Diff.gen_c98_reduced_kernel

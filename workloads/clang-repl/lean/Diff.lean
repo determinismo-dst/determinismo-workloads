@@ -2,6 +2,7 @@ import Diff.Value
 import Diff.Print
 import Diff.Overload
 import Diff.Orc
+import Diff.JitFull
 import Diff.ReducedOrc
 import Diff.Undo
 import Diff.UndoRefine3

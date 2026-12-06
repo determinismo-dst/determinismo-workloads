@@ -87,11 +87,12 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
 - `gen_cleanup_function_erases` / `gen_cleanup_prior_keeps`: the generated `CleanUpPTU` all-current
   branch erases the lookup key through `KeysToErase`/`DenseMap::erase`, while a prior-PTU entry
   keeps it (C97); the hand `FunctionRedefLoss` model was removed;
-- `reduced_define_does_not_relink` / `gen_late_operator_new_does_not_rebind`: the reduced
-  generated `defineImpl` (from `reduced/OrcDefine.cpp`) updates the symbol table for a later
-  strong definition without a link call, so the already-linked call site keeps its first binding
-  (C98); the full `GenJIT` slice is built, and the first link is the external JITLink boundary;
-  the hand `NewReplacement` model was removed;
+- `gen_later_define_full_no_relink` / `gen_late_operator_new_full_does_not_rebind`: the full
+  generated `JITDylib::defineImpl` (GenJIT) updates the symbol table for a later strong
+  definition without a link/materialization call, so the already-linked call site keeps its first
+  binding (C98); the full term uses `native_decide` because kernel reduction exceeds Lean's
+  budget, while `reduced_define_does_not_relink` is the kernel-checked reduced cross-check; the
+  first link is the external JITLink boundary; the hand `NewReplacement` model was removed;
 - `gen_addModule_creates_main_rt`: the generated `OrcIncrementalExecutor::addModule` creates the
   resource tracker on `getMainJITDylib()` and passes it to `addIRModule` (C98); the ORC lazy-stub
   patch itself is an external JIT boundary;

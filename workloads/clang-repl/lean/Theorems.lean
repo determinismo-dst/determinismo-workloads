@@ -1,6 +1,7 @@
 import Diff.Print
 import Diff.Overload
 import Diff.Orc
+import Diff.JitFull
 import Diff.ReducedOrc
 import Diff.UndoRefine27
 import Diff.UndoRefine26
@@ -755,4 +756,5 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_function_redef_loses
 #print axioms Diff.gen_record_redef_keeps
 #print axioms Diff.reduced_define_does_not_relink
-#print axioms Diff.gen_late_operator_new_does_not_rebind
+#print axioms Diff.gen_later_define_full_no_relink
+#print axioms Diff.gen_late_operator_new_full_does_not_rebind

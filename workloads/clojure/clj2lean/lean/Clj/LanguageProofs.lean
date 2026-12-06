@@ -153,6 +153,21 @@ theorem subvecV_slice :
       .ok (.vec [.long 1, .long 2]) := by
   rfl
 
+theorem findMethodsV_single :
+    ARun.run (ARun.findMethodsV (.str "deref") (.long 0)
+      (.mapv [(.vec [.sym "deref"],
+        .jobj "java.lang.reflect.Method"
+          [("name", .sym "deref"), ("parameterTypes", .jarray []),
+           ("returnType", .jobj "java.lang.Class" [("name", .str "java.lang.Object")]),
+           ("exceptionTypes", .jarray [])])])) =
+      .ok (.mapv [(.vec [.sym "deref"],
+        .jobj "java.lang.reflect.Method"
+          [("name", .sym "deref"), ("parameterTypes", .jarray []),
+           ("returnType", .jobj "java.lang.Class" [("name", .str "java.lang.Object")]),
+           ("exceptionTypes", .jarray [])])]) := by
+  rfl
+
+#print axioms findMethodsV_single
 #print axioms findMethodsV_empty
 #print axioms subvecV_slice
 #print axioms pushLoop_pop

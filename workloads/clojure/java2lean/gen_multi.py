@@ -108,7 +108,7 @@ SUITE = {
     "clojure.lang.Compiler.VarExpr": {"<init>/2", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.ImportExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.CaseExpr.Parser": {"<init>/0", "parse/2"},
-    "clojure.lang.Compiler.NewInstanceExpr": {"<init>/1", "interfaceNames/1", "slashname/1"},
+    "clojure.lang.Compiler.NewInstanceExpr": {"<init>/1", "build/9", "considerMethod/2", "compileStub/4", "interfaceNames/1", "slashname/1"},
     "clojure.lang.Compiler.NewInstanceMethod": {"<init>/2", "numParams/0", "getMethodName/0", "getReturnType/0", "getArgTypes/0", "msig/2", "parse/4", "findMethodsWithNameAndArity/3", "findMethodsWithName/2"},
     "clojure.lang.Compiler.MethodParamExpr": {"<init>/1", "eval/0", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.ImportExpr.Parser": {"<init>/0", "parse/2"},

@@ -352,3 +352,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.StdVectorTemp.function_body_ok
 #print axioms ClangRepl.StdVectorTemp.temp_differs_from_named
 #print axioms ClangRepl.StdVectorTemp.call_line_action
+#print axioms ClangRepl.LambdaGlobalTemplate.lambda_loses_pushes
+#print axioms ClangRepl.LambdaGlobalTemplate.functor_keeps_pushes
+#print axioms ClangRepl.LambdaGlobalTemplate.fnptr_keeps_pushes
+#print axioms ClangRepl.LambdaGlobalTemplate.lambda_same_ptu_ok
+#print axioms ClangRepl.LambdaGlobalTemplate.lambda_top_after_push_crashes
+#print axioms ClangRepl.LambdaGlobalTemplate.call_line_action

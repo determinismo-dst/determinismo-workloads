@@ -540,6 +540,27 @@ Seen: `JIT session error: Symbols not found: [ __unwrap_range_impl... ]`, no
 `std::vector<int> v{1,2,3}; v.size()` → `(unsigned long) 3`, `(int) 1`; a function-body
 temporary also works. Native clang++/libc++ runs the same expression.
 
+- [ ] **C45: a global lambda-comparator priority_queue loses pushes across PTUs**
+  A global `std::priority_queue<int, std::vector<int>, decltype(cmp)>` with a lambda comparator
+  gets a different symbol/object in each PTU: pushes in one PTU are lost, a later `q.size()`
+  returns 0, and `q.top()` crashes on the empty duplicate. A named functor and a function
+  pointer keep one object and return 3; the same lambda with q/pushes/size in one PTU works.
+  Native clang++/libc++ returns 3.
+
+```
+#include <queue>
+#include <vector>
+auto cmp = [](int a, int b){ return a > b; };
+std::priority_queue<int, std::vector<int>, decltype(cmp)> q(cmp);
+q.push(1); q.push(3); q.push(2);
+q.size()
+1
+```
+
+Seen: `(unsigned long) 0`, then `(int) 1`. Expected: `(unsigned long) 3`, then `(int) 1`.
+Control: `struct C { bool operator()(int,int){...} }; priority_queue<...,C> q;` with the same
+pushes → `(unsigned long) 3`, `(int) 1`. A later `q.top()` on the lambda queue SIGSEGVs.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -642,6 +642,29 @@ CASES = [
         "expected": "`(unsigned long) 3`",
     },
     {
+        "name": "lambda-comparator-priority-queue-loses-pushes",
+        "theorem": "ClangRepl.LambdaGlobalTemplate.lambda_loses_pushes",
+        "doc": "A global `std::priority_queue<int, std::vector<int>, decltype(cmp)>` whose "
+               "comparator is a lambda gets a different symbol/object per PTU: the pushes in one "
+               "PTU are lost, so a later `q.size()` returns 0 (and `q.top()` crashes on the "
+               "empty duplicate). A named functor comparator and a function-pointer comparator "
+               "keep one object and return 3; the same lambda with q/pushes/size in one PTU also "
+               "works. Native clang++/libc++ returns 3.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <queue>", "#include <vector>",
+                  "auto cmp = [](int a, int b){ return a > b; };",
+                  "std::priority_queue<int, std::vector<int>, decltype(cmp)> q(cmp);",
+                  "q.push(1); q.push(3); q.push(2);", "q.size()", "1"],
+        "control": ["#include <queue>", "#include <vector>",
+                    "struct C { bool operator()(int a, int b){ return a > b; } };",
+                    "std::priority_queue<int, std::vector<int>, C> q;",
+                    "q.push(1); q.push(3); q.push(2);", "q.size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(unsigned long) 3" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(unsigned long) 3" in out
+                    and "(int) 1" in out,
+        "expected": "`(unsigned long) 3`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

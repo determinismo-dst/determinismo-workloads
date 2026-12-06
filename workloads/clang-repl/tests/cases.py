@@ -969,7 +969,7 @@ CASES = [
     },
     {
         "name": "failed-namespace-extension-loses-namespace",
-        "theorem": "ClangRepl.NamespaceRollback.namespace_error_loses",
+        "theorem": "Diff.gen_cleanup_erases_failed_tu_key",
         "doc": "A failed extension of an already-defined namespace rolls the PTU back and removes "
                "the `NamespaceDecl` for `N` from its parent scope, so the earlier `N::x` becomes "
                "invisible: `N::x` reports `use of undeclared identifier 'N'` and prints nothing. "

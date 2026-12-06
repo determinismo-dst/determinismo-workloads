@@ -22,6 +22,7 @@ import Diff.SemaNull
 import Diff.Deferred
 import Diff.SectionProt
 import Diff.CtorPriority
+import Diff.Cleanup
 
 /-!
 # Theorems about the translated Value.cpp
@@ -260,6 +261,7 @@ theorem gen_refines_cases :
 #print axioms gen_deferred_print_reads_destroyed
 #print axioms gen_section_prot_custom_text_rw
 #print axioms gen_ctor_priority_per_ptu
+#print axioms gen_cleanup_erases_failed_tu_key
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

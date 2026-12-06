@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 730 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 731 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -215,6 +215,10 @@ custom `__TEXT` section with `S_REGULAR` flags is RW (3), which is the SIGBUS.
 `gen_ctor_priority_per_ptu` (C68) runs the generated `Interpreter::Execute` once per constructor
 PTU: the generated `runCtors` call happens after each `addModule`, so separate PTUs run `c3` then
 `c2`; one PTU with both constructors runs its (priority-sorted) list once, `c2` then `c3`.
+
+`gen_cleanup_erases_failed_tu_key` (C62) runs the reduced generated `CleanUpPTU` lookup loop: a
+key whose only declaration belongs to the failed TU is erased, while a key owned by an earlier TU
+survives.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

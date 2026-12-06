@@ -1,0 +1,101 @@
+[
+ {
+  "fn": "determinismo::NamedDecl::getTranslationUnitDecl()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/CleanupMapSlice.cpp",
+  "line": 8,
+  "end": 8,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "CleanupMapSlice"
+ },
+ {
+  "fn": "determinismo::LookupResult::begin()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/CleanupMapSlice.cpp",
+  "line": 13,
+  "end": 13,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "CleanupMapSlice"
+ },
+ {
+  "fn": "determinismo::LookupResult::end()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/CleanupMapSlice.cpp",
+  "line": 14,
+  "end": 14,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "CleanupMapSlice"
+ },
+ {
+  "fn": "determinismo::StoredDeclsList::getLookupResult()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/CleanupMapSlice.cpp",
+  "line": 19,
+  "end": 19,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "CleanupMapSlice"
+ },
+ {
+  "fn": "determinismo::StoredDeclsList::remove(NamedDecl *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/CleanupMapSlice.cpp",
+  "line": 20,
+  "end": 20,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "CleanupMapSlice"
+ },
+ {
+  "fn": "determinismo::StoredDeclsList::StoredDeclsList(const StoredDeclsList &) [implicit]",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/CleanupMapSlice.cpp",
+  "line": 17,
+  "end": 17,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "CleanupMapSlice"
+ },
+ {
+  "fn": "determinismo::MapT::begin()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/CleanupMapSlice.cpp",
+  "line": 32,
+  "end": 32,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "CleanupMapSlice"
+ },
+ {
+  "fn": "determinismo::MapT::end()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/CleanupMapSlice.cpp",
+  "line": 33,
+  "end": 33,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "CleanupMapSlice"
+ },
+ {
+  "fn": "determinismo::MapT::erase(int)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/CleanupMapSlice.cpp",
+  "line": 34,
+  "end": 34,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "CleanupMapSlice"
+ },
+ {
+  "fn": "determinismo::cleanupMap(MapT *, void *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/CleanupMapSlice.cpp",
+  "line": 37,
+  "end": 64,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "CleanupMapSlice"
+ },
+ {
+  "fn": "determinismo::cleanupOne(void *, void *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/CleanupMapSlice.cpp",
+  "line": 66,
+  "end": 72,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "CleanupMapSlice"
+ }
+]

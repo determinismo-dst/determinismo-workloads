@@ -12,6 +12,7 @@ import Diff.SemaNull
 import Diff.Deferred
 import Diff.SectionProt
 import Diff.CtorPriority
+import Diff.Cleanup
 import Diff.JitCore
 import Diff.JitLink
 import Diff.JitLinkReal
@@ -782,6 +783,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_deferred_print_reads_destroyed
 #print axioms Diff.gen_section_prot_custom_text_rw
 #print axioms Diff.gen_ctor_priority_per_ptu
+#print axioms Diff.gen_cleanup_erases_failed_tu_key
 #print axioms Diff.gen_cleanup_function_erases
 #print axioms Diff.gen_cleanup_prior_keeps
 #print axioms Diff.gen_function_redef_loses

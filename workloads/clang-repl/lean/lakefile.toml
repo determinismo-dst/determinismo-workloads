@@ -47,6 +47,9 @@ name = "GenSemaNull"
 [[lean_lib]]
 name = "GenSectionProt"
 
+[[lean_lib]]
+name = "GenCleanup"
+
 
 [[lean_lib]]
 name = "GenJITCore"

@@ -949,6 +949,10 @@ Seen: `error: expected expression` for the failed extension, then
 Expected: the extension error, then `(int) 1` for `N::x`, then `(int) 1`. Control:
 `namespace N { int x = 1; } namespace N { int y = 2; } N::x N::y` → `(int) 1`, `(int) 2`,
 `(int) 1`.
+Model: `Diff.gen_cleanup_erases_failed_tu_key` runs the reduced generated `CleanUpPTU` lookup
+loop with a one-entry map: when the entry's only declaration belongs to the failed TU, `RemoveAll`
+holds and the key is erased; when it belongs to an earlier TU, the key survives.
+
 
 - [ ] **C63: internal-linkage functions and variables get a fresh copy per PTU**
   `f` has internal linkage, so the later PTUs emit their own copy instead of referring to the

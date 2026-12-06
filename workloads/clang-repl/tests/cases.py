@@ -1018,6 +1018,24 @@ CASES = [
         "expected": "`(int) 5`, then `(int) 1`",
     },
     {
+        "name": "file-scope-asm-symbols-missing",
+        "theorem": "ClangRepl.FileScopeAsm.file_asm_data_missing",
+        "doc": "A file-scope asm input is accepted without a diagnostic, but clang-repl never "
+               "emits it into the JIT, so the `_mydata` symbol it defines is missing: `mydata` "
+               "reports `Symbols not found: [ _mydata ]`. A file-scope asm function (`_myfn`) "
+               "fails the same way. A normal definition works, and asm inside a function or a "
+               "top-level statement block works. Native clang 23 emits the same file-scope asm "
+               "(data=7 fn=7).",
+        "args": ["-Xcc", "-xc", "-Xcc", "-std=c23"],
+        "lines": ['__asm__(".globl _mydata\\n.data\\n_mydata: .quad 7");',
+                  "extern long mydata;", "mydata", "1"],
+        "control": ["long mydata = 7;", "mydata", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] == ["(long) 7", "(int) 1"],
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(long) 7", "(int) 1"],
+        "expected": "`(long) 7`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

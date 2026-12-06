@@ -478,3 +478,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.TentativeDefinition.reads_differ
 #print axioms ClangRepl.TentativeDefinition.native_reads_five
 #print axioms ClangRepl.TentativeDefinition.definition_line_action
+#print axioms ClangRepl.FileScopeAsm.file_asm_data_missing
+#print axioms ClangRepl.FileScopeAsm.normal_data_ok
+#print axioms ClangRepl.FileScopeAsm.file_asm_fn_missing
+#print axioms ClangRepl.FileScopeAsm.file_asm_accepted
+#print axioms ClangRepl.FileScopeAsm.asm_differs
+#print axioms ClangRepl.FileScopeAsm.native_emits
+#print axioms ClangRepl.FileScopeAsm.asm_line_action

@@ -938,6 +938,23 @@ exit 0. Expected: `(int) 5`, then `(int) 1`. Control: `int x; int x = 5;` on one
 `(int) 5`, `(int) 1`. `int a[3]; int a[3] = {1,2,3}; a[0]` prints 0 instead of 1, and
 `struct S s; struct S s = {7}; s.v` prints 0 instead of 7.
 
+- [ ] **C65: file-scope asm is accepted but its symbols are never emitted**
+  The file-scope asm input is accepted without a diagnostic, but clang-repl never emits it into
+  the JIT, so the symbol it defines is missing. A data definition (`_mydata`) or a function
+  (`_myfn`) fails the same way; asm inside a function or a top-level statement block works.
+  Native clang 23 emits the same file-scope asm (`data=7 fn=7`).
+
+```
+__asm__(".globl _mydata\n.data\n_mydata: .quad 7");
+extern long mydata;
+mydata
+1
+```
+
+Seen: `JIT session error: Symbols not found: [ _mydata ]`, no value, exit 0. Expected:
+`(long) 7`, then `(int) 1`. Control: `long mydata = 7;` then `mydata` → `(long) 7`,
+`(int) 1`. A file-scope asm `_myfn` is likewise missing while a normal function works.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

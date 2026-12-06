@@ -104,6 +104,12 @@ def classNameOf (c : Value) : String :=
   | .sym s => s
   | _ => valueString c
 
+def isHostLoadName (s : String) : Bool :=
+  let last := (s.splitOn "$").getLastD s
+  let base := (last.splitOn "__").headD last
+  base == "load" || base == "load_file" || base == "load_string" ||
+  base == "load_reader" || base == "require"
+
 def methodArity (m : Value) : Nat := (asVec (jgetD m "reqParms")).length
 
 def methodVariadic (m : Value) : Bool :=
@@ -167,11 +173,117 @@ mutual
               | some (_, .str s) => s
               | _ => ""
             pure (.bool (instanceOfV cname x))
-        | _, _, _ => .error (Err.external s!"HostMethod {member}")
+        | "getResourceAsStream", _, [_] => pure .nil
+        | "applyTo", target, [argseq] => do
+            let xs ← Clj.seqList argseq
+            xApplyExpr target xs
+        | "seq", .jobj "java.lang.Class" _, [coll] => Clj.seqV coll
+        | "shiftLeft", .jobj "java.lang.Class" _, [.long a, .long b] =>
+            pure (.long (a * (2 ^ b.toNat)))
+        | "lt", .jobj "java.lang.Class" _, [a, b] => Clj.lt a b
+        | "gt", .jobj "java.lang.Class" _, [a, b] => Clj.gt a b
+        | "lte", .jobj "java.lang.Class" _, [a, b] => Clj.lte a b
+        | "gte", .jobj "java.lang.Class" _, [a, b] => Clj.gte a b
+        | "equiv", .jobj "java.lang.Class" _, [a, b] => Clj.equivV a b
+        | "cons", .jobj "java.lang.Class" _, [x, coll] => Clj.consV x coll
+        | "list", .jobj "java.lang.Class" _, xs => pure (.lst xs)
+        | "str", .jobj "java.lang.Class" _, xs =>
+            pure (.str (String.join (xs.map (fun x => valueString x))))
+        | "first", .jobj "java.lang.Class" _, [coll] => do
+            let xs ← Clj.seqList coll
+            pure (xs.headD Value.nil)
+        | "second", .jobj "java.lang.Class" _, [coll] => do
+            let xs ← Clj.seqList coll
+            pure (xs.getD 1 Value.nil)
+        | "next", .jobj "java.lang.Class" _, [coll] => do
+            let xs ← Clj.seqList coll
+            pure (match xs.drop 1 with | [] => Value.nil | ys => .lst ys)
+        | "more", .jobj "java.lang.Class" _, [coll] => do
+            let xs ← Clj.seqList coll
+            pure (.lst (xs.drop 1))
+        | "rest", .jobj "java.lang.Class" _, [coll] => do
+            let xs ← Clj.seqList coll
+            pure (match xs.drop 1 with | [] => .nil | ys => .lst ys)
+        | "nth", .jobj "java.lang.Class" _, [coll, .long n] =>
+            if n < 0 then .error (Err.bounds "nth")
+            else match coll with
+              | .vec xs => pure (xs.getD n.toNat Value.nil)
+              | .lst xs => pure (xs.getD n.toNat Value.nil)
+              | .jarray xs => pure (xs.getD n.toNat Value.nil)
+              | .nil => pure .nil
+              | _ => .error (Err.type "nth")
+        | "count", .jobj "java.lang.Class" _, [coll] => Clj.countV coll
+        | "assoc", .jobj "java.lang.Class" _, [coll, k, v] => Clj.assocV coll k v
+        | "get", .jobj "java.lang.Class" _, [coll, k] => Clj.getV coll k
+        | "find", .jobj "java.lang.Class" _, [m, k] => do
+            let v ← Clj.getV m k
+            match v with
+            | .nil => pure .nil
+            | v => pure (.jobj "clojure.lang.MapEntry" [("key", k), ("val", v)])
+        | "conj", .jobj "java.lang.Class" _, [coll, x] => Clj.conjV coll x
+        | "load", .jobj "java.lang.Class" _, [_] => pure .nil
+        | "seq", coll, [] => Clj.seqV coll
+        | "nth", coll, [.long n] =>
+            if n < 0 then .error (Err.bounds "nth")
+            else match coll with
+              | .vec xs => pure (xs.getD n.toNat Value.nil)
+              | .lst xs => pure (xs.getD n.toNat Value.nil)
+              | .jarray xs => pure (xs.getD n.toNat Value.nil)
+              | .nil => pure .nil
+              | _ => .error (Err.type "nth")
+        | "count", coll, [] => Clj.countV coll
+        | "size", coll, [] => Clj.countV coll
+        | "length", coll, [] => Clj.countV coll
+        | "startsWith", .str s, [.str p] => pure (.bool (s.startsWith p))
+        | "endsWith", .str s, [.str p] => pure (.bool (s.endsWith p))
+        | "contains", .str s, [.str p] => pure (.bool (s.contains p))
+        | "replace", .str s, [old, new] =>
+            pure (.str (s.replace (valueString old) (valueString new)))
+        | "replaceFirst", .str s, [old, new] =>
+            pure (.str (s.replace (valueString old) (valueString new)))
+        | "toLowerCase", .str s, [] => pure (.str (s.toLower))
+        | "toUpperCase", .str s, [] => pure (.str (s.toUpper))
+        | "trim", .str s, [] => pure (.str (s.trimAscii.toString))
+        | "toString", x, [] => pure (.str (valueString x))
+        | "substring", .str s, [.long a] =>
+            pure (.str (String.ofList ((s.toList).drop a.toNat)))
+        | "substring", .str s, [.long a, .long b] =>
+            pure (.str (String.ofList (((s.toList).drop a.toNat).take (b - a).toNat)))
+        | "chunkFirst", coll, [] => do
+            let xs ← Clj.seqList coll
+            pure (.vec (xs.take 32))
+        | "chunkRest", coll, [] => do
+            let xs ← Clj.seqList coll
+            pure (if xs.length <= 32 then .nil else .lst (xs.drop 32))
+        | "chunkNext", coll, [] => do
+            let xs ← Clj.seqList coll
+            pure (if xs.length <= 32 then .nil else .lst (xs.drop 32))
+        | "chunkMore", coll, [] => do
+            let xs ← Clj.seqList coll
+            pure (if xs.length <= 32 then .nil else .lst (xs.drop 32))
+        | _, _, _ => .error (Err.external s!"HostMethod {member} target {argString (classOfV target)} argc {args.length}")
     | "clj.lean.HostMember" => do
         let target ← xEvalHostTarget (jgetD e "target") env
         let member := valueString (symbolField (jgetD e "member") "name")
         match member, target with
+        | "getName", target =>
+            match target with
+            | .jobj "java.lang.Class" fs =>
+                let n := match fs.find? (fun (k, _) => k == "name") with
+                  | some (_, .str s) => s
+                  | _ => ""
+                pure (.str n)
+            | .jobj _ fs =>
+                let n := match fs.find? (fun (k, _) => k == "name") with
+                  | some (_, .str s) => s
+                  | _ => ""
+                pure (.str n)
+            | _ => pure (.str "")
+        | "deref", .jobj "clojure.lang.Var" _ =>
+            match jgetD target "root" with
+            | .jobj "clojure.lang.Var.Unbound" _ => .error (Err.external "deref unbound Var")
+            | v => pure v
+        | "close", _ => pure .nil
         | "hasRoot", .jobj "clojure.lang.Var" _ =>
             match jgetD target "root" with
             | .jobj "clojure.lang.Var.Unbound" _ => pure (.bool false)
@@ -183,6 +295,26 @@ mutual
         let mn := valueString (jgetD e "methodName")
         match cn, mn, args with
         | "clojure.lang.RT", "assoc", [coll, k, v] => Clj.assocV coll k v
+        | "clojure.lang.RT", "conj", [coll, x] => Clj.conjV coll x
+        | "clojure.lang.RT", "seq", [coll] => Clj.seqV coll
+        | "clojure.lang.RT", "first", [coll] => do
+            let xs ← Clj.seqList coll
+            pure (xs.headD Value.nil)
+        | "clojure.lang.RT", "next", [coll] => do
+            let xs ← Clj.seqList coll
+            pure (match xs.drop 1 with | [] => Value.nil | ys => .lst ys)
+        | "clojure.lang.RT", "nth", [coll, .long n] =>
+            if n < 0 then .error (Err.bounds "nth")
+            else match coll with
+              | .vec xs => pure (xs.getD n.toNat Value.nil)
+              | .lst xs => pure (xs.getD n.toNat Value.nil)
+              | .jarray xs => pure (xs.getD n.toNat Value.nil)
+              | .nil => pure .nil
+              | _ => .error (Err.type "nth")
+        | "clojure.lang.RT", "count", [coll] => Clj.countV coll
+        | "clojure.lang.RT", "get", [coll, k] => Clj.getV coll k
+        | "clojure.lang.RT", "meta", [x] => pure (jgetD x "_meta")
+        | "clojure.lang.RT", "load", [_] => pure .nil
         | "clojure.lang.RT", "find", [m, k] => do
             let v ← Clj.getV m k
             match v with
@@ -245,7 +377,7 @@ mutual
         xApplyExpr f argv
     | "clojure.lang.Compiler.FnExpr" =>
         pure (.jobj "clj.lean.FnExprClosure" [("expr", e), ("env", lxEnvToValue env)])
-    | _ => .error (Err.external s!"xEvalExpr: {cls} :: {((repr e).pretty.take 120).toString}")
+    | _ => .error (Err.external s!"xEvalExpr: {cls}")
 
   partial def xEvalBody (xs : List Value) (env : LocalEnv) : Run Value :=
     match xs with
@@ -298,6 +430,8 @@ mutual
           | _ => pure exp
     | .jobj "clj.lean.FnExprClosure" fs =>
         let fexpr := jgetD f "expr"
+        if isHostLoadName (valueString (jgetD fexpr "name")) then pure .nil
+        else
         let env := lxEnvFromValue (jgetD f "env")
         let methods := asVec (jgetD fexpr "methods")
         match selectMethod methods args.length with
@@ -393,6 +527,12 @@ mutual
           | _ => pure exp
     | .jobj "clj.lean.FnExprClosure" _ =>
         let fexpr := jgetD f "expr"
+        if isHostLoadName (valueString (jgetD fexpr "name")) then
+          let st ← get
+          let paths := args.filterMap (fun | .str s => some s | _ => none)
+          set { st with loadedResources := st.loadedResources ++ paths }
+          pure .nil
+        else
         let cenv := lxEnvFromValue (jgetD f "env")
         let methods := asVec (jgetD fexpr "methods")
         match selectMethod methods args.length with
@@ -448,6 +588,9 @@ mutual
         let newRoot ← xEvalTopApply f (jgetD target "root" :: extra)
         let _ ← ARun.bindRoot target newRoot
         pure newRoot
+    | "applyTo", _, [argseq] => do
+        let xs ← StateT.lift (Clj.seqList argseq)
+        xEvalTopApply target xs
     | _, _, _ => ARun.liftRun (xEvalExpr e env)
 
   partial def xEvalTopBindArgs (env : LocalEnv) (params vs : List Value) : ARun LocalEnv :=
@@ -460,15 +603,15 @@ mutual
   partial def xEvalTopInvoke (e : Value) (env : LocalEnv) : ARun Value := do
     let st ← get
     match StateT.run (xEvalTopEnv (jgetD e "fexpr") env) st with
-    | .error err => .error (Err.external s!"fexpr {argString (classOfV (jgetD e "fexpr"))}: {repr err}")
+    | .error err => .error (Err.external s!"fexpr {argString (classOfV (jgetD e "fexpr"))}: {Err.brief err}")
     | .ok (f, st1) =>
         match StateT.run ((asVec (jgetD e "args")).mapM (fun a => xEvalTopEnv a env)) st1 with
-        | .error err => .error (Err.external s!"arg: {repr err}")
+        | .error err => .error (Err.external s!"arg: {Err.brief err}")
         | .ok (args, st2) =>
             match StateT.run (xEvalTopApply f args) st2 with
             | .ok (v, st3) => set st3; pure v
             | .error err =>
-                .error (Err.external s!"invoke {argString (classOfV f)} argc {args.length} env {env.map Prod.fst}: {repr err}")
+                .error (Err.external s!"invoke {argString (classOfV f)} argc {args.length} env {env.map Prod.fst}: {Err.brief err}")
 
   partial def xEvalTopBody (xs : List Value) (env : LocalEnv) : ARun Value :=
     match xs with

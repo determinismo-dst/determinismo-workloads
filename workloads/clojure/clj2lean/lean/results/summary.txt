@@ -69,7 +69,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:834:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:835:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -77,7 +77,7 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ⚠ [12/58] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:299:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:431:37: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
@@ -167,156 +167,7 @@ info: Clj/SemanticProofs.lean:500:0: 'Clj.parseHex_10' depends on axioms: [prope
 info: Clj/SemanticProofs.lean:501:0: 'Clj.parseHex_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/SemanticProofs.lean:502:0: 'Clj.charValue_newline' does not depend on any axioms
 info: Clj/SemanticProofs.lean:503:0: 'Clj.parseRatio_sign_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [20/58] Replayed Clj.Bytecode
-warning: Clj/Bytecode.lean:125:26: Variable name `calls` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _calls
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [22/58] Replayed Clj.Classfile
-warning: Clj/Classfile.lean:115:13: Variable name `longC` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _longC
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-ℹ [24/58] Replayed Clj.BytecodeProofs
-info: Clj/BytecodeProofs.lean:104:0: 'Clj.typeDescriptor_void' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:105:0: 'Clj.typeDescriptor_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:106:0: 'Clj.methodDescriptor_reifyInvoke' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:107:0: 'Clj.methodDescriptor_deftypeValAt' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:108:0: 'Clj.methodDescOf_methodValue' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:115:0: 'Clj.asmClassBytes_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:124:0: 'Clj.reifyCallsClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:125:0: 'Clj.deftypeNilClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:139:0: 'Clj.litOfExpr_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:140:0: 'Clj.litOfExpr_number' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:141:0: 'Clj.litOfExpr_string' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:142:0: 'Clj.classBytes_nil_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:143:0: 'Clj.classBytes_long_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:144:0: 'Clj.cpLong_big_high_word' does not depend on any axioms
-info: Clj/BytecodeProofs.lean:145:0: 'Clj.cpLong_42' does not depend on any axioms
-info: Clj/BytecodeProofs.lean:146:0: 'Clj.utf8Bytes_ascii' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:147:0: 'Clj.utf8Bytes_nul_modified' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:148:0: 'Clj.utf8Bytes_emoji_cesu8' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:149:0: 'Clj.constFnClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:150:0: 'Clj.objExprClassBytesFromCalls_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:151:0: 'Clj.objExprClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:152:0: 'Clj.objExprClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:153:0: 'Clj.fnMethodClassBytesNamed_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:154:0: 'Clj.codeFromAsmCalls_nilBody' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:155:0: 'Clj.fnMethodClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:156:0: 'Clj.fnIdentityInvokeCode_exact' does not depend on any axioms
-info: Clj/BytecodeProofs.lean:157:0: 'Clj.fnIdentityClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:158:0: 'Clj.fnIdentityClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:159:0: 'Clj.cpUtf8_hi_header' depends on axioms: [propext, Classical.choice, Quot.sound]
-ℹ [26/58] Replayed Clj.AtomicProofs
-info: Clj/AtomicProofs.lean:63:0: 'Clj.bindRoot_root' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/AtomicProofs.lean:64:0: 'Clj.markMacroVar_macro' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/AtomicProofs.lean:65:0: 'Clj.markMacroVar_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/AtomicProofs.lean:66:0: 'Clj.atomicSet_get' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/AtomicProofs.lean:67:0: 'Clj.atomicCompareAndSet_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/AtomicProofs.lean:68:0: 'Clj.atomicCompareAndSet_mismatch' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [28/58] Replayed Clj.ReaderIO
-warning: Clj/ReaderIO.lean:47:35: Variable name `c` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _c
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-ℹ [30/58] Replayed Clj.RuntimeProofs
-info: Clj/RuntimeProofs.lean:225:0: 'Clj.countV_emoji_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:226:0: 'Clj.countV_ascii_three' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:227:0: 'Clj.firstV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:228:0: 'Clj.restV_string_characters' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:229:0: 'Clj.nthV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:230:0: 'Clj.getV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:231:0: 'Clj.getV_string_out_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:232:0: 'Clj.stringCharAt_utf16_low_surrogate' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:233:0: 'Clj.getV_vector_index' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:234:0: 'Clj.assocV_vector_set' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:235:0: 'Clj.assocV_vector_append' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:236:0: 'Clj.getV_list_returns_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:237:0: 'Clj.conjV_list_prepends' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:238:0: 'Clj.restV_list_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:239:0: 'Clj.conjV_map_vector_inserts' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:240:0: 'Clj.conjV_map_entry_inserts' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:241:0: 'Clj.conjV_map_replaces' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:242:0: 'Clj.assocV_map_replaces' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:243:0: 'Clj.keysV_empty_is_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:244:0: 'Clj.countV_map_entry_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:245:0: 'Clj.equiv_symbol_sym_jobj' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:246:0: 'Clj.equiv_map_entry_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:247:0: 'Clj.getV_map_entry_first' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:248:0: 'Clj.countV_pam_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:249:0: 'Clj.getV_pam_a' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:250:0: 'Clj.containsV_pam_b' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:251:0: 'Clj.keysV_pam' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:252:0: 'Clj.assocV_pam_adds' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:253:0: 'Clj.dissocV_pam_removes' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:254:0: 'Clj.equiv_pam_map' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:255:0: 'Clj.popBindings_pushBindings' depends on axioms: [propext]
-info: Clj/RuntimeProofs.lean:256:0: 'Clj.world_push_bindings_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:258:0: 'Clj.nextV_string_characters' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:259:0: 'Clj.secondV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:260:0: 'Clj.nthV_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:261:0: 'Clj.nthOrV_nil_default' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:262:0: 'Clj.seqV_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:263:0: 'Clj.seqV_list' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:264:0: 'Clj.countV_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:266:0: 'Clj.hashV_long' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:267:0: 'Clj.hashV_string' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:268:0: 'Clj.hashV_keyword' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:269:0: 'Clj.hashV_symbol' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:270:0: 'Clj.hashV_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:271:0: 'Clj.hashV_list' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:272:0: 'Clj.hashV_map' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:273:0: 'Clj.hashV_set' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:274:0: 'Clj.hashV_double' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:276:0: 'Clj.firstV_map_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:277:0: 'Clj.firstV_map_singleton_mapEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [32/58] Replayed Clj.DynamicClassLoader
-warning: Clj/DynamicClassLoader.lean:34:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
-
-Hint: Replace the deprecated name:
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-warning: Clj/DynamicClassLoader.lean:45:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
-
-Hint: Replace the deprecated name:
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-warning: Clj/DynamicClassLoader.lean:63:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
-
-Hint: Replace the deprecated name:
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-info: Clj/DynamicClassLoader.lean:67:0: 'Clj.findClass?_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [34/58] Built Clj.ConcurrentProofs (319ms)
-warning: Clj/ConcurrentProofs.lean:52:35: This simp argument is unused:
-  h
-
-Hint: Omit it from the simp argument list.
-  [apply] simp [pushThread, updateFun, hx]
-
-Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-info: Clj/ConcurrentProofs.lean:118:0: 'Clj.pushThread_other' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:119:0: 'Clj.popThread_pushThread_same' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:120:0: 'Clj.pushThread_commute' depends on axioms: [propext, Quot.sound]
-info: Clj/ConcurrentProofs.lean:121:0: 'Clj.pushThread_roots' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:122:0: 'Clj.killThread_roots' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:123:0: 'Clj.killThread_other' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:124:0: 'Clj.killThread_drops_bindings' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:125:0: 'Clj.varGet_pushThread_same' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/ConcurrentProofs.lean:126:0: 'Clj.varGet_pushThread_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/ConcurrentProofs.lean:127:0: 'Clj.varGet_killThread_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/ConcurrentProofs.lean:128:0: 'Clj.readFault_fault_unchanged' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:129:0: 'Clj.readFault_fault_no_char' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:130:0: 'Clj.readFault_success_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/ConcurrentProofs.lean:131:0: 'Clj.readFault_fault_pos' depends on axioms: [propext]
-ℹ [36/58] Built Clj.RealWorldProofs (1.0s)
+ℹ [20/58] Replayed Clj.RealWorldProofs
 info: Clj/RealWorldProofs.lean:577:0: 'Clj.utf16Units_emoji' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:578:0: 'Clj.utf16Units_ascii_ab' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:579:0: 'Clj.countV_str_utf16' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -434,16 +285,160 @@ info: Clj/RealWorldProofs.lean:690:0: 'Clj.sortParams_idempotent' depends on axi
 info: Clj/RealWorldProofs.lean:691:0: 'Clj.sortParams_length' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:692:0: 'Clj.sortParams_two_equal_idx' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:693:0: 'Clj.parseHex_ofList_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [38/58] Built Clj (194ms)
-✔ [41/58] Built JavaGen (305ms)
-✔ [43/58] Built MapGen (341ms)
-✔ [45/58] Built UtilGen (314ms)
-✔ [47/58] Built ListGen (394ms)
-✔ [49/58] Built VectorGen (497ms)
-✔ [51/58] Built SymbolGen (282ms)
-✔ [53/58] Built VarGen (284ms)
-✔ [55/58] Built CompilerAnalyzeGen (22s)
-ℹ [57/58] Built Clj.ClojureProofs (6.8s)
+⚠ [22/58] Replayed Clj.Bytecode
+warning: Clj/Bytecode.lean:125:26: Variable name `calls` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _calls
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [24/58] Replayed Clj.Classfile
+warning: Clj/Classfile.lean:115:13: Variable name `longC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _longC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ℹ [26/58] Replayed Clj.BytecodeProofs
+info: Clj/BytecodeProofs.lean:104:0: 'Clj.typeDescriptor_void' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:105:0: 'Clj.typeDescriptor_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:106:0: 'Clj.methodDescriptor_reifyInvoke' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:107:0: 'Clj.methodDescriptor_deftypeValAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:108:0: 'Clj.methodDescOf_methodValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:115:0: 'Clj.asmClassBytes_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:124:0: 'Clj.reifyCallsClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:125:0: 'Clj.deftypeNilClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:139:0: 'Clj.litOfExpr_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:140:0: 'Clj.litOfExpr_number' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:141:0: 'Clj.litOfExpr_string' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:142:0: 'Clj.classBytes_nil_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:143:0: 'Clj.classBytes_long_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:144:0: 'Clj.cpLong_big_high_word' does not depend on any axioms
+info: Clj/BytecodeProofs.lean:145:0: 'Clj.cpLong_42' does not depend on any axioms
+info: Clj/BytecodeProofs.lean:146:0: 'Clj.utf8Bytes_ascii' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:147:0: 'Clj.utf8Bytes_nul_modified' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:148:0: 'Clj.utf8Bytes_emoji_cesu8' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:149:0: 'Clj.constFnClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:150:0: 'Clj.objExprClassBytesFromCalls_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:151:0: 'Clj.objExprClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:152:0: 'Clj.objExprClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:153:0: 'Clj.fnMethodClassBytesNamed_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:154:0: 'Clj.codeFromAsmCalls_nilBody' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:155:0: 'Clj.fnMethodClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:156:0: 'Clj.fnIdentityInvokeCode_exact' does not depend on any axioms
+info: Clj/BytecodeProofs.lean:157:0: 'Clj.fnIdentityClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:158:0: 'Clj.fnIdentityClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:159:0: 'Clj.cpUtf8_hi_header' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [28/58] Replayed Clj.AtomicProofs
+info: Clj/AtomicProofs.lean:63:0: 'Clj.bindRoot_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/AtomicProofs.lean:64:0: 'Clj.markMacroVar_macro' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/AtomicProofs.lean:65:0: 'Clj.markMacroVar_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/AtomicProofs.lean:66:0: 'Clj.atomicSet_get' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/AtomicProofs.lean:67:0: 'Clj.atomicCompareAndSet_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/AtomicProofs.lean:68:0: 'Clj.atomicCompareAndSet_mismatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [30/58] Replayed Clj.ReaderIO
+warning: Clj/ReaderIO.lean:47:35: Variable name `c` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _c
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ℹ [32/58] Replayed Clj.RuntimeProofs
+info: Clj/RuntimeProofs.lean:225:0: 'Clj.countV_emoji_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:226:0: 'Clj.countV_ascii_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:227:0: 'Clj.firstV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:228:0: 'Clj.restV_string_characters' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:229:0: 'Clj.nthV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:230:0: 'Clj.getV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:231:0: 'Clj.getV_string_out_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:232:0: 'Clj.stringCharAt_utf16_low_surrogate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:233:0: 'Clj.getV_vector_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:234:0: 'Clj.assocV_vector_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:235:0: 'Clj.assocV_vector_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:236:0: 'Clj.getV_list_returns_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:237:0: 'Clj.conjV_list_prepends' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:238:0: 'Clj.restV_list_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:239:0: 'Clj.conjV_map_vector_inserts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:240:0: 'Clj.conjV_map_entry_inserts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:241:0: 'Clj.conjV_map_replaces' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:242:0: 'Clj.assocV_map_replaces' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:243:0: 'Clj.keysV_empty_is_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:244:0: 'Clj.countV_map_entry_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:245:0: 'Clj.equiv_symbol_sym_jobj' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:246:0: 'Clj.equiv_map_entry_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:247:0: 'Clj.getV_map_entry_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:248:0: 'Clj.countV_pam_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:249:0: 'Clj.getV_pam_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:250:0: 'Clj.containsV_pam_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:251:0: 'Clj.keysV_pam' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:252:0: 'Clj.assocV_pam_adds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:253:0: 'Clj.dissocV_pam_removes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:254:0: 'Clj.equiv_pam_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:255:0: 'Clj.popBindings_pushBindings' depends on axioms: [propext]
+info: Clj/RuntimeProofs.lean:256:0: 'Clj.world_push_bindings_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:258:0: 'Clj.nextV_string_characters' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:259:0: 'Clj.secondV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:260:0: 'Clj.nthV_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:261:0: 'Clj.nthOrV_nil_default' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:262:0: 'Clj.seqV_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:263:0: 'Clj.seqV_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:264:0: 'Clj.countV_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:266:0: 'Clj.hashV_long' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:267:0: 'Clj.hashV_string' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:268:0: 'Clj.hashV_keyword' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:269:0: 'Clj.hashV_symbol' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:270:0: 'Clj.hashV_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:271:0: 'Clj.hashV_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:272:0: 'Clj.hashV_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:273:0: 'Clj.hashV_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:274:0: 'Clj.hashV_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:276:0: 'Clj.firstV_map_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:277:0: 'Clj.firstV_map_singleton_mapEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [34/58] Replayed Clj.ConcurrentProofs
+warning: Clj/ConcurrentProofs.lean:52:35: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pushThread, updateFun, hx]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Clj/ConcurrentProofs.lean:118:0: 'Clj.pushThread_other' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:119:0: 'Clj.popThread_pushThread_same' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:120:0: 'Clj.pushThread_commute' depends on axioms: [propext, Quot.sound]
+info: Clj/ConcurrentProofs.lean:121:0: 'Clj.pushThread_roots' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:122:0: 'Clj.killThread_roots' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:123:0: 'Clj.killThread_other' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:124:0: 'Clj.killThread_drops_bindings' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:125:0: 'Clj.varGet_pushThread_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/ConcurrentProofs.lean:126:0: 'Clj.varGet_pushThread_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/ConcurrentProofs.lean:127:0: 'Clj.varGet_killThread_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/ConcurrentProofs.lean:128:0: 'Clj.readFault_fault_unchanged' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:129:0: 'Clj.readFault_fault_no_char' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:130:0: 'Clj.readFault_success_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/ConcurrentProofs.lean:131:0: 'Clj.readFault_fault_pos' depends on axioms: [propext]
+⚠ [36/58] Replayed Clj.DynamicClassLoader
+warning: Clj/DynamicClassLoader.lean:34:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Clj/DynamicClassLoader.lean:45:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Clj/DynamicClassLoader.lean:63:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+info: Clj/DynamicClassLoader.lean:67:0: 'Clj.findClass?_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [49/58] Built JavaGen (254ms)
+✔ [51/58] Built MapGen (286ms)
+✔ [53/58] Built ListGen (336ms)
+✔ [55/58] Built VectorGen (433ms)
+ℹ [57/58] Built Clj.ClojureProofs (362ms)
 info: Clj/ClojureProofs.lean:223:0: 'Clj.newInstanceMethod_msig_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:224:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:225:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -548,7 +543,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:834:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:835:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -556,7 +551,7 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ⚠ [12/143] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:299:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:431:37: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
@@ -913,35 +908,36 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [83/143] Built GenTotal (711ms)
-✔ [86/143] Built MainJava (660ms)
-✔ [89/143] Built MainUtil (672ms)
-✔ [92/143] Built MainSymbol (670ms)
-✔ [95/143] Built KeywordGen (721ms)
-✔ [98/143] Built MainList (664ms)
-✔ [101/143] Built MainMap (647ms)
-✔ [104/143] Built MainVector (678ms)
-✔ [107/143] Built MainVar (636ms)
-✔ [110/143] Built MainWorld (657ms)
-✔ [113/143] Built ReaderMacrosGen (748ms)
-✔ [116/143] Built MainTotal (232ms)
-✔ [119/143] Built GenSet (923ms)
-✔ [122/143] Built MainKeyword (227ms)
-✔ [125/143] Built Clj.SemanticProofs:c.o (1.0s)
-✔ [126/143] Built MainReaderMacros (211ms)
-✔ [129/143] Built MainSet (251ms)
-✔ [132/143] Built «total-model»:exe (708ms)
-✔ [133/143] Built «set-model»:exe (551ms)
-✔ [134/143] Built «java-model»:exe (702ms)
-✔ [135/143] Built «util-model»:exe (700ms)
-✔ [136/143] Built «symbol-model»:exe (704ms)
-✔ [137/143] Built «keyword-model»:exe (706ms)
-✔ [138/143] Built «list-model»:exe (704ms)
-✔ [139/143] Built «map-model»:exe (700ms)
-✔ [140/143] Built «vector-model»:exe (705ms)
-✔ [141/143] Built «var-model»:exe (700ms)
-✔ [142/143] Built «world-model»:exe (700ms)
-✔ [143/143] Built «reader-macros-model»:exe (701ms)
+✔ [80/143] Built MainJava (547ms)
+✔ [83/143] Built MainUtil (547ms)
+✔ [86/143] Built MainSymbol (556ms)
+✔ [89/143] Built KeywordGen (612ms)
+✔ [92/143] Built MainList (555ms)
+✔ [95/143] Built MainMap (549ms)
+✔ [98/143] Built MainVector (569ms)
+✔ [101/143] Built MainVar (545ms)
+✔ [104/143] Built MainWorld (570ms)
+✔ [107/143] Built MainReader (539ms)
+✔ [110/143] Built GenTotal (642ms)
+✔ [113/143] Built «java-model»:exe (134ms)
+✔ [114/143] Built «util-model»:exe (131ms)
+✔ [115/143] Built «symbol-model»:exe (134ms)
+✔ [116/143] Built «list-model»:exe (134ms)
+✔ [117/143] Built «map-model»:exe (132ms)
+✔ [118/143] Built «vector-model»:exe (127ms)
+✔ [119/143] Built «var-model»:exe (152ms)
+✔ [120/143] Built «world-model»:exe (124ms)
+✔ [121/143] Built «reader-model»:exe (145ms)
+✔ [122/143] Built ReaderMacrosGen (713ms)
+✔ [125/143] Built MainKeyword (211ms)
+✔ [128/143] Built MainTotal (212ms)
+✔ [131/143] Built GenSet (882ms)
+✔ [134/143] Built «keyword-model»:exe (104ms)
+✔ [135/143] Built MainReaderMacros (192ms)
+✔ [138/143] Built «total-model»:exe (99ms)
+✔ [139/143] Built «reader-macros-model»:exe (100ms)
+✔ [140/143] Built MainSet (224ms)
+✔ [143/143] Built «set-model»:exe (97ms)
 Build completed successfully (143 jobs).
 ℹ [6/57] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1014,7 +1010,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:834:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:835:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -1022,7 +1018,7 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ⚠ [12/57] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:299:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:431:37: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
@@ -1413,166 +1409,123 @@ info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (57 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmp5_zx6a7x/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmp3s6nm1qo/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 core-analyze: 736/736 forms analyzed, 0 failed (of 736)
-core-eval: analyzed 735/735, evaluated 693/735, failed 42 (of 736, start 1)
-  first: 3 list [clojure.lang.Compiler.DefExpr]: eval: Clj.Err.external "HostMember creator"
+core-eval: analyzed 735/735, evaluated 702/735, failed 33 (of 736, start 1)
+core-eval: host load boundary [core_proxy, core_print, genclass, core_deftype, core/protocols, gvec, uuid]
+  first: 3 list [clojure.lang.Compiler.DefExpr]: eval: external HostMember creator
   first: 345 Clj.Value.lst
   [Clj.Value.sym "let*",
-   Clj.Value.vec [Clj.Value.sym "v__6018_ [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 0 env []: Clj.Err.external\n  \"arg: Clj.Err.external \\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2]: Clj.Err.external \\\\\\\"HostMember deref\\\\\\\"\\\"\""
+   Clj.Value.vec [Clj.Value.sym "v__6018_ [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external xEvalExpr: clojure.lang.Compiler.NewExpr
   first: 346 Clj.Value.lst
   [Clj.Value.sym "let*",
-   Clj.Value.vec [Clj.Value.sym "v__6018_ [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 0 env []: Clj.Err.external\n  \"arg: Clj.Err.external \\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2]: Clj.Err.external \\\\\\\"HostMember deref\\\\\\\"\\\"\""
-  first: 349 system-newline [clojure.lang.Compiler.DefExpr]: eval: Clj.Err.external "StaticMethodExpr System/getProperty"
+   Clj.Value.vec [Clj.Value.sym "v__6018_ [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external xEvalExpr: clojure.lang.Compiler.NewExpr
+  first: 349 system-newline [clojure.lang.Compiler.DefExpr]: eval: external StaticMethodExpr System/getProperty
   first: 587 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 588 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 589 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 590 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 591 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 592 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 593 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 594 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 595 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 596 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 597 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 598 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 599 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 600 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 601 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 602 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 603 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 604 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
-  first: 611 max-switch-table-size [clojure.lang.Compiler.DefExpr]: eval: Clj.Err.external "invoke clj.lean.FnExprClosure argc 2 env []: Clj.Err.external \"HostMember shiftLeft\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 619 Clj.Value.lst
   [Clj.Value.sym "alter-meta!",
-   Clj.Value.lst [Clj.Value.sym "f [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "arg: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 1 env []: Clj.Err.external \\\"StaticMethodExpr clojure.lang.Namespace/find\\\"\""
-  first: 620 Clj.Value.lst [Clj.Value.sym "load", Clj.Value.str "core_proxy"] [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external "invoke clj.lean.FnExprClosure argc 1 env []: Clj.Err.external \"HostMethod seq\""
-  first: 621 Clj.Value.lst [Clj.Value.sym "load", Clj.Value.str "core_print"] [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external "invoke clj.lean.FnExprClosure argc 1 env []: Clj.Err.external \"HostMethod seq\""
-  first: 622 Clj.Value.lst [Clj.Value.sym "load", Clj.Value.str "genclass"] [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external "invoke clj.lean.FnExprClosure argc 1 env []: Clj.Err.external \"HostMethod seq\""
-  first: 623 Clj.Value.lst [Clj.Value.sym "load", Clj.Value.str "core_deftype"] [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external "invoke clj.lean.FnExprClosure argc 1 env []: Clj.Err.external \"HostMethod seq\""
-  first: 624 Clj.Value.lst [Clj.Value.sym "load", Clj.Value.str "core/protocols"] [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external "invoke clj.lean.FnExprClosure argc 1 env []: Clj.Err.external \"HostMethod seq\""
-  first: 625 Clj.Value.lst [Clj.Value.sym "load", Clj.Value.str "gvec"] [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external "invoke clj.lean.FnExprClosure argc 1 env []: Clj.Err.external \"HostMethod seq\""
+   Clj.Value.lst [Clj.Value.sym "f [clojure.lang.Compiler.InvokeExpr]: eval: external arg: external invoke clj.lean.FnExprClosure argc 1 env []: external StaticMethodExpr clojure.lang.Namespace/find
   first: 631 Clj.Value.lst
   [Clj.Value.sym "try",
-   Clj.Value.lst [Clj.Value.sym "java.lang [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 0 env []: Clj.Err.external \"StaticMethodExpr java.lang.Class/forName\""
+   Clj.Value.lst [Clj.Value.sym "java.lang [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external StaticMethodExpr java.lang.Class/forName
   first: 632 Clj.Value.lst
   [Clj.Value.sym "do",
    Clj.Value.lst
-     [Clj.Value.sym "let*" [clojure.lang.Compiler.BodyExpr]: eval: Clj.Err.external "invoke clojure.lang.Var argc 2 env []: Clj.Err.external \"apply on Var without expansion or root\""
+     [Clj.Value.sym "let*" [clojure.lang.Compiler.BodyExpr]: eval: external invoke clojure.lang.Var argc 2 env []: external apply on Var without expansion or root
   first: 633 Clj.Value.lst
   [Clj.Value.sym "do",
    Clj.Value.lst
-     [Clj.Value.sym "cloju [clojure.lang.Compiler.BodyExpr]: eval: Clj.Err.external "invoke nil argc 3 env []: Clj.Err.external \"apply on unmodeled function\""
+     [Clj.Value.sym "cloju [clojure.lang.Compiler.BodyExpr]: eval: external invoke nil argc 3 env []: external apply on unmodeled function
   first: 636 Clj.Value.lst
   [Clj.Value.sym "do",
    Clj.Value.lst
-     [Clj.Value.sym "cloju [clojure.lang.Compiler.BodyExpr]: eval: Clj.Err.external "invoke nil argc 3 env []: Clj.Err.external \"apply on unmodeled function\""
-  first: 637 Clj.Value.lst [Clj.Value.sym "load", Clj.Value.str "uuid"] [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external "invoke clj.lean.FnExprClosure argc 1 env []: Clj.Err.external \"HostMethod seq\""
+     [Clj.Value.sym "cloju [clojure.lang.Compiler.BodyExpr]: eval: external invoke nil argc 3 env []: external apply on unmodeled function
   first: 642 Clj.Value.lst
   [Clj.Value.sym "do",
    Clj.Value.lst
-     [Clj.Value.sym "cloju [clojure.lang.Compiler.BodyExpr]: eval: Clj.Err.external
-  "arg: Clj.Err.external\n  \"xEvalExpr: clojure.lang.Compiler.QualifiedMethodExpr :: Clj.Value.jobj\\n  \\\"clojure.lang.Compiler.QualifiedMethodExpr\\\"\\n  [(\\\"c\\\", Clj.Value.jobj \\\"java.lang.Class\\\" [(\\\"name\\\", Clj.Val\""
-  first: 653 Clj.Value.lst
-  [Clj.Value.sym "require",
-   Clj.Value.lst
-     [Clj.Value.sym " [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 1 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 3 env [1]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 2 env [1, 2, 3]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod cons\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+     [Clj.Value.sym "cloju [clojure.lang.Compiler.BodyExpr]: eval: external arg: external xEvalExpr: clojure.lang.Compiler.QualifiedMethodExpr
   first: 664 Clj.Value.lst
   [Clj.Value.sym "let*",
    Clj.Value.vec
-     [Clj.Value.sym "pro [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external "invoke clj.lean.FnExprClosure argc 0 env []: Clj.Err.external \"HostMember getResourceAsStream\""
+     [Clj.Value.sym "pro [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 0 env [1]: external xEvalExpr: clojure.lang.Compiler.NewExpr
   first: 665 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
-   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
+   Clj.Value.lst [Clj [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
   first: 702 Clj.Value.lst
   [Clj.Value.sym ".",
    Clj.Value.sym "print-method",
-   Clj.Valu [clj.lean.HostMember]: eval: Clj.Err.external "HostMember addMethod"
-  first: 709 default-data-readers [clojure.lang.Compiler.DefExpr]: eval: Clj.Err.external
-  "arg: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 0 env []: Clj.Err.external \\\"StaticMethodExpr java.lang.Class/forName\\\"\""
+   Clj.Valu [clj.lean.HostMember]: eval: external HostMember addMethod
+  first: 709 default-data-readers [clojure.lang.Compiler.DefExpr]: eval: external arg: external invoke clj.lean.FnExprClosure argc 0 env []: external StaticMethodExpr java.lang.Class/forName
   first: 716 Clj.Value.lst
   [Clj.Value.sym "try",
-   Clj.Value.lst [Clj.Value.sym "load-data [clojure.lang.Compiler.InvokeExpr]: eval: Clj.Err.external "invoke clj.lean.FnExprClosure argc 0 env []: Clj.Err.external \"HostMethod alterRoot\""
-  19x Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 3 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 3 env [1, 2]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2, 3]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod seq\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
-  7x Clj.Err.external "invoke clj.lean.FnExprClosure argc 1 env []: Clj.Err.external \"HostMethod seq\""
-  2x Clj.Err.external "invoke nil argc 3 env []: Clj.Err.external \"apply on unmodeled function\""
-  2x Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 0 env []: Clj.Err.external\n  \"arg: Clj.Err.external \\\"invoke clj.lean.FnExprClosure argc 1 env [1, 2]: Clj.Err.external \\\\\\\"HostMember deref\\\\\\\"\\\"\""
-  1x Clj.Err.external "invoke clj.lean.FnExprClosure argc 0 env []: Clj.Err.external \"HostMethod alterRoot\""
-  1x Clj.Err.external
-  "arg: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 0 env []: Clj.Err.external \\\"StaticMethodExpr java.lang.Class/forName\\\"\""
-  1x Clj.Err.external "HostMember addMethod"
-  1x Clj.Err.external "invoke clj.lean.FnExprClosure argc 0 env []: Clj.Err.external \"HostMember getResourceAsStream\""
-  1x Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 1 env []: Clj.Err.external\n  \"invoke clj.lean.FnExprClosure argc 3 env [1]: Clj.Err.external\\n  \\\"invoke clj.lean.FnExprClosure argc 2 env [1, 2, 3]: Clj.Err.external \\\\\\\"invoke clj.lean.FnExprClosure argc 2 env [1, 2]: Clj.Err.external \\\\\\\\\\\\\\\"HostMethod cons\\\\\\\\\\\\\\\"\\\\\\\"\\\"\""
-  1x Clj.Err.external
-  "arg: Clj.Err.external\n  \"xEvalExpr: clojure.lang.Compiler.QualifiedMethodExpr :: Clj.Value.jobj\\n  \\\"clojure.lang.Compiler.QualifiedMethodExpr\\\"\\n  [(\\\"c\\\", Clj.Value.jobj \\\"java.lang.Class\\\" [(\\\"name\\\", Clj.Val\""
-  1x Clj.Err.external "invoke clojure.lang.Var argc 2 env []: Clj.Err.external \"apply on Var without expansion or root\""
-  1x Clj.Err.external
-  "invoke clj.lean.FnExprClosure argc 0 env []: Clj.Err.external \"StaticMethodExpr java.lang.Class/forName\""
+   Clj.Value.lst [Clj.Value.sym "load-data [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external HostMethod alterRoot target clojure.lang.Var argc 2
+  19x external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
+  2x external invoke nil argc 3 env []: external apply on unmodeled function
+  2x external invoke clj.lean.FnExprClosure argc 0 env []: external xEvalExpr: clojure.lang.Compiler.NewExpr
+  1x external invoke clj.lean.FnExprClosure argc 0 env []: external HostMethod alterRoot target clojure.lang.Var argc 2
+  1x external arg: external invoke clj.lean.FnExprClosure argc 0 env []: external StaticMethodExpr java.lang.Class/forName
+  1x external HostMember addMethod
+  1x external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 0 env [1]: external xEvalExpr: clojure.lang.Compiler.NewExpr
+  1x external arg: external xEvalExpr: clojure.lang.Compiler.QualifiedMethodExpr
+  1x external invoke clojure.lang.Var argc 2 env []: external apply on Var without expansion or root
+  1x external invoke clj.lean.FnExprClosure argc 0 env []: external StaticMethodExpr java.lang.Class/forName
+  1x external arg: external invoke clj.lean.FnExprClosure argc 1 env []: external StaticMethodExpr clojure.lang.Namespace/find
+  1x external StaticMethodExpr System/getProperty
 reader: all 34 cases agree
 reader-macros: all 8 cases agree
 reader-io: all 7 cases agree

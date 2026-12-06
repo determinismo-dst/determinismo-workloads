@@ -54,6 +54,20 @@ inductive Err where
   | thrown (v : Value)
   deriving Repr, Inhabited
 
+/-- Short, bounded rendering for failure buckets and gate logs; some runtime errors carry large
+values in their message strings. -/
+def Err.brief : Err → String
+  | .external s => "external " ++ (s.take 160).toString
+  | .arity f n => s!"arity {f} {n}"
+  | .type s => "type " ++ (s.take 160).toString
+  | .overflow s => "overflow " ++ (s.take 80).toString
+  | .divZero => "divZero"
+  | .bounds s => "bounds " ++ (s.take 80).toString
+  | .unsupported s => "unsupported " ++ (s.take 80).toString
+  | .fuel => "fuel"
+  | .recur _ => "recur"
+  | .thrown _ => "thrown"
+
 abbrev Run α := Except Err α
 
 def truthy : Value → Bool

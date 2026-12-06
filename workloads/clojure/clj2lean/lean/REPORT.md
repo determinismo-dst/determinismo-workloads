@@ -81,7 +81,7 @@ proof modules.
 
 - the gate now runs the real macroexpanded `clojure.core` corpus through analysis **and**
   evaluation in sequence, threading Var/Namespace roots: the 735 ordinary forms are 735/735
-  analyzed and 693/735 analyzed+evaluated (the bootstrap `in-ns`/thread-binding form is
+  analyzed and 702/735 analyzed+evaluated (the bootstrap `in-ns`/thread-binding form is
   analysis-covered but is host initialization, so it is started past);
 - the evaluator now handles map literals, imports, top-level `let*`/`invoke` wrappers with
   nested `def` forms, variadic/rest parameters, Var `hasRoot`/`deref`/`alterMeta`/`alterRoot`,
@@ -89,11 +89,12 @@ proof modules.
 - fixing this slice exposed two analyzer-state bugs: `pushBindingsV` overwrote a just-installed
   `LOCAL_ENV` with the stale pre-push state, and `NewInstanceExpr.isDeftype` was not modeled, so
   deftype fields were never installed. Both are fixed;
-- `TryExpr`/`throw` are modeled with typed catch selection and finally execution; `RT/load`
-  records an explicit host-load boundary (the translated corpus has no classpath loader);
-- the 42 remaining gaps are host/namespace loading (`load`/`require`/resource streams and
-  chunked-seq host methods), MultiFn `addMethod`, `QualifiedMethodExpr`, and a few apply/arity
-  cases;
+- `TryExpr`/`throw` are modeled with typed catch selection and finally execution; host
+  `load`/`require` are an explicit boundary that records the requested resources
+  (`core_proxy`, `core_print`, `genclass`, `core_deftype`, `core/protocols`, `gvec`, `uuid`)
+  rather than executing the loaded namespaces;
+- the 33 remaining gaps are MultiFn `addMethod`, `QualifiedMethodExpr`/`extend`, `alterRoot` in
+  pure paths, `PersistentList/creator`, class/resource lookups, and a few apply/arity cases;
 - this probe exposed a model bug: structural `Var` equality descended into Var roots and
   diverged once a root held an analyzed `FnExpr`. Vars now compare by their namespace/symbol
   identity key, matching Clojure's reference equality, which unblocked the evaluation run.

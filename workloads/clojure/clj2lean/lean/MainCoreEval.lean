@@ -74,7 +74,7 @@ def main (args : List String) : IO Unit := do
       match StateT.run (analyze f) st with
       | .error e =>
           fail := fail + 1
-          let msg := (repr e).pretty
+          let msg := Err.brief e
           if failures.length < 80 then
             failures := failures ++ [s!"{i} {formLabel f}: analyze: {msg}"]
           match reasons.find? (fun (m, _) => m == msg) with
@@ -88,7 +88,7 @@ def main (args : List String) : IO Unit := do
               evaluated := evaluated + 1
           | .error err =>
               fail := fail + 1
-              let msg := (repr err).pretty
+              let msg := Err.brief err
               if failures.length < 80 then
                 failures := failures ++ [s!"{i} {formLabel f} [{Clj.argString (Clj.classOfV e)}]: eval: {msg}"]
               match reasons.find? (fun (m, _) => m == msg) with

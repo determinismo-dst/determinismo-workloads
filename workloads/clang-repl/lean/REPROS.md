@@ -10,7 +10,7 @@ Each block is piped to `clang-repl` (`printf '...' | clang-repl`), as clang/test
 tests are. `P` stands for `extern "C" int printf(const char *, ...);`.
 
 The missing-symbol findings (`temp-*`, `temporary-*`, C21's emulated TLS, the consteval symbol
-errors, a forward-declared global initializer, and file-scope asm) all reach the same generated
+errors, a forward-declared global initializer, file-scope asm, and a global object whose vtable is missing) all reach the same generated
 path: `IncrementalExecutor::addModule` returns a
 materialization error, generated `Interpreter::Execute` skips `runCtors`, and generated
 `ParseAndExecute` returns the error before touching the value. That path is

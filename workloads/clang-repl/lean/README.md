@@ -166,7 +166,7 @@ word. Without `%undo` the block stays live, the next module gets a different one
 returns 42.
 
 The missing-symbol family (C21's emulated TLS, the consteval symbol errors, C43/C44, the
-`temp-*`/`temporary-*` helper cases, a forward-declared global initializer, and file-scope asm)
+`temp-*`/`temporary-*` helper cases, a forward-declared global initializer, file-scope asm, and a global object whose vtable is missing)
 shares `Diff.gen_parseAndExecute_addModule_error`: the
 generated `Interpreter::Execute` returns the executor's `addModule` error before `runCtors`, and
 the generated `Interpreter::ParseAndExecute` returns it before touching the caller's `Value`, so

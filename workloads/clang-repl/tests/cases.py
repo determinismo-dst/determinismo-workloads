@@ -930,7 +930,7 @@ CASES = [
     },
     {
         "name": "global-object-before-key-function",
-        "theorem": "ClangRepl.VirtualKeyFunction.key_after_missing",
+        "theorem": "Diff.gen_parseAndExecute_addModule_error",
         "doc": "With an inline virtual destructor, `f` is the key function, so B's vtable is "
                "emitted where `int B::f` is defined. A global `B obj;` in an earlier PTU needs "
                "the vtable and fails with `Symbols not found: [ __ZTV1B ]`; the object never "

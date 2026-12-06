@@ -22,6 +22,7 @@ import Diff.Tentative
 import Diff.StaticLinkage
 import Diff.LambdaLinkage
 import Diff.MangleAnon
+import Diff.MangleSource
 import Diff.ReturnStmt
 import Diff.JitCore
 import Diff.JitLink
@@ -803,6 +804,8 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_static_internal_linkage
 #print axioms Diff.gen_lambda_type_internal_linkage
 #print axioms Diff.gen_mangle_anon_non_tag_crash
+#print axioms Diff.gen_mangle_source_null_identifier
+#print axioms Diff.gen_mangle_source_bad_identifier
 #print axioms Diff.gen_braced_return_falls_through
 #print axioms Diff.gen_cleanup_function_erases
 #print axioms Diff.gen_cleanup_prior_keeps

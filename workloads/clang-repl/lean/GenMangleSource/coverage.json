@@ -1,0 +1,29 @@
+[
+ {
+  "fn": "determinismo::mangleSourceName(const IdentifierInfo *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MangleSourceSlice.cpp",
+  "line": 10,
+  "end": 12,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MangleSourceSlice"
+ },
+ {
+  "fn": "determinismo::sourceNameOne(_Bool)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MangleSourceSlice.cpp",
+  "line": 14,
+  "end": 18,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MangleSourceSlice"
+ },
+ {
+  "fn": "determinismo::sourceNameBad()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MangleSourceSlice.cpp",
+  "line": 20,
+  "end": 22,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MangleSourceSlice"
+ }
+]

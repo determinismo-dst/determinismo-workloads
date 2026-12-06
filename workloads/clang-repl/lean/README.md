@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 741 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 743 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -255,6 +255,12 @@ dynamic init-capture on the direct top-level call.
 `gen_mangle_anon_non_tag_crash` (C16) runs the reduced generated anonymous-entity mangling branch:
 a real tag declaration reaches the typedef fallback, while the non-tag immediate-lambda declaration
 follows the unchecked cast and typedef dereference and faults.
+
+`gen_mangle_source_null_identifier` (C41) runs the reduced generated `mangleSourceName`: a valid
+identifier is mangled, while the member-template top-level lambda's null identifier faults.
+
+`gen_mangle_source_bad_identifier` (C51/C103) runs the same generated `mangleSourceName` on an
+invalid non-null identifier pointer, the shape seen for the lambda temporary's mangled name.
 
 `gen_braced_return_falls_through` (C28 braced control) runs the reduced generated no-function
 return bail: a top-level braced `return` is dropped and the following write runs, while a function

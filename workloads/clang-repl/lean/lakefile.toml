@@ -75,6 +75,9 @@ name = "GenLambdaLinkage"
 name = "GenMangleAnon"
 
 [[lean_lib]]
+name = "GenMangleSource"
+
+[[lean_lib]]
 name = "GenReturnStmt"
 
 

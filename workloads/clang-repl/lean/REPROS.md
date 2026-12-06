@@ -551,6 +551,10 @@ Seen: SIGSEGV (exit -11), no output; stack in
 Control: the same call inside `int g(){ return S{}.call([]{ return 7; }); }` → `(int) 7`,
 `(int) 1`. Native control: a global initializer `int x = S{}.call([]{ return 7; });` compiles
 and runs, exit 0.
+Model: `Diff.gen_mangle_source_null_identifier` runs the reduced generated `mangleSourceName`: a
+valid `IdentifierInfo` is mangled, while the null identifier from the member-template top-level
+lambda faults at the same `mangleSourceName+16` load as the real binary.
+
 
 - [ ] **C42: deferred value printing reads a destroyed temporary**
   The REPL captures the last value and prints it after the input's full-expression. A
@@ -757,6 +761,7 @@ std::function<int(int)>([](int x){ return x + 1; })(1)
 Seen: SIGSEGV (exit -11), no output. Expected: `(int) 2`, then `(int) 1`. Control:
 `std::function<int(int)> f = [](int x){ return x + 1; }; f(1)` → `(int) 2`, `(int) 1`. A
 function-body temporary also returns 2.
+Model: `Diff.gen_mangle_source_bad_identifier` runs the reduced generated `mangleSourceName` on the invalid non-null identifier pointer from the lambda temporary's mangled name; it faults at the same `mangleSourceName` load as the real binary.
 
 - [ ] **C52: a temporary `std::unique_ptr` misses libc++ helpers at top level**
   A top-level temporary `std::unique_ptr<int>(new int(7)).get() != 0` misses libc++ unique_ptr
@@ -1906,6 +1911,7 @@ Seen: SIGSEGV (exit -11), no stdout; stack in `CXXNameMangler::mangleUnqualified
 recursion from `getMangledName`. Expected: `(long) 1`, then `(int) 1`. Control:
 `std::shared_ptr<int> sp(new int(3), [](int* p){ delete p; }); sp.use_count()` →
 `(long) 1`, `(int) 1`; a function-body temporary → `(int) 1`.
+Model: `Diff.gen_mangle_source_bad_identifier` runs the reduced generated `mangleSourceName` on the invalid non-null identifier pointer from the lambda-deleter temporary; it faults at the same `mangleSourceName` load as the real binary.
 
 - [ ] **C104: a scalar `char` value is printed unescaped**
   The value printer writes the raw byte between single quotes

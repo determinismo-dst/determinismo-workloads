@@ -569,7 +569,7 @@ CASES = [
     },
     {
         "name": "member-template-lambda-mangler-crash",
-        "theorem": "ClangRepl.MemberLambdaMangle.member_template_lambda_top_crashes",
+        "theorem": "Diff.gen_mangle_source_null_identifier",
         "doc": "Passing a lambda as a template argument to a member function template at top "
                "level (`S{}.call([]{ return 7; });`) SIGSEGVs in the Itanium mangler: "
                "CXXNameMangler::mangleUnqualifiedName <- mangleTemplateArg <- getMangledName. "
@@ -771,7 +771,7 @@ CASES = [
     },
     {
         "name": "temporary-std-function-crashes",
-        "theorem": "ClangRepl.TemporaryFunction.lambda_temp_crashes",
+        "theorem": "Diff.gen_mangle_source_bad_identifier",
         "doc": "A temporary `std::function<int(int)>([](int x){...})(1)` at top level SIGSEGVs in "
                "the Itanium mangler (the C41 lambda-template issue). With a free function or a "
                "const functor the temporary instead misses libc++ `__function` helpers; a named "
@@ -1867,7 +1867,7 @@ CASES = [
     },
     {
         "name": "custom-deleter-temp-mangler-crash",
-        "theorem": "ClangRepl.CustomDeleterMangler.temp_custom_crashes",
+        "theorem": "Diff.gen_mangle_source_bad_identifier",
         "doc": "A top-level temporary `std::shared_ptr<int>` constructed with a lambda deleter "
                "SIGSEGVs in `CXXNameMangler::mangleUnqualifiedName` (the stack shows repeated "
                "mangleUnqualifiedName / manglePrefix / mangleNestedName frames) while naming "

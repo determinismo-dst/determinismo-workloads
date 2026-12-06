@@ -32,6 +32,7 @@ import Diff.Tentative
 import Diff.StaticLinkage
 import Diff.LambdaLinkage
 import Diff.MangleAnon
+import Diff.MangleSource
 import Diff.ReturnStmt
 
 /-!
@@ -281,6 +282,8 @@ theorem gen_refines_cases :
 #print axioms gen_static_internal_linkage
 #print axioms gen_lambda_type_internal_linkage
 #print axioms gen_mangle_anon_non_tag_crash
+#print axioms gen_mangle_source_null_identifier
+#print axioms gen_mangle_source_bad_identifier
 #print axioms gen_braced_return_falls_through
 
 end Diff

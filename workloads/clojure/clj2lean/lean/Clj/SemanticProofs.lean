@@ -292,6 +292,52 @@ theorem storeVar_world_lookup (v : Value) (k : String) (st st' : CState)
 
 #print axioms storeVar_world_lookup
 
+/-! ## Analyzer local-frame invariants -/
+
+/-- Restoring the top-level analysis frame leaves the caller's local slots and next-slot
+counter exactly as they were, regardless of what the analyzed form did. -/
+theorem withSavedLocals_run (m : ARun α) (st : CState) (a : α) (st' : CState)
+    (h : StateT.run (ARun.withSavedLocals m) st = .ok (a, st')) :
+    st'.locals = st.locals ∧ st'.nextLocal = st.nextLocal := by
+  unfold ARun.withSavedLocals at h
+  dsimp only [StateT.run] at h
+  cases hm : m st with
+  | error e =>
+      rw [hm] at h
+      cases h
+  | ok p =>
+      rw [hm] at h
+      cases h
+      simp
+
+/-- `LocalBinding.toValue` round-trips through the evaluator's decoder for non-primitive
+bindings, which is the shape `LOCAL_ENV` carries. -/
+theorem ofValue_toValue (lb : LocalBinding) (h : lb.primitive = none) :
+    LocalBinding.ofValue lb.toValue = some lb := by
+  cases lb with
+  | mk sym idx isArg isUsed tag primitive init =>
+      cases primitive with
+      | none =>
+          cases tag <;> simp [LocalBinding.toValue, LocalBinding.ofValue, symNameV]
+      | some p => simp at h
+
+/-- The `LOCAL_ENV` map reconstructed by `getLocalEnv` decodes back to the same local list. -/
+theorem localsOfMap_toValue (ls : List LocalBinding)
+    (h : ls.all (fun lb => lb.primitive = none)) :
+    localsOfMap (Value.mapv (ls.map (fun lb => (Value.sym lb.sym, lb.toValue)))) = ls := by
+  unfold localsOfMap
+  induction ls with
+  | nil => rfl
+  | cons x xs ih =>
+      simp only [List.all_cons, Bool.and_eq_true] at h
+      obtain ⟨h1, h2⟩ := h
+      have h1' : x.primitive = none := of_decide_eq_true h1
+      simp [ofValue_toValue x h1', ih h2]
+
+#print axioms withSavedLocals_run
+#print axioms ofValue_toValue
+#print axioms localsOfMap_toValue
+
 /-! ## Runtime primitives -/
 
 theorem jarrayGet_in_bounds (xs : List Value) (i : Int)

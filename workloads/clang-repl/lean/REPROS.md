@@ -704,6 +704,22 @@ Seen: `Symbols not found` for the list/node helpers, no `(unsigned long) 3`, exi
 `(unsigned long) 3`, then `(int) 1`. Control: `std::list<int> l{1,2,3}; l.size()` →
 `(unsigned long) 3`, `(int) 1`. Native clang++/libc++ returns 3.
 
+- [ ] **C54: a temporary `std::any` misses libc++ any/storage helpers**
+  A top-level temporary `std::any_cast<int>(std::any(7))` misses libc++ any/storage helpers
+  (`__any_imp::_SmallHandler`, `_Storage`, `_call`, `bad_any_cast`, ...), so materialization
+  fails. A named `std::any` returns 7. Temporary `weak_ptr<int>(std::make_shared<int>(7))` and
+  `pmr::vector<int>{1,2,3}` fail the same temporary-helper way; named forms work. Native
+  clang++/libc++ returns 7.
+
+```
+#include <any>
+std::any_cast<int>(std::any(7))
+1
+```
+
+Seen: `Symbols not found` for the any helpers, no `(int) 7`, exit 0. Expected: `(int) 7`, then
+`(int) 1`. Control: `std::any a(7); std::any_cast<int>(a)` → `(int) 7`, `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

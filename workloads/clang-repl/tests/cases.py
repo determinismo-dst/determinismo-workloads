@@ -814,6 +814,21 @@ CASES = [
         "expected": "`(unsigned long) 3`",
     },
     {
+        "name": "temporary-any-missing-helpers",
+        "theorem": "ClangRepl.AnyTemp.temp_any_missing",
+        "doc": "A top-level temporary `std::any_cast<int>(std::any(7))` misses libc++ any/storage "
+               "helpers (`__any_imp::_SmallHandler`, `_Storage`, `bad_any_cast`, ...), so "
+               "materialization fails. A named std::any returns 7; temporary weak_ptr and "
+               "pmr::vector fail the same temporary-helper way while named versions work. "
+               "Native clang++/libc++ returns 7.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <any>", "std::any_cast<int>(std::any(7))", "1"],
+        "control": ["#include <any>", "std::any a(7);", "std::any_cast<int>(a)", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 7" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 1" in out,
+        "expected": "`(int) 7`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

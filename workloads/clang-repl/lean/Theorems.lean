@@ -398,3 +398,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.StdContainerTemp.temp_stack_missing
 #print axioms ClangRepl.StdContainerTemp.stack_ok
 #print axioms ClangRepl.StdContainerTemp.call_line_action
+#print axioms ClangRepl.AnyTemp.temp_any_missing
+#print axioms ClangRepl.AnyTemp.named_any_ok
+#print axioms ClangRepl.AnyTemp.temp_weak_missing
+#print axioms ClangRepl.AnyTemp.named_weak_ok
+#print axioms ClangRepl.AnyTemp.temp_pmr_missing
+#print axioms ClangRepl.AnyTemp.named_pmr_ok
+#print axioms ClangRepl.AnyTemp.call_line_action

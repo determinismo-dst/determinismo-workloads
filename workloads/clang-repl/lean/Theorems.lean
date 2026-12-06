@@ -700,3 +700,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.VoidExprDrop.mixed_increments
 #print axioms ClangRepl.VoidExprDrop.control_increments
 #print axioms ClangRepl.VoidExprDrop.void_line_action
+#print axioms ClangRepl.FunctionRedefLoss.failed_function_redefinition_loses
+#print axioms ClangRepl.FunctionRedefLoss.failed_record_redefinition_keeps
+#print axioms ClangRepl.FunctionRedefLoss.failed_variable_redefinition_keeps
+#print axioms ClangRepl.FunctionRedefLoss.function_differs
+#print axioms ClangRepl.FunctionRedefLoss.cleanup_all_current_erases
+#print axioms ClangRepl.FunctionRedefLoss.cleanup_prior_keeps
+#print axioms ClangRepl.FunctionRedefLoss.function_line_action

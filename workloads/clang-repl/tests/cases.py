@@ -1719,6 +1719,29 @@ CASES = [
                     "semicolons prints the same",
     },
     {
+        "name": "function-redef-error-loses-function",
+        "theorem": "ClangRepl.FunctionRedefLoss.failed_function_redefinition_loses",
+        "doc": "A failed function redefinition removes the earlier function from lookup: after "
+               "`int f(){ return 1; }`, `f()`, and a rejected `int f(){ return 2; }`, the next "
+               "`f()` reports `use of undeclared identifier 'f'`. `CleanUpPTU` "
+               "(`IncrementalParser.cpp:194-217`) erases a lookup key when every entry belongs "
+               "to the failed PTU; a function redefinition is a redeclaration, so the lookup "
+               "representative is the new `FunctionDecl` from the current PTU and the earlier "
+               "definition is not a separate entry. A failed record or variable redefinition "
+               "leaves the earlier entity as the lookup representative, so the name survives; "
+               "native C++ keeps the prior function after the diagnostic.",
+        "lines": ["int f(){ return 1; }", "f()", "int f(){ return 2; }", "f()", "1"],
+        "control": ["struct S { static int f(){ return 1; } };", "S::f()",
+                    "struct S { static int f(){ return 2; } };", "S::f()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:3] ==
+                    ["(int) 1", "(int) 1", "(int) 1"] and
+                    "use of undeclared identifier 'f'" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:3] ==
+                    ["(int) 1", "(int) 1", "(int) 1"],
+        "expected": "`(int) 1` for the call after the rejected function redefinition; the "
+                    "class-static control prints three `(int) 1` lines",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

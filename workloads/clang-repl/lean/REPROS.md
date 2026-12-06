@@ -1591,6 +1591,31 @@ Seen: `(int) 1`, `(int) 1` (n was incremented once; the first `f()` did not run)
 `(int) 1` and the process stays alive; `exit(0);` exits with no output; `abort()` is ignored;
 `abort();` raises SIGABRT; `std::terminate()` is ignored; `std::terminate();` aborts.
 
+- [ ] **C97: a failed function redefinition removes the earlier function from lookup**
+  After a rejected function redefinition, the earlier function is no longer visible: a later
+  call reports `use of undeclared identifier 'f'`. `CleanUpPTU` (`IncrementalParser.cpp:194-217`)
+  erases a lookup key when every entry in the name's `DeclContextLookupResult` comes from the
+  failed PTU. A function redefinition is a redeclaration, so the lookup representative is the
+  new `FunctionDecl` from the current PTU and the prior definition is not a separate entry;
+  `RemoveAll` stays true and the key is erased. A record or variable redefinition leaves the
+  previous entity as the lookup representative, so `RemoveAll` is false and the name survives.
+  A failed class redefinition with a static `f`, or a failed variable redefinition, keeps the
+  earlier entity; a successful overload set keeps working.
+
+```
+int f(){ return 1; }
+f()
+int f(){ return 2; }
+f()
+1
+```
+
+Seen: first `f()` → `(int) 1`; the redefinition error; second `f()` →
+`error: use of undeclared identifier 'f'`; the final `1` → `(int) 1`; exit 0. Expected:
+`(int) 1`, `(int) 1`, `(int) 1`. Control: `struct S { static int f(){ return 1; } }; S::f();`
+then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(int) 1`,
+`(int) 1`, `(int) 1`; the variable analogue also keeps its value.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

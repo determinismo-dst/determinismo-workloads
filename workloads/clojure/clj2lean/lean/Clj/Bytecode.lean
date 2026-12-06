@@ -94,6 +94,31 @@ def fnIdentityClassBytes : List UInt8 :=
   u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 12 ++ cp ++
   u2 0x0021 ++ u2 2 ++ u2 4 ++ u2 0 ++ u2 0 ++ u2 2 ++ ctor ++ inv ++ u2 0
 
+/-- A reify-shaped class: implements `clojure.lang.IFn`, constructor, and
+`invoke(Object)Object` returning one long constant. Used to differential-test the class-file
+encoder for reify/deftype output. -/
+def reifyClassBytesConst (n : Nat) : List UInt8 :=
+  let cp := cpUtf8 "clj/lean/Reify" ++ cpClass 1 ++
+            cpUtf8 "java/lang/Object" ++ cpClass 3 ++
+            cpUtf8 "clojure/lang/IFn" ++ cpClass 5 ++
+            cpUtf8 "<init>" ++ cpUtf8 "()V" ++ cpUtf8 "Code" ++
+            cpUtf8 "invoke" ++ cpUtf8 "(Ljava/lang/Object;)Ljava/lang/Object;" ++
+            cpUtf8 "java/lang/Long" ++ cpClass 12 ++
+            cpUtf8 "valueOf" ++ cpUtf8 "(J)Ljava/lang/Long;" ++
+            cpNameAndType 14 15 ++ cpMethodref 13 16 ++
+            cpNameAndType 7 8 ++ cpMethodref 4 18
+  let ctorCode := [0x2A, 0xB7, 0x00, 0x13, 0xB1]
+  let ctorAttr := u2 9 ++ u4 (12 + ctorCode.length) ++ u2 1 ++ u2 1 ++
+                  u4 ctorCode.length ++ ctorCode ++ u2 0 ++ u2 0
+  let ctor := u2 0x0001 ++ u2 7 ++ u2 8 ++ u2 1 ++ ctorAttr
+  let body := [0x10, UInt8.ofNat n, 0x85, 0xB8, 0x00, 0x11, 0xB0]
+  let bodyAttr := u2 9 ++ u4 (12 + body.length) ++ u2 2 ++ u2 2 ++
+                  u4 body.length ++ body ++ u2 0 ++ u2 0
+  let inv := u2 0x0001 ++ u2 10 ++ u2 11 ++ u2 1 ++ bodyAttr
+  u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 20 ++ cp ++
+  u2 0x0021 ++ u2 2 ++ u2 4 ++ u2 1 ++ u2 6 ++
+  u2 0 ++ u2 2 ++ ctor ++ inv ++ u2 0
+
 /-- Decode the subset of recorded ASM calls the translated `FnMethod.doEmit` currently emits. -/
 def opcodeFromAsmCall (call : String) : Option UInt8 :=
   if call == "visitInsn ACONST_NULL" then some 0x01

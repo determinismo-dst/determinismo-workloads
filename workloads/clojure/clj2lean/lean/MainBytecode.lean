@@ -43,6 +43,27 @@ def analyzedConstFnBytes (src : String) : Option (List UInt8) :=
       | .error _ => none
   | .error _ => none
 
+def analyzedReifyConst (src : String) : Option Nat :=
+  let call := CompilerAnalyzeGen.javaCall 1000
+  match Clj.readString src with
+  | .ok form =>
+      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", form]) with
+      | .ok e =>
+          match jget? e "methods" with
+          | some (.vec (m :: _)) | some (.lst (m :: _)) =>
+              match jget? m "body" with
+              | some body =>
+                  match jget? body "exprs" with
+                  | some (.vec (x :: _)) =>
+                      match jget? x "n" with
+                      | some (.long n) => some n.toNat
+                      | _ => none
+                  | _ => none
+              | _ => none
+          | _ => none
+      | .error _ => none
+  | .error _ => none
+
 def main : IO Unit := do
   IO.println ("nil " ++ hex (classBytes .nil))
   IO.println ("long " ++ hex (classBytes (.long 42)))
@@ -98,3 +119,6 @@ def main : IO Unit := do
   match analyzedConstFnBytes "(fn* [] 42)" with
   | some b => IO.println ("analyzed-const-fn " ++ hex b)
   | none => IO.println "analyzed-const-fn ERR"
+  match analyzedReifyConst "(reify* [clojure.lang.IFn] (invoke [_] 42))" with
+  | some n => IO.println ("reify-class " ++ hex (reifyClassBytesConst n))
+  | none => IO.println "reify-class ERR"

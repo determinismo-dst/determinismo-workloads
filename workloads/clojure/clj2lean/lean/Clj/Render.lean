@@ -80,6 +80,10 @@ partial def render : Value → String
         | some (Value.long n) => toString n
         | _ => "?"
       get "n" ++ "/" ++ get "d"
+  | .jobj "java.lang.Class" fs =>
+      match (fs.find? (fun (n, _) => n == "name")).map (fun (_, v) => v) with
+      | some (Value.str s) => s
+      | _ => "#<Class>"
   | .jobj "java.util.regex.Pattern" fs =>
       match (fs.find? (fun (n, _) => n == "pattern")).map (fun (_, v) => v) with
       | some (Value.str s) => "#\"" ++ escapeString s ++ "\""

@@ -81,6 +81,21 @@ theorem stringLastIndexOf_dot : stringLastIndexOf "a.b.c" 46 = 3 := by decide
 #print axioms countV_vec
 #print axioms countV_lst
 #print axioms countV_map
+theorem isPosDigitV_one : isPosDigitV (.str "1") = .bool true := by rfl
+
+theorem isPosDigitV_zero : isPosDigitV (.str "0") = .bool false := by rfl
+
+theorem classNameV_class :
+    classNameV (.jobj "java.lang.Class" [("name", .str "java.lang.String")]) =
+      .str "java.lang.String" := by rfl
+
+theorem withValueContext_ok (label : String) (v x : Value) (st : CState) :
+    ARun.withValueContext label v (pure x) st = .ok (x, st) := by rfl
+
+#print axioms isPosDigitV_one
+#print axioms isPosDigitV_zero
+#print axioms classNameV_class
+#print axioms withValueContext_ok
 #print axioms truthy_nil
 #print axioms truthy_false
 #print axioms truthy_zero

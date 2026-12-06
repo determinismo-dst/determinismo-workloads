@@ -67,6 +67,7 @@ mutual
     | "clojure.lang.Compiler.EmptyExpr" => pure (jgetD e "coll")
     | "clojure.lang.Compiler.MetaExpr" => xEvalExpr (jgetD e "expr") env
     | "clojure.lang.Compiler.TheVarExpr" => pure (jgetD e "var")
+    | "clojure.lang.Compiler.VarExpr" => pure (jgetD (jgetD e "var") "root")
     | "clojure.lang.Compiler.LocalBindingExpr" =>
         let idx := asIdx (jgetD (jgetD e "b") "idx")
         match lxLookup env idx with
@@ -134,8 +135,9 @@ mutual
   partial def xApplyExpr (f : Value) (args : List Value) : Run Value := do
     match f with
     | .jobj "clojure.lang.Var" _ =>
-        let exp := jgetD f "expansion"
-        if identicalV exp .nil then .error (.external "apply on Var without expansion")
+        let exp0 := jgetD f "expansion"
+        let exp := if identicalV exp0 .nil then jgetD f "root" else exp0
+        if identicalV exp .nil then .error (.external "apply on Var without expansion or root")
         else match exp with
           | .jobj "clj.lean.FnExprClosure" _ => xApplyExpr exp args
           | .jobj "clojure.lang.Compiler.FnExpr" _ =>

@@ -19,13 +19,20 @@ def main (args : List String) : IO Unit := do
     let call := CompilerAnalyzeGen.javaCall 100
     let analyze (f : Value) : ARun Value :=
       CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", f]
-    let mut st : CState := {}
+    let stInit : CState :=
+      match StateT.run Clj.ARun.getCurrentNS ({ currentNSName := "clojure.core" } : CState) with
+      | .ok (_, s) => s
+      | .error _ => { currentNSName := "clojure.core" }
+    let mut st : CState := stInit
     let mut ok := 0
     let mut fail := 0
     let mut failures : List String := []
     let mut reasons : List (String × Nat) := []
+    let limit := match args[1]? with
+      | some n => match n.toNat? with | some k => k | none => forms.length
+      | none => forms.length
     let mut i := 0
-    for f in forms do
+    for f in forms.take limit do
       match StateT.run (analyze f) st with
       | .ok (_, st') =>
           st := st'
@@ -39,7 +46,7 @@ def main (args : List String) : IO Unit := do
           | some (m, n) => reasons := reasons.map (fun (m', n') => if m' == m then (m', n' + 1) else (m', n'))
           | none => reasons := reasons ++ [(msg, 1)]
       i := i + 1
-    IO.println s!"core-analyze: {ok}/{forms.length} forms analyzed, {fail} failed"
+    IO.println s!"core-analyze: {ok}/{forms.take limit |>.length} forms analyzed, {fail} failed (of {forms.length})"
     for msg in failures do
       IO.println ("  first: " ++ msg)
     let top := reasons.mergeSort (fun a b => a.2 > b.2)

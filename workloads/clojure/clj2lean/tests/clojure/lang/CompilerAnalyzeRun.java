@@ -485,6 +485,13 @@ public final class CompilerAnalyzeRun {
         analyzeClass("def-class", "(def x 1)");
         row("macro-function-expand", Compiler.macroexpand1(RT.readString("(my-macro-fn 1)")));
         try {
+            Compiler.eval(RT.readString("(def inc-x (fn* [x] x))"));
+            row("var-expr-invoke", Compiler.eval(RT.readString("(inc-x 7)")));
+        } catch (Throwable t) {
+            System.out.println("var-expr-invoke => ERR");
+        }
+        row("class-resolve", Compiler.eval(RT.readString("java.lang.String")));
+        try {
             Compiler.eval(RT.readString("(do (def core-macro-fn (fn* [&form &env x] 42)) (. (var core-macro-fn) (setMacro)) (var core-macro-fn))"));
             row("macroexpanded-defmacro", Compiler.macroexpand1(RT.readString("(core-macro-fn 1)")));
         } catch (Throwable t) {

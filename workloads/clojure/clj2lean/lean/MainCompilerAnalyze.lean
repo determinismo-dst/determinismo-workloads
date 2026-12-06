@@ -83,6 +83,14 @@ def main : IO Unit := do
     let _ ← Clj.ARun.addMacro "my-macro-fn" fe
     let form ← formOf "(my-macro-fn 1)"
     CompilerAnalyzeGen.Compiler_macroexpand1 call [form])
+  row "var-expr-invoke" (do
+    let d ← formOf "(def inc-x (fn* [x] x))"
+    let de ← analyze d
+    let _ ← Clj.xEvalTop de
+    let f ← formOf "(inc-x 7)"
+    let e ← analyze f
+    Clj.ARun.liftRun (Clj.evalAnalyzed e))
+  row "class-resolve" (bindV (formOf "java.lang.String") (fun f => bindV (analyze f) (fun e => Clj.ARun.liftRun (Clj.evalAnalyzed e))))
   row "macroexpanded-defmacro" (do
     let f ← formOf "(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn)) (var core-macro-fn))"
     let e ← analyze f

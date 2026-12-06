@@ -34,6 +34,7 @@ def valueStr? : Value → Option String
 
 def symKey? (s : Value) : Option String :=
   match s with
+  | .sym x => some x
   | .jobj _ _ =>
       let ns := (jget? s "ns").bind valueStr?
       let name := (jget? s "name").bind valueStr?

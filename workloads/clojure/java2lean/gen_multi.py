@@ -104,6 +104,7 @@ SUITE = {
     "clojure.lang.Compiler.DefExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.RecurExpr": {"<init>/5", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.RecurExpr.Parser": {"<init>/0", "parse/2"},
+    "clojure.lang.Compiler.VarExpr": {"<init>/2", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.TheVarExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.TheVarExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.LetFnExpr.Parser": {"<init>/0", "parse/2"},
@@ -292,6 +293,31 @@ class Multi:
                              "pure (Value.bool b)"])
         raise Unsupported(f"expression {op} at line {e.get('line')}")
 
+    def describe_ir(self, e, depth=0):
+        """Short source-ish description used only for throw diagnostics."""
+        if not e or depth > 3:
+            return "..."
+        op = e.get("op")
+        if op == "literal":
+            v = e.get("value")
+            return repr(v) if not isinstance(v, str) else v
+        if op == "name":
+            return str(e.get("name"))
+        if op == "select":
+            owner = str(e.get("owner") or "").split(".")[-1]
+            return f"{owner}.{e.get('name')}"
+        if op == "binary":
+            return f"({self.describe_ir(e.get('left'), depth+1)} {e.get('operator')} {self.describe_ir(e.get('right'), depth+1)})"
+        if op == "call":
+            owner = str(e.get("owner") or "").split(".")[-1]
+            args = ", ".join(self.describe_ir(a, depth+1) for a in e.get("args", []))
+            return f"{owner}/{e.get('name')}({args})"
+        if op == "new":
+            return f"new {e.get('type')}"
+        if op == "cond":
+            return f"(if {self.describe_ir(e.get('cond'), depth+1)} ...)"
+        return str(op)
+
     def const_static_init(self, init):
         """Translate a static field initializer that is a compile-time constant.
 
@@ -359,10 +385,16 @@ class Multi:
             return f'pure (Value.kw {lq(name)})'
         if key.startswith("clojure.lang.Compiler.C/"):
             return f'pure (Value.kw {lq(name)})'
+        if key == "clojure.lang.Compiler/IN_CATCH_FINALLY":
+            return 'pure (Value.kw "IN_CATCH_FINALLY")'
+        if key == "clojure.lang.Compiler/INSTANCE":
+            return 'pure (Value.jobj "clojure.lang.Var" [("ns", Value.nil), ("sym", Value.sym "instance?"), ("root", Value.nil)])'
+        if key == "clojure.lang.Compiler/VARS":
+            return 'pure (Value.jobj "clojure.lang.Var" [("bindingKey", Value.kw "VARS")])'
         if key in ("clojure.lang.Compiler/KEYWORD_CALLSITES", "clojure.lang.Compiler/PROTOCOL_CALLSITES",
-                   "clojure.lang.Compiler/KEYWORDS", "clojure.lang.Compiler/VARS",
-                   "clojure.lang.Compiler/CONSTANTS", "clojure.lang.Compiler/CONSTANT_IDS",
-                   "clojure.lang.Compiler/NO_RECUR"):
+                   "clojure.lang.Compiler/KEYWORDS", "clojure.lang.Compiler/CONSTANT_IDS"):
+            return f'pure (Value.kw {lq(name)})'
+        if key in ("clojure.lang.Compiler/CONSTANTS", "clojure.lang.Compiler/NO_RECUR"):
             return "pure Value.nil"
         if key == "clojure.lang.Compiler/directLinkingKey":
             return 'pure (Value.kw "direct-linking")'
@@ -539,6 +571,8 @@ class Multi:
         if kind == "static" and owner in ("clojure.lang.Compiler", "clojure.lang.Compiler.InvokeExpr") and name in (
                 "getCompilerOption", "inTailCall", "shouldRegisterCallsites"):
             return "pure (Value.bool false)"
+        if kind == "static" and owner == "clojure.lang.Compiler.InvokeExpr" and name == "sigTag":
+            return "pure Value.nil"
         if owner == "clojure.asm.Type" and name == "getObjectType":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"pure {names[0]}"])
@@ -546,8 +580,21 @@ class Multi:
             return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "currentNS":
             return "Clj.ARun.getCurrentNS"
+        if kind == "static" and owner == "clojure.lang.Compiler" and name == "resolve":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f'Clj.ARun.withValueContext "resolve" {names[0]} (Compiler_resolve call [{names[0]}])'])
         if kind == "static" and owner == "clojure.lang.RT" and name == "nextID":
             return "pure (Value.long 0)"
+        if kind == "static" and owner == "clojure.lang.Util" and name == "isPosDigit":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"pure (Clj.isPosDigitV {names[0]})"])
+        if kind == "static" and owner == "clojure.lang.RT" and name in (
+                "classForName", "classForNameNonLoading", "loadClassForName"):
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f'pure (Value.jobj "java.lang.Class" [("name", {names[0]})])'])
+        if kind == "static" and owner == "clojure.lang.Namespace" and name == "find":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"Clj.ARun.findNamespace {names[0]}"])
         if kind == "static" and owner == "clojure.lang.Keyword" and name == "intern":
             return "pure (Value.kw \"kw\")"
         if kind == "static" and owner == "clojure.lang.RT" and name == "cons":
@@ -599,7 +646,7 @@ class Multi:
         if name == "getName" and len(args) == 0 and (
                 owner == "java.lang.Class" or (e.get("recv") or {}).get("type") == "java.lang.Class"):
             tgt = self.expr(e.get("recv"), env, ci) if e.get("recv") else "pure this"
-            return do_block([f"let r ← ({tgt})", "pure (Value.str (Clj.valueString r))"])
+            return do_block([f"let r ← ({tgt})", "pure (Clj.classNameV r)"])
         if kind in ("virtual", "interface") and name == "emitVar" and len(args) == 2:
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + ['Clj.ARun.asmInvoke "emitVar" []'])
@@ -730,6 +777,7 @@ class Multi:
                     '  | .sym "var" => TheVarExprParser_new call []',
                     '  | .sym "recur" => RecurExprParser_new call []',
                     '  | .sym "set-macro!" => pure (.jobj "clj.lean.SetMacroExprParser" [])',
+                    '  | .sym "." => pure (.jobj "clj.lean.HostExprParser" [])',
                     '  | .sym "do" => BodyExprParser_new call []',
                     '  | .sym "let*" => LetExprParser_new call []',
                     '  | .sym "loop*" => LetExprParser_new call []',
@@ -776,6 +824,18 @@ class Multi:
                 return do_block([f"let r ← ({target})"] + binds + [f"Clj.xInvokeAnalyzed r {names[0]}"])
             if name == "deref" and len(args) == 0 and fld == "CONSTANTS":
                 return "Clj.ARun.getConstants"
+            if name == "deref" and len(args) == 0 and fld == "KEYWORDS":
+                return "Clj.ARun.getKeywords"
+            if name == "deref" and len(args) == 0 and fld == "VARS":
+                return "Clj.ARun.getCompilerVars"
+            if name == "deref" and len(args) == 0 and fld == "KEYWORD_CALLSITES":
+                return "Clj.ARun.getKeywordCallsites"
+            if name == "deref" and len(args) == 0 and fld == "PROTOCOL_CALLSITES":
+                return "Clj.ARun.getProtocolCallsites"
+            if name == "deref" and len(args) == 0 and fld == "METHOD_RETURN_CONTEXT":
+                return "Clj.ARun.getMethodReturnContext"
+            if name == "deref" and len(args) == 0 and fld == "IN_CATCH_FINALLY":
+                return "Clj.ARun.getInCatchFinally"
             if name == "deref" and len(args) == 0 and fld == "LOOP_LOCALS":
                 return "Clj.ARun.getLoopLocals"
             if name == "deref" and len(args) == 0 and fld == "NO_RECUR":
@@ -788,6 +848,9 @@ class Multi:
             if name == "deref" and len(args) == 0 and fld in (
                     "LINE_BEFORE", "LINE_AFTER", "COLUMN_BEFORE", "COLUMN_AFTER", "COMPILE_FILES"):
                 return target
+            if name == "deref" and len(args) == 0 and recv0.get("type") == "clojure.lang.Var":
+                tgt = self.expr(recv0, env, ci)
+                return do_block([f"let r ← ({tgt})", 'Clj.jfield r "root"'])
             if name == "deref" and len(args) == 0:
                 return do_block([f"let r ← ({target})", "pure Value.nil"])
             if name == "hasJavaClass" and len(args) == 0:
@@ -1509,19 +1572,11 @@ class Multi:
             return self.seq(stmts + rest, env, ci, ctor, fallthrough)
         if op == "throw":
             expr = s.get("expr") or {}
-            desc = str(expr.get("op") or "?")
-            if expr.get("op") == "new":
-                desc += " " + str(expr.get("type"))
-            elif expr.get("op") == "call":
-                desc += f" {expr.get('owner')}/{expr.get('name')}"
-            elif expr.get("op") == "literal":
-                desc += " " + repr(expr.get("value"))
-            elif expr.get("op") == "invoke":
-                desc += f" {expr.get('name')}"
+            desc = self.describe_ir(expr)
             line = s.get("line")
             if line is None:
                 line = ci.raw.get("line")
-            msg = f'Clj.externalV "Java throw at line {line}: {desc}"'
+            msg = f"Clj.externalV {lq(f'Java throw at line {line}: {desc}')}"
             if self.loop_depth > 0:
                 return do_block([f"let _ ← ({msg})"])
             return msg
@@ -1724,6 +1779,10 @@ class Multi:
         if self.class_info("clojure.lang.Compiler.FnExpr") is not None:
             lines.append('  | "clojure.lang.Compiler.FnExpr", "eval" =>')
             lines.append('      some (pure (Value.jobj "clj.lean.FnExprClosure" [("expr", recv), ("env", Value.vec [])]))')
+        lines.append('  | "clj.lean.HostExprParser", "parse" =>')
+        lines.append('      match args with')
+        lines.append('      | [context, form] => some (Clj.ARun.hostParse (fun x => Compiler_analyze_2 call [context, x]) form)')
+        lines.append('      | _ => none')
         lines.append('  | "clj.lean.SetMacroExprParser", "parse" =>')
         lines.append('      match args with')
         lines.append('      | [context, form] => some (do')
@@ -1732,6 +1791,10 @@ class Multi:
         lines.append('          pure (.jobj "clj.lean.SetMacroExpr" [("target", e)]))')
         lines.append('      | _ => none')
         if self.class_info("clojure.lang.Var") is not None:
+            lines.append('  | "clojure.lang.Var", "getTag" => some (pure Value.nil)')
+            lines.append('  | "clojure.lang.Var", "isBound" => some (pure (Value.bool false))')
+            lines.append('  | "clojure.lang.Var", "deref" =>')
+            lines.append('      some (do let p ← Clj.jfield recv "root"; pure p)')
             lines.append('  | "clojure.lang.Var", "setMeta" =>')
             lines.append("      match args with")
             lines.append("      | [m] => some (Clj.jset recv \"_meta\" m)")
@@ -1866,6 +1929,14 @@ class Multi:
                  '    let _ ← Clj.ARun.addMacro "my-macro-fn" fe',
                  '    let form ← formOf "(my-macro-fn 1)"',
                  '    ' + ns + '.Compiler_macroexpand1 call [form])',
+                 '  row "var-expr-invoke" (do',
+                 '    let d ← formOf "(def inc-x (fn* [x] x))"',
+                 '    let de ← analyze d',
+                 '    let _ ← Clj.xEvalTop de',
+                 '    let f ← formOf "(inc-x 7)"',
+                 '    let e ← analyze f',
+                 '    Clj.ARun.liftRun (Clj.evalAnalyzed e))',
+                 '  row "class-resolve" (bindV (formOf "java.lang.String") (fun f => bindV (analyze f) (fun e => Clj.ARun.liftRun (Clj.evalAnalyzed e))))',
                  '  row "macroexpanded-defmacro" (do',
                  '    let f ← formOf "(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn)) (var core-macro-fn))"',
                  '    let e ← analyze f',

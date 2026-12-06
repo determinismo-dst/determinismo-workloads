@@ -232,14 +232,37 @@ def isInstance (v : Value) (ty : String) : Run Bool :=
       | .jarray _ => pure (ty.endsWith "[]" || ty == "java.lang.Object")
       | _ => pure false
 
+/-- Split a compact `.sym` string into a name and optional namespace. `foo/bar` becomes
+`("bar", some "foo")`; `clojure.core//` becomes `("/", some "clojure.core")`; a name without a
+slash stays unqualified. -/
+def symbolComponents (s : String) : String × Option String :=
+  if s.endsWith "//" then
+    ( "/", some (String.ofList (s.toList.reverse.drop 2).reverse))
+  else
+    match s.splitOn "/" with
+    | [ns, name] => if ns.isEmpty || name.isEmpty then (s, none) else (name, some ns)
+    | _ => (s, none)
+
 def symbolField (v : Value) (name : String) : Value :=
   match v with
-  | .sym s => if name == "name" then .str s else .nil
+  | .sym s =>
+      let (n, ns) := symbolComponents s
+      if name == "name" then .str n
+      else if name == "ns" then match ns with | some x => .str x | none => .nil
+      else .nil
   | .jobj "clojure.lang.Symbol" fs =>
       match (fs.find? (fun (n, _) => n == name)).map (fun (_, v) => v) with
       | some x => x
       | none => .nil
   | _ => .nil
+
+def classNameV : Value → Value
+  | .jobj "java.lang.Class" fs =>
+      match (fs.find? (fun (n, _) => n == "name")).map (fun (_, v) => v) with
+      | some (Value.str s) => .str s
+      | _ => .str "java.lang.Class"
+  | .str s => .str s
+  | _ => .str ""
 
 def classOfV : Value → Value
   | .nil => .str "nil"
@@ -1147,6 +1170,12 @@ def valueString : Value → String
   | .bool b => if b then "true" else "false"
   | .nil => "nil"
   | _ => ""
+
+def isPosDigitV (v : Value) : Value :=
+  let s := valueString v
+  .bool (match s.toList with
+    | [c] => c >= '1' && c <= '9'
+    | _ => false)
 
 def stringCharAt (s : String) (i : Int) : Int :=
   let xs := utf16Units s

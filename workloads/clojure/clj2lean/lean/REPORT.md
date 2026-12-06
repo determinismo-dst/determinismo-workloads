@@ -24,7 +24,7 @@ proof modules.
 - `FnMethod.parse`, `FnMethod.emit`, `FnMethod.doEmit`, `FnMethod` getters;
 - `ObjExpr.compile`, `ObjExpr.ctorTypes`, class/field/method recording, and method-body
   assembly;
-- 93/93 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
+- 95/95 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
   generated `Compiler.lookupVar`/`namespaceFor`/`registerVar`, generated
   `Namespace.getMapping`/`findInternedVar`, and the compiled class's
   class/field/method visit sequence read back with ASM `ClassReader`. The old hand
@@ -43,9 +43,13 @@ proof modules.
   (var core-macro-fn))` followed by `(core-macro-fn 1)` expands to `42`, matching the JVM;
 - the Lean reader accepts the whole serialized corpus (`core-reader: read 736 forms`),
   including namespaced maps (`#:ns{...}`) and delimiter character literals (`\,`);
-- a sequential-analysis probe (`core-analyze`) currently analyzes 25/736 expanded core forms
+- a sequential-analysis probe (`core-analyze`) currently analyzes 249/736 expanded core forms
   with only `CState` and the translated analyzer; the remaining forms stop at unmodeled host
-  interop/static class and symbol fields (`RT/classForName`, `Compiler/VarExpr`, `HostExpr`);
+  interop/static class/symbol fields and the `.` host form. `Compiler.VarExpr` and
+  `RT.classForName` are now translated, and a minimal host-expression slice analyzes static
+  field/method forms; the probe reaches 249/736. Remaining blockers include `HostExpr.maybeArrayClass`,
+  `new`, unqualified imported class names (`String`, `Character`), and vars whose defs are
+  skipped by those failures;
   constant symbol/keyword static field initializers are now folded mechanically, and throw
   diagnostics name the failing call rather than only its line. This is a coverage probe, not a claim that core.clj is compiling yet.
 
@@ -63,7 +67,7 @@ proof modules.
 
 ### Proofs
 
-313 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+317 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -71,7 +75,7 @@ proof modules.
 | `Clj/RealWorldProofs.lean` | 117 real runtime/World laws |
 | `Clj/RuntimeProofs.lean` | 50 runtime operation laws, including exact JVM `hash` values |
 | `Clj/SemanticProofs.lean` | 45 semantic laws |
-| `Clj/LanguageProofs.lean` | 18 local-frame/World/string laws |
+| `Clj/LanguageProofs.lean` | 22 local-frame/World/string laws |
 | `Clj/Proofs.lean` | 8 arithmetic/hash laws |
 | `Clj/BytecodeProofs.lean` | 21 class-file encoder laws |
 | `Clj/ConcurrentProofs.lean` | 14 thread-local binding and failed-read laws |
@@ -123,7 +127,7 @@ reader-macros: all 8 cases agree
 reader-io: all 7 cases agree
 reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
-compiler-analyze: all 93 cases agree
+compiler-analyze: all 95 cases agree
 compiler-state: all 10 checks agree
 bytecode: all 18 classes ran on the JVM
 runtime: all 54 cases agree
@@ -141,7 +145,7 @@ classloader: loaded clj/lean/Probe bytes=479 classes=1
 - JVM-side `DynamicClassLoader` loading (the model exists; the JVM loads the same bytes through
   `BytecodeRun`).
 - Most special-form parsers (`set!`, `new`, host interop, `reify`, `deftype*`, `case*`).
-- Sequential analysis of the expanded core corpus reaches 25/736 forms; the remaining forms
+- Sequential analysis of the expanded core corpus reaches 249/736 forms; the remaining forms
   stop at unmodeled host interop and static class/symbol fields (`RT/classForName`,
   `Compiler/ISEQ`, `HostExpr`), before core Vars are bootstrapped.
 - Full `clojure.core`, the 50-library corpus, full HAMT/vector trees, complete reader macros,

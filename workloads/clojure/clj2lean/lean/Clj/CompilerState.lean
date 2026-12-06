@@ -34,6 +34,12 @@ structure CState where
   clearRoot : Value := .nil
   asmCalls : List String := []
   constants : List Value := []
+  keywords : Value := .nil
+  compilerVars : Value := .nil
+  keywordCallsites : Value := .nil
+  protocolCallsites : Value := .nil
+  methodReturnContext : Value := .nil
+  inCatchFinally : Value := .nil
   nsMappings : List (String × Value) := []
   classVisits : List String := []
   classMethods : List String := []
@@ -202,25 +208,77 @@ def ARun.classMethods : ARun (List String) := do
   let st ← get
   pure st.classMethods
 
+def ARun.getKeywords : ARun Value := do
+  let st ← get
+  pure st.keywords
+
+def ARun.getCompilerVars : ARun Value := do
+  let st ← get
+  pure st.compilerVars
+
+def ARun.getKeywordCallsites : ARun Value := do
+  let st ← get
+  pure st.keywordCallsites
+
+def ARun.getProtocolCallsites : ARun Value := do
+  let st ← get
+  pure st.protocolCallsites
+
+def ARun.getMethodReturnContext : ARun Value := do
+  let st ← get
+  pure st.methodReturnContext
+
+def ARun.getInCatchFinally : ARun Value := do
+  let st ← get
+  pure st.inCatchFinally
+
+def bindingKey (v : Value) : Option String :=
+  match v with
+  | .kw k => some k
+  | .jobj _ _ =>
+      match jget? v "bindingKey" with
+      | some (.kw k) => some k
+      | _ => none
+  | _ => none
+
 def ARun.pushBindingsV (m : Value) : ARun Value := do
   let pairs := match m with
     | .mapv xs => xs
     | _ => []
   let st ← get
-  match pairs.find? (fun (k, _) => identicalV k (.kw "METHOD")) with
+  let find (key : String) := pairs.find? (fun (k, _) => bindingKey k == some key)
+  match find "METHOD" with
   | some (_, v) => set { st with method := v }
   | none => pure ()
-  match pairs.find? (fun (k, _) => identicalV k (.kw "LOOP_LOCALS")) with
+  match find "LOOP_LOCALS" with
   | some (_, v) =>
       let cur ← get
       set { cur with loopLocalsStack := cur.loopLocals :: cur.loopLocalsStack }
       set { (← get) with loopLocals := v }
   | none => pure ()
-  match pairs.find? (fun (k, _) => identicalV k (.kw "NO_RECUR")) with
+  match find "NO_RECUR" with
   | some (_, v) => set { (← get) with noRecur := v }
   | none => pure ()
-  match pairs.find? (fun (k, _) => identicalV k (.kw "CLEAR_ROOT")) with
+  match find "CLEAR_ROOT" with
   | some (_, v) => set { (← get) with clearRoot := v }
+  | none => pure ()
+  match find "KEYWORDS" with
+  | some (_, v) => set { (← get) with keywords := v }
+  | none => pure ()
+  match find "VARS" with
+  | some (_, v) => set { (← get) with compilerVars := v }
+  | none => pure ()
+  match find "KEYWORD_CALLSITES" with
+  | some (_, v) => set { (← get) with keywordCallsites := v }
+  | none => pure ()
+  match find "PROTOCOL_CALLSITES" with
+  | some (_, v) => set { (← get) with protocolCallsites := v }
+  | none => pure ()
+  match find "METHOD_RETURN_CONTEXT" with
+  | some (_, v) => set { (← get) with methodReturnContext := v }
+  | none => pure ()
+  match find "IN_CATCH_FINALLY" with
+  | some (_, v) => set { (← get) with inCatchFinally := v }
   | none => pure ()
   pure .nil
 
@@ -289,6 +347,49 @@ def ARun.markMacroVar (v : Value) : ARun Value := do
   let v' ← jset cur "macro" (.bool true)
   let v'' ← jset v' "expansion" root
   ARun.storeVar v''
+
+/-- Add the symbol being resolved to external errors, without changing success behavior. -/
+def ARun.withValueContext (label : String) (v : Value) (m : ARun α) : ARun α := fun st =>
+  match m st with
+  | .ok (a, st') => .ok (a, st')
+  | .error e =>
+      match e with
+      | .external s => .error (.external (label ++ " " ++ valueString v ++ ": " ++ s))
+      | .type s => .error (.type (label ++ " " ++ valueString v ++ ": " ++ s))
+      | e => .error e
+
+/-- Minimal host-interop slice for the analyzer's `.` special form. It keeps the target and
+member (or method arguments) as host-expression data; this is enough for analysis of core.clj's
+static field/method accesses, while evaluation/emission of host calls stays external. -/
+def isClassSymbol (v : Value) : Bool :=
+  let s := match v with
+    | .sym x => x
+    | .jobj "clojure.lang.Symbol" _ =>
+        match jget? v "name" with
+        | some (.str x) => x
+        | _ => ""
+    | _ => ""
+  s.contains '.' || (match s.toList with | c :: _ => c.isUpper | _ => false)
+
+partial def ARun.hostParse (analyze : Value → ARun Value) (form : Value) : ARun Value := do
+  let target ← StateT.lift (Clj.secondV form)
+  let member ← StateT.lift (Clj.thirdV form)
+  let staticT := isClassSymbol target
+  let targetExpr ← if staticT then pure target else analyze target
+  match member with
+  | .lst (m :: args) =>
+      let ae ← args.mapM analyze
+      pure (.jobj "clj.lean.HostMethod"
+        [("target", targetExpr), ("static", .bool staticT), ("member", m), ("args", .vec ae)])
+  | _ =>
+      pure (.jobj "clj.lean.HostMember"
+        [("target", targetExpr), ("static", .bool staticT), ("member", member)])
+
+def ARun.findNamespace (sym : Value) : ARun Value := do
+  let st ← get
+  match symKey? sym with
+  | some k => pure ((wfind? st.world.namespaces k).getD .nil)
+  | none => pure .nil
 
 def ARun.getCurrentNS : ARun Value := do
   let st ← get

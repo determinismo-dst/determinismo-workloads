@@ -1647,20 +1647,22 @@ then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(i
   external-container calls are dispatched by **exact** mangled names (kernel-reducible `String`
   equality), so `Diff.core_define_does_not_relink` proves the actual body completes with
   `(completed=true, linked=false)` by the kernel.
-  The JITLink one-shot fixup is a reduced, mechanically translated model
-  (`reduced/JITLinkOneShot.cpp`, `GenReduced`): `Diff.jitlink_link_once` writes the call slot at
-  0x1000 and marks the graph linked; `Diff.jitlink_link_again` returns 0 without changing the
-  slot; `Diff.jitlink_define_later` changes only the symbol table to 0x2000. All three are
-  kernel-checked.
-  `Diff.gen_c98_kernel` combines the actual Core body with this one-shot model and is the C98
-  case theorem: fully kernel-checked, standard axioms only. The real JITLink source slice is
-  integrated under `GenJITLink` (2,318 functions, `JITLink.cpp`/`JITLinkGeneric.cpp`/
-  `MachO_x86_64.cpp`/`x86_64.cpp`, release `-DNDEBUG`), including the actual
-  `x86_64::applyFixup`, `MachOJITLinker_x86_64::fixUpBlocks`, and `JITLinkerBase::linkPhase3`.
-  `Diff.jitlink_real_applyFixup_pointer64` kernel-proves the actual `x86_64::applyFixup` writes
-  the Pointer64 target 0x1000 into the call slot. The second-link gate and later definition
-  still use the reduced one-shot model; the exact-name harness for the real
-  `fixUpBlocks`/`linkPhase3` path is the next step. `ClangRepl.NewReplacement` was removed.
+  The JITLink one-shot fixup is on the real source path. `GenJITLink` is the actual
+  `JITLink.cpp`/`JITLinkGeneric.cpp`/`MachO_x86_64.cpp`/`x86_64.cpp` release slice (2,318
+  functions). `Diff/JitLinkPhase3.lean` builds a fake `LinkGraph` with the real DenseMap/DenseSet
+  and vector layout, calls the actual `JITLinkerBase::linkPhase3`, dispatches the virtual
+  `fixUpBlocks` through the generated vtable to the actual
+  `MachOJITLinker_x86_64::fixUpBlocks`, and runs the actual `x86_64::applyFixup` once. The
+  `unique_ptr` moves are external stubs: the caller's `unique_ptr<LinkGraph>` is moved into the
+  linker's `G`, and the generated `JITLinkerBase::~JITLinkerBase` destroys `G`; after phase 3
+  the pre-link graph handle, the caller's `Self` handle, and the linker's `G` are all null.
+  `Diff.jitlink_real_phase3_one_shot` proves
+  `phase3Result = some (0x1000, 1, true, true, true)`: the fixup is applied exactly once, and
+  all graph ownership is consumed, so there is no graph to relink. `Diff.gen_c98_kernel` combines
+  this with the actual Core body (`core_define_does_not_relink`) and the direct
+  `x86_64::applyFixup` theorem; it is fully kernel-checked with standard axioms only. The
+  reduced `JITLinkOneShot` model was removed. `ClangRepl.NewReplacement` was
+  removed.
 ```
 #include <cstdio>
 #include <cstdlib>

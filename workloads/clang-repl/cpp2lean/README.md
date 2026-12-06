@@ -106,10 +106,10 @@ whole translated `main`.
 
 `extract-jit.sh` extracts the ORC side of C98: `LLJIT::addIRModule`, the `JITDylib` symbol
 table/materialization core, `ObjectLinkingLayer`, and `IRCompileLayer`, with their ORC headers
-(5,339 functions, release `-DNDEBUG`, 0 untranslated constructs). The full JITLink library is still external;
-`reduced/JITLinkOneShot.cpp` is a reduced, mechanically translated model of its one-shot fixup
-(link once, refuse a second link, later definition only updates the symbol table). Regenerate
-the Lean with:
+(5,339 functions, release `-DNDEBUG`, 0 untranslated constructs). The real JITLink library is
+translated separately by `extract-jitlink.sh` (see below); the old reduced
+`reduced/JITLinkOneShot.cpp` model was removed when the C98 proof moved to the real
+`linkPhase3` path. Regenerate the ORC Lean with:
 
     R=... S=... OUT=ir-jit ./extract-jit.sh
     python3 gen.py ir-jit/*.json --out ../lean/GenJIT --namespace GenJIT
@@ -128,8 +128,8 @@ proves it reaches no link call. The reduced `OrcDefine` source was removed.
 functions, 0 untranslated constructs). The generated `GenJITLink` contains the actual
 `x86_64::applyFixup`, `MachOJITLinker_x86_64::fixUpBlocks`, `JITLinkerBase::linkPhase3`, and the
 `JITLinker<MachOJITLinker_x86_64>::link` entry point. `Diff/JitLinkReal.lean` kernel-proves the
-real `x86_64::applyFixup` Pointer64 write; the exact-name harness for the real
-`fixUpBlocks`/`linkPhase3` path is the next proof step.
+real `x86_64::applyFixup` Pointer64 write, and `Diff/JitLinkPhase3.lean` kernel-proves the real
+`linkPhase3`/`fixUpBlocks` path applies it once and consumes the graph ownership.
 
 ## Running it
 

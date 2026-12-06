@@ -14,9 +14,6 @@ inductive F0 where
   | «ReducedDriver.cpp:rd_append(char *, int &, const char *, int)»
   | «ReducedDriver.cpp:rd_step(char *, int &, const char *)»
   | «main()»
-  | «link_graph(LinkGraph &, SymTab &)»
-  | «link_again(LinkGraph &)»
-  | «define_later(SymTab &, int)»
   deriving Repr, Inhabited
 
 /-- Every translated function, and `ext` for any other. -/
@@ -32,21 +29,9 @@ inductive Fn where
 @[match_pattern] abbrev Fn.«ReducedDriver.cpp:rd_append(char *, int &, const char *, int)» : Fn := .c0 .«ReducedDriver.cpp:rd_append(char *, int &, const char *, int)»
 @[match_pattern] abbrev Fn.«ReducedDriver.cpp:rd_step(char *, int &, const char *)» : Fn := .c0 .«ReducedDriver.cpp:rd_step(char *, int &, const char *)»
 @[match_pattern] abbrev Fn.«main()» : Fn := .c0 .«main()»
-@[match_pattern] abbrev Fn.«link_graph(LinkGraph &, SymTab &)» : Fn := .c0 .«link_graph(LinkGraph &, SymTab &)»
-@[match_pattern] abbrev Fn.«link_again(LinkGraph &)» : Fn := .c0 .«link_again(LinkGraph &)»
-@[match_pattern] abbrev Fn.«define_later(SymTab &, int)» : Fn := .c0 .«define_later(SymTab &, int)»
 
 def Fn.ofName4 : String → Fn
   | "main" => Fn.«main()»
-  | s => .ext s
-
-def Fn.ofName10 : String → Fn
-  | "link_graph" => Fn.«link_graph(LinkGraph &, SymTab &)»
-  | "link_again" => Fn.«link_again(LinkGraph &)»
-  | s => .ext s
-
-def Fn.ofName12 : String → Fn
-  | "define_later" => Fn.«define_later(SymTab &, int)»
   | s => .ext s
 
 def Fn.ofName30 : String → Fn
@@ -74,8 +59,6 @@ def Fn.ofName38 : String → Fn
 def Fn.ofName (s : String) : Fn :=
   match s.length % 97 with
   | 4 => Fn.ofName4 s
-  | 10 => Fn.ofName10 s
-  | 12 => Fn.ofName12 s
   | 30 => Fn.ofName30 s
   | 33 => Fn.ofName33 s
   | 35 => Fn.ofName35 s

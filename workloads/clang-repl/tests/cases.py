@@ -1764,9 +1764,11 @@ CASES = [
                "tracker on `getMainJITDylib()`). `Diff.gen_c98_kernel` is fully kernel-checked: "
                "the actual release `Core.cpp` `defineImpl` body (`GenJITCore`, containers "
                "external) completes without a link/materialization call; the actual JITLink "
-               "`x86_64::applyFixup` (`GenJITLink`) writes the Pointer64 call slot at 0x1000; "
-               "the generated one-shot gate refuses a second link and lets a later definition "
-               "change only the symbol table (to 0x2000), so the call site keeps its first "
+               "`JITLinkerBase::linkPhase3` (`GenJITLink`) runs the actual "
+               "`MachOJITLinker_x86_64::fixUpBlocks`/`x86_64::applyFixup` exactly once, writing "
+               "the Pointer64 call slot at 0x1000, and the `unique_ptr` ownership transfer plus "
+               "phase-4 destruction leave both the caller's handle and the linker's graph member "
+               "null, so there is no graph left to relink, and the call site keeps its first "
                "binding.",
         "args": STDCXX_ARGS,
         "lines": ["#include <cstdio>", "#include <cstdlib>", "#include <new>",

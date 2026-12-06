@@ -44,7 +44,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 713 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 711 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -89,13 +89,13 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
   keeps it (C97); the hand `FunctionRedefLoss` model was removed;
 - `core_define_does_not_relink` / `gen_c98_kernel`: the actual release `Core.cpp` `defineImpl`
   body (`GenJITCore`, 214 functions, containers external) completes without a link/materialization
-  call, and the generated JITLink one-shot model fixes the call slot, refuses a second link, and
-  lets a later definition update only the symbol table (C98); exact-name external dispatch makes
-  the Core body kernel-reducible, and the whole C98 case is kernel-checked; the real JITLink
-  source slice (`GenJITLink`, 2,318 functions) is integrated, and
-  `jitlink_real_applyFixup_pointer64` kernel-proves the actual `x86_64::applyFixup` writes the
-  Pointer64 slot; the second-link gate and later definition remain a reduced one-shot model
-  whose real `fixUpBlocks`/`linkPhase3` harness is the next step; the hand `NewReplacement`
+  call (C98); the actual JITLink `linkPhase3` (`GenJITLink`) runs the actual
+  `MachOJITLinker_x86_64::fixUpBlocks`/`x86_64::applyFixup` once, writes the Pointer64 call slot
+  at 0x1000, and the `unique_ptr` ownership transfer plus phase-4 destruction leave the pre-link
+  graph handle, the `Self` handle, and the linker's graph member null, so no graph remains to
+  relink; exact-name
+  external dispatch makes the Core body kernel-reducible, and the whole C98 case is
+  kernel-checked; the reduced `JITLinkOneShot` gate was removed; the hand `NewReplacement`
   model was removed;
 - `gen_addModule_creates_main_rt`: the generated `OrcIncrementalExecutor::addModule` creates the
   resource tracker on `getMainJITDylib()` and passes it to `addIRModule` (C98); the ORC lazy-stub

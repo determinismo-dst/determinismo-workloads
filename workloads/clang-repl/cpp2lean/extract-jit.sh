@@ -1,7 +1,7 @@
 #!/bin/sh
 # The ORC/LLJIT slice used by C98: LLJIT, the JITDylib/materialization core, the object-layer
 # bridge and the IR compile layer, with the ORC headers they reach. The full JITLink library is
-# still external; reduced/JITLinkOneShot.cpp models its one-shot fixup. This is the release
+# external; the real one-shot source is extracted by extract-jitlink.sh. This is the release
 # (NDEBUG) ORC slice; this slice is the ORC side.
 #   R: the unpacked/built LLVM release; S: llvm-project at the pinned tag; OUT: where the JSON goes.
 set -e

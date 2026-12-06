@@ -269,11 +269,15 @@ def printExt (call : String → List Val → M Val) (name : String) (args : List
   | "_ZNK5clang4Type5getAsINS_11BuiltinTypeEEEPKT_v", [t] => pure t
   -- The type printer is Clang's (`QualTypeToString`); for the int value it says "int".
   | "_ZNK5clang11Interpreter17ValueTypeToStringB5cxx11ERKNS_5ValueE", [_, sret, _] => do
-      let p ← alloc 4 "type name"
-      writeBytes p [0x69, 0x6e, 0x74]
+      let name := match (← get).extState.lookup "typeName" with
+        | some (.fn s) => s
+        | _ => "int"
+      let bytes := name.toUTF8.toList
+      let p ← alloc (bytes.length + 1) "type name"
+      writeBytes p bytes
       store sret .ptr p
-      store (← ptrAdd sret 8) (.int 8 false) (.int 3)
-      store (← ptrAdd sret 16) (.int 8 false) (.int 3)
+      store (← ptrAdd sret 8) (.int 8 false) (.int bytes.length)
+      store (← ptrAdd sret 16) (.int 8 false) (.int bytes.length)
       pure sret
   | "_ZNK4llvm9StringRef17find_first_not_ofES0_m", [this, chars, startAt] =>
       findFirstNotOf this chars (← startAt.toInt)
@@ -518,6 +522,29 @@ def genValuePrintInt : Option String :=
 the `raw_string_ostream` and `std::string` operations are the generated C++; only Clang's type
 printer (`ValueTypeToString`, which says `"int"`) is modeled. -/
 theorem gen_value_print_int : genValuePrintInt = some "(int) 1\n" := by
+  decide +kernel
+
+/-- Run the translated `Value::print` on a `char` value, with `ValueTypeToString` modeled as
+`"char"` and the generated `ValueDataToString` producing the raw byte. -/
+def genValuePrintChar : Option String :=
+  let go : M String := do
+    let v ← mkCharValue 10
+    let outStr ← alloc 32 "out string"
+    let _ ← printCall Fn.«std::basic_string<char>::basic_string()» [outStr]
+    let ss ← alloc 56 "raw_string_ostream"
+    let _ ← printCall Fn.«llvm::raw_string_ostream::raw_string_ostream(std::string &)» [ss, outStr]
+    let _ ← printCall Fn.«clang::Value::print(llvm::raw_ostream &)» [v, ss]
+    readStdString outStr
+  match ((go.run).run { ({} : World) with
+      extState := [("builtinKind", .int 465), ("typeName", .fn "char")] }).1 with
+  | .ok s => some s
+  | .error (.fault m) => some s!"fault: {m}"
+  | .error _ => some "stopped"
+
+/-- **The full translated `Value::print` line for a char**: the generated `ValueDataToString`
+emits the raw newline, and the external type printer contributes `(char) `. -/
+theorem gen_value_print_char :
+    genValuePrintChar = some "(char) '\n'\n" := by
   decide +kernel
 
 /-- `Interpreter::getEffectivePTUSize` on a zeroed `Interpreter`: the PTU list is empty and

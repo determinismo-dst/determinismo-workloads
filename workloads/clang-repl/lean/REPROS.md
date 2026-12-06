@@ -1769,9 +1769,10 @@ Seen: the value line is a literal newline inside the quotes (`(char) '`, newline
 `(int) 1`. Expected: `(char) '\n'` (backslash and n), then `(int) 1`. Control:
 `char c = 65; c` → `(char) 'A'`, `(int) 1`. Also seen: `char c = 39` → `(char) '''`;
 `char c = 92` → `(char) '\'`; `char c = 0` and `unsigned char c = 200` emit raw bytes.
-The same property is proved about the generated code: `Diff.gen_valueData_char_newline`
-runs the translated `Gen` `ValueDataToString` on a `Char_S` value and returns a literal
-newline inside the quotes; the earlier hand `CharPrint` model was removed.
+The same property is proved about the generated code: `Diff.gen_value_print_char` runs the
+translated `Gen` `Value::print` on a `Char_S` value and returns `(char) '\n'\n`, with
+`Diff.gen_valueData_char_newline` as the data-only form; the earlier hand `CharPrint` model was
+removed.
 
 - [ ] **C105: Ctrl-C does not clear the pending line at the interactive prompt**
   On a real PTY, type `123`, press Ctrl-C, then Enter: the REPL executes the still-pending

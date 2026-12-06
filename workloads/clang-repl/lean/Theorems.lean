@@ -769,3 +769,4 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_valueData_char_backslash
 #print axioms Diff.gen_charPtr_bad_fault
 #print axioms Diff.gen_valueData_nullptr
+#print axioms Diff.gen_value_print_char

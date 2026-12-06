@@ -1875,7 +1875,7 @@ CASES = [
     },
     {
         "name": "char-value-unescaped",
-        "theorem": "Diff.gen_valueData_char_newline",
+        "theorem": "Diff.gen_value_print_char",
         "doc": "The value printer writes a scalar char's raw byte between single quotes "
                "(`InterpreterValuePrinter.cpp:267-278`), so a newline becomes a literal newline "
                "inside the quotes and the value line is split: `(char) '` then `'`. A quote "
@@ -1884,7 +1884,7 @@ CASES = [
                "character literals require escapes (`'\\n'`, `'\\''`, `'\\\\'`, `'\\0'`, "
                "`'\\xNN'`); the printable control prints `(char) 'A'`. The property is "
                "now proved about the generated `ValueDataToString` "
-               "(`Diff.gen_valueData_char_newline`), not a hand model.",
+               "(`Diff.gen_value_print_char`, full line), not a hand model.",
         "lines": ["char c = 10;", "c", "1"],
         "control": ["char c = 65;", "c", "1"],
         "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==

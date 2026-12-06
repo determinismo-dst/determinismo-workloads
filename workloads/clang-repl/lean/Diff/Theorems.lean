@@ -5,6 +5,8 @@ import Diff.ListProps
 import Diff.InterpProps
 import Diff.MoreUndoProps
 import Diff.ReplLoop
+import Diff.DriverLaws
+import Diff.RuntimeLaws
 import Diff.DriverTheorems
 import Diff.Undo
 import Diff.UndoRefine3
@@ -319,6 +321,33 @@ theorem gen_refines_cases :
 #print axioms gen_value_print_complex
 #print axioms gen_value_print_vector
 #print axioms gen_c98_kernel
+
+#print axioms repl_loop_nil
+#print axioms repl_loop_quit
+#print axioms repl_loop_quit_tail
+#print axioms repl_loop_one_quit
+#print axioms repl_loop_blank_quit
+#print axioms Runtime.LineEditor.run_nil
+#print axioms Runtime.LineEditor.readLines_nil
+#print axioms Runtime.LineEditor.step_text
+#print axioms Runtime.LineEditor.step_ctrlC
+#print axioms Runtime.LineEditor.step_ctrlU
+#print axioms Runtime.LineEditor.step_quit
+#print axioms Runtime.LineEditor.step_enter_blank
+#print axioms Runtime.LineEditor.step_enter_nonempty
+#print axioms Runtime.LineEditor.readLines_quit
+#print axioms Runtime.LineEditor.readLines_text_enter
+#print axioms Runtime.LineEditor.ctrlC_keeps
+#print axioms Runtime.LineEditor.ctrlU_clears
+#print axioms Runtime.Stdout.flush_pending
+#print axioms Runtime.Stdout.flush_shown
+#print axioms Runtime.Stdout.flush_idem
+#print axioms Runtime.Stdout.exit_flush
+#print axioms Runtime.Stdout.effect_flush
+#print axioms Runtime.Stdout.value_effect_exit
+#print axioms Runtime.evalInput_uncaught
+#print axioms Runtime.evalInput_caught
+#print axioms Runtime.evalInput_total
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

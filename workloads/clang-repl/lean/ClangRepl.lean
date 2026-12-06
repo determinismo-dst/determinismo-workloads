@@ -1,5 +1,6 @@
 import ClangRepl.Driver
 import ClangRepl.Interp
+import ClangRepl.Laws
 import ClangRepl.Ptu
 import ClangRepl.Value
 import ClangRepl.Print

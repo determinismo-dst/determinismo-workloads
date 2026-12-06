@@ -46,9 +46,14 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 765 with `#print axioms` (the hand replica plus every `Diff.*` theorem
-referenced by `tests/cases.py`): each rests on `propext`, `Quot.sound` and `Classical.choice` at
-most; no `sorry`, no `native_decide`.
+`Theorems.lean` lists all 809 with `#print axioms` (the hand replica, every `Diff.*` theorem
+referenced by `tests/cases.py`, and the general law modules): each rests on `propext`,
+`Quot.sound` and `Classical.choice` at most; no `sorry`, no `native_decide`.
+
+The general laws are in `ClangRepl/Laws.lean` (driver `run`/`step`, `Undo(0)`, too-many-undo,
+`RegisterPTU`, idempotent `CleanUpPTU`), `Diff/DriverLaws.lean` (the generated loop's `nil`,
+`%quit`, `%quit` with tail, one-input-then-quit, blank), and `Diff/RuntimeLaws.lean` (line
+editor, libc stdout, libc++abi termination).
 
 ## Round 2
 

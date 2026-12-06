@@ -1309,6 +1309,26 @@ Seen: `Symbols not found` for the pmr/string helpers, no value, exit 0. Expected
 `(unsigned long) 2`, then `(int) 1`. Control: `std::pmr::string s("hi"); s.size()` →
 `(unsigned long) 2`, `(int) 1`; a function-body temporary → `(int) 2`.
 
+- [ ] **C83: a temporary `std::stringbuf` misses libc++ stream-buffer helpers**
+  A top-level temporary `std::stringbuf` used for its value-returning `.str().size()` emits its
+  construction/str calls but not the inline libc++ stream-buffer/string helpers
+  (`basic_stringbuf::__init_buf_ptrs`, string storage, and related code); the JIT reports
+  `Symbols not found` and the size line is lost. A named `std::stringbuf b("hi"); b.str().size()`
+  and the same temporary inside a function body work. `std::match_results` and
+  `recursive_directory_iterator` temporaries show the same helper miss. Native clang++/libc++
+  returns 2. This is the C44/C71/C77/C80 temporary-helper family for stream buffers and
+  regex/filesystem objects.
+
+```
+#include <sstream>
+std::stringbuf("hi").str().size()
+1
+```
+
+Seen: `Symbols not found` for stringbuf/string helpers, no value, exit 0. Expected:
+`(unsigned long) 2`, then `(int) 1`. Control: `std::stringbuf b("hi"); b.str().size()` →
+`(unsigned long) 2`, `(int) 1`; a function-body temporary → `(int) 2`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -612,3 +612,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.PmrStringTemp.temp_differs
 #print axioms ClangRepl.PmrStringTemp.native_ok
 #print axioms ClangRepl.PmrStringTemp.pmr_line_action
+#print axioms ClangRepl.StringBufTemp.temp_buf_missing
+#print axioms ClangRepl.StringBufTemp.named_buf_ok
+#print axioms ClangRepl.StringBufTemp.function_body_ok
+#print axioms ClangRepl.StringBufTemp.temp_differs
+#print axioms ClangRepl.StringBufTemp.native_ok
+#print axioms ClangRepl.StringBufTemp.stringbuf_line_action

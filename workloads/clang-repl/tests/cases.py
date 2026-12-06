@@ -1412,6 +1412,27 @@ CASES = [
         "expected": "`(unsigned long) 2`, then `(int) 1`",
     },
     {
+        "name": "stringbuf-temp-missing-helpers",
+        "theorem": "ClangRepl.StringBufTemp.temp_buf_missing",
+        "doc": "A top-level temporary `std::stringbuf` used for its value-returning "
+               "`.str().size()` emits its construction/str calls but not the inline libc++ "
+               "stream-buffer/string helpers (`basic_stringbuf::__init_buf_ptrs`, string "
+               "storage, and related code); the JIT reports Symbols not found and the "
+               "`(unsigned long) 2` line is lost. A named `std::stringbuf b(\"hi\"); "
+               "b.str().size()` and the same temporary inside a function body work. "
+               "`std::match_results` and `recursive_directory_iterator` temporaries show the "
+               "same helper miss. Native clang++/libc++ returns 2. This is the "
+               "C44/C71/C77/C80 temporary-helper family.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <sstream>", "std::stringbuf(\"hi\").str().size()", "1"],
+        "control": ["#include <sstream>", "std::stringbuf b(\"hi\");", "b.str().size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"],
+        "expected": "`(unsigned long) 2`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

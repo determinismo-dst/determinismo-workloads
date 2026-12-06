@@ -904,6 +904,44 @@ CASES = [
         "expected": "a `(S) @...` value line and `(int) 1`, no duplicate-symbol error",
     },
     {
+        "name": "derived-object-duplicate-base-rtti",
+        "theorem": "ClangRepl.VirtualRTTI.out_of_line_earlier_duplicate",
+        "doc": "`B`'s virtual destructor is its key function, so defining `B::~B` in an earlier "
+               "PTU emits B's RTTI there. A global `D obj;` in a later PTU re-emits the base "
+               "RTTI and the JIT reports `duplicate definition of symbol '__ZTI1B'` (or "
+               "`__ZTS1B`); the `_obj` initializer fails to materialize, `obj.d` and the next "
+               "input print nothing. An inline key function, defining everything in one PTU, a "
+               "class definition alone, or a `D*` pointer works. Native clang++ prints 2 and 1.",
+        "args": STDCXX_ARGS,
+        "lines": ["struct B { virtual ~B(); int b = 1; };", "B::~B(){}",
+                  "struct D : B { int d = 2; };", "D obj;", "obj.d", "1"],
+        "control": ["struct B { virtual ~B(){} int b = 1; };",
+                    "struct D : B { int d = 2; };", "D obj;", "obj.d", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 2" in out and "(int) 1" in out
+                    and "duplicate definition" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 2" in out and "(int) 1" in out,
+        "expected": "`(int) 2` for `obj.d`, then `(int) 1`",
+    },
+    {
+        "name": "global-object-before-key-function",
+        "theorem": "ClangRepl.VirtualKeyFunction.key_after_missing",
+        "doc": "With an inline virtual destructor, `f` is the key function, so B's vtable is "
+               "emitted where `int B::f` is defined. A global `B obj;` in an earlier PTU needs "
+               "the vtable and fails with `Symbols not found: [ __ZTV1B ]`; the object never "
+               "materializes and defining `f` later does not recover it (`obj.f()` still "
+               "reports `Failed to materialize symbols: { (main, { _obj }) }`). A heap `new B()` "
+               "fails the same way; defining `f` first or using an implicit destructor works. "
+               "Native clang++ prints 7.",
+        "args": STDCXX_ARGS,
+        "lines": ["struct B { virtual int f(); virtual ~B(){} };", "B obj;",
+                  "int B::f(){ return 7; }", "obj.f()", "1"],
+        "control": ["struct B { virtual int f(); virtual ~B(){} };",
+                    "int B::f(){ return 7; }", "B obj;", "obj.f()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 1" in out,
+        "expected": "`(int) 7` for `obj.f()`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

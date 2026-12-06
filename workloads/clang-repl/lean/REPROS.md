@@ -806,6 +806,47 @@ the final `(int) 1`, exit 0. Expected: a `(S) @...` value line, then `(int) 1`. 
 destructor, and temporary in one input (`struct S { int x; ~S(); }; S::~S(){...} S{7}`) →
 `(S) @...`, `(int) 1`.
 
+- [ ] **C59: a global derived object re-emits the polymorphic base's RTTI**
+  `B`'s virtual destructor is its key function, so defining `B::~B` in an earlier PTU emits
+  B's RTTI there. A global `D obj;` in a later PTU re-emits the base RTTI and the JIT reports
+  `duplicate definition of symbol '__ZTI1B'` (or `__ZTS1B`); the `_obj` initializer then fails
+  to materialize, `obj.d` and the following input print nothing. An inline key function,
+  defining everything in one PTU, a class definition alone, and a `D*` pointer work. Native
+  clang++ prints `d=2 b=1`.
+
+```
+struct B { virtual ~B(); int b = 1; };
+B::~B(){}
+struct D : B { int d = 2; };
+D obj;
+obj.d
+1
+```
+
+Seen: `duplicate definition of symbol '__ZTI1B'`, then `Failed to materialize symbols` for
+`_obj`, no output, exit 0. Expected: `(int) 2`, then `(int) 1`. Control:
+`struct B { virtual ~B(){} int b = 1; };` with the same `D obj; obj.d` → `(int) 2`,
+`(int) 1`; the one-PTU form also works.
+
+- [ ] **C60: a global polymorphic object before its key function misses the vtable**
+  With an inline virtual destructor, `f` is the key function, so B's vtable is emitted where
+  `int B::f` is defined. A global `B obj;` in an earlier PTU needs the vtable and fails with
+  `Symbols not found: [ __ZTV1B ]`; the object never materializes, and defining `f` later does
+  not recover it (`obj.f()` still reports `Failed to materialize symbols: { (main, { _obj }) }`).
+  A heap `new B()` before the definition fails the same way. Native clang++ prints 7.
+
+```
+struct B { virtual int f(); virtual ~B(){} };
+B obj;
+int B::f(){ return 7; }
+obj.f()
+1
+```
+
+Seen: `Symbols not found: [ __ZTV1B ]`, `_obj` fails, no output, exit 0. Expected:
+`(int) 7`, then `(int) 1`. Control: define `int B::f(){ return 7; }` before `B obj;` →
+`(int) 7`, `(int) 1`; an implicit destructor avoids the key-function ordering.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

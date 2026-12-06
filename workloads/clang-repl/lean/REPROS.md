@@ -349,6 +349,26 @@ Native control: `/usr/bin/clang -isysroot $(xcrun --show-sdk-path) -arch arm64` 
 `__attribute__((section("__TEXT,__mytext"))) int f(void){return 1;} int main(){...}` exits 0.
 A custom-text `void` function and two functions in the section crash identically.
 
+- [ ] **C36: an invalid `ifunc` resolver SIGSEGVs in `GenModule` after the diagnostic**
+  In C++ an `ifunc` resolver must be named by its mangled name. Sema emits the correct
+  diagnostic and note, and native clang++ stops with a normal error; clang-repl still runs
+  `IncrementalAction::GenModule` on the invalid ifunc and SIGSEGVs. The same feature works with
+  `ifunc("_Z8resolverv")` or with `extern "C"` linkage.
+
+```
+int impl(){ return 7; }
+void *resolver(){ return (void*)impl; }
+int f() __attribute__((ifunc("resolver")));
+1
+```
+
+Seen: `error: ifunc must point to a defined function` with the note that the name is mangled as
+`_Z8resolverv`, then SIGSEGV (exit -11) in
+`IncrementalAction::GenModule` ← `IncrementalParser::RegisterPTU` ← `Interpreter::Parse`; no
+`(int) 1`. Expected: the diagnostic, then `(int) 1`, exit 0. Native C++ emits the same
+diagnostic and exits with a compiler error (no crash). Control: `extern "C"` on all three
+functions → `f()` prints `(int) 7`, then `(int) 1`. The mangled-name C++ form also works.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -439,6 +439,24 @@ CASES = [
         "expected": "`(int) 1` (the custom-text function is executable)",
     },
     {
+        "name": "ifunc-invalid-resolver-crashes-genmodule",
+        "theorem": "ClangRepl.Ifunc.buggy_genmodule_crashes",
+        "doc": "In C++ an `ifunc` resolver must be named by its mangled name. Sema emits the "
+               "correct diagnostic and note (`ifunc must point to a defined function`, mangled "
+               "as `_Z8resolverv`), and native clang++ stops with a normal error. clang-repl "
+               "continues into `IncrementalAction::GenModule` and SIGSEGVs on the invalid ifunc. "
+               "The same feature works with the mangled name or with `extern \"C\"` linkage.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ['int impl(){ return 7; } void *resolver(){ return (void*)impl; } '
+                  'int f() __attribute__((ifunc("resolver")));', "1"],
+        "control": ['extern "C" int impl(){ return 7; } extern "C" void *resolver(){ return (void*)impl; } '
+                    'extern "C" int f() __attribute__((ifunc("resolver")));', "f()", "1"],
+        "expect": lambda out, err, rc: rc == 0
+                    and "ifunc must point to a defined function" in err and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 1" in out,
+        "expected": "the invalid ifunc is diagnosed and the next input prints `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

@@ -304,3 +304,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.SectionMapping.native_custom_text_ok
 #print axioms ClangRepl.SectionMapping.jit_differs_from_native
 #print axioms ClangRepl.SectionMapping.call_line_action
+#print axioms ClangRepl.Ifunc.cpp_unmangled_rejected
+#print axioms ClangRepl.Ifunc.cpp_mangled_accepted
+#print axioms ClangRepl.Ifunc.c_linkage_accepted
+#print axioms ClangRepl.Ifunc.buggy_genmodule_crashes
+#print axioms ClangRepl.Ifunc.correct_genmodule_diagnoses
+#print axioms ClangRepl.Ifunc.valid_ifunc_works
+#print axioms ClangRepl.Ifunc.native_cpp_diagnoses
+#print axioms ClangRepl.Ifunc.call_line_action

@@ -1700,7 +1700,7 @@ CASES = [
     },
     {
         "name": "void-expr-no-semicolon-dropped",
-        "theorem": "ClangRepl.VoidExprDrop.void_expr_no_semi_dropped",
+        "theorem": "Diff.gen_visitBuiltin_void_drops_expr",
         "doc": "A top-level void-returning expression without a trailing semicolon is "
                "silently not evaluated: `f()` neither runs `f` nor prints anything, while "
                "`f();` runs it. The value-printing wrapper from `convertExprToValue` "

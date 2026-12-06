@@ -1625,6 +1625,10 @@ Seen: `(int) 1`, `(int) 1` (n was incremented once; the first `f()` did not run)
 `f(); f(); n` → `(int) 2`, `(int) 1`. Also: `#include <cstdlib>` + `exit(0)` + `1` prints
 `(int) 1` and the process stays alive; `exit(0);` exits with no output; `abort()` is ignored;
 `abort();` raises SIGABRT; `std::terminate()` is ignored; `std::terminate();` aborts.
+Model: `Diff.gen_visitBuiltin_void_drops_expr` runs the generated
+`InterfaceKindVisitor::VisitBuiltinType` on a fake void builtin; it returns `NoAlloc` with no
+`Args.push_back(E)`, while `gen_visitBuiltin_float_keeps_expr` shows the floating control
+appending `E`.
 
 - [ ] **C97: a failed function redefinition removes the earlier function from lookup**
   After a rejected function redefinition, the earlier function is no longer visible: a later

@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 715 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 719 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -171,6 +171,10 @@ generated `Interpreter::Execute` returns the executor's `addModule` error before
 the generated `Interpreter::ParseAndExecute` returns it before touching the caller's `Value`, so
 the value line is lost. The missing-symbol list printed by the binary is the external JIT
 boundary; each case's control exercises the named or function-body form.
+
+`gen_visitBuiltin_void_drops_expr` (C96) runs the generated
+`InterfaceKindVisitor::VisitBuiltinType`: a `void` builtin type returns `NoAlloc` without
+appending the expression to `Args`, while the `float` control appends it.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

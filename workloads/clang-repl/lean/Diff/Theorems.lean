@@ -13,6 +13,7 @@ import Diff.ParseWrap
 import Diff.AtExit
 import Diff.Orc
 import Diff.ExecuteError
+import Diff.VoidExpr
 
 /-!
 # Theorems about the translated Value.cpp
@@ -238,6 +239,8 @@ theorem gen_refines_cases :
 #print axioms gen_c24_undo_reuses_code
 #print axioms gen_parseAndExecute_addModule_error
 #print axioms gen_parseAndExecute_addModule_ok
+#print axioms gen_visitBuiltin_void_drops_expr
+#print axioms gen_visitBuiltin_float_keeps_expr
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

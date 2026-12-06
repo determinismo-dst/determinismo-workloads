@@ -1424,6 +1424,27 @@ Seen: `Symbols not found` for the stream/string helpers, no value, exit 0. Expec
 `(unsigned long) 0`, then `(int) 1`. Control: `std::stringstream ss; ss.str().size()` →
 `(unsigned long) 0`, `(int) 1`; a function-body temporary → `(int) 0`.
 
+- [ ] **C89: a temporary `variant<std::string,int>` misses libc++ helpers**
+  A top-level temporary `std::variant<std::string,int>` used for its value-returning
+  `std::get<...>().size()` emits its construction/get calls but not the inline libc++
+  variant/string helpers; the JIT reports `Symbols not found` and the size line is lost. A named
+  variant and the same temporary inside a function body work. Temporary
+  `std::optional<std::string>`, `std::tuple<std::string>`, and `std::array<std::string,1>` fail
+  the same way while named/function-body forms work. Native clang++/libc++ returns 2. This is
+  the C44/C76/C81 temporary-helper family for vocabulary types with string payloads.
+
+```
+#include <variant>
+#include <string>
+std::get<std::string>(std::variant<std::string,int>(std::string("hi"))).size()
+1
+```
+
+Seen: `Symbols not found` for variant/string helpers, no value, exit 0. Expected:
+`(unsigned long) 2`, then `(int) 1`. Control: `std::variant<std::string,int>
+v(std::string("hi")); std::get<std::string>(v).size()` → `(unsigned long) 2`, `(int) 1`; a
+function-body temporary → `(int) 2`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -56,6 +56,9 @@ name = "GenModuleDecl"
 [[lean_lib]]
 name = "GenPragmaPack"
 
+[[lean_lib]]
+name = "GenPragmaAttribute"
+
 
 [[lean_lib]]
 name = "GenJITCore"

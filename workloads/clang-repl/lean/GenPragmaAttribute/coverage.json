@@ -1,0 +1,65 @@
+[
+ {
+  "fn": "determinismo::PragmaAttributeGroup::PragmaAttributeGroup() [implicit]",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaAttributeSlice.cpp",
+  "line": 4,
+  "end": 4,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "PragmaAttributeSlice"
+ },
+ {
+  "fn": "determinismo::PragmaAttributeStack::empty()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaAttributeSlice.cpp",
+  "line": 11,
+  "end": 11,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "PragmaAttributeSlice"
+ },
+ {
+  "fn": "determinismo::PragmaAttributeStack::back()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaAttributeSlice.cpp",
+  "line": 12,
+  "end": 12,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "PragmaAttributeSlice"
+ },
+ {
+  "fn": "determinismo::PragmaAttributeStack::PragmaAttributeStack() [implicit]",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaAttributeSlice.cpp",
+  "line": 8,
+  "end": 8,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "PragmaAttributeSlice"
+ },
+ {
+  "fn": "determinismo::DiagNoPop(unsigned int)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaAttributeSlice.cpp",
+  "line": 15,
+  "end": 15,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "PragmaAttributeSlice"
+ },
+ {
+  "fn": "determinismo::diagnoseUnterminated(PragmaAttributeStack &)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaAttributeSlice.cpp",
+  "line": 17,
+  "end": 21,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "PragmaAttributeSlice"
+ },
+ {
+  "fn": "determinismo::diagnoseOne(_Bool)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/PragmaAttributeSlice.cpp",
+  "line": 23,
+  "end": 28,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "PragmaAttributeSlice"
+ }
+]

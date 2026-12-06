@@ -25,6 +25,7 @@ import Diff.CtorPriority
 import Diff.Cleanup
 import Diff.ModuleDecl
 import Diff.PragmaPack
+import Diff.PragmaAttribute
 
 /-!
 # Theorems about the translated Value.cpp
@@ -266,6 +267,7 @@ theorem gen_refines_cases :
 #print axioms gen_cleanup_erases_failed_tu_key
 #print axioms gen_module_decl_rejected_in_ptu
 #print axioms gen_pragma_pack_werror_rejected
+#print axioms gen_pragma_attribute_unterminated
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

@@ -1233,7 +1233,7 @@ CASES = [
     },
     {
         "name": "pragma-attribute-region-per-ptu",
-        "theorem": "ClangRepl.PragmaAttributeRegion.separate_push_rejected",
+        "theorem": "Diff.gen_pragma_attribute_unterminated",
         "doc": "Native clang++ accepts a `#pragma clang attribute push(noinline)` / function / "
                "`pop` sequence and returns 7. Each clang-repl input is a separate file for "
                "pragma-region accounting, so the push is reported as `unterminated '#pragma "

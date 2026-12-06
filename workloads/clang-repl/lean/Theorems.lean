@@ -15,6 +15,7 @@ import Diff.CtorPriority
 import Diff.Cleanup
 import Diff.ModuleDecl
 import Diff.PragmaPack
+import Diff.PragmaAttribute
 import Diff.JitCore
 import Diff.JitLink
 import Diff.JitLinkReal
@@ -788,6 +789,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_cleanup_erases_failed_tu_key
 #print axioms Diff.gen_module_decl_rejected_in_ptu
 #print axioms Diff.gen_pragma_pack_werror_rejected
+#print axioms Diff.gen_pragma_attribute_unterminated
 #print axioms Diff.gen_cleanup_function_erases
 #print axioms Diff.gen_cleanup_prior_keeps
 #print axioms Diff.gen_function_redef_loses

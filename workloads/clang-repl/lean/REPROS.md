@@ -1236,6 +1236,10 @@ the final `(int) 1`, exit 0. Expected: `(int) 7`, then `(int) 1`. Control: same-
 `_Pragma("clang attribute push(...)") int f(){ return 7; } _Pragma("clang attribute pop")` →
 `(int) 7`, `(int) 1`. `assume_nonnull` begin/end across inputs gives `was not ended within this
 file` / `not currently inside`; same-line `_Pragma`s work.
+Model: `Diff.gen_pragma_attribute_unterminated` runs the reduced generated
+`DiagnoseUnterminatedPragmaAttribute`: a leftover push region is rejected at the end of the PTU,
+while a balanced same-line `_Pragma` region produces no diagnostic.
+
 
 - [ ] **C76: a temporary future from a named promise/packaged_task misses helpers**
   The producer is named, but `p.get_future()` returns a temporary `std::future` and the member

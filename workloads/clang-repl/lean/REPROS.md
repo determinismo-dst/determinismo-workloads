@@ -1781,6 +1781,33 @@ Seen: the value line is a literal newline inside the quotes (`(char) '`, newline
   Seen: `(int) 123`, `(int) 2`, exit 0. Expected: only `(int) 2`. Control: `123`, `0x15`
   (Ctrl-U), `\n`, `2\n`, `%quit\n` → `(int) 2`, exit 0.
 
+- [ ] **C106: a failed overload redefinition removes the earlier overload and changes resolution**
+  With `f(int)=1` and `f(double)=2`, a rejected `f(int){ return unknown; }` makes `f(1)`
+  resolve to the `f(double)` overload and print 2; `f(1.0)` still prints 2. `CleanUpPTU`'s
+  mixed lookup branch (`IncrementalParser.cpp:203-214`) removes the current-PTU `f(int)`
+  redeclaration; the earlier `f(int)` definition is hidden behind it and is not a separate
+  lookup entry, while the earlier `f(double)` entry remains, so the call falls back. This is
+  the overload-set counterpart of C97. The model's invariant "a failed input preserves prior
+  overload resolution" produces this counterexample (2 instead of 1); the real binary confirms
+  it. A failed redefinition of `f(double)` symmetrically makes `f(1.0)` resolve to `f(int)`;
+  operator overloads behave the same way. Other overloads survive a failed overload addition
+  with a different signature.
+
+```
+int f(int x){ return 1; }
+int f(double x){ return 2; }
+f(1)
+f(1.0)
+int f(int x){ return unknown; }
+f(1)
+f(1.0)
+1
+```
+
+Seen: `(int) 1`, `(int) 2`, then after the rejected redefinition `(int) 2`, `(int) 2`,
+`(int) 1`. Expected: `(int) 1`, `(int) 2`, `(int) 1`, `(int) 2`, `(int) 1`. Control: the
+same overload set with four successful calls → `1, 2, 1, 2, 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

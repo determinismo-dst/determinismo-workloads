@@ -79,3 +79,4 @@ import ClangRepl.WeakPtrTemp
 import ClangRepl.CustomDeleterMangler
 import ClangRepl.CharPrint
 import ClangRepl.InteractiveCtrlC
+import ClangRepl.OverloadRedefLoss

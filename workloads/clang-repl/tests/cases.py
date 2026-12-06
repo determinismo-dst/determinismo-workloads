@@ -1914,6 +1914,30 @@ CASES = [
                     "control does this",
     },
     {
+        "name": "failed-overload-redef-changes-resolution",
+        "theorem": "ClangRepl.OverloadRedefLoss.failed_int_call_resolves_double",
+        "doc": "A failed redefinition of one overload removes that overload's earlier "
+               "definition and changes overload resolution. With f(int)=1 and f(double)=2, a "
+               "rejected `f(int){ return unknown; }` makes f(1) resolve to f(double) and print "
+               "2; f(1.0) still prints 2. `CleanUpPTU`'s mixed lookup branch "
+               "(`IncrementalParser.cpp:203-214`) removes the current-PTU f(int) redeclaration "
+               "(the earlier f(int) is hidden behind it) while the earlier f(double) entry "
+               "remains, so the call falls back. This is the overload-set counterpart of C97; "
+               "the model's invariant that a failed input preserves prior overload resolution "
+               "produces this witness. The control without the failed redefinition prints "
+               "1, 2, 1, 2, 1.",
+        "lines": ["int f(int x){ return 1; }", "int f(double x){ return 2; }", "f(1)",
+                  "f(1.0)", "int f(int x){ return unknown; }", "f(1)", "f(1.0)", "1"],
+        "control": ["int f(int x){ return 1; }", "int f(double x){ return 2; }", "f(1)",
+                    "f(1.0)", "f(1)", "f(1.0)", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:5] ==
+                    ["(int) 1", "(int) 2", "(int) 1", "(int) 2", "(int) 1"],
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:5] ==
+                    ["(int) 1", "(int) 2", "(int) 1", "(int) 2", "(int) 1"],
+        "expected": "`(int) 1`, `(int) 2`, `(int) 1`, `(int) 2`, `(int) 1`; the rejected "
+                    "f(int) redefinition must not remove the earlier int overload",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

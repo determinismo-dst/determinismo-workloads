@@ -763,3 +763,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.InteractiveCtrlC.ctrl_c_concats
 #print axioms ClangRepl.InteractiveCtrlC.ctrl_u_next
 #print axioms ClangRepl.InteractiveCtrlC.ctrl_c_line_action
+#print axioms ClangRepl.OverloadRedefLoss.failed_int_removes_int
+#print axioms ClangRepl.OverloadRedefLoss.failed_int_call_resolves_double
+#print axioms ClangRepl.OverloadRedefLoss.failed_double_removes_double
+#print axioms ClangRepl.OverloadRedefLoss.failed_double_call_resolves_int
+#print axioms ClangRepl.OverloadRedefLoss.control_int
+#print axioms ClangRepl.OverloadRedefLoss.control_double
+#print axioms ClangRepl.OverloadRedefLoss.failed_int_violates
+#print axioms ClangRepl.OverloadRedefLoss.overload_line_action

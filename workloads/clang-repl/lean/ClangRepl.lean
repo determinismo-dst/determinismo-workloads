@@ -24,3 +24,4 @@ import ClangRepl.LambdaGlobalTemplate
 import ClangRepl.BarrierLambda
 import ClangRepl.SetLambda
 import ClangRepl.LambdaMapContainers
+import ClangRepl.FsPathTemp

@@ -744,6 +744,25 @@ CASES = [
         "expected": "`(unsigned long) 1`",
     },
     {
+        "name": "fs-temp-path-missing-helpers",
+        "theorem": "ClangRepl.FsPathTemp.temp_path_missing",
+        "doc": "A top-level temporary `std::filesystem::path` (`temp_directory_path()`, or the "
+               "implicit path in `file_size(\"/tmp/...\")`) misses libc++ path/string helpers "
+               "(`path::~path`, `__compressed_pair...first`, `__get_short_size`, ...), so "
+               "materialization fails with missing symbols. A named path works; native returns "
+               "false for `temp_directory_path().empty()` and 5 for `file_size`. This is the "
+               "C43/C44 temporary-helper family for std::filesystem.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <filesystem>", "std::filesystem::temp_directory_path().empty()", "1"],
+        "control": ["#include <filesystem>",
+                    "std::filesystem::path p = std::filesystem::temp_directory_path();",
+                    "p.empty()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(bool) false" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(bool) false" in out
+                    and "(int) 1" in out,
+        "expected": "`(bool) false`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

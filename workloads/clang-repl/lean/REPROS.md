@@ -636,6 +636,23 @@ Seen: SIGABRT (exit -6), `libc++abi: terminating due to uncaught exception of ty
 std::overflow_error: __next_prime overflow`, no output. Expected: `(unsigned long) 1`, then
 `(int) 1`. Control: a `const` hash functor → `(unsigned long) 1`, `(int) 1`.
 
+- [ ] **C50: a temporary `std::filesystem::path` misses path/string helpers at top level**
+  A top-level temporary path (`temp_directory_path()`, or the implicit path in
+  `file_size("/tmp/...")`) misses libc++ `path`/`string` helper symbols (`path::~path`,
+  `__compressed_pair...first`, `__get_short_size`, ...), so materialization fails. A named path
+  works; native clang++/libc++ returns false / 5.
+
+```
+#include <filesystem>
+std::filesystem::temp_directory_path().empty()
+1
+```
+
+Seen: `Failed to materialize` / `Symbols not found` for the path/string helpers, no
+`(bool) false`, exit 0. Expected: `(bool) false`, then `(int) 1`. Control:
+`std::filesystem::path p = std::filesystem::temp_directory_path(); p.empty()` → `(bool) false`,
+`(int) 1`; `file_size` with a named path → `(unsigned long) 5`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

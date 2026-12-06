@@ -716,6 +716,25 @@ theorem run_heap_length_le (m : M) (ops : List Op) :
     have h2 := ih (step m op)
     omega
 
+/-- Every operation only appends events. -/
+theorem step_events_append (m : M) (op : Op) :
+    ∃ ev, (step m op).events = m.events ++ ev := by
+  cases op <;> simp only [step] <;>
+    repeat' (first | split | simp [setSlot, release, retain])
+  all_goals exact ⟨[], by simp⟩
+
+/-- A whole run only appends events. -/
+theorem run_events_append (m : M) (ops : List Op) :
+    ∃ ev, (run m ops).events = m.events ++ ev := by
+  induction ops generalizing m with
+  | nil => exact ⟨[], by simp [run]⟩
+  | cons op rest ih =>
+    simp only [run, List.foldl_cons]
+    change ∃ ev, (run (step m op) rest).events = m.events ++ ev
+    obtain ⟨ev0, h0⟩ := step_events_append m op
+    obtain ⟨ev1, h1⟩ := ih (step m op)
+    exact ⟨ev0 ++ ev1, by rw [h1, h0, List.append_assoc]⟩
+
 /-- A whole run preserves the number of slots. -/
 theorem run_slots_length (m : M) (ops : List Op) :
     (run m ops).slots.length = m.slots.length := by

@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **866 axiom checks** (118 cases, 64 distinct case theorems, 101 general laws).
+Current total: **868 axiom checks** (118 cases, 64 distinct case theorems, 103 general laws).
 
 ## Driver and session
 
@@ -60,7 +60,8 @@ Generated slices:
 - ownership/liveness: `owned_live`, `owners_pos`, `owners_two`, `owners_retain`,
   `owners_release`, `retain_live`, `release_live`;
 - structural: `step_slots_length`, `run_slots_length`, `step_heap_length`,
-  `step_heap_length_ge`, `run_heap_length_ge`, `run_heap_length_le`;
+  `step_heap_length_ge`, `run_heap_length_ge`, `run_heap_length_le`,
+  `step_events_append`, `run_events_append`;
 - global soundness: `refcount_sound` (all sequences without self copy-assignment),
   `refcount_sound_or_self_copy` (all sequences, with the self copy-assignment boundary),
   `self_copy_assign_uaf`, `self_copy_assign_breaks_inv`;

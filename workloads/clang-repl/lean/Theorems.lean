@@ -144,6 +144,8 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms ClangRepl.Value.step_heap_length_ge
 #print axioms ClangRepl.Value.run_heap_length_ge
 #print axioms ClangRepl.Value.run_heap_length_le
+#print axioms ClangRepl.Value.step_events_append
+#print axioms ClangRepl.Value.run_events_append
 #print axioms ClangRepl.Value.storageOf_array2
 #print axioms ClangRepl.Value.empty_class_not_destroyed
 #print axioms ClangRepl.Value.object_destroyed

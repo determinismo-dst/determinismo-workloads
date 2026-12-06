@@ -1297,6 +1297,26 @@ CASES = [
         "expected": "`(bool) true`, then `(int) 1`",
     },
     {
+        "name": "seed-seq-temp-missing-helpers",
+        "theorem": "ClangRepl.SeedSeqTemp.temp_value_missing",
+        "doc": "A top-level temporary `std::seed_seq` used for its value-returning `.size()` "
+               "emits the construction/size call but not the inline libc++ helpers "
+               "(`allocator<unsigned>`, `min`, and related code); the JIT reports Symbols not "
+               "found and the `(unsigned long) 3` line is lost. A named `std::seed_seq "
+               "s{1,2,3}; s.size()` and the same temporary inside a function body work. A "
+               "temporary `.generate(a, a+3)` side-effect call works. Native clang++/libc++ "
+               "returns 3. Temporary `shared_mutex` and `wstring_convert` are further "
+               "unrecorded helper misses; named/function-body forms work.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <random>", "std::seed_seq{1,2,3}.size()", "1"],
+        "control": ["#include <random>", "std::seed_seq s{1,2,3};", "s.size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 3", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 3", "(int) 1"],
+        "expected": "`(unsigned long) 3`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

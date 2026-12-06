@@ -582,3 +582,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.DirectoryIteratorTemp.temp_differs
 #print axioms ClangRepl.DirectoryIteratorTemp.native_ok
 #print axioms ClangRepl.DirectoryIteratorTemp.iterator_line_action
+#print axioms ClangRepl.SeedSeqTemp.temp_value_missing
+#print axioms ClangRepl.SeedSeqTemp.named_value_ok
+#print axioms ClangRepl.SeedSeqTemp.function_body_ok
+#print axioms ClangRepl.SeedSeqTemp.temp_differs
+#print axioms ClangRepl.SeedSeqTemp.native_ok
+#print axioms ClangRepl.SeedSeqTemp.seed_line_action

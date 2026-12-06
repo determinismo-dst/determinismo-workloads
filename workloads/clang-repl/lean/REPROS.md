@@ -1207,6 +1207,25 @@ Seen: `Symbols not found` for the iterator/path string helpers, no value, exit 0
 `(bool) true`, then `(int) 1`. Control: `directory_iterator it(p); (*it).path()...` →
 `(bool) true`, `(int) 1`; a function-body dereference also works.
 
+- [ ] **C78: a temporary `std::seed_seq` misses libc++ helper symbols**
+  A top-level temporary `std::seed_seq` used for its value-returning `.size()` emits the
+  construction/size call but not the inline libc++ helpers (`allocator<unsigned>`, `min`, and
+  related code); the JIT reports `Symbols not found` and the value line is lost. A named
+  `std::seed_seq s{1,2,3}; s.size()` and the same temporary inside a function body work. A
+  temporary `.generate(a, a+3)` side-effect call works (it does not return the temporary's
+  value). Temporary `shared_mutex` and `wstring_convert` are further unrecorded helper misses;
+  named/function-body forms work. Native clang++/libc++ returns 3.
+
+```
+#include <random>
+std::seed_seq{1,2,3}.size()
+1
+```
+
+Seen: `Symbols not found` for `allocator<unsigned>`/`min` helpers, no value, exit 0. Expected:
+`(unsigned long) 3`, then `(int) 1`. Control: `std::seed_seq s{1,2,3}; s.size()` →
+`(unsigned long) 3`, `(int) 1`; a function-body temporary → `(int) 3`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -40,6 +40,13 @@ theorem driver_lib_noarg : replLoopRun ["%lib", "%quit"] = some ["lib-noarg"] :=
 theorem driver_bad_percent : replLoopRun ["%nope", "%quit"] = some ["bad"] :=
   repl_loop_bad_percent
 
+/-- The actual loop's actions for the `undo-after-blank-line` case. -/
+theorem driver_blank_undo :
+    rlLogActions ((replLoopRun
+      ["int a = 1; a", "", "%undo", "a"]).getD []) =
+      ClangRepl.actions ["int a = 1; a", "", "%undo", "a"] :=
+  repl_loop_blank_undo
+
 /-- The actual loop's actions for the `define-continued-on-next-line` case. -/
 theorem driver_define_case :
     rlLogActions ((replLoopRun

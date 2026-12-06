@@ -19,7 +19,7 @@ STDCXX23_ARGS = ["-Xcc", "-std=c++23"] + STDCXX_ARGS[2:]
 CASES = [
     {
         "name": "undo-after-blank-line",
-        "theorem": "ClangRepl.Session.undo_after_blank_line",
+        "theorem": "Diff.gen_undo_after_blank_line",
         "doc": 'ClangRepl.rst: "The ``%undo`` command undoes the previous input." Its example: '
                "`int a = 1; a`, `%undo`, then `a` is an undeclared identifier.",
         "lines": ["int a = 1; a", "", "%undo", "a"],

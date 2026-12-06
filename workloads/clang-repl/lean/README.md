@@ -154,8 +154,12 @@ survives `Undo`).
 `c14_hand_pending_kept` / `c14_hand_pending_still_A`, and `c14_generated_pending_kept` /
 `c14_generated_undo`. The case theorems are now `gen_c13_undo_after_failed_input` (the generated
 parse error branch plus the generated `Undo` result) and `gen_c14_undo_does_not_clear_pending`
-(the generated parse error branch plus the generated `Undo` leaving the pending marker). C13 and
-C14 therefore hold about `Gen`/`GenInterpParse`, not only the hand replica.
+(the generated parse error branch plus the generated `Undo` leaving the pending marker). The
+blank-line case is `gen_undo_after_blank_line`: `repl_loop_blank` (the actual loop turns the blank
+line into `ParseAndExecute("")`), `repl_loop_blank_undo` (the case's full action sequence),
+`parse_ok_registers_ptu` (the successful parse registers a PTU), and the generated
+`Interpreter::Undo(1)` removing that blank PTU while leaving `int a = 1`'s. C13, C14 and C1
+therefore hold about `Gen`/`GenInterpParse`, not only the hand replica.
 
 `Diff/ReplLoop.lean` runs the translation of `cpp2lean/slices/ReplLoopSlice.cpp`, which is
 extracted mechanically from the actual `ClangRepl.cpp` lines 373-422 (the `std::string Input;`

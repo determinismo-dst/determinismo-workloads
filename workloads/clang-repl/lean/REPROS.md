@@ -2039,7 +2039,11 @@ int a = 1; a
 %undo
 a
 ```
-Seen: `(int) 1` twice. Expected (ClangRepl.rst's `%undo` example): `a` undeclared.
+Seen: `(int) 1` twice. Expected (ClangRepl.rst's `%undo` example): `a` undeclared. Model:
+the case theorem is `Diff.gen_undo_after_blank_line`, combining the actual `ClangRepl.cpp` loop
+(`repl_loop_blank`, `repl_loop_blank_undo`), the generated successful-parse branch
+(`parse_ok_registers_ptu`, which registers a PTU), and the generated `Interpreter::Undo(1)`
+(`blank_generated_undo`, which removes the blank PTU and keeps the declaration's).
 
 - [ ] **C5: `long double` values that are integral, below 1e-4, above 1e6, NaN or infinite print
   garbage** (InterpreterValuePrinter.cpp 240-247: `%g`, `%.1f`, `%#.6g` without `L`, given a

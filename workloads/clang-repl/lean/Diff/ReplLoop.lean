@@ -322,6 +322,14 @@ theorem repl_loop_lib_noarg : replLoopRun ["%lib", "%quit"] = some ["lib-noarg"]
 theorem repl_loop_bad_percent : replLoopRun ["%nope", "%quit"] = some ["bad"] := by
   decide +kernel
 
+/-- The actual loop's actions for the `undo-after-blank-line` case: the blank line is a separate
+`ParseAndExecute("")`, then `%undo` is an undo action, then `a` is parsed again. -/
+theorem repl_loop_blank_undo :
+    rlLogActions ((replLoopRun
+      ["int a = 1; a", "", "%undo", "a"]).getD []) =
+      ClangRepl.actions ["int a = 1; a", "", "%undo", "a"] := by
+  decide +kernel
+
 /-- The actual loop's actions for the `define-continued-on-next-line` case are exactly the hand
 driver's `actions`: the directive continuation is one input, and the following lines are the
 next inputs. -/

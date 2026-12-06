@@ -1,5 +1,6 @@
 import Diff.Undo
 import Diff.InterpParse
+import Diff.ReplLoop
 import ClangRepl.Session
 
 /-!
@@ -130,5 +131,44 @@ theorem gen_c14_undo_does_not_clear_pending :
     (genUndoPending (handPtuVals c14Pre) (.ptr 0 0x9000)).map
       (fun v => match v with | .ptr b off => (b, off) | _ => (0, -1)) = some (0, 0x9000) :=
   ⟨c13_parse_error_registers_no_ptu, c14_generated_pending_kept⟩
+
+/-! ## C12: `%undo` after a blank line -/
+
+/-- The hand session state after `int a = 1; a` and the blank input. -/
+def blankPre : ClangRepl.Interp.State ClangRepl.Session.V :=
+  (ClangRepl.Session.session ["int a = 1; a", ""]).interp
+
+/-- The hand session state after the following `%undo`. -/
+def blankPost : ClangRepl.Interp.State ClangRepl.Session.V :=
+  (ClangRepl.Session.session ["int a = 1; a", "", "%undo"]).interp
+
+/-- The three prelude/declaration/blank PTUs. -/
+theorem blank_pre_ptus : tuAddrs (handPtuVals blankPre) = [1, 2, 3] := by
+  decide
+
+/-- The blank line's PTU is the one removed; the prelude and `int a = 1` remain. -/
+theorem blank_post_ptus :
+    blankPost.ptus.map (fun p => (p.tu : Int)) = [1, 2] := by
+  decide
+
+/-- **The generated `Interpreter::Undo(1)` removes the blank line's PTU**, leaving the
+declaration's PTU in place (the hand state's post-undo list). -/
+theorem blank_generated_undo :
+    (summary (genUndoWith (handPtuVals blankPre) 1 blankPre.initPTUSize)).map
+      (fun r => r.2.2) = some (blankPost.ptus.map (fun p => (p.tu : Int))) := by
+  decide +kernel
+
+/-- **C12 on generated source**: the actual loop turns the blank line into `ParseAndExecute("")`,
+the successful parse registers a PTU, and the generated `Interpreter::Undo(1)` removes that blank
+PTU while leaving the declaration's.  The interpreter's output (`a` still prints 1) is the
+Clang/Sema oracle; the driver, parse-registration, and undo mechanisms are generated. -/
+theorem gen_undo_after_blank_line :
+    (replLoopRun [" ", "%quit"] = some ["run:"]) ∧
+    (rlLogActions ((replLoopRun ["int a = 1; a", "", "%undo", "a"]).getD []) =
+      ClangRepl.actions ["int a = 1; a", "", "%undo", "a"]) ∧
+    (parseSliceRun false = some (false, 1)) ∧
+    (summary (genUndoWith (handPtuVals blankPre) 1 blankPre.initPTUSize)).map
+      (fun r => r.2.2) = some (blankPost.ptus.map (fun p => (p.tu : Int))) :=
+  ⟨repl_loop_blank, repl_loop_blank_undo, parse_ok_registers_ptu, blank_generated_undo⟩
 
 end Diff

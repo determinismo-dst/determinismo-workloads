@@ -199,6 +199,11 @@ theorem gen_refines_cases :
 #print axioms c13_parse_error_registers_no_ptu
 #print axioms gen_c13_undo_after_failed_input
 #print axioms gen_c14_undo_does_not_clear_pending
+#print axioms driver_blank_undo
+#print axioms blank_pre_ptus
+#print axioms blank_post_ptus
+#print axioms blank_generated_undo
+#print axioms gen_undo_after_blank_line
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

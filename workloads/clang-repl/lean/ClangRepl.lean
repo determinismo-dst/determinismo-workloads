@@ -43,3 +43,4 @@ import ClangRepl.TupleCatTemp
 import ClangRepl.DeprecatedContext
 import ClangRepl.CtorPriority
 import ClangRepl.DlerrorState
+import ClangRepl.ErrnoState

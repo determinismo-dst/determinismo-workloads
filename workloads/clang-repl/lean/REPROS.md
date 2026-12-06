@@ -1034,6 +1034,24 @@ Seen: `(bool) false`, then `(int) 1`. Expected: `(bool) true`, then `(int) 1`. C
 `(dlopen("/tmp/determinismo_no_such_lib.dylib", RTLD_NOW), (const char*)dlerror()) != nullptr`
 → `(bool) true`, `(int) 1`. Native reports the error.
 
+- [ ] **C70: JIT symbol resolution clobbers `errno` between inputs**
+  `errno` is set to 42 in one PTU but the next PTU reads 2 (ENOENT): the JIT performs its own
+  symbol lookups before running the input, and those lookups set `errno`. Setting `errno` to 0 or
+  123 has the same result, and `errno == 42` is false. Setting and reading in one input, storing
+  the value in the same input, and reading within a function body all keep 42. Native code reads
+  42. This is the `errno` counterpart of C69 (`dlerror`).
+
+```
+#include <cerrno>
+errno = 42;
+errno
+1
+```
+
+Seen: `(int) 2`, then `(int) 1`. Expected: `(int) 42`, then `(int) 1`. Control:
+`errno = 42; errno` on one input → `(int) 42`, `(int) 1`; a function that sets `errno` and
+returns it in the same call also returns 42. Native reads 42.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

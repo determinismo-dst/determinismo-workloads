@@ -516,3 +516,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.DlerrorState.libc_symbol_visible
 #print axioms ClangRepl.DlerrorState.loaded_symbol_visible
 #print axioms ClangRepl.DlerrorState.dlerror_line_action
+#print axioms ClangRepl.ErrnoState.same_ptu_42
+#print axioms ClangRepl.ErrnoState.later_ptu_2
+#print axioms ClangRepl.ErrnoState.later_differs
+#print axioms ClangRepl.ErrnoState.native_42
+#print axioms ClangRepl.ErrnoState.stored_42
+#print axioms ClangRepl.ErrnoState.function_42
+#print axioms ClangRepl.ErrnoState.errno_line_action

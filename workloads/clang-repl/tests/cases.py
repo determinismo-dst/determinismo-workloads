@@ -1122,6 +1122,23 @@ CASES = [
         "expected": "`(bool) true`, then `(int) 1`",
     },
     {
+        "name": "errno-clobbered-between-ptu",
+        "theorem": "ClangRepl.ErrnoState.later_ptu_2",
+        "doc": "`errno` is set to 42 in one PTU but the next PTU reads 2 (ENOENT): the JIT "
+               "performs its own symbol lookups before running the input, and those lookups set "
+               "`errno`. Setting `errno` to 0 or 123 has the same result, and `errno == 42` is "
+               "false. Setting and reading in one input, storing the value in the same input, "
+               "and reading within a function body all keep 42. Native code reads 42. This is "
+               "the errno counterpart of the C69 dlerror state pollution.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <cerrno>", "errno = 42;", "errno", "1"],
+        "control": ["#include <cerrno>", "errno = 42; errno", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] == ["(int) 42", "(int) 1"],
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(int) 42", "(int) 1"],
+        "expected": "`(int) 42`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

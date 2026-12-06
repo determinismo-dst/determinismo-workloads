@@ -212,6 +212,19 @@ theorem dtorEvents_noUAF (b : Nat) (bl : Block) : ∀ e ∈ dtorEvents b bl, e.i
     · cases he
   · cases he
 
+theorem dtorEvents_none (b : Nat) (bl : Block) (h : bl.dtor = none) :
+    dtorEvents b bl = [] := by
+  simp [dtorEvents, h]
+
+theorem dtorEvents_not_alive (b : Nat) (bl : Block) (h : isAlive bl = false) :
+    dtorEvents b bl = [] := by
+  cases hd : bl.dtor <;> simp [dtorEvents, hd, h]
+
+theorem dtorEvents_length (b : Nat) (bl : Block) (d : Nat)
+    (hd : bl.dtor = some d) (ha : isAlive bl = true) :
+    (dtorEvents b bl).length = bl.elements := by
+  simp [dtorEvents, hd, ha]
+
 theorem slot_eq {m : M} {i : Nat} (h : i < m.slots.length) : slot m i = m.slots[i] := by
   simp [slot, List.getElem?_eq_getElem h]
 

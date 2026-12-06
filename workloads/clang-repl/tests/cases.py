@@ -1100,6 +1100,28 @@ CASES = [
         "expected": "`c2`, `c3`, then `body`",
     },
     {
+        "name": "dlerror-cleared-by-jit-lookup",
+        "theorem": "ClangRepl.DlerrorState.later_ptu_cleared",
+        "doc": "A failed `dlopen` sets the thread-local `dlerror` state, but the JIT performs its "
+               "own `dlsym` lookups between PTUs; those calls clear the state, so a later "
+               "`dlerror() != nullptr` is false. Calling `dlopen` and `dlerror` in one input (or "
+               "storing the result in the same input) reports the error. Native code reports the "
+               "error across statements. Relatedly, a REPL-defined symbol is invisible to "
+               "`dlsym(RTLD_DEFAULT, \"jitfn\")`/`dladdr`, while libc and `%lib`-loaded symbols "
+               "are visible.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <dlfcn.h>",
+                  'dlopen("/tmp/determinismo_no_such_lib.dylib", RTLD_NOW);',
+                  "dlerror() != nullptr", "1"],
+        "control": ["#include <dlfcn.h>",
+                    '(dlopen("/tmp/determinismo_no_such_lib.dylib", RTLD_NOW), '
+                    '(const char*)dlerror()) != nullptr', "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] == ["(bool) true", "(int) 1"],
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(bool) true", "(int) 1"],
+        "expected": "`(bool) true`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

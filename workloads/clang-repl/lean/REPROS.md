@@ -1014,6 +1014,26 @@ across inputs: `body`, `d2`, `d3`. `init_priority(300)`/`init_priority(200)` obj
 across inputs construct `+s3`, `+s2` and destroy `-s2`, `-s3`; native is `+s2`, `+s3`,
 `-s3`, `-s2`.
 
+- [ ] **C69: JIT symbol lookups consume the thread-local `dlerror` state**
+  A failed `dlopen` sets the thread-local `dlerror` state, but the JIT performs its own `dlsym`
+  lookups between PTUs; those calls clear the state, so a later `dlerror() != nullptr` is false.
+  Calling `dlopen` and `dlerror` in one input (or storing the result in the same input) reports
+  the error. Native code reports the error across statements. Relatedly, a symbol defined in the
+  REPL is not visible to `dlsym(RTLD_DEFAULT, "jitfn")` or `dladdr`, while libc and
+  `%lib`-loaded symbols are visible; clang-repl does not register JIT definitions with the
+  dynamic loader.
+
+```
+#include <dlfcn.h>
+dlopen("/tmp/determinismo_no_such_lib.dylib", RTLD_NOW);
+dlerror() != nullptr
+1
+```
+
+Seen: `(bool) false`, then `(int) 1`. Expected: `(bool) true`, then `(int) 1`. Control:
+`(dlopen("/tmp/determinismo_no_such_lib.dylib", RTLD_NOW), (const char*)dlerror()) != nullptr`
+→ `(bool) true`, `(int) 1`. Native reports the error.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

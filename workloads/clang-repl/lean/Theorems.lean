@@ -508,3 +508,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.CtorPriority.native_ctor_ok
 #print axioms ClangRepl.CtorPriority.native_dtor_ok
 #print axioms ClangRepl.CtorPriority.body_line_action
+#print axioms ClangRepl.DlerrorState.same_ptu_reports
+#print axioms ClangRepl.DlerrorState.later_ptu_cleared
+#print axioms ClangRepl.DlerrorState.later_differs
+#print axioms ClangRepl.DlerrorState.native_reports
+#print axioms ClangRepl.DlerrorState.jit_symbol_invisible
+#print axioms ClangRepl.DlerrorState.libc_symbol_visible
+#print axioms ClangRepl.DlerrorState.loaded_symbol_visible
+#print axioms ClangRepl.DlerrorState.dlerror_line_action

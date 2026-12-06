@@ -42,3 +42,4 @@ import ClangRepl.FileScopeAsm
 import ClangRepl.TupleCatTemp
 import ClangRepl.DeprecatedContext
 import ClangRepl.CtorPriority
+import ClangRepl.DlerrorState

@@ -50,11 +50,12 @@ proof modules.
   top-level defs are in place. `core_expand` runs `macroexpand-all` in the `clojure.core`
   namespace, so private core macros such as `def-aset` expand correctly. For reify*/deftype*,
   both `NewInstanceExpr.gatherMethods` overloads, `build`, `considerMethod`, `compileStub`,
-  `interfaceNames`, `slashname`, `NewInstanceMethod.parse`, and `NewInstanceMethod.emit` are
-  translated; `build` is wired into both parsers, with stub/class and reflection hooks
-  supplied by the host. `NewInstanceMethod.emit` is translated; `NewInstanceExpr.emitStatics`/
-  `emitMethods` remain blocked by the generator's loop-variable mutability lowering, where a
-  loop induction variable is assigned inside a nested `do`.
+  `interfaceNames`, `slashname`, `NewInstanceMethod.parse`, `NewInstanceMethod.emit`, and
+  `NewInstanceExpr.emitStatics`/`emitMethods` are translated; `build` is wired into both
+  parsers, with stub/class and reflection hooks supplied by the host. The for-loop lowerer now
+  keeps `for(i=1;...)` initialization assignments at the same `do` level as `let mut i`,
+  removing the loop-variable mutation error. Reify/deftype bytecode differentials are the next
+  emitter milestone.
   A loop-frame selector in the recur parser restores the matching enclosing loop arity.
   This is complete analyzer coverage of the corpus, not end-to-end evaluation/compilation of
   `clojure.core`; emitter construction and analyzer soundness proofs remain.

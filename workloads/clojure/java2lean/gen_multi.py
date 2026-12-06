@@ -108,7 +108,7 @@ SUITE = {
     "clojure.lang.Compiler.VarExpr": {"<init>/2", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.ImportExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.CaseExpr.Parser": {"<init>/0", "parse/2"},
-    "clojure.lang.Compiler.NewInstanceExpr": {"<init>/1", "build/9", "gatherMethods/2", "considerMethod/2", "compileStub/4", "interfaceNames/1", "slashname/1"},
+    "clojure.lang.Compiler.NewInstanceExpr": {"<init>/1", "build/9", "gatherMethods/2", "considerMethod/2", "compileStub/4", "interfaceNames/1", "slashname/1", "emitStatics/1", "emitMethods/1"},
     "clojure.lang.Compiler.NewInstanceMethod": {"<init>/2", "numParams/0", "getMethodName/0", "getReturnType/0", "getArgTypes/0", "msig/2", "parse/4", "findMethodsWithNameAndArity/3", "findMethodsWithName/2", "emit/2"},
     "clojure.lang.Compiler.MethodParamExpr": {"<init>/1", "eval/0", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.ImportExpr.Parser": {"<init>/0", "parse/2"},
@@ -1408,6 +1408,10 @@ class Multi:
                     for init in v.get("init", []):
                         if init.get("op") == "var":
                             out.add(init["name"])
+                        if init.get("op") in ("assign", "assign-op"):
+                            lhs = init.get("lhs", {})
+                            if lhs.get("op") == "name" and lhs.get("kind") in ("LOCAL_VARIABLE", "PARAMETER"):
+                                out.add(lhs["name"])
                 for x in v.values():
                     walk(x)
             elif isinstance(v, list):
@@ -1616,7 +1620,16 @@ class Multi:
                     else:
                         lines.append(f"let mut {nm} := (← ({self.expr(iv['init'], env, ci)}))")
                 else:
-                    lines.append(f"let _ ← ({self.expr(iv, env, ci)})")
+                    init = iv
+                    if iv.get("op") == "expr" and iv.get("expr", {}).get("op") in ("assign", "assign-op"):
+                        init = iv.get("expr")
+                    lhs = init.get("lhs", {}) if init.get("op") in ("assign", "assign-op") else {}
+                    if init.get("op") == "assign" and lhs.get("op") == "name" \
+                       and lhs.get("name") in env and lhs.get("name") in self.mutables:
+                        nm = env[lhs["name"]]
+                        lines.append(f"{nm} := (← ({self.expr(init['rhs'], env, ci)}))")
+                    else:
+                        lines.append(f"let _ ← ({self.expr(iv, env, ci)})")
             body_stmts = self.stmts_of(s["body"])
             upd = [{"op": "expr", "expr": u} for u in s.get("update", [])]
             self.loop_depth += 1

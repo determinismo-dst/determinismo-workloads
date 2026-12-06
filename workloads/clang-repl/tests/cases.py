@@ -2091,7 +2091,7 @@ CASES = [
     },
     {
         "name": "empty-class-not-destroyed",
-        "theorem": "ClangRepl.Value.empty_class_not_destroyed",
+        "theorem": "Diff.gen_empty_class_not_destroyed",
         "doc": "pretty-print.cpp: `S4{}` with a printing destructor, then `// TODO-CHECK-NEXT: "
                "~S4()`. ClangRepl.rst: \"In case of objects, the ``Value`` class provides "
                "reference-counted memory management.\"",
@@ -2104,7 +2104,7 @@ CASES = [
     },
     {
         "name": "canary-valued-object-not-destroyed",
-        "theorem": "ClangRepl.Value.canary_object_not_destroyed",
+        "theorem": "Diff.gen_canary_object_not_destroyed",
         "doc": "ClangRepl.rst: \"In case of objects, the ``Value`` class provides reference-counted "
                "memory management.\" The object's destructor runs when its value goes.",
         "lines": [PRINTF, 'struct K { unsigned long long v; ~K() { printf("~K\\n"); } };',
@@ -2116,7 +2116,7 @@ CASES = [
     },
     {
         "name": "small-array-destroyed-at-wrong-addresses",
-        "theorem": "ClangRepl.Value.small_array_wrong_offsets",
+        "theorem": "Diff.gen_small_array_wrong_offsets",
         "doc": "ClangRepl.rst: \"In case of objects, the ``Value`` class provides reference-counted "
                "memory management.\" The copy's elements are destroyed: `~C 1`, `~C 2`.",
         "lines": [PRINTF, 'struct C { char c; ~C() { printf("~C %d\\n", c); } };',

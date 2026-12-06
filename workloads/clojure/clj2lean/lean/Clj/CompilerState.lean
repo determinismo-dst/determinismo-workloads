@@ -294,6 +294,38 @@ def valueLen : Value → Nat
   | .lst xs => xs.length
   | _ => 0
 
+/-- Filter synthetic overrideables by method name/arity for `NewInstanceMethod.parse`. -/
+def ARun.findMethodsV (name arity mm : Value) : ARun Value := do
+  match mm with
+  | .mapv xs =>
+      let wantName := valueString name
+      let wantArity := match arity with | .long n => n.toNat | _ => 0
+      let keep := xs.filter (fun (_, m) =>
+        let mn := valueString ((jget? m "name").getD .nil)
+        let an := match jget? m "parameterTypes" with
+          | some (.jarray ys) => ys.length
+          | _ => 0
+        mn == wantName && an == wantArity)
+      pure (.mapv keep)
+  | _ => pure (.mapv [])
+
+/-- Synthetic overrideables for the host method parser: one `java.lang.reflect.Method` per
+method form, with the visible arity and Object parameter/return types. -/
+partial def ARun.instanceOverrideables (forms : List Value) : ARun Value := do
+  let mut pairs : List (Value × Value) := []
+  for m in forms do
+    match m with
+    | .lst (name :: .vec params :: _) =>
+        let ps := params.drop 1
+        let cls := Value.jobj "java.lang.Class" [("name", .str "java.lang.Object")]
+        let ptypes := Value.jarray (ps.map (fun _ => cls))
+        let meth := Value.jobj "java.lang.reflect.Method"
+          [("name", name), ("parameterTypes", ptypes), ("returnType", cls),
+           ("exceptionTypes", Value.jarray [])]
+        pairs := pairs ++ [(Value.vec [name], meth)]
+    | _ => pure ()
+  pure (Value.mapv pairs)
+
 /-- Analyze `reify*`/`deftype*` method bodies by reusing the translated `FnMethod` parser:
 turn each `(name [params] body...)` into `(fn* [params] body...)`, analyze it, and keep the
 resulting `FnExpr` plus the method name. This is the analysis half of `NewInstanceMethod.parse`;

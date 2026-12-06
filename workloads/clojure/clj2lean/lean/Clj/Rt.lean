@@ -931,6 +931,26 @@ def instanceMethodForms : Value → List Value
         | _ => false)
   | _ => []
 
+def mapValuesV : Value → Run Value
+  | .mapv xs => pure (.lst (xs.map (fun (_, v) => v)))
+  | .jobj "clojure.lang.PersistentArrayMap" fs =>
+      match pamPairsFs fs with
+      | some xs => pure (.lst (xs.map (fun (_, v) => v)))
+      | none => pure (.lst [])
+  | _ => pure (.lst [])
+
+def subvecV (v start stop : Value) : Run Value := do
+  let i ← Clj.asLong start
+  let j ← Clj.asLong stop
+  let xs := match v with
+    | .vec ys => ys
+    | .lst ys => ys
+    | _ => []
+  if i < 0 || j < i || j > (xs.length : Int) then
+    .error (.bounds "subvec")
+  else
+    pure (.vec ((xs.drop i.toNat).take (j - i).toNat))
+
 def mapEntrySetV : Value → Run Value
   | .mapv xs =>
       pure (.lst (xs.map (fun (k, v) =>

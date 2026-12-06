@@ -17,7 +17,8 @@ from gen import lq, mangle, default_value, indent, do_block, Unsupported, json_v
 
 RESERVED = {"meta", "match", "with", "where", "fun", "let", "in", "do", "if", "then", "else",
             "have", "show", "by", "from", "at", "end", "section", "namespace", "open", "import",
-            "deriving", "class", "structure", "def", "theorem", "axiom", "opaque", "partial"}
+            "deriving", "class", "structure", "def", "theorem", "axiom", "opaque", "partial",
+            "matches"}
 
 
 def arr_default(ty):
@@ -107,7 +108,8 @@ SUITE = {
     "clojure.lang.Compiler.VarExpr": {"<init>/2", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.ImportExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.CaseExpr.Parser": {"<init>/0", "parse/2"},
-    "clojure.lang.Compiler.NewInstanceMethod": {"<init>/2", "numParams/0", "getMethodName/0", "getReturnType/0", "getArgTypes/0", "msig/2"},
+    "clojure.lang.Compiler.NewInstanceMethod": {"<init>/2", "numParams/0", "getMethodName/0", "getReturnType/0", "getArgTypes/0", "msig/2", "parse/4", "findMethodsWithNameAndArity/3", "findMethodsWithName/2"},
+    "clojure.lang.Compiler.MethodParamExpr": {"<init>/1", "eval/0", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.ImportExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.TheVarExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.TheVarExpr.Parser": {"<init>/0", "parse/2"},
@@ -622,6 +624,12 @@ class Multi:
             return do_block(binds + [f"Clj.ARun.findNamespace {names[0]}"])
         if kind == "static" and owner == "clojure.lang.Keyword" and name == "intern":
             return "pure (Value.kw \"kw\")"
+        if kind == "static" and owner == "clojure.lang.Compiler.NewInstanceMethod" and name == "findMethodsWithNameAndArity":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"Clj.ARun.findMethodsV {names[0]} {names[1]} {names[2]}"])
+        if kind == "static" and owner == "clojure.lang.RT" and name == "subvec":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"Clj.subvecV {names[0]} {names[1]} {names[2]}"])
         if kind == "static" and owner == "clojure.lang.RT" and name == "nth":
             binds, names = self.bind_args(args, env, ci)
             if len(names) == 2:
@@ -748,6 +756,33 @@ class Multi:
             if name == "toByteArray":
                 return do_block(binds + ['let _ ← Clj.ARun.asmInvoke "classToByteArray" []',
                                          'pure (Value.str "BYTES")'])
+        if kind in ("virtual", "interface") and owner == "java.lang.reflect.Method" and name in (
+                "getName", "getParameterTypes", "getReturnType", "getExceptionTypes") and len(args) == 0:
+            tgt = self.expr(e.get("recv"), env, ci)
+            fld = {"getName": "name", "getParameterTypes": "parameterTypes",
+                   "getReturnType": "returnType", "getExceptionTypes": "exceptionTypes"}[name]
+            return do_block([f"let r ← ({tgt})", f"Clj.jfield r {lq(fld)}"])
+        if kind in ("virtual", "interface") and name == "assocN" and len(args) == 2:
+            binds, names = self.bind_args(args, env, ci)
+            tgt = self.expr(e.get("recv"), env, ci)
+            return do_block([f"let r ← ({tgt})"] + binds + [f"Clj.assocV r {names[0]} {names[1]}"])
+        if kind in ("virtual", "interface") and name == "iterator" and len(args) == 0:
+            tgt = self.expr(e.get("recv"), env, ci)
+            return do_block([f"let r ← ({tgt})", 'pure (Value.jobj "clj.lean.Iterator" [("items", r)])'])
+        if kind in ("virtual", "interface") and owner == "java.util.Iterator" and name == "next" and len(args) == 0:
+            tgt = self.expr(e.get("recv"), env, ci)
+            return do_block([f"let r ← ({tgt})", 'let xs ← Clj.seqList (Clj.jgetD r "items")',
+                             'pure (xs.headD Value.nil)'])
+        if kind in ("virtual", "interface") and owner == "java.util.Iterator" and name == "hasNext" and len(args) == 0:
+            tgt = self.expr(e.get("recv"), env, ci)
+            return do_block([f"let r ← ({tgt})", 'let xs ← Clj.seqList (Clj.jgetD r "items")',
+                             'pure (Value.bool (!xs.isEmpty))'])
+        if kind in ("virtual", "interface") and name == "values" and len(args) == 0:
+            tgt = self.expr(e.get("recv"), env, ci)
+            return do_block([f"let r ← ({tgt})", "Clj.mapValuesV r"])
+        if kind in ("virtual", "interface") and name == "size" and len(args) == 0:
+            tgt = self.expr(e.get("recv"), env, ci)
+            return do_block([f"let r ← ({tgt})", "Clj.javaCountV r"])
         if kind in ("virtual", "interface") and name == "entrySet" and len(args) == 0:
             tgt = self.expr(e.get("recv"), env, ci)
             return do_block([f"let r ← ({tgt})", "Clj.mapEntrySetV r"])
@@ -1868,18 +1903,28 @@ class Multi:
         lines.append('  | "clj.lean.ReifyExprParser", "parse" =>')
         lines.append('      match args with')
         lines.append('      | [context, form] => some (do')
-        lines.append('          let ms ← Clj.ARun.analyzeInstanceMethods')
-        lines.append('            (fun x => Compiler_analyze_2 call [Value.kw "EXPRESSION", x])')
-        lines.append('            (Clj.instanceMethodForms form)')
-        lines.append('          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", ms)]))')
+        lines.append('          let fs := Clj.instanceMethodForms form')
+        lines.append('          let ov ← Clj.ARun.instanceOverrideables fs')
+        lines.append('          let objx := Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("name", Value.str "host")]')
+        lines.append('          let thistag := Clj.symbolNew none "this"')
+        lines.append('          let mut ms : List Value := []')
+        lines.append('          for m in fs do')
+        lines.append('            let mm ← NewInstanceMethod_parse call [objx, m, thistag, ov]')
+        lines.append('            ms := ms ++ [mm]')
+        lines.append('          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", Value.vec ms)]))')
         lines.append('      | _ => none')
         lines.append('  | "clj.lean.DeftypeExprParser", "parse" =>')
         lines.append('      match args with')
         lines.append('      | [context, form] => some (do')
-        lines.append('          let ms ← Clj.ARun.analyzeInstanceMethods')
-        lines.append('            (fun x => Compiler_analyze_2 call [Value.kw "EXPRESSION", x])')
-        lines.append('            (Clj.instanceMethodForms form)')
-        lines.append('          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", ms)]))')
+        lines.append('          let fs := Clj.instanceMethodForms form')
+        lines.append('          let ov ← Clj.ARun.instanceOverrideables fs')
+        lines.append('          let objx := Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("name", Value.str "host")]')
+        lines.append('          let thistag := Clj.symbolNew none "this"')
+        lines.append('          let mut ms : List Value := []')
+        lines.append('          for m in fs do')
+        lines.append('            let mm ← NewInstanceMethod_parse call [objx, m, thistag, ov]')
+        lines.append('            ms := ms ++ [mm]')
+        lines.append('          pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form), ("methods", Value.vec ms)]))')
         lines.append('      | _ => none')
         lines.append('  | "clj.lean.SetExprParser", "parse" =>')
         lines.append('      match args with')

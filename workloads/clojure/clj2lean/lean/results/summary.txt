@@ -62,7 +62,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:636:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:668:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -90,23 +90,25 @@ info: Clj/LanguageProofs.lean:81:0: 'Clj.countV_vec' depends on axioms: [propext
 info: Clj/LanguageProofs.lean:82:0: 'Clj.countV_lst' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/LanguageProofs.lean:83:0: 'Clj.countV_map' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/LanguageProofs.lean:115:0: 'Clj.mapEntrySetV_single' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:146:0: 'Clj.pushLoop_pop' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:147:0: 'Clj.recurLoopLocalsFor_stack' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:148:0: 'Clj.recurLoopLocalsFor_current' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:149:0: 'Clj.recurLoopLocalsFor_fallback' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:150:0: 'Clj.setLoopLocals_get' does not depend on any axioms
-info: Clj/LanguageProofs.lean:151:0: 'Clj.popBindingsV_empty' does not depend on any axioms
-info: Clj/LanguageProofs.lean:152:0: 'Clj.maybeArrayClassV_String' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:153:0: 'Clj.isPosDigitV_one' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:154:0: 'Clj.isPosDigitV_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:155:0: 'Clj.classNameV_class' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:156:0: 'Clj.withValueContext_ok' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:157:0: 'Clj.truthy_nil' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:158:0: 'Clj.truthy_false' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:159:0: 'Clj.truthy_zero' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:160:0: 'Clj.stringCharAt_b' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:161:0: 'Clj.stringIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:162:0: 'Clj.stringLastIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:156:0: 'Clj.findMethodsV_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:157:0: 'Clj.subvecV_slice' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:158:0: 'Clj.pushLoop_pop' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:159:0: 'Clj.recurLoopLocalsFor_stack' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:160:0: 'Clj.recurLoopLocalsFor_current' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:161:0: 'Clj.recurLoopLocalsFor_fallback' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:162:0: 'Clj.setLoopLocals_get' does not depend on any axioms
+info: Clj/LanguageProofs.lean:163:0: 'Clj.popBindingsV_empty' does not depend on any axioms
+info: Clj/LanguageProofs.lean:164:0: 'Clj.maybeArrayClassV_String' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:165:0: 'Clj.isPosDigitV_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:166:0: 'Clj.isPosDigitV_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:167:0: 'Clj.classNameV_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:168:0: 'Clj.withValueContext_ok' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:169:0: 'Clj.truthy_nil' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:170:0: 'Clj.truthy_false' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:171:0: 'Clj.truthy_zero' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:172:0: 'Clj.stringCharAt_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:173:0: 'Clj.stringIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:174:0: 'Clj.stringLastIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [20/58] Replayed Clj.Classfile
 warning: Clj/Classfile.lean:110:13: Variable name `longC` is not explicitly referenced.
 
@@ -219,7 +221,7 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-ℹ [32/58] Built Clj.SemanticProofs (439ms)
+ℹ [32/58] Built Clj.SemanticProofs (427ms)
 info: Clj/SemanticProofs.lean:391:0: 'Clj.lxEnvFromValue_lxEnvToValue' depends on axioms: [propext]
 info: Clj/SemanticProofs.lean:392:0: 'Clj.lxLookup_envToValue' depends on axioms: [propext]
 info: Clj/SemanticProofs.lean:393:0: 'Clj.lxLookup_nested_shadow' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -265,7 +267,7 @@ info: Clj/SemanticProofs.lean:432:0: 'Clj.parseHex_10' depends on axioms: [prope
 info: Clj/SemanticProofs.lean:433:0: 'Clj.parseHex_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/SemanticProofs.lean:434:0: 'Clj.charValue_newline' does not depend on any axioms
 info: Clj/SemanticProofs.lean:435:0: 'Clj.parseRatio_sign_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [34/58] Built Clj.ConcurrentProofs (203ms)
+⚠ [34/58] Built Clj.ConcurrentProofs (198ms)
 warning: Clj/ConcurrentProofs.lean:52:35: This simp argument is unused:
   h
 
@@ -287,7 +289,7 @@ info: Clj/ConcurrentProofs.lean:128:0: 'Clj.readFault_fault_unchanged' depends o
 info: Clj/ConcurrentProofs.lean:129:0: 'Clj.readFault_fault_no_char' depends on axioms: [propext]
 info: Clj/ConcurrentProofs.lean:130:0: 'Clj.readFault_success_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ConcurrentProofs.lean:131:0: 'Clj.readFault_fault_pos' depends on axioms: [propext]
-ℹ [36/58] Built Clj.RealWorldProofs (856ms)
+ℹ [36/58] Built Clj.RealWorldProofs (854ms)
 info: Clj/RealWorldProofs.lean:577:0: 'Clj.utf16Units_emoji' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:578:0: 'Clj.utf16Units_ascii_ab' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:579:0: 'Clj.countV_str_utf16' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -405,16 +407,16 @@ info: Clj/RealWorldProofs.lean:690:0: 'Clj.sortParams_idempotent' depends on axi
 info: Clj/RealWorldProofs.lean:691:0: 'Clj.sortParams_length' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:692:0: 'Clj.sortParams_two_equal_idx' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:693:0: 'Clj.parseHex_ofList_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [38/58] Built Clj (155ms)
-✔ [41/58] Built ListGen (350ms)
-✔ [43/58] Built MapGen (299ms)
-✔ [45/58] Built UtilGen (272ms)
-✔ [47/58] Built JavaGen (449ms)
-✔ [49/58] Built VectorGen (450ms)
-✔ [51/58] Built SymbolGen (256ms)
-✔ [53/58] Built VarGen (263ms)
-✔ [55/58] Built CompilerAnalyzeGen (14s)
-ℹ [57/58] Built Clj.ClojureProofs (349ms)
+✔ [38/58] Built Clj (161ms)
+✔ [41/58] Built JavaGen (273ms)
+✔ [43/58] Built ListGen (350ms)
+✔ [45/58] Built MapGen (301ms)
+✔ [47/58] Built UtilGen (275ms)
+✔ [49/58] Built VectorGen (455ms)
+✔ [51/58] Built SymbolGen (260ms)
+✔ [53/58] Built VarGen (264ms)
+✔ [55/58] Built CompilerAnalyzeGen (16s)
+ℹ [57/58] Built Clj.ClojureProofs (350ms)
 info: Clj/ClojureProofs.lean:216:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:217:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:218:0: 'Clj.mapEntry_key_field' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -511,7 +513,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:636:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:668:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -539,23 +541,25 @@ info: Clj/LanguageProofs.lean:81:0: 'Clj.countV_vec' depends on axioms: [propext
 info: Clj/LanguageProofs.lean:82:0: 'Clj.countV_lst' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/LanguageProofs.lean:83:0: 'Clj.countV_map' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/LanguageProofs.lean:115:0: 'Clj.mapEntrySetV_single' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:146:0: 'Clj.pushLoop_pop' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:147:0: 'Clj.recurLoopLocalsFor_stack' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:148:0: 'Clj.recurLoopLocalsFor_current' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:149:0: 'Clj.recurLoopLocalsFor_fallback' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:150:0: 'Clj.setLoopLocals_get' does not depend on any axioms
-info: Clj/LanguageProofs.lean:151:0: 'Clj.popBindingsV_empty' does not depend on any axioms
-info: Clj/LanguageProofs.lean:152:0: 'Clj.maybeArrayClassV_String' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:153:0: 'Clj.isPosDigitV_one' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:154:0: 'Clj.isPosDigitV_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:155:0: 'Clj.classNameV_class' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:156:0: 'Clj.withValueContext_ok' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:157:0: 'Clj.truthy_nil' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:158:0: 'Clj.truthy_false' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:159:0: 'Clj.truthy_zero' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:160:0: 'Clj.stringCharAt_b' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:161:0: 'Clj.stringIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:162:0: 'Clj.stringLastIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:156:0: 'Clj.findMethodsV_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:157:0: 'Clj.subvecV_slice' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:158:0: 'Clj.pushLoop_pop' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:159:0: 'Clj.recurLoopLocalsFor_stack' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:160:0: 'Clj.recurLoopLocalsFor_current' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:161:0: 'Clj.recurLoopLocalsFor_fallback' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:162:0: 'Clj.setLoopLocals_get' does not depend on any axioms
+info: Clj/LanguageProofs.lean:163:0: 'Clj.popBindingsV_empty' does not depend on any axioms
+info: Clj/LanguageProofs.lean:164:0: 'Clj.maybeArrayClassV_String' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:165:0: 'Clj.isPosDigitV_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:166:0: 'Clj.isPosDigitV_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:167:0: 'Clj.classNameV_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:168:0: 'Clj.withValueContext_ok' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:169:0: 'Clj.truthy_nil' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:170:0: 'Clj.truthy_false' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:171:0: 'Clj.truthy_zero' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:172:0: 'Clj.stringCharAt_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:173:0: 'Clj.stringIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:174:0: 'Clj.stringLastIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
 ℹ [18/143] Replayed Clj.SemanticProofs
 info: Clj/SemanticProofs.lean:391:0: 'Clj.lxEnvFromValue_lxEnvToValue' depends on axioms: [propext]
 info: Clj/SemanticProofs.lean:392:0: 'Clj.lxLookup_envToValue' depends on axioms: [propext]
@@ -854,22 +858,36 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [84/143] Built GenTotal (733ms)
-✔ [87/143] Built MainJava (689ms)
-✔ [91/143] Built MainUtil (690ms)
-✔ [95/143] Built MainSymbol (688ms)
-✔ [99/143] Built KeywordGen (743ms)
-✔ [102/143] Built MainList (685ms)
-✔ [106/143] Built MainMap (687ms)
-✔ [110/143] Built MainVector (699ms)
-✔ [114/143] Built MainVar (682ms)
-✔ [118/143] Built MainWorld (698ms)
-✔ [122/143] Built ReaderMacrosGen (773ms)
-✔ [125/143] Built MainTotal (196ms)
-✔ [129/143] Built GenSet (944ms)
-✔ [132/143] Built MainKeyword (179ms)
-✔ [136/143] Built MainReaderMacros (195ms)
-✔ [140/143] Built MainSet (206ms)
+✔ [80/143] Built MainJava (1.0s)
+✔ [83/143] Built MainSymbol (1.0s)
+✔ [86/143] Built MainList (1.0s)
+✔ [89/143] Built MainMap (1.0s)
+✔ [92/143] Built MainReader (1.0s)
+✔ [95/143] Built GenTotal (1.1s)
+✔ [98/143] Built MainUtil (1.0s)
+✔ [101/143] Built KeywordGen (1.1s)
+✔ [104/143] Built MainVector (1.0s)
+✔ [107/143] Built MainVar (1.0s)
+✔ [110/143] Built MainWorld (1.0s)
+✔ [113/143] Built ReaderMacrosGen (1.1s)
+✔ [116/143] Built MainTotal (212ms)
+✔ [119/143] Built GenSet (1.3s)
+✔ [122/143] Built MainKeyword (200ms)
+✔ [125/143] Built MainReaderMacros (211ms)
+✔ [128/143] Built «total-model»:exe (192ms)
+✔ [129/143] Built MainSet (248ms)
+✔ [132/143] Built «java-model»:exe (476ms)
+✔ [133/143] Built «util-model»:exe (457ms)
+✔ [134/143] Built «symbol-model»:exe (466ms)
+✔ [135/143] Built «keyword-model»:exe (197ms)
+✔ [136/143] Built «list-model»:exe (467ms)
+✔ [137/143] Built «map-model»:exe (463ms)
+✔ [138/143] Built «vector-model»:exe (451ms)
+✔ [139/143] Built «var-model»:exe (461ms)
+✔ [140/143] Built «world-model»:exe (449ms)
+✔ [141/143] Built «reader-model»:exe (463ms)
+✔ [142/143] Built «reader-macros-model»:exe (136ms)
+✔ [143/143] Built «set-model»:exe (95ms)
 Build completed successfully (143 jobs).
 ℹ [6/57] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -935,7 +953,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:636:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:668:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -963,23 +981,25 @@ info: Clj/LanguageProofs.lean:81:0: 'Clj.countV_vec' depends on axioms: [propext
 info: Clj/LanguageProofs.lean:82:0: 'Clj.countV_lst' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/LanguageProofs.lean:83:0: 'Clj.countV_map' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/LanguageProofs.lean:115:0: 'Clj.mapEntrySetV_single' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:146:0: 'Clj.pushLoop_pop' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:147:0: 'Clj.recurLoopLocalsFor_stack' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:148:0: 'Clj.recurLoopLocalsFor_current' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:149:0: 'Clj.recurLoopLocalsFor_fallback' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:150:0: 'Clj.setLoopLocals_get' does not depend on any axioms
-info: Clj/LanguageProofs.lean:151:0: 'Clj.popBindingsV_empty' does not depend on any axioms
-info: Clj/LanguageProofs.lean:152:0: 'Clj.maybeArrayClassV_String' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:153:0: 'Clj.isPosDigitV_one' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:154:0: 'Clj.isPosDigitV_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:155:0: 'Clj.classNameV_class' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:156:0: 'Clj.withValueContext_ok' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:157:0: 'Clj.truthy_nil' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:158:0: 'Clj.truthy_false' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:159:0: 'Clj.truthy_zero' depends on axioms: [propext]
-info: Clj/LanguageProofs.lean:160:0: 'Clj.stringCharAt_b' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:161:0: 'Clj.stringIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/LanguageProofs.lean:162:0: 'Clj.stringLastIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:156:0: 'Clj.findMethodsV_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:157:0: 'Clj.subvecV_slice' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:158:0: 'Clj.pushLoop_pop' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:159:0: 'Clj.recurLoopLocalsFor_stack' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:160:0: 'Clj.recurLoopLocalsFor_current' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:161:0: 'Clj.recurLoopLocalsFor_fallback' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:162:0: 'Clj.setLoopLocals_get' does not depend on any axioms
+info: Clj/LanguageProofs.lean:163:0: 'Clj.popBindingsV_empty' does not depend on any axioms
+info: Clj/LanguageProofs.lean:164:0: 'Clj.maybeArrayClassV_String' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:165:0: 'Clj.isPosDigitV_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:166:0: 'Clj.isPosDigitV_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:167:0: 'Clj.classNameV_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:168:0: 'Clj.withValueContext_ok' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:169:0: 'Clj.truthy_nil' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:170:0: 'Clj.truthy_false' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:171:0: 'Clj.truthy_zero' depends on axioms: [propext]
+info: Clj/LanguageProofs.lean:172:0: 'Clj.stringCharAt_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:173:0: 'Clj.stringIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/LanguageProofs.lean:174:0: 'Clj.stringLastIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
 ℹ [18/57] Replayed Clj.SemanticProofs
 info: Clj/SemanticProofs.lean:391:0: 'Clj.lxEnvFromValue_lxEnvToValue' depends on axioms: [propext]
 info: Clj/SemanticProofs.lean:392:0: 'Clj.lxLookup_envToValue' depends on axioms: [propext]
@@ -1311,7 +1331,7 @@ info: Clj/ClojureProofs.lean:244:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (57 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpdw8u2rvb/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpxleeghhz/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 reader: all 34 cases agree

@@ -9871,6 +9871,7 @@ mutual
                                       let a3 ← (pure Value.nil)
                                       let a4 ← (pure cv)
                                       let _ ← Clj.ARun.classMethod a1
+                                      let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                                       pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])))
                                     do
                                       let start ← (do
@@ -10124,6 +10125,7 @@ mutual
                                                                               let a3 ← (pure Value.nil)
                                                                               let a4 ← (pure cv)
                                                                               let _ ← Clj.ARun.classMethod a1
+                                                                              let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                                                                               pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])))
                                                                             do
                                                                               let _ ← (do
@@ -10217,6 +10219,7 @@ mutual
                                                                                                           let a3 ← (pure Value.nil)
                                                                                                           let a4 ← (pure cv)
                                                                                                           let _ ← Clj.ARun.classMethod a1
+                                                                                                          let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                                                                                                           pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])))
                                                                                                         do
                                                                                                           let _ ← (do
@@ -10318,6 +10321,7 @@ mutual
                                                                                 let a3 ← (pure Value.nil)
                                                                                 let a4 ← (pure cv)
                                                                                 let _ ← Clj.ARun.classMethod a1
+                                                                                let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                                                                                 pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])))
                                                                               do
                                                                                 let _ ← (do
@@ -10359,6 +10363,7 @@ mutual
                                                                                                   let a3 ← (pure Value.nil)
                                                                                                   let a4 ← (pure cv)
                                                                                                   let _ ← Clj.ARun.classMethod a1
+                                                                                                  let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                                                                                                   pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])))
                                                                                                 do
                                                                                                   let _ ← (do
@@ -10390,6 +10395,7 @@ mutual
                                                                                                                 let a3 ← (pure Value.nil)
                                                                                                                 let a4 ← (pure cv)
                                                                                                                 let _ ← Clj.ARun.classMethod a1
+                                                                                                                let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                                                                                                                 pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])))
                                                                                                               do
                                                                                                                 let _ ← (do
@@ -10594,6 +10600,7 @@ mutual
                                                                               let a3 ← (pure Value.nil)
                                                                               let a4 ← (pure cv)
                                                                               let _ ← Clj.ARun.classMethod a1
+                                                                              let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                                                                               pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" []))
                                                                             do
                                                                               let _ ← (do
@@ -13096,6 +13103,7 @@ mutual
             let a3 ← (pure (Value.jarray []))
             let a4 ← (pure cv)
             let _ ← Clj.ARun.classMethod a1
+            let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
             pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" []))
           do
             let _ ← (do
@@ -15734,6 +15742,7 @@ mutual
                     let a3 ← (pure Value.nil)
                     let a4 ← (pure cv)
                     let _ ← Clj.ARun.classMethod a1
+                    let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                     pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])))
                   do
                     let _ ← (do
@@ -15821,6 +15830,7 @@ mutual
                                             let a3 ← (pure Value.nil)
                                             let a4 ← (pure cv)
                                             let _ ← Clj.ARun.classMethod a1
+                                            let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                                             pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])))
                                           do
                                             let _ ← (do
@@ -15932,6 +15942,7 @@ mutual
                                                                         let a3 ← (pure Value.nil)
                                                                         let a4 ← (pure cv)
                                                                         let _ ← Clj.ARun.classMethod a1
+                                                                        let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                                                                         pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])))
                                                                       do
                                                                         let _ ← (do
@@ -16386,6 +16397,7 @@ mutual
                 let a3 ← (pure Value.nil)
                 let a4 ← (pure cv)
                 let _ ← Clj.ARun.classMethod a1
+                let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                 pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" []))
               do
                 let _ ← (do
@@ -16841,6 +16853,7 @@ mutual
                                         let a3 ← (pure (Value.jarray []))
                                         let a4 ← (pure cv)
                                         let _ ← Clj.ARun.classMethod a1
+                                        let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                                         pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" []))
                                       do
                                         let _ ← (do
@@ -17863,6 +17876,7 @@ mutual
                 let a3 ← (pure extypes)
                 let a4 ← (pure cv)
                 let _ ← Clj.ARun.classMethod a1
+                let _ ← Clj.ARun.asmInvoke "visitMethod" [a0, a1]
                 pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" []))
               do
                 let _ ← (pure Value.nil)

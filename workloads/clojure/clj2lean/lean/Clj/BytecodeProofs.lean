@@ -81,6 +81,12 @@ theorem fnMethodClassBytesNamed_magic (name : String) (calls : List String) :
     (fnMethodClassBytesNamed name calls).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
   rfl
 
+theorem asmClassBytes_magic (calls : List String) (consts : List Nat) :
+    (asmClassBytes "clj/lean/Asm" "java/lang/Object" consts calls).take 4 =
+      [0xCA, 0xFE, 0xBA, 0xBE] := by
+  rfl
+
+#print axioms asmClassBytes_magic
 theorem reifyCallsClass_magic (calls : List String) :
     (reifyCallsClassBytes calls).take 4 = [0xCA, 0xFE, 0xBA, 0xBE] := by
   rfl

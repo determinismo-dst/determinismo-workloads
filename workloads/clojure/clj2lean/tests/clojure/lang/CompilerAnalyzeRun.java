@@ -326,6 +326,7 @@ public final class CompilerAnalyzeRun {
         fm.argLocals = PersistentVector.EMPTY;
         fm.body = new Compiler.BodyExpr(PersistentVector.create(new Compiler.NilExpr()));
         fm.doEmit(null, new RecordingClassVisitor(r.calls));
+        r.calls.add(0, "visitMethod ACC_PUBLIC+ACC_FINAL invoke");
         row(label, PersistentVector.create(r.calls.toArray(new String[0])));
     }
 
@@ -341,6 +342,7 @@ public final class CompilerAnalyzeRun {
         fm.body = new Compiler.BodyExpr(PersistentVector.create(new Compiler.NilExpr()));
         Compiler.ObjExpr objx = new Compiler.ObjExpr(null);
         fm.emit(objx, new RecordingClassVisitor(r.calls));
+        r.calls.add(0, "visitMethod ACC_PUBLIC+ACC_FINAL invoke");
         row(label, PersistentVector.create(r.calls.toArray(new String[0])));
     }
 

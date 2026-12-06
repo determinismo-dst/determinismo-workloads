@@ -76,7 +76,7 @@ proof modules.
 
 ### Proofs
 
-331 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+332 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -86,7 +86,7 @@ proof modules.
 | `Clj/SemanticProofs.lean` | 45 semantic laws |
 | `Clj/LanguageProofs.lean` | 33 local-frame/World/string laws |
 | `Clj/Proofs.lean` | 8 arithmetic/hash laws |
-| `Clj/BytecodeProofs.lean` | 23 class-file encoder laws |
+| `Clj/BytecodeProofs.lean` | 24 class-file encoder laws |
 | `Clj/ConcurrentProofs.lean` | 14 thread-local binding and failed-read laws |
 | `Clj/DynamicClassLoader.lean` | 5 loader laws |
 | `Clj/AtomicProofs.lean` | 3 Var-root laws plus 3 mapping-cell laws |

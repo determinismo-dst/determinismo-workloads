@@ -1244,6 +1244,7 @@ class Multi:
         if cls == "clojure.asm.commons.GeneratorAdapter":
             binds, names = self.bind_args(e.get("args", []), env, ci)
             return do_block(binds + [f'let _ ← Clj.ARun.classMethod {names[1]}',
+                                     f'let _ ← Clj.ARun.asmInvoke "visitMethod" [{names[0]}, {names[1]}]',
                                      'pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])'])
         if cls == "clojure.asm.commons.Method":
             binds, names = self.bind_args(e.get("args", []), env, ci)

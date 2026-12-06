@@ -86,12 +86,17 @@ def methodInfo (codeName : Nat) (m : MethodDef) : List UInt8 :=
   u2 m.access ++ u2 m.name ++ u2 m.desc ++ u2 1 ++
   codeAttribute codeName m.code m.maxStack m.maxLocals
 
-def classFileBytes (cp : CP) (codeName access thisClass superClass : Nat)
-    (fields : List FieldDef) (methods : List MethodDef) : List UInt8 :=
+def classFileBytesI (cp : CP) (codeName access thisClass superClass : Nat)
+    (interfaces : List Nat) (fields : List FieldDef) (methods : List MethodDef) : List UInt8 :=
   u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 cp.next ++ cp.bytes ++
-  u2 access ++ u2 thisClass ++ u2 superClass ++ u2 0 ++
+  u2 access ++ u2 thisClass ++ u2 superClass ++
+  u2 interfaces.length ++ interfaces.flatMap u2 ++
   u2 fields.length ++ fields.flatMap fieldInfo ++
   u2 methods.length ++ methods.flatMap (methodInfo codeName) ++ u2 0
+
+def classFileBytes (cp : CP) (codeName access thisClass superClass : Nat)
+    (fields : List FieldDef) (methods : List MethodDef) : List UInt8 :=
+  classFileBytesI cp codeName access thisClass superClass [] fields methods
 
 /-- A one-argument function class returning the long constant `n` from `invoke()Object`.
 
@@ -122,5 +127,80 @@ def constFnClassBytes (n : Nat) : List UInt8 :=
                   code := [0xB2] ++ u2 field ++ [0xB0], maxStack := 1, maxLocals := 1 }
   let fieldDef := { access := 0x0009, name := constName, desc := constDesc }
   classFileBytes cp15 codeName 0x0031 thisC superC [fieldDef] [ctor, clinit, invoke]
+
+/-- Parse a `visitMethod <access> <name(desc)ret>` recorder header. -/
+def parseAsmMethodHeader (c : String) : Option (Nat × String × String) :=
+  match c.splitOn " " with
+  | "visitMethod" :: acc :: m :: _ =>
+      let name := (m.splitOn "(").headD m
+      let desc := match m.splitOn "(" with
+        | _ :: rest => "(" ++ String.intercalate "(" rest
+        | _ => "()V"
+      some ((String.toNat? acc).getD 1, name, desc)
+  | _ => none
+
+def asmBodyBytes (objInit valueOf : Nat) (consts : List Nat) (desc : String)
+    (calls : List String) : List UInt8 :=
+  let rec go (cs consts out) : List UInt8 :=
+    match cs with
+    | [] => out
+    | c :: rest =>
+        if c.startsWith "visitMethod" || c == "mark" || c == "visitCode" ||
+           c.startsWith "visitLineNumber" || c.startsWith "visitLocalVariable" then
+          go rest consts out
+        else if c == "loadThis" then go rest consts (out ++ [0x2A])
+        else if c == "visitInsn ACONST_NULL" then go rest consts (out ++ [0x01])
+        else if c.startsWith "invokeConstructor java/lang/Object" then
+          go rest consts (out ++ [0xB7] ++ u2 objInit)
+        else if c == "emitConstant" then
+          match consts with
+          | idx :: is =>
+              let boxed := if desc.endsWith ")Ljava/lang/Object;" then [0xB8] ++ u2 valueOf else []
+              go rest is (out ++ [0x14] ++ u2 idx ++ boxed)
+          | [] => go rest consts out
+        else if c == "unbox nil" || c == "pop" then
+          go rest consts (if c == "pop" then out ++ [0x57] else out)
+        else if c == "returnValue" then
+          go rest consts (out ++ (if desc.endsWith ")V" then [0xB1] else [0xB0]))
+        else go rest consts out
+  go calls consts []
+
+/-- Generic class encoder over an ASM recorder stream. Method headers and bodies come from
+recorded `visitMethod` lines; `consts` supplies the long constants in `emitConstant` order. -/
+def asmClassBytes (className interfaceName : String) (consts : List Nat)
+    (calls : List String) : List UInt8 :=
+  let (cp1, thisC) := CP.class {} className
+  let (cp2, superC) := CP.class cp1 "java/lang/Object"
+  let (cp3, ifaceC) := CP.class cp2 interfaceName
+  let (cp4, codeName) := cp3.utf8 "Code"
+  let (cp5, objInit) := CP.methodref cp4 "java/lang/Object" "<init>" "()V"
+  let (cp6, valueOf) := CP.methodref cp5 "java/lang/Long" "valueOf" "(J)Ljava/lang/Long;"
+  let rec addLongs (cp) (ns) : CP × List Nat :=
+    match ns with
+    | [] => (cp, [])
+    | n :: rest =>
+        let (cp', i) := CP.addLong cp n
+        let (cp'', is) := addLongs cp' rest
+        (cp'', i :: is)
+  let (cp7, constIdxs) := addLongs cp6 consts
+  let bodies := splitEndMethod calls
+  let rec addMethods (cp) (bs) (ms) : CP × List MethodDef :=
+    match bs with
+    | [] => (cp, ms)
+    | b :: rest =>
+        match b.head? with
+        | some h =>
+            match parseAsmMethodHeader h with
+            | some (access, name, desc) =>
+                let (cp1, ni) := cp.utf8 name
+                let (cp2, di) := cp1.utf8 desc
+                let code := asmBodyBytes objInit valueOf constIdxs desc b
+                let m : MethodDef := { access := access, name := ni, desc := di, code := code,
+                                       maxStack := 3, maxLocals := 4 }
+                addMethods cp2 rest (ms ++ [m])
+            | none => addMethods cp rest ms
+        | none => addMethods cp rest ms
+  let (cp8, methods) := addMethods cp7 bodies []
+  classFileBytesI cp8 codeName 0x0021 thisC superC [ifaceC] [] methods
 
 end Clj

@@ -50,3 +50,4 @@ import ClangRepl.Utf16StringTemp
 import ClangRepl.AsyncTemp
 import ClangRepl.PragmaAttributeRegion
 import ClangRepl.TemporaryFuture
+import ClangRepl.DirectoryIteratorTemp

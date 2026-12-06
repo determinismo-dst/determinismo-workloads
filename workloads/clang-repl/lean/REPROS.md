@@ -1185,6 +1185,28 @@ Expected: `(bool) true`, then `(int) 1`. Control: `auto f = p.get_future(); f.va
 `(bool) true`, `(int) 1`; a function-body `p.get_future().valid()` also returns true. A named
 `std::packaged_task` with `t.get_future().valid()` fails the same way.
 
+- [ ] **C77: a temporary `directory_iterator` misses libc++ iterator helpers**
+  With a named path (so C50's path temporary is not involved), a top-level temporary
+  `directory_iterator(p)` is dereferenced. The expression emits the iterator and entry
+  path/string calls but not the inline libc++ definitions: the JIT reports `Symbols not found`
+  for `directory_iterator::~directory_iterator`, `path::string`, and related helpers, and the
+  `(bool) true` line is lost. A named `directory_iterator it(p); (*it).path()...` and the same
+  expression inside a function body work, as does a range-for over the iterator. Native
+  clang++/libc++ returns true. `space`/`last_write_time` with a literal path fail via C50's path
+  temporary; `seed_seq`, temporary `shared_mutex`, and `wstring_convert` have their own
+  temporary-helper misses.
+
+```
+#include <filesystem>
+std::filesystem::path p("/tmp");
+(*std::filesystem::directory_iterator(p)).path().string().size() != 0
+1
+```
+
+Seen: `Symbols not found` for the iterator/path string helpers, no value, exit 0. Expected:
+`(bool) true`, then `(int) 1`. Control: `directory_iterator it(p); (*it).path()...` →
+`(bool) true`, `(int) 1`; a function-body dereference also works.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

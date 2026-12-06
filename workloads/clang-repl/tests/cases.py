@@ -1271,6 +1271,32 @@ CASES = [
         "expected": "`(bool) true`, then `(int) 1`",
     },
     {
+        "name": "directory-iterator-temp-missing-helpers",
+        "theorem": "ClangRepl.DirectoryIteratorTemp.temp_iterator_missing",
+        "doc": "With a named path (so C50's path temporary is not involved), a top-level "
+               "temporary `directory_iterator(p)` is dereferenced. The expression emits the "
+               "iterator and entry path/string calls but not the inline libc++ definitions: the "
+               "JIT reports Symbols not found for `directory_iterator::~directory_iterator`, "
+               "`path::string`, and related helpers, and the `(bool) true` line is lost. A named "
+               "`directory_iterator it(p); (*it).path()...` and the same expression inside a "
+               "function body work, as does a range-for over the iterator. `space`/`last_"
+               "write_time` with a literal path fail via C50's path temporary; seed_seq, "
+               "temporary shared_mutex, and wstring_convert have their own temporary-helper "
+               "misses. Native clang++/libc++ returns true.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <filesystem>", 'std::filesystem::path p("/tmp");',
+                  "(*std::filesystem::directory_iterator(p)).path().string().size() != 0",
+                  "1"],
+        "control": ["#include <filesystem>", 'std::filesystem::path p("/tmp");',
+                    "std::filesystem::directory_iterator it(p);",
+                    "(*it).path().string().size() != 0", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(bool) true", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(bool) true", "(int) 1"],
+        "expected": "`(bool) true`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

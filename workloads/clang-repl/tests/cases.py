@@ -268,7 +268,7 @@ CASES = [
     },
     {
         "name": "exit-from-ptu-skips-atexit",
-        "theorem": "ClangRepl.RuntimeProps.c27_exit_skips_atexit",
+        "theorem": "Diff.gen_c27_exit_skips_atexit",
         "doc": "LLJIT interposes `atexit`/`__cxa_atexit` (LLJIT.cpp 190-200) into a per-JITDylib "
                "list run by `__lljit_run_atexits` when the JITDylib is destroyed. A normal "
                "`%quit`/EOF destroys the `Interpreter` and runs the list; a libc `exit(0)` called "

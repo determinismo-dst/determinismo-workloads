@@ -214,7 +214,10 @@ exit(0);
 
 Seen: `before`, exit 0, no `F`. Expected: `before` then `F` (native `exit()` runs atexit
 handlers). Control: the same without `exit(0)`, then `%quit` → `before` then `F`. A static
-local destructor is skipped the same way.
+local destructor is skipped the same way. Model: `Diff.gen_c27_exit_skips_atexit` runs the
+generated `LLJIT.cpp` atexit registration and `runAtExitsHelper`: normal teardown calls the
+handler, while the explicit libc `exit()` boundary never reaches the destructor, leaving the
+handler pending and uncalled.
 
 - [ ] **C28: a top-level `return` crashes the REPL in CodeGen**
   `return` is invalid outside a function, but incremental parsing accepts it as a top-level

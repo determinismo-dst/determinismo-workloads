@@ -156,6 +156,9 @@ virtual/static-local forms. `gen_c22_undo_dangles_atexit` does the same for `ate
 undo, a later value PTU reuses the address with its `__stmts__` wrapper, and the generated
 teardown helper reaches the generated `Value::Value` constructor on the destroyed interpreter and
 faults in the value printer; without the value-printer reuse, teardown is harmless.
+`gen_c27_exit_skips_atexit` proves the contrasting termination paths: `%quit`/EOF reaches the
+generated `runAtExitsHelper` and calls the registered handler, while a libc `exit()` from JIT code
+is the explicit external boundary that never reaches the destructor, leaving the handler pending.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

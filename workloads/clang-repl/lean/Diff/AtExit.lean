@@ -186,4 +186,54 @@ theorem gen_c22_undo_dangles_atexit :
     atExitC22Run true = some true ∧ atExitC22Run false = some false :=
   ⟨by decide +kernel, by decide +kernel⟩
 
+/-- Normal `%quit`/EOF teardown: register `0x9000`, then run the generated
+`runAtExitsHelper`; it calls the handler. -/
+def atExitNormalRun : Option Int :=
+  let go : M Int := do
+    let platform ← alloc 160 "GenericLLVMIRPlatformSupport"
+    memset platform 0 160
+    let _ ← atExitCall
+      Fn.«LLJIT.cpp:(anonymous namespace)::GenericLLVMIRPlatformSupport::registerAtExitHelper(void *, void *, void (*)(void))»
+      [platform, .ptr 0 0x7100, .ptr 0 0x9000]
+    let _ ← atExitCall
+      Fn.«LLJIT.cpp:(anonymous namespace)::GenericLLVMIRPlatformSupport::runAtExitsHelper(void *, void *)»
+      [platform, .ptr 0 0x7100]
+    let c ← global "atExitCalled" 8
+    (← load c .ptr).toInt
+  match ((go.run).run {}).1 with
+  | .ok n => some n
+  | _ => none
+
+/-- libc `exit()` from JIT code: the process terminates without destroying the Interpreter, so
+the generated `runAtExitsHelper` is never reached.  The explicit external model is an `event`
+and the state before teardown. -/
+def atExitExitRun : Option (Int × Int) :=
+  let go : M (Int × Int) := do
+    let platform ← alloc 160 "GenericLLVMIRPlatformSupport"
+    memset platform 0 160
+    let _ ← atExitCall
+      Fn.«LLJIT.cpp:(anonymous namespace)::GenericLLVMIRPlatformSupport::registerAtExitHelper(void *, void *, void (*)(void))»
+      [platform, .ptr 0 0x7100, .ptr 0 0x9000]
+    -- libc exit() is the external boundary: no Interpreter destructor, no runAtExitsHelper.
+    event "libcExit" []
+    let n ← global "atExitCount" 8
+    let c ← global "atExitCalled" 8
+    let nc ← (← load n (.int 8 false)).toInt
+    let cc ← (← load c .ptr).toInt
+    pure (nc, cc)
+  match ((go.run).run {}).1 with
+  | .ok r => some r
+  | _ => none
+
+#eval atExitNormalRun
+#eval atExitExitRun
+
+/-- **C27 on generated source**: normal `%quit`/EOF teardown calls the generated
+`runAtExitsHelper`, which invokes the registered handler; a libc `exit()` from JIT code does not
+reach that destructor path, so the handler remains pending and is never called. -/
+theorem gen_c27_exit_skips_atexit :
+    atExitNormalRun = some 0x9000 ∧
+    atExitExitRun = some (1, 0) :=
+  ⟨by decide +kernel, by decide +kernel⟩
+
 end Diff

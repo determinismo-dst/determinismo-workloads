@@ -62,4 +62,32 @@ theorem eval_toInt_match_scopes (w : World) (s : List (List Cleanup)) (v : Val) 
      | (.error e, w') => (.error e, { w' with scopes := s }))
   exact eval_toInt_scopes w s v
 
+
+theorem eval_map_scopes {α β : Type} (f : α → β) (m : M α) (w : World) (s : List (List Cleanup))
+    (h : Eval m { w with scopes := s } =
+      (match Eval m w with
+       | (.ok a, w') => (.ok a, { w' with scopes := s })
+       | (.error e, w') => (.error e, { w' with scopes := s }))) :
+    Eval (f <$> m) { w with scopes := s } =
+      (match Eval (f <$> m) w with
+       | (.ok a, w') => (.ok a, { w' with scopes := s })
+       | (.error e, w') => (.error e, { w' with scopes := s })) := by
+  change Eval (m >>= fun a => pure (f a)) { w with scopes := s } =
+    (match Eval (m >>= fun a => pure (f a)) w with
+     | (.ok a, w') => (.ok a, { w' with scopes := s })
+     | (.error e, w') => (.error e, { w' with scopes := s }))
+  rw [eval_bind]
+  cases hm : Eval m w with
+  | mk r w' =>
+    cases r with
+    | ok a =>
+      have h' := h
+      rw [hm] at h'
+      rw [h']
+      simp [hm, eval_pure]
+    | error e =>
+      have h' := h
+      rw [hm] at h'
+      rw [h']
+      simp [hm]
 end Diff

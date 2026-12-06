@@ -58,7 +58,6 @@ import Diff.UndoRefine4
 import ClangRepl
 import Diff.Theorems
 import Diff.RejectLeak
-import Diff.ValueCleanup
 
 /-! Every theorem of the replica plus every theorem `tests/cases.py` references, with the axioms
 each rests on (`lake env lean Theorems.lean`).  Each should print at most `propext`,
@@ -820,7 +819,6 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.gen_uncaught_throw_terminates
 #print axioms Diff.gen_ctrl_c_keeps_line
 #print axioms Diff.gen_reject_decl_leak
-#print axioms Diff.gen_value_cleanup_needs_flag
 #print axioms ClangRepl.Session.reject_decl_leak
 #print axioms Diff.gen_braced_return_falls_through
 #print axioms Diff.gen_cleanup_function_erases

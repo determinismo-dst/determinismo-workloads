@@ -16,7 +16,7 @@ and the mechanisms we would need to add to model the rest.
 | #73632 code inside a namespace is not executed | on 23.1.0 the expression statement crashes through `ActOnFinishTopLevelStmtDecl`/null context | C29, `Diff.gen_forRedeclaration_null_context` (same crash path; the "should execute" semantics is not modeled) |
 | #190625 / #187040 `__emutls_v` missing | thread-local/emulated TLS materialization | C21, `thread-local-jit-failure` (`___emutls_get_address`); `<future>` itself did not reproduce on this arm64 build |
 | #122397 `__clang_Interpreter_SetValueNoAlloc` missing | JIT cannot find the printer entry point | not directly probed; the missing-helper/printer family covers the same "symbol not found during materialization" shape, but the C-mode path is not specifically modeled |
-| #225868 temporary cleanups dropped by value printing | `ExprWithCleanups` stripped before `convertExprToValue`; inline dtor not emitted | **covered mechanism**: `Diff.gen_value_cleanup_needs_flag` runs the extracted strip + `ActOnFinishFullExpr` call; destructor emission is the explicit Sema flag model |
+| #225868 temporary cleanups dropped by value printing | `ExprWithCleanups` stripped before `convertExprToValue`; inline dtor not emitted | **partial**: we model many missing-dtor/helper cases, but not the `ExprWithCleanups` strip + `ActOnFinishFullExpr` path |
 | #229339 top-level `return` | `BuildReturnStmt` no-function bail | the braced-return/return cases |
 | #219800 `void` call is dropped | value printing ignores the call | `Diff.gen_visitBuiltin_void_drops_expr` / void-expr case |
 | #206808 parser loop after malformed brace | missing end-token check in `ParseCompoundStatementBody` | the brace/namespace/member hang cases |
@@ -34,6 +34,19 @@ int f() { return 1; }                                    // duplicate definition
 Probed here: reproduced.  Our pending/PTU model explains *that* the failed input's CodeGen
 survives, but it has no IR symbol table, no mangled names, no linkage/COMDAT/ODR check.  The
 duplicate-definition diagnostic is an external stub, not a consequence of the model.
+
+### #225868 — value printing drops temporary cleanups
+
+```
+struct Tmp { ~Tmp() {} };
+int f(const Tmp & = Tmp()) { return 7; }
+f()          // _ZN3TmpD1Ev not found; later inputs also fail
+```
+
+Probed here: reproduced.  Missing model: the `InterpreterValuePrinter.cpp` `convertExprToValue`
+path that strips `ExprWithCleanups` and then finishes the call without `ActOnFinishFullExpr`, so
+the temporary's inline destructor is never emitted.  This is distinct from the missing-helper
+cases: the destructor is referenced, but its definition is missing from the module.
 
 ### #146770 — an error poisons a later valid statement
 
@@ -78,12 +91,12 @@ This connects directly to `Diff/Pending.lean`, `Diff/Orc.lean`, and the existing
 duplicate-definition cases, but those cases only model the executor call/error, not the symbol
 identity that makes two definitions collide.
 
-### P1 — `ExprWithCleanups` and temporary-destructor emission (reduced slice done)
+### P0 — `ExprWithCleanups` and temporary-destructor emission
 
-`Diff.gen_value_cleanup_needs_flag` now runs the extracted strip and `ActOnFinishFullExpr`
-call.  The remaining work is to model the CodeGen side that either emits or omits the inline
-destructor definition, so the theorem says "the definition is missing" rather than "the Sema
-flag was not set".
+A reduced generated slice of `InterpreterValuePrinter.cpp`'s `convertExprToValue`:
+strip `ExprWithCleanups`, build the `__clang_Interpreter_SetValue*` call, finish the full
+expression.  Property: a temporary in a printed expression must have its destructor emitted and
+linked.  Covers #225868.
 
 ### P1 — Parser recovery, declarations, and `CleanUpPTU`
 

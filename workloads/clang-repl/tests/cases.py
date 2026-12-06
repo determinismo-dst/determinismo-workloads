@@ -606,26 +606,6 @@ CASES = [
         "expected": "`(int) 7`",
     },
     {
-        "name": "value-print-drops-temp-dtor",
-        "theorem": "Diff.gen_value_cleanup_needs_flag",
-        "doc": "Printing an expression (no trailing semicolon) that creates a temporary with an "
-               "inline, non-trivial destructor fails to link its destructor: "
-               "`convertExprToValue` strips the `ExprWithCleanups` wrapper "
-               "(InterpreterValuePrinter.cpp 532-534), the cleanup flag was already consumed by "
-               "the original statement, and the `WithAlloc` `ActOnFinishFullExpr` (612-613) sees "
-               "no pending cleanup, so the inline destructor definition is never emitted. Every "
-               "later input then fails too. The control declares the destructor out of line, "
-               "which materializes it.",
-        "lines": ["struct Tmp { ~Tmp() {} };",
-                  "int f(const Tmp & = Tmp()) { return 7; }",
-                  "f()", "40 + 2"],
-        "control": ["struct Tmp { ~Tmp(); };",
-                    "int f(const Tmp & = Tmp()) { return 7; }",
-                    "Tmp::~Tmp() {}", "f()", "40 + 2"],
-        "expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 42" in out,
-        "expected": "`(int) 7`, then `(int) 42`",
-    },
-    {
         "name": "deferred-print-destroyed-temporary",
         "theorem": "Diff.gen_deferred_print_reads_destroyed",
         "doc": "The REPL captures the last value and prints it after the input's full-expression. "

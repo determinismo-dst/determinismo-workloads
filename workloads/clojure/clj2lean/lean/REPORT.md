@@ -24,7 +24,7 @@ proof modules.
 - `FnMethod.parse`, `FnMethod.emit`, `FnMethod.doEmit`, `FnMethod` getters;
 - `ObjExpr.compile`, `ObjExpr.ctorTypes`, class/field/method recording, and method-body
   assembly;
-- 100/100 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
+- 101/101 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
   generated `Compiler.lookupVar`/`namespaceFor`/`registerVar`, generated
   `Namespace.getMapping`/`findInternedVar`, and the compiled class's
   class/field/method visit sequence read back with ASM `ClassReader`. The old hand
@@ -73,7 +73,7 @@ proof modules.
 
 ### Proofs
 
-323 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+324 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -81,7 +81,7 @@ proof modules.
 | `Clj/RealWorldProofs.lean` | 117 real runtime/World laws |
 | `Clj/RuntimeProofs.lean` | 50 runtime operation laws, including exact JVM `hash` values |
 | `Clj/SemanticProofs.lean` | 45 semantic laws |
-| `Clj/LanguageProofs.lean` | 28 local-frame/World/string laws |
+| `Clj/LanguageProofs.lean` | 29 local-frame/World/string laws |
 | `Clj/Proofs.lean` | 8 arithmetic/hash laws |
 | `Clj/BytecodeProofs.lean` | 21 class-file encoder laws |
 | `Clj/ConcurrentProofs.lean` | 14 thread-local binding and failed-read laws |
@@ -133,7 +133,7 @@ reader-macros: all 8 cases agree
 reader-io: all 7 cases agree
 reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
-compiler-analyze: all 100 cases agree
+compiler-analyze: all 101 cases agree
 compiler-state: all 10 checks agree
 bytecode: all 18 classes ran on the JVM
 runtime: all 54 cases agree

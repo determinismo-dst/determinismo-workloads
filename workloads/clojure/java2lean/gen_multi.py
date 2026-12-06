@@ -2044,6 +2044,7 @@ class Multi:
                  '  row "qualified-static-symbol" (bindV (formOf "clojure.lang.RT/conj") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "set-assign-class" (bindV (formOf "(set! clojure.lang.Agent/pooledExecutor nil)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "import-star-class" (bindV (formOf "(clojure.core/import* \\"java.lang.String\\")") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "reify-class" (bindV (formOf "(reify* [clojure.lang.IFn] (invoke [_] 42))") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "macroexpanded-defmacro" (do',
                  '    let f ← formOf "(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn)) (var core-macro-fn))"',
                  '    let e ← analyze f',

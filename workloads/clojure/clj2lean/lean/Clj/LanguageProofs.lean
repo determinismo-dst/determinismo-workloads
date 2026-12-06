@@ -125,6 +125,14 @@ theorem recurLoopLocalsFor_fallback :
       ARun.recurLoopLocalsFor 3) = .ok (.vec [.long 1]) := by
   rfl
 
+theorem recurLoopLocalsFor_stack :
+    ARun.run (ARun.recurLoopLocalsFor 2)
+      { loopLocals := .vec [.long 1],
+        loopLocalsStack := [.vec [.long 2, .long 3]] } =
+      .ok (.vec [.long 2, .long 3]) := by
+  rfl
+
+#print axioms recurLoopLocalsFor_stack
 #print axioms recurLoopLocalsFor_current
 #print axioms recurLoopLocalsFor_fallback
 #print axioms setLoopLocals_get

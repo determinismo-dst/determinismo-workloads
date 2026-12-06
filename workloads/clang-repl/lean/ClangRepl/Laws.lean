@@ -1,5 +1,6 @@
 import ClangRepl.Driver
 import ClangRepl.Interp
+import ClangRepl.Session
 
 /-!
 # General laws of the driver and the interpreter
@@ -83,3 +84,17 @@ theorem cleanUpPTU_lookup_idem (s : State α) (t : Nat) :
   simp [cleanUpPTU, List.filter_filter]
 
 end ClangRepl.Interp
+
+namespace ClangRepl.Session
+
+/-! ## Sessions -/
+
+@[simp] theorem session_nil : session [] = { interp := start } := rfl
+
+theorem session_append (o : Oracle) (xs ys : List String) :
+    session (xs ++ ys) o = (ys.foldl (feed o) (session xs o)) := by
+  simp [session, List.foldl_append]
+
+@[simp] theorem outputs_nil : outputs [] = [] := rfl
+
+end ClangRepl.Session

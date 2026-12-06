@@ -462,6 +462,27 @@ def genCharPtrToString (p : Val) : Option String :=
   | .ok s => some s
   | .error _ => none
 
+/-- Run the translated `CharPtrToString` on a C string with the given bytes (NUL terminated). -/
+def genCharPtrBytes (bs : List UInt8) : Option String :=
+  let go : M String := do
+    let p ← alloc (bs.length + 1) "c string"
+    writeBytes p bs
+    let sret ← alloc 32 "result string"
+    let _ ← printCall charPtrToStringFn [sret, p]
+    readStdString sret
+  match ((go.run).run {}).1 with
+  | .ok s => some s
+  | .error _ => none
+
+/-- A valid C string is printed in quotes. -/
+theorem gen_charPtr_hello :
+    genCharPtrBytes [104, 101, 108, 108, 111] = some "\"hello\"" := by
+  decide +kernel
+
+/-- The empty C string is printed as an empty quoted string. -/
+theorem gen_charPtr_empty : genCharPtrBytes [] = some "\"\"" := by
+  decide +kernel
+
 /-- The translated `CharPtrToString` on null constructs `"0"`, as the hand replica's
 `charPtrToString` says. -/
 theorem gen_charPtr_null : genCharPtrToString .null = some "0" := by

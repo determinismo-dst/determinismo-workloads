@@ -305,6 +305,8 @@ theorem gen_refines_cases :
 
 -- Case theorems from Diff/Print.lean, Diff/Overload.lean and Diff/JitLink.lean.
 #print axioms gen_charPtr_bad_fault
+#print axioms gen_charPtr_hello
+#print axioms gen_charPtr_empty
 #print axioms gen_failed_int_redef_changes_resolution
 #print axioms gen_float16_bfloat16_silent
 #print axioms gen_function_redef_loses

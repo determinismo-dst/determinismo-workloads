@@ -763,6 +763,8 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.gen_valueData_char_quote
 #print axioms Diff.gen_valueData_char_backslash
 #print axioms Diff.gen_charPtr_bad_fault
+#print axioms Diff.gen_charPtr_hello
+#print axioms Diff.gen_charPtr_empty
 #print axioms Diff.gen_valueData_nullptr
 #print axioms Diff.gen_value_print_char
 #print axioms Diff.gen_value_print_atomic
@@ -890,3 +892,6 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms ClangRepl.Interp.registerPTU_ptus
 #print axioms ClangRepl.Interp.registerPTU_pending
 #print axioms ClangRepl.Interp.cleanUpPTU_lookup_idem
+#print axioms ClangRepl.Session.session_nil
+#print axioms ClangRepl.Session.session_append
+#print axioms ClangRepl.Session.outputs_nil

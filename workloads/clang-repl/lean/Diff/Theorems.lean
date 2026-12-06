@@ -8,6 +8,7 @@ import Diff.Undo
 import Diff.UndoRefine3
 import Diff.Seam
 import Diff.Pending
+import Diff.Reject
 
 /-!
 # Theorems about the translated Value.cpp
@@ -217,6 +218,9 @@ theorem gen_refines_cases :
 #print axioms gen_register_stores_pending
 #print axioms gen_execute_adds_pending
 #print axioms gen_statement_before_error_runs_later
+#print axioms gen_reject_value_returns_false
+#print axioms gen_after_error_skips
+#print axioms gen_rejected_value_fails_next_input
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

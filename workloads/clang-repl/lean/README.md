@@ -164,8 +164,11 @@ line into `ParseAndExecute("")`), `repl_loop_blank_undo` (the case's full action
 case is `gen_statement_before_error_runs_later`: `Diff/InterpParse.lean` proves the failed parse
 does not call `RegisterPTU`, and `Diff/Pending.lean` proves the generated
 `GenModule`/`RegisterPTU`/`Interpreter::Execute` path releases the pending CodeGen module and
-hands it to the executor. C13, C14, C1 and C2 therefore hold about
-`Gen`/`GenInterpParse`/`GenReplLoop`, not only the hand replica.
+hands it to the executor. The rejected-value case is `gen_rejected_value_fails_next_input`:
+`Diff/Reject.lean` runs the generated `InProcessPrintingASTConsumer::HandleTopLevelDecl`, which
+returns `false` when `convertExprToValue` fails and returns `true` without handling the next
+declaration once the diagnostic error is set. C13, C14, C1, C2 and the rejected-value case
+therefore hold about `Gen`/`GenInterpParse`/`GenReplLoop`, not only the hand replica.
 
 `Diff/ReplLoop.lean` runs the translation of `cpp2lean/slices/ReplLoopSlice.cpp`, which is
 extracted mechanically from the actual `ClangRepl.cpp` lines 373-422 (the `std::string Input;`

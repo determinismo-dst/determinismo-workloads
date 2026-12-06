@@ -63,7 +63,7 @@ CASES = [
     },
     {
         "name": "rejected-value-fails-next-input",
-        "theorem": "ClangRepl.Session.reject_fails_next",
+        "theorem": "Diff.gen_rejected_value_fails_next_input",
         "doc": "fail.cpp: \"In interactive (REPL) mode, we can have errors but we should exit with "
                "success because errors in the input code are part of the interactive use.\" "
                "ClangRepl.rst: `int a = 1; a` prints `(int) 1`.",

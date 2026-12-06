@@ -54,6 +54,54 @@ def lxEnvFromValue (v : Value) : LocalEnv :=
     | .vec [.long i, v] => some (i.toNat, v)
     | _ => none
 
+/-- The evaluator's fragment of the JVM class hierarchy. Unknown object classes still answer
+`java.lang.Object`, so `instance?` is conservative for classes the model constructs. -/
+def classParents (c : String) : List String :=
+  match c with
+  | "nil" => []
+  | "clojure.lang.Var" =>
+      ["clojure.lang.IDeref", "clojure.lang.IRef", "clojure.lang.IReference", "java.lang.Object"]
+  | "clojure.lang.PersistentVector" =>
+      ["clojure.lang.IPersistentVector", "clojure.lang.IPersistentCollection",
+       "clojure.lang.Associative", "clojure.lang.ILookup", "clojure.lang.Seqable",
+       "java.lang.Object"]
+  | "clojure.lang.PersistentList" =>
+      ["clojure.lang.IPersistentList", "clojure.lang.ISeq", "clojure.lang.IPersistentCollection",
+       "clojure.lang.Seqable", "java.lang.Object"]
+  | "clojure.lang.PersistentHashSet" =>
+      ["clojure.lang.IPersistentSet", "clojure.lang.IPersistentCollection",
+       "clojure.lang.Seqable", "java.lang.Object"]
+  | "clojure.lang.PersistentArrayMap" =>
+      ["clojure.lang.IPersistentMap", "clojure.lang.Associative", "clojure.lang.ILookup",
+       "clojure.lang.Seqable", "java.lang.Object"]
+  | "clojure.lang.Keyword" =>
+      ["clojure.lang.IFn", "clojure.lang.Named", "java.lang.Object"]
+  | "clojure.lang.Symbol" =>
+      ["clojure.lang.Named", "java.lang.Object"]
+  | "clojure.lang.AFunction" =>
+      ["clojure.lang.IFn", "java.lang.Object"]
+  | "clj.lean.FnExprClosure" =>
+      ["clojure.lang.IFn", "clojure.lang.AFunction", "java.lang.Object"]
+  | _ => ["java.lang.Object"]
+
+def instanceOfV (clsName : String) (x : Value) : Bool :=
+  let c := argString (classOfV x)
+  c == clsName || (classParents c).contains clsName
+
+def methodArity (m : Value) : Nat := (asVec (jgetD m "reqParms")).length
+
+def methodVariadic (m : Value) : Bool :=
+  match jgetD m "restParm" with
+  | .nil => false
+  | _ => true
+
+/-- Clojure method dispatch: an exact fixed-arity method wins; otherwise use a variadic method
+whose required arity is at most the argument count. -/
+def selectMethod (methods : List Value) (argc : Nat) : Option Value :=
+  match methods.find? (fun m => methodArity m == argc && !methodVariadic m) with
+  | some m => some m
+  | none => methods.find? (fun m => methodVariadic m && argc >= methodArity m)
+
 mutual
   partial def xEvalExpr (e : Value) (env : LocalEnv) : Run Value := do
     let cls := match e with | .jobj c _ => c | _ => ""
@@ -79,6 +127,46 @@ mutual
         let t ← xEvalExpr (jgetD e "testExpr") env
         if truthy t then xEvalExpr (jgetD e "thenExpr") env
         else xEvalExpr (jgetD e "elseExpr") env
+    | "clj.lean.HostMethod" => do
+        let target ← xEvalExpr (jgetD e "target") env
+        let member := valueString (symbolField (jgetD e "member") "name")
+        let args ← (asVec (jgetD e "args")).mapM (xEvalExpr · env)
+        match member, target, args with
+        | "deref", .jobj "clojure.lang.Var" _, [] =>
+            match jgetD target "root" with
+            | .jobj "clojure.lang.Var.Unbound" _ => .error (Err.external "deref unbound Var")
+            | v => pure v
+        | "getRawRoot", .jobj "clojure.lang.Var" _, [] => pure (jgetD target "root")
+        | "hasRoot", .jobj "clojure.lang.Var" _, [] =>
+            match jgetD target "root" with
+            | .jobj "clojure.lang.Var.Unbound" _ => pure (.bool false)
+            | _ => pure (.bool true)
+        | "isInstance", .jobj "java.lang.Class" fs, [x] =>
+            let cname := match fs.find? (fun (k, _) => k == "name") with
+              | some (_, .str s) => s
+              | _ => ""
+            pure (.bool (instanceOfV cname x))
+        | _, _, _ => .error (Err.external s!"HostMethod {member}")
+    | "clj.lean.HostMember" => do
+        let target ← xEvalExpr (jgetD e "target") env
+        let member := valueString (symbolField (jgetD e "member") "name")
+        match member, target with
+        | "hasRoot", .jobj "clojure.lang.Var" _ =>
+            match jgetD target "root" with
+            | .jobj "clojure.lang.Var.Unbound" _ => pure (.bool false)
+            | _ => pure (.bool true)
+        | _, _ => .error (Err.external s!"HostMember {member}")
+    | "clojure.lang.Compiler.ImportExpr" => pure .nil
+    | "clojure.lang.Compiler.MapExpr" => do
+        let kvs ← (asVec (jgetD e "keyvals")).mapM (xEvalExpr · env)
+        let rec pairs : List Value → Run (List (Value × Value))
+          | [] => pure []
+          | [_] => .error (.type "MapExpr with odd form count")
+          | k :: v :: rest => do
+              let ps ← pairs rest
+              pure ((k, v) :: ps)
+        let ps ← pairs kvs
+        pure (.mapv ps)
     | "clojure.lang.Compiler.LetExpr" =>
         xEvalLet (match jgetD e "isLoop" with | .bool b => b | _ => false)
           (asVec (jgetD e "bindingInits")) (jgetD e "body") env
@@ -147,19 +235,23 @@ mutual
         let fexpr := jgetD f "expr"
         let env := lxEnvFromValue (jgetD f "env")
         let methods := asVec (jgetD fexpr "methods")
-        let candidates := methods.filter fun m =>
-          (asVec (jgetD m "reqParms")).length == args.length
-            && (match jgetD m "restParm" with | .nil => true | _ => false)
-        match candidates with
-        | m :: _ =>
+        match selectMethod methods args.length with
+        | some m =>
             let params := sortParams (asVec (jgetD m "reqParms"))
+            let fixed := args.take params.length
+            let restv := match args.drop params.length with
+              | [] => .nil
+              | rs => .lst rs
             let rec bind (env : LocalEnv) : List Value → List Value → Run LocalEnv
               | [], [] => pure env
               | p :: ps, v :: vs => bind (lxExtend env (asIdx (jgetD p "idx")) v) ps vs
               | _, _ => .error (.arity "fn parameters" args.length)
-            let env' ← bind env params args
-            xEvalExpr (jgetD m "body") env'
-        | [] => .error (.arity "fn invocation" args.length)
+            let env' ← bind env params fixed
+            let env'' := match jgetD m "restParm" with
+              | .nil => env'
+              | p => lxExtend env' (asIdx (jgetD p "idx")) restv
+            xEvalExpr (jgetD m "body") env''
+        | none => .error (.arity "fn invocation" args.length)
     | _ =>
         match applyValue f args with
         | some r => r
@@ -172,33 +264,148 @@ def xInvokeAnalyzed (f : Value) (args : Value) : Run Value := do
 
 def evalAnalyzed (e : Value) : Run Value := xEvalExpr e []
 
-/-- Stateful evaluation of an analyzed top-level form.
+/- Stateful evaluation of an analyzed top-level form, carrying a local frame so `def` forms
+inside a top-level `let*`/`if`/`do` can bind roots without losing earlier locals. -/
+mutual
+  partial def xEvalTopEnv (e : Value) (env : LocalEnv) : ARun Value :=
+    let cls := match e with | .jobj c _ => c | _ => ""
+    match cls with
+    | "clojure.lang.Compiler.BodyExpr" =>
+        xEvalTopBody (asVec (jgetD e "exprs")) env
+    | "clojure.lang.Compiler.DefExpr" => do
+        let provided := match jgetD e "initProvided" with
+          | .bool b => b
+          | _ => false
+        if provided then
+          let root ← xEvalTopEnv (jgetD e "init") env
+          ARun.bindRoot (jgetD e "var") root
+        else pure (jgetD e "var")
+    | "clojure.lang.Compiler.IfExpr" => do
+        let t ← xEvalTopEnv (jgetD e "testExpr") env
+        if truthy t then xEvalTopEnv (jgetD e "thenExpr") env
+        else xEvalTopEnv (jgetD e "elseExpr") env
+    | "clojure.lang.Compiler.LetExpr" =>
+        xEvalTopLet (match jgetD e "isLoop" with | .bool b => b | _ => false)
+          (asVec (jgetD e "bindingInits")) (jgetD e "body") env
+    | "clj.lean.HostMethod" =>
+        xEvalTopHostMethod e env
+    | "clojure.lang.Compiler.InvokeExpr" =>
+        xEvalTopInvoke e env
+    | "clojure.lang.Compiler.ImportExpr" => do
+        let full := valueString (jgetD e "c")
+        let parts := full.splitOn "."
+        let simple := parts.getLastD full
+        ARun.importClass simple full
+        pure .nil
+    | "clojure.lang.Compiler.NewInstanceExpr" => do
+        let full0 := valueString (jgetD e "name")
+        let full := full0.replace "/" "."
+        let parts := full.splitOn "."
+        let simple := parts.getLastD full
+        ARun.importClass simple full
+        pure (.jobj "java.lang.Class" [("name", .str full)])
+    | "clj.lean.SetMacroExpr" => do
+        let v ← xEvalTopEnv (jgetD e "target") env
+        ARun.markMacroVar v
+    | _ => ARun.liftRun (xEvalExpr e env)
 
-`xEvalExpr` is pure, but `def` and `(. (var m) (setMacro))` mutate Var state, so the top-level
-form is evaluated in `ARun`. `BodyExpr` sequences the state updates, `DefExpr` evaluates its init
-and binds the root through `ARun.bindRoot`, and the normalized `set-macro!` form marks the Var
-after its root exists (matching the runtime order of the real host call). -/
-partial def xEvalTop (e : Value) : ARun Value :=
-  match e with
-  | .jobj "clojure.lang.Compiler.BodyExpr" _ =>
-      let rec go : List Value → ARun Value
-        | [] => pure .nil
-        | [x] => xEvalTop x
-        | x :: xs => do
-            let _ ← xEvalTop x
-            go xs
-      go (asVec (jgetD e "exprs"))
-  | .jobj "clojure.lang.Compiler.DefExpr" _ => do
-      let provided := match jgetD e "initProvided" with
-        | .bool b => b
-        | _ => false
-      if provided then
-        let root ← ARun.liftRun (xEvalExpr (jgetD e "init") [])
-        ARun.bindRoot (jgetD e "var") root
-      else pure (jgetD e "var")
-  | .jobj "clj.lean.SetMacroExpr" _ => do
-      let v ← xEvalTop (jgetD e "target")
-      ARun.markMacroVar v
-  | _ => ARun.liftRun (xEvalExpr e [])
+  /-- Stateful application: evaluating a function body can itself contain `def` forms (the
+  analyzer wraps top-level `let*`/`loop*` in a zero-argument `fn*` in EVAL context). -/
+  partial def xEvalTopApply (f : Value) (args : List Value) : ARun Value := do
+    match f with
+    | .jobj "clojure.lang.Var" _ =>
+        let exp0 := jgetD f "expansion"
+        let exp := if identicalV exp0 .nil then jgetD f "root" else exp0
+        if identicalV exp .nil then
+          .error (Err.external "apply on Var without expansion or root")
+        else match exp with
+          | .jobj "clj.lean.FnExprClosure" _ => xEvalTopApply exp args
+          | .jobj "clojure.lang.Compiler.FnExpr" _ => do
+              let c ← xEvalTopEnv exp []
+              xEvalTopApply c args
+          | _ => pure exp
+    | .jobj "clj.lean.FnExprClosure" _ =>
+        let fexpr := jgetD f "expr"
+        let cenv := lxEnvFromValue (jgetD f "env")
+        let methods := asVec (jgetD fexpr "methods")
+        match selectMethod methods args.length with
+        | some m =>
+            let params := sortParams (asVec (jgetD m "reqParms"))
+            let fixed := args.take params.length
+            let restv := match args.drop params.length with
+              | [] => .nil
+              | rs => .lst rs
+            let env' ← xEvalTopBindArgs cenv params fixed
+            let env'' := match jgetD m "restParm" with
+              | .nil => env'
+              | p => lxExtend env' (asIdx (jgetD p "idx")) restv
+            xEvalTopEnv (jgetD m "body") env''
+        | none => .error (Err.arity "fn invocation" args.length)
+    | _ =>
+        match applyValue f args with
+        | some r => ARun.liftRun r
+        | none => .error (Err.external "apply on unmodeled function")
+
+  /-- Host methods that mutate Var state. Pure host methods fall back to `xEvalExpr`. -/
+  partial def xEvalTopHostMethod (e : Value) (env : LocalEnv) : ARun Value := do
+    let target ← xEvalTopEnv (jgetD e "target") env
+    let member := valueString (symbolField (jgetD e "member") "name")
+    let args ← (asVec (jgetD e "args")).mapM (fun a => xEvalTopEnv a env)
+    match member, target, args with
+    | "alterMeta", .jobj "clojure.lang.Var" _, [f, argseq] => do
+        let extra ← StateT.lift (Clj.seqList argseq)
+        let cur0 := jgetD target "_meta"
+        let cur := if identicalV cur0 .nil then Value.mapv [] else cur0
+        let newMeta ← xEvalTopApply f (cur :: extra)
+        let v' ← ARun.liftRun (Clj.jset target "_meta" newMeta)
+        let _ ← ARun.storeVar v'
+        pure newMeta
+    | "alterRoot", .jobj "clojure.lang.Var" _, [f, argseq] => do
+        let extra ← StateT.lift (Clj.seqList argseq)
+        let newRoot ← xEvalTopApply f (jgetD target "root" :: extra)
+        let _ ← ARun.bindRoot target newRoot
+        pure newRoot
+    | _, _, _ => ARun.liftRun (xEvalExpr e env)
+
+  partial def xEvalTopBindArgs (env : LocalEnv) (params vs : List Value) : ARun LocalEnv :=
+    match params, vs with
+    | [], [] => pure env
+    | p :: ps, v :: vs =>
+        xEvalTopBindArgs (lxExtend env (asIdx (jgetD p "idx")) v) ps vs
+    | _, _ => .error (Err.arity "fn parameters" vs.length)
+
+  partial def xEvalTopInvoke (e : Value) (env : LocalEnv) : ARun Value := do
+    let f ← xEvalTopEnv (jgetD e "fexpr") env
+    let args ← (asVec (jgetD e "args")).mapM (fun a => xEvalTopEnv a env)
+    xEvalTopApply f args
+
+  partial def xEvalTopBody (xs : List Value) (env : LocalEnv) : ARun Value :=
+    match xs with
+    | [] => pure .nil
+    | [x] => xEvalTopEnv x env
+    | x :: rest => do
+        let _ ← xEvalTopEnv x env
+        xEvalTopBody rest env
+
+  partial def xEvalTopBindings (bis : List Value) (env : LocalEnv) :
+      ARun (LocalEnv × List Nat) :=
+    match bis with
+    | [] => pure (env, [])
+    | bi :: rest => do
+        let init ← xEvalTopEnv (jgetD bi "init") env
+        let idx := asIdx (jgetD (jgetD bi "binding") "idx")
+        let (env', idxs) ← xEvalTopBindings rest (lxExtend env idx init)
+        pure (env', idx :: idxs)
+
+  partial def xEvalTopLet (isLoop : Bool) (bis : List Value) (body : Value)
+      (env : LocalEnv) : ARun Value := do
+    if !isLoop then
+      let (env', _) ← xEvalTopBindings bis env
+      xEvalTopEnv body env'
+    else
+      ARun.liftRun (xEvalLet true bis body env)
+end
+
+def xEvalTop (e : Value) : ARun Value := xEvalTopEnv e []
 
 end Clj

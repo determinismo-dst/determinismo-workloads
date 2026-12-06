@@ -81,11 +81,14 @@ proof modules.
 
 - the gate now runs the real macroexpanded `clojure.core` corpus through analysis **and**
   evaluation in sequence, threading Var/Namespace roots: the 735 ordinary forms are 735/735
-  analyzed and 669/735 analyzed+evaluated (the bootstrap `in-ns`/thread-binding form is
+  analyzed and 680/735 analyzed+evaluated (the bootstrap `in-ns`/thread-binding form is
   analysis-covered but is host initialization, so it is started past);
-- the 66 evaluation gaps are explicit feature buckets, not silent failures:
-  `StaticMethodExpr` (21), nested `DefExpr` (9), arity mismatches (10), unbound locals (11),
-  `MapExpr` (4), `HostMember` (4), `ImportExpr` (3), `TryExpr` (2), `NewInstanceExpr` (1);
+- the evaluator now handles map literals, imports, top-level `let*`/`invoke` wrappers with
+  nested `def` forms, variadic/rest parameters, Var `hasRoot`/`deref`, and class `isInstance`;
+- the 55 remaining evaluation gaps are explicit feature buckets, not silent failures:
+  `StaticMethodExpr` (22), `HostMember` Var metadata mutation (`alterMeta`/`alterRoot`, 11),
+  unbound local indices (13), `TryExpr` (3), `NewInstanceExpr` (1), `QualifiedMethodExpr` (1),
+  and a few apply/arity cases;
 - this probe exposed a model bug: structural `Var` equality descended into Var roots and
   diverged once a root held an analyzed `FnExpr`. Vars now compare by their namespace/symbol
   identity key, matching Clojure's reference equality, which unblocked the evaluation run.

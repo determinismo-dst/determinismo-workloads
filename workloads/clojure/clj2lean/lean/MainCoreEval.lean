@@ -19,6 +19,11 @@ partial def collectDefs : Value → List Value
   | Value.mapv xs => xs.flatMap (fun (k, v) => collectDefs k ++ collectDefs v)
   | _ => []
 
+def formLabel (f : Value) : String :=
+  match f with
+  | .lst (.sym "def" :: name :: _) => valueString (symbolField name "name")
+  | _ => ((repr f).pretty.take 80).toString
+
 def main (args : List String) : IO Unit := do
   let path := args.headD ""
   if path.isEmpty then
@@ -71,7 +76,7 @@ def main (args : List String) : IO Unit := do
           fail := fail + 1
           let msg := (repr e).pretty
           if failures.length < 80 then
-            failures := failures ++ [s!"{i}: analyze: {msg}"]
+            failures := failures ++ [s!"{i} {formLabel f}: analyze: {msg}"]
           match reasons.find? (fun (m, _) => m == msg) with
           | some (m, n) => reasons := reasons.map (fun (m', n') => if m' == m then (m', n' + 1) else (m', n'))
           | none => reasons := reasons ++ [(msg, 1)]
@@ -81,11 +86,11 @@ def main (args : List String) : IO Unit := do
           | .ok (_, st2) =>
               st := st2
               evaluated := evaluated + 1
-          | .error e =>
+          | .error err =>
               fail := fail + 1
-              let msg := (repr e).pretty
+              let msg := (repr err).pretty
               if failures.length < 80 then
-                failures := failures ++ [s!"{i}: eval: {msg}"]
+                failures := failures ++ [s!"{i} {formLabel f} [{Clj.argString (Clj.classOfV e)}]: eval: {msg}"]
               match reasons.find? (fun (m, _) => m == msg) with
               | some (m, n) => reasons := reasons.map (fun (m', n') => if m' == m then (m', n' + 1) else (m', n'))
               | none => reasons := reasons ++ [(msg, 1)]

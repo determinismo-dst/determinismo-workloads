@@ -1084,7 +1084,7 @@ CASES = [
     },
     {
         "name": "constructor-priority-cross-ptu",
-        "theorem": "ClangRepl.CtorPriority.separate_ctor_swapped",
+        "theorem": "Diff.gen_ctor_priority_per_ptu",
         "doc": "Each PTU's constructors run when that PTU is materialized, so a later definition "
                "runs after an earlier one regardless of priority: the REPL prints c3, c2, body "
                "while native clang++ runs priority 200 before 300 (c2, c3, body). Destructors "

@@ -1069,6 +1069,11 @@ one input → `c2`, `c3`, `body`. Destructor control on one input: `body`, `d3`,
 across inputs: `body`, `d2`, `d3`. `init_priority(300)`/`init_priority(200)` objects split
 across inputs construct `+s3`, `+s2` and destroy `-s2`, `-s3`; native is `+s2`, `+s3`,
 `-s3`, `-s2`.
+Model: `Diff.gen_ctor_priority_per_ptu` runs the generated `Interpreter::Execute` once per
+constructor PTU; `runCtors` is the external CodeGen/LLVM boundary and records that PTU's list. The
+per-PTU call order is generated, so separate PTUs give `c3`, `c2`, body, while one PTU gives the
+priority-sorted `c2`, `c3`, body.
+
 
 - [ ] **C69: JIT symbol lookups consume the thread-local `dlerror` state**
   A failed `dlopen` sets the thread-local `dlerror` state, but the JIT performs its own `dlsym`

@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 729 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 730 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -211,6 +211,10 @@ printer reads the stale bytes, so the deferred dump is `"Xello"`, while the live
 `gen_section_prot_custom_text_rw` (C35) runs the reduced generated permission choice from
 `MachOLinkGraphBuilder::addSection`: default text with `S_ATTR_PURE_INSTRUCTIONS` is RX (5), while a
 custom `__TEXT` section with `S_REGULAR` flags is RW (3), which is the SIGBUS.
+
+`gen_ctor_priority_per_ptu` (C68) runs the generated `Interpreter::Execute` once per constructor
+PTU: the generated `runCtors` call happens after each `addModule`, so separate PTUs run `c3` then
+`c2`; one PTU with both constructors runs its (priority-sorted) list once, `c2` then `c3`.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

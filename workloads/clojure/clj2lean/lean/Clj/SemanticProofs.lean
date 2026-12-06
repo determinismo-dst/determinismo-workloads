@@ -368,6 +368,17 @@ theorem push_pop_local_env (v : Value) (st : CState) (a : Value) (st' : CState)
 #print axioms ofValue_toValue
 #print axioms localsOfMap_toValue
 
+/-- Clojure symbols compare by namespace and name; metadata must not affect equality. -/
+def symWithMeta (md : Value) : Value :=
+  .jobj "clojure.lang.Symbol"
+    [("ns", .nil), ("name", .str "x"), ("_meta", md), ("_hasheq", .long 0), ("_str", .nil)]
+
+theorem equiv_symbol_meta_irrelevant :
+    equiv (symWithMeta .nil) (symWithMeta (.mapv [(.kw "a", .long 1)])) = true := by
+  rfl
+
+#print axioms equiv_symbol_meta_irrelevant
+
 /-! ## Runtime primitives -/
 
 theorem jarrayGet_in_bounds (xs : List Value) (i : Int)

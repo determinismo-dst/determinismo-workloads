@@ -124,51 +124,52 @@ info: Clj/SemanticProofs.lean:366:0: 'Clj.push_pop_local_env' depends on axioms:
 info: Clj/SemanticProofs.lean:367:0: 'Clj.withSavedLocals_run' depends on axioms: [propext]
 info: Clj/SemanticProofs.lean:368:0: 'Clj.ofValue_toValue' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/SemanticProofs.lean:369:0: 'Clj.localsOfMap_toValue' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:489:0: 'Clj.lxEnvFromValue_lxEnvToValue' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:490:0: 'Clj.lxLookup_envToValue' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:491:0: 'Clj.lxLookup_nested_shadow' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:492:0: 'Clj.lxLookup_nested_same' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:493:0: 'Clj.mem_insertParam' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:494:0: 'Clj.insertParam_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:495:0: 'Clj.insertParam_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:496:0: 'Clj.sortParams_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:497:0: 'Clj.sortParams_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:498:0: 'Clj.sortParams_three' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:499:0: 'Clj.find?_take_of_findIdx?_eq_some' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:500:0: 'Clj.findIdx?_eq_none_of_find?_eq_none' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:501:0: 'Clj.wfind?_wassoc_same' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:502:0: 'Clj.wfind?_wassoc_fresh_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:503:0: 'Clj.wfind?_append_same_of_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:504:0: 'Clj.namespaceFindOrCreate_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:505:0: 'Clj.namespaceFindOrCreate_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:506:0: 'Clj.namespaceIntern_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:507:0: 'Clj.namespaceIntern_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:508:0: 'Clj.namespaceIntern_fresh_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:509:0: 'Clj.varGetRoot_bindings_irrelevant' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:510:0: 'Clj.varGetRoot_after_wassoc' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:511:0: 'Clj.varGet_binding_shadows_root' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:512:0: 'Clj.varGet_pushBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:513:0: 'Clj.varGet_popBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:514:0: 'Clj.jarrayGet_in_bounds' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:515:0: 'Clj.jarrayLength_jarray' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:516:0: 'Clj.jarrayNew_length' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:517:0: 'Clj.jarraySet_get' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:518:0: 'Clj.conjV_list_first' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:519:0: 'Clj.countV_conjV_vec' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:520:0: 'Clj.asIdx_long_ofNat' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:521:0: 'Clj.asIdx_nonLong' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:522:0: 'Clj.jgetD_head' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:523:0: 'Clj.jgetD_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:524:0: 'Clj.hexDigit_f' does not depend on any axioms
-info: Clj/SemanticProofs.lean:525:0: 'Clj.hexDigit_zero' does not depend on any axioms
-info: Clj/SemanticProofs.lean:526:0: 'Clj.hexDigit_g' does not depend on any axioms
-info: Clj/SemanticProofs.lean:527:0: 'Clj.hexDigit_bound' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:528:0: 'Clj.parseHex_singleton_of_hexDigit' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:529:0: 'Clj.parseHex_ff' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:530:0: 'Clj.parseHex_10' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:531:0: 'Clj.parseHex_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:532:0: 'Clj.charValue_newline' does not depend on any axioms
-info: Clj/SemanticProofs.lean:533:0: 'Clj.parseRatio_sign_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:380:0: 'Clj.equiv_symbol_meta_irrelevant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:500:0: 'Clj.lxEnvFromValue_lxEnvToValue' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:501:0: 'Clj.lxLookup_envToValue' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:502:0: 'Clj.lxLookup_nested_shadow' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:503:0: 'Clj.lxLookup_nested_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:504:0: 'Clj.mem_insertParam' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:505:0: 'Clj.insertParam_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:506:0: 'Clj.insertParam_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:507:0: 'Clj.sortParams_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:508:0: 'Clj.sortParams_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:509:0: 'Clj.sortParams_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:510:0: 'Clj.find?_take_of_findIdx?_eq_some' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:511:0: 'Clj.findIdx?_eq_none_of_find?_eq_none' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:512:0: 'Clj.wfind?_wassoc_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:513:0: 'Clj.wfind?_wassoc_fresh_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:514:0: 'Clj.wfind?_append_same_of_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:515:0: 'Clj.namespaceFindOrCreate_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:516:0: 'Clj.namespaceFindOrCreate_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:517:0: 'Clj.namespaceIntern_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:518:0: 'Clj.namespaceIntern_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:519:0: 'Clj.namespaceIntern_fresh_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:520:0: 'Clj.varGetRoot_bindings_irrelevant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:521:0: 'Clj.varGetRoot_after_wassoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:522:0: 'Clj.varGet_binding_shadows_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:523:0: 'Clj.varGet_pushBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:524:0: 'Clj.varGet_popBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:525:0: 'Clj.jarrayGet_in_bounds' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:526:0: 'Clj.jarrayLength_jarray' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:527:0: 'Clj.jarrayNew_length' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:528:0: 'Clj.jarraySet_get' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:529:0: 'Clj.conjV_list_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:530:0: 'Clj.countV_conjV_vec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:531:0: 'Clj.asIdx_long_ofNat' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:532:0: 'Clj.asIdx_nonLong' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:533:0: 'Clj.jgetD_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:534:0: 'Clj.jgetD_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:535:0: 'Clj.hexDigit_f' does not depend on any axioms
+info: Clj/SemanticProofs.lean:536:0: 'Clj.hexDigit_zero' does not depend on any axioms
+info: Clj/SemanticProofs.lean:537:0: 'Clj.hexDigit_g' does not depend on any axioms
+info: Clj/SemanticProofs.lean:538:0: 'Clj.hexDigit_bound' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:539:0: 'Clj.parseHex_singleton_of_hexDigit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:540:0: 'Clj.parseHex_ff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:541:0: 'Clj.parseHex_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:542:0: 'Clj.parseHex_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:543:0: 'Clj.charValue_newline' does not depend on any axioms
+info: Clj/SemanticProofs.lean:544:0: 'Clj.parseRatio_sign_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
 ℹ [20/93] Replayed Clj.RealWorldProofs
 info: Clj/RealWorldProofs.lean:577:0: 'Clj.utf16Units_emoji' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:578:0: 'Clj.utf16Units_ascii_ab' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -436,7 +437,33 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-ℹ [57/93] Replayed Clj.ClojureProofs
+⚠ [49/93] Replayed MainCoreAnalyze
+warning: MainCoreAnalyze.lean:73:21: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [76/93] Replayed MainCoreEval
+warning: MainCoreEval.lean:81:21: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: MainCoreEval.lean:95:25: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [80/93] Built JavaGen (270ms)
+✔ [82/93] Built MapGen (303ms)
+✔ [84/93] Built MainCoreReader (211ms)
+✔ [87/93] Built «core-reader»:exe (97ms)
+✔ [88/93] Built ListGen (352ms)
+✔ [90/93] Built VectorGen (444ms)
+ℹ [92/93] Built Clj.ClojureProofs (356ms)
 info: Clj/ClojureProofs.lean:223:0: 'Clj.newInstanceMethod_msig_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:224:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:225:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -467,32 +494,6 @@ info: Clj/ClojureProofs.lean:249:0: 'Clj.recurExpr_new_loopLocals' depends on ax
 info: Clj/ClojureProofs.lean:250:0: 'Clj.theVarExpr_new_var' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:251:0: 'Clj.defExpr_init_provided' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [82/93] Built MainCoreReader (242ms)
-⚠ [85/93] Built MainCoreAnalyze (377ms)
-warning: MainCoreAnalyze.lean:73:21: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [87/93] Built «core-reader»:exe (99ms)
-⚠ [88/93] Built MainCoreEval (452ms)
-warning: MainCoreEval.lean:81:21: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: MainCoreEval.lean:95:25: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [90/93] Built MainCoreAnalyze:c.o (161ms)
-✔ [91/93] Built «core-analyze»:exe (101ms)
-✔ [92/93] Built MainCoreEval:c.o (199ms)
-✔ [93/93] Built «core-eval»:exe (101ms)
 Build completed successfully (93 jobs).
 clj2lean: 7 defs, 10 fns, 10 emitted
 clj2lean: 27 defs, 40 fns, 40 emitted
@@ -622,51 +623,52 @@ info: Clj/SemanticProofs.lean:366:0: 'Clj.push_pop_local_env' depends on axioms:
 info: Clj/SemanticProofs.lean:367:0: 'Clj.withSavedLocals_run' depends on axioms: [propext]
 info: Clj/SemanticProofs.lean:368:0: 'Clj.ofValue_toValue' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/SemanticProofs.lean:369:0: 'Clj.localsOfMap_toValue' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:489:0: 'Clj.lxEnvFromValue_lxEnvToValue' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:490:0: 'Clj.lxLookup_envToValue' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:491:0: 'Clj.lxLookup_nested_shadow' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:492:0: 'Clj.lxLookup_nested_same' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:493:0: 'Clj.mem_insertParam' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:494:0: 'Clj.insertParam_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:495:0: 'Clj.insertParam_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:496:0: 'Clj.sortParams_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:497:0: 'Clj.sortParams_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:498:0: 'Clj.sortParams_three' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:499:0: 'Clj.find?_take_of_findIdx?_eq_some' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:500:0: 'Clj.findIdx?_eq_none_of_find?_eq_none' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:501:0: 'Clj.wfind?_wassoc_same' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:502:0: 'Clj.wfind?_wassoc_fresh_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:503:0: 'Clj.wfind?_append_same_of_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:504:0: 'Clj.namespaceFindOrCreate_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:505:0: 'Clj.namespaceFindOrCreate_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:506:0: 'Clj.namespaceIntern_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:507:0: 'Clj.namespaceIntern_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:508:0: 'Clj.namespaceIntern_fresh_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:509:0: 'Clj.varGetRoot_bindings_irrelevant' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:510:0: 'Clj.varGetRoot_after_wassoc' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:511:0: 'Clj.varGet_binding_shadows_root' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:512:0: 'Clj.varGet_pushBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:513:0: 'Clj.varGet_popBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:514:0: 'Clj.jarrayGet_in_bounds' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:515:0: 'Clj.jarrayLength_jarray' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:516:0: 'Clj.jarrayNew_length' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:517:0: 'Clj.jarraySet_get' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:518:0: 'Clj.conjV_list_first' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:519:0: 'Clj.countV_conjV_vec' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:520:0: 'Clj.asIdx_long_ofNat' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:521:0: 'Clj.asIdx_nonLong' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:522:0: 'Clj.jgetD_head' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:523:0: 'Clj.jgetD_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:524:0: 'Clj.hexDigit_f' does not depend on any axioms
-info: Clj/SemanticProofs.lean:525:0: 'Clj.hexDigit_zero' does not depend on any axioms
-info: Clj/SemanticProofs.lean:526:0: 'Clj.hexDigit_g' does not depend on any axioms
-info: Clj/SemanticProofs.lean:527:0: 'Clj.hexDigit_bound' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:528:0: 'Clj.parseHex_singleton_of_hexDigit' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:529:0: 'Clj.parseHex_ff' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:530:0: 'Clj.parseHex_10' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:531:0: 'Clj.parseHex_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:532:0: 'Clj.charValue_newline' does not depend on any axioms
-info: Clj/SemanticProofs.lean:533:0: 'Clj.parseRatio_sign_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:380:0: 'Clj.equiv_symbol_meta_irrelevant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:500:0: 'Clj.lxEnvFromValue_lxEnvToValue' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:501:0: 'Clj.lxLookup_envToValue' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:502:0: 'Clj.lxLookup_nested_shadow' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:503:0: 'Clj.lxLookup_nested_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:504:0: 'Clj.mem_insertParam' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:505:0: 'Clj.insertParam_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:506:0: 'Clj.insertParam_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:507:0: 'Clj.sortParams_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:508:0: 'Clj.sortParams_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:509:0: 'Clj.sortParams_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:510:0: 'Clj.find?_take_of_findIdx?_eq_some' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:511:0: 'Clj.findIdx?_eq_none_of_find?_eq_none' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:512:0: 'Clj.wfind?_wassoc_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:513:0: 'Clj.wfind?_wassoc_fresh_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:514:0: 'Clj.wfind?_append_same_of_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:515:0: 'Clj.namespaceFindOrCreate_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:516:0: 'Clj.namespaceFindOrCreate_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:517:0: 'Clj.namespaceIntern_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:518:0: 'Clj.namespaceIntern_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:519:0: 'Clj.namespaceIntern_fresh_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:520:0: 'Clj.varGetRoot_bindings_irrelevant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:521:0: 'Clj.varGetRoot_after_wassoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:522:0: 'Clj.varGet_binding_shadows_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:523:0: 'Clj.varGet_pushBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:524:0: 'Clj.varGet_popBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:525:0: 'Clj.jarrayGet_in_bounds' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:526:0: 'Clj.jarrayLength_jarray' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:527:0: 'Clj.jarrayNew_length' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:528:0: 'Clj.jarraySet_get' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:529:0: 'Clj.conjV_list_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:530:0: 'Clj.countV_conjV_vec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:531:0: 'Clj.asIdx_long_ofNat' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:532:0: 'Clj.asIdx_nonLong' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:533:0: 'Clj.jgetD_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:534:0: 'Clj.jgetD_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:535:0: 'Clj.hexDigit_f' does not depend on any axioms
+info: Clj/SemanticProofs.lean:536:0: 'Clj.hexDigit_zero' does not depend on any axioms
+info: Clj/SemanticProofs.lean:537:0: 'Clj.hexDigit_g' does not depend on any axioms
+info: Clj/SemanticProofs.lean:538:0: 'Clj.hexDigit_bound' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:539:0: 'Clj.parseHex_singleton_of_hexDigit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:540:0: 'Clj.parseHex_ff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:541:0: 'Clj.parseHex_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:542:0: 'Clj.parseHex_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:543:0: 'Clj.charValue_newline' does not depend on any axioms
+info: Clj/SemanticProofs.lean:544:0: 'Clj.parseRatio_sign_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
 ℹ [20/143] Replayed Clj.RealWorldProofs
 info: Clj/RealWorldProofs.lean:577:0: 'Clj.utf16Units_emoji' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:578:0: 'Clj.utf16Units_ascii_ab' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -934,6 +936,36 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [80/143] Built MainJava (563ms)
+✔ [83/143] Built MainUtil (555ms)
+✔ [86/143] Built MainSymbol (550ms)
+✔ [89/143] Built KeywordGen (628ms)
+✔ [92/143] Built MainList (551ms)
+✔ [95/143] Built MainMap (555ms)
+✔ [98/143] Built MainVector (563ms)
+✔ [101/143] Built MainVar (546ms)
+✔ [104/143] Built MainWorld (561ms)
+✔ [107/143] Built MainReader (531ms)
+✔ [110/143] Built GenTotal (647ms)
+✔ [113/143] Built «java-model»:exe (121ms)
+✔ [114/143] Built «util-model»:exe (128ms)
+✔ [115/143] Built «symbol-model»:exe (131ms)
+✔ [116/143] Built «list-model»:exe (127ms)
+✔ [117/143] Built «map-model»:exe (129ms)
+✔ [118/143] Built «vector-model»:exe (127ms)
+✔ [119/143] Built «var-model»:exe (129ms)
+✔ [120/143] Built «world-model»:exe (126ms)
+✔ [121/143] Built «reader-model»:exe (128ms)
+✔ [122/143] Built ReaderMacrosGen (682ms)
+✔ [125/143] Built MainTotal (208ms)
+✔ [128/143] Built MainKeyword (207ms)
+✔ [131/143] Built «total-model»:exe (98ms)
+✔ [132/143] Built GenSet (876ms)
+✔ [135/143] Built «keyword-model»:exe (101ms)
+✔ [136/143] Built MainReaderMacros (202ms)
+✔ [139/143] Built «reader-macros-model»:exe (100ms)
+✔ [140/143] Built MainSet (224ms)
+✔ [143/143] Built «set-model»:exe (98ms)
 Build completed successfully (143 jobs).
 ℹ [6/57] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1061,51 +1093,52 @@ info: Clj/SemanticProofs.lean:366:0: 'Clj.push_pop_local_env' depends on axioms:
 info: Clj/SemanticProofs.lean:367:0: 'Clj.withSavedLocals_run' depends on axioms: [propext]
 info: Clj/SemanticProofs.lean:368:0: 'Clj.ofValue_toValue' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/SemanticProofs.lean:369:0: 'Clj.localsOfMap_toValue' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:489:0: 'Clj.lxEnvFromValue_lxEnvToValue' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:490:0: 'Clj.lxLookup_envToValue' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:491:0: 'Clj.lxLookup_nested_shadow' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:492:0: 'Clj.lxLookup_nested_same' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:493:0: 'Clj.mem_insertParam' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:494:0: 'Clj.insertParam_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:495:0: 'Clj.insertParam_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:496:0: 'Clj.sortParams_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:497:0: 'Clj.sortParams_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:498:0: 'Clj.sortParams_three' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:499:0: 'Clj.find?_take_of_findIdx?_eq_some' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:500:0: 'Clj.findIdx?_eq_none_of_find?_eq_none' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:501:0: 'Clj.wfind?_wassoc_same' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:502:0: 'Clj.wfind?_wassoc_fresh_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:503:0: 'Clj.wfind?_append_same_of_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:504:0: 'Clj.namespaceFindOrCreate_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:505:0: 'Clj.namespaceFindOrCreate_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:506:0: 'Clj.namespaceIntern_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:507:0: 'Clj.namespaceIntern_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:508:0: 'Clj.namespaceIntern_fresh_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:509:0: 'Clj.varGetRoot_bindings_irrelevant' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:510:0: 'Clj.varGetRoot_after_wassoc' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:511:0: 'Clj.varGet_binding_shadows_root' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:512:0: 'Clj.varGet_pushBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:513:0: 'Clj.varGet_popBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:514:0: 'Clj.jarrayGet_in_bounds' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:515:0: 'Clj.jarrayLength_jarray' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:516:0: 'Clj.jarrayNew_length' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:517:0: 'Clj.jarraySet_get' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:518:0: 'Clj.conjV_list_first' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:519:0: 'Clj.countV_conjV_vec' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:520:0: 'Clj.asIdx_long_ofNat' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:521:0: 'Clj.asIdx_nonLong' depends on axioms: [propext]
-info: Clj/SemanticProofs.lean:522:0: 'Clj.jgetD_head' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:523:0: 'Clj.jgetD_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:524:0: 'Clj.hexDigit_f' does not depend on any axioms
-info: Clj/SemanticProofs.lean:525:0: 'Clj.hexDigit_zero' does not depend on any axioms
-info: Clj/SemanticProofs.lean:526:0: 'Clj.hexDigit_g' does not depend on any axioms
-info: Clj/SemanticProofs.lean:527:0: 'Clj.hexDigit_bound' depends on axioms: [propext, Quot.sound]
-info: Clj/SemanticProofs.lean:528:0: 'Clj.parseHex_singleton_of_hexDigit' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:529:0: 'Clj.parseHex_ff' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:530:0: 'Clj.parseHex_10' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:531:0: 'Clj.parseHex_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/SemanticProofs.lean:532:0: 'Clj.charValue_newline' does not depend on any axioms
-info: Clj/SemanticProofs.lean:533:0: 'Clj.parseRatio_sign_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:380:0: 'Clj.equiv_symbol_meta_irrelevant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:500:0: 'Clj.lxEnvFromValue_lxEnvToValue' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:501:0: 'Clj.lxLookup_envToValue' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:502:0: 'Clj.lxLookup_nested_shadow' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:503:0: 'Clj.lxLookup_nested_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:504:0: 'Clj.mem_insertParam' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:505:0: 'Clj.insertParam_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:506:0: 'Clj.insertParam_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:507:0: 'Clj.sortParams_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:508:0: 'Clj.sortParams_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:509:0: 'Clj.sortParams_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:510:0: 'Clj.find?_take_of_findIdx?_eq_some' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:511:0: 'Clj.findIdx?_eq_none_of_find?_eq_none' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:512:0: 'Clj.wfind?_wassoc_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:513:0: 'Clj.wfind?_wassoc_fresh_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:514:0: 'Clj.wfind?_append_same_of_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:515:0: 'Clj.namespaceFindOrCreate_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:516:0: 'Clj.namespaceFindOrCreate_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:517:0: 'Clj.namespaceIntern_existing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:518:0: 'Clj.namespaceIntern_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:519:0: 'Clj.namespaceIntern_fresh_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:520:0: 'Clj.varGetRoot_bindings_irrelevant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:521:0: 'Clj.varGetRoot_after_wassoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:522:0: 'Clj.varGet_binding_shadows_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:523:0: 'Clj.varGet_pushBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:524:0: 'Clj.varGet_popBindings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:525:0: 'Clj.jarrayGet_in_bounds' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:526:0: 'Clj.jarrayLength_jarray' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:527:0: 'Clj.jarrayNew_length' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:528:0: 'Clj.jarraySet_get' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:529:0: 'Clj.conjV_list_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:530:0: 'Clj.countV_conjV_vec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:531:0: 'Clj.asIdx_long_ofNat' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:532:0: 'Clj.asIdx_nonLong' depends on axioms: [propext]
+info: Clj/SemanticProofs.lean:533:0: 'Clj.jgetD_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:534:0: 'Clj.jgetD_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:535:0: 'Clj.hexDigit_f' does not depend on any axioms
+info: Clj/SemanticProofs.lean:536:0: 'Clj.hexDigit_zero' does not depend on any axioms
+info: Clj/SemanticProofs.lean:537:0: 'Clj.hexDigit_g' does not depend on any axioms
+info: Clj/SemanticProofs.lean:538:0: 'Clj.hexDigit_bound' depends on axioms: [propext, Quot.sound]
+info: Clj/SemanticProofs.lean:539:0: 'Clj.parseHex_singleton_of_hexDigit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:540:0: 'Clj.parseHex_ff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:541:0: 'Clj.parseHex_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:542:0: 'Clj.parseHex_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/SemanticProofs.lean:543:0: 'Clj.charValue_newline' does not depend on any axioms
+info: Clj/SemanticProofs.lean:544:0: 'Clj.parseRatio_sign_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
 ℹ [20/57] Replayed Clj.RealWorldProofs
 info: Clj/RealWorldProofs.lean:577:0: 'Clj.utf16Units_emoji' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:578:0: 'Clj.utf16Units_ascii_ab' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1407,7 +1440,7 @@ info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (57 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpy8kwfa66/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpsc6naf6n/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 core-analyze: 736/736 forms analyzed, 0 failed (of 736)

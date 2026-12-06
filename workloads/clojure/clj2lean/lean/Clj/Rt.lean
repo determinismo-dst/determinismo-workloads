@@ -626,6 +626,22 @@ def equivFuel : Nat → Value → Value → Bool
                 fs.find? (fun (n, _) => n == "name") with
           | some (_, .nil), some (_, .str y) => x == y
           | _, _ => false
+      | .jobj "clojure.lang.Symbol" fs, .jobj "clojure.lang.Symbol" gs =>
+          let nameOf (xs : List (String × Value)) : Option String :=
+            match xs.find? (fun (n, _) => n == "name") with
+            | some (_, .str s) => some s
+            | some (_, .sym s) => some s
+            | _ => none
+          let nsOf (xs : List (String × Value)) : Option (Option String) :=
+            match xs.find? (fun (n, _) => n == "ns") with
+            | some (_, .nil) => some none
+            | some (_, .str s) => some (some s)
+            | some (_, .sym s) => some (some s)
+            | some (_, .jobj "clojure.lang.Symbol" nfs) => (nameOf nfs).map some
+            | _ => none
+          match nsOf fs, nameOf fs, nsOf gs, nameOf gs with
+          | some a, some b, some c, some d => a == c && b == d
+          | _, _, _, _ => false
       | .jobj "clojure.lang.Symbol" fs, .sym x =>
           match fs.find? (fun (n, _) => n == "ns"),
                 fs.find? (fun (n, _) => n == "name") with

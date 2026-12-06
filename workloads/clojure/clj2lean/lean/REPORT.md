@@ -101,14 +101,14 @@ proof modules.
 
 ### Proofs
 
-343 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+344 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
 |---|---:|
 | `Clj/RealWorldProofs.lean` | 117 real runtime/World laws |
 | `Clj/RuntimeProofs.lean` | 50 runtime operation laws, including exact JVM `hash` values |
-| `Clj/SemanticProofs.lean` | 51 semantic laws |
+| `Clj/SemanticProofs.lean` | 52 semantic laws |
 | `Clj/LanguageProofs.lean` | 33 local-frame/World/string laws |
 | `Clj/Proofs.lean` | 8 arithmetic/hash laws |
 | `Clj/BytecodeProofs.lean` | 29 class-file encoder laws |

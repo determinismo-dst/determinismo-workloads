@@ -1,5 +1,6 @@
 import Diff.Value
 import Diff.ValueSim
+import Diff.ValueRefinement
 import Diff.Print
 import Diff.Overload
 import Diff.ListProps
@@ -374,6 +375,11 @@ theorem gen_refines_cases :
 #print axioms well_formed_create
 #print axioms well_formed_construct
 #print axioms out_of_range_construct_not_well_formed
+
+#print axioms step_construct_slots
+#print axioms step_construct_slot
+#print axioms step_construct_heap_length
+#print axioms op_construct_simCore
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

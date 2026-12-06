@@ -622,6 +622,10 @@ theorem eval_store_int4_base (w : World) (sb : Nat) (off : Int) (n : Int) (blw :
   rw [eval_setCells]
   simp [hbl]
 
+theorem eval_seq_pure (m : M Unit) (w : World) :
+    Eval (do m; pure ()) w = Eval m w := by
+  simp [eval_bind, eval_pure]
+
 /-- `Cpp.body` of a body that returns normally. -/
 theorem eval_body_ok (body : M Unit) (w w' : World)
     (h : Eval body w = (.ok (), w')) :

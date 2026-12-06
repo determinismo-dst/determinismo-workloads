@@ -418,6 +418,7 @@ theorem gen_refines_cases :
 #print axioms eval_store_int4_scopes
 #print axioms eval_free_ptr_zero_scopes
 #print axioms eval_body_ok
+#print axioms eval_seq_pure
 #print axioms eval_scope_ok
 #print axioms simFull_release_fault_of_freed
 

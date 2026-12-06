@@ -48,4 +48,5 @@ namespace Diff
 #print axioms getD_singleton_val
 #print axioms list_getD_singleton
 #print axioms eval_isAlive_inner
+#print axioms eval_seq_pure
 end Diff

@@ -689,6 +689,33 @@ theorem step_heap_length (m : M) (op : Op) :
     repeat' (first | split | simp [setSlot, release, retain])
   all_goals omega
 
+theorem step_heap_length_ge (m : M) (op : Op) :
+    m.heap.length ≤ (step m op).heap.length := by
+  have := step_heap_length m op
+  omega
+
+theorem run_heap_length_ge (m : M) (ops : List Op) :
+    m.heap.length ≤ (run m ops).heap.length := by
+  induction ops generalizing m with
+  | nil => simp [run]
+  | cons op rest ih =>
+    simp only [run, List.foldl_cons]
+    change m.heap.length ≤ (run (step m op) rest).heap.length
+    have h1 := step_heap_length_ge m op
+    have h2 := ih (step m op)
+    omega
+
+theorem run_heap_length_le (m : M) (ops : List Op) :
+    (run m ops).heap.length ≤ m.heap.length + ops.length := by
+  induction ops generalizing m with
+  | nil => simp [run]
+  | cons op rest ih =>
+    simp only [run, List.foldl_cons, List.length_cons]
+    change (run (step m op) rest).heap.length ≤ m.heap.length + (rest.length + 1)
+    have h1 := step_heap_length m op
+    have h2 := ih (step m op)
+    omega
+
 /-- A whole run preserves the number of slots. -/
 theorem run_slots_length (m : M) (ops : List Op) :
     (run m ops).slots.length = m.slots.length := by

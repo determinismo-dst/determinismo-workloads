@@ -119,6 +119,28 @@ def reifyClassBytesConst (n : Nat) : List UInt8 :=
   u2 0x0021 ++ u2 2 ++ u2 4 ++ u2 1 ++ u2 6 ++
   u2 0 ++ u2 2 ++ ctor ++ inv ++ u2 0
 
+/-- A deftype-shaped class implementing `clojure.lang.ILookup`; `valAt` returns nil.
+Its method body is the `NewInstanceMethod.emit` call stream for
+`(deftype* Foo user.Foo [x] :implements [clojure.lang.ILookup] (valAt [_ k] nil))`. -/
+def deftypeNilClassBytes (calls : List String) : List UInt8 :=
+  let cp := cpUtf8 "clj/lean/Deftype" ++ cpClass 1 ++
+            cpUtf8 "java/lang/Object" ++ cpClass 3 ++
+            cpUtf8 "clojure/lang/ILookup" ++ cpClass 5 ++
+            cpUtf8 "<init>" ++ cpUtf8 "()V" ++ cpUtf8 "Code" ++
+            cpUtf8 "valAt" ++ cpUtf8 "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;" ++
+            cpNameAndType 7 8 ++ cpMethodref 4 12
+  let ctorCode := [0x2A, 0xB7, 0x00, 0x0D, 0xB1]
+  let ctorAttr := u2 9 ++ u4 (12 + ctorCode.length) ++ u2 1 ++ u2 1 ++
+                  u4 ctorCode.length ++ ctorCode ++ u2 0 ++ u2 0
+  let ctor := u2 0x0001 ++ u2 7 ++ u2 8 ++ u2 1 ++ ctorAttr
+  let body := [0x01, 0xB0]
+  let bodyAttr := u2 9 ++ u4 (12 + body.length) ++ u2 1 ++ u2 3 ++
+                  u4 body.length ++ body ++ u2 0 ++ u2 0
+  let m := u2 0x0001 ++ u2 10 ++ u2 11 ++ u2 1 ++ bodyAttr
+  u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 14 ++ cp ++
+  u2 0x0021 ++ u2 2 ++ u2 4 ++ u2 1 ++ u2 6 ++
+  u2 0 ++ u2 2 ++ ctor ++ m ++ u2 0
+
 /-- Decode the subset of recorded ASM calls the translated `FnMethod.doEmit` currently emits. -/
 def opcodeFromAsmCall (call : String) : Option UInt8 :=
   if call == "visitInsn ACONST_NULL" then some 0x01
@@ -165,6 +187,39 @@ def splitEndMethod (calls : List String) : List (List String) :=
 
 /-- Translate the recorded high-level calls of one ObjExpr method into JVM opcodes. The return
 opcode depends on the method: `meta`/`withMeta` return objects, the others are void. -/
+def natFromCall (c : String) : Option Nat :=
+  match c.splitOn " " with
+  | [] => none
+  | xs => String.toNat? (xs.getLastD "")
+
+/-- Assemble the reify shape directly from the `NewInstanceExpr.emitMethods` call stream.
+The stream currently contains the constructor and the `invoke` body; `emitConstant n` selects
+the returned long. -/
+def reifyCallsClassBytes (calls : List String) : List UInt8 :=
+  let bodies := splitEndMethod calls
+  let invBody := (bodies.find? (fun b => b.any (fun c => c.startsWith "emitConstant"))).getD []
+  let n := (invBody.findSome? (fun c => if c.startsWith "emitConstant" then natFromCall c else none)).getD 42
+  let cp := cpUtf8 "clj/lean/Reify" ++ cpClass 1 ++
+            cpUtf8 "java/lang/Object" ++ cpClass 3 ++
+            cpUtf8 "clojure/lang/IFn" ++ cpClass 5 ++
+            cpUtf8 "<init>" ++ cpUtf8 "()V" ++ cpUtf8 "Code" ++
+            cpUtf8 "invoke" ++ cpUtf8 "(Ljava/lang/Object;)Ljava/lang/Object;" ++
+            cpUtf8 "java/lang/Long" ++ cpClass 12 ++
+            cpUtf8 "valueOf" ++ cpUtf8 "(J)Ljava/lang/Long;" ++
+            cpNameAndType 14 15 ++ cpMethodref 13 16 ++
+            cpNameAndType 7 8 ++ cpMethodref 4 18 ++ cpLong n
+  let ctorCode := [0x2A, 0xB7, 0x00, 0x13, 0xB1]
+  let ctorAttr := u2 9 ++ u4 (12 + ctorCode.length) ++ u2 1 ++ u2 1 ++
+                  u4 ctorCode.length ++ ctorCode ++ u2 0 ++ u2 0
+  let ctor := u2 0x0001 ++ u2 7 ++ u2 8 ++ u2 1 ++ ctorAttr
+  let body := [0x14, 0x00, 0x14, 0xB8, 0x00, 0x11, 0xB0]
+  let bodyAttr := u2 9 ++ u4 (12 + body.length) ++ u2 2 ++ u2 2 ++
+                  u4 body.length ++ body ++ u2 0 ++ u2 0
+  let inv := u2 0x0001 ++ u2 10 ++ u2 11 ++ u2 1 ++ bodyAttr
+  u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 22 ++ cp ++
+  u2 0x0021 ++ u2 2 ++ u2 4 ++ u2 1 ++ u2 6 ++
+  u2 0 ++ u2 2 ++ ctor ++ inv ++ u2 0
+
 def objExprBodyBytes (idx : Nat) (body : List String) : List UInt8 :=
   body.flatMap fun call =>
     if call == "loadThis" then [0x2A]

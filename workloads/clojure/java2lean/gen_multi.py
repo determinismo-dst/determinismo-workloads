@@ -634,6 +634,8 @@ class Multi:
             binds, names = self.bind_args(args, env, ci)
             if len(names) >= 3:
                 return do_block(binds + [f"pure (Clj.countPairString {names[1]} {names[2]})"])
+        if kind == "static" and owner == "clojure.lang.Compiler" and name in ("addAnnotation", "addParameterAnnotation"):
+            return "pure Value.nil"
         if kind == "static" and owner == "clojure.lang.Util" and name in ("isPrimitive", "isInteger"):
             return "pure (Value.bool false)"
         if kind == "static" and owner == "clojure.lang.Util" and name == "isPosDigit":

@@ -9630,10 +9630,7 @@ mutual
                         else
                           pure ()
                         do
-                          let _ ← (do
-                            let a0 ← (pure cv)
-                            let a1 ← (Clj.jfield this "classMeta")
-                            pure Value.nil)
+                          let _ ← (pure Value.nil)
                           do
                             let condv3171 ← (do
                               let r ← (pure this)
@@ -9737,10 +9734,7 @@ mutual
                                                         pure (Value.jobj "clojure.asm.FieldVisitor" [])))
                                                       pure ()
                                                   do
-                                                    let _ ← (do
-                                                      let a0 ← (pure fv_3180)
-                                                      let a1 ← (pure Value.nil)
-                                                      pure Value.nil)
+                                                    let _ ← (pure Value.nil)
                                                     pure ()
                                           else
                                             do
@@ -17871,10 +17865,7 @@ mutual
                 let _ ← Clj.ARun.classMethod a1
                 pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" []))
               do
-                let _ ← (do
-                  let a0 ← (pure gen)
-                  let a1 ← (Clj.jfield this "methodMeta")
-                  pure Value.nil)
+                let _ ← (pure Value.nil)
                 do
                   let mut i_11171 := (← (pure (Value.long 0)))
                   do
@@ -17892,11 +17883,7 @@ mutual
                           do
                             let meta_ ← (pure Value.nil)
                             do
-                              let _ ← (do
-                                let a0 ← (pure gen)
-                                let a1 ← (pure meta_)
-                                let a2 ← (pure i_11171)
-                                Clj.externalV "unmodeled static: clojure.lang.Compiler/addParameterAnnotation")
+                              let _ ← (pure Value.nil)
                               do
                                 i_11171 := (← (Clj.intAdd i_11171 (Value.long 1)))
                                 pure ()

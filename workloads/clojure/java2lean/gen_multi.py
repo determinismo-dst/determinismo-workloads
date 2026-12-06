@@ -85,7 +85,7 @@ SUITE = {
     "clojure.lang.Compiler.LetExpr": {"<init>/3", "emit/3", "doEmit/4"},
     "clojure.lang.Compiler.LetExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.MethodExpr": {"emitArgsAsArray/3"},
-    "clojure.lang.Compiler.ObjMethod": {"<init>/2"},
+    "clojure.lang.Compiler.ObjMethod": {"<init>/2", "emitBody/4", "emitClearLocals/1", "emitClearThis/1"},
     "clojure.lang.Compiler.FnMethod": {"<init>/2", "parse/3", "emit/2", "doEmit/2",
                                          "getMethodName/0", "isVariadic/0",
                                          "getReturnType/0", "getArgTypes/0", "numParams/0"},
@@ -402,6 +402,12 @@ class Multi:
         if key == "clojure.lang.Compiler/FALSE_EXPR":
             return 'pure (Value.jobj "clojure.lang.Compiler.BooleanExpr" [("val", Value.bool false)])'
         if key.startswith("clojure.asm.Opcodes/"):
+            access = {"ACC_PUBLIC": 1, "ACC_PRIVATE": 2, "ACC_PROTECTED": 4, "ACC_STATIC": 8,
+                      "ACC_FINAL": 16, "ACC_SUPER": 32, "ACC_SYNCHRONIZED": 32, "ACC_VOLATILE": 64,
+                      "ACC_TRANSIENT": 128, "ACC_NATIVE": 256, "ACC_INTERFACE": 512,
+                      "ACC_ABSTRACT": 1024, "ACC_STRICT": 2048, "ACC_SYNTHETIC": 4096}
+            if name in access:
+                return f"pure (Value.long {access[name]})"
             return f'pure (Value.str {lq(name)})'
         if key.startswith("clojure.lang.Compiler.PSTATE/"):
             return f'pure (Value.kw {lq(name)})'
@@ -628,6 +634,8 @@ class Multi:
             binds, names = self.bind_args(args, env, ci)
             if len(names) >= 3:
                 return do_block(binds + [f"pure (Clj.countPairString {names[1]} {names[2]})"])
+        if kind == "static" and owner == "clojure.lang.Util" and name in ("isPrimitive", "isInteger"):
+            return "pure (Value.bool false)"
         if kind == "static" and owner == "clojure.lang.Util" and name == "isPosDigit":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"pure (Clj.isPosDigitV {names[0]})"])

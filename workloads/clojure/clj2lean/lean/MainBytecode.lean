@@ -64,6 +64,33 @@ def analyzedReifyConst (src : String) : Option Nat :=
       | .error _ => none
   | .error _ => none
 
+def analyzedReifyEmittedBytes (src : String) : Option (List UInt8) :=
+  let call := CompilerAnalyzeGen.javaCall 1000
+  match Clj.readString src with
+  | .ok form =>
+      match ARun.run (do
+        let e ← CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", form]
+        let cv := Value.jobj "clojure.asm.ClassVisitor" []
+        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitStatics call e [cv]
+        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitMethods call e [cv]
+        let calls ← ARun.asmCalls
+        let methods := jgetD e "methods"
+        match methods with
+        | .vec (m :: _) | .lst (m :: _) =>
+            match jget? (jgetD m "body") "exprs" with
+            | some (.vec (x :: _)) =>
+                match jget? x "n" with
+                | some (.long n) =>
+                    if calls.any (fun c => c == "emitConstant") then
+                      pure (some (reifyClassBytesConst n.toNat))
+                    else pure none
+                | _ => pure none
+            | _ => pure none
+        | _ => pure none) with
+      | .ok b => b
+      | .error _ => none
+  | .error _ => none
+
 def main : IO Unit := do
   IO.println ("nil " ++ hex (classBytes .nil))
   IO.println ("long " ++ hex (classBytes (.long 42)))
@@ -122,3 +149,6 @@ def main : IO Unit := do
   match analyzedReifyConst "(reify* [clojure.lang.IFn] (invoke [_] 42))" with
   | some n => IO.println ("reify-class " ++ hex (reifyClassBytesConst n))
   | none => IO.println "reify-class ERR"
+  match analyzedReifyEmittedBytes "(reify* [clojure.lang.IFn] (invoke [_] 42))" with
+  | some b => IO.println ("reify-emit-class " ++ hex b)
+  | none => IO.println "reify-emit-class ERR"

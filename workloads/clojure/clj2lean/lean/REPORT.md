@@ -68,8 +68,9 @@ proof modules.
   the translated analyzer's `FnExpr.constants`;
 - 64-bit long constants, JVM modified UTF-8 (NUL and emoji), and a modeled
   `DynamicClassLoader`;
-- 19/19 Lean-produced classes are loaded and invoked on the JVM, including a reify-shaped
-  class implementing `clojure.lang.IFn` whose `invoke` returns the analyzed reify constant;
+- 20/20 Lean-produced classes are loaded and invoked on the JVM, including reify-shaped
+  classes implementing `clojure.lang.IFn`, one driven through the translated
+  `NewInstanceExpr.emitStatics`/`emitMethods` call stream;
 - the translated `PersistentArrayMap` valAt/containsKey/count methods agree with real Clojure on
   11/11 cases.
 
@@ -137,7 +138,7 @@ reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
 compiler-analyze: all 104 cases agree
 compiler-state: all 10 checks agree
-bytecode: all 19 classes ran on the JVM
+bytecode: all 20 classes ran on the JVM
 runtime: all 54 cases agree
 map: all 11 cases agree
 vector: all 22 cases agree

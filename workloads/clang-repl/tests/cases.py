@@ -96,7 +96,7 @@ CASES = [
     },
     {
         "name": "char-pointer-not-a-string",
-        "theorem": "ClangRepl.Print.print_bad_charPtr",
+        "theorem": "Diff.gen_charPtr_bad_fault",
         "doc": "pretty-print.c: `int * ptr = (int*)0x123; ptr` prints `(int *) 0x123`; "
                "`const char* c_null_str = 0;` prints `(const char *) 0`. A value prints; the "
                "session goes on.",
@@ -2060,7 +2060,7 @@ CASES = [
     },
     {
         "name": "nullptr-prints-error",
-        "theorem": "ClangRepl.Print.print_nullptr",
+        "theorem": "Diff.gen_valueData_nullptr",
         "doc": "pretty-print.c: `const char* c_null_str = 0; c_null_str` prints `(const char *) 0`; "
                "`int * null_ptr = (int*)0; null_ptr` prints `(int *) 0x0`: a null value prints as one. "
                "InterpreterValuePrinter.cpp 324-325 means `nullptr` to print `nullptr`.",

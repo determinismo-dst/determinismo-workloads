@@ -375,7 +375,7 @@ theorem gen_charPtr_null : genCharPtrToString .null = some "0" := by
 /-- **A `char *` that is not a C string stops the translated printer**: `CharPtrToString` appends
 the pointer to `"` with `std::string::operator+=(const char *)`, whose `char_traits::length` reads
 byte by byte from address 1; the runtime stops at the first read outside a block. (The real
-clang-repl reads it and segfaults; the hand replica's `print_bad_charPtr` is `.crash`.) -/
+clang-repl reads it and segfaults.) -/
 theorem gen_charPtr_bad : genCharPtrToString (.ptr 0 1) = none := by
   decide +kernel
 

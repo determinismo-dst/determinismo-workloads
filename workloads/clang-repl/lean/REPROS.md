@@ -1891,6 +1891,8 @@ const char *p = (const char *)1; p
 2
 ```
 Seen: SIGSEGV, stack dump; `(int) 2` never printed. Expected: a value, then `(int) 2`.
+The same fault is proved about the generated `CharPtrToString`: `Diff.gen_charPtr_bad_fault`
+stops at the first read of address 1; the hand `print_bad_charPtr` theorem was removed.
 
 ## Memory errors
 
@@ -2013,6 +2015,8 @@ The integral branch (`%.1f` without `L`) prints `0.0L` instead of `1.0L`; the no
 nullptr
 ```
 Seen: `(std::nullptr_t) { error: unknown builtin type '505 '}`. Expected: `(std::nullptr_t) nullptr`.
+The same output is proved about the generated `ValueDataToString`: `Diff.gen_valueData_nullptr`
+returns the error string; the hand `print_nullptr` theorem was removed.
 
 ## Errors
 

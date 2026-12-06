@@ -217,14 +217,6 @@ theorem print_wideChar_crash :
     print "wchar_t" (.wideChar 467) = .crash := by
   decide
 
-/-- **`nullptr` prints an error in place of its value** (234, 260-263): `std::nullptr_t` is a
-builtin type, so the builtin dispatch takes it before the `isNullPtrType` branch (324-325) and its
-switch has no case for it. (A first version of this replica took the `nullptr` branch and
-predicted `"nullptr\n"` and a blank line; clang-repl 23.1.0 printed this instead.) -/
-theorem print_nullptr :
-    print "std::nullptr_t" .nullptr = .text "(std::nullptr_t) { error: unknown builtin type '505 '}\n" := by
-  decide
-
 /-- Every other builtin prints on one line. -/
 theorem print_int (n : Int) : print "int" (.int n) = .text ("(int) " ++ toString n ++ "\n") := rfl
 
@@ -256,10 +248,6 @@ theorem print_longDouble_one : print "long double" (.floating .longDouble { inte
 theorem print_longDouble_half :
     print "long double" (.floating .longDouble { text := "1.50000000000" }) = .text "(long double) 1.50000000000L\n" := by
   decide
-
-/-- **A `char *` that does not point to a string crashes the REPL** (163-170, 328-330): the
-printer reads it as a C string. The expression itself is fine to evaluate (`(const char*)1`). -/
-theorem print_bad_charPtr : print "const char *" (.charPtr (some none)) = .crash := rfl
 
 /-- **A `char` array ending in `'\0'` prints only up to its first `'\0'`** (194-199): `{'a', 0, 'b', 0}`
 prints as `"a"`, the `b` hidden. -/

@@ -97,11 +97,6 @@ def parseSliceRun (parseFails : Bool) : Option (Bool × Int) :=
 
 #eval parseSliceRun true
 #eval parseSliceRun false
-#eval! (let w : World := {}
-  match ((parseSliceM.run).run w).1 with
-  | .ok r => s!"ok {r}"
-  | .error (.fault m) => "fault: " ++ m
-  | .error _ => "stopped")
 
 /-- A failed `IncrementalParser::Parse` takes the early return: the generated slice reports an
 error and never calls `RegisterPTU`. -/

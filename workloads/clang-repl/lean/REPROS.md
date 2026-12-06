@@ -312,6 +312,25 @@ a
 Seen: `(_Atomic(int)) @0x16dc02130`, then `(int) 1`. Expected: `(_Atomic(int)) 1`, then
 `(int) 1`. Control: `(int)a` → `(int) 1`, then `(int) 1`.
 
+- [ ] **C34: a direct top-level call to a lambda with a dynamic by-value init-capture reads zero**
+  The closure is initialized correctly: calling the same `l()` through a function returns 2,
+  and the same-PTU form (`...; l()` on one line) returns 2. The direct top-level call goes
+  through the `__stmts__` path and reads a zeroed closure whenever a by-value init-capture is
+  non-constant. `[x = 2, y = a + 1]` returns 0 (both by-value captures zero), while constant
+  captures, reference captures, and a plain function object are correct.
+
+```
+int a = 1; auto l = [x = a + 1](){ return x; };
+l()
+1
+```
+
+Seen: `(int) 0`, then `(int) 1`. Expected: `(int) 2`, then `(int) 1`. Control: the same lambda
+called through `int g(){ return l(); }` → `(int) 2`, then `(int) 1`. Other observations:
+`[x = 2]` → 2, `[x = 2, y = 3]` → 5, `[x = 2, y = a + 1]` → 0,
+`[x = a + 1, &r = a]` → 1, mutable `[x = a + 1]` → 1 on each top-level call (function path
+gives 3 then 4), and `struct F { int x; int operator()(){ return x; } } f{a + 1}; f()` → 2.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

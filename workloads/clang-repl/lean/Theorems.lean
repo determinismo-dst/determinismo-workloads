@@ -288,3 +288,12 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Consteval.call_line_action
 #print axioms ClangRepl.Print.atomic_prints_address
 #print axioms ClangRepl.Print.print_atomic
+#print axioms ClangRepl.LambdaCapture.top_dynamic_zero
+#print axioms ClangRepl.LambdaCapture.top_const_two
+#print axioms ClangRepl.LambdaCapture.top_const_five
+#print axioms ClangRepl.LambdaCapture.top_mixed_zero
+#print axioms ClangRepl.LambdaCapture.top_ref_kept
+#print axioms ClangRepl.LambdaCapture.top_dynamic_ref
+#print axioms ClangRepl.LambdaCapture.fn_dynamic_two
+#print axioms ClangRepl.LambdaCapture.top_differs_from_fn
+#print axioms ClangRepl.LambdaCapture.call_line_action

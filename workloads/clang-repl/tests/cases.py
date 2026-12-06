@@ -404,6 +404,24 @@ CASES = [
         "expected": "`(_Atomic(int)) 1`",
     },
     {
+        "name": "lambda-init-capture-zero",
+        "theorem": "ClangRepl.LambdaCapture.top_dynamic_zero",
+        "doc": "A namespace-scope lambda with a dynamic by-value init capture is initialized "
+               "correctly: the same `l()` called through a function returns 2. But the direct "
+               "top-level `l()` goes through the `__stmts__` call path and reads a zeroed closure "
+               "whenever a by-value initializer is non-constant, so `[x = a + 1]` returns 0; with "
+               "`[x = 2, y = a + 1]` both by-value captures read 0. Constant captures "
+               "(`[x = 2]`), reference captures (`[&r = a]`), and a plain function object are "
+               "correct. This is a silent wrong value, not a crash.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ["int a = 1; auto l = [x = a + 1](){ return x; };", "l()", "1"],
+        "control": ["int a = 1; auto l = [x = a + 1](){ return x; }; int g(){ return l(); }",
+                    "g()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 2" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 2" in out,
+        "expected": "`(int) 2` (the init capture is 2)",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

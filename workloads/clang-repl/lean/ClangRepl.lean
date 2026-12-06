@@ -12,3 +12,4 @@ import ClangRepl.NamespaceRecovery
 import ClangRepl.ModuleDecl
 import ClangRepl.LongDouble
 import ClangRepl.Consteval
+import ClangRepl.LambdaCapture

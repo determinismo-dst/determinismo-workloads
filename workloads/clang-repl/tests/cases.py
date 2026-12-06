@@ -684,6 +684,27 @@ CASES = [
         "expected": "`(int) 1` and `C`",
     },
     {
+        "name": "lambda-comparator-set-crashes",
+        "theorem": "ClangRepl.SetLambda.lambda_cross_ptu_crashes",
+        "doc": "A global `std::set<int, decltype(cmp)>` with a lambda comparator gets a different "
+               "object/symbol per PTU; reading `s.size()` after inserts in a later PTU SIGSEGVs. "
+               "The same lambda within one PTU, a function-body read, a named functor comparator, "
+               "and the default comparator all return 2; native clang++/libc++ returns 2. This is "
+               "the C45/C46 lambda-identity issue for std::set; std::map with a lambda also "
+               "SIGSEGVs and std::unordered_map with lambda hash/equality aborts.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <set>", "auto cmp = [](int a, int b){ return a < b; };",
+                  "std::set<int, decltype(cmp)> s(cmp);",
+                  "s.insert(1); s.insert(2);", "s.size()", "1"],
+        "control": ["#include <set>", "struct C { bool operator()(int a, int b){ return a < b; } };",
+                    "std::set<int, C> s;",
+                    "s.insert(1); s.insert(2);", "s.size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(unsigned long) 2" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(unsigned long) 2" in out
+                    and "(int) 1" in out,
+        "expected": "`(unsigned long) 2`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

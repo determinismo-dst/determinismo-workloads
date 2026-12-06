@@ -22,3 +22,4 @@ import ClangRepl.TemporaryDtor
 import ClangRepl.StdVectorTemp
 import ClangRepl.LambdaGlobalTemplate
 import ClangRepl.BarrierLambda
+import ClangRepl.SetLambda

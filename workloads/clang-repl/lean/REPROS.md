@@ -579,6 +579,27 @@ b.arrive_and_wait();
 Seen: SIGSEGV (exit -11), no output. Expected: `C`, then `(int) 1`. Control:
 `struct C { void operator()(){ puts("C"); } }; std::barrier<C> b(1, C{});` → `(int) 1`, `C`.
 
+- [ ] **C47: a global `std::set` with a lambda comparator crashes after inserts**
+  The lambda comparator type does not have a stable identity across PTUs, so the inserts and
+  the later `s.size()` see different set objects; the size read SIGSEGVs. The same lambda
+  within one PTU, a function-body read, a named functor comparator, and the default comparator
+  return 2. Native clang++/libc++ returns 2. `std::map` with a lambda also SIGSEGVs on a later
+  `size()`/`m[1]`, and `std::unordered_map` with lambda hash/equality aborts. This is the
+  C45/C46 lambda-identity issue for the ordered containers.
+
+```
+#include <set>
+auto cmp = [](int a, int b){ return a < b; };
+std::set<int, decltype(cmp)> s(cmp);
+s.insert(1); s.insert(2);
+s.size()
+1
+```
+
+Seen: SIGSEGV (exit -11), no output. Expected: `(unsigned long) 2`, then `(int) 1`. Control:
+`struct C { bool operator()(int,int){ return a < b; } }; std::set<int, C> s;` with the same
+inserts → `(unsigned long) 2`, `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

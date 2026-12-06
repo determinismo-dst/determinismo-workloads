@@ -364,3 +364,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.BarrierLambda.none_ok
 #print axioms ClangRepl.BarrierLambda.lambda_same_ptu_ok
 #print axioms ClangRepl.BarrierLambda.call_line_action
+#print axioms ClangRepl.SetLambda.lambda_cross_ptu_crashes
+#print axioms ClangRepl.SetLambda.functor_ok
+#print axioms ClangRepl.SetLambda.lambda_same_ptu_ok
+#print axioms ClangRepl.SetLambda.call_line_action

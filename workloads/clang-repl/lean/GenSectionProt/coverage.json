@@ -1,0 +1,38 @@
+[
+ {
+  "fn": "determinismo::sectionProtection(unsigned int)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/SectionProtSlice.cpp",
+  "line": 13,
+  "end": 18,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "SectionProtSlice"
+ },
+ {
+  "fn": "llvm::BitmaskEnumDetail::operator|(enum llvm::orc::MemProt, enum llvm::orc::MemProt)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/BitmaskEnum.h",
+  "line": 157,
+  "end": 159,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "SectionProtSlice"
+ },
+ {
+  "fn": "llvm::BitmaskEnumDetail::Underlying(enum llvm::orc::MemProt)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/BitmaskEnum.h",
+  "line": 134,
+  "end": 139,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "SectionProtSlice"
+ },
+ {
+  "fn": "llvm::to_underlying(enum llvm::orc::MemProt)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLForwardCompat.h",
+  "line": 198,
+  "end": 200,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "SectionProtSlice"
+ }
+]

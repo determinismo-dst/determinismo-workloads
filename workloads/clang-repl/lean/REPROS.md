@@ -411,6 +411,10 @@ Seen: SIGBUS (exit -10; stack in the JIT call), no stdout. Expected: `(int) 1`, 
 Native control: `/usr/bin/clang -isysroot $(xcrun --show-sdk-path) -arch arm64` on
 `__attribute__((section("__TEXT,__mytext"))) int f(void){return 1;} int main(){...}` exits 0.
 A custom-text `void` function and two functions in the section crash identically.
+Model: `Diff.gen_section_prot_custom_text_rw` runs the reduced generated permission choice from
+`MachOLinkGraphBuilder::addSection`: default text with `S_ATTR_PURE_INSTRUCTIONS` is RX, while a
+custom `__TEXT` section without that flag is RW, so its code is not executable.
+
 
 - [ ] **C36: an invalid `ifunc` resolver SIGSEGVs in `GenModule` after the diagnostic**
   In C++ an `ifunc` resolver must be named by its mangled name. Sema emits the correct

@@ -436,7 +436,7 @@ CASES = [
     },
     {
         "name": "custom-text-section-call-sigbus",
-        "theorem": "ClangRepl.SectionMapping.jit_custom_text_bus",
+        "theorem": "Diff.gen_section_prot_custom_text_rw",
         "doc": "A function placed in a custom Mach-O text section "
                "(`__attribute__((section(\"__TEXT,__mytext\")))`) is valid: the native control "
                "runs, and `otool -l` shows `__mytext` in `__TEXT`. clang-repl's JIT maps the "

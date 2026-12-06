@@ -7,6 +7,7 @@ import Diff.DriverTheorems
 import Diff.Undo
 import Diff.UndoRefine3
 import Diff.Seam
+import Diff.Pending
 
 /-!
 # Theorems about the translated Value.cpp
@@ -212,6 +213,10 @@ theorem gen_refines_cases :
 #print axioms blank_post_ptus
 #print axioms blank_generated_undo
 #print axioms gen_undo_after_blank_line
+#print axioms gen_module_releases_pending
+#print axioms gen_register_stores_pending
+#print axioms gen_execute_adds_pending
+#print axioms gen_statement_before_error_runs_later
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

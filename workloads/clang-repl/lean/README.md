@@ -160,8 +160,12 @@ parse error branch plus the generated `Undo` result) and `gen_c14_undo_does_not_
 blank-line case is `gen_undo_after_blank_line`: `repl_loop_blank` (the actual loop turns the blank
 line into `ParseAndExecute("")`), `repl_loop_blank_undo` (the case's full action sequence),
 `parse_ok_registers_ptu` (the successful parse registers a PTU), and the generated
-`Interpreter::Undo(1)` removing that blank PTU while leaving `int a = 1`'s. C13, C14 and C1
-therefore hold about `Gen`/`GenInterpParse`, not only the hand replica.
+`Interpreter::Undo(1)` removing that blank PTU while leaving `int a = 1`'s. C2's pending-module
+case is `gen_statement_before_error_runs_later`: `Diff/InterpParse.lean` proves the failed parse
+does not call `RegisterPTU`, and `Diff/Pending.lean` proves the generated
+`GenModule`/`RegisterPTU`/`Interpreter::Execute` path releases the pending CodeGen module and
+hands it to the executor. C13, C14, C1 and C2 therefore hold about
+`Gen`/`GenInterpParse`/`GenReplLoop`, not only the hand replica.
 
 `Diff/ReplLoop.lean` runs the translation of `cpp2lean/slices/ReplLoopSlice.cpp`, which is
 extracted mechanically from the actual `ClangRepl.cpp` lines 373-422 (the `std::string Input;`

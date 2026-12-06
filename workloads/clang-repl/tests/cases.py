@@ -53,7 +53,7 @@ CASES = [
     },
     {
         "name": "statement-before-error-runs-later",
-        "theorem": "ClangRepl.Session.stmt_before_error_runs_later",
+        "theorem": "Diff.gen_statement_before_error_runs_later",
         "doc": "clang/test/Interpreter/fail.cpp: after `1aap = 42; i = 5;` (an error), "
                '`printf("i = %d\\n", i)` prints `i = 42`: an input with an error runs nothing.',
         "lines": [PRINTF, "int i = 42;", "i = 5; 1aap = 42;", 'printf("i = %d\\n", i);'],

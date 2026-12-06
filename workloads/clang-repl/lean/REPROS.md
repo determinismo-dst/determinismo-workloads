@@ -2030,7 +2030,11 @@ int i = 42;
 i = 5; 1aap = 42;
 printf("i = %d\n", i);
 ```
-Seen: `i = 5`. Expected (fail.cpp, the statement after the error): `i = 42`.
+Seen: `i = 5`. Expected (fail.cpp, the statement after the error): `i = 42`. Model: the case
+theorem is `Diff.gen_statement_before_error_runs_later`: `Diff/InterpParse.lean` takes the failed
+parse's early return before `RegisterPTU`, and `Diff/Pending.lean` proves the generated
+`GenModule` -> `RegisterPTU` -> `Interpreter::Execute` path releases the pending CodeGen module
+(`0x9000`) and passes it to the executor's `addModule`.
 
 - [ ] **C1: `%undo` after a blank line undoes the blank line** (ClangRepl.cpp 387-418 sends the
   empty input to `ParseAndExecute`, which registers an empty PTU).

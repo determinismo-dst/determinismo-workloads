@@ -868,6 +868,14 @@ theorem eval_memcmp_first_diff_scope (w : World) (s : List (List Cleanup))
   simpa using eval_memcmp_first_diff (w := { w with scopes := s }) b1 b2 o1 o2 bl1 bl2 x y
     hb1 hb2 (by simpa using h1) (by simpa using h2) hl1 hl2 hbd1 hbd2 hc1 hc2 hne
 
+theorem world_scopes_self (w : World) :
+    ({ w with scopes := w.scopes } : World) = w := rfl
+
+theorem world_scopes (w : World) (s : List (List Cleanup)) :
+    ({ mem := w.mem, scopes := s, temps := w.temps,
+       globals := w.globals, events := w.events, extState := w.extState } : World) =
+      { w with scopes := s } := rfl
+
 /-- The explicit record literal used by the generated scope frames is the update form. -/
 theorem world_scopes2 (w : World) :
     ({ mem := w.mem, scopes := [] :: [] :: w.scopes, temps := w.temps,

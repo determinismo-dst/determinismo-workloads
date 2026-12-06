@@ -40,4 +40,5 @@ namespace Diff
 #print axioms eval_memcmp_first_diff_scope
 #print axioms world_scopes2
 #print axioms eval_memcmp_ext_scope
+#print axioms world_scopes_self
 end Diff

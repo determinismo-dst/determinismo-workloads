@@ -508,8 +508,9 @@ the REPL copies array bytes into the `Value`; `std::string("hi").c_str()` and
 - [ ] **C43: a top-level temporary with an inline destructor misses the destructor symbol**
   A top-level member access on a temporary of a class with a user-provided inline destructor
   emits the complete-object destructor call but does not emit the inline destructor definition.
-  `S{}` alone (copied, no cleanup), an lvalue, an out-of-line or defaulted destructor, a
-  temporary in a real function body, and passing a temporary to a function all work.
+  `S{}` alone (copied, no cleanup), an lvalue, an out-of-line or defaulted destructor in the
+  member-access form, a temporary in a real function body, and passing a temporary to a function
+  all work; a standalone out-of-line temporary is C58.
 
 ```
 struct S { int x = 1; ~S(){} };
@@ -783,6 +784,27 @@ ambiguous` with two `(anonymous namespace)::x` candidates and no value line; onl
 `(int) 1` prints. Expected: a redefinition diagnostic, then `(int) 1` for `x`, then `(int) 1`.
 Control: `namespace { int x = 1; } namespace { int y = 2; } x y` → `(int) 1`, `(int) 2`,
 `(int) 1`.
+
+- [ ] **C58: a standalone top-level temporary re-emits an out-of-line destructor**
+  The value printer captures a standalone `S{7}` temporary, so CodeGen needs its complete-object
+  destructor in the current PTU. An out-of-line destructor defined in an earlier PTU is emitted
+  again and the JIT reports a duplicate definition of the `S` destructor symbol
+  (`__ZN1SD1Ev`/`__ZN1SD2Ev`); the `(S) @...` value line is lost. The same-PTU form, a named object, a function-body temporary, and the
+  member-access form `S{7}.x` work. An out-of-line destructor defined *after* the standalone
+  temporary leaves the value line but misses its cleanup destructor symbol.
+
+```
+#include <cstdio>
+struct S { int x; ~S(); };
+S::~S(){ printf("dtor\n"); }
+S{7}
+1
+```
+
+Seen: `error: In incr_module_4, duplicate definition of symbol '__ZN1SD2Ev'` (or `D1`), only
+the final `(int) 1`, exit 0. Expected: a `(S) @...` value line, then `(int) 1`. Control: the struct,
+destructor, and temporary in one input (`struct S { int x; ~S(); }; S::~S(){...} S{7}`) →
+`(S) @...`, `(int) 1`.
 
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on

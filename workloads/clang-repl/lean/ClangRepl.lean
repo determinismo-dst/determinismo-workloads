@@ -32,3 +32,4 @@ import ClangRepl.AnyTemp
 import ClangRepl.ForwardGlobalInit
 import ClangRepl.PragmaPack
 import ClangRepl.AnonymousNamespace
+import ClangRepl.OutOfLineDtor

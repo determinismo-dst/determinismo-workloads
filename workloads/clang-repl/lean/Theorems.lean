@@ -425,3 +425,12 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.AnonymousNamespace.repl_differs
 #print axioms ClangRepl.AnonymousNamespace.different_names_ok
 #print axioms ClangRepl.AnonymousNamespace.second_line_action
+#print axioms ClangRepl.OutOfLineDtor.standalone_out_earlier_duplicate
+#print axioms ClangRepl.OutOfLineDtor.standalone_out_later_value_no_dtor
+#print axioms ClangRepl.OutOfLineDtor.standalone_same_ptu_ok
+#print axioms ClangRepl.OutOfLineDtor.member_out_earlier_ok
+#print axioms ClangRepl.OutOfLineDtor.inline_member_missing
+#print axioms ClangRepl.OutOfLineDtor.named_ok
+#print axioms ClangRepl.OutOfLineDtor.fnbody_ok
+#print axioms ClangRepl.OutOfLineDtor.duplicate_differs
+#print axioms ClangRepl.OutOfLineDtor.use_line_action

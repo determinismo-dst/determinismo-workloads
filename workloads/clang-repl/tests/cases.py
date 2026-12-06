@@ -611,9 +611,10 @@ CASES = [
                "destructor (`S{}.x` with `~S(){}`) emits a call to the complete-object "
                "destructor `__ZN1SD1Ev`, but the inline destructor is not emitted, so the JIT "
                "fails with Symbols not found. `S{}` alone, an lvalue `S s; s.x`, an out-of-line "
-               "or defaulted destructor, a temporary inside a function body, and passing a "
-               "temporary to a function all work. Native clang++ compiles and runs the same "
-               "expression. The `S{}.get()` variant also misses `__ZN1S3getEv`.",
+               "or defaulted destructor in the member-access form, a temporary inside a "
+               "function body, and passing a temporary to a function all work. Native clang++ "
+               "compiles and runs the same expression. The `S{}.get()` variant also misses "
+               "`__ZN1S3getEv`. A standalone out-of-line temporary is C58.",
         "args": ["-Xcc", "-std=c++20"],
         "lines": ["struct S { int x = 1; ~S(){} };", "S{}.x", "1"],
         "control": ["struct S { int x = 1; ~S(){} };", "S s; s.x", "1"],
@@ -879,6 +880,28 @@ CASES = [
         "control_expect": lambda out, err, rc: rc == 0 and out.count("(int) 1") >= 2
                     and "(int) 2" in out,
         "expected": "a redefinition diagnostic, then `(int) 1` for `x` and `(int) 1`",
+    },
+    {
+        "name": "out-of-line-dtor-temp-duplicate",
+        "theorem": "ClangRepl.OutOfLineDtor.standalone_out_earlier_duplicate",
+        "doc": "The value printer captures a standalone `S{7}` temporary, so CodeGen needs its "
+               "complete-object destructor in the current PTU. The out-of-line destructor "
+               "defined in the earlier PTU is emitted again and the JIT reports a duplicate "
+               "definition of the `S` destructor symbol (`__ZN1SD1Ev`/`__ZN1SD2Ev`); the "
+               "`(S) @...` value line is lost. The "
+               "same-PTU form, a named object, and a function-body temporary work; `S{7}.x` "
+               "(member access, no value capture) also works. An out-of-line destructor defined "
+               "after the standalone temporary leaves the value line but misses its cleanup "
+               "destructor symbol. Native clang++ runs the same sequence.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <cstdio>", "struct S { int x; ~S(); };",
+                  'S::~S(){ printf("dtor\\n"); }', "S{7}", "1"],
+        "control": ["#include <cstdio>",
+                    'struct S { int x; ~S(); }; S::~S(){ printf("dtor\\n"); } S{7}', "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(S)" in out and "(int) 1" in out
+                    and "duplicate definition" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and "(S)" in out and "(int) 1" in out,
+        "expected": "a `(S) @...` value line and `(int) 1`, no duplicate-symbol error",
     },
     {
         "name": "bitint-print-address",

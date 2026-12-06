@@ -2057,6 +2057,11 @@ Seen: SIGABRT, no `(int) 1`. Expected: the REPL reports the error and the next l
 
 Seen: crash (SIGSEGV, no output). Expected: `(int) 1`, then `(int) 1`. Control:
 `auto f = [](){ return 1; }; f()` → `(int) 1`, then `(int) 1`.
+Model: `Diff.gen_mangle_anon_non_tag_crash` runs the reduced generated anonymous-entity branch
+from `ItaniumMangle.cpp:1617-1624`: a real tag declaration reaches the typedef fallback, while the
+non-tag immediate-lambda declaration follows the unchecked `cast<TagDecl>` and typedef dereference
+and faults at `mangleUnqualifiedName+2016`.
+
 
 - [ ] **C6: printing a `char *` that is not a C string kills the REPL** (InterpreterValuePrinter.cpp
   328-330, `CharPtrToString` 163-170). `(int *)1` prints `(int *) 0x1`.

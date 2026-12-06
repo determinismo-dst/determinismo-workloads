@@ -31,6 +31,7 @@ import Diff.AliasRelease
 import Diff.Tentative
 import Diff.StaticLinkage
 import Diff.LambdaLinkage
+import Diff.MangleAnon
 import Diff.ReturnStmt
 
 /-!
@@ -279,6 +280,7 @@ theorem gen_refines_cases :
 #print axioms gen_tentative_definition_emitted_per_ptu
 #print axioms gen_static_internal_linkage
 #print axioms gen_lambda_type_internal_linkage
+#print axioms gen_mangle_anon_non_tag_crash
 #print axioms gen_braced_return_falls_through
 
 end Diff

@@ -1,0 +1,29 @@
+[
+ {
+  "fn": "determinismo::castTag(NamedDecl *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MangleAnonSlice.cpp",
+  "line": 19,
+  "end": 19,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MangleAnonSlice"
+ },
+ {
+  "fn": "determinismo::mangleAnon(NamedDecl *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MangleAnonSlice.cpp",
+  "line": 21,
+  "end": 26,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MangleAnonSlice"
+ },
+ {
+  "fn": "determinismo::mangleOne(_Bool)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/MangleAnonSlice.cpp",
+  "line": 28,
+  "end": 31,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "MangleAnonSlice"
+ }
+]

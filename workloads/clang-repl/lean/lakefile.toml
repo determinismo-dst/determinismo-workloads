@@ -72,6 +72,9 @@ name = "GenStaticLinkage"
 name = "GenLambdaLinkage"
 
 [[lean_lib]]
+name = "GenMangleAnon"
+
+[[lean_lib]]
 name = "GenReturnStmt"
 
 

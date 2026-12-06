@@ -2067,7 +2067,7 @@ CASES = [
     },
     {
         "name": "immediate-lambda-call-crashes",
-        "theorem": "ClangRepl.MemberLambdaMangle.immediate_lambda_top_crashes",
+        "theorem": "Diff.gen_mangle_anon_non_tag_crash",
         "doc": "A global-scope lambda invoked immediately (`[]{ return 1; }()`) crashes in Clang's "
                "Itanium mangler (CXXNameMangler::manglePrefix recursion) while naming the closure's "
                "operator(); assigning it to `auto` first and then calling it works.",

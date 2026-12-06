@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 740 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 741 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -251,6 +251,10 @@ maps to `ExternalLinkage`.
 branch: a top-level lambda with no mangling number is internal (fresh per PTU), while a numbered
 lambda or a named functor is external/shared. The fresh internal object also explains the zeroed
 dynamic init-capture on the direct top-level call.
+
+`gen_mangle_anon_non_tag_crash` (C16) runs the reduced generated anonymous-entity mangling branch:
+a real tag declaration reaches the typedef fallback, while the non-tag immediate-lambda declaration
+follows the unchecked cast and typedef dereference and faults.
 
 `gen_braced_return_falls_through` (C28 braced control) runs the reduced generated no-function
 return bail: a top-level braced `return` is dropped and the following write runs, while a function

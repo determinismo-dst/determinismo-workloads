@@ -354,5 +354,16 @@ theorem gen_refines_cases :
 #print axioms Runtime.evalInput_caught
 #print axioms Runtime.evalInput_total
 
+#print axioms value_diff_nil
+#print axioms value_diff_create_destroy
+#print axioms value_diff_copy_destroy
+#print axioms value_diff_small_array
+#print axioms value_diff_self_copy_assign
+#print axioms value_diff_move_destroy
+#print axioms value_diff_clear
+#print axioms value_diff_copy_assign
+#print axioms value_diff_move_assign
+#print axioms value_diff_builtin_clear
+
 end Diff
 #print axioms Diff.buildNodes_nil_general

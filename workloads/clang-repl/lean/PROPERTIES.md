@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **828 axiom checks** (118 cases, 64 distinct case theorems, 63 general laws).
+Current total: **838 axiom checks** (118 cases, 64 distinct case theorems, 73 general laws).
 
 ## Driver and session
 
@@ -69,6 +69,10 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
 
 - the translated operations and the `value-diff` comparison over 168,420 sequences of length
   four and the first 1,000,000 of length five (executable cross-check);
+- kernel-checked canonical agreement: `value_diff_nil`, `value_diff_create_destroy`,
+  `value_diff_copy_destroy`, `value_diff_small_array`, `value_diff_self_copy_assign`,
+  `value_diff_move_destroy`, `value_diff_clear`, `value_diff_copy_assign`,
+  `value_diff_move_assign`, `value_diff_builtin_clear`;
 - the generated concrete lifetime/destructor theorems listed in `Diff/Theorems.lean`.
 
 ## Printer

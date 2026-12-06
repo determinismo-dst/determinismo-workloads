@@ -231,4 +231,60 @@ def diff (nslots : Nat) (ops : List ClangRepl.Value.Op) : Option String := Id.ru
       w := w'
   none
 
+
+/-! ## Kernel-checked generated/hand agreement on canonical sequences
+
+`diff` is an executable checker; these theorems kernel-evaluate it for the canonical
+operation sequences, so the generated `Value` code and the hand replica are proved to agree
+(including the self copy-assignment fault) rather than merely run. -/
+
+theorem value_diff_nil :
+    diff 2 [] = none := by
+  decide +kernel
+
+theorem value_diff_create_destroy :
+    diff 2 [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)], .destroy 0] = none := by
+  decide +kernel
+
+theorem value_diff_copy_destroy :
+    diff 2 [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)], .copyCtor 1 0,
+      .destroy 0, .destroy 1] = none := by
+  decide +kernel
+
+theorem value_diff_small_array :
+    diff 2 [.create 0 true (some 7) 2 2, .construct 0 [(0, 1), (1, 2)],
+      .destroy 0] = none := by
+  decide +kernel
+
+theorem value_diff_self_copy_assign :
+    diff 2 [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)],
+      .copyAssign 0 0] = none := by
+  decide +kernel
+
+theorem value_diff_move_destroy :
+    diff 2 [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)], .moveCtor 1 0,
+      .destroy 0, .destroy 1] = none := by
+  decide +kernel
+
+theorem value_diff_clear :
+    diff 2 [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)], .clear 0,
+      .destroy 0] = none := by
+  decide +kernel
+
+theorem value_diff_copy_assign :
+    diff 2 [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)],
+      .create 1 true (some 2) 8 1, .construct 1 [(0, 2)],
+      .copyAssign 0 1, .destroy 0, .destroy 1] = none := by
+  decide +kernel
+
+theorem value_diff_move_assign :
+    diff 2 [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)],
+      .create 1 true (some 2) 8 1, .construct 1 [(0, 2)],
+      .moveAssign 0 1, .destroy 0, .destroy 1] = none := by
+  decide +kernel
+
+theorem value_diff_builtin_clear :
+    diff 2 [.create 0 false none 0 1, .clear 0, .destroy 0] = none := by
+  decide +kernel
+
 end Diff

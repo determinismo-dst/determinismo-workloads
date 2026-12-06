@@ -1013,6 +1013,10 @@ Seen with `-xc -std=c23`: `duplicate definition of symbol '_x'`, then `(int) 0`,
 exit 0. Expected: `(int) 5`, then `(int) 1`. Control: `int x; int x = 5;` on one input →
 `(int) 5`, `(int) 1`. `int a[3]; int a[3] = {1,2,3}; a[0]` prints 0 instead of 1, and
 `struct S s; struct S s = {7}; s.v` prints 0 instead of 7.
+Model: `Diff.gen_tentative_definition_emitted_per_ptu` runs the reduced generated
+`EmitTentativeDefinition` branch: a fresh PTU module emits the zero-initialized tentative
+definition, an existing definition stops it, and an unreferenced one is deferred.
+
 
 - [ ] **C65: file-scope asm is accepted but its symbols are never emitted**
   The file-scope asm input is accepted without a diagnostic, but clang-repl never emits it into

@@ -18,6 +18,7 @@ import Diff.PragmaPack
 import Diff.PragmaAttribute
 import Diff.AnonNamespace
 import Diff.AliasRelease
+import Diff.Tentative
 import Diff.JitCore
 import Diff.JitLink
 import Diff.JitLinkReal
@@ -794,6 +795,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_pragma_attribute_unterminated
 #print axioms Diff.gen_anon_namespace_fresh_tu
 #print axioms Diff.gen_genModule_null_release
+#print axioms Diff.gen_tentative_definition_emitted_per_ptu
 #print axioms Diff.gen_cleanup_function_erases
 #print axioms Diff.gen_cleanup_prior_keeps
 #print axioms Diff.gen_function_redef_loses

@@ -1006,7 +1006,7 @@ CASES = [
     },
     {
         "name": "c-tentative-definition-double",
-        "theorem": "ClangRepl.TentativeDefinition.later_definition_reads_zero",
+        "theorem": "Diff.gen_tentative_definition_emitted_per_ptu",
         "doc": "In C, `int x;` is a tentative definition; a later `int x = 5;` in the same TU "
                "defines the same object, so x is 5. clang-repl emits the tentative definition as "
                "a real definition in its PTU, so the later initialized definition is rejected as "

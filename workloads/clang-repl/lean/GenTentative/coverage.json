@@ -1,0 +1,47 @@
+[
+ {
+  "fn": "determinismo::EmitGlobalVarDefinition(TentativeState *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/TentativeSlice.cpp",
+  "line": 12,
+  "end": 12,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "TentativeSlice"
+ },
+ {
+  "fn": "determinismo::EmitTentativeDefinition(TentativeState *)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/TentativeSlice.cpp",
+  "line": 14,
+  "end": 23,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "TentativeSlice"
+ },
+ {
+  "fn": "determinismo::tentativeOnFresh()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/TentativeSlice.cpp",
+  "line": 25,
+  "end": 29,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "TentativeSlice"
+ },
+ {
+  "fn": "determinismo::tentativeOnExisting()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/TentativeSlice.cpp",
+  "line": 31,
+  "end": 35,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "TentativeSlice"
+ },
+ {
+  "fn": "determinismo::tentativeDeferred()",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/TentativeSlice.cpp",
+  "line": 37,
+  "end": 41,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "TentativeSlice"
+ }
+]

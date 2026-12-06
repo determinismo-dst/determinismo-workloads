@@ -379,3 +379,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.FsPathTemp.file_size_temp_missing
 #print axioms ClangRepl.FsPathTemp.file_size_named_ok
 #print axioms ClangRepl.FsPathTemp.call_line_action
+#print axioms ClangRepl.TemporaryFunction.lambda_temp_crashes
+#print axioms ClangRepl.TemporaryFunction.free_temp_missing
+#print axioms ClangRepl.TemporaryFunction.functor_temp_missing
+#print axioms ClangRepl.TemporaryFunction.named_ok
+#print axioms ClangRepl.TemporaryFunction.fnbody_ok
+#print axioms ClangRepl.TemporaryFunction.call_line_action

@@ -653,6 +653,22 @@ Seen: `Failed to materialize` / `Symbols not found` for the path/string helpers,
 `std::filesystem::path p = std::filesystem::temp_directory_path(); p.empty()` → `(bool) false`,
 `(int) 1`; `file_size` with a named path → `(unsigned long) 5`.
 
+- [ ] **C51: a temporary `std::function` fails at top level**
+  A temporary `std::function` constructed from a lambda SIGSEGVs in the Itanium mangler (the
+  C41 lambda-template issue). With a free function or a const functor it instead misses libc++
+  `__function` helper symbols. A named `std::function` and the same temporary inside a real
+  function body return 2; native clang++/libc++ returns 2.
+
+```
+#include <functional>
+std::function<int(int)>([](int x){ return x + 1; })(1)
+1
+```
+
+Seen: SIGSEGV (exit -11), no output. Expected: `(int) 2`, then `(int) 1`. Control:
+`std::function<int(int)> f = [](int x){ return x + 1; }; f(1)` → `(int) 2`, `(int) 1`. A
+function-body temporary also returns 2.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

@@ -763,6 +763,23 @@ CASES = [
         "expected": "`(bool) false`",
     },
     {
+        "name": "temporary-std-function-crashes",
+        "theorem": "ClangRepl.TemporaryFunction.lambda_temp_crashes",
+        "doc": "A temporary `std::function<int(int)>([](int x){...})(1)` at top level SIGSEGVs in "
+               "the Itanium mangler (the C41 lambda-template issue). With a free function or a "
+               "const functor the temporary instead misses libc++ `__function` helpers; a named "
+               "std::function and the same temporary inside a function body return 2. Native "
+               "clang++/libc++ returns 2.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <functional>",
+                  "std::function<int(int)>([](int x){ return x + 1; })(1)", "1"],
+        "control": ["#include <functional>",
+                    "std::function<int(int)> f = [](int x){ return x + 1; };", "f(1)", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 2" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 2" in out and "(int) 1" in out,
+        "expected": "`(int) 2`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

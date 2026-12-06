@@ -1655,6 +1655,46 @@ CASES = [
         "expected": "`(bool) true`, then `(int) 1`",
     },
     {
+        "name": "pair-string-temp-missing-helpers",
+        "theorem": "ClangRepl.PairStringTemp.temp_pair_missing",
+        "doc": "A top-level temporary `std::pair<std::string,int>` used for its value-returning "
+               "`.first.size()` emits its construction/first calls but not the inline libc++ "
+               "pair/string helpers; the JIT reports Symbols not found and the `(unsigned long) "
+               "2` line is lost. A named pair and the same temporary inside a function body "
+               "work. Native clang++/libc++ returns 2. This is the C44/C76/C89/C91/C92 "
+               "temporary-helper family for vocabulary types with string payloads.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <utility>", "#include <string>",
+                  "std::pair<std::string,int>(std::string(\"hi\"),1).first.size()", "1"],
+        "control": ["#include <utility>", "#include <string>",
+                    "std::pair<std::string,int> p(std::string(\"hi\"),1);",
+                    "p.first.size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(unsigned long) 2", "(int) 1"],
+        "expected": "`(unsigned long) 2`, then `(int) 1`",
+    },
+    {
+        "name": "valarray-temp-missing-helpers",
+        "theorem": "ClangRepl.ValarrayTemp.temp_valarray_missing",
+        "doc": "A top-level temporary `std::valarray<int>` used for its value-returning "
+               "`.sum()` emits its construction/sum calls but not the inline libc++ valarray "
+               "helpers; the JIT reports Symbols not found and the `(int) 6` line is lost. A "
+               "named valarray and the same temporary inside a function body work. Native "
+               "clang++/libc++ returns 6. This is the C44/C76/C89/C91/C92/C94 temporary-helper "
+               "family for value-returning container temporaries.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <valarray>", "std::valarray<int>{1,2,3}.sum()", "1"],
+        "control": ["#include <valarray>", "std::valarray<int> v{1,2,3};",
+                    "v.sum()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(int) 6", "(int) 1"] and "Symbols not found" not in err,
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:2] ==
+                    ["(int) 6", "(int) 1"],
+        "expected": "`(int) 6`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

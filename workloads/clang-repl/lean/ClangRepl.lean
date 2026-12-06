@@ -67,3 +67,5 @@ import ClangRepl.OptionalStringTemp
 import ClangRepl.TupleStringTemp
 import ClangRepl.ArrayStringTemp
 import ClangRepl.SharedFutureTemp
+import ClangRepl.PairStringTemp
+import ClangRepl.ValarrayTemp

@@ -1528,6 +1528,42 @@ Seen: `Symbols not found` for the shared-future helpers, no value, exit 0. Expec
 `(bool) true`, then `(int) 1`. Control: `auto sf = fut.share(); sf.valid()` → `(bool) true`,
 `(int) 1`; a function-body temporary → `(bool) true`.
 
+- [ ] **C94: a temporary `pair<std::string,int>` misses libc++ pair helpers**
+  A top-level temporary `std::pair<std::string,int>` used for its value-returning
+  `.first.size()` emits its construction/first calls but not the inline libc++ pair/string
+  helpers; the JIT reports `Symbols not found` and the size line is lost. A named pair and the
+  same temporary inside a function body work. Native clang++/libc++ returns 2. This is the
+  C44/C76/C89/C91/C92 temporary-helper family for vocabulary types with string payloads.
+
+```
+#include <utility>
+#include <string>
+std::pair<std::string,int>(std::string("hi"),1).first.size()
+1
+```
+
+Seen: `Symbols not found` for pair/string helpers, no value, exit 0. Expected:
+`(unsigned long) 2`, then `(int) 1`. Control: `std::pair<std::string,int>
+p(std::string("hi"),1); p.first.size()` → `(unsigned long) 2`, `(int) 1`; a function-body
+temporary → `(int) 2`.
+
+- [ ] **C95: a temporary `valarray<int>` misses libc++ valarray helpers**
+  A top-level temporary `std::valarray<int>` used for its value-returning `.sum()` emits its
+  construction/sum calls but not the inline libc++ valarray helpers; the JIT reports
+  `Symbols not found` and the sum line is lost. A named valarray and the same temporary inside a
+  function body work. Native clang++/libc++ returns 6. This is the
+  C44/C76/C89/C91/C92/C94 temporary-helper family for value-returning container temporaries.
+
+```
+#include <valarray>
+std::valarray<int>{1,2,3}.sum()
+1
+```
+
+Seen: `Symbols not found` for valarray helpers, no value, exit 0. Expected: `(int) 6`, then
+`(int) 1`. Control: `std::valarray<int> v{1,2,3}; v.sum()` → `(int) 6`, `(int) 1`; a
+function-body temporary → `(int) 6`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

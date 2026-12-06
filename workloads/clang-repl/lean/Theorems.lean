@@ -680,3 +680,15 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.SharedFutureTemp.temp_differs
 #print axioms ClangRepl.SharedFutureTemp.native_ok
 #print axioms ClangRepl.SharedFutureTemp.share_line_action
+#print axioms ClangRepl.PairStringTemp.temp_pair_missing
+#print axioms ClangRepl.PairStringTemp.named_pair_ok
+#print axioms ClangRepl.PairStringTemp.function_body_ok
+#print axioms ClangRepl.PairStringTemp.temp_differs
+#print axioms ClangRepl.PairStringTemp.native_ok
+#print axioms ClangRepl.PairStringTemp.pair_line_action
+#print axioms ClangRepl.ValarrayTemp.temp_valarray_missing
+#print axioms ClangRepl.ValarrayTemp.named_valarray_ok
+#print axioms ClangRepl.ValarrayTemp.function_body_ok
+#print axioms ClangRepl.ValarrayTemp.temp_differs
+#print axioms ClangRepl.ValarrayTemp.native_ok
+#print axioms ClangRepl.ValarrayTemp.valarray_line_action

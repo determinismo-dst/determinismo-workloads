@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **896 axiom checks** (118 cases, 64 distinct case theorems, 131 general laws).
+Current total: **897 axiom checks** (118 cases, 64 distinct case theorems, 132 general laws).
 
 ## Driver and session
 
@@ -68,7 +68,7 @@ Generated slices:
   `refcount_sound_or_self_copy` (all sequences, with the self copy-assignment boundary),
   `self_copy_assign_uaf`, `self_copy_assign_breaks_inv`;
 - destructor behavior: `dtorEvents_noUAF`, `dtorEvents_none`, `dtorEvents_not_alive`,
-  `dtorEvents_length`, `dtorEvents_get`, `object_destroyed`,
+  `dtorEvents_length`, `dtorEvents_get`, `dtorEvents_eq_map_range`, `object_destroyed`,
   `empty_class_not_destroyed`, `canary_object_not_destroyed`.
 
 Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):

@@ -446,6 +446,25 @@ Seen: `(__attribute__((__vector_size__(4 * sizeof(int)))) int) @0x16fd16150`, th
 Expected: a vector value line, then `(int) 1`. Control: `a[0]` → `(int) 1`, `a[3]` → `(int) 4`,
 then `(int) 1`.
 
+- [ ] **C40: a `target_clones` feature clone is re-emitted, duplicate symbol**
+  `target_clones` generates a default clone, a feature clone, an ifunc resolver, and dispatch
+  machinery. Native clang/ld accepts the source (with the same "feature string unsupported"
+  warning) and runs; `nm` shows `_f._Mcrc`, `_f.default`, `_f.ifunc`, `_f.resolver`. The
+  definition-only REPL PTU works, but the PTU that calls `f()` re-emits the feature clone, so
+  the JIT reports a duplicate and `f()` never returns 7. A single `default` clone and a plain
+  function work.
+
+```
+__attribute__((target_clones("+crc"))) int f(){ return 7; }
+f()
+1
+```
+
+Seen: the warning, then `error: In incr_module_2, duplicate definition of symbol
+'__Z1fv._Mcrc'`, then `(int) 1` (no `(int) 7`). Expected: `(int) 7`, then `(int) 1`.
+Control: `int f(){ return 7; }` → `(int) 7`, `(int) 1`. Native control:
+`/usr/bin/clang -isysroot $(xcrun --show-sdk-path) -arch arm64` on the same source runs, exit 0.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

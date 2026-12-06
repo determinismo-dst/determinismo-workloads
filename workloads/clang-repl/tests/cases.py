@@ -538,6 +538,23 @@ CASES = [
         "expected": "a vector value line, not an address",
     },
     {
+        "name": "target-clones-duplicate",
+        "theorem": "ClangRepl.TargetClones.feature_clone_duplicate",
+        "doc": "`target_clones` generates default/feature clones and an ifunc resolver. Native "
+               "clang/ld accepts the source (with a warning that the feature string is "
+               "unsupported) and the native control runs. The definition-only REPL PTU works, "
+               "but the PTU that calls `f()` re-emits the feature clone, so the JIT reports "
+               "`duplicate definition of symbol '__Z1fv._Mcrc'` and `f()` never returns 7. A "
+               "plain function works.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ['__attribute__((target_clones("+crc"))) int f(){ return 7; }', "f()", "1"],
+        "control": ["int f(){ return 7; }", "f()", "1"],
+        "expect": lambda out, err, rc: rc == 0
+                    and "duplicate definition of symbol" not in err and "(int) 7" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 7" in out and "(int) 1" in out,
+        "expected": "`(int) 7` (the target_clones function is callable)",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

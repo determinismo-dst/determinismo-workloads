@@ -324,3 +324,8 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Print.print_complex
 #print axioms ClangRepl.Print.vector_prints_address
 #print axioms ClangRepl.Print.print_vector
+#print axioms ClangRepl.TargetClones.feature_clone_duplicate
+#print axioms ClangRepl.TargetClones.default_clone_ok
+#print axioms ClangRepl.TargetClones.plain_ok
+#print axioms ClangRepl.TargetClones.feature_clone_reemitted
+#print axioms ClangRepl.TargetClones.call_line_action

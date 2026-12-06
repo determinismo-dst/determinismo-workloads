@@ -15,3 +15,4 @@ import ClangRepl.Consteval
 import ClangRepl.LambdaCapture
 import ClangRepl.SectionMapping
 import ClangRepl.Ifunc
+import ClangRepl.TargetClones

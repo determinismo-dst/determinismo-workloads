@@ -1,4 +1,6 @@
 import Diff.Value
+import Diff.Print
+import Diff.Overload
 import Diff.ListProps
 import Diff.InterpProps
 import Diff.MoreUndoProps
@@ -34,6 +36,7 @@ import Diff.LambdaLinkage
 import Diff.MangleAnon
 import Diff.MangleSource
 import Diff.JitState
+import Diff.JitLink
 import Diff.OutputOrder
 import Diff.UncaughtThrow
 import Diff.CtrlC
@@ -295,6 +298,25 @@ theorem gen_refines_cases :
 #print axioms gen_uncaught_throw_terminates
 #print axioms gen_ctrl_c_keeps_line
 #print axioms gen_braced_return_falls_through
+
+-- Case theorems from Diff/Print.lean, Diff/Overload.lean and Diff/JitLink.lean.
+#print axioms gen_charPtr_bad_fault
+#print axioms gen_failed_int_redef_changes_resolution
+#print axioms gen_float16_bfloat16_silent
+#print axioms gen_function_redef_loses
+#print axioms gen_longDouble_integral_format
+#print axioms gen_setValue_char16
+#print axioms gen_setValue_char8
+#print axioms gen_setValue_fp16
+#print axioms gen_setValue_int128
+#print axioms gen_setValue_wchar
+#print axioms gen_valueData_nullptr
+#print axioms gen_value_print_atomic
+#print axioms gen_value_print_bitint
+#print axioms gen_value_print_char
+#print axioms gen_value_print_complex
+#print axioms gen_value_print_vector
+#print axioms gen_c98_kernel
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

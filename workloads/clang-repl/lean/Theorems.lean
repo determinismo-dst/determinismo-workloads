@@ -56,10 +56,11 @@ import Diff.UndoRefine6
 import Diff.UndoRefine5
 import Diff.UndoRefine4
 import ClangRepl
+import Diff.Theorems
 
-/-! Every theorem of the replica, with the axioms it rests on (`lake env lean Theorems.lean`).
-Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `sorryAx`, no
-`Lean.ofReduceBool` (no `native_decide`). -/
+/-! Every theorem of the replica plus every theorem `tests/cases.py` references, with the axioms
+each rests on (`lake env lean Theorems.lean`).  Each should print at most `propext`,
+`Classical.choice` and `Quot.sound`: no `sorryAx`, no `Lean.ofReduceBool` (no `native_decide`). -/
 
 -- Driver.lean
 #print axioms ClangRepl.trim_nil
@@ -825,3 +826,19 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_c98_kernel
 #print axioms Diff.jitlink_real_applyFixup_pointer64
 #print axioms Diff.jitlink_real_phase3_one_shot
+
+-- Case theorems referenced by tests/cases.py (all Diff.*).
+#print axioms Diff.driver_define_case
+#print axioms Diff.gen_c13_undo_after_failed_input
+#print axioms Diff.gen_c14_undo_does_not_clear_pending
+#print axioms Diff.gen_c20_array_dangling_destructor
+#print axioms Diff.gen_c20_static_local_dangling_destructor
+#print axioms Diff.gen_c20_undo_leaves_dangling_destructor
+#print axioms Diff.gen_c20_virtual_dangling_destructor
+#print axioms Diff.gen_canary_object_not_destroyed
+#print axioms Diff.gen_empty_class_not_destroyed
+#print axioms Diff.gen_rejected_value_fails_next_input
+#print axioms Diff.gen_small_array_wrong_offsets
+#print axioms Diff.gen_statement_before_error_runs_later
+#print axioms Diff.gen_two_dimensional_array_not_destroyed
+#print axioms Diff.gen_undo_after_blank_line

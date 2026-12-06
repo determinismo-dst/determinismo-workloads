@@ -876,8 +876,10 @@ Seen: `error: In incr_module_4, duplicate definition of symbol '__ZTI1B'`, only 
   `use of undeclared identifier 'N'` and prints nothing. A later successful
   `namespace N { int z = 3; }` creates a fresh `N` with only `z`; `N::x` stays gone. A
   successful extension, a failed unrelated input, a failed expression that mentions `N`, and a
-  failed class redefinition all keep the earlier entity. Native C++ keeps `N::x` after the
-  failed extension.
+  failed class redefinition all keep the earlier entity. Nested named namespaces lose the outer
+  namespace too; an inline namespace loses its qualified name while its unqualified members stay
+  visible; a failed anonymous-namespace extension, linkage block, enum, typedef, or namespace
+  alias keeps the earlier entity. Native C++ keeps `N::x` after the failed extension.
 
 ```
 namespace N { int x = 1; }
@@ -891,6 +893,27 @@ Seen: `error: expected expression` for the failed extension, then
 Expected: the extension error, then `(int) 1` for `N::x`, then `(int) 1`. Control:
 `namespace N { int x = 1; } namespace N { int y = 2; } N::x N::y` → `(int) 1`, `(int) 2`,
 `(int) 1`.
+
+- [ ] **C63: internal-linkage functions and variables get a fresh copy per PTU**
+  `f` has internal linkage, so the later PTUs emit their own copy instead of referring to the
+  one entity. Its static local resets: three calls print `1`, `1`, `1` instead of `1`, `2`, `3`.
+  `auto p = &f;` then `p == &f` is false, and a write to `static int x` in one PTU is lost when
+  a later PTU reads its own copy (`x = 1;` then `x` prints 0). Anonymous-namespace functions
+  behave the same. External, inline, template, and static-member functions share one entity and
+  count 1, 2, 3; inline/global/constexpr variables have stable addresses. Native C++ counts
+  1, 2, 3.
+
+```
+static int f(){ static int n = 0; return ++n; }
+f()
+f()
+f()
+1
+```
+
+Seen: `(int) 1`, `(int) 1`, `(int) 1`, `(int) 1`, exit 0. Expected: `(int) 1`, `(int) 2`,
+`(int) 3`, then `(int) 1`. Control: `inline int f(){ static int n = 0; return ++n; }` →
+`(int) 1`, `(int) 2`, `(int) 3`, `(int) 1`.
 
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on

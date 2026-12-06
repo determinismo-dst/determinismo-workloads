@@ -981,6 +981,24 @@ CASES = [
         "expected": "the extension error, then `(int) 1` for `N::x` and `(int) 1`",
     },
     {
+        "name": "static-function-state-resets",
+        "theorem": "ClangRepl.StaticIdentity.static_counter_resets",
+        "doc": "`f` has internal linkage, so each later PTU emits its own copy instead of "
+               "referring to the one entity. The static local resets: three calls print 1, 1, 1 "
+               "instead of 1, 2, 3. `auto p = &f;` then `p == &f` is false, and a write to "
+               "`static int x` in one PTU is lost when a later PTU reads its own copy. "
+               "Anonymous-namespace functions behave the same; external, inline, template, and "
+               "static-member functions count 1, 2, 3. Native C++ counts 1, 2, 3.",
+        "args": STDCXX_ARGS,
+        "lines": ["static int f(){ static int n = 0; return ++n; }", "f()", "f()", "f()", "1"],
+        "control": ["inline int f(){ static int n = 0; return ++n; }", "f()", "f()", "f()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and out.splitlines()[:4] ==
+                    ["(int) 1", "(int) 2", "(int) 3", "(int) 1"],
+        "control_expect": lambda out, err, rc: rc == 0 and out.splitlines()[:4] ==
+                    ["(int) 1", "(int) 2", "(int) 3", "(int) 1"],
+        "expected": "`(int) 1`, `(int) 2`, `(int) 3`, then `(int) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

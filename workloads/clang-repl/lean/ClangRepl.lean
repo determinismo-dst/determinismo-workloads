@@ -36,3 +36,4 @@ import ClangRepl.OutOfLineDtor
 import ClangRepl.VirtualRTTI
 import ClangRepl.VirtualKeyFunction
 import ClangRepl.NamespaceRollback
+import ClangRepl.StaticIdentity

@@ -462,3 +462,11 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.NamespaceRollback.native_keeps
 #print axioms ClangRepl.NamespaceRollback.error_differs
 #print axioms ClangRepl.NamespaceRollback.extend_line_action
+#print axioms ClangRepl.StaticIdentity.static_counter_resets
+#print axioms ClangRepl.StaticIdentity.external_counter_counts
+#print axioms ClangRepl.StaticIdentity.inline_counter_counts
+#print axioms ClangRepl.StaticIdentity.static_differs
+#print axioms ClangRepl.StaticIdentity.static_address_differs
+#print axioms ClangRepl.StaticIdentity.static_write_lost
+#print axioms ClangRepl.StaticIdentity.native_counts
+#print axioms ClangRepl.StaticIdentity.call_line_action

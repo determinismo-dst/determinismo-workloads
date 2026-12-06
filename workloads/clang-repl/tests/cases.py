@@ -422,6 +422,23 @@ CASES = [
         "expected": "`(int) 2` (the init capture is 2)",
     },
     {
+        "name": "custom-text-section-call-sigbus",
+        "theorem": "ClangRepl.SectionMapping.jit_custom_text_bus",
+        "doc": "A function placed in a custom Mach-O text section "
+               "(`__attribute__((section(\"__TEXT,__mytext\")))`) is valid: the native control "
+               "runs, and `otool -l` shows `__mytext` in `__TEXT`. clang-repl's JIT maps the "
+               "custom section without execute permission; defining the function and taking its "
+               "address work, but calling it SIGBUSes (exit -10). `__TEXT,__text` and a custom "
+               "`__DATA,__mysec` global work; the custom-text `void` call and two functions in "
+               "the section crash the same way.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ['__attribute__((section("__TEXT,__mytext"))) int f(){ return 1; }', "f()", "1"],
+        "control": ["int f(){ return 1; }", "f()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "`(int) 1` (the custom-text function is executable)",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

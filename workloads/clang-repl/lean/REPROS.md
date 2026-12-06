@@ -331,6 +331,24 @@ called through `int g(){ return l(); }` → `(int) 2`, then `(int) 1`. Other obs
 `[x = a + 1, &r = a]` → 1, mutable `[x = a + 1]` → 1 on each top-level call (function path
 gives 3 then 4), and `struct F { int x; int operator()(){ return x; } } f{a + 1}; f()` → 2.
 
+- [ ] **C35: a function in a custom `__TEXT` section SIGBUSes when called**
+  A function placed in a custom Mach-O text section is valid; the native control runs and
+  `otool -l` shows `sectname __mytext`, `segname __TEXT`. clang-repl's JIT maps the custom
+  section without execute permission: defining the function and taking its address work, but
+  any call SIGBUSes. `__TEXT,__text` and a custom `__DATA,__mysec` global work.
+
+```
+__attribute__((section("__TEXT,__mytext"))) int f(){ return 1; }
+f()
+1
+```
+
+Seen: SIGBUS (exit -10; stack in the JIT call), no stdout. Expected: `(int) 1`, then
+`(int) 1`. Control: the same function without the section attribute → `(int) 1`, `(int) 1`.
+Native control: `/usr/bin/clang -isysroot $(xcrun --show-sdk-path) -arch arm64` on
+`__attribute__((section("__TEXT,__mytext"))) int f(void){return 1;} int main(){...}` exits 0.
+A custom-text `void` function and two functions in the section crash identically.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

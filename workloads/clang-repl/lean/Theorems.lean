@@ -297,3 +297,10 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.LambdaCapture.fn_dynamic_two
 #print axioms ClangRepl.LambdaCapture.top_differs_from_fn
 #print axioms ClangRepl.LambdaCapture.call_line_action
+#print axioms ClangRepl.SectionMapping.custom_text_defined
+#print axioms ClangRepl.SectionMapping.jit_default_text_ok
+#print axioms ClangRepl.SectionMapping.jit_custom_text_bus
+#print axioms ClangRepl.SectionMapping.jit_data_bus
+#print axioms ClangRepl.SectionMapping.native_custom_text_ok
+#print axioms ClangRepl.SectionMapping.jit_differs_from_native
+#print axioms ClangRepl.SectionMapping.call_line_action

@@ -13,3 +13,4 @@ import ClangRepl.ModuleDecl
 import ClangRepl.LongDouble
 import ClangRepl.Consteval
 import ClangRepl.LambdaCapture
+import ClangRepl.SectionMapping

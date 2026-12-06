@@ -1,3 +1,4 @@
+import Diff.Print
 import Diff.UndoRefine27
 import Diff.UndoRefine26
 import Diff.UndoRefine25
@@ -748,13 +749,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.CustomDeleterMangler.temp_differs
 #print axioms ClangRepl.CustomDeleterMangler.native_ok
 #print axioms ClangRepl.CustomDeleterMangler.call_line_action
-#print axioms ClangRepl.CharPrint.newline_not_escaped
-#print axioms ClangRepl.CharPrint.newline_differs
-#print axioms ClangRepl.CharPrint.quote_not_escaped
-#print axioms ClangRepl.CharPrint.quote_differs
-#print axioms ClangRepl.CharPrint.backslash_not_escaped
-#print axioms ClangRepl.CharPrint.printable_ok
-#print axioms ClangRepl.CharPrint.char_line_action
 #print axioms ClangRepl.InteractiveCtrlC.ctrl_c_keeps
 #print axioms ClangRepl.InteractiveCtrlC.ctrl_u_clears
 #print axioms ClangRepl.InteractiveCtrlC.ctrl_c_prints
@@ -771,3 +765,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.OverloadRedefLoss.control_double
 #print axioms ClangRepl.OverloadRedefLoss.failed_int_violates
 #print axioms ClangRepl.OverloadRedefLoss.overload_line_action
+#print axioms Diff.gen_valueData_char_newline
+#print axioms Diff.gen_valueData_char_A
+#print axioms Diff.gen_valueData_char_quote
+#print axioms Diff.gen_valueData_char_backslash

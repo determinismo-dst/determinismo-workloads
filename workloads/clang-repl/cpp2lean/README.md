@@ -129,3 +129,11 @@ Apple's libc++:
 
 `../lean/Gen/coverage.json` lists every function: its file and lines, and any construct the
 generator did not translate (none at this commit).
+
+## Rule: generated code first
+
+If a mechanism's source is in the translated slice, its function bodies are the `Gen`
+definitions. Do not add a second hand model of that mechanism. Hand-written Lean is limited to
+properties and harnesses, the C++ runtime (`Cpp/Rt.lean`), and explicit external stubs for calls
+outside the slice. If a property needs a mechanism whose source is available but not yet
+translated, add the source file/slice to `FILES`/`KEEP` and regenerate; do not hand-code it.

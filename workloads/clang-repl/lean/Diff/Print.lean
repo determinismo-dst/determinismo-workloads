@@ -438,6 +438,16 @@ def mkBoolValue (b : Bool) : M Val := do
   store (← ptrAdd v 32) (.int 4 false) (.int 17)
   pure v
 
+/-- A `Value` holding a `char` in its inline storage (one byte at offset 16). -/
+def mkCharValue (c : Int) : M Val := do
+  let v ← alloc 48 "Value"
+  memset v 0 48
+  store (← ptrAdd v 0) .ptr (.ptr 0 99)
+  store (← ptrAdd v 8) .ptr (.ptr 0 0x1234)
+  store (← ptrAdd v 16) (.int 1 true) (.int c)
+  store (← ptrAdd v 32) (.int 4 false) (.int 17)
+  pure v
+
 /-- Run the translated `ValueDataToString` with the fake type's kind set to `kind`. -/
 def genValueDataWith (kind : Int) (mk : M Val) : Option String :=
   let go : M String := do
@@ -462,6 +472,28 @@ theorem gen_valueData_bool_true : genValueDataWith 453 (mkBoolValue true) = some
   decide +kernel
 
 theorem gen_valueData_bool_false : genValueDataWith 453 (mkBoolValue false) = some "false" := by
+  decide +kernel
+
+/-- **The translated `ValueDataToString` emits a char's raw byte between quotes**: the generated
+`Char_S` branch (kind 465) appends `'`, `Value::getChar_S()`, and `'` to the stream with no
+escaping. A newline therefore becomes a literal newline inside the quotes. -/
+theorem gen_valueData_char_newline :
+    genValueDataWith 465 (mkCharValue 10) = some "'\n'" := by
+  decide +kernel
+
+/-- The printable control: the generated code emits `'A'`. -/
+theorem gen_valueData_char_A :
+    genValueDataWith 465 (mkCharValue 65) = some "'A'" := by
+  decide +kernel
+
+/-- A quote is emitted raw, so the output is `'''`. -/
+theorem gen_valueData_char_quote :
+    genValueDataWith 465 (mkCharValue 39) = some "'''" := by
+  decide +kernel
+
+/-- A backslash is emitted raw, so the output is `'\'`. -/
+theorem gen_valueData_char_backslash :
+    genValueDataWith 465 (mkCharValue 92) = some "'\\'" := by
   decide +kernel
 
 /-- Run the translated `Value::print` (Value.cpp) on an `int` value, into a `raw_string_ostream`,

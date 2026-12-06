@@ -780,6 +780,22 @@ theorem eval_scope_ret_scope (dtor : String → Val → M Unit) (body : M Unit)
   rw [eval_tryCatch]
   simp [h, eval_bind, eval_pure, eval_runCleanups_nil, eval_throw]
 
+theorem run_ext_63 (ext : (String → List Val → M Val) → String → List Val → M Val)
+    (s : String) (args : List Val) :
+    Gen.run ext 63 (.ext s) args =
+      ext (fun m a => Gen.run ext 62 (Fn.ofName m) a) s args := rfl
+
+theorem eval_memcmp_ext (w : World) (a b : Val) :
+    Eval (Gen.run Diff.ext 63 (.ext "memcmp") [a, b, .int 8]) w =
+      (match Eval (Cpp.memcmp a b 8) w with
+       | (.ok i, w') => (.ok (.int i), w')
+       | (.error e, w') => (.error e, w')) := by
+  rw [run_ext_63]
+  simp [Diff.ext, Cpp.Val.toInt]
+  cases h : Eval (Cpp.memcmp a b 8) w with
+  | mk r w' =>
+    cases r <;> simp
+
 theorem run_isAlive_64 (ext : (String → List Val → M Val) → String → List Val → M Val)
     (args : List Val) :
     Gen.run ext 64 Fn.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()» args =

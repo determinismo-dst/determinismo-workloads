@@ -34,4 +34,6 @@ namespace Diff
 #print axioms wrap4_false_eq
 #print axioms run_isAlive_64
 #print axioms run_getPayload2_63
+#print axioms run_ext_63
+#print axioms eval_memcmp_ext
 end Diff

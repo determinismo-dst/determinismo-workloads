@@ -963,6 +963,7 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.value_diff_copy_assign
 #print axioms Diff.value_diff_move_assign
 #print axioms Diff.value_diff_builtin_clear
+#print axioms Diff.value_diff_release_one_no_dtor
 #print axioms ClangRepl.run_nil
 #print axioms ClangRepl.run_act
 #print axioms ClangRepl.run_cont

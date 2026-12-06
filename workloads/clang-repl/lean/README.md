@@ -149,7 +149,10 @@ survives `Undo`).
 `Diff/AtExit.lean` extends the generated Undo/executor harness with the actual `LLJIT.cpp`
 `registerAtExitHelper`/`runAtExitsHelper`: after `Undo(1)` removes the PTU's module, the
 registration survives and the generated teardown helper calls the removed destructor (`0x9000`);
-`gen_c20_undo_leaves_dangling_destructor` is C20's generated proof.
+`gen_c20_undo_leaves_dangling_destructor` is C20's scalar proof, and
+`gen_c20_array_dangling_destructor` / `gen_c20_virtual_dangling_destructor` /
+`gen_c20_static_local_dangling_destructor` cover two array element registrations and the
+virtual/static-local forms.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

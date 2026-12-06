@@ -148,7 +148,7 @@ CASES = [
     },
     {
         "name": "undo-global-array-destructor-crash",
-        "theorem": "ClangRepl.RuntimeProps.c20_undo_creates_dangling",
+        "theorem": "Diff.gen_c20_array_dangling_destructor",
         "doc": "Same dangling-destructor class as C20, array and virtual forms: undo removes the "
                "array's PTU but leaves its element/destructor registrations; at exit the removed "
                "JIT code runs (SIGILL for an array, SIGSEGV for a virtual destructor).",
@@ -160,7 +160,7 @@ CASES = [
     },
     {
         "name": "undo-virtual-destructor-crash",
-        "theorem": "ClangRepl.RuntimeProps.c20_undo_creates_dangling",
+        "theorem": "Diff.gen_c20_virtual_dangling_destructor",
         "doc": "C20 with a virtual destructor; the undone module's vtable/destructor is still "
                "registered and called at interpreter destruction.",
         "lines": ["struct S { virtual ~S() {} }; S s;", "%undo", "1"],
@@ -171,7 +171,7 @@ CASES = [
     },
     {
         "name": "undo-static-local-destructor-crash",
-        "theorem": "ClangRepl.RuntimeProps.c20_undo_creates_dangling",
+        "theorem": "Diff.gen_c20_static_local_dangling_destructor",
         "doc": "C20 through a function-local static: after `f()` constructs the static, undoing "
                "the function declaration and the call leaves the static destructor registration "
                "pointing at removed code (SIGILL at exit).",

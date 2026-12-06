@@ -74,7 +74,8 @@ destructor runs at undo or is discarded). Control: the same declaration without 
 and prints `(int) 1`. Model: `Diff.gen_c20_undo_leaves_dangling_destructor` runs the generated
 `LLJIT.cpp` `registerAtExitHelper`/`runAtExitsHelper`, the generated `Interpreter::Undo(1)` with
 an executor, and shows the atexit registry still holds the removed destructor (`0x9000`) and the
-generated teardown helper calls it.
+generated teardown helper calls it; the array (two registrations), virtual, and static-local
+variants are the same generated path with their own registration counts/handlers.
 
 - [ ] **C21: a valid `thread_local` input is accepted, then the JIT cannot materialize it**
   `thread_local int t = 1; t` parses and Sema accepts it, but materialization fails with

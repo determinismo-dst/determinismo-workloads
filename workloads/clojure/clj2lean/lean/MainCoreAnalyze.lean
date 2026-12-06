@@ -50,7 +50,11 @@ def main (args : List String) : IO Unit := do
           pure ()) stBoot with
       | .ok (_, s) => s
       | .error _ => stBoot
-    let mut st : CState := stDeclared
+    let stStubbed : CState :=
+      match StateT.run Clj.ARun.installHostStubs stDeclared with
+      | .ok (_, s) => s
+      | .error _ => stDeclared
+    let mut st : CState := stStubbed
     let mut ok := 0
     let mut fail := 0
     let mut failures : List String := []

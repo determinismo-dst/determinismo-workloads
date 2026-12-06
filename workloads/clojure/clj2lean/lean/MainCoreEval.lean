@@ -56,6 +56,10 @@ def main (args : List String) : IO Unit := do
           pure ()) stBoot with
       | .ok (_, s) => s
       | .error _ => stBoot
+    let stStubbed : CState :=
+      match StateT.run Clj.ARun.installHostStubs stDeclared with
+      | .ok (_, s) => s
+      | .error _ => stDeclared
     let start := match args[2]? with
       | some n => match n.toNat? with | some k => k | none => 0
       | none => 0
@@ -63,7 +67,7 @@ def main (args : List String) : IO Unit := do
       | some n => match n.toNat? with | some k => k | none => forms.length
       | none => forms.length
     let selected := (forms.drop start).take limit
-    let mut st : CState := stDeclared
+    let mut st : CState := stStubbed
     let mut analyzed := 0
     let mut evaluated := 0
     let mut fail := 0

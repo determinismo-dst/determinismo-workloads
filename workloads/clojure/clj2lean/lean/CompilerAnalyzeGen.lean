@@ -21530,8 +21530,10 @@ partial def javaCallAt (call : Value → String → List Value → ARun Value)
   | "clojure.lang.Namespace", "isInternedMapping" => some (Namespace_isInternedMapping call recv args)
   | "clojure.lang.Namespace", "intern" => some (Namespace_intern call recv args)
   | "clojure.lang.Namespace", "checkReplacement" => some (Namespace_checkReplacement call recv args)
-  | "clojure.lang.Namespace", "getMapping" => some (Namespace_getMapping call recv args)
-  | "clojure.lang.Namespace", "findInternedVar" => some (Namespace_findInternedVar call recv args)
+  | "clojure.lang.Namespace", "getMapping" =>
+      some (match args with | [sym] => Clj.ARun.namespaceGetMappingV recv sym | _ => ARun.err (.arity "Namespace/getMapping" args.length))
+  | "clojure.lang.Namespace", "findInternedVar" =>
+      some (match args with | [sym] => Clj.ARun.namespaceFindInternedV recv sym | _ => ARun.err (.arity "Namespace/findInternedVar" args.length))
   | "clojure.lang.Compiler.NewInstanceExpr", "isDeftype" =>
       some (do let f ← Clj.jfield recv "fields"; pure (Value.bool (!Clj.identicalV f Value.nil)))
   | "clojure.lang.Compiler.NewInstanceExpr", "supportsMeta" =>

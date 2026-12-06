@@ -27,6 +27,8 @@ structure CState where
   nextLocal : Nat := 0
   localFrames : List (List LocalBinding × Nat) := []
   loadedResources : List String := []
+  nextMultiFn : Nat := 0
+  multiMethods : List (Nat × List (Value × Value)) := []
   methodDepth : Nat := 0
   loopDepth : Nat := 0
   method : Value := .nil
@@ -451,6 +453,14 @@ def ARun.findMethodsV (name arity mm : Value) : ARun Value := do
         pure (.mapv [(Value.vec [name], meth)])
   | _ => pure (.mapv [])
 
+/-- Model `Namespace.importClass`: add the simple class name to the current namespace mappings. -/
+def ARun.importClass (simpleName fullName : String) : ARun Unit := do
+  let st ← get
+  let map := (wfind? st.nsMappings st.currentNSName).getD (.mapv [])
+  let cls := Value.jobj "java.lang.Class" [("name", .str fullName)]
+  let map' ← Clj.assocV map (symbolNew none simpleName) cls
+  set { st with nsMappings := wassoc st.nsMappings st.currentNSName map' }
+
 /-- Split a `deftype*` form into the arguments expected by `NewInstanceExpr.build`. -/
 def ARun.deftypeParts (form : Value) : ARun Value := do
   match form with
@@ -461,6 +471,9 @@ def ARun.deftypeParts (form : Value) : ARun Value := do
       let (methods, opts) := scan rest []
       let findOpt (k : String) : Value :=
         (opts.find? (fun (k', _) => identicalV k' (.kw k))).map (fun (_, v) => v) |>.getD .nil
+      let full := valueString cls
+      let simple := (full.splitOn ".").getLastD full
+      ARun.importClass simple full
       pure (.jobj "clj.lean.DeftypeParts"
         [("ifaces", findOpt "implements"), ("fields", .vec fields),
          ("tagName", .str (valueString (symbolField tag "name"))), ("className", cls),
@@ -619,14 +632,6 @@ def ARun.hostStaticExpr (qm args : Value) : ARun Value := do
   pure (.jobj "clojure.lang.Compiler.StaticMethodExpr"
     [("c", c), ("methodName", .str meth), ("args", args)])
 
-/-- Model `Namespace.importClass`: add the simple class name to the current namespace mappings. -/
-def ARun.importClass (simpleName fullName : String) : ARun Unit := do
-  let st ← get
-  let map := (wfind? st.nsMappings st.currentNSName).getD (.mapv [])
-  let cls := Value.jobj "java.lang.Class" [("name", .str fullName)]
-  let map' ← Clj.assocV map (symbolNew none simpleName) cls
-  set { st with nsMappings := wassoc st.nsMappings st.currentNSName map' }
-
 /-- The classes imported by `clojure.core`'s `ns` bootstrap. -/
 def ARun.importJavaLang : ARun Unit := do
   let names := ["Object", "String", "Character", "Boolean", "Byte", "Short", "Integer", "Long",
@@ -658,7 +663,8 @@ partial def ARun.hostParse (analyze : Value → ARun Value) (form : Value) : ARu
     | _ =>
         let mname := valueString (symbolField member "name")
         if mname == "alterMeta" || mname == "alterRoot" || mname == "startsWith" ||
-           mname == "substring" || mname == "getResourceAsStream" || mname == "shiftLeft" then
+           mname == "substring" || mname == "getResourceAsStream" || mname == "shiftLeft" ||
+           mname == "addMethod" then
           let rest ← StateT.lift (Clj.nextV (← StateT.lift (Clj.nextV (← StateT.lift (Clj.nextV form)))))
           let args ← StateT.lift (Clj.seqList rest)
           let ae ← args.mapM analyze
@@ -685,7 +691,27 @@ def ARun.getCurrentNS : ARun Value := do
         namespaces := st'.world.namespaces ++ [(st.currentNSName, ns)] } }
       pure ns
 
-/-- Intern a Var with a root in the current namespace. -/
+/-- Namespace lookup over both the namespace object's mapping reference and the compiler's
+authoritative `nsMappings` table. This lets classes and Vars share one visible mapping even
+while the two storage representations are being reconciled. -/
+def ARun.namespaceGetMappingV (ns sym : Value) : ARun Value := do
+  let ref0 := (jget? ns "mappings").getD .nil
+  let cur := (jget? ref0 "value").getD .nil
+  let r ← Clj.getV cur sym
+  if !identicalV r .nil then pure r
+  else
+    let st ← get
+    let n := (namespaceNameOf ns).getD ""
+    match wfind? st.nsMappings n with
+    | some m => Clj.getV m sym
+    | none => pure .nil
+
+def ARun.namespaceFindInternedV (ns sym : Value) : ARun Value := do
+  let r ← ARun.namespaceGetMappingV ns sym
+  match r with
+  | .jobj "clojure.lang.Var" _ => pure r
+  | _ => pure .nil
+
 def ARun.defineVar (symName : String) (root : Value) : ARun Value := do
   let nsV ← ARun.getCurrentNS
   let symV := symbolNew none symName
@@ -702,6 +728,13 @@ def ARun.defineVarIn (nsName symName : String) (root : Value) : ARun Value := do
   let st' ← get
   set { st' with currentNSName := st.currentNSName }
   pure v
+
+def ARun.installHostStubs : ARun Unit := do
+  for n in ["print-sequential", "print-object", "pr-on", "print-ctor", "print-dup",
+            "print-integer", "print-ratio", "print-bigint", "print-bigdec",
+            "print-prefix-map", "print-map"] do
+    let _ ← ARun.defineVar n .nil
+    pure ()
 
 /-- Static state that `RT.init` installs before `core.clj` is loaded. -/
 def ARun.bootstrapRT : ARun Unit := do

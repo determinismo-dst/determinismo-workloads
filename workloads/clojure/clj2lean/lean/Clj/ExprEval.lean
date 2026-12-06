@@ -323,6 +323,10 @@ mutual
         | "java.lang.System", "getProperty", [.str "line.separator"] => pure (.str "\n")
         | "clojure.lang.RT", "baseLoader", [] => pure (.jobj "clojure.lang.DynamicClassLoader" [])
         | _, _, _ => .error (Err.external s!"StaticMethodExpr {cn}/{mn}")
+    | "clojure.lang.Compiler.NewExpr" => do
+        let args ← (asVec (jgetD e "args")).mapM (xEvalExpr · env)
+        let cn := classNameOf (jgetD e "c")
+        pure (.jobj cn [("args", .vec args)])
     | "clojure.lang.Compiler.ImportExpr" => pure .nil
     | "clojure.lang.Compiler.ThrowExpr" => do
         let v ← xEvalExpr (jgetD e "excExpr") env
@@ -486,6 +490,8 @@ mutual
     | "clojure.lang.Compiler.LetExpr" =>
         xEvalTopLet (match jgetD e "isLoop" with | .bool b => b | _ => false)
           (asVec (jgetD e "bindingInits")) (jgetD e "body") env
+    | "clojure.lang.Compiler.NewExpr" =>
+        xEvalTopNew e env
     | "clojure.lang.Compiler.StaticMethodExpr" =>
         xEvalTopStatic e env
     | "clj.lean.HostMethod" =>
@@ -553,6 +559,17 @@ mutual
         | some r => ARun.liftRun r
         | none => .error (Err.external "apply on unmodeled function")
 
+  partial def xEvalTopNew (e : Value) (env : LocalEnv) : ARun Value := do
+    let args ← (asVec (jgetD e "args")).mapM (fun a => xEvalTopEnv a env)
+    let cn := classNameOf (jgetD e "c")
+    if cn == "clojure.lang.MultiFn" then
+      let st ← get
+      let id := st.nextMultiFn
+      set { st with nextMultiFn := id + 1 }
+      pure (.jobj "clojure.lang.MultiFn" [("id", .long id)])
+    else
+      pure (.jobj cn [("args", .vec args)])
+
   /-- Host static methods that touch process state. `RT/load` is a modeled boundary: the
   translated corpus has no filesystem/classpath loader, so record the requested resource and
   return nil rather than silently dropping it. -/
@@ -591,6 +608,18 @@ mutual
     | "applyTo", _, [argseq] => do
         let xs ← StateT.lift (Clj.seqList argseq)
         xEvalTopApply target xs
+    | "addMethod", .jobj "clojure.lang.MultiFn" _, [dispatch, fn] => do
+        let id := match (jget? target "id") with | some (.long n) => n.toNat | _ => 0
+        let st ← get
+        let cur := ((st.multiMethods.find? (fun (i, _) => i == id)).map Prod.snd).getD []
+        let cur' := match cur.findIdx? (fun (d, _) => equiv d dispatch) with
+          | some i => cur.set i (dispatch, fn)
+          | none => cur ++ [(dispatch, fn)]
+        let all := match st.multiMethods.findIdx? (fun (i, _) => i == id) with
+          | some i => st.multiMethods.set i (id, cur')
+          | none => st.multiMethods ++ [(id, cur')]
+        set { st with multiMethods := all }
+        pure target
     | _, _, _ => ARun.liftRun (xEvalExpr e env)
 
   partial def xEvalTopBindArgs (env : LocalEnv) (params vs : List Value) : ARun LocalEnv :=

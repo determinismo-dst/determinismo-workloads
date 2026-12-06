@@ -1957,7 +1957,11 @@ class Multi:
                 if m.get("constructor") or "static" in m["modifiers"]:
                     continue
                 groups.setdefault((ci.name, m["name"]), []).append((n, m))
+        ns_lookup_skip = {("clojure.lang.Namespace", "getMapping"),
+                          ("clojure.lang.Namespace", "findInternedVar")}
         for (cname, mname), ms in groups.items():
+            if (cname, mname) in ns_lookup_skip:
+                continue
             if len(ms) == 1:
                 n, m = ms[0]
                 lines.append(f"  | {lq(cname)}, {lq(mname)} => some ({n} call recv args)")
@@ -1967,6 +1971,10 @@ class Multi:
                 for n, m in ms:
                     lines.append(f"      | {len(m['params'])} => some ({n} call recv args)")
                 lines.append("      | _ => none")
+        lines.append('  | "clojure.lang.Namespace", "getMapping" =>')
+        lines.append('      some (match args with | [sym] => Clj.ARun.namespaceGetMappingV recv sym | _ => ARun.err (.arity "Namespace/getMapping" args.length))')
+        lines.append('  | "clojure.lang.Namespace", "findInternedVar" =>')
+        lines.append('      some (match args with | [sym] => Clj.ARun.namespaceFindInternedV recv sym | _ => ARun.err (.arity "Namespace/findInternedVar" args.length))')
         if self.class_info("clojure.lang.Compiler.ObjExpr") is not None:
             lines.append('  | "clojure.lang.Compiler.NewInstanceExpr", "isDeftype" =>')
             lines.append('      some (do let f ← Clj.jfield recv "fields"; pure (Value.bool (!Clj.identicalV f Value.nil)))')

@@ -26,6 +26,7 @@ structure CState where
   locals : List LocalBinding := []
   nextLocal : Nat := 0
   localFrames : List (List LocalBinding × Nat) := []
+  loadedResources : List String := []
   methodDepth : Nat := 0
   loopDepth : Nat := 0
   method : Value := .nil

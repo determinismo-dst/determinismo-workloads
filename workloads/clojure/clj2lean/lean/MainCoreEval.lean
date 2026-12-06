@@ -96,6 +96,8 @@ def main (args : List String) : IO Unit := do
               | none => reasons := reasons ++ [(msg, 1)]
       i := i + 1
     IO.println s!"core-eval: analyzed {analyzed}/{selected.length}, evaluated {evaluated}/{selected.length}, failed {fail} (of {forms.length}, start {start})"
+    if !st.loadedResources.isEmpty then
+      IO.println s!"core-eval: host load boundary {st.loadedResources}"
     for msg in failures do
       IO.println ("  first: " ++ msg)
     let top := reasons.mergeSort (fun a b => a.2 > b.2)

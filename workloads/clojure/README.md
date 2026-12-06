@@ -45,8 +45,9 @@ translated code and the same cases on real Clojure and compares them.
 - The 735 ordinary macroexpanded `clojure.core` forms now run through analysis and evaluation in
   sequence with threaded Var/Namespace state: 735/735 analyze and 693/735 analyze+evaluate
   end-to-end in the gate (`tests/core_expand_diff.py`). The remaining 42 are explicit evaluator
-  feature gaps (host `load`/`require`/classpath handling, `TryExpr`, MultiFn `addMethod`,
-  `QualifiedMethodExpr`, and a few apply/arity cases). Building this probe exposed
+  feature gaps (host `load`/`require`/classpath handling and chunked-seq host methods,
+  MultiFn `addMethod`, `QualifiedMethodExpr`, and a few apply/arity cases; `TryExpr`/`throw`
+  and an explicit `RT/load` boundary are now modeled). Building this probe exposed
   structural Var equality recursively comparing Var roots; Vars now compare by namespace/symbol
   identity, matching Clojure.
 - The runtime model was corrected to real JVM behavior, not documented divergences: strings are

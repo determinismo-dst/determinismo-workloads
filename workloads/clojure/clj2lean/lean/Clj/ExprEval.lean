@@ -78,6 +78,12 @@ def classParents (c : String) : List String :=
       ["clojure.lang.IFn", "clojure.lang.Named", "java.lang.Object"]
   | "clojure.lang.Symbol" =>
       ["clojure.lang.Named", "java.lang.Object"]
+  | "clojure.lang.ExceptionInfo" =>
+      ["java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable", "java.lang.Object"]
+  | "java.lang.RuntimeException" =>
+      ["java.lang.Exception", "java.lang.Throwable", "java.lang.Object"]
+  | "java.lang.Exception" =>
+      ["java.lang.Throwable", "java.lang.Object"]
   | "clojure.lang.AFunction" =>
       ["clojure.lang.IFn", "java.lang.Object"]
   | "clj.lean.FnExprClosure" =>
@@ -113,6 +119,11 @@ def selectMethod (methods : List Value) (argc : Nat) : Option Value :=
   | none => methods.find? (fun m => methodVariadic m && argc >= methodArity m)
 
 mutual
+  partial def xEvalHostTarget (t : Value) (env : LocalEnv) : Run Value :=
+    match t with
+    | .sym s => pure (.jobj "java.lang.Class" [("name", .str s)])
+    | _ => xEvalExpr t env
+
   partial def xEvalExpr (e : Value) (env : LocalEnv) : Run Value := do
     let cls := match e with | .jobj c _ => c | _ => ""
     match cls with
@@ -138,7 +149,7 @@ mutual
         if truthy t then xEvalExpr (jgetD e "thenExpr") env
         else xEvalExpr (jgetD e "elseExpr") env
     | "clj.lean.HostMethod" => do
-        let target ← xEvalExpr (jgetD e "target") env
+        let target ← xEvalHostTarget (jgetD e "target") env
         let member := valueString (symbolField (jgetD e "member") "name")
         let args ← (asVec (jgetD e "args")).mapM (xEvalExpr · env)
         match member, target, args with
@@ -158,7 +169,7 @@ mutual
             pure (.bool (instanceOfV cname x))
         | _, _, _ => .error (Err.external s!"HostMethod {member}")
     | "clj.lean.HostMember" => do
-        let target ← xEvalExpr (jgetD e "target") env
+        let target ← xEvalHostTarget (jgetD e "target") env
         let member := valueString (symbolField (jgetD e "member") "name")
         match member, target with
         | "hasRoot", .jobj "clojure.lang.Var" _ =>
@@ -181,6 +192,36 @@ mutual
         | "clojure.lang.RT", "baseLoader", [] => pure (.jobj "clojure.lang.DynamicClassLoader" [])
         | _, _, _ => .error (Err.external s!"StaticMethodExpr {cn}/{mn}")
     | "clojure.lang.Compiler.ImportExpr" => pure .nil
+    | "clojure.lang.Compiler.ThrowExpr" => do
+        let v ← xEvalExpr (jgetD e "excExpr") env
+        .error (.thrown v)
+    | "clojure.lang.Compiler.TryExpr" =>
+        let catches := asVec (jgetD e "catchExprs")
+        let fin := jgetD e "finallyExpr"
+        let handled : Run Value :=
+          match xEvalExpr (jgetD e "tryExpr") env with
+          | .ok v => .ok v
+          | .error (.thrown tv) =>
+              let rec findCatch : List Value → Option (Nat × Value)
+                | [] => none
+                | cc :: rest =>
+                    if instanceOfV (classNameOf (jgetD cc "c")) tv then
+                      some (asIdx (jgetD (jgetD cc "lb") "idx"), jgetD cc "handler")
+                    else findCatch rest
+              match findCatch catches with
+              | some (idx, h) => xEvalExpr h (lxExtend env idx tv)
+              | none => .error (.thrown tv)
+          | .error err => .error err
+        match fin with
+        | .nil => handled
+        | f =>
+            match handled with
+            | .ok v => do
+                let _ ← xEvalExpr f env
+                pure v
+            | .error err => do
+                let _ ← xEvalExpr f env
+                .error err
     | "clojure.lang.Compiler.MapExpr" => do
         let kvs ← (asVec (jgetD e "keyvals")).mapM (xEvalExpr · env)
         let rec pairs : List Value → Run (List (Value × Value))
@@ -204,7 +245,7 @@ mutual
         xApplyExpr f argv
     | "clojure.lang.Compiler.FnExpr" =>
         pure (.jobj "clj.lean.FnExprClosure" [("expr", e), ("env", lxEnvToValue env)])
-    | _ => .error (.external s!"xEvalExpr: {cls}")
+    | _ => .error (Err.external s!"xEvalExpr: {cls} :: {((repr e).pretty.take 120).toString}")
 
   partial def xEvalBody (xs : List Value) (env : LocalEnv) : Run Value :=
     match xs with
@@ -311,6 +352,8 @@ mutual
     | "clojure.lang.Compiler.LetExpr" =>
         xEvalTopLet (match jgetD e "isLoop" with | .bool b => b | _ => false)
           (asVec (jgetD e "bindingInits")) (jgetD e "body") env
+    | "clojure.lang.Compiler.StaticMethodExpr" =>
+        xEvalTopStatic e env
     | "clj.lean.HostMethod" =>
         xEvalTopHostMethod e env
     | "clojure.lang.Compiler.InvokeExpr" =>
@@ -370,9 +413,25 @@ mutual
         | some r => ARun.liftRun r
         | none => .error (Err.external "apply on unmodeled function")
 
+  /-- Host static methods that touch process state. `RT/load` is a modeled boundary: the
+  translated corpus has no filesystem/classpath loader, so record the requested resource and
+  return nil rather than silently dropping it. -/
+  partial def xEvalTopStatic (e : Value) (env : LocalEnv) : ARun Value := do
+    let args ← (asVec (jgetD e "args")).mapM (fun a => xEvalTopEnv a env)
+    let cn := classNameOf (jgetD e "c")
+    let mn := valueString (jgetD e "methodName")
+    match cn, mn, args with
+    | "clojure.lang.RT", "load", [Value.str path] => do
+        let st ← get
+        set { st with loadedResources := st.loadedResources ++ [path] }
+        pure .nil
+    | _, _, _ => ARun.liftRun (xEvalExpr e env)
+
   /-- Host methods that mutate Var state. Pure host methods fall back to `xEvalExpr`. -/
   partial def xEvalTopHostMethod (e : Value) (env : LocalEnv) : ARun Value := do
-    let target ← xEvalTopEnv (jgetD e "target") env
+    let target ← match jgetD e "target" with
+      | .sym s => pure (.jobj "java.lang.Class" [("name", .str s)])
+      | t => xEvalTopEnv t env
     let member := valueString (symbolField (jgetD e "member") "name")
     let args ← (asVec (jgetD e "args")).mapM (fun a => xEvalTopEnv a env)
     match member, target, args with

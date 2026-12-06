@@ -89,8 +89,11 @@ proof modules.
 - fixing this slice exposed two analyzer-state bugs: `pushBindingsV` overwrote a just-installed
   `LOCAL_ENV` with the stale pre-push state, and `NewInstanceExpr.isDeftype` was not modeled, so
   deftype fields were never installed. Both are fixed;
-- the 42 remaining gaps are host/namespace loading (`load`/`require`/resource streams),
-  `TryExpr`, MultiFn `addMethod`, `QualifiedMethodExpr`, and a few apply/arity cases;
+- `TryExpr`/`throw` are modeled with typed catch selection and finally execution; `RT/load`
+  records an explicit host-load boundary (the translated corpus has no classpath loader);
+- the 42 remaining gaps are host/namespace loading (`load`/`require`/resource streams and
+  chunked-seq host methods), MultiFn `addMethod`, `QualifiedMethodExpr`, and a few apply/arity
+  cases;
 - this probe exposed a model bug: structural `Var` equality descended into Var roots and
   diverged once a root held an analyzed `FnExpr`. Vars now compare by their namespace/symbol
   identity key, matching Clojure's reference equality, which unblocked the evaluation run.

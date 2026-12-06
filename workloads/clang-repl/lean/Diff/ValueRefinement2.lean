@@ -46,4 +46,6 @@ namespace Diff
 #print axioms eval_memcmp_ext_direct_record
 #print axioms eval_memcmp_first_diff_record
 #print axioms getD_singleton_val
+#print axioms list_getD_singleton
+#print axioms eval_isAlive_inner
 end Diff

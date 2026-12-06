@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **914 axiom checks** (118 cases, 64 distinct case theorems, 149 general laws).
+Current total: **916 axiom checks** (118 cases, 64 distinct case theorems, 151 general laws).
 
 ## Driver and session
 
@@ -82,7 +82,8 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
 - scope/wrapper building blocks `eval_setCells_scopes`, `eval_store_int4_scopes`,
   `eval_free_ptr_zero_scopes`, `eval_body_ok`, `eval_scope_ok`;
 - `run_isAlive_64`, `run_getPayload2_63`, `run_ext_63` fuel-step equations;
-- `getD_singleton_val` — the generated `[.ptr b off][0]?.getD .undef` argument;
+- `getD_singleton_val`, `list_getD_singleton` — the generated pointer argument;
+- `eval_isAlive_inner` — the memcmp/valEq inner body of generated `IsAlive`;
 - `eval_gl14_cached_record`, `eval_memcmp_ext_direct_record`, `eval_memcmp_first_diff_record` —
   the exact-record-literal forms used by `eval_isAlive`;
 - `eval_memcmp_ext`, `eval_memcmp_ext_direct`, `eval_memcmp_ext_scope`, `world_scopes2`,

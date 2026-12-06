@@ -402,6 +402,8 @@ theorem gen_refines_cases :
 #print axioms eval_memcmp_ext_scope
 #print axioms eval_getPayload2_body
 #print axioms getD_singleton_val
+#print axioms list_getD_singleton
+#print axioms eval_isAlive_inner
 #print axioms run_isAlive_64
 #print axioms run_getPayload2_63
 #print axioms eval_gl14_cached

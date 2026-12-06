@@ -1649,6 +1649,10 @@ then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(i
   reduction of the full term exceeds Lean's recursion budget, so
   `Diff.reduced_define_does_not_relink` remains as the kernel-checked reduced ORC cross-check
   (`reduced/OrcDefine.cpp`, `GenReduced`).
+  The actual release `Core.cpp` `defineImpl` body is also translated without header-follow
+  (`GenJITCore`, 214 functions, containers external); `Diff.core_define_does_not_relink` proves
+  it completes with `(completed=true, linked=false)` using `native_decide`, because the
+  external-name string dispatch is not kernel-reducible.
   The JITLink one-shot fixup is a second reduced, mechanically translated model
   (`reduced/JITLinkOneShot.cpp`, `GenReduced`): `Diff.jitlink_link_once` (kernel-checked) writes
   the call slot at 0x1000 and marks the graph linked; `Diff.jitlink_link_again` (kernel)

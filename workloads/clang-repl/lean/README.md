@@ -44,7 +44,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 715 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 716 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -87,6 +87,10 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
 - `gen_cleanup_function_erases` / `gen_cleanup_prior_keeps`: the generated `CleanUpPTU` all-current
   branch erases the lookup key through `KeysToErase`/`DenseMap::erase`, while a prior-PTU entry
   keeps it (C97); the hand `FunctionRedefLoss` model was removed;
+- `core_define_does_not_relink`: the actual release `Core.cpp` `defineImpl` body (`GenJITCore`,
+  214 functions with the DenseMap/vector/Error methods external) completes without a
+  link/materialization call; proved with `native_decide` because the external-name string
+  dispatch is not kernel-reducible;
 - `gen_c98_full_no_rebind`: the full generated `JITDylib::defineImpl` (GenJIT) does not reach a
   link/materialization call for a later strong definition, and the generated JITLink one-shot
   model fixes the call slot at its first target, refuses a second link, and lets a later

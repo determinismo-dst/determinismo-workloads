@@ -1,6 +1,7 @@
 import Diff.Print
 import Diff.Overload
 import Diff.Orc
+import Diff.JitCore
 import Diff.JitLink
 import Diff.JitFull
 import Diff.ReducedOrc
@@ -764,3 +765,4 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.jitlink_one_shot_does_not_rebind
 #print axioms Diff.gen_c98_full_no_rebind
 #print axioms Diff.gen_c98_reduced_kernel
+#print axioms Diff.core_define_does_not_relink

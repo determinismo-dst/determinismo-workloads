@@ -751,7 +751,10 @@ def InvokeExpr__init_ (call : Value → String → List Value → ARun Value) (t
                                       Clj.getV a0 a1)
                                     do
                                       let this ← (do
-                                        let v ← (pure Value.nil)
+                                        let v ← (do
+                                          let a0 ← (pure pon)
+                                          let a1 ← (pure (Value.bool false))
+                                          Clj.ARun.maybeClassV a0 a1)
                                         Clj.jset this "protocolOn" v)
                                       do
                                         let condv17 ← (do
@@ -3037,7 +3040,12 @@ mutual
                                                 let condb572 ← Clj.asBool condv571
                                                 if condb572 then
                                                   do
-                                                    let c ← (pure Value.nil)
+                                                    let c ← (do
+                                                      let a0 ← (do
+                                                        let a0 ← (pure f)
+                                                        Clj.secondV a0)
+                                                      let a1 ← (pure (Value.bool false))
+                                                      Clj.ARun.maybeClassV a0 a1)
                                                     do
                                                       let condv579 ← (do
                                                         let a0 ← (pure c)
@@ -14110,7 +14118,14 @@ mutual
                               pure ()
                         else
                           do
-                            let bindingClass ← (pure Value.nil)
+                            let bindingClass ← (do
+                              let a0 ← (do
+                                let o ← (do
+                                  let o ← (pure bi)
+                                  Clj.jfield o "binding")
+                                Clj.jfield o "tag")
+                              let a1 ← (pure (Value.bool true))
+                              Clj.ARun.maybeClassV a0 a1)
                             do
                               let condv10767 ← (do
                                 let x ← (pure (Value.bool false))
@@ -15508,6 +15523,7 @@ mutual
                                                       | .sym "recur" => RecurExprParser_new call []
                                                       | .sym "set-macro!" => pure (.jobj "clj.lean.SetMacroExprParser" [])
                                                       | .sym "." => pure (.jobj "clj.lean.HostExprParser" [])
+                                                      | .sym "new" => pure (.jobj "clj.lean.HostExprParser" [])
                                                       | .sym "do" => BodyExprParser_new call []
                                                       | .sym "let*" => LetExprParser_new call []
                                                       | .sym "loop*" => LetExprParser_new call []
@@ -15560,6 +15576,7 @@ mutual
                                                 | .sym "recur" => RecurExprParser_new call []
                                                 | .sym "set-macro!" => pure (.jobj "clj.lean.SetMacroExprParser" [])
                                                 | .sym "." => pure (.jobj "clj.lean.HostExprParser" [])
+                                                | .sym "new" => pure (.jobj "clj.lean.HostExprParser" [])
                                                 | .sym "do" => BodyExprParser_new call []
                                                 | .sym "let*" => LetExprParser_new call []
                                                 | .sym "loop*" => LetExprParser_new call []
@@ -15617,7 +15634,7 @@ mutual
                 do
                   let ac ← (do
                     let a0 ← (pure sym)
-                    Clj.externalV "unmodeled static: clojure.lang.Compiler.HostExpr/maybeArrayClass")
+                    Clj.ARun.maybeArrayClassV a0)
                   do
                     let condv11146 ← (do
                       let a0 ← (pure ac)
@@ -16414,7 +16431,10 @@ mutual
                                               Clj.secondV a0))
                                             do
                                               let condv11240 ← (do
-                                                let a0 ← (pure Value.nil)
+                                                let a0 ← (do
+                                                  let a0 ← (pure target)
+                                                  let a1 ← (pure (Value.bool false))
+                                                  Clj.ARun.maybeClassV a0 a1)
                                                 let a1 ← (pure Value.nil)
                                                 pure (Value.bool ((!Clj.identicalV a0 a1))))
                                               let condb11241 ← Clj.asBool condv11240
@@ -16640,7 +16660,10 @@ mutual
                       pure (Clj.symbolField r "ns"))
                     pure (Value.jobj "clojure.lang.Symbol" [("ns", Value.nil), ("name", a0)]))
                   do
-                    let c ← (pure Value.nil)
+                    let c ← (do
+                      let a0 ← (pure nsSym)
+                      let a1 ← (pure (Value.bool false))
+                      Clj.ARun.maybeClassV a0 a1)
                     do
                       let condv11270 ← (do
                         let a0 ← (pure c)

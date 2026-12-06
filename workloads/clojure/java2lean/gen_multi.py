@@ -608,7 +608,11 @@ class Multi:
             pairs = [f"({names[i]}, {names[i+1]})" for i in range(0, len(names) - 1, 2)]
             return do_block(binds + [f"pure (Value.mapv [{', '.join(pairs)}])"])
         if owner == "clojure.lang.Compiler.HostExpr" and name == "maybeClass":
-            return "pure Value.nil"
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"Clj.ARun.maybeClassV {names[0]} {names[1]}"])
+        if owner == "clojure.lang.Compiler.HostExpr" and name == "maybeArrayClass":
+            binds, names = self.bind_args(args, env, ci)
+            return do_block(binds + [f"Clj.ARun.maybeArrayClassV {names[0]}"])
         if owner == "clojure.lang.Compiler.FISupport" and name == "maybeEmitFIAdapter":
             return "pure (Value.bool false)"
         if owner == "java.lang.Math" and name in ("min", "max"):
@@ -778,6 +782,7 @@ class Multi:
                     '  | .sym "recur" => RecurExprParser_new call []',
                     '  | .sym "set-macro!" => pure (.jobj "clj.lean.SetMacroExprParser" [])',
                     '  | .sym "." => pure (.jobj "clj.lean.HostExprParser" [])',
+                    '  | .sym "new" => pure (.jobj "clj.lean.HostExprParser" [])',
                     '  | .sym "do" => BodyExprParser_new call []',
                     '  | .sym "let*" => LetExprParser_new call []',
                     '  | .sym "loop*" => LetExprParser_new call []',
@@ -1937,6 +1942,8 @@ class Multi:
                  '    let e ← analyze f',
                  '    Clj.ARun.liftRun (Clj.evalAnalyzed e))',
                  '  row "class-resolve" (bindV (formOf "java.lang.String") (fun f => bindV (analyze f) (fun e => Clj.ARun.liftRun (Clj.evalAnalyzed e))))',
+                 '  row "new-class" (bindV (formOf "(new java.lang.String \\\"hi\\\")") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "array-class" (bindV (formOf "String/1") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "macroexpanded-defmacro" (do',
                  '    let f ← formOf "(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn)) (var core-macro-fn))"',
                  '    let e ← analyze f',

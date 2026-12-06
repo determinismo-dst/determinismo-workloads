@@ -23,7 +23,11 @@ def main (args : List String) : IO Unit := do
       match StateT.run Clj.ARun.getCurrentNS ({ currentNSName := "clojure.core" } : CState) with
       | .ok (_, s) => s
       | .error _ => { currentNSName := "clojure.core" }
-    let mut st : CState := stInit
+    let stImported : CState :=
+      match StateT.run Clj.ARun.importJavaLang stInit with
+      | .ok (_, s) => s
+      | .error _ => stInit
+    let mut st : CState := stImported
     let mut ok := 0
     let mut fail := 0
     let mut failures : List String := []

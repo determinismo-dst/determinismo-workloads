@@ -371,19 +371,67 @@ def isClassSymbol (v : Value) : Bool :=
     | _ => ""
   s.contains '.' || (match s.toList with | c :: _ => c.isUpper | _ => false)
 
-partial def ARun.hostParse (analyze : Value → ARun Value) (form : Value) : ARun Value := do
-  let target ← StateT.lift (Clj.secondV form)
-  let member ← StateT.lift (Clj.thirdV form)
-  let staticT := isClassSymbol target
-  let targetExpr ← if staticT then pure target else analyze target
-  match member with
-  | .lst (m :: args) =>
-      let ae ← args.mapM analyze
-      pure (.jobj "clj.lean.HostMethod"
-        [("target", targetExpr), ("static", .bool staticT), ("member", m), ("args", .vec ae)])
+/-- `HostExpr.maybeClass`: class values, strings when allowed, and class-like symbols. -/
+def ARun.maybeClassV (form strOk : Value) : ARun Value := do
+  match form with
+  | .jobj "java.lang.Class" _ => pure form
+  | .str s => pure (if truthy strOk then .jobj "java.lang.Class" [("name", .str s)] else .nil)
   | _ =>
-      pure (.jobj "clj.lean.HostMember"
-        [("target", targetExpr), ("static", .bool staticT), ("member", member)])
+      let name := valueString (symbolField form "name")
+      if name.contains '.' || name.startsWith "[" || (match name.toList with | c :: _ => c.isUpper | _ => false) then
+        pure (.jobj "java.lang.Class" [("name", .str name)])
+      else pure .nil
+
+/-- `HostExpr.maybeArrayClass`: symbols such as `String/1` denote array classes. -/
+def ARun.maybeArrayClassV (sym : Value) : ARun Value := do
+  let ns := symbolField sym "ns"
+  let nm := symbolField sym "name"
+  match ns, nm with
+  | .str n, .str d =>
+      if d.length == 1 && d >= "1" && d <= "9" then
+        pure (.jobj "java.lang.Class" [("name", .str ("[" ++ n))])
+      else pure .nil
+  | _, _ => pure .nil
+
+/-- Model `Namespace.importClass`: add the simple class name to the current namespace mappings. -/
+def ARun.importClass (simpleName fullName : String) : ARun Unit := do
+  let st ← get
+  let map := (wfind? st.nsMappings st.currentNSName).getD (.mapv [])
+  let cls := Value.jobj "java.lang.Class" [("name", .str fullName)]
+  let map' ← Clj.assocV map (symbolNew none simpleName) cls
+  set { st with nsMappings := wassoc st.nsMappings st.currentNSName map' }
+
+/-- The classes imported by `clojure.core`'s `ns` bootstrap. -/
+def ARun.importJavaLang : ARun Unit := do
+  let names := ["Object", "String", "Character", "Boolean", "Byte", "Short", "Integer", "Long",
+                "Float", "Double", "Number", "Math", "System", "Class", "Throwable", "Exception",
+                "RuntimeException", "Iterable", "Comparable", "CharSequence", "StringBuilder",
+                "Thread", "Void", "Package", "Cloneable", "AutoCloseable"]
+  for n in names do
+    ARun.importClass n ("java.lang." ++ n)
+
+partial def ARun.hostParse (analyze : Value → ARun Value) (form : Value) : ARun Value := do
+  let op ← StateT.lift (Clj.firstV form)
+  if identicalV op (.sym "new") then
+    let cls ← StateT.lift (Clj.secondV form)
+    let rest ← StateT.lift (Clj.nextV (← StateT.lift (Clj.nextV form)))
+    let args ← StateT.lift (Clj.seqList rest)
+    let ae ← args.mapM analyze
+    pure (.jobj "clojure.lang.Compiler.NewExpr"
+      [("c", cls), ("args", .vec ae), ("line", .long 0), ("column", .long 0)])
+  else
+    let target ← StateT.lift (Clj.secondV form)
+    let member ← StateT.lift (Clj.thirdV form)
+    let staticT := isClassSymbol target
+    let targetExpr ← if staticT then pure target else analyze target
+    match member with
+    | .lst (m :: args) =>
+        let ae ← args.mapM analyze
+        pure (.jobj "clj.lean.HostMethod"
+          [("target", targetExpr), ("static", .bool staticT), ("member", m), ("args", .vec ae)])
+    | _ =>
+        pure (.jobj "clj.lean.HostMember"
+          [("target", targetExpr), ("static", .bool staticT), ("member", member)])
 
 def ARun.findNamespace (sym : Value) : ARun Value := do
   let st ← get

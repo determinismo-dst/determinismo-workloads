@@ -92,6 +92,12 @@ theorem classNameV_class :
 theorem withValueContext_ok (label : String) (v x : Value) (st : CState) :
     ARun.withValueContext label v (pure x) st = .ok (x, st) := by rfl
 
+theorem maybeArrayClassV_String :
+    ARun.run (ARun.maybeArrayClassV
+      (.jobj "clojure.lang.Symbol" [("ns", .str "String"), ("name", .str "1")])) =
+      .ok (.jobj "java.lang.Class" [("name", .str "[String")]) := by rfl
+
+#print axioms maybeArrayClassV_String
 #print axioms isPosDigitV_one
 #print axioms isPosDigitV_zero
 #print axioms classNameV_class

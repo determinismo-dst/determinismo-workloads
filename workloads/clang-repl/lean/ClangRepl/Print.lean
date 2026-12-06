@@ -57,6 +57,10 @@ inductive PV where
   | fp16
   /-- A scalar `_Float16`/`__bf16`; it is not printed at all in this release. -/
   | half
+  /-- A scalar `char8_t` (builtin kind 457, C++20); the switch has no case for it. -/
+  | char8
+  /-- A `char8_t` array: the array path prints the unknown-builtin error for each element. -/
+  | char8Array (elems : List Char)
   /-- A `char` array, all its elements. -/
   | charArray (elems : List Char)
   /-- A scalar `_BitInt(N)`: it is a builtin integer, but the printer falls through to the
@@ -144,6 +148,10 @@ def dataToString : PV → Printed
   | .int128 => .crash
   | .fp16 => .crash
   | .half => .silent
+  | .char8 => .crash
+  | .char8Array es =>
+    .text ("{ " ++ ", ".intercalate
+      (es.map (fun _ => "{ error: unknown builtin type '457 '}")) ++ " }")
   | .charPtr p => charPtrToString p
   | .charArray es =>
     -- 194-199: a `char` array whose last element is '\0' is printed as the C string at its start.
@@ -275,6 +283,20 @@ theorem atomic_prints_address (a : Nat) :
 theorem print_atomic (a : Nat) :
     print "_Atomic(int)" (.atomic a) =
       .text ("(_Atomic(int)) @0x" ++ String.ofList (Nat.toDigits 16 a) ++ "\n") := rfl
+
+/-- **A scalar `char8_t` aborts the REPL** (C37): kind 457 is absent from the
+`SetValueNoAlloc` switch, like the wide-character kinds in C15. -/
+theorem print_char8_crash : print "char8_t" .char8 = .crash := by
+  decide
+
+set_option maxRecDepth 10000
+
+/-- **A `char8_t` array prints `unknown builtin type '457 '` per element** (C37); the array
+path reports the missing kind instead of crashing. -/
+theorem print_char8_array :
+    print "char8_t[3]" (.char8Array ['A', 'B', '\x00']) =
+      .text "(char8_t[3]) { { error: unknown builtin type '457 '}, { error: unknown builtin type '457 '}, { error: unknown builtin type '457 '} }\n" := by
+  decide
 
 end ClangRepl.Print
 

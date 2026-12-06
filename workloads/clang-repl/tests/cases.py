@@ -488,6 +488,21 @@ CASES = [
         "expected": "`id(7)` is folded; no runtime symbol, and it prints `(int) 7`",
     },
     {
+        "name": "char8-print-crashes",
+        "theorem": "ClangRepl.Print.print_char8_crash",
+        "doc": "With `-std=c++20`, `char8_t` is builtin kind 457 and has no case in "
+               "`__clang_Interpreter_SetValueNoAlloc`: a scalar `char8_t` value line aborts the "
+               "REPL (SIGTRAP), while a `char8_t` array prints `{ error: unknown builtin type "
+               "'457 '}` for each element. `(int)c` is 65 and `c + 1` is 66, so the value is "
+               "correct; this is a separate kind from C15's wchar_t/char16_t/char32_t.",
+        "args": ["-Xcc", "-std=c++20"],
+        "lines": ["char8_t c = 65;", "c", "1"],
+        "control": ["char8_t c = 65;", "(int)c", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(char8_t)" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 65" in out and "(int) 1" in out,
+        "expected": "a `(char8_t)` value line (no abort)",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

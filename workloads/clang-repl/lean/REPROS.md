@@ -390,6 +390,25 @@ Seen: `error: ifunc must point to a defined function` with the note that the nam
 diagnostic and exits with a compiler error (no crash). Control: `extern "C"` on all three
 functions → `f()` prints `(int) 7`, then `(int) 1`. The mangled-name C++ form also works.
 
+- [ ] **C37: `char8_t` scalar values abort the REPL; arrays print unknown-builtin errors**
+  With C++20, `char8_t` is builtin kind 457 and has no case in
+  `__clang_Interpreter_SetValueNoAlloc`. A scalar value line aborts with SIGTRAP; an array
+  takes the array path and prints `{ error: unknown builtin type '457 '}` per element.
+  `(int)c` is 65 and `c + 1` is 66, so the value itself is correct. C15 covers
+  `wchar_t`/`char16_t`/`char32_t`; `char8_t` is a separate kind.
+
+```
+char8_t c = 65;
+c
+1
+```
+
+Seen: SIGTRAP (exit -5, no output). Expected: a `(char8_t)` value line, then `(int) 1`.
+Control: `(int)c` → `(int) 65`, then `(int) 1`. A `char8_t a[3] = {65,66,0}; a` prints
+`(char8_t[3]) { { error: unknown builtin type '457 '}, { error: unknown builtin type '457 '},
+{ error: unknown builtin type '457 '} }`; `u8"hi"` prints the same with a `const char8_t[3]`
+label.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

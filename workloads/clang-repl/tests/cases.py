@@ -1757,7 +1757,10 @@ CASES = [
                "(`OrcIncrementalExecutor.cpp:60-66`) adds each PTU to the main JITDylib; ORC's "
                "lazy call stubs are patched on first use, and a later strong definition does "
                "not update an already-patched stub. This is the symbol-interposition "
-               "counterpart of C55's eager global initializer.",
+               "counterpart of C55's eager global initializer. The generated `addModule` body "
+               "is checked by `Diff.gen_addModule_creates_main_rt` (it creates the resource "
+               "tracker on `getMainJITDylib()`); the lazy stub patch is the external ORC/JITLink "
+               "boundary.",
         "args": STDCXX_ARGS,
         "lines": ["#include <cstdio>", "#include <cstdlib>", "#include <new>",
                   "void* alloc(){ return new int(5); }", "alloc()",

@@ -19,3 +19,4 @@ import ClangRepl.TargetClones
 import ClangRepl.MemberLambdaMangle
 import ClangRepl.TemporaryLifetime
 import ClangRepl.TemporaryDtor
+import ClangRepl.StdVectorTemp

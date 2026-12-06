@@ -5,6 +5,13 @@ Each case pipes its lines to `clang-repl` (as clang/test/Interpreter's own tests
 fails; its control, beside it, must pass.
 """
 
+import subprocess as _sp
+
+_SDK = _sp.run(["xcrun", "--show-sdk-path"], capture_output=True, text=True).stdout.strip()
+_CXXINC = _SDK + "/usr/include/c++/v1" if _SDK else ""
+STDCXX_ARGS = (["-Xcc", "-std=c++20", "-Xcc", "-isysroot", "-Xcc", _SDK,
+                "-Xcc", "-I" + _CXXINC] if _SDK else ["-Xcc", "-std=c++20"])
+
 PRINTF = 'extern "C" int printf(const char *, ...);'
 
 CASES = [
@@ -614,6 +621,25 @@ CASES = [
                     and "(int) 1" in out,
         "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
         "expected": "`(int) 1`",
+    },
+    {
+        "name": "temp-vector-missing-helpers",
+        "theorem": "ClangRepl.StdVectorTemp.temp_vector_missing",
+        "doc": "A top-level temporary `std::vector` emits construction/destruction calls but not "
+               "the inline libc++ template helpers they use (`__unwrap_range_impl`, "
+               "`__to_address`, `__unwrap_iter_impl`, `__advance`, ...), so materialization "
+               "fails with Symbols not found. A named vector and the same temporary inside a "
+               "function body work; `std::vector<S>` with a user destructor fails the same way. "
+               "Native clang++/libc++ runs the control. This is the libc++-template counterpart "
+               "of C43.",
+        "args": STDCXX_ARGS,
+        "lines": ["#include <vector>", "std::vector<int>{1,2,3}.size()", "1"],
+        "control": ["#include <vector>", "std::vector<int> v{1,2,3};", "v.size()", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "Symbols not found" not in err
+                    and "(unsigned long) 3" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(unsigned long) 3" in out
+                    and "(int) 1" in out,
+        "expected": "`(unsigned long) 3`",
     },
     {
         "name": "bitint-print-address",

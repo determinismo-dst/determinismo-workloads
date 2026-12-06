@@ -522,6 +522,24 @@ Seen: `JIT session error: Symbols not found: [ __ZN1SD1Ev ]`, no `(int) 1`, exit
 same expression, exit 0. `S{}.get()` with an inline `get` additionally misses
 `__ZN1S3getEv`.
 
+- [ ] **C44: a temporary `std::vector` misses libc++ inline helpers at top level**
+  A top-level temporary vector emits its construction/destruction calls but not the inline
+  libc++ template helpers they use, so the JIT reports `Symbols not found` for
+  `__unwrap_range_impl`, `__to_address`, `__unwrap_iter_impl`, `__advance`, and friends. A
+  named vector and the same temporary inside a real function body work; `std::vector<S>` with a
+  user destructor fails the same way. This is the libc++-template counterpart of C43.
+
+```
+#include <vector>
+std::vector<int>{1,2,3}.size()
+1
+```
+
+Seen: `JIT session error: Symbols not found: [ __unwrap_range_impl... ]`, no
+`(unsigned long) 3`, exit 0. Expected: `(unsigned long) 3`, then `(int) 1`. Control:
+`std::vector<int> v{1,2,3}; v.size()` → `(unsigned long) 3`, `(int) 1`; a function-body
+temporary also works. Native clang++/libc++ runs the same expression.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

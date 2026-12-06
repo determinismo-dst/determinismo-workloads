@@ -347,3 +347,8 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.TemporaryDtor.defaulted_ok
 #print axioms ClangRepl.TemporaryDtor.function_body_ok
 #print axioms ClangRepl.TemporaryDtor.call_line_action
+#print axioms ClangRepl.StdVectorTemp.temp_vector_missing
+#print axioms ClangRepl.StdVectorTemp.named_vector_ok
+#print axioms ClangRepl.StdVectorTemp.function_body_ok
+#print axioms ClangRepl.StdVectorTemp.temp_differs_from_named
+#print axioms ClangRepl.StdVectorTemp.call_line_action

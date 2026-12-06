@@ -24,7 +24,7 @@ proof modules.
 - `FnMethod.parse`, `FnMethod.emit`, `FnMethod.doEmit`, `FnMethod` getters;
 - `ObjExpr.compile`, `ObjExpr.ctorTypes`, class/field/method recording, and method-body
   assembly;
-- 98/98 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
+- 100/100 analyzer/emit cases against the JVM, including `DefExpr.Parser`, `TheVarExpr.Parser`,
   generated `Compiler.lookupVar`/`namespaceFor`/`registerVar`, generated
   `Namespace.getMapping`/`findInternedVar`, and the compiled class's
   class/field/method visit sequence read back with ASM `ClassReader`. The old hand
@@ -43,14 +43,15 @@ proof modules.
   (var core-macro-fn))` followed by `(core-macro-fn 1)` expands to `42`, matching the JVM;
 - the Lean reader accepts the whole serialized corpus (`core-reader: read 736 forms`),
   including namespaced maps (`#:ns{...}`) and delimiter character literals (`\,`);
-- a sequential-analysis probe (`core-analyze`) currently analyzes 650/736 expanded core forms
+- a sequential-analysis probe (`core-analyze`) currently analyzes 706/736 expanded core forms
   with only `CState` and the translated analyzer; the remaining forms stop at unmodeled host
   interop/static class/symbol fields, the `.` host form, `new`, array-class resolution and
   java.lang imports. `Compiler.VarExpr`, `RT.classForName`, `HostExpr.maybeClass`/
   `maybeArrayClass`, a host `new` slice, and a `QualifiedMethodExpr`/`StaticMethodExpr` host
-  slice for qualified static calls are now translated/modeled; the probe reaches 650/736.
-  Remaining blockers include `set!`, `reify*`, `long`/`filter` defs skipped by those failures,
-  and unresolved `(var ...)` forms;
+  slice for qualified static calls are now translated/modeled; `set!`, `import*`, and a
+  pre-declaration pass for top-level defs are in place; the probe reaches 706/736.
+  Remaining blockers are the `aset-*`/`def-aset` macro expansions and the
+  `reify*`/`deftype*`/`case*` special forms plus `clojure.java.io` aliases;
   constant symbol/keyword static field initializers are now folded mechanically, and throw
   diagnostics name the failing call rather than only its line. This is a coverage probe, not a claim that core.clj is compiling yet.
 
@@ -128,7 +129,7 @@ reader-macros: all 8 cases agree
 reader-io: all 7 cases agree
 reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
-compiler-analyze: all 98 cases agree
+compiler-analyze: all 100 cases agree
 compiler-state: all 10 checks agree
 bytecode: all 18 classes ran on the JVM
 runtime: all 54 cases agree
@@ -146,7 +147,7 @@ classloader: loaded clj/lean/Probe bytes=479 classes=1
 - JVM-side `DynamicClassLoader` loading (the model exists; the JVM loads the same bytes through
   `BytecodeRun`).
 - Most special-form parsers (`set!`, `new`, host interop, `reify`, `deftype*`, `case*`).
-- Sequential analysis of the expanded core corpus reaches 650/736 forms; the remaining forms
+- Sequential analysis of the expanded core corpus reaches 706/736 forms; the remaining forms
   stop at unmodeled host interop and static class/symbol fields (`RT/classForName`,
   `Compiler/ISEQ`, `HostExpr`), before core Vars are bootstrapped.
 - Full `clojure.core`, the 50-library corpus, full HAMT/vector trees, complete reader macros,

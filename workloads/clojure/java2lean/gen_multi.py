@@ -105,6 +105,8 @@ SUITE = {
     "clojure.lang.Compiler.RecurExpr": {"<init>/5", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.RecurExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.VarExpr": {"<init>/2", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
+    "clojure.lang.Compiler.ImportExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
+    "clojure.lang.Compiler.ImportExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.TheVarExpr": {"<init>/1", "eval/0", "emit/3", "hasJavaClass/0", "getJavaClass/0"},
     "clojure.lang.Compiler.TheVarExpr.Parser": {"<init>/0", "parse/2"},
     "clojure.lang.Compiler.LetFnExpr.Parser": {"<init>/0", "parse/2"},
@@ -387,6 +389,8 @@ class Multi:
             return f'pure (Value.kw {lq(name)})'
         if key.startswith("clojure.lang.Compiler.QualifiedMethodExpr.MethodKind/"):
             return f'pure (Value.kw {lq(name)})'
+        if key in ("clojure.lang.RT/NS_VAR", "clojure.lang.RT/IN_NS_VAR", "clojure.lang.Compiler/COMPILE_STUB_CLASS"):
+            return 'pure (Value.jobj "clojure.lang.Var" [("ns", Value.nil), ("sym", Value.sym "ns"), ("root", Value.nil)])'
         if key == "clojure.lang.Compiler/IN_CATCH_FINALLY":
             return 'pure (Value.kw "IN_CATCH_FINALLY")'
         if key == "clojure.lang.Compiler/INSTANCE":
@@ -449,7 +453,7 @@ class Multi:
         if key == "clojure.lang.Compiler/specials":
             syms = ["quote", "do", "if", "let*", "loop*", "fn*", "def", "var", "set!", "new",
                     ".", "throw", "try", "monitor-enter", "monitor-exit", "import", "reify",
-                    "deftype*", "case*", "letfn*", "recur", "set-macro!"]
+                    "deftype*", "case*", "letfn*", "recur", "set-macro!", "clojure.core/import*"]
             pairs = ", ".join(f'(Value.sym {lq(x)}, Value.nil)' for x in syms)
             return f'pure (Value.mapv [{pairs}])'
         if key in ("clojure.lang.Compiler/LINE", "clojure.lang.Compiler/COLUMN"):
@@ -796,6 +800,9 @@ class Multi:
                     '  | .sym "set-macro!" => pure (.jobj "clj.lean.SetMacroExprParser" [])',
                     '  | .sym "." => pure (.jobj "clj.lean.HostExprParser" [])',
                     '  | .sym "new" => pure (.jobj "clj.lean.HostExprParser" [])',
+                    '  | .sym "set!" => pure (.jobj "clj.lean.SetExprParser" [])',
+                    '  | .sym "import*" => ImportExprParser_new call []',
+                    '  | .sym "clojure.core/import*" => ImportExprParser_new call []',
                     '  | .sym "do" => BodyExprParser_new call []',
                     '  | .sym "let*" => LetExprParser_new call []',
                     '  | .sym "loop*" => LetExprParser_new call []',
@@ -1804,6 +1811,15 @@ class Multi:
         lines.append('  | "clojure.lang.Compiler.StaticMethodExpr", "getJavaClass" => some (pure Value.nil)')
         lines.append('  | "clojure.lang.Compiler.QualifiedMethodExpr", "hasJavaClass" => some (pure (Value.bool true))')
         lines.append('  | "clojure.lang.Compiler.QualifiedMethodExpr", "getJavaClass" => some (pure Value.nil)')
+        lines.append('  | "clj.lean.SetExprParser", "parse" =>')
+        lines.append('      match args with')
+        lines.append('      | [context, form] => some (do')
+        lines.append('          let t ← Clj.secondV form')
+        lines.append('          let te ← Compiler_analyze_2 call [Value.kw "EXPRESSION", t]')
+        lines.append('          let v ← Clj.thirdV form')
+        lines.append('          let ve ← Compiler_analyze_2 call [Value.kw "EXPRESSION", v]')
+        lines.append('          pure (.jobj "clojure.lang.Compiler.AssignExpr" [("target", te), ("val", ve)]))')
+        lines.append('      | _ => none')
         lines.append('  | "clj.lean.HostExprParser", "parse" =>')
         lines.append('      match args with')
         lines.append('      | [context, form] => some (Clj.ARun.hostParse (fun x => Compiler_analyze_2 call [context, x]) form)')
@@ -1965,6 +1981,8 @@ class Multi:
                  '  row "new-class" (bindV (formOf "(new java.lang.String \\\"hi\\\")") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "array-class" (bindV (formOf "String/1") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "qualified-static-symbol" (bindV (formOf "clojure.lang.RT/conj") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "set-assign-class" (bindV (formOf "(set! clojure.lang.Agent/pooledExecutor nil)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
+                 '  row "import-star-class" (bindV (formOf "(clojure.core/import* \\"java.lang.String\\")") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))',
                  '  row "macroexpanded-defmacro" (do',
                  '    let f ← formOf "(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn)) (var core-macro-fn))"',
                  '    let e ← analyze f',

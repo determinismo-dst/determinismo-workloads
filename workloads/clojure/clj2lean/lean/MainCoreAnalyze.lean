@@ -7,6 +7,17 @@ open Clj
 way a compile-then-eval loop threads its compiler state: a `def` interns its Var, so later forms
 resolve it. A failed form is counted and the previous state is kept; this is a coverage probe,
 not a claim that the whole of core.clj compiles yet. -/
+partial def collectDefs : Value → List Value
+  | Value.lst (Value.sym "quote" :: _) => []
+  | Value.lst xs =>
+      match xs with
+      | Value.sym "def" :: name :: _ => name :: (xs.drop 3).flatMap collectDefs
+      | _ => xs.flatMap collectDefs
+  | Value.vec xs => xs.flatMap collectDefs
+  | Value.setv xs => xs.flatMap collectDefs
+  | Value.mapv xs => xs.flatMap (fun (k, v) => collectDefs k ++ collectDefs v)
+  | _ => []
+
 def main (args : List String) : IO Unit := do
   let path := args.headD ""
   if path.isEmpty then
@@ -31,7 +42,15 @@ def main (args : List String) : IO Unit := do
       match StateT.run Clj.ARun.bootstrapRT stImported with
       | .ok (_, s) => s
       | .error _ => stImported
-    let mut st : CState := stBoot
+    let defNames := (forms.flatMap collectDefs).map (fun v => valueString (symbolField v "name"))
+    let stDeclared : CState :=
+      match StateT.run (do
+        for n in defNames do
+          let _ ← Clj.ARun.defineVar n .nil
+          pure ()) stBoot with
+      | .ok (_, s) => s
+      | .error _ => stBoot
+    let mut st : CState := stDeclared
     let mut ok := 0
     let mut fail := 0
     let mut failures : List String := []
@@ -48,7 +67,7 @@ def main (args : List String) : IO Unit := do
       | .error e =>
           fail := fail + 1
           let msg := (repr e).pretty
-          if failures.length < 6 then
+          if failures.length < 120 then
             failures := failures ++ [s!"{i}: {msg}"]
           match reasons.find? (fun (m, _) => m == msg) with
           | some (m, n) => reasons := reasons.map (fun (m', n') => if m' == m then (m', n' + 1) else (m', n'))

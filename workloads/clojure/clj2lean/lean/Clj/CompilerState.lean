@@ -489,8 +489,26 @@ def ARun.bootstrapRT : ARun Unit := do
   let _ ← ARun.defineVar "*print-level*" .nil
   let _ ← ARun.defineVar "*print-meta*" (.bool false)
   let _ ← ARun.defineVar "*print-dup*" (.bool false)
+  let _ ← ARun.defineVar "*agent*" .nil
+  let _ ← ARun.defineVar "*flush-on-newline*" (.bool true)
+  let _ ← ARun.defineVar "*command-line-args*" .nil
+  let _ ← ARun.defineVar "*compile-path*" (.str "classes")
+  let _ ← ARun.defineVar "*compiler-options*" (.mapv [])
+  let _ ← ARun.defineVar "*data-readers*" (.mapv [])
+  let _ ← ARun.defineVar "*default-data-reader-fn*" .nil
+  let _ ← ARun.defineVar "*source-path*" (.str "NO_SOURCE_PATH")
+  let _ ← ARun.defineVar "*use-context-classloader*" (.bool true)
+  let _ ← ARun.defineVar "*loaded-libs*" (.setv [])
+  let _ ← ARun.defineVar "*loading-verbose*" (.bool true)
   ARun.importClass "BigInteger" "java.math.BigInteger"
   ARun.importClass "BigDecimal" "java.math.BigDecimal"
+  for n in ["ISeq", "IPersistentMap", "IPersistentVector", "IPersistentSet",
+            "IPersistentCollection", "IObj", "IFn", "Associative", "Counted", "Indexed",
+            "MapEntry", "IExceptionInfo", "RT", "Compiler"] do
+    ARun.importClass n ("clojure.lang." ++ n)
+  for n in ["BlockingQueue", "ExecutorService", "Future", "TimeUnit", "ConcurrentHashMap",
+            "AtomicReference", "AtomicLong", "AtomicInteger"] do
+    ARun.importClass n ("java.util.concurrent." ++ n)
 
 def cellOwner (cell : Value) : String :=
   match jget? cell "owner" with

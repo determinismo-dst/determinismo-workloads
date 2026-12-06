@@ -494,6 +494,8 @@ public final class CompilerAnalyzeRun {
         analyzeClass("new-class", "(new java.lang.String \"hi\")");
         analyzeClass("array-class", "String/1");
         analyzeClass("qualified-static-symbol", "clojure.lang.RT/conj");
+        analyzeClass("set-assign-class", "(set! clojure.lang.Agent/pooledExecutor nil)");
+        analyzeClass("import-star-class", "(clojure.core/import* \"java.lang.String\")");
         try {
             Compiler.eval(RT.readString("(do (def core-macro-fn (fn* [&form &env x] 42)) (. (var core-macro-fn) (setMacro)) (var core-macro-fn))"));
             row("macroexpanded-defmacro", Compiler.macroexpand1(RT.readString("(core-macro-fn 1)")));

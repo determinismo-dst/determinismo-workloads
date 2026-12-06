@@ -94,6 +94,8 @@ def main : IO Unit := do
   row "new-class" (bindV (formOf "(new java.lang.String \"hi\")") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "array-class" (bindV (formOf "String/1") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "qualified-static-symbol" (bindV (formOf "clojure.lang.RT/conj") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
+  row "set-assign-class" (bindV (formOf "(set! clojure.lang.Agent/pooledExecutor nil)") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
+  row "import-star-class" (bindV (formOf "(clojure.core/import* \"java.lang.String\")") (fun f => bindV (analyze f) (fun e => pure (Clj.classOfV e))))
   row "macroexpanded-defmacro" (do
     let f ← formOf "(do (def core-macro-fn (fn* [&form &env x] 42)) (set-macro! (var core-macro-fn)) (var core-macro-fn))"
     let e ← analyze f

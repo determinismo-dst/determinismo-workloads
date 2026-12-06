@@ -588,7 +588,7 @@ CASES = [
     },
     {
         "name": "deferred-print-destroyed-temporary",
-        "theorem": "ClangRepl.TemporaryLifetime.printAfter_ptr_garbage",
+        "theorem": "Diff.gen_deferred_print_reads_destroyed",
         "doc": "The REPL captures the last value and prints it after the input's full-expression. "
                "A `const char*` returned from a temporary points into the temporary's stack "
                "buffer; the temporary is destroyed before the deferred dump, so `get(S{})` prints "

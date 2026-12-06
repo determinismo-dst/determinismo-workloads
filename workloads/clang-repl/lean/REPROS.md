@@ -551,6 +551,10 @@ Seen: `(const char *) "<garbage>"` (varies; e.g. `"��p��D"`), then `(int
 `(int) 1`. Native `printf("%s\n", get(S{}))` prints `hello`. `S{}.b` prints `"hello"` because
 the REPL copies array bytes into the `Value`; `std::string("hi").c_str()` and
 `std::format("hi").c_str()` show the same garbage with standard headers.
+Model: `Diff.gen_deferred_print_reads_destroyed` runs the translated `CharPtrToString` on a buffer
+holding `hello`; after the destruction model writes `Xello` into the same buffer, the generated
+printer reads `Xello`, while the live control prints `hello`.
+
 
 - [ ] **C43: a top-level temporary with an inline destructor misses the destructor symbol**
   A top-level member access on a temporary of a class with a user-provided inline destructor

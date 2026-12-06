@@ -19,6 +19,7 @@ import Diff.TopLevelDecl
 import Diff.BraceHang
 import Diff.MemberLoop
 import Diff.SemaNull
+import Diff.Deferred
 
 /-!
 # Theorems about the translated Value.cpp
@@ -254,6 +255,7 @@ theorem gen_refines_cases :
 #print axioms gen_inner_namespace_repl_end_hangs
 #print axioms gen_member_spec_repl_end_hangs
 #print axioms gen_forRedeclaration_null_context
+#print axioms gen_deferred_print_reads_destroyed
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

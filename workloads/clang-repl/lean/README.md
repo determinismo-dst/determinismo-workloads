@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 727 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 728 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -200,6 +200,11 @@ function's kernel reduction was too large, so the loop-only slice carries it.
 `Sema::forRedeclarationInCurContext`: a popped context whose lexical parent is null is
 dereferenced by `cast<Decl>(CurContext)`, while a real parent returns
 `ForExternalRedeclaration`.
+
+`gen_deferred_print_reads_destroyed` (C42) runs the translated `CharPtrToString` on the same
+buffer before and after the temporary's destruction model overwrites `hello` with `Xello`: the
+printer reads the stale bytes, so the deferred dump is `"Xello"`, while the live control prints
+`"hello"`.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

@@ -879,6 +879,10 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.Runtime.evalInput_uncaught
 #print axioms Diff.Runtime.evalInput_caught
 #print axioms Diff.Runtime.evalInput_total
+#print axioms Diff.sim_start_zero
+#print axioms Diff.sim_start_one
+#print axioms Diff.sim_start_two
+#print axioms Diff.sim_initial
 #print axioms Diff.value_diff_nil
 #print axioms Diff.value_diff_create_destroy
 #print axioms Diff.value_diff_copy_destroy

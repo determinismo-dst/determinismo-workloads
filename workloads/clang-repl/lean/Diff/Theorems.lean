@@ -1,4 +1,5 @@
 import Diff.Value
+import Diff.ValueSim
 import Diff.Print
 import Diff.Overload
 import Diff.ListProps
@@ -364,6 +365,11 @@ theorem gen_refines_cases :
 #print axioms value_diff_copy_assign
 #print axioms value_diff_move_assign
 #print axioms value_diff_builtin_clear
+
+#print axioms sim_start_zero
+#print axioms sim_start_one
+#print axioms sim_start_two
+#print axioms sim_initial
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

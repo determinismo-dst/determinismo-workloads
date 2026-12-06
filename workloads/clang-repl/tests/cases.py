@@ -389,6 +389,21 @@ CASES = [
         "expected": "the consteval call is folded; no runtime symbol, and the next input prints `(int) 1`",
     },
     {
+        "name": "atomic-print-address",
+        "theorem": "ClangRepl.Print.atomic_prints_address",
+        "doc": "`_Atomic int`/`_Atomic long` are scalar atomic types, but ValueDataToString has no "
+               "AtomicType case: `_Atomic int a = 1; a` prints `(_Atomic(int)) @0x...` (a stack "
+               "address), and an atomic array prints element addresses. Casting to `int` prints "
+               "the value and `a+1` is 2, so the value is correct; only the printer is wrong. "
+               "This is the C counterpart of the `_BitInt` case (C25).",
+        "args": ["-Xcc", "-xc", "-Xcc", "-std=c23"],
+        "lines": ["_Atomic int a = 1;", "a", "1"],
+        "control": ["_Atomic int a = 1;", "(int)a", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(_Atomic(int)) 1" in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(int) 1" in out,
+        "expected": "`(_Atomic(int)) 1`",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

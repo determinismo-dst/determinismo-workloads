@@ -286,3 +286,5 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Consteval.constant_materializes
 #print axioms ClangRepl.Consteval.topLevelStmt_symbol_error
 #print axioms ClangRepl.Consteval.call_line_action
+#print axioms ClangRepl.Print.atomic_prints_address
+#print axioms ClangRepl.Print.print_atomic

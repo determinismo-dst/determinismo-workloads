@@ -62,6 +62,9 @@ inductive PV where
   /-- A scalar `_BitInt(N)`: it is a builtin integer, but the printer falls through to the
   object/address branch. -/
   | bitInt (a : Nat)
+  /-- An `_Atomic(T)` scalar: `AtomicType` is not a `BuiltinType`, so the printer falls
+  through to the object/address branch. -/
+  | atomic (a : Nat)
   /-- Any other pointer or object: its address. -/
   | addr (a : Nat)
   /-- `void`. -/
@@ -147,6 +150,7 @@ def dataToString : PV → Printed
     if es.getLast? == some '\x00' then .text ("\"" ++ String.ofList (es.takeWhile (· != '\x00')) ++ "\"")
     else .text ("{ " ++ ", ".intercalate (es.map (fun c => "'" ++ c.toString ++ "'")) ++ " }")
   | .bitInt a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
+  | .atomic a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
   | .addr a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
   | .void => .text ""
 
@@ -260,6 +264,17 @@ theorem print_bitInt_one :
 /-- The control: casting to `long long` prints the value, so the value itself is fine. -/
 theorem print_bitInt_cast : print "long long" (.int 1) = .text "(long long) 1\n" := by
   decide
+
+/-- **An `_Atomic(T)` scalar prints as a stack address, not its value** (C33): `AtomicType` is
+not a builtin type and has no printer case, so it falls through to the object/address branch.
+`_Atomic int a = 1; a` prints `(_Atomic(int)) @0x...`; an atomic array prints element addresses. -/
+theorem atomic_prints_address (a : Nat) :
+    dataToString (.atomic a) = dataToString (.addr a) := rfl
+
+/-- The exact shape of an `_Atomic(int)` value line, for an address `a`. -/
+theorem print_atomic (a : Nat) :
+    print "_Atomic(int)" (.atomic a) =
+      .text ("(_Atomic(int)) @0x" ++ String.ofList (Nat.toDigits 16 a) ++ "\n") := rfl
 
 end ClangRepl.Print
 

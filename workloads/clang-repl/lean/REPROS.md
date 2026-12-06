@@ -296,6 +296,22 @@ and the next input prints `(int) 1`. Native control: clang++ compilation of
 `consteval int f(){return 1;} int main(){ f(); }` emits no `__Z1fv` symbol. Variants that fail
 the same way: `(void)f();`, `f(), 1;`, `x = f();` at top level.
 
+- [ ] **C33: `_Atomic` scalar values print as addresses, not numbers**
+  `_Atomic(T)` is an `AtomicType`, not a `BuiltinType`; `ValueDataToString` has no case for it
+  and falls through to the object/address branch. `_Atomic int a = 1; a` prints
+  `(_Atomic(int)) @0x...` (a stack address), and an atomic array prints element addresses.
+  Casting to `int` prints `(int) 1` and `a + 1` is 2, so the value is correct; only the printer
+  is wrong. C23/C11; run with `-xc -std=c23`. This is the C counterpart of C25 (`_BitInt`).
+
+```
+_Atomic int a = 1;
+a
+1
+```
+
+Seen: `(_Atomic(int)) @0x16dc02130`, then `(int) 1`. Expected: `(_Atomic(int)) 1`, then
+`(int) 1`. Control: `(int)a` → `(int) 1`, then `(int) 1`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

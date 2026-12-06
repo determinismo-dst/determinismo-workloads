@@ -1,0 +1,470 @@
+[
+ {
+  "fn": "clang::Parser::ParseCompoundStatementBody(_Bool)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ParseCompoundSlice.cpp",
+  "line": 13,
+  "end": 164,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "clang::Parser::ParseInnerNamespace(const InnerNamespaceInfoList &, unsigned int, SourceLocation &, ParsedAttributes &, BalancedDelimiterTracker &)",
+  "file": "/Users/pfeodrippe/dev/determinismo/determinismo-workloads/workloads/clang-repl/cpp2lean/slices/ParseCompoundSlice.cpp",
+  "line": 166,
+  "end": 202,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVector<clang::Stmt *, 24>::SmallVector()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 1238,
+  "end": 1238,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVector<clang::Stmt *, 24>::~SmallVector()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 1240,
+  "end": 1243,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVector<clang::Decl *, 4>::SmallVector()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 1238,
+  "end": 1238,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVector<clang::Decl *, 4>::~SmallVector()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 1240,
+  "end": 1243,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateBase<clang::Decl *>::push_back(ValueParamT)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 579,
+  "end": 584,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::ArrayRef<clang::Decl *>::ArrayRef(const class llvm::SmallVector<class clang::Decl *, 4> &)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ArrayRef.h",
+  "line": 93,
+  "end": 94,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::StringRef::StringRef(const char *)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 94,
+  "end": 95,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateBase<clang::Stmt *>::push_back(ValueParamT)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 579,
+  "end": 584,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::BitmaskEnumDetail::operator|(enum clang::Parser::ParsedStmtContext, enum clang::Parser::ParsedStmtContext)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/BitmaskEnum.h",
+  "line": 157,
+  "end": 159,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorBase<unsigned int>::empty()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 86,
+  "end": 86,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::ArrayRef<clang::Stmt *>::ArrayRef(const class llvm::SmallVector<class clang::Stmt *, 24> &)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ArrayRef.h",
+  "line": 93,
+  "end": 94,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorBase<unsigned int>::size()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 83,
+  "end": 83,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Parser::InnerNamespaceInfo>::operator[](size_type)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 303,
+  "end": 306,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorImpl<clang::Stmt *>::SmallVectorImpl(unsigned int)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 606,
+  "end": 607,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorStorage<clang::Stmt *, 24>::SmallVectorStorage() [implicit]",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 1150,
+  "end": 1150,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorImpl<clang::Stmt *>::~SmallVectorImpl()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 619,
+  "end": 624,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateBase<clang::Stmt *>::destroy_range(class clang::Stmt **, class clang::Stmt **)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 501,
+  "end": 501,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Stmt *>::begin()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 276,
+  "end": 276,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Stmt *>::end()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 278,
+  "end": 278,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorImpl<clang::Decl *>::SmallVectorImpl(unsigned int)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 606,
+  "end": 607,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorStorage<clang::Decl *, 4>::SmallVectorStorage() [implicit]",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 1150,
+  "end": 1150,
+  "implicit": true,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorImpl<clang::Decl *>::~SmallVectorImpl()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 619,
+  "end": 624,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateBase<clang::Decl *>::destroy_range(class clang::Decl **, class clang::Decl **)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 501,
+  "end": 501,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Decl *>::begin()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 276,
+  "end": 276,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Decl *>::end()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 278,
+  "end": 278,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorBase<unsigned int>::capacity()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 84,
+  "end": 84,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateBase<clang::Decl *>::growAndPushBack(ValueParamT)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 570,
+  "end": 576,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorBase<unsigned int>::set_size(size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 93,
+  "end": 96,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Decl *>::data()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 297,
+  "end": 297,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::StringRef::StringRef(std::string_view)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h",
+  "line": 107,
+  "end": 108,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateBase<clang::Stmt *>::growAndPushBack(ValueParamT)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 570,
+  "end": 576,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::BitmaskEnumDetail::Underlying(enum clang::Parser::ParsedStmtContext)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/BitmaskEnum.h",
+  "line": 134,
+  "end": 139,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Stmt *>::data()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 297,
+  "end": 297,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Parser::InnerNamespaceInfo>::begin()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 277,
+  "end": 277,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateBase<clang::Stmt *>::SmallVectorTemplateBase(size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 497,
+  "end": 498,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Stmt *>::isSmall()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 148,
+  "end": 148,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateBase<clang::Decl *>::SmallVectorTemplateBase(size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 497,
+  "end": 498,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Decl *>::isSmall()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 148,
+  "end": 148,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateBase<clang::Decl *>::grow(size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 533,
+  "end": 533,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Decl *>::begin() #2",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 277,
+  "end": 277,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateBase<clang::Stmt *>::grow(size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 533,
+  "end": 533,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::to_underlying(enum clang::Parser::ParsedStmtContext)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLForwardCompat.h",
+  "line": 198,
+  "end": 200,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Stmt *>::begin() #2",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 277,
+  "end": 277,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Stmt *>::SmallVectorTemplateCommon(size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 140,
+  "end": 140,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Stmt *>::getFirstEl()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 133,
+  "end": 137,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Decl *>::SmallVectorTemplateCommon(size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 140,
+  "end": 140,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Decl *>::getFirstEl()",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 133,
+  "end": 137,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Decl *>::grow_pod(size_t, size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 142,
+  "end": 144,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorTemplateCommon<clang::Stmt *>::grow_pod(size_t, size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 142,
+  "end": 144,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ },
+ {
+  "fn": "llvm::SmallVectorBase<unsigned int>::SmallVectorBase(void *, size_t)",
+  "file": "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h",
+  "line": 68,
+  "end": 69,
+  "implicit": false,
+  "unsupported": [],
+  "tu": "ParseCompoundSlice"
+ }
+]

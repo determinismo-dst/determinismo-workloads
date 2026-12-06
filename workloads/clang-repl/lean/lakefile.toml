@@ -35,6 +35,9 @@ name = "GenJITLink"
 [[lean_lib]]
 name = "GenTopLevel"
 
+[[lean_lib]]
+name = "GenCompound"
+
 
 [[lean_lib]]
 name = "GenJITCore"

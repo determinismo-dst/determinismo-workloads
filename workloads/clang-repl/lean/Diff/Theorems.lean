@@ -16,6 +16,7 @@ import Diff.ExecuteError
 import Diff.VoidExpr
 import Diff.IfSemi
 import Diff.TopLevelDecl
+import Diff.BraceHang
 
 /-!
 # Theorems about the translated Value.cpp
@@ -247,6 +248,8 @@ theorem gen_refines_cases :
 #print axioms gen_ifSemi_semicolon_skips
 #print axioms gen_getSourceRange_null_statement
 #print axioms gen_getSourceRange_valid_statement
+#print axioms gen_compound_body_repl_end_hangs
+#print axioms gen_inner_namespace_repl_end_hangs
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

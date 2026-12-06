@@ -46,7 +46,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 723 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 725 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -186,6 +186,11 @@ the semicolon control skips the conversion.
 `Stmt::getEndLoc`, the SIGSEGV point; the valid statement is the control. The parser/Sema fact
 that a top-level `return` (or a deprecation diagnostic before the statement is attached) leaves
 `Statement` null is the external front-end premise.
+
+`gen_compound_body_repl_end_hangs` (C32) and `gen_inner_namespace_repl_end_hangs` (C33) run the
+extracted `Parser::ParseCompoundStatementBody` and `Parser::ParseInnerNamespace` loops: at the
+incremental end token neither `}` nor `eof` is seen and the callee does not consume, so the
+generated loop exhausts its fuel; a closed-brace token returns.
 
 `Diff/InterpParse.lean` runs the extracted `Interpreter.cpp:565-571` error branch
 (`GenInterpParse`): a failed `IncrementalParser::Parse` returns before `RegisterPTU`

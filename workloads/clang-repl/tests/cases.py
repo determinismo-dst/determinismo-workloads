@@ -221,7 +221,7 @@ CASES = [
     },
     {
         "name": "unclosed-brace-hangs-repl",
-        "theorem": "ClangRepl.BraceHang.bodyRun_replEnd",
+        "theorem": "Diff.gen_compound_body_repl_end_hangs",
         "doc": "An input that opens a compound statement without closing it (`int f() {`) ends at "
                "`tok::annot_repl_input_end`. `ParseCompoundStatementBody` loops while the token "
                "is not `}` and not `eof`, and `ParseStatementOrDeclaration` diagnoses `expected "
@@ -253,7 +253,7 @@ CASES = [
     },
     {
         "name": "unclosed-namespace-brace-hangs-repl",
-        "theorem": "ClangRepl.BraceHang.innerNamespace_replEnd",
+        "theorem": "Diff.gen_inner_namespace_repl_end_hangs",
         "doc": "`namespace N {` opens the namespace body loop in `ParseInnerNamespace`, which "
                "calls `ParseExternalDeclaration` until `}` or `eof`. The incremental end token is "
                "neither, so the loop spins emitting `expected expression` until the fatal error "

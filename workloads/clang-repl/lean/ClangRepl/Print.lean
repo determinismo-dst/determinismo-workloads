@@ -69,6 +69,9 @@ inductive PV where
   /-- An `_Atomic(T)` scalar: `AtomicType` is not a `BuiltinType`, so the printer falls
   through to the object/address branch. -/
   | atomic (a : Nat)
+  /-- A `_Complex` scalar: `ComplexType` is not a `BuiltinType`, so the printer falls
+  through to the object/address branch. -/
+  | complex (a : Nat)
   /-- Any other pointer or object: its address. -/
   | addr (a : Nat)
   /-- `void`. -/
@@ -159,6 +162,7 @@ def dataToString : PV → Printed
     else .text ("{ " ++ ", ".intercalate (es.map (fun c => "'" ++ c.toString ++ "'")) ++ " }")
   | .bitInt a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
   | .atomic a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
+  | .complex a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
   | .addr a => .text ("@0x" ++ String.ofList (Nat.toDigits 16 a))
   | .void => .text ""
 
@@ -319,5 +323,16 @@ theorem print_longDouble_inf : print "long double" (.floating .longDouble { nanO
 /-- pretty-print.c: `const char* c_null_str = 0; c_null_str` prints `(const char *) 0`; and
 `int * ptr = (int*)0x123; ptr` prints the address. A `char` pointer to the same address crashes. -/
 theorem print_null_charPtr : print "const char *" (.charPtr none) = .text "(const char *) 0\n" := rfl
+
+/-- **A `_Complex` scalar prints as a stack address, not its value** (C38): `ComplexType` is
+not a builtin type and has no printer case, so it falls through to the object/address branch.
+`__real__`/`__imag__` show the components correctly. -/
+theorem complex_prints_address (a : Nat) :
+    dataToString (.complex a) = dataToString (.addr a) := rfl
+
+/-- The exact shape of a `_Complex double` value line, for an address `a`. -/
+theorem print_complex (a : Nat) :
+    print "_Complex double" (.complex a) =
+      .text ("(_Complex double) @0x" ++ String.ofList (Nat.toDigits 16 a) ++ "\n") := rfl
 
 end ClangRepl.Print

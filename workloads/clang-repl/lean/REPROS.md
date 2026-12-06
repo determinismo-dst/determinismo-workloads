@@ -409,6 +409,24 @@ Control: `(int)c` → `(int) 65`, then `(int) 1`. A `char8_t a[3] = {65,66,0}; a
 { error: unknown builtin type '457 '} }`; `u8"hi"` prints the same with a `const char8_t[3]`
 label.
 
+- [ ] **C38: `_Complex` values print as addresses, not numbers**
+  In C mode `_Complex double`/`float`/`long double` are `ComplexType`, not `BuiltinType`;
+  `ValueDataToString` has no case and falls through to the object/address branch. `z` prints
+  `(_Complex double) @0x...`; `__real__ z` and `__imag__ z` show 1.0 and 2.0, so the value is
+  correct. A `_Complex` array prints element addresses. This is the complex counterpart of C25
+  (`_BitInt`) and C33 (`_Atomic`).
+
+```
+_Complex double z = 1.0 + 2.0i;
+z
+1
+```
+
+Seen: `(_Complex double) @0x16cfd2130`, then `(int) 1`. Expected: a numeric `_Complex` value,
+then `(int) 1`. Control: `__real__ z` → `(double) 1.0`, then `(int) 1`. `_Complex float` and
+`_Complex long double` print addresses too; `_Complex double a[2]` prints
+`{ @0x..., @0x... }`.
+
 - [ ] **C15: printing a scalar `wchar_t`/`char16_t`/`char32_t` or `__int128` aborts the REPL**
   (`InterpreterValuePrinter.cpp` 649-730: `__clang_Interpreter_SetValueNoAlloc` dispatches on
   `BuiltinType` but has no `WChar`/`Char16`/`Char32` case, so it reaches

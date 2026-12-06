@@ -320,3 +320,5 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Consteval.template_call_symbol_error
 #print axioms ClangRepl.Print.print_char8_crash
 #print axioms ClangRepl.Print.print_char8_array
+#print axioms ClangRepl.Print.complex_prints_address
+#print axioms ClangRepl.Print.print_complex

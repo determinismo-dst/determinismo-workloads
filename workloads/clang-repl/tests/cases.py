@@ -503,6 +503,23 @@ CASES = [
         "expected": "a `(char8_t)` value line (no abort)",
     },
     {
+        "name": "complex-print-address",
+        "theorem": "ClangRepl.Print.complex_prints_address",
+        "doc": "In C mode, `_Complex double`/`float`/`long double` are `ComplexType`, not "
+               "`BuiltinType`; `ValueDataToString` has no case and falls through to the "
+               "object/address branch. `z` prints `(_Complex double) @0x...`; `__real__ z` and "
+               "`__imag__ z` are 1.0 and 2.0, and an array prints element addresses. This is the "
+               "complex counterpart of C25 (`_BitInt`) and C33 (`_Atomic`).",
+        "args": ["-Xcc", "-xc", "-Xcc", "-std=c23"],
+        "lines": ["_Complex double z = 1.0 + 2.0i;", "z", "1"],
+        "control": ["_Complex double z = 1.0 + 2.0i;", "__real__ z", "1"],
+        "expect": lambda out, err, rc: rc == 0 and "(_Complex double)" in out
+                    and "@0x" not in out,
+        "control_expect": lambda out, err, rc: rc == 0 and "(double) 1.0" in out
+                    and "(int) 1" in out,
+        "expected": "`(_Complex double) ...` (a numeric value, not an address)",
+    },
+    {
         "name": "bitint-print-address",
         "theorem": "ClangRepl.Print.print_bitInt_one",
         "doc": "`_BitInt(N)` is a builtin integer type, but `ValueDataToString` falls through to the "

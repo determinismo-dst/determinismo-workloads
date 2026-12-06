@@ -8,667 +8,870 @@ set_option maxHeartbeats 4000000
 namespace GenJIT
 open Cpp
 
-/-- `llvm::DenseMap<llvm::orc::AsynchronousSymbolQuery *, std::shared_ptr<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>>::setNumEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:901-901. -/
-def «llvm::DenseMap<llvm::orc::AsynchronousSymbolQuery *, std::shared_ptr<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>>::setNumEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::hashing::detail::get_execution_seed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Hashing.h:144-151. -/
+def «llvm::hashing::detail::get_execution_seed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (18397679294719823053 : Int)) : M Val)).toInt)))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::hash_code::hash_code(size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Hashing.h:86-86. -/
+def «llvm::hash_code::hash_code(size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let l_Num_0 ← param (arg args 1) (.int 4 false) "Num_0"
+    let l_value_0 ← param (arg args 1) (.int 8 false) "value_0"
+    store (← ptrAdd this (0 : Int)) (.int 8 false) (← ((do load (← (pure l_value_0 : M Val)) (.int 8 false)) : M Val))
     scope dtor (do
-      let _ ← ((do let v ← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
+      pure ()
       pure ())
     pure ())
 
-/-- `llvm::iterator_range<llvm::detail::DenseSetPair<llvm::orc::NonOwningSymbolStringPtr> *>::iterator_range(iterator_range<class llvm::detail::DenseSetPair<class llvm::orc::NonOwningSymbolStringPtr> *> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:31-31. -/
-def «llvm::iterator_range<llvm::detail::DenseSetPair<llvm::orc::NonOwningSymbolStringPtr> *>::iterator_range(iterator_range<class llvm::detail::DenseSetPair<class llvm::orc::NonOwningSymbolStringPtr> *> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::SmallVectorTemplateBase<char>::SmallVectorTemplateBase(size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:497-498. -/
+def «llvm::SmallVectorTemplateBase<char>::SmallVectorTemplateBase(size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_SizeArg_0 ← param (arg args 1) (.int 8 false) "SizeArg_0"
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«llvm::SmallVectorTemplateCommon<char>::SmallVectorTemplateCommon(size_t)» ([m1] ++ [(← ((do load (← (pure l_SizeArg_0 : M Val)) (.int 8 false)) : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateCommon<char>::isSmall()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:148-148. -/
+def «llvm::SmallVectorTemplateCommon<char>::isSmall()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let b ← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::getFirstEl()» ([(← (pure this : M Val))] ++ [])) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorBase<unsigned long>::set_size(size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:93-96. -/
+def «llvm::SmallVectorBase<unsigned long>::set_size(size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_N_0 ← param (arg args 1) (.int 8 false) "N_0"
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      let _ ← ((do let v ← ((do load (← (pure l_N_0 : M Val)) (.int 8 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p (.int 8 false) v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorImpl<char>::clear()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:629-632. -/
+def «llvm::SmallVectorImpl<char>::clear()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::SmallVectorTemplateBase<char>::destroy_range(char *, char *)» [(← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::begin() #2» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::end()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))]) : M Val)
+      let _ ← ((do let v ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (8 : Int)) : M Val); store p (.int 8 false) v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorBase<unsigned long>::capacity()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:84-84. -/
+def «llvm::SmallVectorBase<unsigned long>::capacity()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) (.int 8 false)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateBase<char>::grow(size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:533-533. -/
+def «llvm::SmallVectorTemplateBase<char>::grow(size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_MinSize_0 ← param (arg args 1) (.int 8 false) "MinSize_0"
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::grow_pod(size_t, size_t)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do load (← (pure l_MinSize_0 : M Val)) (.int 8 false)) : M Val)), (← (pure (Val.int (1 : Int)) : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateBase<char>::uninitialized_move(char *, char *, char *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:506-509. -/
+def «llvm::SmallVectorTemplateBase<char>::uninitialized_move(char *, char *, char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_I_0 ← param (arg args 0) .ptr "I_0"
+    let l_E_1 ← param (arg args 1) .ptr "E_1"
+    let l_Dest_2 ← param (arg args 2) .ptr "Dest_2"
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::SmallVectorTemplateBase<char>::uninitialized_copy(char *, char *, char *)» [(← ((do load (← (pure l_I_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_Dest_2 : M Val)) .ptr) : M Val))]) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateBase<char>::uninitialized_copy(const char *, const char *, char *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:514-529. -/
+def «llvm::SmallVectorTemplateBase<char>::uninitialized_copy(const char *, const char *, char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_I_0 ← param (arg args 0) .ptr "I_0"
+    let l_E_1 ← param (arg args 1) .ptr "E_1"
+    let l_Dest_2 ← param (arg args 2) .ptr "Dest_2"
+    scope dtor (do
+      scope dtor (do
+        scope dtor (do
+          if (← truthy (← ((do let a ← ((do load (← (pure l_I_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_E_1 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val))) then
+            (do
+              let _ ← ((do call (Fn.ext "memcpy") [(← ((do load (← (pure l_Dest_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_I_0 : M Val)) .ptr) : M Val)), (← ((do let a ← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do load (← (pure l_E_1 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_I_0 : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 1)))) : M Val)).toInt)))) : M Val); let b ← (pure (Val.int (1 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val))]) : M Val)
+              pure ())
+          else
+            pure ()
+          pure ())
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateCommon<char>::end()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:279-279. -/
+def «llvm::SmallVectorTemplateCommon<char>::end() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::begin()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do call Fn.«llvm::SmallVectorBase<unsigned long>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); (do ptrAdd a ((← b.toInt) * 1))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateCommon<char>::resetToSmall()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:151-154. -/
+def «llvm::SmallVectorTemplateCommon<char>::resetToSmall()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let v ← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::getFirstEl()» ([(← (pure this : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do load (← ((do let v ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (16 : Int)) : M Val); store p (.int 8 false) v; pure p) : M Val)) (.int 8 false)) : M Val); let p ← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (8 : Int)) : M Val); store p (.int 8 false) v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<char>, llvm::SmallVector<char, 24>>::size(const class llvm::SmallVector<char, 24> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:386-391. -/
+def «llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<char>, llvm::SmallVector<char, 24>>::size(const class llvm::SmallVector<char, 24> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_S_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_Size_1 ← «local» 8 "Size_1"
+      store l_Size_1 (.int 8 false) (← (fullExpr dtor ((do call Fn.«llvm::orc::shared::SPSArgList<unsigned long>::size(const unsigned long &)» [(← ((do let t1 ← temp 8 false; store t1 (.int 8 false) (← ((do call Fn.«llvm::SmallVectorBase<unsigned long>::size()» ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)); pure t1) : M Val))]) : M Val)))
+      scope dtor (do
+        let l___range3_2 ← (pure l_S_0 : M Val)
+        let l___begin0_3 ← «local» 8 "__begin0_3"
+        store l___begin0_3 .ptr (← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::begin()» ([(← ((do ptrAdd (← (pure l___range3_2 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))
+        let l___end0_4 ← «local» 8 "__end0_4"
+        store l___end0_4 .ptr (← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::end() #2» ([(← ((do ptrAdd (← (pure l___range3_2 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___begin0_3 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___end0_4 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            scope dtor (do
+              let l_E_5 ← ((do load (← (pure l___begin0_3 : M Val)) .ptr) : M Val)
+              let _ ← ((do let v ← ((do call Fn.«llvm::orc::shared::SPSArgList<char>::size(const char &)» [(← (pure l_E_5 : M Val))]) : M Val); let p ← (pure l_Size_1 : M Val); let old ← load p (.int 8 false); let n ← (do pure (Val.int (wrap 8 false ((← old.toInt) + (← v.toInt))))); let n ← (do pure (Val.int (wrap 8 false (← n.toInt)))); store p (.int 8 false) n; pure p) : M Val)
+              pure ())
+            pure ())
+          (do let _ ← ((do let p2 ← (pure l___begin0_3 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (1 : Int)); pure p2) : M Val); pure ()) (doFirst := false)
+        pure ())
+      throw (.ret (← ((do load (← (pure l_Size_1 : M Val)) (.int 8 false)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<char>, llvm::SmallVector<char, 24>>::serialize(SPSOutputBuffer &, const class llvm::SmallVector<char, 24> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:393-400. -/
+def «llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<char>, llvm::SmallVector<char, 24>>::serialize(SPSOutputBuffer &, const class llvm::SmallVector<char, 24> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_OB_0 := arg args 0
+  let l_S_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← (fullExpr dtor ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<unsigned long>::serialize(SPSOutputBuffer &, const unsigned long &)» [(← (pure l_OB_0 : M Val)), (← ((do let t1 ← temp 8 false; store t1 (.int 8 false) (← ((do call Fn.«llvm::SmallVectorBase<unsigned long>::size()» ([(← ((do ptrAdd (← (pure l_S_1 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)); pure t1) : M Val))]) : M Val)))))) : M Val)))) then
+          (do
+            throw (.ret (← (pure (Val.int 0) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      scope dtor (do
+        let l___range3_2 ← (pure l_S_1 : M Val)
+        let l___begin0_3 ← «local» 8 "__begin0_3"
+        store l___begin0_3 .ptr (← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::begin()» ([(← ((do ptrAdd (← (pure l___range3_2 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))
+        let l___end0_4 ← «local» 8 "__end0_4"
+        store l___end0_4 .ptr (← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::end() #2» ([(← ((do ptrAdd (← (pure l___range3_2 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___begin0_3 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___end0_4 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            scope dtor (do
+              let l_E_5 ← ((do load (← (pure l___begin0_3 : M Val)) .ptr) : M Val)
+              scope dtor (do
+                if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<char>::serialize(SPSOutputBuffer &, const char &)» [(← (pure l_OB_0 : M Val)), (← (pure l_E_5 : M Val))]) : M Val)))))) : M Val))) then
+                  (do
+                    throw (.ret (← (pure (Val.int 0) : M Val)))
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              pure ())
+            pure ())
+          (do let _ ← ((do let p2 ← (pure l___begin0_3 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (1 : Int)); pure p2) : M Val); pure ()) (doFirst := false)
+        pure ())
+      throw (.ret (← (pure (Val.int 1) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<char>, llvm::SmallVector<char, 24>>::deserialize(SPSInputBuffer &, class llvm::SmallVector<char, 24> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:402-416. -/
+def «llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<char>, llvm::SmallVector<char, 24>>::deserialize(SPSInputBuffer &, class llvm::SmallVector<char, 24> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_IB_0 := arg args 0
+  let l_S_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_Size_2 ← «local» 8 "Size_2"
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<unsigned long>::deserialize(SPSInputBuffer &, unsigned long &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Size_2 : M Val))]) : M Val)))))) : M Val))) then
+          (do
+            throw (.ret (← (pure (Val.int 0) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do call Fn.«llvm::orc::shared::TrivialSPSSequenceDeserialization<char, llvm::SmallVectorImpl<char>>::reserve(SmallVectorImpl<char> &, uint64_t)» [(← ((do ptrAdd (← (pure l_S_1 : M Val)) (0 : Int)) : M Val)), (← ((do load (← (pure l_Size_2 : M Val)) (.int 8 false)) : M Val))]) : M Val)
+      scope dtor (do
+        let l_I_3 ← «local» 8 "I_3"
+        store l_I_3 (.int 8 false) (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l_I_3 : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← (pure l_Size_2 : M Val)) (.int 8 false)) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            scope dtor (do
+              let l_E_4 ← «local» 1 "E_4"
+              scope dtor (do
+                if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<char>::deserialize(SPSInputBuffer &, char &)» [(← (pure l_IB_0 : M Val)), (← (pure l_E_4 : M Val))]) : M Val)))))) : M Val))) then
+                  (do
+                    throw (.ret (← (pure (Val.int 0) : M Val)))
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              scope dtor (do
+                if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::orc::shared::TrivialSPSSequenceDeserialization<char, llvm::SmallVectorImpl<char>>::append(SmallVectorImpl<char> &, char)» [(← ((do ptrAdd (← (pure l_S_1 : M Val)) (0 : Int)) : M Val)), (← ((do load (← (pure l_E_4 : M Val)) (.int 1 true)) : M Val))]) : M Val)))))) : M Val))) then
+                  (do
+                    throw (.ret (← (pure (Val.int 0) : M Val)))
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              pure ())
+            pure ())
+          (do let _ ← ((do let p1 ← (pure l_I_3 : M Val); store p1 (.int 8 false) (.int (wrap 8 false ((← (← load p1 (.int 8 false)).toInt) + 1))); pure p1) : M Val); pure ()) (doFirst := false)
+        pure ())
+      throw (.ret (← (pure (Val.int 1) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::adl_detail::begin_impl(const class std::vector<struct llvm::orc::shared::AllocActionCallPair> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ADL.h:27-30. -/
+def «llvm::adl_detail::begin_impl(const class std::vector<struct llvm::orc::shared::AllocActionCallPair> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l_range_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (do let _ ← (do call (Fn.ext "_ZSt5beginISt6vectorIN4llvm3orc6shared19AllocActionCallPairESaIS4_EEEDTcldtfp_5beginEERKT_") ([sret] ++ [(← (pure l_range_0 : M Val))])); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::adl_detail::end_impl(const class std::vector<struct llvm::orc::shared::AllocActionCallPair> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ADL.h:35-38. -/
+def «llvm::adl_detail::end_impl(const class std::vector<struct llvm::orc::shared::AllocActionCallPair> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l_range_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (do let _ ← (do call (Fn.ext "_ZSt3endISt6vectorIN4llvm3orc6shared19AllocActionCallPairESaIS4_EEEDTcldtfp_3endEERKT_") ([sret] ++ [(← (pure l_range_0 : M Val))])); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::to_underlying(enum llvm::orc::MemProt)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLForwardCompat.h:198-200. -/
+def «llvm::to_underlying(enum llvm::orc::MemProt)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_E_0 ← param (arg args 0) (.int 4 true) "E_0"
+    scope dtor (do
+      throw (.ret (← ((do pure (Val.int (wrap 4 true (← (← ((do load (← (pure l_E_0 : M Val)) (.int 4 true)) : M Val)).toInt)))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<char>>::size(const unsigned long &, const class llvm::ArrayRef<char> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
+def «llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<char>>::size(const unsigned long &, const class llvm::ArrayRef<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_Arg_0 := arg args 0
+  let l_Args_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned long, unsigned long>::size(const unsigned long &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>>::size(const class llvm::ArrayRef<char> &)» [(← (pure l_Args_1 : M Val))]) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<char>>::serialize(SPSOutputBuffer &, const unsigned long &, const class llvm::ArrayRef<char> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
+def «llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<char>>::serialize(SPSOutputBuffer &, const unsigned long &, const class llvm::ArrayRef<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_OB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let l_Args_2 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned long, unsigned long>::serialize(SPSOutputBuffer &, const unsigned long &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>>::serialize(SPSOutputBuffer &, const class llvm::ArrayRef<char> &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Args_2 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<char>>::deserialize(SPSInputBuffer &, unsigned long &, class llvm::ArrayRef<char> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
+def «llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<char>>::deserialize(SPSInputBuffer &, unsigned long &, class llvm::ArrayRef<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_IB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let l_Args_2 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned long, unsigned long>::deserialize(SPSInputBuffer &, unsigned long &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>>::deserialize(SPSInputBuffer &, class llvm::ArrayRef<char> &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Args_2 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>>::size(const struct llvm::orc::tpctypes::SegFinalizeRequest &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>>::size(const struct llvm::orc::tpctypes::SegFinalizeRequest &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_Arg_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>, llvm::orc::tpctypes::SegFinalizeRequest>::size(const tpctypes::SegFinalizeRequest &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<>::size()» []) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>, llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>>>, std::vector<llvm::orc::shared::AllocActionCallPair>>::size(const class std::vector<struct llvm::orc::shared::AllocActionCallPair> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:386-391. -/
+def «llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>, llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>>>, std::vector<llvm::orc::shared::AllocActionCallPair>>::size(const class std::vector<struct llvm::orc::shared::AllocActionCallPair> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_S_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_Size_1 ← «local» 8 "Size_1"
+      store l_Size_1 (.int 8 false) (← (fullExpr dtor ((do call Fn.«llvm::orc::shared::SPSArgList<unsigned long>::size(const unsigned long &)» [(← ((do let t1 ← temp 8 false; store t1 (.int 8 false) (← ((do call (Fn.ext "_ZNKSt6vectorIN4llvm3orc6shared19AllocActionCallPairESaIS3_EE4sizeEv") ([(← (pure l_S_0 : M Val))] ++ [])) : M Val)); pure t1) : M Val))]) : M Val)))
+      scope dtor (do
+        let l___range3_2 ← (pure l_S_0 : M Val)
+        let l___begin0_3 ← «local» 8 "__begin0_3"
+        (do let _ ← (do call (Fn.ext "_ZNKSt6vectorIN4llvm3orc6shared19AllocActionCallPairESaIS3_EE5beginEv") ([(← (pure l___range3_2 : M Val)), l___begin0_3] ++ [])); pure ())
+        let l___end0_4 ← «local» 8 "__end0_4"
+        (do let _ ← (do call (Fn.ext "_ZNKSt6vectorIN4llvm3orc6shared19AllocActionCallPairESaIS3_EE3endEv") ([(← (pure l___range3_2 : M Val)), l___end0_4] ++ [])); pure ())
+        loop fuel (do truthy (← ((do call (Fn.ext "_ZN9__gnu_cxxneIPKN4llvm3orc6shared19AllocActionCallPairESt6vectorIS4_SaIS4_EEEEbRKNS_17__normal_iteratorIT_T0_EESF_") [(← (pure l___begin0_3 : M Val)), (← (pure l___end0_4 : M Val))]) : M Val)))
+          (do
+            scope dtor (do
+              let l_E_5 ← ((do call (Fn.ext "_ZNK9__gnu_cxx17__normal_iteratorIPKN4llvm3orc6shared19AllocActionCallPairESt6vectorIS4_SaIS4_EEEdeEv") ([(← (pure l___begin0_3 : M Val))] ++ [])) : M Val)
+              let _ ← ((do let v ← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>, llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>>>::size(const struct llvm::orc::shared::AllocActionCallPair &)» [(← (pure l_E_5 : M Val))]) : M Val); let p ← (pure l_Size_1 : M Val); let old ← load p (.int 8 false); let n ← (do pure (Val.int (wrap 8 false ((← old.toInt) + (← v.toInt))))); let n ← (do pure (Val.int (wrap 8 false (← n.toInt)))); store p (.int 8 false) n; pure p) : M Val)
+              pure ())
+            pure ())
+          (do let _ ← ((do call (Fn.ext "_ZN9__gnu_cxx17__normal_iteratorIPKN4llvm3orc6shared19AllocActionCallPairESt6vectorIS4_SaIS4_EEEppEv") ([(← (pure l___begin0_3 : M Val))] ++ [])) : M Val); pure ()) (doFirst := false)
+        pure ())
+      throw (.ret (← ((do load (← (pure l_Size_1 : M Val)) (.int 8 false)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>>::serialize(SPSOutputBuffer &, const struct llvm::orc::tpctypes::SegFinalizeRequest &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>>::serialize(SPSOutputBuffer &, const struct llvm::orc::tpctypes::SegFinalizeRequest &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_OB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>, llvm::orc::tpctypes::SegFinalizeRequest>::serialize(SPSOutputBuffer &, const tpctypes::SegFinalizeRequest &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::serialize(SPSOutputBuffer &)» [(← (pure l_OB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>, llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>>>, std::vector<llvm::orc::shared::AllocActionCallPair>>::serialize(SPSOutputBuffer &, const class std::vector<struct llvm::orc::shared::AllocActionCallPair> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:393-400. -/
+def «llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>, llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>>>, std::vector<llvm::orc::shared::AllocActionCallPair>>::serialize(SPSOutputBuffer &, const class std::vector<struct llvm::orc::shared::AllocActionCallPair> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_OB_0 := arg args 0
+  let l_S_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← (fullExpr dtor ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<unsigned long>::serialize(SPSOutputBuffer &, const unsigned long &)» [(← (pure l_OB_0 : M Val)), (← ((do let t1 ← temp 8 false; store t1 (.int 8 false) (← ((do call (Fn.ext "_ZNKSt6vectorIN4llvm3orc6shared19AllocActionCallPairESaIS3_EE4sizeEv") ([(← (pure l_S_1 : M Val))] ++ [])) : M Val)); pure t1) : M Val))]) : M Val)))))) : M Val)))) then
+          (do
+            throw (.ret (← (pure (Val.int 0) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      scope dtor (do
+        let l___range3_2 ← (pure l_S_1 : M Val)
+        let l___begin0_3 ← «local» 8 "__begin0_3"
+        (do let _ ← (do call (Fn.ext "_ZNKSt6vectorIN4llvm3orc6shared19AllocActionCallPairESaIS3_EE5beginEv") ([(← (pure l___range3_2 : M Val)), l___begin0_3] ++ [])); pure ())
+        let l___end0_4 ← «local» 8 "__end0_4"
+        (do let _ ← (do call (Fn.ext "_ZNKSt6vectorIN4llvm3orc6shared19AllocActionCallPairESaIS3_EE3endEv") ([(← (pure l___range3_2 : M Val)), l___end0_4] ++ [])); pure ())
+        loop fuel (do truthy (← ((do call (Fn.ext "_ZN9__gnu_cxxneIPKN4llvm3orc6shared19AllocActionCallPairESt6vectorIS4_SaIS4_EEEEbRKNS_17__normal_iteratorIT_T0_EESF_") [(← (pure l___begin0_3 : M Val)), (← (pure l___end0_4 : M Val))]) : M Val)))
+          (do
+            scope dtor (do
+              let l_E_5 ← ((do call (Fn.ext "_ZNK9__gnu_cxx17__normal_iteratorIPKN4llvm3orc6shared19AllocActionCallPairESt6vectorIS4_SaIS4_EEEdeEv") ([(← (pure l___begin0_3 : M Val))] ++ [])) : M Val)
+              scope dtor (do
+                if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>, llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>>>::serialize(SPSOutputBuffer &, const struct llvm::orc::shared::AllocActionCallPair &)» [(← (pure l_OB_0 : M Val)), (← (pure l_E_5 : M Val))]) : M Val)))))) : M Val))) then
+                  (do
+                    throw (.ret (← (pure (Val.int 0) : M Val)))
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              pure ())
+            pure ())
+          (do let _ ← ((do call (Fn.ext "_ZN9__gnu_cxx17__normal_iteratorIPKN4llvm3orc6shared19AllocActionCallPairESt6vectorIS4_SaIS4_EEEppEv") ([(← (pure l___begin0_3 : M Val))] ++ [])) : M Val); pure ()) (doFirst := false)
+        pure ())
+      throw (.ret (← (pure (Val.int 1) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::TrivialSPSSequenceDeserialization<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>, std::vector<llvm::orc::tpctypes::SegFinalizeRequest>>::reserve(std::vector<struct llvm::orc::tpctypes::SegFinalizeRequest> &, uint64_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:301-301. -/
+def «llvm::orc::shared::TrivialSPSSequenceDeserialization<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>, std::vector<llvm::orc::tpctypes::SegFinalizeRequest>>::reserve(std::vector<struct llvm::orc::tpctypes::SegFinalizeRequest> &, uint64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_V_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Size_1 ← param (arg args 1) (.int 8 false) "Size_1"
+    scope dtor (do
+      let _ ← ((do call (Fn.ext "_ZNSt6vectorIN4llvm3orc8tpctypes18SegFinalizeRequestESaIS3_EE7reserveEm") ([(← (pure l_V_0 : M Val))] ++ [(← ((do load (← (pure l_Size_1 : M Val)) (.int 8 false)) : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>>::deserialize(SPSInputBuffer &, struct llvm::orc::tpctypes::SegFinalizeRequest &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>>::deserialize(SPSInputBuffer &, struct llvm::orc::tpctypes::SegFinalizeRequest &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_IB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>, llvm::orc::tpctypes::SegFinalizeRequest>::deserialize(SPSInputBuffer &, tpctypes::SegFinalizeRequest &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::deserialize(SPSInputBuffer &)» [(← (pure l_IB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::TrivialSPSSequenceDeserialization<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>, std::vector<llvm::orc::tpctypes::SegFinalizeRequest>>::append(std::vector<struct llvm::orc::tpctypes::SegFinalizeRequest> &, struct llvm::orc::tpctypes::SegFinalizeRequest)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:302-305. -/
+def «llvm::orc::shared::TrivialSPSSequenceDeserialization<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long, llvm::orc::shared::SPSSequence<char>>, std::vector<llvm::orc::tpctypes::SegFinalizeRequest>>::append(std::vector<struct llvm::orc::tpctypes::SegFinalizeRequest> &, struct llvm::orc::tpctypes::SegFinalizeRequest)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_V_0 := arg args 0
+  let l_E_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call (Fn.ext "_ZNSt6vectorIN4llvm3orc8tpctypes18SegFinalizeRequestESaIS3_EE9push_backEOS3_") ([(← (pure l_V_0 : M Val))] ++ [(← (pure l_E_1 : M Val))])) : M Val)
+      throw (.ret (← (pure (Val.int 1) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>, llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>>>, std::vector<llvm::orc::shared::AllocActionCallPair>>::deserialize(SPSInputBuffer &, class std::vector<struct llvm::orc::shared::AllocActionCallPair> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:402-416. -/
+def «llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>, llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>>>, std::vector<llvm::orc::shared::AllocActionCallPair>>::deserialize(SPSInputBuffer &, class std::vector<struct llvm::orc::shared::AllocActionCallPair> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_IB_0 := arg args 0
+  let l_S_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_Size_2 ← «local» 8 "Size_2"
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<unsigned long>::deserialize(SPSInputBuffer &, unsigned long &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Size_2 : M Val))]) : M Val)))))) : M Val))) then
+          (do
+            throw (.ret (← (pure (Val.int 0) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do call Fn.«llvm::orc::shared::TrivialSPSSequenceDeserialization<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>, llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>>, std::vector<llvm::orc::shared::AllocActionCallPair>>::reserve(std::vector<struct llvm::orc::shared::AllocActionCallPair> &, uint64_t)» [(← (pure l_S_1 : M Val)), (← ((do load (← (pure l_Size_2 : M Val)) (.int 8 false)) : M Val))]) : M Val)
+      scope dtor (do
+        let l_I_3 ← «local» 8 "I_3"
+        store l_I_3 (.int 8 false) (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l_I_3 : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← (pure l_Size_2 : M Val)) (.int 8 false)) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            scope dtor (do
+              let l_E_4 ← «local» 112 "E_4"
+              (do let _ ← call Fn.«llvm::orc::shared::AllocActionCallPair::AllocActionCallPair() [implicit]» ([l_E_4] ++ []); pure ())
+              pushCleanup { obj := l_E_4, dtor := some "_ZN4llvm3orc6shared19AllocActionCallPairD1Ev" }
+              scope dtor (do
+                if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>, llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>>>::deserialize(SPSInputBuffer &, struct llvm::orc::shared::AllocActionCallPair &)» [(← (pure l_IB_0 : M Val)), (← (pure l_E_4 : M Val))]) : M Val)))))) : M Val))) then
+                  (do
+                    throw (.ret (← (pure (Val.int 0) : M Val)))
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              scope dtor (do
+                if (← truthy (← (fullExpr dtor ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::orc::shared::TrivialSPSSequenceDeserialization<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>, llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSSequence<char>>>, std::vector<llvm::orc::shared::AllocActionCallPair>>::append(std::vector<struct llvm::orc::shared::AllocActionCallPair> &, struct llvm::orc::shared::AllocActionCallPair)» [(← (pure l_S_1 : M Val)), (← (do let a2 ← temp 112 false; (do (do let _ ← call Fn.«llvm::orc::shared::AllocActionCallPair::AllocActionCallPair(AllocActionCallPair &&) [implicit]» ([a2] ++ [(← (pure l_E_4 : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZN4llvm3orc6shared19AllocActionCallPairD1Ev" }); pure a2))]) : M Val)))))) : M Val)))) then
+                  (do
+                    throw (.ret (← (pure (Val.int 0) : M Val)))
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              pure ())
+            pure ())
+          (do let _ ← ((do let p1 ← (pure l_I_3 : M Val); store p1 (.int 8 false) (.int (wrap 8 false ((← (← load p1 (.int 8 false)).toInt) + 1))); pure p1) : M Val); pure ()) (doFirst := false)
+        pure ())
+      throw (.ret (← (pure (Val.int 1) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>>::size(const struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>>::size(const struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_Arg_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>, llvm::orc::tpctypes::SharedMemorySegFinalizeRequest>::size(const tpctypes::SharedMemorySegFinalizeRequest &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<>::size()» []) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>>::serialize(SPSOutputBuffer &, const struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>>::serialize(SPSOutputBuffer &, const struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_OB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>, llvm::orc::tpctypes::SharedMemorySegFinalizeRequest>::serialize(SPSOutputBuffer &, const tpctypes::SharedMemorySegFinalizeRequest &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::serialize(SPSOutputBuffer &)» [(← (pure l_OB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::TrivialSPSSequenceDeserialization<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>, std::vector<llvm::orc::tpctypes::SharedMemorySegFinalizeRequest>>::reserve(std::vector<struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest> &, uint64_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:301-301. -/
+def «llvm::orc::shared::TrivialSPSSequenceDeserialization<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>, std::vector<llvm::orc::tpctypes::SharedMemorySegFinalizeRequest>>::reserve(std::vector<struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest> &, uint64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_V_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Size_1 ← param (arg args 1) (.int 8 false) "Size_1"
+    scope dtor (do
+      let _ ← ((do call (Fn.ext "_ZNSt6vectorIN4llvm3orc8tpctypes30SharedMemorySegFinalizeRequestESaIS3_EE7reserveEm") ([(← (pure l_V_0 : M Val))] ++ [(← ((do load (← (pure l_Size_1 : M Val)) (.int 8 false)) : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>>::deserialize(SPSInputBuffer &, struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>>::deserialize(SPSInputBuffer &, struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_IB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>, llvm::orc::tpctypes::SharedMemorySegFinalizeRequest>::deserialize(SPSInputBuffer &, tpctypes::SharedMemorySegFinalizeRequest &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::deserialize(SPSInputBuffer &)» [(← (pure l_IB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::TrivialSPSSequenceDeserialization<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>, std::vector<llvm::orc::tpctypes::SharedMemorySegFinalizeRequest>>::append(std::vector<struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest> &, struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:302-305. -/
+def «llvm::orc::shared::TrivialSPSSequenceDeserialization<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSRemoteAllocGroup, llvm::orc::shared::SPSExecutorAddr, unsigned long>, std::vector<llvm::orc::tpctypes::SharedMemorySegFinalizeRequest>>::append(std::vector<struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest> &, struct llvm::orc::tpctypes::SharedMemorySegFinalizeRequest)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_V_0 := arg args 0
+  let l_E_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call (Fn.ext "_ZNSt6vectorIN4llvm3orc8tpctypes30SharedMemorySegFinalizeRequestESaIS3_EE9push_backEOS3_") ([(← (pure l_V_0 : M Val))] ++ [(← (pure l_E_1 : M Val))])) : M Val)
+      throw (.ret (← (pure (Val.int 1) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<void, llvm::orc::shared::WrapperFunctionBuffer>::StorageT::StorageT()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:118-118. -/
+def «llvm::detail::UniqueFunctionBase<void, llvm::orc::shared::WrapperFunctionBuffer>::StorageT::StorageT() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::DebugEpochBase::DebugEpochBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/EpochTracker.h:88-88. -/
+def «llvm::DebugEpochBase::DebugEpochBase() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::MallocAllocator::MallocAllocator()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/AllocatorBase.h:88-88. -/
+def «llvm::MallocAllocator::MallocAllocator() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::DebugEpochBase::HandleBase::HandleBase(const DebugEpochBase *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/EpochTracker.h:95-95. -/
+def «llvm::DebugEpochBase::HandleBase::HandleBase(const DebugEpochBase *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_anon_0 ← param (arg args 1) .ptr "anon_0"
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::Twine::isNull()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:191-191. -/
+def «llvm::Twine::isNull()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do pure (Val.int (wrap 4 true (← (← ((do call Fn.«llvm::Twine::getLHSKind()» ([(← (pure this : M Val))] ++ [])) : M Val)).toInt)))) : M Val); let b ← ((do pure (Val.int (wrap 4 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Twine::Twine(NodeKind)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:172-174. -/
+def «llvm::Twine::Twine(NodeKind)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Kind_0 ← param (arg args 1) (.int 1 false) "Kind_0"
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    let m2 ← ptrAdd this (16 : Int)
+    pure ()
+    store (← ptrAdd this (32 : Int)) (.int 1 false) (← ((do load (← (pure l_Kind_0 : M Val)) (.int 1 false)) : M Val))
+    store (← ptrAdd this (33 : Int)) (.int 1 false) (← (pure (Val.int (1 : Int)) : M Val))
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::Twine::isEmpty()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:194-194. -/
+def «llvm::Twine::isEmpty()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do pure (Val.int (wrap 4 true (← (← ((do call Fn.«llvm::Twine::getLHSKind()» ([(← (pure this : M Val))] ++ [])) : M Val)).toInt)))) : M Val); let b ← ((do pure (Val.int (wrap 4 true (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Twine::Twine(const Twine &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:250-250. -/
+def «llvm::Twine::Twine(const Twine &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_anon_0 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val))
-    store (← ptrAdd this (8 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (8 : Int)) : M Val)) .ptr) : M Val))
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::iterator_range<llvm::detail::DenseSetPair<llvm::orc::NonOwningSymbolStringPtr> *>::iterator_range(class llvm::detail::DenseSetPair<class llvm::orc::NonOwningSymbolStringPtr> *, class llvm::detail::DenseSetPair<class llvm::orc::NonOwningSymbolStringPtr> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:50-52. -/
-def «llvm::iterator_range<llvm::detail::DenseSetPair<llvm::orc::NonOwningSymbolStringPtr> *>::iterator_range(class llvm::detail::DenseSetPair<class llvm::orc::NonOwningSymbolStringPtr> *, class llvm::detail::DenseSetPair<class llvm::orc::NonOwningSymbolStringPtr> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_begin_iterator_0 ← param (arg args 1) .ptr "begin_iterator_0"
-    let l_end_iterator_1 ← param (arg args 2) .ptr "end_iterator_1"
-    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (pure l_begin_iterator_0 : M Val)) .ptr) : M Val))
-    store (← ptrAdd this (8 : Int)) .ptr (← ((do load (← (pure l_end_iterator_1 : M Val)) .ptr) : M Val))
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::getRep()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:905-905. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::getRep()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (do store (← ptrAdd sret 0) .ptr (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)); store (← ptrAdd sret 8) .ptr (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)); store (← ptrAdd sret 16) (.int 4 false) (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>::getRep()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:905-905. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>::getRep()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (do store (← ptrAdd sret 0) .ptr (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)); store (← ptrAdd sret 8) .ptr (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)); store (← ptrAdd sret 16) (.int 4 false) (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::decrementNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:666-666. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::decrementNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::countl_zero(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/bit.h:263-293. -/
-def «llvm::countl_zero(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Val_0 ← param (arg args 0) (.int 4 false) "Val_0"
-    scope dtor (do
-      let l_BitWidth_1 ← «local» 4 "BitWidth_1"
-      store l_BitWidth_1 (.int 4 true) (← ((do load (← (global "_ZNSt14numeric_limitsIjE6digitsE" 4)) (.int 4 true)) : M Val))
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) (.int 4 false)) : M Val))))) : M Val)))))) : M Val))) then
-          (do
-            throw (.ret (← ((do load (← (pure l_BitWidth_1 : M Val)) (.int 4 true)) : M Val)))
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        let l_Padding_2 ← «local» 4 "Padding_2"
-        store l_Padding_2 (.int 4 true) (← ((do let a ← ((do load (← (global "_ZNSt14numeric_limitsIjE6digitsE" 4)) (.int 4 true)) : M Val); let b ← ((do load (← (pure l_BitWidth_1 : M Val)) (.int 4 true)) : M Val); (do pure (Val.int (wrap 4 true ((← a.toInt) - (← b.toInt)))))) : M Val))
-        throw (.ret (← ((do let a ← ((do call (Fn.ext "__builtin_clz") [(← ((do load (← (pure l_Val_0 : M Val)) (.int 4 false)) : M Val))]) : M Val); let b ← ((do load (← (pure l_Padding_2 : M Val)) (.int 4 true)) : M Val); (do pure (Val.int (wrap 4 true ((← a.toInt) - (← b.toInt)))))) : M Val)))
-        pure ())
-      throw (.ret (← ((do call Fn.«llvm::countl_zero_constexpr(unsigned int)» [(← ((do load (← (pure l_Val_0 : M Val)) (.int 4 false)) : M Val))]) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::setNumEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:901-901. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::setNumEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Num_0 ← param (arg args 1) (.int 4 false) "Num_0"
-    scope dtor (do
-      let _ ← ((do let v ← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::setNumEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:901-901. -/
-def «llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::setNumEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Num_0 ← param (arg args 1) (.int 4 false) "Num_0"
-    scope dtor (do
-      let _ ← ((do let v ← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::shouldReverseIterate()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/ReverseIteration.h:9-15. -/
-def «llvm::shouldReverseIterate() #5» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← (pure (Val.int 0) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::getRep()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:905-905. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::getRep()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (do store (← ptrAdd sret 0) .ptr (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)); store (← ptrAdd sret 8) .ptr (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)); store (← ptrAdd sret 16) (.int 4 false) (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::MaterializationResponsibility *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::MaterializationResponsibility *>, llvm::detail::DenseSetPair<llvm::orc::MaterializationResponsibility *>>, llvm::orc::MaterializationResponsibility *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::MaterializationResponsibility *>, llvm::detail::DenseSetPair<llvm::orc::MaterializationResponsibility *>>::try_emplace_impl(class llvm::orc::MaterializationResponsibility *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:644-648. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::MaterializationResponsibility *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::MaterializationResponsibility *>, llvm::detail::DenseSetPair<llvm::orc::MaterializationResponsibility *>>, llvm::orc::MaterializationResponsibility *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::MaterializationResponsibility *>, llvm::detail::DenseSetPair<llvm::orc::MaterializationResponsibility *>>::try_emplace_impl(class llvm::orc::MaterializationResponsibility *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_Key_0 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let l_anon_1 ← «local» 16 "anon_1"
-      (do let _ ← (do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::MaterializationResponsibility *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::MaterializationResponsibility *>, llvm::detail::DenseSetPair<llvm::orc::MaterializationResponsibility *>>, llvm::orc::MaterializationResponsibility *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::MaterializationResponsibility *>, llvm::detail::DenseSetPair<llvm::orc::MaterializationResponsibility *>>::lookupOrInsertIntoBucket(class llvm::orc::MaterializationResponsibility *const &)» ([(← (pure this : M Val)), l_anon_1] ++ [(← (pure l_Key_0 : M Val))])); pure ())
-      let l_Bucket_2 ← ((do call (Fn.ext "_ZSt3getILm0EPN4llvm6detail12DenseSetPairIPNS0_3orc29MaterializationResponsibilityEEEbEONSt13tuple_elementIXT_ESt4pairIT0_T1_EE4typeEOSC_") [(← (pure l_anon_1 : M Val))]) : M Val)
-      let l_Inserted_3 ← ((do call (Fn.ext "_ZSt3getILm1EPN4llvm6detail12DenseSetPairIPNS0_3orc29MaterializationResponsibilityEEEbEONSt13tuple_elementIXT_ESt4pairIT0_T1_EE4typeEOSC_") [(← (pure l_anon_1 : M Val))]) : M Val)
-      (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIN4llvm16DenseMapIteratorIPNS0_3orc29MaterializationResponsibilityENS0_6detail13DenseSetEmptyENS0_12DenseMapInfoIS4_vEENS5_12DenseSetPairIS4_EELb0EEEbEC1ISB_RbTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairISG_SH_EEEbE4typeELb1EEEOSG_OSH_") ([sret] ++ [(← ((do let t1 ← temp 32 false; (do let _ ← (do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::MaterializationResponsibility *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::MaterializationResponsibility *>, llvm::detail::DenseSetPair<llvm::orc::MaterializationResponsibility *>>, llvm::orc::MaterializationResponsibility *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::MaterializationResponsibility *>, llvm::detail::DenseSetPair<llvm::orc::MaterializationResponsibility *>>::makeIterator(class llvm::detail::DenseSetPair<class llvm::orc::MaterializationResponsibility *> *)» ([(← (pure this : M Val)), t1] ++ [(← ((do load (← (pure l_Bucket_2 : M Val)) .ptr) : M Val))])); pure ()); pure t1) : M Val)), (← (pure l_Inserted_3 : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::getRep()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:905-905. -/
-def «llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::getRep()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (do store (← ptrAdd sret 0) .ptr (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)); store (← ptrAdd sret 8) .ptr (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)); store (← ptrAdd sret 16) (.int 4 false) (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::roundUpNumBuckets(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:946-949. -/
-def «llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::roundUpNumBuckets(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_MinNumBuckets_0 ← param (arg args 0) (.int 4 false) "MinNumBuckets_0"
-    scope dtor (do
-      throw (.ret (← (fullExpr dtor ((do load (← ((do call (Fn.ext "_ZSt3maxIjERKT_S2_S2_") [(← ((do let t1 ← temp 4 false; store t1 (.int 4 false) (← (pure (Val.int (64 : Int)) : M Val)); pure t1) : M Val)), (← ((do let t2 ← temp 4 false; store t2 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::NextPowerOf2(uint64_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do load (← (pure l_MinNumBuckets_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val)); pure t2) : M Val))]) : M Val)) (.int 4 false)) : M Val))))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>, llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::ResourceTracker *>, llvm::detail::DenseMapPair<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>>::moveFrom(class llvm::DenseMap<class llvm::orc::ResourceTracker *, class std::vector<class llvm::orc::SymbolStringPtr> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:510-535. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>, llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::ResourceTracker *>, llvm::detail::DenseMapPair<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>>::moveFrom(class llvm::DenseMap<class llvm::orc::ResourceTracker *, class std::vector<class llvm::orc::SymbolStringPtr> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>, llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::ResourceTracker *>, llvm::detail::DenseMapPair<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>>::getNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "moveFrom requires an empty destination"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "getNumEntries() == 0 && \"moveFrom requires an empty destination\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (511 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>, llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::ResourceTracker *>, llvm::detail::DenseMapPair<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>>::moveFrom(DerivedT &) [DerivedT = llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>, KeyT = llvm::orc::ResourceTracker *, ValueT = std::vector<llvm::orc::SymbolStringPtr>, KeyInfoT = llvm::DenseMapInfo<llvm::orc::ResourceTracker *>, BucketT = llvm::detail::DenseMapPair<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>]"))]) : M Val)) : M Val)
-      let l_OtherB_1 ← «local» 8 "OtherB_1"
-      store l_OtherB_1 .ptr (← ((do call Fn.«llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::getBuckets()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_OtherU_2 ← «local» 8 "OtherU_2"
-      store l_OtherU_2 .ptr (← ((do call Fn.«llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::getUsed()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_E_3 ← «local» 4 "E_3"
-      store l_E_3 (.int 4 false) (← ((do call Fn.«llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::getNumBuckets()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_U_4 ← «local» 8 "U_4"
-      store l_U_4 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>, llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::ResourceTracker *>, llvm::detail::DenseMapPair<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_B_5 ← «local» 8 "B_5"
-      store l_B_5 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>, llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::ResourceTracker *>, llvm::detail::DenseMapPair<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_Mask_6 ← «local» 4 "Mask_6"
-      store l_Mask_6 (.int 4 false) (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>, llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::ResourceTracker *>, llvm::detail::DenseMapPair<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
-      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518:52)) #13» [(← ((do load (← (pure l_OtherU_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_3 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 32 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_OtherB_1 : M Val)); store (← ptrAdd a1 (8 : Int)) .ptr (← (pure l_Mask_6 : M Val)); store (← ptrAdd a1 (16 : Int)) .ptr (← (pure l_U_4 : M Val)); store (← ptrAdd a1 (24 : Int)) .ptr (← (pure l_B_5 : M Val))); pure a1))]) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>, llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::ResourceTracker *>, llvm::detail::DenseMapPair<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do call Fn.«llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::getNumEntries()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))])) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::kill()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>, llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::ResourceTracker *>, llvm::detail::DenseMapPair<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>>::derived()» ([(← ((do ptrAdd (← (pure l_Other_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::maybeMoveFast(DenseMap<class llvm::orc::ResourceTracker *, class std::vector<class llvm::orc::SymbolStringPtr> > &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:951-954. -/
-def «llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::maybeMoveFast(DenseMap<class llvm::orc::ResourceTracker *, class std::vector<class llvm::orc::SymbolStringPtr> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::ResourceTracker *, std::vector<llvm::orc::SymbolStringPtr>>::swapImpl(DenseMap<class llvm::orc::ResourceTracker *, class std::vector<class llvm::orc::SymbolStringPtr> > &)» ([(← (pure this : M Val))] ++ [(← (pure l_Other_0 : M Val))])) : M Val)
-      throw (.ret (← (pure (Val.int 1) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::roundUpNumBuckets(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:946-949. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::roundUpNumBuckets(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_MinNumBuckets_0 ← param (arg args 0) (.int 4 false) "MinNumBuckets_0"
-    scope dtor (do
-      throw (.ret (← (fullExpr dtor ((do load (← ((do call (Fn.ext "_ZSt3maxIjERKT_S2_S2_") [(← ((do let t1 ← temp 4 false; store t1 (.int 4 false) (← (pure (Val.int (64 : Int)) : M Val)); pure t1) : M Val)), (← ((do let t2 ← temp 4 false; store t2 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::NextPowerOf2(uint64_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do load (← (pure l_MinNumBuckets_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val)); pure t2) : M Val))]) : M Val)) (.int 4 false)) : M Val))))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>>::moveFrom(class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::JITDylib::SymbolTableEntry> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:510-535. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>>::moveFrom(class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::JITDylib::SymbolTableEntry> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>>::getNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "moveFrom requires an empty destination"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "getNumEntries() == 0 && \"moveFrom requires an empty destination\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (511 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>>::moveFrom(DerivedT &) [DerivedT = llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>, KeyT = llvm::orc::SymbolStringPtr, ValueT = llvm::orc::JITDylib::SymbolTableEntry, KeyInfoT = llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, BucketT = llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>]"))]) : M Val)) : M Val)
-      let l_OtherB_1 ← «local» 8 "OtherB_1"
-      store l_OtherB_1 .ptr (← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::getBuckets()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_OtherU_2 ← «local» 8 "OtherU_2"
-      store l_OtherU_2 .ptr (← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::getUsed()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_E_3 ← «local» 4 "E_3"
-      store l_E_3 (.int 4 false) (← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::getNumBuckets()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_U_4 ← «local» 8 "U_4"
-      store l_U_4 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_B_5 ← «local» 8 "B_5"
-      store l_B_5 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_Mask_6 ← «local» 4 "Mask_6"
-      store l_Mask_6 (.int 4 false) (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
-      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518:52)) #14» [(← ((do load (← (pure l_OtherU_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_3 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 32 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_OtherB_1 : M Val)); store (← ptrAdd a1 (8 : Int)) .ptr (← (pure l_Mask_6 : M Val)); store (← ptrAdd a1 (16 : Int)) .ptr (← (pure l_U_4 : M Val)); store (← ptrAdd a1 (24 : Int)) .ptr (← (pure l_B_5 : M Val))); pure a1))]) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::getNumEntries()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))])) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::kill()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>>::derived()» ([(← ((do ptrAdd (← (pure l_Other_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::maybeMoveFast(DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::JITDylib::SymbolTableEntry> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:951-954. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::maybeMoveFast(DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::JITDylib::SymbolTableEntry> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::SymbolTableEntry>::swapImpl(DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::JITDylib::SymbolTableEntry> &)» ([(← (pure this : M Val))] ++ [(← (pure l_Other_0 : M Val))])) : M Val)
-      throw (.ret (← (pure (Val.int 1) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::roundUpNumBuckets(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:946-949. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::roundUpNumBuckets(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_MinNumBuckets_0 ← param (arg args 0) (.int 4 false) "MinNumBuckets_0"
-    scope dtor (do
-      throw (.ret (← (fullExpr dtor ((do load (← ((do call (Fn.ext "_ZSt3maxIjERKT_S2_S2_") [(← ((do let t1 ← temp 4 false; store t1 (.int 4 false) (← (pure (Val.int (64 : Int)) : M Val)); pure t1) : M Val)), (← ((do let t2 ← temp 4 false; store t2 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::NextPowerOf2(uint64_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do load (← (pure l_MinNumBuckets_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val)); pure t2) : M Val))]) : M Val)) (.int 4 false)) : M Val))))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::moveFrom(class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class std::shared_ptr<struct llvm::orc::JITDylib::UnmaterializedInfo> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:510-535. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::moveFrom(class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class std::shared_ptr<struct llvm::orc::JITDylib::UnmaterializedInfo> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::getNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "moveFrom requires an empty destination"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "getNumEntries() == 0 && \"moveFrom requires an empty destination\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (511 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::moveFrom(DerivedT &) [DerivedT = llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, KeyT = llvm::orc::SymbolStringPtr, ValueT = std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, KeyInfoT = llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, BucketT = llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>]"))]) : M Val)) : M Val)
-      let l_OtherB_1 ← «local» 8 "OtherB_1"
-      store l_OtherB_1 .ptr (← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::getBuckets()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_OtherU_2 ← «local» 8 "OtherU_2"
-      store l_OtherU_2 .ptr (← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::getUsed()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_E_3 ← «local» 4 "E_3"
-      store l_E_3 (.int 4 false) (← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::getNumBuckets()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_U_4 ← «local» 8 "U_4"
-      store l_U_4 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_B_5 ← «local» 8 "B_5"
-      store l_B_5 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_Mask_6 ← «local» 4 "Mask_6"
-      store l_Mask_6 (.int 4 false) (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
-      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518:52)) #15» [(← ((do load (← (pure l_OtherU_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_3 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 32 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_OtherB_1 : M Val)); store (← ptrAdd a1 (8 : Int)) .ptr (← (pure l_Mask_6 : M Val)); store (← ptrAdd a1 (16 : Int)) .ptr (← (pure l_U_4 : M Val)); store (← ptrAdd a1 (24 : Int)) .ptr (← (pure l_B_5 : M Val))); pure a1))]) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::getNumEntries()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))])) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::kill()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::derived() #2» ([(← ((do ptrAdd (← (pure l_Other_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::maybeMoveFast(DenseMap<class llvm::orc::SymbolStringPtr, class std::shared_ptr<struct llvm::orc::JITDylib::UnmaterializedInfo> > &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:951-954. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::maybeMoveFast(DenseMap<class llvm::orc::SymbolStringPtr, class std::shared_ptr<struct llvm::orc::JITDylib::UnmaterializedInfo> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>::swapImpl(DenseMap<class llvm::orc::SymbolStringPtr, class std::shared_ptr<struct llvm::orc::JITDylib::UnmaterializedInfo> > &)» ([(← (pure this : M Val))] ++ [(← (pure l_Other_0 : M Val))])) : M Val)
-      throw (.ret (← (pure (Val.int 1) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::setNumEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:901-901. -/
-def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::setNumEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Num_0 ← param (arg args 1) (.int 4 false) "Num_0"
-    scope dtor (do
-      let _ ← ((do let v ← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::getNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:660-660. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::getNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do call Fn.«llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::getNumEntries()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::derived() #2» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [])) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::grow(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:686-694. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::grow(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_MinNumBuckets_0 ← param (arg args 1) (.int 4 false) "MinNumBuckets_0"
-    scope dtor (do
-      let l_NumBuckets_1 ← «local» 4 "NumBuckets_1"
-      store l_NumBuckets_1 (.int 4 false) (← ((do call Fn.«llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::roundUpNumBuckets(unsigned int)» [(← ((do load (← (pure l_MinNumBuckets_0 : M Val)) (.int 4 false)) : M Val))]) : M Val))
-      let l_Tmp_2 ← «local» 24 "Tmp_2"
-      (do let _ ← call Fn.«llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::DenseMap(unsigned int, typename BaseT::ExactBucketCount)» ([l_Tmp_2] ++ [(← ((do load (← (pure l_NumBuckets_1 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 1 false; pure (); pure a1))]); pure ())
-      pushCleanup { obj := l_Tmp_2, dtor := some "_ZN4llvm8DenseMapIPNS_3orc8JITDylibENS0_INS1_15SymbolStringPtrENS1_17ExecutorSymbolDefENS_12DenseMapInfoIS4_vEENS_6detail12DenseMapPairIS4_S5_EEEENS6_IS3_vEENS9_IS3_SB_EEED1Ev" }
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::moveFrom(class llvm::DenseMap<class llvm::orc::JITDylib *, class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::ExecutorSymbolDef> > &)» ([(← ((do ptrAdd (← (pure l_Tmp_2 : M Val)) (0 : Int)) : M Val))] ++ [(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::derived()» ([(← (pure this : M Val))] ++ [])) : M Val))])) : M Val)
-      scope dtor (do
-        if (← truthy (← ((do call Fn.«llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::maybeMoveFast(DenseMap<class llvm::orc::JITDylib *, class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::ExecutorSymbolDef> > &&)» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::derived()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [(← (pure l_Tmp_2 : M Val))])) : M Val))) then
-          (do
-            throw (.ret .unit)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::initWithExactBucketCount(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l_NumBuckets_1 : M Val)) (.int 4 false)) : M Val))])) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::moveFrom(class llvm::DenseMap<class llvm::orc::JITDylib *, class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::ExecutorSymbolDef> > &)» ([(← (pure this : M Val))] ++ [(← (pure l_Tmp_2 : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::incrementNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:664-664. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::incrementNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::getNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::allocateBuckets(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:922-940. -/
-def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::allocateBuckets(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Num_0 ← param (arg args 1) (.int 4 false) "Num_0"
-    scope dtor (do
-      let _ ← ((do let v ← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
-      scope dtor (do
-        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-              let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-              throw (.ret (← (pure (Val.int 0) : M Val)))
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_Storage_1 ← «local» 8 "Storage_1"
-      store l_Storage_1 .ptr (← ((do call (Fn.ext "_ZN4llvm15allocate_bufferEmm") [(← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int) #27» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign() #27» []) : M Val))]) : M Val))
-      let _ ← ((do let v ← ((do load (← (pure l_Storage_1 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do let a ← (pure (Val.int (32 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 8 false (Int.tmod (← a.toInt) y))))) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "used array would be misaligned"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "sizeof(BucketT) * NumBuckets % alignof(UsedT) == 0 && \"used array would be misaligned\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (937 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "bool llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::allocateBuckets(unsigned int) [KeyT = llvm::orc::JITDylib *, ValueT = llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, KeyInfoT = llvm::DenseMapInfo<llvm::orc::JITDylib *>, BucketT = llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>]"))]) : M Val)) : M Val)
-      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_Storage_1 : M Val)) .ptr) : M Val); let b ← ((do let a ← (pure (Val.int (32 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); (do ptrAdd a ((← b.toInt) * 1))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      throw (.ret (← (pure (Val.int 1) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::initEmpty()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:483-495. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::initEmpty()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))])) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "# initial buckets must be a power of two!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "(getNumBuckets() & (getNumBuckets() - 1)) == 0 && \"# initial buckets must be a power of two!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (489 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::initEmpty() [DerivedT = llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, KeyT = llvm::orc::JITDylib *, ValueT = llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, KeyInfoT = llvm::DenseMapInfo<llvm::orc::JITDylib *>, BucketT = llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>]"))]) : M Val)) : M Val)
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))))) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← ((do call (Fn.ext "memset") [(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← ((do let a ← ((do call Fn.«llvm::densemap::detail::usedWords(size_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val)).toInt)))) : M Val))]) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val))]) : M Val)
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::setNumEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:662-662. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::setNumEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Num_0 ← param (arg args 1) (.int 4 false) "Num_0"
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::setNumEntries(unsigned int)» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [(← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::DenseMapBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:444-444. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::DenseMapBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    pure ()
+    memcpy m1 (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) 16
+    let m2 ← ptrAdd this (16 : Int)
+    memcpy m2 (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (16 : Int)) : M Val)) 16
+    store (← ptrAdd this (32 : Int)) (.int 1 false) (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (32 : Int)) : M Val)) (.int 1 false)) : M Val))
+    store (← ptrAdd this (33 : Int)) (.int 1 false) (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (33 : Int)) : M Val)) (.int 1 false)) : M Val))
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::initWithExactBucketCount(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:457-462. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::initWithExactBucketCount(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::Twine::isUnary()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:200-200. -/
+def «llvm::Twine::isUnary()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let l_NewNumBuckets_0 ← param (arg args 1) (.int 4 false) "NewNumBuckets_0"
     scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do call Fn.«llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::allocateBuckets(unsigned int)» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [(← ((do load (← (pure l_NewNumBuckets_0 : M Val)) (.int 4 false)) : M Val))])) : M Val))) then
-          (do
-            let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::initEmpty()» ([(← (pure this : M Val))] ++ [])) : M Val)
-            pure ())
-        else
-          (do
-            let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))])) : M Val)
-            pure ())
-        pure ())
+      throw (.ret (← ((do if (← truthy (← ((do let a ← ((do pure (Val.int (wrap 4 true (← (← ((do call Fn.«llvm::Twine::getRHSKind()» ([(← (pure this : M Val))] ++ [])) : M Val)).toInt)))) : M Val); let b ← ((do pure (Val.int (wrap 4 true (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Twine::isNullary()» ([(← (pure this : M Val))] ++ [])) : M Val)))))) : M Val))))) else pure (Val.int 0)) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::DenseMapBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:444-444. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::DenseMapBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::Twine::Child::operator=(const Child &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:138-138. -/
+def «llvm::Twine::Child::operator=(const Child &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← (pure this : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Twine::getLHSKind()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:232-232. -/
+def «llvm::Twine::getLHSKind()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) (.int 1 false)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Twine::Twine(Child, NodeKind, Child, NodeKind)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:185-188. -/
+def «llvm::Twine::Twine(Child, NodeKind, Child, NodeKind)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_LHS_0 := arg args 1
+  let l_RHS_2 := arg args 3
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_LHSKind_1 ← param (arg args 2) (.int 1 false) "LHSKind_1"
+    let l_RHSKind_3 ← param (arg args 4) (.int 1 false) "RHSKind_3"
     let m1 ← ptrAdd this (0 : Int)
-    pure ()
+    memcpy m1 (← (pure l_LHS_0 : M Val)) 16
+    let m2 ← ptrAdd this (16 : Int)
+    memcpy m2 (← (pure l_RHS_2 : M Val)) 16
+    store (← ptrAdd this (32 : Int)) (.int 1 false) (← ((do load (← (pure l_LHSKind_1 : M Val)) (.int 1 false)) : M Val))
+    store (← ptrAdd this (33 : Int)) (.int 1 false) (← ((do load (← (pure l_RHSKind_3 : M Val)) (.int 1 false)) : M Val))
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::Twine::Child::Child(const Child &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Twine.h:138-138. -/
+def «llvm::Twine::Child::Child(const Child &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
     scope dtor (do
       pure ()
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::initWithExactBucketCount(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:457-462. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::initWithExactBucketCount(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>::unique_function(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9), detail::EnableUnlessSameType<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9), unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)> > *, detail::EnableIfCallable<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9), void, class llvm::orc::shared::WrapperFunctionBuffer> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:251-256. -/
+def «llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>::unique_function(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9), detail::EnableUnlessSameType<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9), unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)> > *, detail::EnableIfCallable<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9), void, class llvm::orc::shared::WrapperFunctionBuffer> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
+  let l_Callable_0 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let l_NewNumBuckets_0 ← param (arg args 1) (.int 4 false) "NewNumBuckets_0"
+    let l_anon_1 ← param (arg args 2) .ptr "anon_1"
+    let l_anon_2 ← param (arg args 3) .ptr "anon_2"
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«llvm::detail::UniqueFunctionBase<void, llvm::orc::shared::WrapperFunctionBuffer>::UniqueFunctionBase(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9), CalledAs<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9)>)» ([m1] ++ [(← (do let a2 ← temp 8 false; memcpy a2 (← (pure l_Callable_0 : M Val)) 8; pure a2)), (← (do let a3 ← temp 1 false; pure (); pure a3))]); pure ())
     scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do call Fn.«llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::allocateBuckets(unsigned int)» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::derived()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [(← ((do load (← (pure l_NewNumBuckets_0 : M Val)) (.int 4 false)) : M Val))])) : M Val))) then
-          (do
-            let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::initEmpty()» ([(← (pure this : M Val))] ++ [])) : M Val)
-            pure ())
-        else
-          (do
-            let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))])) : M Val)
-            pure ())
-        pure ())
+      pure ()
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::setNumEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:901-901. -/
-def «llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::setNumEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::orc::ExecutorProcessControl::callWrapper(ExecutorAddr, ArrayRef<char>)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9) &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256-256. -/
+def «llvm::orc::ExecutorProcessControl::callWrapper(ExecutorAddr, ArrayRef<char>)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ExecutorProcessControl.h:256:9) &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
+  let l_anon_0 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let l_Num_0 ← param (arg args 1) (.int 4 false) "Num_0"
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int))) .ptr) : M Val))
     scope dtor (do
-      let _ ← ((do let v ← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getNumBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:909-909. -/
-def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getNumBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:625-627. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:903-903. -/
-def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getUsed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:907-907. -/
-def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getUsed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::~DenseMap()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:872-875. -/
-def «llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::~DenseMap()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseMapInfo<llvm::orc::NonOwningSymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::destroyAll()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::deallocateBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getSecond()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:56-56. -/
-def «llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getSecond()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (8 : Int)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getFirst()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:54-54. -/
-def «llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getFirst()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)))
+      pure ()
       pure ())
     pure ())
 
 /-- `llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:84-94. -/
-def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47)) #28» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let l_Func_2 := arg args 2
@@ -692,7 +895,7 @@ def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (la
                 loop fuel (do truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val))))) : M Val)))
                   (do
                     scope dtor (do
-                      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::destroyAll()::(lambda)::operator()(unsigned int)» ([(← (pure l_Func_2 : M Val))] ++ [(← ((do let a ← ((do let a ← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val); let b ← (pure (Val.int (5 : Int)) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * 2 ^ (← b.toInt).toNat))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::countr_zero(unsigned int)» [(← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val))]) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val)
+                      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::destroyAll()::(lambda)::operator()(unsigned int)» ([(← (pure l_Func_2 : M Val))] ++ [(← ((do let a ← ((do let a ← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val); let b ← (pure (Val.int (5 : Int)) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * 2 ^ (← b.toInt).toNat))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::countr_zero(unsigned int)» [(← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val))]) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val)
                       let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); let p ← (pure l_Bits_5 : M Val); let old ← load p (.int 4 false); let n ← (do pure (Val.int (wrap 4 false (band (← old.toInt) (← v.toInt))))); let n ← (do pure (Val.int (wrap 4 false (← n.toInt)))); store p (.int 4 false) n; pure p) : M Val)
                       pure ())
                     pure ())
@@ -705,8 +908,8 @@ def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (la
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::destroyAll()::(lambda)::operator()(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477-480. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::destroyAll()::(lambda)::operator()(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::destroyAll()::(lambda)::operator()(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477-480. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::destroyAll()::(lambda)::operator()(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
@@ -714,90 +917,13 @@ def «llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm:
   Cpp.body <| scope dtor (do
     let l_I_0 ← param (arg args 1) (.int 4 false) "I_0"
     scope dtor (do
-      let _ ← ((do call Fn.«llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::~SmallVector()» ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getSecond()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 72)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-      let _ ← ((do call (Fn.ext "_ZN4llvm9hash_codeD1Ev") ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getFirst()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 72)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+      let _ ← ((do call (Fn.ext "_ZN4llvm14JITSymbolFlagsD1Ev") ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getSecond()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 16)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+      let _ ← ((do call Fn.«llvm::orc::SymbolStringPtr::~SymbolStringPtr()» ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getFirst()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 16)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
       pure ())
     pure ())
 
 /-- `llvm::densemap::detail::allocBytes(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:102-105. -/
-def «llvm::densemap::detail::allocBytes(unsigned int) #30» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Num_0 ← param (arg args 0) (.int 4 false) "Num_0"
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do let a ← (pure (Val.int (72 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← ((do let a ← ((do call Fn.«llvm::densemap::detail::usedWords(size_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::densemap::detail::allocAlign()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:99-101. -/
-def «llvm::densemap::detail::allocAlign() #30» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← (fullExpr dtor ((do load (← ((do call (Fn.ext "_ZSt3maxImERKT_S2_S2_") [(← ((do let t1 ← temp 8 false; store t1 (.int 8 false) (← (pure (Val.int (8 : Int)) : M Val)); pure t1) : M Val)), (← ((do let t2 ← temp 8 false; store t2 (.int 8 false) (← (pure (Val.int (4 : Int)) : M Val)); pure t2) : M Val))]) : M Val)) (.int 8 false)) : M Val))))
-      pure ())
-    pure ())
-
-/-- `llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:84-94. -/
-def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47)) #29» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_Func_2 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_U_0 ← param (arg args 0) .ptr "U_0"
-    let l_N_1 ← param (arg args 1) (.int 4 false) "N_1"
-    scope dtor (do
-      let l_NW_3 ← «local» 4 "NW_3"
-      store l_NW_3 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::densemap::detail::usedWords(size_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_N_1 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val))
-      scope dtor (do
-        let l_W_4 ← «local» 4 "W_4"
-        store l_W_4 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
-        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val); let b ← ((do load (← (pure l_NW_3 : M Val)) (.int 4 false)) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
-          (do
-            scope dtor (do
-              let l_Bits_5 ← «local» 4 "Bits_5"
-              store l_Bits_5 (.int 4 false) (← ((do load (← ((do ptrAdd (← ((do load (← (pure l_U_0 : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val)).toInt) * 4)) : M Val)) (.int 4 false)) : M Val))
-              scope dtor (do
-                loop fuel (do truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val))))) : M Val)))
-                  (do
-                    scope dtor (do
-                      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::destroyAll()::(lambda)::operator()(unsigned int)» ([(← (pure l_Func_2 : M Val))] ++ [(← ((do let a ← ((do let a ← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val); let b ← (pure (Val.int (5 : Int)) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * 2 ^ (← b.toInt).toNat))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::countr_zero(unsigned int)» [(← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val))]) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val)
-                      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); let p ← (pure l_Bits_5 : M Val); let old ← load p (.int 4 false); let n ← (do pure (Val.int (wrap 4 false (band (← old.toInt) (← v.toInt))))); let n ← (do pure (Val.int (wrap 4 false (← n.toInt)))); store p (.int 4 false) n; pure p) : M Val)
-                      pure ())
-                    pure ())
-                  (pure ()) (doFirst := false)
-                pure ())
-              pure ())
-            pure ())
-          (do let _ ← ((do let p1 ← (pure l_W_4 : M Val); store p1 (.int 4 false) (.int (wrap 4 false ((← (← load p1 (.int 4 false)).toInt) + 1))); pure p1) : M Val); pure ()) (doFirst := false)
-        pure ())
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::destroyAll()::(lambda)::operator()(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477-480. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::destroyAll()::(lambda)::operator()(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_I_0 ← param (arg args 1) (.int 4 false) "I_0"
-    scope dtor (do
-      let _ ← ((do call (Fn.ext "_ZN4llvm9hash_codeD1Ev") ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getSecond()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 16)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-      let _ ← ((do callPtr call (← ((do let _ ← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getFirst()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 16)) : M Val))] ++ [])) : M Val); pure Val.unit) : M Val)) []) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::densemap::detail::allocBytes(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:102-105. -/
-def «llvm::densemap::detail::allocBytes(unsigned int) #31» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+def «llvm::densemap::detail::allocBytes(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
@@ -810,7 +936,7 @@ def «llvm::densemap::detail::allocBytes(unsigned int) #31» (call : Fn → List
     pure ())
 
 /-- `llvm::densemap::detail::allocAlign()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:99-101. -/
-def «llvm::densemap::detail::allocAlign() #31» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+def «llvm::densemap::detail::allocAlign()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
@@ -821,218 +947,36 @@ def «llvm::densemap::detail::allocAlign() #31» (call : Fn → List Val → M V
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::getRep()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:905-905. -/
-def «llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::getRep()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::swapImpl(DenseMap<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:892-897. -/
+def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::swapImpl(DenseMap<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
-  let sret := arg args 1
+  let sret := Val.null
+  let l_RHS_0 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (do store (← ptrAdd sret 0) .ptr (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)); store (← ptrAdd sret 8) .ptr (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)); store (← ptrAdd sret 16) (.int 4 false) (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)))
-      throw (.ret sret)
+      let _ ← ((do call (Fn.ext "_ZSt4swapIPN4llvm6detail12DenseMapPairINS0_3orc15SymbolStringPtrENS0_14JITSymbolFlagsEEEENSt9enable_ifIXsr6__and_ISt6__not_ISt15__is_tuple_likeIT_EESt21is_move_constructibleISB_ESt18is_move_assignableISB_EEE5valueEvE4typeERSB_SK_") [(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)), (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val))]) : M Val)
+      let _ ← ((do call (Fn.ext "_ZSt4swapIPjENSt9enable_ifIXsr6__and_ISt6__not_ISt15__is_tuple_likeIT_EESt21is_move_constructibleIS4_ESt18is_move_assignableIS4_EEE5valueEvE4typeERS4_SD_") [(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)), (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (8 : Int)) : M Val))]) : M Val)
+      let _ ← ((do call (Fn.ext "_ZSt4swapIjENSt9enable_ifIXsr6__and_ISt6__not_ISt15__is_tuple_likeIT_EESt21is_move_constructibleIS3_ESt18is_move_assignableIS3_EEE5valueEvE4typeERS3_SC_") [(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)), (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (16 : Int)) : M Val))]) : M Val)
+      let _ ← ((do call (Fn.ext "_ZSt4swapIjENSt9enable_ifIXsr6__and_ISt6__not_ISt15__is_tuple_likeIT_EESt21is_move_constructibleIS3_ESt18is_move_assignableIS3_EEE5valueEvE4typeERS3_SC_") [(← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)), (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (20 : Int)) : M Val))]) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::getRep()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:672-672. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::getRep()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (do let _ ← (do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>::getRep()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::derived()» ([(← (pure this : M Val))] ++ [])) : M Val)), sret] ++ [])); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>::getFirst()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:55-55. -/
-def «llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>::getFirst()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::derived()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:624-624. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::derived()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)))
+      throw (.ret (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::getNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:899-899. -/
-def «llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::getNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) (.int 4 false)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::roundUpNumBuckets(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:946-949. -/
-def «llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::roundUpNumBuckets(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_MinNumBuckets_0 ← param (arg args 0) (.int 4 false) "MinNumBuckets_0"
-    scope dtor (do
-      throw (.ret (← (fullExpr dtor ((do load (← ((do call (Fn.ext "_ZSt3maxIjERKT_S2_S2_") [(← ((do let t1 ← temp 4 false; store t1 (.int 4 false) (← (pure (Val.int (64 : Int)) : M Val)); pure t1) : M Val)), (← ((do let t2 ← temp 4 false; store t2 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::NextPowerOf2(uint64_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do load (← (pure l_MinNumBuckets_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val)); pure t2) : M Val))]) : M Val)) (.int 4 false)) : M Val))))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>, llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>>::moveFrom(class llvm::DenseMap<class llvm::orc::ExecutorAddr, class std::shared_ptr<class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> > > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:510-535. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>, llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>>::moveFrom(class llvm::DenseMap<class llvm::orc::ExecutorAddr, class std::shared_ptr<class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> > > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>, llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>>::getNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "moveFrom requires an empty destination"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "getNumEntries() == 0 && \"moveFrom requires an empty destination\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (511 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>, llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>>::moveFrom(DerivedT &) [DerivedT = llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>, KeyT = llvm::orc::ExecutorAddr, ValueT = std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, KeyInfoT = llvm::DenseMapInfo<orc::ExecutorAddr>, BucketT = llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>]"))]) : M Val)) : M Val)
-      let l_OtherB_1 ← «local» 8 "OtherB_1"
-      store l_OtherB_1 .ptr (← ((do call Fn.«llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::getBuckets()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_OtherU_2 ← «local» 8 "OtherU_2"
-      store l_OtherU_2 .ptr (← ((do call Fn.«llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::getUsed()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_E_3 ← «local» 4 "E_3"
-      store l_E_3 (.int 4 false) (← ((do call Fn.«llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::getNumBuckets()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))
-      let l_U_4 ← «local» 8 "U_4"
-      store l_U_4 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>, llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_B_5 ← «local» 8 "B_5"
-      store l_B_5 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>, llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_Mask_6 ← «local» 4 "Mask_6"
-      store l_Mask_6 (.int 4 false) (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>, llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
-      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:518:52)) #16» [(← ((do load (← (pure l_OtherU_2 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_3 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 32 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_OtherB_1 : M Val)); store (← ptrAdd a1 (8 : Int)) .ptr (← (pure l_Mask_6 : M Val)); store (← ptrAdd a1 (16 : Int)) .ptr (← (pure l_U_4 : M Val)); store (← ptrAdd a1 (24 : Int)) .ptr (← (pure l_B_5 : M Val))); pure a1))]) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>, llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do call Fn.«llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::getNumEntries()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))])) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::kill()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>, llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>>::derived()» ([(← ((do ptrAdd (← (pure l_Other_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::maybeMoveFast(DenseMap<class llvm::orc::ExecutorAddr, class std::shared_ptr<class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> > > &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:951-954. -/
-def «llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::maybeMoveFast(DenseMap<class llvm::orc::ExecutorAddr, class std::shared_ptr<class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> > > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::ExecutorAddr, std::shared_ptr<llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::swapImpl(DenseMap<class llvm::orc::ExecutorAddr, class std::shared_ptr<class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> > > &)» ([(← (pure this : M Val))] ++ [(← (pure l_Other_0 : M Val))])) : M Val)
-      throw (.ret (← (pure (Val.int 1) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::setNumEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:901-901. -/
-def «llvm::DenseMap<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::setNumEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Num_0 ← param (arg args 1) (.int 4 false) "Num_0"
-    scope dtor (do
-      let _ ← ((do let v ← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMap(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:852-854. -/
-def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMap(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_NumElementsToReserve_0 ← param (arg args 1) (.int 4 false) "NumElementsToReserve_0"
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMap(unsigned int, typename BaseT::ExactBucketCount)» ([m1] ++ [(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getMinBucketToReserveForEntries(unsigned int)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do load (← (pure l_NumElementsToReserve_0 : M Val)) (.int 4 false)) : M Val))])) : M Val)), (← (do let a2 ← temp 1 false; pure (); pure a2))]); pure ())
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVectorImpl<llvm::orc::JITDylib *>::SmallVectorImpl(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:606-607. -/
-def «llvm::SmallVectorImpl<llvm::orc::JITDylib *>::SmallVectorImpl(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_N_0 ← param (arg args 1) (.int 4 false) "N_0"
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::SmallVectorTemplateBase<llvm::orc::JITDylib *>::SmallVectorTemplateBase(size_t)» ([m1] ++ [(← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_N_0 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]); pure ())
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVectorStorage<llvm::orc::JITDylib *, 6>::SmallVectorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1150-1150. -/
-def «llvm::SmallVectorStorage<llvm::orc::JITDylib *, 6>::SmallVectorStorage() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVectorImpl<llvm::orc::JITDylib *>::~SmallVectorImpl()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:619-624. -/
-def «llvm::SmallVectorImpl<llvm::orc::JITDylib *>::~SmallVectorImpl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::JITDylib *>::isSmall()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            let _ ← ((do call (Fn.ext "free") [(← ((do call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::JITDylib *>::begin()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))]) : M Val)
-            pure ())
-        else
-          pure ()
-        pure ())
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVectorTemplateBase<llvm::orc::JITDylib *>::destroy_range(class llvm::orc::JITDylib **, class llvm::orc::JITDylib **)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:501-501. -/
-def «llvm::SmallVectorTemplateBase<llvm::orc::JITDylib *>::destroy_range(class llvm::orc::JITDylib **, class llvm::orc::JITDylib **)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_anon_0 ← param (arg args 0) .ptr "anon_0"
-    let l_anon_1 ← param (arg args 1) .ptr "anon_1"
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVectorTemplateBase<llvm::orc::JITDylib *>::growAndPushBack(ValueParamT)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:570-576. -/
-def «llvm::SmallVectorTemplateBase<llvm::orc::JITDylib *>::growAndPushBack(ValueParamT)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Elt_0 ← param (arg args 1) .ptr "Elt_0"
-    scope dtor (do
-      let l_Tmp_1 ← «local» 8 "Tmp_1"
-      store l_Tmp_1 .ptr (← ((do load (← (pure l_Elt_0 : M Val)) .ptr) : M Val))
-      let _ ← ((do call Fn.«llvm::SmallVectorTemplateBase<llvm::orc::JITDylib *>::grow(size_t)» ([(← (pure this : M Val))] ++ [(← ((do let a ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val)
-      let _ ← ((do call (Fn.ext "memcpy") [(← ((do call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::JITDylib *>::end()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)), (← (pure l_Tmp_1 : M Val)), (← (pure (Val.int (8 : Int)) : M Val))]) : M Val)
-      let _ ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::set_size(size_t)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do let a ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>, llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>>::doFind(class llvm::orc::JITDylib *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:743-746. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>, llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>>::doFind(class llvm::orc::JITDylib *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::doFind(const class llvm::orc::SymbolStringPtr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:723-741. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::doFind(const class llvm::orc::SymbolStringPtr &) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_Val_0 := arg args 1
@@ -1040,592 +984,52 @@ def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::detail
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>, llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>>::doFind(class llvm::orc::JITDylib *const &) #2» ([(← (pure this : M Val))] ++ [(← (pure l_Val_0 : M Val))])) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>, llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::ElementSet> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:373-375. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>, llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::ElementSet> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_TheBucket_0 ← param (arg args 1) .ptr "TheBucket_0"
-    scope dtor (do
-      let _ ← (fullExpr dtor ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>, llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::ElementSet> *, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:374:38) &&)» ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val)), (← ((do let t1 ← temp 1 false; pure (); pure t1) : M Val))])) : M Val))
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVector<llvm::orc::NonOwningSymbolStringPtr>::SmallVector()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1238-1238. -/
-def «llvm::SmallVector<llvm::orc::NonOwningSymbolStringPtr>::SmallVector()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::SmallVectorImpl<llvm::orc::NonOwningSymbolStringPtr>::SmallVectorImpl(unsigned int)» ([m1] ++ [(← (pure (Val.int (6 : Int)) : M Val))]); pure ())
-    let m2 ← ptrAdd this (16 : Int)
-    pure ()
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVector<llvm::orc::NonOwningSymbolStringPtr>::~SmallVector()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1240-1243. -/
-def «llvm::SmallVector<llvm::orc::NonOwningSymbolStringPtr>::~SmallVector()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::SmallVectorTemplateBase<llvm::orc::NonOwningSymbolStringPtr>::destroy_range(class llvm::orc::NonOwningSymbolStringPtr *, class llvm::orc::NonOwningSymbolStringPtr *)» [(← ((do call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::NonOwningSymbolStringPtr>::begin()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::NonOwningSymbolStringPtr>::end()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))]) : M Val)
-      pure ())
-    let _ ← call Fn.«llvm::SmallVectorImpl<llvm::orc::NonOwningSymbolStringPtr>::~SmallVectorImpl()» [(← ptrAdd this (0 : Int))]
-    pure ())
-
-/-- `llvm::SmallVectorTemplateBase<llvm::orc::NonOwningSymbolStringPtr>::push_back(ValueParamT)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:579-584. -/
-def «llvm::SmallVectorTemplateBase<llvm::orc::NonOwningSymbolStringPtr>::push_back(ValueParamT)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Elt_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
+      let l_anon_1 ← «local» 24 "anon_1"
+      (do let _ ← (do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::getRep()» ([(← (pure this : M Val)), l_anon_1] ++ [])); pure ())
       scope dtor (do
-        if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_expect") [(← ((do pure (Val.int (wrap 8 true (← (← ((do let a ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); let b ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::capacity()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); (do pure (ofBool ((← a.toInt) >= (← b.toInt))))) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int 0) : M Val)).toInt)))) : M Val))]) : M Val))))) : M Val))) then
+        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_anon_1 : M Val)) (16 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
           (do
-            throw (.ret (← ((do call Fn.«llvm::SmallVectorTemplateBase<llvm::orc::NonOwningSymbolStringPtr>::growAndPushBack(ValueParamT)» ([(← (pure this : M Val))] ++ [(← (do let a1 ← temp 8 false; memcpy a1 (← (pure l_Elt_0 : M Val)) 8; pure a1))])) : M Val)))
+            throw (.ret (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)))
             pure ())
         else
           pure ()
         pure ())
-      let _ ← ((do call (Fn.ext "memcpy") [(← ((do call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::NonOwningSymbolStringPtr>::end()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)), (← (pure l_Elt_0 : M Val)), (← (pure (Val.int (8 : Int)) : M Val))]) : M Val)
-      let _ ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::set_size(size_t)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do let a ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVectorTemplateCommon<llvm::orc::NonOwningSymbolStringPtr>::begin()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:276-276. -/
-def «llvm::SmallVectorTemplateCommon<llvm::orc::NonOwningSymbolStringPtr>::begin()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVectorTemplateCommon<llvm::orc::NonOwningSymbolStringPtr>::end()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:278-278. -/
-def «llvm::SmallVectorTemplateCommon<llvm::orc::NonOwningSymbolStringPtr>::end()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::NonOwningSymbolStringPtr>::begin()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); (do ptrAdd a ((← b.toInt) * 8))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::detail::DenseSetImpl<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::insert(class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *&&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseSet.h:213-215. -/
-def «llvm::detail::DenseSetImpl<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::insert(class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *&&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_V_0 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIN4llvm6detail12DenseSetImplIPNS0_3orc6detail14WaitingOnGraphIPNS3_8JITDylibENS3_24NonOwningSymbolStringPtrEE9SuperNodeENS0_8DenseMapISB_NS1_13DenseSetEmptyENS0_12DenseMapInfoISB_vEENS1_12DenseSetPairISB_EEEEE16DenseSetIteratorILb0EEEbEC1INS0_16DenseMapIteratorISB_SD_SF_SH_Lb0EEEbTnNSt9enable_ifIXaaclsr6_PCCFPIT_T0_EE22_MoveConstructiblePairISR_SS_EEclsr6_PCCFPISR_SS_EE30_ImplicitlyMoveConvertiblePairISR_SS_EEEbE4typeELb1EEEOS_ISR_SS_E") ([sret] ++ [(← ((do let t1 ← temp 40 false; (do let _ ← (do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::try_emplace(class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *&&)» ([(← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)), t1] ++ [(← (pure l_V_0 : M Val))])); pure ()); pure t1) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMap(DenseMap<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, class llvm::detail::DenseSetPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:858-858. -/
-def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMap(DenseMap<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, class llvm::detail::DenseSetPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMap(unsigned int)» ([m1] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))]); pure ())
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::swap(class llvm::DenseMap<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, class llvm::detail::DenseSetPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure l_other_0 : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::destroyAll()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:464-481. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::destroyAll()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret .unit)
+      let l_Mask_2 ← «local» 4 "Mask_2"
+      store l_Mask_2 (.int 4 false) (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_anon_1 : M Val)) (16 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
+      let l_BucketNo_3 ← «local» 4 "BucketNo_3"
+      store l_BucketNo_3 (.int 4 false) (← ((do let a ← ((do call Fn.«llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>::getHashValue(const orc::SymbolStringPtrBase &)» [(← ((do ptrAdd (← (pure l_Val_0 : M Val)) (0 : Int)) : M Val))]) : M Val); let b ← ((do load (← (pure l_Mask_2 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val))
       scope dtor (do
-        if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
-          (do
-            throw (.ret .unit)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_B_0 ← «local» 8 "B_0"
-      store l_B_0 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_U_1 ← «local» 8 "U_1"
-      store l_U_1 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_E_2 ← «local» 4 "E_2"
-      store l_E_2 (.int 4 false) (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47)) #31» [(← ((do load (← (pure l_U_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_2 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 8 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_B_0 : M Val))); pure a1))]) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::deallocateBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:911-920. -/
-def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::deallocateBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
-          (do
-            throw (.ret .unit)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let _ ← ((do call (Fn.ext "_ZN4llvm17deallocate_bufferEPvmm") [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int) #33» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign() #33» []) : M Val))]) : M Val)
-      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      let _ ← ((do let v ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::allocateBuckets(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:922-940. -/
-def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::allocateBuckets(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Num_0 ← param (arg args 1) (.int 4 false) "Num_0"
-    scope dtor (do
-      let _ ← ((do let v ← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
-      scope dtor (do
-        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+        loop fuel (do truthy (← (pure (Val.int 1) : M Val)))
           (do
             scope dtor (do
-              let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-              let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-              throw (.ret (← (pure (Val.int 0) : M Val)))
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_Storage_1 ← «local» 8 "Storage_1"
-      store l_Storage_1 .ptr (← ((do call (Fn.ext "_ZN4llvm15allocate_bufferEmm") [(← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int) #28» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign() #28» []) : M Val))]) : M Val))
-      let _ ← ((do let v ← ((do load (← (pure l_Storage_1 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do let a ← (pure (Val.int (32 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 8 false (Int.tmod (← a.toInt) y))))) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "used array would be misaligned"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "sizeof(BucketT) * NumBuckets % alignof(UsedT) == 0 && \"used array would be misaligned\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (937 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "bool llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::allocateBuckets(unsigned int) [KeyT = llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, ValueT = llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, KeyInfoT = llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, BucketT = llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>]"))]) : M Val)) : M Val)
-      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_Storage_1 : M Val)) .ptr) : M Val); let b ← ((do let a ← (pure (Val.int (32 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); (do ptrAdd a ((← b.toInt) * 1))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      throw (.ret (← (pure (Val.int 1) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:624-624. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::initEmpty()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:483-495. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::initEmpty()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))])) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "# initial buckets must be a power of two!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "(getNumBuckets() & (getNumBuckets() - 1)) == 0 && \"# initial buckets must be a power of two!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (489 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::initEmpty() [DerivedT = llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, KeyT = llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, ValueT = llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, KeyInfoT = llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, BucketT = llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>]"))]) : M Val)) : M Val)
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))))) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← ((do call (Fn.ext "memset") [(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← ((do let a ← ((do call Fn.«llvm::densemap::detail::usedWords(size_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val)).toInt)))) : M Val))]) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val))]) : M Val)
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::setNumEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:662-662. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::setNumEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Num_0 ← param (arg args 1) (.int 4 false) "Num_0"
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::setNumEntries(unsigned int)» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [(← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getNumBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:909-909. -/
-def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getNumBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:625-627. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:903-903. -/
-def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getUsed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:907-907. -/
-def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getUsed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getSecond()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:56-56. -/
-def «llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getSecond()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (8 : Int)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getFirst()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:54-54. -/
-def «llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getFirst()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::operator==(const DenseMapIterator<class llvm::orc::JITDylib *, class llvm::DenseMap<class llvm::orc::NonOwningSymbolStringPtr, class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > &, const DenseMapIterator<class llvm::orc::JITDylib *, class llvm::DenseMap<class llvm::orc::NonOwningSymbolStringPtr, class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1339-1348. -/
-def «llvm::operator==(const DenseMapIterator<class llvm::orc::JITDylib *, class llvm::DenseMap<class llvm::orc::NonOwningSymbolStringPtr, class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > &, const DenseMapIterator<class llvm::orc::JITDylib *, class llvm::DenseMap<class llvm::orc::NonOwningSymbolStringPtr, class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_LHS_0 := arg args 0
-  let l_RHS_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::DebugEpochBase::HandleBase::getEpochAddress()» ([(← ((do ptrAdd (← (pure l_LHS_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))))) : M Val)))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do call Fn.«llvm::DebugEpochBase::HandleBase::isHandleInSync()» ([(← ((do ptrAdd (← (pure l_LHS_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "handle not in sync!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "(!LHS.getEpochAddress() || LHS.isHandleInSync()) && \"handle not in sync!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1342 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "bool llvm::operator==(const DenseMapIterator<KeyT, ValueT, KeyInfoT, Bucket, IsConst> &, const DenseMapIterator<KeyT, ValueT, KeyInfoT, Bucket, IsConst> &)"))]) : M Val)) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do call Fn.«llvm::DebugEpochBase::HandleBase::getEpochAddress()» ([(← ((do ptrAdd (← (pure l_RHS_1 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))))) : M Val)))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do call Fn.«llvm::DebugEpochBase::HandleBase::isHandleInSync()» ([(← ((do ptrAdd (← (pure l_RHS_1 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "handle not in sync!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "(!RHS.getEpochAddress() || RHS.isHandleInSync()) && \"handle not in sync!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1344 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "bool llvm::operator==(const DenseMapIterator<KeyT, ValueT, KeyInfoT, Bucket, IsConst> &, const DenseMapIterator<KeyT, ValueT, KeyInfoT, Bucket, IsConst> &)"))]) : M Val)) : M Val)
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::DebugEpochBase::HandleBase::getEpochAddress()» ([(← ((do ptrAdd (← (pure l_LHS_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val); let b ← ((do call Fn.«llvm::DebugEpochBase::HandleBase::getEpochAddress()» ([(← ((do ptrAdd (← (pure l_RHS_1 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "comparing incomparable iterators!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "LHS.getEpochAddress() == RHS.getEpochAddress() && \"comparing incomparable iterators!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1346 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "bool llvm::operator==(const DenseMapIterator<KeyT, ValueT, KeyInfoT, Bucket, IsConst> &, const DenseMapIterator<KeyT, ValueT, KeyInfoT, Bucket, IsConst> &)"))]) : M Val)) : M Val)
-      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_LHS_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure l_RHS_1 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet::remove_if(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/WaitingOnGraph.h:290:35) &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/WaitingOnGraph.h:133-146. -/
-def «llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::ElementSet::remove_if(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/WaitingOnGraph.h:290:35) &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_P_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do call Fn.«llvm::detail::DenseSetImpl<llvm::orc::NonOwningSymbolStringPtr, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::NonOwningSymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::NonOwningSymbolStringPtr>>>::empty()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))) then
-          (do
-            throw (.ret (← (pure (Val.int 0) : M Val)))
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_ToRemove_1 ← «local» 64 "ToRemove_1"
-      (do let _ ← call Fn.«llvm::SmallVector<llvm::orc::NonOwningSymbolStringPtr>::SmallVector()» ([l_ToRemove_1] ++ []); pure ())
-      pushCleanup { obj := l_ToRemove_1, dtor := some "_ZN4llvm11SmallVectorINS_3orc24NonOwningSymbolStringPtrELj6EED1Ev" }
-      scope dtor (do
-        let l___range4_2 ← (pure this : M Val)
-        let l___begin0_3 ← «local» 32 "__begin0_3"
-        (do let _ ← (do call Fn.«llvm::detail::DenseSetImpl<llvm::orc::NonOwningSymbolStringPtr, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::NonOwningSymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::NonOwningSymbolStringPtr>>>::begin()» ([(← ((do ptrAdd (← (pure l___range4_2 : M Val)) (0 : Int)) : M Val)), l___begin0_3] ++ [])); pure ())
-        let l___end0_4 ← «local» 32 "__end0_4"
-        (do let _ ← (do call Fn.«llvm::detail::DenseSetImpl<llvm::orc::NonOwningSymbolStringPtr, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::NonOwningSymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::NonOwningSymbolStringPtr>>>::end()» ([(← ((do ptrAdd (← (pure l___range4_2 : M Val)) (0 : Int)) : M Val)), l___end0_4] ++ [])); pure ())
-        loop fuel (do truthy (← ((do call Fn.«llvm::detail::operator!=(const DenseSetIterator<false> &, const DenseSetIterator<false> &) #3» [(← (pure l___begin0_3 : M Val)), (← (pure l___end0_4 : M Val))]) : M Val)))
-          (do
-            scope dtor (do
-              let l_Elem_5 ← ((do call Fn.«llvm::detail::DenseSetImpl<llvm::orc::NonOwningSymbolStringPtr, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::NonOwningSymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::NonOwningSymbolStringPtr>>>::DenseSetIterator<false>::operator*()» ([(← (pure l___begin0_3 : M Val))] ++ [])) : M Val)
               scope dtor (do
-                if (← truthy (← ((do call Fn.«llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode::hoistDeps(SuperNodeDepsMap &, ElemToSuperNodeMap &)::(lambda)::operator()(ContainerId &, ElementSet &)::(lambda)::operator()(const ElementId &)» ([(← (pure l_P_0 : M Val))] ++ [(← (pure l_Elem_5 : M Val))])) : M Val))) then
+                if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_expect") [(← ((do pure (Val.int (wrap 8 true (← (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::densemap::detail::used(const UsedT *, size_t)» [(← ((do load (← ((do ptrAdd (← (pure l_anon_1 : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_BucketNo_3 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val)))))) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int 1) : M Val)).toInt)))) : M Val))]) : M Val))))) : M Val))) then
                   (do
-                    let _ ← ((do call Fn.«llvm::SmallVectorTemplateBase<llvm::orc::NonOwningSymbolStringPtr>::push_back(ValueParamT)» ([(← ((do ptrAdd (← (pure l_ToRemove_1 : M Val)) (0 : Int)) : M Val))] ++ [(← (do let a1 ← temp 8 false; memcpy a1 (← (pure l_Elem_5 : M Val)) 8; pure a1))])) : M Val)
+                    throw (.ret (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)))
                     pure ())
                 else
                   pure ()
                 pure ())
+              let l_Bucket_4 ← «local» 8 "Bucket_4"
+              store l_Bucket_4 .ptr (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_anon_1 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_BucketNo_3 : M Val)) (.int 4 false)) : M Val); (do ptrAdd a ((← b.toInt) * 16))) : M Val))
+              scope dtor (do
+                if (← truthy (← ((do pure (ofBool (← truthy (← ((do call (Fn.ext "__builtin_expect") [(← ((do pure (Val.int (wrap 8 true (← (← ((do call Fn.«llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>::isEqual(const orc::SymbolStringPtrBase &, const orc::SymbolStringPtrBase &)» [(← ((do ptrAdd (← (pure l_Val_0 : M Val)) (0 : Int)) : M Val)), (← ((do ptrAdd (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getFirst() #2» ([(← ((do load (← (pure l_Bucket_4 : M Val)) .ptr) : M Val))] ++ [])) : M Val)) (0 : Int)) : M Val))]) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 true (← (← (pure (Val.int 1) : M Val)).toInt)))) : M Val))]) : M Val))))) : M Val))) then
+                  (do
+                    throw (.ret (← ((do load (← (pure l_Bucket_4 : M Val)) .ptr) : M Val)))
+                    pure ())
+                else
+                  pure ()
+                pure ())
+              let _ ← ((do let v ← ((do let a ← ((do let a ← ((do load (← (pure l_BucketNo_3 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val); let b ← ((do load (← (pure l_Mask_2 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); let p ← (pure l_BucketNo_3 : M Val); store p (.int 4 false) v; pure p) : M Val)
               pure ())
             pure ())
-          (do let _ ← ((do call Fn.«llvm::detail::DenseSetImpl<llvm::orc::NonOwningSymbolStringPtr, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::NonOwningSymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::NonOwningSymbolStringPtr>>>::DenseSetIterator<false>::operator++()» ([(← (pure l___begin0_3 : M Val))] ++ [])) : M Val); pure ()) (doFirst := false)
+          (pure ()) (doFirst := false)
         pure ())
-      scope dtor (do
-        let l___range4_6 ← (pure l_ToRemove_1 : M Val)
-        let l___begin0_7 ← «local» 8 "__begin0_7"
-        store l___begin0_7 .ptr (← ((do call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::NonOwningSymbolStringPtr>::begin()» ([(← ((do ptrAdd (← (pure l___range4_6 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))
-        let l___end0_8 ← «local» 8 "__end0_8"
-        store l___end0_8 .ptr (← ((do call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::NonOwningSymbolStringPtr>::end()» ([(← ((do ptrAdd (← (pure l___range4_6 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))
-        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___begin0_7 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___end0_8 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
-          (do
-            scope dtor (do
-              let l_Elem_9 ← ((do load (← (pure l___begin0_7 : M Val)) .ptr) : M Val)
-              let _ ← ((do call Fn.«llvm::detail::DenseSetImpl<llvm::orc::NonOwningSymbolStringPtr, llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::NonOwningSymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::NonOwningSymbolStringPtr>>>::erase(const class llvm::orc::NonOwningSymbolStringPtr &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure l_Elem_9 : M Val))])) : M Val)
-              pure ())
-            pure ())
-          (do let _ ← ((do let p2 ← (pure l___begin0_7 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (8 : Int)); pure p2) : M Val); pure ()) (doFirst := false)
-        pure ())
-      throw (.ret (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::empty()» ([(← ((do ptrAdd (← (pure l_ToRemove_1 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode::hoistDeps(SuperNodeDepsMap &, ElemToSuperNodeMap &)::(lambda)::operator()(ContainerId &, ElementSet &)::(lambda)::operator()(const ElementId &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/WaitingOnGraph.h:290-299. -/
-def «llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode::hoistDeps(SuperNodeDepsMap &, ElemToSuperNodeMap &)::(lambda)::operator()(ContainerId &, ElementSet &)::(lambda)::operator()(const ElementId &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Elem_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let l_J_1 ← «local» 32 "J_1"
-      (do let _ ← (do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseMapInfo<llvm::orc::NonOwningSymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::find(const_arg_type_t<class llvm::orc::NonOwningSymbolStringPtr>)» ([(← ((do ptrAdd (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) (0 : Int)) : M Val)), l_J_1] ++ [(← (pure l_Elem_0 : M Val))])); pure ())
-      scope dtor (do
-        if (← truthy (← (fullExpr dtor ((do call Fn.«llvm::operator==(const DenseMapIterator<class llvm::orc::NonOwningSymbolStringPtr, class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> &, const DenseMapIterator<class llvm::orc::NonOwningSymbolStringPtr, class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> &)» [(← (pure l_J_1 : M Val)), (← ((do let t1 ← temp 32 false; (do let _ ← (do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseMapInfo<llvm::orc::NonOwningSymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::end()» ([(← ((do ptrAdd (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) (0 : Int)) : M Val)), t1] ++ [])); pure ()); pure t1) : M Val))]) : M Val)))) then
-          (do
-            throw (.ret (← (pure (Val.int 0) : M Val)))
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_DefSN_2 ← «local» 8 "DefSN_2"
-      store l_DefSN_2 .ptr (← ((do load (← ((do ptrAdd (← ((do let p ← ((do call Fn.«llvm::DenseMapIterator<llvm::orc::NonOwningSymbolStringPtr, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::operator->()» ([(← (pure l_J_1 : M Val))] ++ [])) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (8 : Int)) : M Val)) .ptr) : M Val))
-      scope dtor (do
-        if (← truthy (← ((do let a ← ((do load (← (pure l_DefSN_2 : M Val)) .ptr) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val))) then
-          (do
-            let _ ← (fullExpr dtor (do let t2 ← temp 40 false; (do let _ ← (do call Fn.«llvm::detail::DenseSetImpl<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseSetPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::insert(class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *&&)» ([(← ((do ptrAdd (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::operator[](class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *const &)» ([(← ((do ptrAdd (← ((do load (← (do ptrAdd (← (pure this : M Val)) (16 : Int))) .ptr) : M Val)) (0 : Int)) : M Val))] ++ [(← (pure l_DefSN_2 : M Val))])) : M Val)) (0 : Int)) : M Val)), t2] ++ [(← ((do let t3 ← temp 8 false; store t3 .ptr (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)); pure t3) : M Val))])); pure ()); pure t2))
-            pure ())
-        else
-          pure ()
-        pure ())
-      throw (.ret (← (pure (Val.int 1) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::doFind(const class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:743-746. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::doFind(const class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Val_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::doFind(const class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *const &) #2» ([(← (pure this : M Val))] ++ [(← (pure l_Val_0 : M Val))])) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::makeIterator(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:650-653. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::makeIterator(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_TheBucket_0 ← param (arg args 2) .ptr "TheBucket_0"
-    scope dtor (do
-      (do let _ ← (do call Fn.«llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::makeIterator(pointer, pointer, const UsedT *, unsigned int, const DebugEpochBase &)» ([sret] ++ [(← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val)), (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val)), (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))])); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::maybeReverse(iterator_range<pointer>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1397-1402. -/
-def «llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::maybeReverse(iterator_range<pointer>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_Range_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      memcpy sret (← (pure l_Range_0 : M Val)) 16
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::make_range(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> *, struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:67-69. -/
-def «llvm::make_range(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> *, struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_x_0 ← param (arg args 1) .ptr "x_0"
-    let l_y_1 ← param (arg args 2) .ptr "y_1"
-    scope dtor (do
-      (do let _ ← call Fn.«llvm::iterator_range<llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code> *>::iterator_range(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> *, struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> *)» ([sret] ++ [(← ((do load (← (pure l_x_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_y_1 : M Val)) .ptr) : M Val))]); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1283-1288. -/
-def «llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Epoch_4 := arg args 5
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Pos_0 ← param (arg args 1) .ptr "Pos_0"
-    let l_E_1 ← param (arg args 2) .ptr "E_1"
-    let l_BucketsBase_2 ← param (arg args 3) .ptr "BucketsBase_2"
-    let l_U_3 ← param (arg args 4) .ptr "U_3"
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::DebugEpochBase::HandleBase::HandleBase(const DebugEpochBase *)» ([m1] ++ [(← (pure l_Epoch_4 : M Val))]); pure ())
-    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (pure l_Pos_0 : M Val)) .ptr) : M Val))
-    store (← ptrAdd this (8 : Int)) .ptr (← ((do load (← (pure l_E_1 : M Val)) .ptr) : M Val))
-    store (← ptrAdd this (16 : Int)) .ptr (← ((do load (← (pure l_BucketsBase_2 : M Val)) .ptr) : M Val))
-    store (← ptrAdd this (24 : Int)) .ptr (← ((do load (← (pure l_U_3 : M Val)) .ptr) : M Val))
-    scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::DebugEpochBase::HandleBase::isHandleInSync()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "invalid construction!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isHandleInSync() && \"invalid construction!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1287 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &) [KeyT = llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, ValueT = llvm::hash_code, KeyInfoT = llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, Bucket = llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, IsConst = false]"))]) : M Val)) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::iterator_range<llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code> *>::end()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:55-55. -/
-def «llvm::iterator_range<llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code> *>::end()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:903-903. -/
-def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::derived()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:624-624. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::derived()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getUsed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:907-907. -/
-def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getUsed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getNumBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:909-909. -/
-def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getNumBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::derived()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:625-627. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::derived() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> *, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:374:38) &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:580-611. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> *, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:374:38) &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> *, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:374:38) &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:580-611. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> *, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:374:38) &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_OnMoved_1 := arg args 2
@@ -1635,15 +1039,15 @@ def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::
     let l_TheBucket_0 ← param (arg args 1) .ptr "TheBucket_0"
     scope dtor (do
       let _ ← ((do call Fn.«llvm::DebugEpochBase::incrementEpoch()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
-      let _ ← ((do call (Fn.ext "_ZN4llvm9hash_codeD1Ev") ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getSecond()» ([(← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-      let _ ← ((do callPtr call (← ((do let _ ← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getFirst()» ([(← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val))] ++ [])) : M Val); pure Val.unit) : M Val)) []) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::decrementNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val)
+      let _ ← ((do call (Fn.ext "_ZN4llvm14JITSymbolFlagsD1Ev") ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getSecond()» ([(← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+      let _ ← ((do call Fn.«llvm::orc::SymbolStringPtr::~SymbolStringPtr()» ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getFirst()» ([(← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::decrementNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val)
       let l_BucketsPtr_2 ← «local» 8 "BucketsPtr_2"
-      store l_BucketsPtr_2 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      store l_BucketsPtr_2 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
       let l_U_3 ← «local» 8 "U_3"
-      store l_U_3 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      store l_U_3 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
       let l_Mask_4 ← «local» 4 "Mask_4"
-      store l_Mask_4 (.int 4 false) (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
+      store l_Mask_4 (.int 4 false) (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
       let l_I_5 ← «local» 4 "I_5"
       store l_I_5 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← ((do let a ← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_BucketsPtr_2 : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 16)))) : M Val)).toInt)))) : M Val))
       let l_J_6 ← «local» 4 "J_6"
@@ -1663,17 +1067,17 @@ def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::
                   pure ()
                 pure ())
               let l_Ideal_8 ← «local» 4 "Ideal_8"
-              store l_Ideal_8 (.int 4 false) (← ((do call Fn.«llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::getHashValue(const class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *)» [(← ((do load (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getFirst()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val)) .ptr) : M Val))]) : M Val))
+              store l_Ideal_8 (.int 4 false) (← ((do call Fn.«llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>::getHashValue(const orc::SymbolStringPtrBase &)» [(← ((do ptrAdd (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getFirst()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val)) (0 : Int)) : M Val))]) : M Val))
               scope dtor (do
                 if (← truthy (← ((do let a ← ((do let a ← ((do let a ← ((do load (← (pure l_I_5 : M Val)) (.int 4 false)) : M Val); let b ← ((do load (← (pure l_Ideal_8 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); let b ← ((do load (← (pure l_Mask_4 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); let b ← ((do let a ← ((do let a ← ((do load (← (pure l_J_6 : M Val)) (.int 4 false)) : M Val); let b ← ((do load (← (pure l_Ideal_8 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); let b ← ((do load (← (pure l_Mask_4 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); (do pure (ofBool ((← a.toInt) < (← b.toInt))))) : M Val))) then
                   (do
                     scope dtor (do
                       let l_BI_9 ← ((do ptrAdd (← ((do load (← (pure l_BucketsPtr_2 : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_5 : M Val)) (.int 4 false)) : M Val)).toInt) * 16)) : M Val)
-                      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getFirst()» ([(← (pure l_BI_9 : M Val))] ++ [])) : M Val)); store q .ptr (← ((do load (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getFirst()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val)) .ptr) : M Val)); pure q) : M Val)
-                      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getSecond()» ([(← (pure l_BI_9 : M Val))] ++ [])) : M Val)); memcpy q (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getSecond()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val)) 8; pure q) : M Val)
-                      let _ ← ((do call (Fn.ext "_ZN4llvm9hash_codeD1Ev") ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getSecond()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-                      let _ ← ((do callPtr call (← ((do let _ ← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>::getFirst()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val); pure Val.unit) : M Val)) []) : M Val)
-                      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::eraseFromFilledBucket(llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code> *)::(lambda)::operator()(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> &)» ([(← (pure l_OnMoved_1 : M Val))] ++ [(← (pure l_BI_9 : M Val))])) : M Val)
+                      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getFirst()» ([(← (pure l_BI_9 : M Val))] ++ [])) : M Val)); (do let _ ← call Fn.«llvm::orc::SymbolStringPtr::SymbolStringPtr(SymbolStringPtr &&)» ([q] ++ [(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getFirst()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val))]); pure ()); pure q) : M Val)
+                      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getSecond()» ([(← (pure l_BI_9 : M Val))] ++ [])) : M Val)); memcpy q (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getSecond()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val)) 2; pure q) : M Val)
+                      let _ ← ((do call (Fn.ext "_ZN4llvm14JITSymbolFlagsD1Ev") ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getSecond()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+                      let _ ← ((do call Fn.«llvm::orc::SymbolStringPtr::~SymbolStringPtr()» ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::getFirst()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+                      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::eraseFromFilledBucket(llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags> *)::(lambda)::operator()(struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &)» ([(← (pure l_OnMoved_1 : M Val))] ++ [(← (pure l_BI_9 : M Val))])) : M Val)
                       let _ ← ((do let v ← ((do load (← (pure l_J_6 : M Val)) (.int 4 false)) : M Val); let p ← (pure l_I_5 : M Val); store p (.int 4 false) v; pure p) : M Val)
                       pure ())
                     pure ())
@@ -1688,8 +1092,8 @@ def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::eraseFromFilledBucket(llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code> *)::(lambda)::operator()(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:374-374. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>, llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code, llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code>>::eraseFromFilledBucket(llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::hash_code> *)::(lambda)::operator()(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::hash_code> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::eraseFromFilledBucket(llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags> *)::(lambda)::operator()(struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:374-374. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::eraseFromFilledBucket(llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags> *)::(lambda)::operator()(struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_anon_0 := arg args 1
@@ -1701,236 +1105,212 @@ def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::doFind(const class llvm::hash_code &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:743-746. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::doFind(const class llvm::hash_code &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:660-660. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
-  let l_Val_0 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::doFind(const class llvm::hash_code &) #2» ([(← (pure this : M Val))] ++ [(← (pure l_Val_0 : M Val))])) : M Val)))
+      throw (.ret (← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getNumEntries()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::derived()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [])) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::makeIterator(struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:650-653. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::makeIterator(struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_TheBucket_0 ← param (arg args 2) .ptr "TheBucket_0"
-    scope dtor (do
-      (do let _ ← (do call Fn.«llvm::DenseMapIterator<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::makeIterator(pointer, pointer, const UsedT *, unsigned int, const DebugEpochBase &)» ([sret] ++ [(← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val)), (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val)), (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))])); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapIterator<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::maybeReverse(iterator_range<pointer>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1397-1402. -/
-def «llvm::DenseMapIterator<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::maybeReverse(iterator_range<pointer>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_Range_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      memcpy sret (← (pure l_Range_0 : M Val)) 16
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::make_range(struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *, struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:67-69. -/
-def «llvm::make_range(struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *, struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_x_0 ← param (arg args 1) .ptr "x_0"
-    let l_y_1 ← param (arg args 2) .ptr "y_1"
-    scope dtor (do
-      (do let _ ← call Fn.«llvm::iterator_range<llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>> *>::iterator_range(struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *, struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *)» ([sret] ++ [(← ((do load (← (pure l_x_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_y_1 : M Val)) .ptr) : M Val))]); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapIterator<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1283-1288. -/
-def «llvm::DenseMapIterator<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::DenseMapIterator(const DenseMapIterator<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr>, true> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1258-1258. -/
+def «llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::DenseMapIterator(const DenseMapIterator<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr>, true> &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (8 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (8 : Int)) : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (16 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (16 : Int)) : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (24 : Int)) : M Val)) .ptr) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::makeBegin(pointer, const UsedT *, unsigned int, _Bool, const DebugEpochBase &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1293-1304. -/
+def «llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::makeBegin(pointer, const UsedT *, unsigned int, _Bool, const DebugEpochBase &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
   let l_Epoch_4 := arg args 5
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let l_Pos_0 ← param (arg args 1) .ptr "Pos_0"
-    let l_E_1 ← param (arg args 2) .ptr "E_1"
-    let l_BucketsBase_2 ← param (arg args 3) .ptr "BucketsBase_2"
-    let l_U_3 ← param (arg args 4) .ptr "U_3"
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::DebugEpochBase::HandleBase::HandleBase(const DebugEpochBase *)» ([m1] ++ [(← (pure l_Epoch_4 : M Val))]); pure ())
-    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (pure l_Pos_0 : M Val)) .ptr) : M Val))
-    store (← ptrAdd this (8 : Int)) .ptr (← ((do load (← (pure l_E_1 : M Val)) .ptr) : M Val))
-    store (← ptrAdd this (16 : Int)) .ptr (← ((do load (← (pure l_BucketsBase_2 : M Val)) .ptr) : M Val))
-    store (← ptrAdd this (24 : Int)) .ptr (← ((do load (← (pure l_U_3 : M Val)) .ptr) : M Val))
+    let l_Buckets_0 ← param (arg args 1) .ptr "Buckets_0"
+    let l_Used_1 ← param (arg args 2) .ptr "Used_1"
+    let l_NumBuckets_2 ← param (arg args 3) (.int 4 false) "NumBuckets_2"
+    let l_IsEmpty_3 ← param (arg args 4) .bool "IsEmpty_3"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::DebugEpochBase::HandleBase::isHandleInSync()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "invalid construction!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isHandleInSync() && \"invalid construction!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1287 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::DenseMapIterator<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &) [KeyT = llvm::hash_code, ValueT = llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, KeyInfoT = llvm::DenseMapInfo<hash_code, void>, Bucket = llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, IsConst = false]"))]) : M Val)) : M Val)
+      scope dtor (do
+        if (← truthy (← ((do load (← (pure l_IsEmpty_3 : M Val)) .bool) : M Val))) then
+          (do
+            (do let _ ← (do call Fn.«llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::makeEnd(pointer, const UsedT *, unsigned int, const DebugEpochBase &)» ([sret] ++ [(← ((do load (← (pure l_Buckets_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_Used_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_NumBuckets_2 : M Val)) (.int 4 false)) : M Val)), (← (pure l_Epoch_4 : M Val))])); pure ())
+            throw (.ret sret)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_R_5 ← «local» 16 "R_5"
+      (do let _ ← (do call Fn.«llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::maybeReverse(iterator_range<pointer>)» ([l_R_5] ++ [(← (do let a1 ← temp 16 false; (do let _ ← (do call Fn.«llvm::make_range(const class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> *, const class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> *)» ([a1] ++ [(← ((do load (← (pure l_Buckets_0 : M Val)) .ptr) : M Val)), (← ((do let a ← ((do load (← (pure l_Buckets_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_NumBuckets_2 : M Val)) (.int 4 false)) : M Val); (do ptrAdd a ((← b.toInt) * 8))) : M Val))])); pure ()); pure a1))])); pure ())
+      let l_Iter_6 ← «local» 32 "Iter_6"
+      (do let _ ← call Fn.«llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)» ([l_Iter_6] ++ [(← ((do call Fn.«llvm::iterator_range<const llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr> *>::begin()» ([(← (pure l_R_5 : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::iterator_range<const llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr> *>::end()» ([(← (pure l_R_5 : M Val))] ++ [])) : M Val)), (← ((do load (← (pure l_Buckets_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_Used_1 : M Val)) .ptr) : M Val)), (← (pure l_Epoch_4 : M Val))]); pure ())
+      let _ ← ((do call Fn.«llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::AdvancePastEmptyBuckets()» ([(← (pure l_Iter_6 : M Val))] ++ [])) : M Val)
+      memcpy sret (← (pure l_Iter_6 : M Val)) 32
+      throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::iterator_range<llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>> *>::end()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:55-55. -/
-def «llvm::iterator_range<llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>> *>::end()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:668-668. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)))
+      throw (.ret (← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getBuckets()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::derived()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [])) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:903-903. -/
-def «llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getUsed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:674-674. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getUsed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
+      throw (.ret (← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getUsed()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::derived()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [])) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getNumBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:678-678. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getNumBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::getNumBuckets()» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::derived()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [])) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::makeEnd(pointer, const UsedT *, unsigned int, const DebugEpochBase &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1306-1311. -/
+def «llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::makeEnd(pointer, const UsedT *, unsigned int, const DebugEpochBase &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l_Epoch_3 := arg args 4
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Buckets_0 ← param (arg args 1) .ptr "Buckets_0"
+    let l_Used_1 ← param (arg args 2) .ptr "Used_1"
+    let l_NumBuckets_2 ← param (arg args 3) (.int 4 false) "NumBuckets_2"
+    scope dtor (do
+      let l_R_4 ← «local» 16 "R_4"
+      (do let _ ← (do call Fn.«llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::maybeReverse(iterator_range<pointer>)» ([l_R_4] ++ [(← (do let a1 ← temp 16 false; (do let _ ← (do call Fn.«llvm::make_range(const class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> *, const class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> *)» ([a1] ++ [(← ((do load (← (pure l_Buckets_0 : M Val)) .ptr) : M Val)), (← ((do let a ← ((do load (← (pure l_Buckets_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_NumBuckets_2 : M Val)) (.int 4 false)) : M Val); (do ptrAdd a ((← b.toInt) * 8))) : M Val))])); pure ()); pure a1))])); pure ())
+      (do let _ ← call Fn.«llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)» ([sret] ++ [(← ((do call Fn.«llvm::iterator_range<const llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr> *>::end()» ([(← (pure l_R_4 : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::iterator_range<const llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr> *>::end()» ([(← (pure l_R_4 : M Val))] ++ [])) : M Val)), (← ((do load (← (pure l_Buckets_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_Used_1 : M Val)) .ptr) : M Val)), (← (pure l_Epoch_3 : M Val))]); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::operator==(const DenseMapIterator<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr>, true> &, const DenseMapIterator<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr>, true> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1339-1348. -/
+def «llvm::operator==(const DenseMapIterator<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr>, true> &, const DenseMapIterator<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr>, true> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_LHS_0 := arg args 0
+  let l_RHS_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_LHS_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure l_RHS_1 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::AdvancePastEmptyBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1370-1395. -/
+def «llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::AdvancePastEmptyBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        let l_N_0 ← «local» 8 "N_0"
+        store l_N_0 (.int 8 false) (← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 8)))) : M Val)).toInt)))) : M Val))
+        let l_I_1 ← «local» 8 "I_1"
+        store l_I_1 (.int 8 false) (← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 8)))) : M Val)).toInt)))) : M Val))
+        scope dtor (do
+          if (← truthy (← ((do let a ← ((do load (← (pure l_I_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← (pure l_N_0 : M Val)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) >= (← b.toInt))))) : M Val))) then
+            (do
+              scope dtor (do
+                let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+                throw (.ret .unit)
+                pure ())
+              pure ())
+          else
+            pure ()
+          pure ())
+        let l_NW_2 ← «local» 8 "NW_2"
+        store l_NW_2 (.int 8 false) (← ((do call Fn.«llvm::densemap::detail::usedWords(size_t)» [(← ((do load (← (pure l_N_0 : M Val)) (.int 8 false)) : M Val))]) : M Val))
+        let l_W_3 ← «local» 8 "W_3"
+        store l_W_3 (.int 8 false) (← ((do let a ← ((do load (← (pure l_I_1 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (5 : Int)) : M Val); (do pure (Val.int (wrap 8 false (Int.fdiv (← a.toInt) (2 ^ (← b.toInt).toNat)))))) : M Val))
+        let l_Bits_4 ← «local» 4 "Bits_4"
+        store l_Bits_4 (.int 4 false) (← ((do let a ← ((do load (← ((do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_W_3 : M Val)) (.int 8 false)) : M Val)).toInt) * 4)) : M Val)) (.int 4 false)) : M Val); let b ← ((do let a ← ((do pure (Val.int (wrap 4 false (-1 - (← (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)).toInt))))) : M Val); let b ← ((do let a ← ((do load (← (pure l_I_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (31 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false (band (← a.toInt) (← b.toInt)))))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * 2 ^ (← b.toInt).toNat))))) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val))
+        scope dtor (do
+          loop fuel (do truthy (← ((do let a ← ((do load (← (pure l_Bits_4 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
+            (do
+              scope dtor (do
+                scope dtor (do
+                  if (← truthy (← ((do let a ← ((do load (← ((do let p1 ← (pure l_W_3 : M Val); store p1 (.int 8 false) (.int (wrap 8 false ((← (← load p1 (.int 8 false)).toInt) + 1))); pure p1) : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← (pure l_NW_2 : M Val)) (.int 8 false)) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+                    (do
+                      scope dtor (do
+                        let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+                        throw (.ret .unit)
+                        pure ())
+                      pure ())
+                  else
+                    pure ()
+                  pure ())
+                let _ ← ((do let v ← ((do load (← ((do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_W_3 : M Val)) (.int 8 false)) : M Val)).toInt) * 4)) : M Val)) (.int 4 false)) : M Val); let p ← (pure l_Bits_4 : M Val); store p (.int 4 false) v; pure p) : M Val)
+                pure ())
+              pure ())
+            (pure ()) (doFirst := false)
+          pure ())
+        let _ ← ((do let v ← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .ptr) : M Val); let b ← ((do let a ← ((do let a ← ((do load (← (pure l_W_3 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (5 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * 2 ^ (← b.toInt).toNat))))) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do call Fn.«llvm::countr_zero(unsigned int)» [(← ((do load (← (pure l_Bits_4 : M Val)) (.int 4 false)) : M Val))]) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val); (do ptrAdd a ((← b.toInt) * 8))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::operator*()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1332-1336. -/
+def «llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>, true>::operator*()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
       throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:624-624. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getUsed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:907-907. -/
-def «llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getUsed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getNumBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:909-909. -/
-def «llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getNumBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:625-627. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::derived() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:374:38) &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:580-611. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:374:38) &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_OnMoved_1 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_TheBucket_0 ← param (arg args 1) .ptr "TheBucket_0"
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DebugEpochBase::incrementEpoch()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
-      let _ ← ((do call Fn.«llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::~SmallVector()» ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getSecond()» ([(← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-      let _ ← ((do call (Fn.ext "_ZN4llvm9hash_codeD1Ev") ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getFirst()» ([(← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::decrementNumEntries()» ([(← (pure this : M Val))] ++ [])) : M Val)
-      let l_BucketsPtr_2 ← «local» 8 "BucketsPtr_2"
-      store l_BucketsPtr_2 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_U_3 ← «local» 8 "U_3"
-      store l_U_3 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
-      let l_Mask_4 ← «local» 4 "Mask_4"
-      store l_Mask_4 (.int 4 false) (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val))
-      let l_I_5 ← «local» 4 "I_5"
-      store l_I_5 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← ((do let a ← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_BucketsPtr_2 : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 72)))) : M Val)).toInt)))) : M Val))
-      let l_J_6 ← «local» 4 "J_6"
-      store l_J_6 (.int 4 false) (← ((do load (← (pure l_I_5 : M Val)) (.int 4 false)) : M Val))
-      scope dtor (do
-        loop fuel (do truthy (← (pure (Val.int 1) : M Val)))
-          (do
-            scope dtor (do
-              let _ ← ((do let v ← ((do let a ← ((do let a ← ((do load (← (pure l_J_6 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val); let b ← ((do load (← (pure l_Mask_4 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); let p ← (pure l_J_6 : M Val); store p (.int 4 false) v; pure p) : M Val)
-              let l_BJ_7 ← ((do ptrAdd (← ((do load (← (pure l_BucketsPtr_2 : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_J_6 : M Val)) (.int 4 false)) : M Val)).toInt) * 72)) : M Val)
-              scope dtor (do
-                if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::densemap::detail::used(const UsedT *, size_t)» [(← ((do load (← (pure l_U_3 : M Val)) .ptr) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_J_6 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val)))))) : M Val))) then
-                  (do
-                    throw .brk
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let l_Ideal_8 ← «local» 4 "Ideal_8"
-              store l_Ideal_8 (.int 4 false) (← ((do call Fn.«llvm::DenseMapInfo<llvm::hash_code>::getHashValue(hash_code)» [(← (do let a1 ← temp 8 false; memcpy a1 (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getFirst()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val)) 8; pure a1))]) : M Val))
-              scope dtor (do
-                if (← truthy (← ((do let a ← ((do let a ← ((do let a ← ((do load (← (pure l_I_5 : M Val)) (.int 4 false)) : M Val); let b ← ((do load (← (pure l_Ideal_8 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); let b ← ((do load (← (pure l_Mask_4 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); let b ← ((do let a ← ((do let a ← ((do load (← (pure l_J_6 : M Val)) (.int 4 false)) : M Val); let b ← ((do load (← (pure l_Ideal_8 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); let b ← ((do load (← (pure l_Mask_4 : M Val)) (.int 4 false)) : M Val); (do pure (Val.int (wrap 4 false (band (← a.toInt) (← b.toInt)))))) : M Val); (do pure (ofBool ((← a.toInt) < (← b.toInt))))) : M Val))) then
-                  (do
-                    scope dtor (do
-                      let l_BI_9 ← ((do ptrAdd (← ((do load (← (pure l_BucketsPtr_2 : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_5 : M Val)) (.int 4 false)) : M Val)).toInt) * 72)) : M Val)
-                      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getFirst()» ([(← (pure l_BI_9 : M Val))] ++ [])) : M Val)); memcpy q (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getFirst()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val)) 8; pure q) : M Val)
-                      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getSecond()» ([(← (pure l_BI_9 : M Val))] ++ [])) : M Val)); (do let _ ← call Fn.«llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::SmallVector(SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> &&)» ([q] ++ [(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getSecond()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val))]); pure ()); pure q) : M Val)
-                      let _ ← ((do call Fn.«llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::~SmallVector()» ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getSecond()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-                      let _ ← ((do call (Fn.ext "_ZN4llvm9hash_codeD1Ev") ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getFirst()» ([(← (pure l_BJ_7 : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-                      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::eraseFromFilledBucket(llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>> *)::(lambda)::operator()(struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > &)» ([(← (pure l_OnMoved_1 : M Val))] ++ [(← (pure l_BI_9 : M Val))])) : M Val)
-                      let _ ← ((do let v ← ((do load (← (pure l_J_6 : M Val)) (.int 4 false)) : M Val); let p ← (pure l_I_5 : M Val); store p (.int 4 false) v; pure p) : M Val)
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-          (pure ()) (doFirst := false)
-        pure ())
-      let _ ← ((do call Fn.«llvm::densemap::detail::unsetUsed(UsedT *, size_t)» [(← ((do load (← (pure l_U_3 : M Val)) .ptr) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_I_5 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::eraseFromFilledBucket(llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>> *)::(lambda)::operator()(struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:374-374. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, llvm::DenseMapInfo<hash_code, void>, llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>>::eraseFromFilledBucket(llvm::detail::DenseMapPair<llvm::hash_code, llvm::SmallVector<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>> *)::(lambda)::operator()(struct llvm::detail::DenseMapPair<class llvm::hash_code, class llvm::SmallVector<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_anon_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:899-899. -/
-def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::getNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>::getNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:899-899. -/
+def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>::getNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
@@ -1941,49 +1321,20 @@ def «llvm::DenseMap<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, ll
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateBase<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::SmallVectorTemplateBase(size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:497-498. -/
-def «llvm::SmallVectorTemplateBase<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::SmallVectorTemplateBase(size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_SizeArg_0 ← param (arg args 1) (.int 8 false) "SizeArg_0"
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::SmallVectorTemplateCommon(size_t)» ([m1] ++ [(← ((do load (← (pure l_SizeArg_0 : M Val)) (.int 8 false)) : M Val))]); pure ())
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVectorTemplateCommon<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::isSmall()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:148-148. -/
-def «llvm::SmallVectorTemplateCommon<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::isSmall()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::derived()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:625-627. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>>::derived()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let b ← ((do call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::getFirstEl()» ([(← (pure this : M Val))] ++ [])) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
+      throw (.ret (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::grow_pod(size_t, size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:142-144. -/
-def «llvm::SmallVectorTemplateCommon<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::grow_pod(size_t, size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_MinSize_0 ← param (arg args 1) (.int 8 false) "MinSize_0"
-    let l_TSize_1 ← param (arg args 2) (.int 8 false) "TSize_1"
-    scope dtor (do
-      let _ ← ((do call (Fn.ext "_ZN4llvm15SmallVectorBaseIjE8grow_podEPvmm") ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do call Fn.«llvm::SmallVectorTemplateCommon<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>::getFirstEl()» ([(← (pure this : M Val))] ++ [])) : M Val)), (← ((do load (← (pure l_MinSize_0 : M Val)) (.int 8 false)) : M Val)), (← ((do load (← (pure l_TSize_1 : M Val)) (.int 8 false)) : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::maybeReverse(iterator_range<pointer>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1397-1402. -/
-def «llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::maybeReverse(iterator_range<pointer>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, true>::maybeReverse(iterator_range<pointer>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1397-1402. -/
+def «llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, true>::maybeReverse(iterator_range<pointer>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
   let l_Range_0 := arg args 1
@@ -1996,8 +1347,8 @@ def «llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDyl
       pure ())
     pure ())
 
-/-- `llvm::make_range(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::DenseSet<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *, struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::DenseSet<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:67-69. -/
-def «llvm::make_range(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::DenseSet<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *, struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::DenseSet<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::make_range(const struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> > *, const struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> > *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:67-69. -/
+def «llvm::make_range(const struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> > *, const struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> > *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := Val.null
   let sret := arg args 0
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
@@ -2006,13 +1357,13 @@ def «llvm::make_range(struct llvm::detail::DenseMapPair<class llvm::orc::detail
     let l_x_0 ← param (arg args 1) .ptr "x_0"
     let l_y_1 ← param (arg args 2) .ptr "y_1"
     scope dtor (do
-      (do let _ ← call Fn.«llvm::iterator_range<llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>> *>::iterator_range(struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::DenseSet<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *, struct llvm::detail::DenseMapPair<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, class llvm::DenseSet<class llvm::orc::detail::WaitingOnGraph<class llvm::orc::JITDylib *, class llvm::orc::NonOwningSymbolStringPtr>::SuperNode *> > *)» ([sret] ++ [(← ((do load (← (pure l_x_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_y_1 : M Val)) .ptr) : M Val))]); pure ())
+      (do let _ ← call Fn.«llvm::iterator_range<const llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>> *>::iterator_range(const struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> > *, const struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> > *)» ([sret] ++ [(← ((do load (← (pure l_x_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_y_1 : M Val)) .ptr) : M Val))]); pure ())
       throw (.ret sret)
       pure ())
     pure ())
 
-/-- `llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1283-1288. -/
-def «llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, true>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1283-1288. -/
+def «llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, true>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_Epoch_4 := arg args 5
@@ -2030,7 +1381,818 @@ def «llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDyl
     store (← ptrAdd this (16 : Int)) .ptr (← ((do load (← (pure l_BucketsBase_2 : M Val)) .ptr) : M Val))
     store (← ptrAdd this (24 : Int)) .ptr (← ((do load (← (pure l_U_3 : M Val)) .ptr) : M Val))
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::DebugEpochBase::HandleBase::isHandleInSync()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "invalid construction!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isHandleInSync() && \"invalid construction!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1287 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::DenseMapIterator<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &) [KeyT = llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, ValueT = llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, KeyInfoT = llvm::DenseMapInfo<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>, Bucket = llvm::detail::DenseMapPair<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *, llvm::DenseSet<llvm::orc::detail::WaitingOnGraph<llvm::orc::JITDylib *, llvm::orc::NonOwningSymbolStringPtr>::SuperNode *>>, IsConst = false]"))]) : M Val)) : M Val)
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::iterator_range<const llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>> *>::begin()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:54-54. -/
+def «llvm::iterator_range<const llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>> *>::begin()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::iterator_range<const llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>> *>::end()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:55-55. -/
+def «llvm::iterator_range<const llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>> *>::end()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, true>::DenseMapIterator(DenseMapIterator<class llvm::orc::SymbolStringPtr, class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> >, true> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1258-1258. -/
+def «llvm::DenseMapIterator<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>, true>::DenseMapIterator(DenseMapIterator<class llvm::orc::SymbolStringPtr, class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::unique_function<void (class llvm::unique_function<void (class llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)> >, true> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (8 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (8 : Int)) : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (16 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (16 : Int)) : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (24 : Int)) : M Val)) .ptr) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>::getBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:903-903. -/
+def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>::getBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>::getUsed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:907-907. -/
+def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>::getUsed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>::getNumBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:909-909. -/
+def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::unique_function<void (llvm::unique_function<void (llvm::orc::shared::WrapperFunctionBuffer)>, const char *, unsigned long)>>::getNumBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::countr_zero(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/bit.h:204-230. -/
+def «llvm::countr_zero(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Val_0 ← param (arg args 0) (.int 4 false) "Val_0"
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Val_0 : M Val)) (.int 4 false)) : M Val))))) : M Val)))))) : M Val))) then
+          (do
+            throw (.ret (← ((do load (← (global "_ZNSt14numeric_limitsIjE6digitsE" 4)) (.int 4 true)) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      scope dtor (do
+        throw (.ret (← ((do call (Fn.ext "__builtin_ctz") [(← ((do load (← (pure l_Val_0 : M Val)) (.int 4 false)) : M Val))]) : M Val)))
+        pure ())
+      throw (.ret (← ((do call Fn.«llvm::countr_zero_constexpr(unsigned int)» [(← ((do load (← (pure l_Val_0 : M Val)) (.int 4 false)) : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::detail::DenseSetImpl<llvm::orc::SymbolStringPtr, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>>::operator=(DenseSetImpl<class llvm::orc::SymbolStringPtr, class llvm::DenseMap<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> > > &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseSet.h:53-53. -/
+def «llvm::detail::DenseSetImpl<llvm::orc::SymbolStringPtr, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>>::operator=(DenseSetImpl<class llvm::orc::SymbolStringPtr, class llvm::DenseMap<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> > > &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::operator=(DenseMap<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> > &&)» ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [(← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val))])) : M Val)
+      throw (.ret (← (pure this : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::detail::DenseSetImpl<llvm::orc::SymbolStringPtr, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>>::DenseSetImpl(std::initializer_list<class llvm::orc::SymbolStringPtr>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseSet.h:74-77. -/
+def «llvm::detail::DenseSetImpl<llvm::orc::SymbolStringPtr, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>>::DenseSetImpl(std::initializer_list<class llvm::orc::SymbolStringPtr>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Elems_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«llvm::detail::DenseSetImpl<llvm::orc::SymbolStringPtr, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>>::DenseSetImpl(unsigned int)» ([m1] ++ [(← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::PowerOf2Ceil(uint64_t)» [(← ((do call (Fn.ext "_ZNKSt16initializer_listIN4llvm3orc15SymbolStringPtrEE4sizeEv") ([(← (pure l_Elems_0 : M Val))] ++ [])) : M Val))]) : M Val)).toInt)))) : M Val))]); pure ())
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::detail::DenseSetImpl<llvm::orc::SymbolStringPtr, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>>::insert(const class llvm::orc::SymbolStringPtr *, const class llvm::orc::SymbolStringPtr *)» ([(← (pure this : M Val))] ++ [(← ((do call (Fn.ext "_ZNKSt16initializer_listIN4llvm3orc15SymbolStringPtrEE5beginEv") ([(← (pure l_Elems_0 : M Val))] ++ [])) : M Val)), (← ((do call (Fn.ext "_ZNKSt16initializer_listIN4llvm3orc15SymbolStringPtrEE3endEv") ([(← (pure l_Elems_0 : M Val))] ++ [])) : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::doFind(const class llvm::orc::SymbolStringPtr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:743-746. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::doFind(const class llvm::orc::SymbolStringPtr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Val_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::doFind(const class llvm::orc::SymbolStringPtr &) #2» ([(← (pure this : M Val))] ++ [(← (pure l_Val_0 : M Val))])) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>, llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>>::lookupOrInsertIntoBucket(class llvm::orc::JITDylib *&&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:630-641. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>, llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>>::lookupOrInsertIntoBucket(class llvm::orc::JITDylib *&&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let l_Key_0 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_TheBucket_1 ← «local» 8 "TheBucket_1"
+      store l_TheBucket_1 .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+      scope dtor (do
+        if (← truthy (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>, llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>>::LookupBucketFor(class llvm::orc::JITDylib *const &, struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class std::vector<class std::shared_ptr<struct llvm::orc::JITDylib::UnmaterializedInfo> > > *&)» ([(← (pure this : M Val))] ++ [(← (pure l_Key_0 : M Val)), (← (pure l_TheBucket_1 : M Val))])) : M Val))) then
+          (do
+            (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm6detail12DenseMapPairIPNS0_3orc8JITDylibESt6vectorISt10shared_ptrINS4_18UnmaterializedInfoEESaIS9_EEEEbEC1IRSD_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairISI_SJ_EEEbE4typeELb1EEEOSI_OSJ_") ([sret] ++ [(← (pure l_TheBucket_1 : M Val)), (← ((do let t1 ← temp 1 false; store t1 .bool (← (pure (Val.int 0) : M Val)); pure t1) : M Val))]); pure ()))
+            throw (.ret sret)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do let v ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>, llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>>::findBucketForInsertion(class llvm::orc::JITDylib *const &, struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class std::vector<class std::shared_ptr<struct llvm::orc::JITDylib::UnmaterializedInfo> > > *)» ([(← (pure this : M Val))] ++ [(← (pure l_Key_0 : M Val)), (← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))])) : M Val); let p ← (pure l_TheBucket_1 : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::getFirst()» ([(← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))] ++ [])) : M Val)); store q .ptr (← ((do load (← (pure l_Key_0 : M Val)) .ptr) : M Val)); pure q) : M Val)
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, std::vector<std::shared_ptr<llvm::orc::JITDylib::UnmaterializedInfo>>>::getSecond()» ([(← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))] ++ [])) : M Val)); (do memset q 0 24; let _ ← call (Fn.ext "_ZNSt6vectorISt10shared_ptrIN4llvm3orc8JITDylib18UnmaterializedInfoEESaIS5_EEC1Ev") ([q] ++ []); pure ()); pure q) : M Val)
+      (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm6detail12DenseMapPairIPNS0_3orc8JITDylibESt6vectorISt10shared_ptrINS4_18UnmaterializedInfoEESaIS9_EEEEbEC1IRSD_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairISI_SJ_EEEbE4typeELb1EEEOSI_OSJ_") ([sret] ++ [(← (pure l_TheBucket_1 : M Val)), (← ((do let t2 ← temp 1 false; store t2 .bool (← (pure (Val.int 1) : M Val)); pure t2) : M Val))]); pure ()))
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>>::lookupOrInsertIntoBucket(const class llvm::orc::SymbolStringPtr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:630-641. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>>::lookupOrInsertIntoBucket(const class llvm::orc::SymbolStringPtr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let l_Key_0 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_TheBucket_1 ← «local» 8 "TheBucket_1"
+      store l_TheBucket_1 .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+      scope dtor (do
+        if (← truthy (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>>::LookupBucketFor(const class llvm::orc::SymbolStringPtr &, struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, struct llvm::orc::JITDylib::MaterializingInfo> *&)» ([(← (pure this : M Val))] ++ [(← (pure l_Key_0 : M Val)), (← (pure l_TheBucket_1 : M Val))])) : M Val))) then
+          (do
+            (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm6detail12DenseMapPairINS0_3orc15SymbolStringPtrENS3_8JITDylib17MaterializingInfoEEEbEC1IRS8_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairISD_SE_EEEbE4typeELb1EEEOSD_OSE_") ([sret] ++ [(← (pure l_TheBucket_1 : M Val)), (← ((do let t1 ← temp 1 false; store t1 .bool (← (pure (Val.int 0) : M Val)); pure t1) : M Val))]); pure ()))
+            throw (.ret sret)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do let v ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>, llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>>::findBucketForInsertion(const class llvm::orc::SymbolStringPtr &, struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, struct llvm::orc::JITDylib::MaterializingInfo> *)» ([(← (pure this : M Val))] ++ [(← (pure l_Key_0 : M Val)), (← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))])) : M Val); let p ← (pure l_TheBucket_1 : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>::getFirst()» ([(← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))] ++ [])) : M Val)); (do let _ ← call Fn.«llvm::orc::SymbolStringPtr::SymbolStringPtr(const SymbolStringPtr &)» ([q] ++ [(← (pure l_Key_0 : M Val))]); pure ()); pure q) : M Val)
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::JITDylib::MaterializingInfo>::getSecond()» ([(← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))] ++ [])) : M Val)); (do memset q 0 24; let _ ← call Fn.«llvm::orc::JITDylib::MaterializingInfo::MaterializingInfo() [implicit]» ([q] ++ []); pure ()); pure q) : M Val)
+      (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm6detail12DenseMapPairINS0_3orc15SymbolStringPtrENS3_8JITDylib17MaterializingInfoEEEbEC1IRS8_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairISD_SE_EEEbE4typeELb1EEEOSD_OSE_") ([sret] ++ [(← (pure l_TheBucket_1 : M Val)), (← ((do let t2 ← temp 1 false; store t2 .bool (← (pure (Val.int 1) : M Val)); pure t2) : M Val))]); pure ()))
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::adl_detail::begin_impl(class std::vector<struct std::pair<class llvm::orc::SymbolStringPtr, enum llvm::orc::SymbolLookupFlags> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ADL.h:27-30. -/
+def «llvm::adl_detail::begin_impl(class std::vector<struct std::pair<class llvm::orc::SymbolStringPtr, enum llvm::orc::SymbolLookupFlags> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l_range_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (do let _ ← (do call (Fn.ext "_ZSt5beginISt6vectorISt4pairIN4llvm3orc15SymbolStringPtrENS3_17SymbolLookupFlagsEESaIS6_EEEDTcldtfp_5beginEERT_") ([sret] ++ [(← (pure l_range_0 : M Val))])); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::adl_detail::end_impl(class std::vector<struct std::pair<class llvm::orc::SymbolStringPtr, enum llvm::orc::SymbolLookupFlags> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ADL.h:35-38. -/
+def «llvm::adl_detail::end_impl(class std::vector<struct std::pair<class llvm::orc::SymbolStringPtr, enum llvm::orc::SymbolLookupFlags> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l_range_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (do let _ ← (do call (Fn.ext "_ZSt3endISt6vectorISt4pairIN4llvm3orc15SymbolStringPtrENS3_17SymbolLookupFlagsEESaIS6_EEEDTcldtfp_3endEERT_") ([sret] ++ [(← (pure l_range_0 : M Val))])); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::StringRef::compare(StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:177-187. -/
+def «llvm::StringRef::compare(StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_RHS_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        let l_Res_1 ← «local» 4 "Res_1"
+        store l_Res_1 (.int 4 true) (← (fullExpr dtor ((do call Fn.«llvm::StringRef::compareMemory(const char *, const char *, size_t)» [(← ((do call Fn.«llvm::StringRef::data()» ([(← (pure this : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::StringRef::data()» ([(← (pure l_RHS_0 : M Val))] ++ [])) : M Val)), (← ((do load (← ((do call (Fn.ext "_ZSt3minImERKT_S2_S2_") [(← ((do let t1 ← temp 8 false; store t1 (.int 8 false) (← ((do call Fn.«llvm::StringRef::size()» ([(← (pure this : M Val))] ++ [])) : M Val)); pure t1) : M Val)), (← ((do let t2 ← temp 8 false; store t2 (.int 8 false) (← ((do call Fn.«llvm::StringRef::size()» ([(← (pure l_RHS_0 : M Val))] ++ [])) : M Val)); pure t2) : M Val))]) : M Val)) (.int 8 false)) : M Val))]) : M Val)))
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Res_1 : M Val)) (.int 4 true)) : M Val))))) : M Val))) then
+          (do
+            throw (.ret (← ((do if (← truthy (← ((do let a ← ((do load (← (pure l_Res_1 : M Val)) (.int 4 true)) : M Val); let b ← (pure (Val.int (0 : Int)) : M Val); (do pure (ofBool ((← a.toInt) < (← b.toInt))))) : M Val))) then ((do pure (Val.int (wrap 4 true (- (← (← (pure (Val.int (1 : Int)) : M Val)).toInt))))) : M Val) else (pure (Val.int (1 : Int)) : M Val)) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do call Fn.«llvm::StringRef::size()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do call Fn.«llvm::StringRef::size()» ([(← (pure l_RHS_0 : M Val))] ++ [])) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret (← (pure (Val.int (0 : Int)) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      throw (.ret (← ((do if (← truthy (← ((do let a ← ((do call Fn.«llvm::StringRef::size()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do call Fn.«llvm::StringRef::size()» ([(← (pure l_RHS_0 : M Val))] ++ [])) : M Val); (do pure (ofBool ((← a.toInt) < (← b.toInt))))) : M Val))) then ((do pure (Val.int (wrap 4 true (- (← (← (pure (Val.int (1 : Int)) : M Val)).toInt))))) : M Val) else (pure (Val.int (1 : Int)) : M Val)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::IntrusiveRefCntPtrInfo<llvm::orc::ResourceTracker>::release(class llvm::orc::ResourceTracker *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/IntrusiveRefCntPtr.h:164-164. -/
+def «llvm::IntrusiveRefCntPtrInfo<llvm::orc::ResourceTracker>::release(class llvm::orc::ResourceTracker *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_obj_0 ← param (arg args 0) .ptr "obj_0"
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::ThreadSafeRefCountedBase<llvm::orc::ResourceTracker>::Release()» ([(← ((do let p ← ((do load (← (pure l_obj_0 : M Val)) .ptr) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::raw_ostream::flush()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/raw_ostream.h:199-202. -/
+def «llvm::raw_ostream::flush()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val))) then
+          (do
+            let _ ← ((do call (Fn.ext "_ZN4llvm11raw_ostream14flush_nonemptyEv") ([(← (pure this : M Val))] ++ [])) : M Val)
+            pure ())
+        else
+          pure ()
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::IntrusiveRefCntPtrInfo<llvm::orc::JITDylib>::release(class llvm::orc::JITDylib *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/IntrusiveRefCntPtr.h:164-164. -/
+def «llvm::IntrusiveRefCntPtrInfo<llvm::orc::JITDylib>::release(class llvm::orc::JITDylib *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_obj_0 ← param (arg args 0) .ptr "obj_0"
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::ThreadSafeRefCountedBase<llvm::orc::JITDylib>::Release()» ([(← ((do let p ← ((do load (← (pure l_obj_0 : M Val)) .ptr) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::maybeReverse(iterator_range<pointer>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1397-1402. -/
+def «llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::maybeReverse(iterator_range<pointer>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l_Range_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      memcpy sret (← (pure l_Range_0 : M Val)) 16
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::make_range(struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::DenseSet<class llvm::orc::SymbolStringPtr> > *, struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::DenseSet<class llvm::orc::SymbolStringPtr> > *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:67-69. -/
+def «llvm::make_range(struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::DenseSet<class llvm::orc::SymbolStringPtr> > *, struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::DenseSet<class llvm::orc::SymbolStringPtr> > *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_x_0 ← param (arg args 1) .ptr "x_0"
+    let l_y_1 ← param (arg args 2) .ptr "y_1"
+    scope dtor (do
+      (do let _ ← call Fn.«llvm::iterator_range<llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>> *>::iterator_range(struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::DenseSet<class llvm::orc::SymbolStringPtr> > *, struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::DenseSet<class llvm::orc::SymbolStringPtr> > *)» ([sret] ++ [(← ((do load (← (pure l_x_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_y_1 : M Val)) .ptr) : M Val))]); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1283-1288. -/
+def «llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Epoch_4 := arg args 5
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Pos_0 ← param (arg args 1) .ptr "Pos_0"
+    let l_E_1 ← param (arg args 2) .ptr "E_1"
+    let l_BucketsBase_2 ← param (arg args 3) .ptr "BucketsBase_2"
+    let l_U_3 ← param (arg args 4) .ptr "U_3"
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«llvm::DebugEpochBase::HandleBase::HandleBase(const DebugEpochBase *)» ([m1] ++ [(← (pure l_Epoch_4 : M Val))]); pure ())
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (pure l_Pos_0 : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (8 : Int)) .ptr (← ((do load (← (pure l_E_1 : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (16 : Int)) .ptr (← ((do load (← (pure l_BucketsBase_2 : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do load (← (pure l_U_3 : M Val)) .ptr) : M Val))
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::iterator_range<llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>> *>::begin()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:54-54. -/
+def «llvm::iterator_range<llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>> *>::begin()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::iterator_range<llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>> *>::end()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:55-55. -/
+def «llvm::iterator_range<llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>> *>::end()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::DenseMapIterator(DenseMapIterator<class llvm::orc::JITDylib *, class llvm::DenseSet<class llvm::orc::SymbolStringPtr> > &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1258-1258. -/
+def «llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::DenseMapIterator(DenseMapIterator<class llvm::orc::JITDylib *, class llvm::DenseSet<class llvm::orc::SymbolStringPtr> > &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (8 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (8 : Int)) : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (16 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (16 : Int)) : M Val)) .ptr) : M Val))
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (24 : Int)) : M Val)) .ptr) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:903-903. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>, llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>::derived()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:624-624. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>, llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>::derived()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getUsed()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:907-907. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getUsed()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getNumBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:909-909. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getNumBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>, llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>::derived()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:625-627. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>, llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>::derived() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::~DenseMap()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:872-875. -/
+def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::~DenseMap()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::destroyAll()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
+      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::deallocateBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:84-94. -/
+def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47)) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_Func_2 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_U_0 ← param (arg args 0) .ptr "U_0"
+    let l_N_1 ← param (arg args 1) (.int 4 false) "N_1"
+    scope dtor (do
+      let l_NW_3 ← «local» 4 "NW_3"
+      store l_NW_3 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::densemap::detail::usedWords(size_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_N_1 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val))
+      scope dtor (do
+        let l_W_4 ← «local» 4 "W_4"
+        store l_W_4 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val); let b ← ((do load (← (pure l_NW_3 : M Val)) (.int 4 false)) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            scope dtor (do
+              let l_Bits_5 ← «local» 4 "Bits_5"
+              store l_Bits_5 (.int 4 false) (← ((do load (← ((do ptrAdd (← ((do load (← (pure l_U_0 : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val)).toInt) * 4)) : M Val)) (.int 4 false)) : M Val))
+              scope dtor (do
+                loop fuel (do truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val))))) : M Val)))
+                  (do
+                    scope dtor (do
+                      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>, llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>::destroyAll()::(lambda)::operator()(unsigned int)» ([(← (pure l_Func_2 : M Val))] ++ [(← ((do let a ← ((do let a ← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val); let b ← (pure (Val.int (5 : Int)) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * 2 ^ (← b.toInt).toNat))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::countr_zero(unsigned int)» [(← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val))]) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val)
+                      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); let p ← (pure l_Bits_5 : M Val); let old ← load p (.int 4 false); let n ← (do pure (Val.int (wrap 4 false (band (← old.toInt) (← v.toInt))))); let n ← (do pure (Val.int (wrap 4 false (← n.toInt)))); store p (.int 4 false) n; pure p) : M Val)
+                      pure ())
+                    pure ())
+                  (pure ()) (doFirst := false)
+                pure ())
+              pure ())
+            pure ())
+          (do let _ ← ((do let p1 ← (pure l_W_4 : M Val); store p1 (.int 4 false) (.int (wrap 4 false ((← (← load p1 (.int 4 false)).toInt) + 1))); pure p1) : M Val); pure ()) (doFirst := false)
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>, llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>::destroyAll()::(lambda)::operator()(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477-480. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>, llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>::destroyAll()::(lambda)::operator()(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_I_0 ← param (arg args 1) (.int 4 false) "I_0"
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::DenseSet<llvm::orc::SymbolStringPtr>::~DenseSet() [implicit]» ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getSecond()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 32)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+      let _ ← ((do callPtr call (← ((do let _ ← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getFirst()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 32)) : M Val))] ++ [])) : M Val); pure Val.unit) : M Val)) []) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::densemap::detail::allocBytes(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:102-105. -/
+def «llvm::densemap::detail::allocBytes(unsigned int) #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Num_0 ← param (arg args 0) (.int 4 false) "Num_0"
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do let a ← (pure (Val.int (32 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← ((do let a ← ((do call Fn.«llvm::densemap::detail::usedWords(size_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::densemap::detail::allocAlign()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:99-101. -/
+def «llvm::densemap::detail::allocAlign() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← (fullExpr dtor ((do load (← ((do call (Fn.ext "_ZSt3maxImERKT_S2_S2_") [(← ((do let t1 ← temp 8 false; store t1 (.int 8 false) (← (pure (Val.int (8 : Int)) : M Val)); pure t1) : M Val)), (← ((do let t2 ← temp 8 false; store t2 (.int 8 false) (← (pure (Val.int (4 : Int)) : M Val)); pure t2) : M Val))]) : M Val)) (.int 8 false)) : M Val))))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::DenseMap(const DenseMap<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:856-856. -/
+def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::DenseMap(const DenseMap<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_other_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::DenseMap(unsigned int)» ([m1] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))]); pure ())
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::copyFrom(const class llvm::DenseMap<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> > &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure l_other_0 : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::allocateBuckets(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:922-940. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::allocateBuckets(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Num_0 ← param (arg args 1) (.int 4 false) "Num_0"
+    scope dtor (do
+      let _ ← ((do let v ← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            scope dtor (do
+              let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+              let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+              throw (.ret (← (pure (Val.int 0) : M Val)))
+              pure ())
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_Storage_1 ← «local» 8 "Storage_1"
+      store l_Storage_1 .ptr (← ((do call (Fn.ext "_ZN4llvm15allocate_bufferEmm") [(← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int) #2» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign() #2» []) : M Val))]) : M Val))
+      let _ ← ((do let v ← ((do load (← (pure l_Storage_1 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_Storage_1 : M Val)) .ptr) : M Val); let b ← ((do let a ← (pure (Val.int (32 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); (do ptrAdd a ((← b.toInt) * 1))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      throw (.ret (← (pure (Val.int 1) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getNumEntries()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:899-899. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getNumEntries()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)) (.int 4 false)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:563:58))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:84-94. -/
+def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:563:58))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_Func_2 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_U_0 ← param (arg args 0) .ptr "U_0"
+    let l_N_1 ← param (arg args 1) (.int 4 false) "N_1"
+    scope dtor (do
+      let l_NW_3 ← «local» 4 "NW_3"
+      store l_NW_3 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::densemap::detail::usedWords(size_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_N_1 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val))
+      scope dtor (do
+        let l_W_4 ← «local» 4 "W_4"
+        store l_W_4 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val); let b ← ((do load (← (pure l_NW_3 : M Val)) (.int 4 false)) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            scope dtor (do
+              let l_Bits_5 ← «local» 4 "Bits_5"
+              store l_Bits_5 (.int 4 false) (← ((do load (← ((do ptrAdd (← ((do load (← (pure l_U_0 : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val)).toInt) * 4)) : M Val)) (.int 4 false)) : M Val))
+              scope dtor (do
+                loop fuel (do truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val))))) : M Val)))
+                  (do
+                    scope dtor (do
+                      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>, llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>::copyFrom(const llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>> &)::(lambda)::operator()(unsigned int)» ([(← (pure l_Func_2 : M Val))] ++ [(← ((do let a ← ((do let a ← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val); let b ← (pure (Val.int (5 : Int)) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * 2 ^ (← b.toInt).toNat))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::countr_zero(unsigned int)» [(← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val))]) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val)
+                      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); let p ← (pure l_Bits_5 : M Val); let old ← load p (.int 4 false); let n ← (do pure (Val.int (wrap 4 false (band (← old.toInt) (← v.toInt))))); let n ← (do pure (Val.int (wrap 4 false (← n.toInt)))); store p (.int 4 false) n; pure p) : M Val)
+                      pure ())
+                    pure ())
+                  (pure ()) (doFirst := false)
+                pure ())
+              pure ())
+            pure ())
+          (do let _ ← ((do let p1 ← (pure l_W_4 : M Val); store p1 (.int 4 false) (.int (wrap 4 false ((← (← load p1 (.int 4 false)).toInt) + 1))); pure p1) : M Val); pure ()) (doFirst := false)
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>, llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>::copyFrom(const llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>> &)::(lambda)::operator()(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:563-566. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>, llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>>::copyFrom(const llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>> &)::(lambda)::operator()(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_I_0 ← param (arg args 1) (.int 4 false) "I_0"
+    scope dtor (do
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getFirst()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 32)) : M Val))] ++ [])) : M Val)); store q .ptr (← ((do load (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getFirst() #2» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (8 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 32)) : M Val))] ++ [])) : M Val)) .ptr) : M Val)); pure q) : M Val)
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getSecond()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 32)) : M Val))] ++ [])) : M Val)); (do let _ ← call Fn.«llvm::DenseSet<llvm::orc::SymbolStringPtr>::DenseSet(const DenseSet<class llvm::orc::SymbolStringPtr> &) [implicit]» ([q] ++ [(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::getSecond() #2» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (8 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 32)) : M Val))] ++ [])) : M Val))]); pure ()); pure q) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::DenseMap(DenseMap<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> > &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:858-858. -/
+def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::DenseMap(DenseMap<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_other_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::DenseMap(unsigned int)» ([m1] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))]); pure ())
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>, llvm::orc::SymbolStringPtr, llvm::detail::DenseSetEmpty, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseSetPair<llvm::orc::SymbolStringPtr>>::swap(class llvm::DenseMap<class llvm::orc::SymbolStringPtr, struct llvm::detail::DenseSetEmpty, struct llvm::DenseMapInfo<class llvm::orc::SymbolStringPtr>, class llvm::detail::DenseSetPair<class llvm::orc::SymbolStringPtr> > &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure l_other_0 : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::swapImpl(DenseMap<class llvm::orc::JITDylib *, class llvm::DenseSet<class llvm::orc::SymbolStringPtr> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:892-897. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseSet<llvm::orc::SymbolStringPtr>>::swapImpl(DenseMap<class llvm::orc::JITDylib *, class llvm::DenseSet<class llvm::orc::SymbolStringPtr> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_RHS_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call (Fn.ext "_ZSt4swapIPN4llvm6detail12DenseMapPairIPNS0_3orc8JITDylibENS0_8DenseSetINS3_15SymbolStringPtrENS0_12DenseMapInfoIS7_vEEEEEEENSt9enable_ifIXsr6__and_ISt6__not_ISt15__is_tuple_likeIT_EESt21is_move_constructibleISG_ESt18is_move_assignableISG_EEE5valueEvE4typeERSG_SP_") [(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)), (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val))]) : M Val)
+      let _ ← ((do call (Fn.ext "_ZSt4swapIPjENSt9enable_ifIXsr6__and_ISt6__not_ISt15__is_tuple_likeIT_EESt21is_move_constructibleIS4_ESt18is_move_assignableIS4_EEE5valueEvE4typeERS4_SD_") [(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)), (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (8 : Int)) : M Val))]) : M Val)
+      let _ ← ((do call (Fn.ext "_ZSt4swapIjENSt9enable_ifIXsr6__and_ISt6__not_ISt15__is_tuple_likeIT_EESt21is_move_constructibleIS3_ESt18is_move_assignableIS3_EEE5valueEvE4typeERS3_SC_") [(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val)), (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (16 : Int)) : M Val))]) : M Val)
+      let _ ← ((do call (Fn.ext "_ZSt4swapIjENSt9enable_ifIXsr6__and_ISt6__not_ISt15__is_tuple_likeIT_EESt21is_move_constructibleIS3_ESt18is_move_assignableIS3_EEE5valueEvE4typeERS3_SC_") [(← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)), (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (20 : Int)) : M Val))]) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>, llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>>::DenseMapBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:444-444. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>, llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>>::DenseMapBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>, llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>>::initWithExactBucketCount(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:457-462. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>, llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>>::initWithExactBucketCount(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_NewNumBuckets_0 ← param (arg args 1) (.int 4 false) "NewNumBuckets_0"
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>::allocateBuckets(unsigned int)» ([(← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>, llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>>::derived() #2» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [(← ((do load (← (pure l_NewNumBuckets_0 : M Val)) (.int 4 false)) : M Val))])) : M Val))) then
+          (do
+            let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>, llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>>::initEmpty()» ([(← (pure this : M Val))] ++ [])) : M Val)
+            pure ())
+        else
+          (do
+            let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>, llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>>::setNumEntries(unsigned int)» ([(← (pure this : M Val))] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))])) : M Val)
+            pure ())
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::NextPowerOf2(uint64_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/MathExtras.h:373-381. -/
+def «llvm::NextPowerOf2(uint64_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_A_0 ← param (arg args 0) (.int 8 false) "A_0"
+    scope dtor (do
+      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_A_0 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (1 : Int)) : M Val); (do pure (Val.int (wrap 8 false (Int.fdiv (← a.toInt) (2 ^ (← b.toInt).toNat)))))) : M Val); let p ← (pure l_A_0 : M Val); let old ← load p (.int 8 false); let n ← (do pure (Val.int (wrap 8 false (bor (← old.toInt) (← v.toInt))))); let n ← (do pure (Val.int (wrap 8 false (← n.toInt)))); store p (.int 8 false) n; pure p) : M Val)
+      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_A_0 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (2 : Int)) : M Val); (do pure (Val.int (wrap 8 false (Int.fdiv (← a.toInt) (2 ^ (← b.toInt).toNat)))))) : M Val); let p ← (pure l_A_0 : M Val); let old ← load p (.int 8 false); let n ← (do pure (Val.int (wrap 8 false (bor (← old.toInt) (← v.toInt))))); let n ← (do pure (Val.int (wrap 8 false (← n.toInt)))); store p (.int 8 false) n; pure p) : M Val)
+      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_A_0 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do pure (Val.int (wrap 8 false (Int.fdiv (← a.toInt) (2 ^ (← b.toInt).toNat)))))) : M Val); let p ← (pure l_A_0 : M Val); let old ← load p (.int 8 false); let n ← (do pure (Val.int (wrap 8 false (bor (← old.toInt) (← v.toInt))))); let n ← (do pure (Val.int (wrap 8 false (← n.toInt)))); store p (.int 8 false) n; pure p) : M Val)
+      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_A_0 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (8 : Int)) : M Val); (do pure (Val.int (wrap 8 false (Int.fdiv (← a.toInt) (2 ^ (← b.toInt).toNat)))))) : M Val); let p ← (pure l_A_0 : M Val); let old ← load p (.int 8 false); let n ← (do pure (Val.int (wrap 8 false (bor (← old.toInt) (← v.toInt))))); let n ← (do pure (Val.int (wrap 8 false (← n.toInt)))); store p (.int 8 false) n; pure p) : M Val)
+      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_A_0 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (16 : Int)) : M Val); (do pure (Val.int (wrap 8 false (Int.fdiv (← a.toInt) (2 ^ (← b.toInt).toNat)))))) : M Val); let p ← (pure l_A_0 : M Val); let old ← load p (.int 8 false); let n ← (do pure (Val.int (wrap 8 false (bor (← old.toInt) (← v.toInt))))); let n ← (do pure (Val.int (wrap 8 false (← n.toInt)))); store p (.int 8 false) n; pure p) : M Val)
+      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_A_0 : M Val)) (.int 8 false)) : M Val); let b ← (pure (Val.int (32 : Int)) : M Val); (do pure (Val.int (wrap 8 false (Int.fdiv (← a.toInt) (2 ^ (← b.toInt).toNat)))))) : M Val); let p ← (pure l_A_0 : M Val); let old ← load p (.int 8 false); let n ← (do pure (Val.int (wrap 8 false (bor (← old.toInt) (← v.toInt))))); let n ← (do pure (Val.int (wrap 8 false (← n.toInt)))); store p (.int 8 false) n; pure p) : M Val)
+      throw (.ret (← ((do let a ← ((do load (← (pure l_A_0 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:84-94. -/
+def «llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47)) #3» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_Func_2 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_U_0 ← param (arg args 0) .ptr "U_0"
+    let l_N_1 ← param (arg args 1) (.int 4 false) "N_1"
+    scope dtor (do
+      let l_NW_3 ← «local» 4 "NW_3"
+      store l_NW_3 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::densemap::detail::usedWords(size_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_N_1 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val))
+      scope dtor (do
+        let l_W_4 ← «local» 4 "W_4"
+        store l_W_4 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val); let b ← ((do load (← (pure l_NW_3 : M Val)) (.int 4 false)) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            scope dtor (do
+              let l_Bits_5 ← «local» 4 "Bits_5"
+              store l_Bits_5 (.int 4 false) (← ((do load (← ((do ptrAdd (← ((do load (← (pure l_U_0 : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val)).toInt) * 4)) : M Val)) (.int 4 false)) : M Val))
+              scope dtor (do
+                loop fuel (do truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val))))) : M Val)))
+                  (do
+                    scope dtor (do
+                      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>, llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>>::destroyAll()::(lambda)::operator()(unsigned int)» ([(← (pure l_Func_2 : M Val))] ++ [(← ((do let a ← ((do let a ← ((do load (← (pure l_W_4 : M Val)) (.int 4 false)) : M Val); let b ← (pure (Val.int (5 : Int)) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * 2 ^ (← b.toInt).toNat))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::countr_zero(unsigned int)» [(← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val))]) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val)
+                      let _ ← ((do let v ← ((do let a ← ((do load (← (pure l_Bits_5 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); let p ← (pure l_Bits_5 : M Val); let old ← load p (.int 4 false); let n ← (do pure (Val.int (wrap 4 false (band (← old.toInt) (← v.toInt))))); let n ← (do pure (Val.int (wrap 4 false (← n.toInt)))); store p (.int 4 false) n; pure p) : M Val)
+                      pure ())
+                    pure ())
+                  (pure ()) (doFirst := false)
+                pure ())
+              pure ())
+            pure ())
+          (do let _ ← ((do let p1 ← (pure l_W_4 : M Val); store p1 (.int 4 false) (.int (wrap 4 false ((← (← load p1 (.int 4 false)).toInt) + 1))); pure p1) : M Val); pure ()) (doFirst := false)
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>, llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>>::destroyAll()::(lambda)::operator()(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477-480. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>, llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>>::destroyAll()::(lambda)::operator()(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_I_0 ← param (arg args 1) (.int 4 false) "I_0"
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::orc::SymbolAliasMapEntry::~SymbolAliasMapEntry() [implicit]» ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>::getSecond()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 24)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+      let _ ← ((do call Fn.«llvm::orc::SymbolStringPtr::~SymbolStringPtr()» ([(← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::SymbolAliasMapEntry>::getFirst()» ([(← ((do ptrAdd (← ((do load (← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_0 : M Val)) (.int 4 false)) : M Val)).toInt) * 24)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::densemap::detail::allocBytes(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:102-105. -/
+def «llvm::densemap::detail::allocBytes(unsigned int) #3» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Num_0 ← param (arg args 0) (.int 4 false) "Num_0"
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do let a ← (pure (Val.int (24 : Int)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← ((do let a ← ((do call Fn.«llvm::densemap::detail::usedWords(size_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_Num_0 : M Val)) (.int 4 false)) : M Val)).toInt)))) : M Val))]) : M Val); let b ← (pure (Val.int (4 : Int)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * (← b.toInt)))))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
       pure ())
     pure ())
 

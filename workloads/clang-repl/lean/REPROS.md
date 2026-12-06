@@ -1640,7 +1640,7 @@ then a rejected `struct S { static int f(){ return 2; } };` and `S::f()` → `(i
   counterpart of C55's eager global initializer. The generated `addModule` body is checked by
   `Diff.gen_addModule_creates_main_rt`: on a fake `LLJIT` it records
   `getMainJITDylib,createResourceTracker,addIRModule`, i.e. the resource tracker is created on
-  the main dylib. The full ORC/LLJIT slice is integrated under `GenJIT` (5,463 functions,
+  the main dylib. The full ORC/LLJIT slice is integrated under `GenJIT` (5,339 functions, release `-DNDEBUG`,
   `LLJIT.cpp`/`Core.cpp`/`ObjectLinkingLayer.cpp`/`IRCompileLayer.cpp`).
   `Diff.gen_later_define_full_no_relink` runs the full generated `JITDylib::defineImpl` for one
   strong definition with a fake empty symbol table and proves `(completed=true, linked=false)`:

@@ -9,7 +9,8 @@ with its headers, at `llvmorg-23.1.0`) and every function of the C++ standard li
 LLVM's ADT and Support headers that this code reaches: 4,946 functions, 274 of them clang-repl's,
 3,148 from libstdc++ (GCC 15.2), 1,524 from LLVM's headers, about 100,000 lines of Lean. A second
 slice, `GenJIT`, translates the ORC/LLJIT side of C98 (`LLJIT.cpp`, `Core.cpp`,
-`ObjectLinkingLayer.cpp`, `IRCompileLayer.cpp`, with the ORC headers): 5,463 functions. Everything
+`ObjectLinkingLayer.cpp`, `IRCompileLayer.cpp`, with the ORC headers, release `-DNDEBUG`):
+5,339 functions. Everything
 else (Clang's parser, Sema, CodeGen, and LLVM's JITLink: compiled libraries, not headers) is
 *external*: a call to it goes to a model given with the run, or stops the run.
 
@@ -105,7 +106,7 @@ whole translated `main`.
 
 `extract-jit.sh` extracts the ORC side of C98: `LLJIT::addIRModule`, the `JITDylib` symbol
 table/materialization core, `ObjectLinkingLayer`, and `IRCompileLayer`, with their ORC headers
-(5,463 functions, 0 untranslated constructs). The full JITLink library is still external;
+(5,339 functions, release `-DNDEBUG`, 0 untranslated constructs). The full JITLink library is still external;
 `reduced/JITLinkOneShot.cpp` is a reduced, mechanically translated model of its one-shot fixup
 (link once, refuse a second link, later definition only updates the symbol table). Regenerate
 the Lean with:

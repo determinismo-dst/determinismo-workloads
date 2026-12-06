@@ -8,1267 +8,32 @@ set_option maxHeartbeats 4000000
 namespace GenJIT
 open Cpp
 
-/-- `(anonymous namespace)::InactivePlatformSupport::initialize(JITDylib &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:584-588. -/
-def «LLJIT.cpp:(anonymous namespace)::InactivePlatformSupport::initialize(JITDylib &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_JD_0 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-          (do
-            scope dtor (do
-              scope dtor (do
-                if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                  (do
-                    scope dtor (do
-                      let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const std::string &)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "InactivePlatformSupport: no initializers running for "))])) : M Val))] ++ [(← ((do call (Fn.ext "_ZNK4llvm7jitlink12JITLinkDylib7getNameB5cxx11Ev") ([(← ((do ptrAdd (← (pure l_JD_0 : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val))])) : M Val))] ++ [(← (strLit "\n"))])) : M Val)
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-          (pure ()) (doFirst := true)
-        pure ())
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t1 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t1] ++ [])); pure ()); pushTemp { obj := t1, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t1) : M Val)) (0 : Int)) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `(anonymous namespace)::InactivePlatformSupport::deinitialize(JITDylib &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:590-595. -/
-def «LLJIT.cpp:(anonymous namespace)::InactivePlatformSupport::deinitialize(JITDylib &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_JD_0 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-          (do
-            scope dtor (do
-              scope dtor (do
-                if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                  (do
-                    scope dtor (do
-                      let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const std::string &)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "InactivePlatformSupport: no deinitializers running for "))])) : M Val))] ++ [(← ((do call (Fn.ext "_ZNK4llvm7jitlink12JITLinkDylib7getNameB5cxx11Ev") ([(← ((do ptrAdd (← (pure l_JD_0 : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val))])) : M Val))] ++ [(← (strLit "\n"))])) : M Val)
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-          (pure ()) (doFirst := true)
-        pure ())
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t1 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t1] ++ [])); pure ()); pushTemp { obj := t1, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t1) : M Val)) (0 : Int)) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `(anonymous namespace)::InactivePlatformSupport::~InactivePlatformSupport()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:580-580. -/
-def «LLJIT.cpp:(anonymous namespace)::InactivePlatformSupport::~InactivePlatformSupport() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::detail::UniqueFunctionBase<void, llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>>::UniqueFunctionBase(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/DylibManager.h:47:24), CalledAs<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/DylibManager.h:47:24)>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:142-195. -/
+def «llvm::detail::UniqueFunctionBase<void, llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>>::UniqueFunctionBase(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/DylibManager.h:47:24), CalledAs<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/DylibManager.h:47:24)>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    store this .ptr (.vt "(anonymous namespace)::InactivePlatformSupport")
-    scope dtor (do
-      pure ()
-      pure ())
-    let _ ← call Fn.«llvm::orc::LLJIT::PlatformSupport::~PlatformSupport()» [(← ptrAdd this (0 : Int))]
-    pure ())
-
-/-- `(anonymous namespace)::InactivePlatformSupport::InactivePlatformSupport()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:582-582. -/
-def «LLJIT.cpp:(anonymous namespace)::InactivePlatformSupport::InactivePlatformSupport()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
+  let l_Callable_0 := arg args 1
+  let l_anon_1 := arg args 2
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::orc::LLJIT::PlatformSupport::PlatformSupport() [implicit]» ([m1] ++ []); pure ())
-    store this .ptr (.vt "(anonymous namespace)::InactivePlatformSupport")
+    pure ()
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (32 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
     scope dtor (do
+      let l_UsesInlineStorage_2 ← global "_ZN4llvm6detail18UniqueFunctionBaseIvJNS_8ExpectedISt6vectorISt8optionalINS_3orc12ExecutorAddrEESaIS7_EEEEEEC1IZNS5_12DylibManager13lookupSymbolsES6_RKNS5_15SymbolLookupSetEEUlT_E_SI_EESH_NSB_8CalledAsIT0_EE::UsesInlineStorage_2" 1 (fun q => do store q .bool (← ((do if (← truthy (← ((do let a ← (pure (Val.int (8 : Int)) : M Val); let b ← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseIvJNS_8ExpectedISt6vectorISt8optionalINS_3orc12ExecutorAddrEESaIS7_EEEEEE17InlineStorageSizeE" 8)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do let a ← (pure (Val.int (8 : Int)) : M Val); let b ← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseIvJNS_8ExpectedISt6vectorISt8optionalINS_3orc12ExecutorAddrEESaIS7_EEEEEE18InlineStorageAlignE" 8)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))))) else pure (Val.int 0)) : M Val)))
+      let l_CallableAddr_3 ← «local» 8 "CallableAddr_3"
+      store l_CallableAddr_3 .ptr (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val))
+      pure ()
+      let _ ← ((do let q := (← ((do load (← (pure l_CallableAddr_3 : M Val)) .ptr) : M Val)); memcpy q (← (pure l_Callable_0 : M Val)) 8; pure q) : M Val)
+      let _ ← (fullExpr dtor ((do let v ← ((do call Fn.«llvm::detail::UniqueFunctionBase<void, llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>>::UniqueFunctionBase((lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/DylibManager.h:47:24), CalledAs<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/DylibManager.h:47:24)>)::(lambda)::operator void (*)(const llvm::detail::UniqueFunctionBase<void, llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>> *, llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>> &)() [implicit]» ([(← ((do let t2 ← temp 1 false; pure (); pure t2) : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val))
       pure ()
       pure ())
     pure ())
 
-/-- `llvm::orc::LLJIT::PlatformSupport::setInitTransform(LLJIT &, IRTransformLayer::TransformFunction)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:672-675. -/
-def «llvm::orc::LLJIT::PlatformSupport::setInitTransform(LLJIT &, IRTransformLayer::TransformFunction)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_J_0 := arg args 0
-  let l_T_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::IRTransformLayer::setTransform(TransformFunction)» ([(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16IRTransformLayerESt14default_deleteIS2_EEptEv") ([(← ((do ptrAdd (← (pure l_J_0 : M Val)) (1088 : Int)) : M Val))] ++ [])) : M Val))] ++ [(← (do let a1 ← temp 40 false; (do (do let _ ← call Fn.«llvm::unique_function<llvm::Expected<llvm::orc::ThreadSafeModule> (llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &)>::unique_function(unique_function<class llvm::Expected<class llvm::orc::ThreadSafeModule> (class llvm::orc::ThreadSafeModule, class llvm::orc::MaterializationResponsibility &)> &&)» ([a1] ++ [(← (pure l_T_1 : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZN4llvm15unique_functionIFNS_8ExpectedINS_3orc16ThreadSafeModuleEEES3_RNS2_29MaterializationResponsibilityEEED1Ev" }); pure a1))])) : M Val))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJITBuilderState::prepareForConstruction()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:679-856. -/
-def «llvm::orc::LLJITBuilderState::prepareForConstruction()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-          (do
-            scope dtor (do
-              scope dtor (do
-                if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                  (do
-                    scope dtor (do
-                      let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "Preparing to create LLJIT instance...\n"))])) : M Val)
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-          (pure ()) (doFirst := true)
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNKSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            scope dtor (do
-              scope dtor (do
-                loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-                  (do
-                    scope dtor (do
-                      scope dtor (do
-                        if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                          (do
-                            scope dtor (do
-                              scope dtor (do
-                                let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "  No explicitly set JITTargetMachineBuilder. Detecting host...\n"))])) : M Val)
-                                pure ())
-                              pure ()
-                              pure ())
-                            pure ())
-                        else
-                          pure ()
-                        pure ())
-                      pure ())
-                    pure ())
-                  (pure ()) (doFirst := true)
-                pure ())
-              scope dtor (do
-                let l_JTMBOrErr_0 ← «local» 584 "JTMBOrErr_0"
-                (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc23JITTargetMachineBuilder10detectHostEv") ([l_JTMBOrErr_0] ++ [])); pure ()))
-                pushCleanup { obj := l_JTMBOrErr_0, dtor := some "_ZN4llvm8ExpectedINS_3orc23JITTargetMachineBuilderEED1Ev" }
-                if (← truthy (← ((do call Fn.«llvm::Expected<llvm::orc::JITTargetMachineBuilder>::operator bool()» ([(← (pure l_JTMBOrErr_0 : M Val))] ++ [])) : M Val))) then
-                  (do
-                    let _ ← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEaSIS2_EENSt9enable_ifIX7__and_vISt6__not_ISt7is_sameIS3_NSt9remove_cvINSt16remove_referenceIT_E4typeEE4typeEEES6_ISt6__and_IJSt9is_scalarIS2_ES7_IS2_NSt5decayISA_E4typeEEEEESt16is_constructibleIS2_JSA_EESt13is_assignableIRS2_SA_EEERS3_E4typeEOSA_") ([(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val))] ++ [(← ((do call Fn.«llvm::Expected<llvm::orc::JITTargetMachineBuilder>::operator*()» ([(← (pure l_JTMBOrErr_0 : M Val))] ++ [])) : M Val))])) : M Val)
-                    pure ())
-                else
-                  (do
-                    (fullExpr dtor (do let _ ← (do call Fn.«llvm::Expected<llvm::orc::JITTargetMachineBuilder>::takeError()» ([(← (pure l_JTMBOrErr_0 : M Val)), sret] ++ [])); pure ()))
-                    throw (.ret sret)
-                    pure ())
-                pure ())
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do if (← truthy (← ((do if (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc22ExecutorProcessControlESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (1776 : Int)) : M Val)) (.int 4 false)) : M Val))))) : M Val))))) else pure (Val.int 0)) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← (do call Fn.«llvm::make_error(const char (&)[90], class std::error_code &&)» ([sret] ++ [(← (strLit "NumCompileThreads cannot be used with a custom ExecutionSession or ExecutorProcessControl")), (← ((do let t1 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t1] ++ [])); pure ()); pure t1) : M Val))])); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_ConcurrentCompilationSettingDefaulted_1 ← «local» 1 "ConcurrentCompilationSettingDefaulted_1"
-      store l_ConcurrentCompilationSettingDefaulted_1 .bool (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNKSt8optionalIbEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1780 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNKSt8optionalIbEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1780 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← (fullExpr dtor ((do let p ← ((do ptrAdd (← (pure this : M Val)) (1780 : Int)) : M Val); memcpy p (← ((do let t4 ← temp 2 false; (do let _ ← call (Fn.ext "_ZNSt8optionalIbEC1IbTnNSt9enable_ifIX7__and_vISt6__not_ISt7is_sameIS0_NSt9remove_cvINSt16remove_referenceIT_E4typeEE4typeEEES3_IS4_ISt10in_place_tSB_EESt16is_constructibleIbJS7_EESt14is_convertibleIS7_bENS0_37__not_constructing_bool_from_optionalIS7_bEEEEbE4typeELb1EEEOS7_") ([t4] ++ [(← ((do let t5 ← temp 1 false; store t5 .bool (← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (1776 : Int)) : M Val)) (.int 4 false)) : M Val))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc22ExecutorProcessControlESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val)); pure t5) : M Val))]); pure ()); pure t4) : M Val)) 2; pure p) : M Val))
-              pure ())
-            pure ())
-        else
-          (do
-            scope dtor (do
-              pure ()
-              pure ())
-            pure ())
-        pure ())
-      scope dtor (do
-        loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-          (do
-            scope dtor (do
-              scope dtor (do
-                if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                  (do
-                    scope dtor (do
-                      scope dtor (do
-                        let _ ← (fullExpr dtor ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::orc::operator<<(raw_ostream &, const JITTargetMachineBuilderPrinter &)» [(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "  JITTargetMachineBuilder is "))])) : M Val)), (← ((do let t6 ← temp 24 false; (do let _ ← call Fn.«llvm::orc::JITTargetMachineBuilderPrinter::JITTargetMachineBuilderPrinter(JITTargetMachineBuilder &, StringRef)» ([t6] ++ [(← ((do call (Fn.ext "_ZNRSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val)), (← (do let a7 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const char *)» ([a7] ++ [(← (strLit "  "))]); pure ()); pure a7))]); pure ()); pure t6) : M Val))]) : M Val))] ++ [(← (strLit "  Pre-constructed ExecutionSession: "))])) : M Val))] ++ [(← ((do if (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val))) then (strLit "Yes") else (strLit "No")) : M Val))])) : M Val))] ++ [(← (strLit "\n"))])) : M Val))] ++ [(← (strLit "  DataLayout: "))])) : M Val))
-                        scope dtor (do
-                          if (← truthy (← ((do call (Fn.ext "_ZNKSt8optionalIN4llvm10DataLayoutEEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (600 : Int)) : M Val))] ++ [])) : M Val))) then
-                            (do
-                              let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const std::string &)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← ((do call (Fn.ext "_ZNK4llvm10DataLayout23getStringRepresentationB5cxx11Ev") ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm10DataLayoutEEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (600 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))])) : M Val))] ++ [(← (strLit "\n"))])) : M Val)
-                              pure ())
-                          else
-                            (do
-                              let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "None (will be created by JITTargetMachineBuilder)\n"))])) : M Val)
-                              pure ())
-                          pure ())
-                        let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "  Custom object-linking-layer creator: "))])) : M Val))] ++ [(← ((do if (← truthy (← ((do call (Fn.ext "_ZNKSt8functionIFN4llvm8ExpectedISt10unique_ptrINS0_3orc11ObjectLayerESt14default_deleteIS4_EEEERNS3_16ExecutionSessionERNS0_7jitlink20JITLinkMemoryManagerEEEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1600 : Int)) : M Val))] ++ [])) : M Val))) then (strLit "Yes") else (strLit "No")) : M Val))])) : M Val))] ++ [(← (strLit "\n"))])) : M Val))] ++ [(← (strLit "  Custom compile-function creator: "))])) : M Val))] ++ [(← ((do if (← truthy (← ((do call (Fn.ext "_ZNKSt8functionIFN4llvm8ExpectedISt10unique_ptrINS0_3orc14IRCompileLayer10IRCompilerESt14default_deleteIS5_EEEENS3_23JITTargetMachineBuilderEEEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1632 : Int)) : M Val))] ++ [])) : M Val))) then (strLit "Yes") else (strLit "No")) : M Val))])) : M Val))] ++ [(← (strLit "\n"))])) : M Val))] ++ [(← (strLit "  Custom platform-setup function: "))])) : M Val))] ++ [(← ((do if (← truthy (← ((do call Fn.«llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::operator bool()» ([(← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (1704 : Int)) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))) then (strLit "Yes") else (strLit "No")) : M Val))])) : M Val))] ++ [(← (strLit "\n"))])) : M Val))] ++ [(← (strLit "  Support concurrent compilation: "))])) : M Val))] ++ [(← ((do if (← truthy (← ((do load (← ((do call (Fn.ext "_ZNRSt8optionalIbEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1780 : Int)) : M Val))] ++ [])) : M Val)) .bool) : M Val))) then (strLit "Yes") else (strLit "No")) : M Val))])) : M Val)
-                        scope dtor (do
-                          if (← truthy (← ((do load (← (pure l_ConcurrentCompilationSettingDefaulted_1 : M Val)) .bool) : M Val))) then
-                            (do
-                              let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit " (defaulted based on ES / EPC / NumCompileThreads)\n"))])) : M Val)
-                              pure ())
-                          else
-                            (do
-                              let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "\n"))])) : M Val)
-                              pure ())
-                          pure ())
-                        let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(unsigned int)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "  Number of compile threads: "))])) : M Val))] ++ [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (1776 : Int)) : M Val)) (.int 4 false)) : M Val))])) : M Val))] ++ [(← (strLit "\n"))])) : M Val)
-                        pure ())
-                      pure ()
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-          (pure ()) (doFirst := true)
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNKSt8optionalIN4llvm10DataLayoutEEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (600 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            scope dtor (do
-              scope dtor (do
-                let l_DLOrErr_2 ← «local» 920 "DLOrErr_2"
-                (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::JITTargetMachineBuilder::getDefaultDataLayoutForTarget()» ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val)), l_DLOrErr_2] ++ [])); pure ()))
-                pushCleanup { obj := l_DLOrErr_2, dtor := some "_ZN4llvm8ExpectedINS_10DataLayoutEED1Ev" }
-                if (← truthy (← ((do call Fn.«llvm::Expected<llvm::DataLayout>::operator bool()» ([(← (pure l_DLOrErr_2 : M Val))] ++ [])) : M Val))) then
-                  (do
-                    let _ ← ((do call (Fn.ext "_ZNSt8optionalIN4llvm10DataLayoutEEaSIS1_EENSt9enable_ifIX7__and_vISt6__not_ISt7is_sameIS2_NSt9remove_cvINSt16remove_referenceIT_E4typeEE4typeEEES5_ISt6__and_IJSt9is_scalarIS1_ES6_IS1_NSt5decayIS9_E4typeEEEEESt16is_constructibleIS1_JS9_EESt13is_assignableIRS1_S9_EEERS2_E4typeEOS9_") ([(← ((do ptrAdd (← (pure this : M Val)) (600 : Int)) : M Val))] ++ [(← ((do call Fn.«llvm::Expected<llvm::DataLayout>::operator*()» ([(← (pure l_DLOrErr_2 : M Val))] ++ [])) : M Val))])) : M Val)
-                    pure ())
-                else
-                  (do
-                    (fullExpr dtor (do let _ ← (do call Fn.«llvm::Expected<llvm::DataLayout>::takeError()» ([(← (pure l_DLOrErr_2 : M Val)), sret] ++ [])); pure ()))
-                    throw (.ret sret)
-                    pure ())
-                pure ())
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc22ExecutorProcessControlESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))))) else pure (Val.int 0)) : M Val))) then
-          (do
-            scope dtor (do
-              scope dtor (do
-                loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-                  (do
-                    scope dtor (do
-                      scope dtor (do
-                        if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                          (do
-                            scope dtor (do
-                              scope dtor (do
-                                let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "ExecutorProcessControl not specified, Creating SelfExecutorProcessControl instance\n"))])) : M Val)
-                                pure ())
-                              pure ()
-                              pure ())
-                            pure ())
-                        else
-                          pure ()
-                        pure ())
-                      pure ())
-                    pure ())
-                  (pure ()) (doFirst := true)
-                pure ())
-              let l_D_3 ← «local» 8 "D_3"
-              (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc14TaskDispatcherESt14default_deleteIS2_EEC1IS4_vEEDn") ([l_D_3] ++ [(← (pure Val.null : M Val))]); pure ())
-              pushCleanup { obj := l_D_3, dtor := some "_ZNSt10unique_ptrIN4llvm3orc14TaskDispatcherESt14default_deleteIS2_EED1Ev" }
-              scope dtor (do
-                if (← truthy (← ((do load (← ((do call (Fn.ext "_ZNRSt8optionalIbEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1780 : Int)) : M Val))] ++ [])) : M Val)) .bool) : M Val))) then
-                  (do
-                    scope dtor (do
-                      let l_NumThreads_4 ← «local» 16 "NumThreads_4"
-                      (do let _ ← call (Fn.ext "_ZNSt8optionalImEC1ESt9nullopt_t") ([l_NumThreads_4] ++ [(← (do let a8 ← temp 1 false; pure (); pure a8))]); pure ())
-                      scope dtor (do
-                        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (1776 : Int)) : M Val)) (.int 4 false)) : M Val))))) : M Val))) then
-                          (do
-                            let _ ← ((do call (Fn.ext "_ZNSt8optionalImEaSIRjEENSt9enable_ifIX7__and_vISt6__not_ISt7is_sameIS0_NSt9remove_cvINSt16remove_referenceIT_E4typeEE4typeEEES4_ISt6__and_IJSt9is_scalarImES5_ImNSt5decayIS8_E4typeEEEEESt16is_constructibleImJS8_EESt13is_assignableIRmS8_EEERS0_E4typeEOS8_") ([(← (pure l_NumThreads_4 : M Val))] ++ [(← ((do ptrAdd (← (pure this : M Val)) (1776 : Int)) : M Val))])) : M Val)
-                            pure ())
-                        else
-                          pure ()
-                        pure ())
-                      let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc14TaskDispatcherESt14default_deleteIS2_EEaSINS1_31DynamicThreadPoolTaskDispatcherES3_IS7_EEENSt9enable_ifIXsr6__and_ISt6__and_IJSt14is_convertibleINS_IT_T0_E7pointerEPS2_ESt6__not_ISt8is_arrayISC_EEEESt13is_assignableIRS4_OSD_EEE5valueERS5_E4typeEOSE_") ([(← (pure l_D_3 : M Val))] ++ [(← ((do let t9 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc31DynamicThreadPoolTaskDispatcherEJRSt8optionalImEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t9] ++ [(← (pure l_NumThreads_4 : M Val))])); pure ()); pushTemp { obj := t9, dtor := some "_ZNSt10unique_ptrIN4llvm3orc31DynamicThreadPoolTaskDispatcherESt14default_deleteIS2_EED1Ev" }); pure t9) : M Val))])) : M Val))
-                      pure ())
-                    pure ())
-                else
-                  (do
-                    let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc14TaskDispatcherESt14default_deleteIS2_EEaSINS1_21InPlaceTaskDispatcherES3_IS7_EEENSt9enable_ifIXsr6__and_ISt6__and_IJSt14is_convertibleINS_IT_T0_E7pointerEPS2_ESt6__not_ISt8is_arrayISC_EEEESt13is_assignableIRS4_OSD_EEE5valueERS5_E4typeEOSE_") ([(← (pure l_D_3 : M Val))] ++ [(← ((do let t10 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc21InPlaceTaskDispatcherEJEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t10] ++ [])); pure ()); pushTemp { obj := t10, dtor := some "_ZNSt10unique_ptrIN4llvm3orc21InPlaceTaskDispatcherESt14default_deleteIS2_EED1Ev" }); pure t10) : M Val))])) : M Val))
-                    pure ())
-                pure ())
-              scope dtor (do
-                let l_EPCOrErr_5 ← «local» 16 "EPCOrErr_5"
-                (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc26SelfExecutorProcessControl6CreateESt10shared_ptrINS0_16SymbolStringPoolEESt10unique_ptrINS0_14TaskDispatcherESt14default_deleteIS6_EE") ([l_EPCOrErr_5] ++ [(← (do let a11 ← temp 16 false; (do (do let _ ← call (Fn.ext "_ZNSt10shared_ptrIN4llvm3orc16SymbolStringPoolEEC1EDn") ([a11] ++ [(← (pure Val.null : M Val))]); pure ()); pushTemp { obj := a11, dtor := some "_ZNSt10shared_ptrIN4llvm3orc16SymbolStringPoolEED1Ev" }); pure a11)), (← (do let a12 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc14TaskDispatcherESt14default_deleteIS2_EEC1EOS5_") ([a12] ++ [(← (pure l_D_3 : M Val))]); pure ()); pushTemp { obj := a12, dtor := some "_ZNSt10unique_ptrIN4llvm3orc14TaskDispatcherESt14default_deleteIS2_EED1Ev" }); pure a12))])); pure ()))
-                pushCleanup { obj := l_EPCOrErr_5, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc26SelfExecutorProcessControlESt14default_deleteIS3_EEED1Ev" }
-                if (← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::operator bool()» ([(← (pure l_EPCOrErr_5 : M Val))] ++ [])) : M Val))) then
-                  (do
-                    let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc22ExecutorProcessControlESt14default_deleteIS2_EEaSINS1_26SelfExecutorProcessControlES3_IS7_EEENSt9enable_ifIXsr6__and_ISt6__and_IJSt14is_convertibleINS_IT_T0_E7pointerEPS2_ESt6__not_ISt8is_arrayISC_EEEESt13is_assignableIRS4_OSD_EEE5valueERS5_E4typeEOSE_") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::operator*()» ([(← (pure l_EPCOrErr_5 : M Val))] ++ [])) : M Val))])) : M Val)
-                    pure ())
-                else
-                  (do
-                    (fullExpr dtor (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::takeError()» ([(← (pure l_EPCOrErr_5 : M Val)), sret] ++ [])); pure ()))
-                    throw (.ret sret)
-                    pure ())
-                pure ())
-              pure ())
-            pure ())
-        else
-          (do
-            scope dtor (do
-              if (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc22ExecutorProcessControlESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))) then
-                (do
-                  scope dtor (do
-                    scope dtor (do
-                      loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-                        (do
-                          scope dtor (do
-                            scope dtor (do
-                              if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                                (do
-                                  scope dtor (do
-                                    scope dtor (do
-                                      let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm11raw_ostreamlsEPKv") ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "Using explicitly specified ExecutorProcessControl instance "))])) : M Val))] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc22ExecutorProcessControlESt14default_deleteIS2_EE3getEv") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))])) : M Val))] ++ [(← (strLit "\n"))])) : M Val)
-                                      pure ())
-                                    pure ()
-                                    pure ())
-                                  pure ())
-                              else
-                                pure ()
-                              pure ())
-                            pure ())
-                          pure ())
-                        (pure ()) (doFirst := true)
-                      pure ())
-                    pure ())
-                  pure ())
-              else
-                (do
-                  scope dtor (do
-                    scope dtor (do
-                      loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-                        (do
-                          scope dtor (do
-                            scope dtor (do
-                              if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                                (do
-                                  scope dtor (do
-                                    scope dtor (do
-                                      let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm11raw_ostreamlsEPKv") ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "Using explicitly specified ExecutionSession instance "))])) : M Val))] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EE3getEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val))])) : M Val))] ++ [(← (strLit "\n"))])) : M Val)
-                                      pure ())
-                                    pure ()
-                                    pure ())
-                                  pure ())
-                              else
-                                pure ()
-                              pure ())
-                            pure ())
-                          pure ())
-                        (pure ()) (doFirst := true)
-                      pure ())
-                    pure ())
-                  pure ())
-              pure ())
-            pure ())
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNKSt8functionIFN4llvm8ExpectedISt10unique_ptrINS0_3orc11ObjectLayerESt14default_deleteIS4_EEEERNS3_16ExecutionSessionERNS0_7jitlink20JITLinkMemoryManagerEEEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1600 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            scope dtor (do
-              let l_TT_6 ← ((do call Fn.«llvm::orc::JITTargetMachineBuilder::getTargetTriple()» ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
-              let l_UseJITLink_7 ← «local» 1 "UseJITLink_7"
-              store l_UseJITLink_7 .bool (← (pure (Val.int 0) : M Val))
-              scope dtor (do
-                switch (← (← ((do pure (Val.int (wrap 4 true (← (← ((do call (Fn.ext "_ZNK4llvm6Triple7getArchEv") ([(← (pure l_TT_6 : M Val))] ++ [])) : M Val)).toInt)))) : M Val)).toInt) [
-                  ([(28 : Int), (14 : Int)], false, (do
-                      let _ ← ((do let v ← (pure (Val.int 1) : M Val); let p ← (pure l_UseJITLink_7 : M Val); store p .bool v; pure p) : M Val)
-                      throw .brk
-                      pure ())),
-                  ([(3 : Int)], false, (do
-                      let _ ← ((do let v ← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNK4llvm6Triple17isOSBinFormatCOFFEv") ([(← (pure l_TT_6 : M Val))] ++ [])) : M Val)))))) : M Val); let p ← (pure l_UseJITLink_7 : M Val); store p .bool v; pure p) : M Val)
-                      throw .brk
-                      pure ())),
-                  ([(1 : Int), (2 : Int), (38 : Int), (39 : Int)], false, (do
-                      let _ ← ((do let v ← ((do call (Fn.ext "_ZNK4llvm6Triple16isOSBinFormatELFEv") ([(← (pure l_TT_6 : M Val))] ++ [])) : M Val); let p ← (pure l_UseJITLink_7 : M Val); store p .bool v; pure p) : M Val)
-                      throw .brk
-                      pure ())),
-                  ([(41 : Int)], false, (do
-                      let _ ← ((do let v ← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNK4llvm6Triple17isOSBinFormatCOFFEv") ([(← (pure l_TT_6 : M Val))] ++ [])) : M Val)))))) : M Val); let p ← (pure l_UseJITLink_7 : M Val); store p .bool v; pure p) : M Val)
-                      throw .brk
-                      pure ())),
-                  ([(23 : Int)], false, (do
-                      let _ ← ((do let v ← ((do call (Fn.ext "_ZNK4llvm6Triple15isPPC64ELFv2ABIEv") ([(← (pure l_TT_6 : M Val))] ++ [])) : M Val); let p ← (pure l_UseJITLink_7 : M Val); store p .bool v; pure p) : M Val)
-                      throw .brk
-                      pure ())),
-                  ([(24 : Int)], false, (do
-                      let _ ← ((do let v ← ((do call (Fn.ext "_ZNK4llvm6Triple16isOSBinFormatELFEv") ([(← (pure l_TT_6 : M Val))] ++ [])) : M Val); let p ← (pure l_UseJITLink_7 : M Val); store p .bool v; pure p) : M Val)
-                      throw .brk
-                      pure ())),
-                  ([], true, (do
-                      throw .brk
-                      pure ()))
-                ]
-                pure ())
-              scope dtor (do
-                if (← truthy (← ((do load (← (pure l_UseJITLink_7 : M Val)) .bool) : M Val))) then
-                  (do
-                    scope dtor (do
-                      scope dtor (do
-                        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNKSt8optionalIN4llvm9CodeModel5ModelEEcvbEv") ([(← ((do call Fn.«llvm::orc::JITTargetMachineBuilder::getCodeModel()» ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)))))) : M Val))) then
-                          (do
-                            let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::JITTargetMachineBuilder::setCodeModel(std::optional<CodeModel::Model>)» ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))] ++ [(← (do let a13 ← temp 8 false; (do let _ ← call (Fn.ext "_ZNSt8optionalIN4llvm9CodeModel5ModelEEC1IS2_TnNSt9enable_ifIX7__and_vISt6__not_ISt7is_sameIS3_NSt9remove_cvINSt16remove_referenceIT_E4typeEE4typeEEES6_IS7_ISt10in_place_tSE_EESt16is_constructibleIS2_JSA_EESt14is_convertibleISA_S2_ENS3_37__not_constructing_bool_from_optionalISA_S2_EEEEbE4typeELb1EEEOSA_") ([a13] ++ [(← ((do let t14 ← temp 4 false; store t14 (.int 4 false) (← (pure (Val.int (1 : Int)) : M Val)); pure t14) : M Val))]); pure ()); pure a13))])) : M Val))
-                            pure ())
-                        else
-                          pure ()
-                        pure ())
-                      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::JITTargetMachineBuilder::setRelocationModel(std::optional<Reloc::Model>)» ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))] ++ [(← (do let a15 ← temp 8 false; (do let _ ← call (Fn.ext "_ZNSt8optionalIN4llvm5Reloc5ModelEEC1IS2_TnNSt9enable_ifIX7__and_vISt6__not_ISt7is_sameIS3_NSt9remove_cvINSt16remove_referenceIT_E4typeEE4typeEEES6_IS7_ISt10in_place_tSE_EESt16is_constructibleIS2_JSA_EESt14is_convertibleISA_S2_ENS3_37__not_constructing_bool_from_optionalISA_S2_EEEEbE4typeELb1EEEOSA_") ([a15] ++ [(← ((do let t16 ← temp 4 false; store t16 (.int 4 false) (← (pure (Val.int (1 : Int)) : M Val)); pure t16) : M Val))]); pure ()); pure a15))])) : M Val))
-                      let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt8functionIFN4llvm8ExpectedISt10unique_ptrINS0_3orc11ObjectLayerESt14default_deleteIS4_EEEERNS3_16ExecutionSessionERNS0_7jitlink20JITLinkMemoryManagerEEEaSIZNS3_17LLJITBuilderState22prepareForConstructionEvE3$_0EENSt9enable_ifIXsr9_CallableIT_EE5valueERSF_E4typeEOSK_") ([(← ((do ptrAdd (← (pure this : M Val)) (1600 : Int)) : M Val))] ++ [(← ((do let t17 ← temp 1 false; pure (); pure t17) : M Val))])) : M Val))
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::operator bool()» ([(← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (1528 : Int)) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (1520 : Int)) : M Val)) .bool) : M Val))))) else pure (Val.int 0)) : M Val))) then
-          (do
-            scope dtor (do
-              scope dtor (do
-                loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-                  (do
-                    scope dtor (do
-                      scope dtor (do
-                        if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                          (do
-                            scope dtor (do
-                              let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "Creating default Process JD setup function\n"))])) : M Val)
-                              pure ())
-                            pure ())
-                        else
-                          pure ()
-                        pure ())
-                      pure ())
-                    pure ())
-                  (pure ()) (doFirst := true)
-                pure ())
-              let _ ← (fullExpr dtor ((do call Fn.«llvm::unique_function<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>> (llvm::orc::LLJIT &)>::operator=(unique_function<class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> > (class llvm::orc::LLJIT &)> &&)» ([(← ((do ptrAdd (← (pure this : M Val)) (1528 : Int)) : M Val))] ++ [(← ((do let t18 ← temp 40 false; (do (do let _ ← call Fn.«FunctionExtras.h:llvm::unique_function<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>> (llvm::orc::LLJIT &)>::unique_function(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35), detail::EnableUnlessSameType<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35), unique_function<class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> > (class llvm::orc::LLJIT &)> > *, detail::EnableIfCallable<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35), class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> >, class llvm::orc::LLJIT &> *)» ([t18] ++ [(← (do let a19 ← temp 1 false; pure (); pure a19)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()); pushTemp { obj := t18, dtor := some "_ZN4llvm15unique_functionIFNS_8ExpectedINS_18IntrusiveRefCntPtrINS_3orc8JITDylibEEEEERNS3_5LLJITEEED1Ev" }); pure t18) : M Val))])) : M Val))
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t20 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t20] ++ [])); pure ()); pushTemp { obj := t20, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t20) : M Val)) (0 : Int)) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::getProcessSymbolsJITDylib()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:863-863. -/
-def «llvm::orc::LLJIT::getProcessSymbolsJITDylib()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (do let _ ← call Fn.«llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::IntrusiveRefCntPtr(class llvm::orc::JITDylib *)» ([sret] ++ [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (40 : Int)) : M Val)) .ptr) : M Val))]); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::getPlatformJITDylib()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:865-865. -/
-def «llvm::orc::LLJIT::getPlatformJITDylib()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (do let _ ← call Fn.«llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::IntrusiveRefCntPtr(class llvm::orc::JITDylib *)» ([sret] ++ [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (48 : Int)) : M Val)) .ptr) : M Val))]); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::createJITDylib(std::string)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:867-874. -/
-def «llvm::orc::LLJIT::createJITDylib(std::string)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_Name_0 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let l_JD_1 ← «local» 16 "JD_1"
-      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc16ExecutionSession14createJITDylibENSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE") ([(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)), l_JD_1] ++ [(← (do let a1 ← temp 32 false; (do (do let _ ← call (Fn.ext "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC1EOS4_") ([a1] ++ [(← (pure l_Name_0 : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure a1))])); pure ()))
-      pushCleanup { obj := l_JD_1, dtor := some "_ZN4llvm8ExpectedIRNS_3orc8JITDylibEED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::operator bool()» ([(← (pure l_JD_1 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::orc::JITDylib &>::Expected(Error &&)» ([sret] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::takeError()» ([(← (pure l_JD_1 : M Val)), t2] ++ [])); pure ()); pushTemp { obj := t2, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t2) : M Val))]); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let _ ← ((do call (Fn.ext "_ZN4llvm3orc8JITDylib14addToLinkOrderERKSt6vectorISt4pairIPS1_NS0_19JITDylibLookupFlagsEESaIS6_EE") ([(← ((do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::operator->()» ([(← (pure l_JD_1 : M Val))] ++ [])) : M Val))] ++ [(← ((do ptrAdd (← (pure this : M Val)) (64 : Int)) : M Val))])) : M Val)
-      (do let _ ← call Fn.«llvm::Expected<llvm::orc::JITDylib &>::Expected(Expected<class llvm::orc::JITDylib &> &&)» ([sret] ++ [(← (pure l_JD_1 : M Val))]); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::loadPlatformDynamicLibrary(const char *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:876-887. -/
-def «llvm::orc::LLJIT::loadPlatformDynamicLibrary(const char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Path_0 ← param (arg args 2) .ptr "Path_0"
-    scope dtor (do
-      let l_G_1 ← «local» 16 "G_1"
-      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc32EPCDynamicLibrarySearchGenerator4LoadERNS0_16ExecutionSessionERNS0_12DylibManagerEPKcNS_15unique_functionIFbRKNS0_15SymbolStringPtrEEEENS8_IFNS_5ErrorERNS0_8JITDylibENS_8DenseMapIS9_NS0_17ExecutorSymbolDefENS_12DenseMapInfoIS9_vEENS_6detail12DenseMapPairIS9_SI_EEEEEEE") ([l_G_1] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc12DylibManagerESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val))] ++ [])) : M Val)), (← ((do load (← (pure l_Path_0 : M Val)) .ptr) : M Val)), (← (do let a1 ← temp 40 false; (do (do memset a1 0 40; let _ ← call Fn.«llvm::unique_function<bool (const llvm::orc::SymbolStringPtr &)>::unique_function()» ([a1] ++ []); pure ()); pushTemp { obj := a1, dtor := some "_ZN4llvm15unique_functionIFbRKNS_3orc15SymbolStringPtrEEED1Ev" }); pure a1)), (← (do let a2 ← temp 40 false; (do (do let _ ← call Fn.«llvm::unique_function<llvm::Error (llvm::orc::JITDylib &, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>)>::unique_function(std::nullptr_t)» ([a2] ++ [(← (pure Val.null : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZN4llvm15unique_functionIFNS_5ErrorERNS_3orc8JITDylibENS_8DenseMapINS2_15SymbolStringPtrENS2_17ExecutorSymbolDefENS_12DenseMapInfoIS6_vEENS_6detail12DenseMapPairIS6_S7_EEEEEED1Ev" }); pure a2))])); pure ()))
-      pushCleanup { obj := l_G_1, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc32EPCDynamicLibrarySearchGeneratorESt14default_deleteIS3_EEED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::EPCDynamicLibrarySearchGenerator>>::operator bool()» ([(← (pure l_G_1 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::orc::JITDylib &>::Expected(Error &&)» ([sret] ++ [(← ((do let t3 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::EPCDynamicLibrarySearchGenerator>>::takeError()» ([(← (pure l_G_1 : M Val)), t3] ++ [])); pure ()); pushTemp { obj := t3, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t3) : M Val))]); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        let l_ExistingJD_2 ← «local» 8 "ExistingJD_2"
-        store l_ExistingJD_2 .ptr (← ((do call (Fn.ext "_ZN4llvm3orc16ExecutionSession17getJITDylibByNameENS_9StringRefE") ([(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val))] ++ [(← (do let a4 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const char *)» ([a4] ++ [(← ((do load (← (pure l_Path_0 : M Val)) .ptr) : M Val))]); pure ()); pure a4))])) : M Val))
-        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_ExistingJD_2 : M Val)) .ptr) : M Val))))) : M Val))) then
-          (do
-            (do let _ ← call Fn.«llvm::Expected<llvm::orc::JITDylib &>::Expected(class llvm::orc::JITDylib &, std::enable_if_t<std::is_convertible_v<class llvm::orc::JITDylib &, class llvm::orc::JITDylib &> > *)» ([sret] ++ [(← ((do load (← (pure l_ExistingJD_2 : M Val)) .ptr) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ())
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_JD_3 ← (fullExpr dtor ((do call (Fn.ext "_ZN4llvm3orc16ExecutionSession18createBareJITDylibENSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE") ([(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val))] ++ [(← (do let a5 ← temp 32 false; (do (do let _ ← call (Fn.ext "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC1IS3_EEPKcRKS3_") ([a5] ++ [(← ((do load (← (pure l_Path_0 : M Val)) .ptr) : M Val)), (← ((do let t6 ← temp 1 false; (do (do let _ ← call (Fn.ext "_ZNSaIcEC1Ev") ([t6] ++ []); pure ()); pushTemp { obj := t6, dtor := some "_ZNSaIcED1Ev" }); pure t6) : M Val))]); pure ()); pushTemp { obj := a5, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure a5))])) : M Val))
-      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::JITDylib::addGenerator(std::unique_ptr<class llvm::orc::EPCDynamicLibrarySearchGenerator>)» ([(← (pure l_JD_3 : M Val))] ++ [(← (do let a7 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc32EPCDynamicLibrarySearchGeneratorESt14default_deleteIS2_EEC1EOS5_") ([a7] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::EPCDynamicLibrarySearchGenerator>>::operator*()» ([(← (pure l_G_1 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a7, dtor := some "_ZNSt10unique_ptrIN4llvm3orc32EPCDynamicLibrarySearchGeneratorESt14default_deleteIS2_EED1Ev" }); pure a7))])) : M Val))
-      (do let _ ← call Fn.«llvm::Expected<llvm::orc::JITDylib &>::Expected(class llvm::orc::JITDylib &, std::enable_if_t<std::is_convertible_v<class llvm::orc::JITDylib &, class llvm::orc::JITDylib &> > *)» ([sret] ++ [(← (pure l_JD_3 : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::linkStaticLibraryInto(JITDylib &, std::unique_ptr<MemoryBuffer>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:889-899. -/
-def «llvm::orc::LLJIT::linkStaticLibraryInto(JITDylib &, std::unique_ptr<MemoryBuffer>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_JD_0 := arg args 2
-  let l_LibBuffer_1 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let l_G_2 ← «local» 16 "G_2"
-      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc32StaticLibraryDefinitionGenerator6CreateERNS0_11ObjectLayerESt10unique_ptrINS_12MemoryBufferESt14default_deleteIS5_EENS_15unique_functionIFNS_8ExpectedIbEERNS_6object7ArchiveENS_15MemoryBufferRefEmEEENS9_IFNSA_INS0_19MaterializationUnit9InterfaceEEERNS0_16ExecutionSessionESF_EEE") ([l_G_2] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc11ObjectLayerESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1056 : Int)) : M Val))] ++ [])) : M Val)), (← (do let a1 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EEC1EOS4_") ([a1] ++ [(← (pure l_LibBuffer_1 : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EED1Ev" }); pure a1)), (← (do let a2 ← temp 40 false; (do (do memset a2 0 40; let _ ← call Fn.«llvm::unique_function<llvm::Expected<bool> (llvm::object::Archive &, llvm::MemoryBufferRef, unsigned long)>::unique_function()» ([a2] ++ []); pure ()); pushTemp { obj := a2, dtor := some "_ZN4llvm15unique_functionIFNS_8ExpectedIbEERNS_6object7ArchiveENS_15MemoryBufferRefEmEED1Ev" }); pure a2)), (← (do let a3 ← temp 40 false; (do (do memset a3 0 40; let _ ← call Fn.«llvm::unique_function<llvm::Expected<llvm::orc::MaterializationUnit::Interface> (llvm::orc::ExecutionSession &, llvm::MemoryBufferRef)>::unique_function()» ([a3] ++ []); pure ()); pushTemp { obj := a3, dtor := some "_ZN4llvm15unique_functionIFNS_8ExpectedINS_3orc19MaterializationUnit9InterfaceEEERNS2_16ExecutionSessionENS_15MemoryBufferRefEEED1Ev" }); pure a3))])); pure ()))
-      pushCleanup { obj := l_G_2, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc32StaticLibraryDefinitionGeneratorESt14default_deleteIS3_EEED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::operator bool()» ([(← (pure l_G_2 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::takeError()» ([(← (pure l_G_2 : M Val)), sret] ++ [])); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::JITDylib::addGenerator(std::unique_ptr<class llvm::orc::StaticLibraryDefinitionGenerator>)» ([(← (pure l_JD_0 : M Val))] ++ [(← (do let a4 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc32StaticLibraryDefinitionGeneratorESt14default_deleteIS2_EEC1EOS5_") ([a4] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::operator*()» ([(← (pure l_G_2 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a4, dtor := some "_ZNSt10unique_ptrIN4llvm3orc32StaticLibraryDefinitionGeneratorESt14default_deleteIS2_EED1Ev" }); pure a4))])) : M Val))
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t5 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t5] ++ [])); pure ()); pushTemp { obj := t5, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t5) : M Val)) (0 : Int)) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::linkStaticLibraryInto(JITDylib &, const char *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:901-909. -/
-def «llvm::orc::LLJIT::linkStaticLibraryInto(JITDylib &, const char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_JD_0 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Path_1 ← param (arg args 3) .ptr "Path_1"
-    scope dtor (do
-      let l_G_2 ← «local» 16 "G_2"
-      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc32StaticLibraryDefinitionGenerator4LoadERNS0_11ObjectLayerEPKcNS_15unique_functionIFNS_8ExpectedIbEERNS_6object7ArchiveENS_15MemoryBufferRefEmEEENS6_IFNS7_INS0_19MaterializationUnit9InterfaceEEERNS0_16ExecutionSessionESC_EEE") ([l_G_2] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc11ObjectLayerESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1056 : Int)) : M Val))] ++ [])) : M Val)), (← ((do load (← (pure l_Path_1 : M Val)) .ptr) : M Val)), (← (do let a1 ← temp 40 false; (do (do memset a1 0 40; let _ ← call Fn.«llvm::unique_function<llvm::Expected<bool> (llvm::object::Archive &, llvm::MemoryBufferRef, unsigned long)>::unique_function()» ([a1] ++ []); pure ()); pushTemp { obj := a1, dtor := some "_ZN4llvm15unique_functionIFNS_8ExpectedIbEERNS_6object7ArchiveENS_15MemoryBufferRefEmEED1Ev" }); pure a1)), (← (do let a2 ← temp 40 false; (do (do memset a2 0 40; let _ ← call Fn.«llvm::unique_function<llvm::Expected<llvm::orc::MaterializationUnit::Interface> (llvm::orc::ExecutionSession &, llvm::MemoryBufferRef)>::unique_function()» ([a2] ++ []); pure ()); pushTemp { obj := a2, dtor := some "_ZN4llvm15unique_functionIFNS_8ExpectedINS_3orc19MaterializationUnit9InterfaceEEERNS2_16ExecutionSessionENS_15MemoryBufferRefEEED1Ev" }); pure a2))])); pure ()))
-      pushCleanup { obj := l_G_2, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc32StaticLibraryDefinitionGeneratorESt14default_deleteIS3_EEED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::operator bool()» ([(← (pure l_G_2 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::takeError()» ([(← (pure l_G_2 : M Val)), sret] ++ [])); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::JITDylib::addGenerator(std::unique_ptr<class llvm::orc::StaticLibraryDefinitionGenerator>)» ([(← (pure l_JD_0 : M Val))] ++ [(← (do let a3 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc32StaticLibraryDefinitionGeneratorESt14default_deleteIS2_EEC1EOS5_") ([a3] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::operator*()» ([(← (pure l_G_2 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a3, dtor := some "_ZNSt10unique_ptrIN4llvm3orc32StaticLibraryDefinitionGeneratorESt14default_deleteIS2_EED1Ev" }); pure a3))])) : M Val))
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t4 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t4] ++ [])); pure ()); pushTemp { obj := t4, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t4) : M Val)) (0 : Int)) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::addIRModule(ResourceTrackerSP, ThreadSafeModule)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:911-919. -/
-def «llvm::orc::LLJIT::addIRModule(ResourceTrackerSP, ThreadSafeModule)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_RT_0 := arg args 2
-  let l_TSM_1 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::orc::ThreadSafeModule::operator bool()» ([(← (pure l_TSM_1 : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Can not add null module"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "TSM && \"Can not add null module\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (912 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "Error llvm::orc::LLJIT::addIRModule(ResourceTrackerSP, ThreadSafeModule)"))]) : M Val)) : M Val)
-      scope dtor (do
-        let l_Err_2 ← «local» 8 "Err_2"
-        (fullExpr dtor (do let _ ← (do call Fn.«ThreadSafeModule.h:llvm::orc::ThreadSafeModule::withModuleDo(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:915:28) &&)» ([(← (pure l_TSM_1 : M Val)), l_Err_2] ++ [(← ((do let t1 ← temp 8 false; (do store (← ptrAdd t1 (0 : Int)) .ptr (← (pure this : M Val))); pure t1) : M Val))])); pure ()))
-        pushCleanup { obj := l_Err_2, dtor := some "_ZN4llvm5ErrorD1Ev" }
-        if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_2 : M Val))] ++ [])) : M Val))) then
-          (do
-            (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← (pure l_Err_2 : M Val))]); pure ())
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      (fullExpr dtor (do let _ ← (do vcall call "_ZN4llvm3orc7IRLayer3addENS_18IntrusiveRefCntPtrINS0_15ResourceTrackerEEENS0_16ThreadSafeModuleE" ([(← ((do let p ← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16IRTransformLayerESt14default_deleteIS2_EEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1088 : Int)) : M Val))] ++ [])) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)), sret] ++ [(← (do let a2 ← temp 8 false; (do (do let _ ← call Fn.«llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>::IntrusiveRefCntPtr(IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> &&)» ([a2] ++ [(← (pure l_RT_0 : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZN4llvm18IntrusiveRefCntPtrINS_3orc15ResourceTrackerEED1Ev" }); pure a2)), (← (do let a3 ← temp 24 false; (do (do let _ ← call Fn.«llvm::orc::ThreadSafeModule::ThreadSafeModule(ThreadSafeModule &&)» ([a3] ++ [(← (pure l_TSM_1 : M Val))]); pure ()); pushTemp { obj := a3, dtor := some "_ZN4llvm3orc16ThreadSafeModuleD1Ev" }); pure a3))])); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::addIRModule(JITDylib &, ThreadSafeModule)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:921-923. -/
-def «llvm::orc::LLJIT::addIRModule(JITDylib &, ThreadSafeModule)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_JD_0 := arg args 2
-  let l_TSM_1 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::LLJIT::addIRModule(ResourceTrackerSP, ThreadSafeModule)» ([(← (pure this : M Val)), sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZN4llvm3orc8JITDylib25getDefaultResourceTrackerEv") ([(← (pure l_JD_0 : M Val)), a1] ++ [])); pure ()); pushTemp { obj := a1, dtor := some "_ZN4llvm18IntrusiveRefCntPtrINS_3orc15ResourceTrackerEED1Ev" }); pure a1)), (← (do let a2 ← temp 24 false; (do (do let _ ← call Fn.«llvm::orc::ThreadSafeModule::ThreadSafeModule(ThreadSafeModule &&)» ([a2] ++ [(← (pure l_TSM_1 : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZN4llvm3orc16ThreadSafeModuleD1Ev" }); pure a2))])); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::addObjectFile(ResourceTrackerSP, std::unique_ptr<MemoryBuffer>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:925-930. -/
-def «llvm::orc::LLJIT::addObjectFile(ResourceTrackerSP, std::unique_ptr<MemoryBuffer>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_RT_0 := arg args 2
-  let l_Obj_1 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EEcvbEv") ([(← (pure l_Obj_1 : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Can not add null object"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "Obj && \"Can not add null object\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (927 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "Error llvm::orc::LLJIT::addObjectFile(ResourceTrackerSP, std::unique_ptr<MemoryBuffer>)"))]) : M Val)) : M Val)
-      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc11ObjectLayer3addENS_18IntrusiveRefCntPtrINS0_15ResourceTrackerEEESt10unique_ptrINS_12MemoryBufferESt14default_deleteIS6_EE") ([(← ((do let p ← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc20ObjectTransformLayerESt14default_deleteIS2_EEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1064 : Int)) : M Val))] ++ [])) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)), sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call Fn.«llvm::IntrusiveRefCntPtr<llvm::orc::ResourceTracker>::IntrusiveRefCntPtr(IntrusiveRefCntPtr<class llvm::orc::ResourceTracker> &&)» ([a1] ++ [(← (pure l_RT_0 : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZN4llvm18IntrusiveRefCntPtrINS_3orc15ResourceTrackerEED1Ev" }); pure a1)), (← (do let a2 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EEC1EOS4_") ([a2] ++ [(← (pure l_Obj_1 : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EED1Ev" }); pure a2))])); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::addObjectFile(JITDylib &, std::unique_ptr<MemoryBuffer>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:932-934. -/
-def «llvm::orc::LLJIT::addObjectFile(JITDylib &, std::unique_ptr<MemoryBuffer>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_JD_0 := arg args 2
-  let l_Obj_1 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::LLJIT::addObjectFile(ResourceTrackerSP, std::unique_ptr<MemoryBuffer>)» ([(← (pure this : M Val)), sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZN4llvm3orc8JITDylib25getDefaultResourceTrackerEv") ([(← (pure l_JD_0 : M Val)), a1] ++ [])); pure ()); pushTemp { obj := a1, dtor := some "_ZN4llvm18IntrusiveRefCntPtrINS_3orc15ResourceTrackerEED1Ev" }); pure a1)), (← (do let a2 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EEC1EOS4_") ([a2] ++ [(← (pure l_Obj_1 : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EED1Ev" }); pure a2))])); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::lookupLinkerMangled(JITDylib &, SymbolStringPtr)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:936-944. -/
-def «llvm::orc::LLJIT::lookupLinkerMangled(JITDylib &, SymbolStringPtr)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_JD_0 := arg args 2
-  let l_Name_1 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        let l_Sym_2 ← «local» 24 "Sym_2"
-        (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc16ExecutionSession6lookupERKSt6vectorISt4pairIPNS0_8JITDylibENS0_19JITDylibLookupFlagsEESaIS7_EENS0_15SymbolStringPtrENS0_11SymbolStateE") ([(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)), l_Sym_2] ++ [(← ((do let t1 ← temp 24 false; (do (do let _ ← (do call Fn.«llvm::orc::makeJITDylibSearchOrder(ArrayRef<JITDylib *>, JITDylibLookupFlags)» ([t1] ++ [(← (do let a2 ← temp 16 false; (do let _ ← call Fn.«llvm::ArrayRef<llvm::orc::JITDylib *>::ArrayRef(class llvm::orc::JITDylib *const &)» ([a2] ++ [(← ((do let t3 ← temp 8 false; store t3 .ptr (← (pure l_JD_0 : M Val)); pure t3) : M Val))]); pure ()); pure a2)), (← (pure (Val.int (1 : Int)) : M Val))])); pure ()); pushTemp { obj := t1, dtor := some "_ZNSt6vectorISt4pairIPN4llvm3orc8JITDylibENS2_19JITDylibLookupFlagsEESaIS6_EED1Ev" }); pure t1) : M Val)), (← (do let a4 ← temp 8 false; (do (do let _ ← call Fn.«llvm::orc::SymbolStringPtr::SymbolStringPtr(const SymbolStringPtr &)» ([a4] ++ [(← (pure l_Name_1 : M Val))]); pure ()); pushTemp { obj := a4, dtor := some "_ZN4llvm3orc15SymbolStringPtrD1Ev" }); pure a4)), (← (pure (Val.int (63 : Int)) : M Val))])); pure ()))
-        pushCleanup { obj := l_Sym_2, dtor := some "_ZN4llvm8ExpectedINS_3orc17ExecutorSymbolDefEED1Ev" }
-        if (← truthy (← ((do call Fn.«llvm::Expected<llvm::orc::ExecutorSymbolDef>::operator bool()» ([(← (pure l_Sym_2 : M Val))] ++ [])) : M Val))) then
-          (do
-            (do let _ ← call Fn.«llvm::Expected<llvm::orc::ExecutorAddr>::Expected(const class llvm::orc::ExecutorAddr &, std::enable_if_t<std::is_convertible_v<const class llvm::orc::ExecutorAddr &, class llvm::orc::ExecutorAddr> > *)» ([sret] ++ [(← ((do call Fn.«llvm::orc::ExecutorSymbolDef::getAddress()» ([(← ((do call Fn.«llvm::Expected<llvm::orc::ExecutorSymbolDef>::operator->()» ([(← (pure l_Sym_2 : M Val))] ++ [])) : M Val))] ++ [])) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ())
-            throw (.ret sret)
-            pure ())
-        else
-          (do
-            (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::orc::ExecutorAddr>::Expected(Error &&)» ([sret] ++ [(← ((do let t5 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<llvm::orc::ExecutorSymbolDef>::takeError()» ([(← (pure l_Sym_2 : M Val)), t5] ++ [])); pure ()); pushTemp { obj := t5, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t5) : M Val))]); pure ()))
-            throw (.ret sret)
-            pure ())
-        pure ())
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::createMemoryManager(LLJITBuilderState &, ExecutionSession &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:946-951. -/
-def «llvm::orc::LLJIT::createMemoryManager(LLJITBuilderState &, ExecutionSession &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_S_0 := arg args 1
-  let l_ES_1 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do call (Fn.ext "_ZNKSt8functionIFN4llvm8ExpectedISt10unique_ptrINS0_7jitlink20JITLinkMemoryManagerESt14default_deleteIS4_EEEERNS0_3orc16ExecutionSessionEEEcvbEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1568 : Int)) : M Val))] ++ [])) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZNKSt8functionIFN4llvm8ExpectedISt10unique_ptrINS0_7jitlink20JITLinkMemoryManagerESt14default_deleteIS4_EEEERNS0_3orc16ExecutionSessionEEEclESB_") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1568 : Int)) : M Val)), sret] ++ [(← (pure l_ES_1 : M Val))])); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      (fullExpr dtor (do let _ ← (do vcall call "_ZN4llvm3orc22ExecutorProcessControl26createDefaultMemoryManagerEv" ([(← ((do call Fn.«llvm::orc::ExecutionSession::getExecutorProcessControl()» ([(← (pure l_ES_1 : M Val))] ++ [])) : M Val)), sret] ++ [])); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::createObjectLinkingLayer(LLJITBuilderState &, ExecutionSession &, jitlink::JITLinkMemoryManager &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:953-983. -/
-def «llvm::orc::LLJIT::createObjectLinkingLayer(LLJITBuilderState &, ExecutionSession &, jitlink::JITLinkMemoryManager &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_S_0 := arg args 1
-  let l_ES_1 := arg args 2
-  let l_MemMgr_2 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do call (Fn.ext "_ZNKSt8functionIFN4llvm8ExpectedISt10unique_ptrINS0_3orc11ObjectLayerESt14default_deleteIS4_EEEERNS3_16ExecutionSessionERNS0_7jitlink20JITLinkMemoryManagerEEEcvbEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1600 : Int)) : M Val))] ++ [])) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZNKSt8functionIFN4llvm8ExpectedISt10unique_ptrINS0_3orc11ObjectLayerESt14default_deleteIS4_EEEERNS3_16ExecutionSessionERNS0_7jitlink20JITLinkMemoryManagerEEEclESA_SD_") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1600 : Int)) : M Val)), sret] ++ [(← (pure l_ES_1 : M Val)), (← (pure l_MemMgr_2 : M Val))])); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_GetMemMgr_3 ← «local» 1 "GetMemMgr_3"
-      pure ()
-      let l_Layer_4 ← «local» 8 "Layer_4"
-      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc24RTDyldObjectLinkingLayerEJRNS1_16ExecutionSessionEZNS1_5LLJIT24createObjectLinkingLayerERNS1_17LLJITBuilderStateES4_RNS0_7jitlink20JITLinkMemoryManagerEE3$_0EENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([l_Layer_4] ++ [(← (pure l_ES_1 : M Val)), (← (pure l_GetMemMgr_3 : M Val))])); pure ()))
-      pushCleanup { obj := l_Layer_4, dtor := some "_ZNSt10unique_ptrIN4llvm3orc24RTDyldObjectLinkingLayerESt14default_deleteIS2_EED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Triple17isOSBinFormatCOFFEv") ([(← ((do call Fn.«llvm::orc::JITTargetMachineBuilder::getTargetTriple()» ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEptEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← ((do call Fn.«llvm::orc::RTDyldObjectLinkingLayer::setOverrideObjectFlagsWithResponsibilityFlags(_Bool)» ([(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc24RTDyldObjectLinkingLayerESt14default_deleteIS2_EEptEv") ([(← (pure l_Layer_4 : M Val))] ++ [])) : M Val))] ++ [(← (pure (Val.int 1) : M Val))])) : M Val)
-              let _ ← ((do call Fn.«llvm::orc::RTDyldObjectLinkingLayer::setAutoClaimResponsibilityForObjectSymbols(_Bool)» ([(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc24RTDyldObjectLinkingLayerESt14default_deleteIS2_EEptEv") ([(← (pure l_Layer_4 : M Val))] ++ [])) : M Val))] ++ [(← (pure (Val.int 1) : M Val))])) : M Val)
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do if (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Triple16isOSBinFormatELFEv") ([(← ((do call Fn.«llvm::orc::JITTargetMachineBuilder::getTargetTriple()» ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEptEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do if (← truthy (← ((do let a ← ((do pure (Val.int (wrap 4 true (← (← ((do call (Fn.ext "_ZNK4llvm6Triple7getArchEv") ([(← ((do call Fn.«llvm::orc::JITTargetMachineBuilder::getTargetTriple()» ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEptEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)).toInt)))) : M Val); let b ← ((do pure (Val.int (wrap 4 true (← (← (pure (Val.int (23 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do let a ← ((do pure (Val.int (wrap 4 true (← (← ((do call (Fn.ext "_ZNK4llvm6Triple7getArchEv") ([(← ((do call Fn.«llvm::orc::JITTargetMachineBuilder::getTargetTriple()» ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEptEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)).toInt)))) : M Val); let b ← ((do pure (Val.int (wrap 4 true (← (← (pure (Val.int (24 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))))) : M Val))))) else pure (Val.int 0)) : M Val))) then
-          (do
-            let _ ← ((do call Fn.«llvm::orc::RTDyldObjectLinkingLayer::setAutoClaimResponsibilityForObjectSymbols(_Bool)» ([(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc24RTDyldObjectLinkingLayerESt14default_deleteIS2_EEptEv") ([(← (pure l_Layer_4 : M Val))] ++ [])) : M Val))] ++ [(← (pure (Val.int 1) : M Val))])) : M Val)
-            pure ())
-        else
-          pure ()
-        pure ())
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::ObjectLayer>>::Expected(class std::unique_ptr<class llvm::orc::ObjectLayer> &&, std::enable_if_t<std::is_convertible_v<class std::unique_ptr<class llvm::orc::ObjectLayer, struct std::default_delete<class llvm::orc::ObjectLayer> >, class std::unique_ptr<class llvm::orc::ObjectLayer, struct std::default_delete<class llvm::orc::ObjectLayer> > > > *)» ([sret] ++ [(← ((do let t1 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc11ObjectLayerESt14default_deleteIS2_EEC1INS1_24RTDyldObjectLinkingLayerES3_IS7_EvEEOS_IT_T0_E") ([t1] ++ [(← (pure l_Layer_4 : M Val))]); pure ()); pushTemp { obj := t1, dtor := some "_ZNSt10unique_ptrIN4llvm3orc11ObjectLayerESt14default_deleteIS2_EED1Ev" }); pure t1) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::createCompileFunction(LLJITBuilderState &, JITTargetMachineBuilder)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:985-1002. -/
-def «llvm::orc::LLJIT::createCompileFunction(LLJITBuilderState &, JITTargetMachineBuilder)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_S_0 := arg args 1
-  let l_JTMB_1 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do call (Fn.ext "_ZNKSt8functionIFN4llvm8ExpectedISt10unique_ptrINS0_3orc14IRCompileLayer10IRCompilerESt14default_deleteIS5_EEEENS3_23JITTargetMachineBuilderEEEcvbEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1632 : Int)) : M Val))] ++ [])) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZNKSt8functionIFN4llvm8ExpectedISt10unique_ptrINS0_3orc14IRCompileLayer10IRCompilerESt14default_deleteIS5_EEEENS3_23JITTargetMachineBuilderEEEclESA_") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1632 : Int)) : M Val)), sret] ++ [(← (do let a1 ← temp 576 false; (do (do let _ ← call Fn.«llvm::orc::JITTargetMachineBuilder::JITTargetMachineBuilder(JITTargetMachineBuilder &&) [implicit]» ([a1] ++ [(← (pure l_JTMB_1 : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZN4llvm3orc23JITTargetMachineBuilderD1Ev" }); pure a1))])); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do load (← ((do call (Fn.ext "_ZNRSt8optionalIbEdeEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1780 : Int)) : M Val))] ++ [])) : M Val)) .bool) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::IRCompileLayer::IRCompiler>>::Expected(class std::unique_ptr<class llvm::orc::ConcurrentIRCompiler> &&, std::enable_if_t<std::is_convertible_v<class std::unique_ptr<class llvm::orc::ConcurrentIRCompiler, struct std::default_delete<class llvm::orc::ConcurrentIRCompiler> >, class std::unique_ptr<class llvm::orc::IRCompileLayer::IRCompiler, struct std::default_delete<class llvm::orc::IRCompileLayer::IRCompiler> > > > *)» ([sret] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc20ConcurrentIRCompilerEJNS1_23JITTargetMachineBuilderEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t2] ++ [(← (pure l_JTMB_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm3orc20ConcurrentIRCompilerESt14default_deleteIS2_EED1Ev" }); pure t2) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_TM_2 ← «local» 16 "TM_2"
-      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc23JITTargetMachineBuilder19createTargetMachineEv") ([(← (pure l_JTMB_1 : M Val)), l_TM_2] ++ [])); pure ()))
-      pushCleanup { obj := l_TM_2, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_13TargetMachineESt14default_deleteIS2_EEED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::TargetMachine>>::operator bool()» ([(← (pure l_TM_2 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::IRCompileLayer::IRCompiler>>::Expected(Error &&)» ([sret] ++ [(← ((do let t3 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::TargetMachine>>::takeError()» ([(← (pure l_TM_2 : M Val)), t3] ++ [])); pure ()); pushTemp { obj := t3, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t3) : M Val))]); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::IRCompileLayer::IRCompiler>>::Expected(class std::unique_ptr<class llvm::orc::TMOwningSimpleCompiler> &&, std::enable_if_t<std::is_convertible_v<class std::unique_ptr<class llvm::orc::TMOwningSimpleCompiler, struct std::default_delete<class llvm::orc::TMOwningSimpleCompiler> >, class std::unique_ptr<class llvm::orc::IRCompileLayer::IRCompiler, struct std::default_delete<class llvm::orc::IRCompileLayer::IRCompiler> > > > *)» ([sret] ++ [(← ((do let t4 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc22TMOwningSimpleCompilerEJSt10unique_ptrINS0_13TargetMachineESt14default_deleteIS4_EEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t4] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::TargetMachine>>::operator*()» ([(← (pure l_TM_2 : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := t4, dtor := some "_ZNSt10unique_ptrIN4llvm3orc22TMOwningSimpleCompilerESt14default_deleteIS2_EED1Ev" }); pure t4) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::LLJIT(LLJITBuilderState &, Error &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1004-1099. -/
-def «llvm::orc::LLJIT::LLJIT(LLJITBuilderState &, Error &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_S_0 := arg args 1
-  let l_Err_1 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    store this .ptr (.vt "llvm::orc::LLJIT")
-    let m1 ← ptrAdd this (8 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEC1IS4_vEEv") ([m1] ++ []); pure ())
-    let m2 ← ptrAdd this (16 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm7jitlink20JITLinkMemoryManagerESt14default_deleteIS2_EEC1IS4_vEEv") ([m2] ++ []); pure ())
-    let m3 ← ptrAdd this (24 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc5LLJIT15PlatformSupportESt14default_deleteIS3_EEC1IS5_vEEv") ([m3] ++ []); pure ())
-    let m4 ← ptrAdd this (32 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc12DylibManagerESt14default_deleteIS2_EEC1IS4_vEEv") ([m4] ++ []); pure ())
-    store (← ptrAdd this (40 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
-    store (← ptrAdd this (48 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
-    store (← ptrAdd this (56 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
-    let m5 ← ptrAdd this (64 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt6vectorISt4pairIPN4llvm3orc8JITDylibENS2_19JITDylibLookupFlagsEESaIS6_EEC1Ev") ([m5] ++ []); pure ())
-    let m6 ← ptrAdd this (88 : Int)
-    (do let _ ← call (Fn.ext "_ZN4llvm10DataLayoutC1ERKS0_") ([m6] ++ [(← ((do call (Fn.ext "_ZNRSt8optionalIN4llvm10DataLayoutEEdeEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (600 : Int)) : M Val))] ++ [])) : M Val))]); pure ())
-    let m7 ← ptrAdd this (1000 : Int)
-    (do let _ ← call (Fn.ext "_ZN4llvm6TripleC1ERKS0_") ([m7] ++ [(← ((do call Fn.«llvm::orc::JITTargetMachineBuilder::getTargetTriple()» ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEptEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))]); pure ())
-    let m8 ← ptrAdd this (1056 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc11ObjectLayerESt14default_deleteIS2_EEC1IS4_vEEv") ([m8] ++ []); pure ())
-    let m9 ← ptrAdd this (1064 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc20ObjectTransformLayerESt14default_deleteIS2_EEC1IS4_vEEv") ([m9] ++ []); pure ())
-    let m10 ← ptrAdd this (1072 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc14IRCompileLayerESt14default_deleteIS2_EEC1IS4_vEEv") ([m10] ++ []); pure ())
-    let m11 ← ptrAdd this (1080 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc16IRTransformLayerESt14default_deleteIS2_EEC1IS4_vEEv") ([m11] ++ []); pure ())
-    let m12 ← ptrAdd this (1088 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc16IRTransformLayerESt14default_deleteIS2_EEC1IS4_vEEv") ([m12] ++ []); pure ())
-    scope dtor (do
-      let l___2 ← «local» 8 "__2"
-      (do let _ ← call Fn.«llvm::ErrorAsOutParameter::ErrorAsOutParameter(Error &)» ([l___2] ++ [(← (pure l_Err_1 : M Val))]); pure ())
-      pushCleanup { obj := l___2, dtor := some "_ZN4llvm19ErrorAsOutParameterD1Ev" }
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do if (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc22ExecutorProcessControlESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val))))) else pure (Val.int 0)) : M Val)))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "EPC and ES should not both be set"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "!(S.EPC && S.ES) && \"EPC and ES should not both be set\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1009 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "llvm::orc::LLJIT::LLJIT(LLJITBuilderState &, Error &)"))]) : M Val)) : M Val)
-      scope dtor (do
-        if (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc22ExecutorProcessControlESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [(← ((do let t13 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc16ExecutionSessionEJSt10unique_ptrINS1_22ExecutorProcessControlESt14default_deleteIS4_EEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t13] ++ [(← ((do ptrAdd (← (pure l_S_0 : M Val)) (0 : Int)) : M Val))])); pure ()); pushTemp { obj := t13, dtor := some "_ZNSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EED1Ev" }); pure t13) : M Val))])) : M Val))
-              pure ())
-            pure ())
-        else
-          (do
-            scope dtor (do
-              if (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val))) then
-                (do
-                  let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [(← ((do ptrAdd (← (pure l_S_0 : M Val)) (8 : Int)) : M Val))])) : M Val)
-                  pure ())
-              else
-                (do
-                  scope dtor (do
-                    scope dtor (do
-                      let l_EPC_3 ← «local» 16 "EPC_3"
-                      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc26SelfExecutorProcessControl6CreateESt10shared_ptrINS0_16SymbolStringPoolEESt10unique_ptrINS0_14TaskDispatcherESt14default_deleteIS6_EE") ([l_EPC_3] ++ [(← (do let a14 ← temp 16 false; (do (do let _ ← call (Fn.ext "_ZNSt10shared_ptrIN4llvm3orc16SymbolStringPoolEEC1EDn") ([a14] ++ [(← (pure Val.null : M Val))]); pure ()); pushTemp { obj := a14, dtor := some "_ZNSt10shared_ptrIN4llvm3orc16SymbolStringPoolEED1Ev" }); pure a14)), (← (do let a15 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc14TaskDispatcherESt14default_deleteIS2_EEC1IS4_vEEDn") ([a15] ++ [(← (pure Val.null : M Val))]); pure ()); pushTemp { obj := a15, dtor := some "_ZNSt10unique_ptrIN4llvm3orc14TaskDispatcherESt14default_deleteIS2_EED1Ev" }); pure a15))])); pure ()))
-                      pushCleanup { obj := l_EPC_3, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc26SelfExecutorProcessControlESt14default_deleteIS3_EEED1Ev" }
-                      if (← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::operator bool()» ([(← (pure l_EPC_3 : M Val))] ++ [])) : M Val))) then
-                        (do
-                          scope dtor (do
-                            let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [(← ((do let t16 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc16ExecutionSessionEJSt10unique_ptrINS1_26SelfExecutorProcessControlESt14default_deleteIS4_EEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t16] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::operator*()» ([(← (pure l_EPC_3 : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := t16, dtor := some "_ZNSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EED1Ev" }); pure t16) : M Val))])) : M Val))
-                            pure ())
-                          pure ())
-                      else
-                        (do
-                          scope dtor (do
-                            let _ ← (fullExpr dtor ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure l_Err_1 : M Val))] ++ [(← ((do let t17 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::takeError()» ([(← (pure l_EPC_3 : M Val)), t17] ++ [])); pure ()); pushTemp { obj := t17, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t17) : M Val))])) : M Val))
-                            throw (.ret .unit)
-                            pure ())
-                          pure ())
-                      pure ())
-                    pure ())
-                  pure ())
-              pure ())
-            pure ())
-        pure ())
-      scope dtor (do
-        let l_MM_4 ← «local» 16 "MM_4"
-        (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::LLJIT::createMemoryManager(LLJITBuilderState &, ExecutionSession &)» ([l_MM_4] ++ [(← (pure l_S_0 : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val))])); pure ()))
-        pushCleanup { obj := l_MM_4, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_7jitlink20JITLinkMemoryManagerESt14default_deleteIS3_EEED1Ev" }
-        if (← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::operator bool()» ([(← (pure l_MM_4 : M Val))] ++ [])) : M Val))) then
-          (do
-            let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm7jitlink20JITLinkMemoryManagerESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val))] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::operator*()» ([(← (pure l_MM_4 : M Val))] ++ [])) : M Val))])) : M Val)
-            pure ())
-        else
-          (do
-            scope dtor (do
-              let _ ← (fullExpr dtor ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure l_Err_1 : M Val))] ++ [(← ((do let t18 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::jitlink::JITLinkMemoryManager>>::takeError()» ([(← (pure l_MM_4 : M Val)), t18] ++ [])); pure ()); pushTemp { obj := t18, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t18) : M Val))])) : M Val))
-              throw (.ret .unit)
-              pure ())
-            pure ())
-        pure ())
-      scope dtor (do
-        let l_DM_5 ← «local» 16 "DM_5"
-        (fullExpr dtor (do let _ ← (do vcall call "_ZN4llvm3orc22ExecutorProcessControl21createDefaultDylibMgrEv" ([(← ((do call Fn.«llvm::orc::ExecutionSession::getExecutorProcessControl()» ([(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val)), l_DM_5] ++ [])); pure ()))
-        pushCleanup { obj := l_DM_5, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc12DylibManagerESt14default_deleteIS3_EEED1Ev" }
-        if (← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::DylibManager>>::operator bool()» ([(← (pure l_DM_5 : M Val))] ++ [])) : M Val))) then
-          (do
-            let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc12DylibManagerESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val))] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::DylibManager>>::operator*()» ([(← (pure l_DM_5 : M Val))] ++ [])) : M Val))])) : M Val)
-            pure ())
-        else
-          (do
-            scope dtor (do
-              let _ ← (fullExpr dtor ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure l_Err_1 : M Val))] ++ [(← ((do let t19 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::DylibManager>>::takeError()» ([(← (pure l_DM_5 : M Val)), t19] ++ [])); pure ()); pushTemp { obj := t19, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t19) : M Val))])) : M Val))
-              throw (.ret .unit)
-              pure ())
-            pure ())
-        pure ())
-      let l_ObjLayer_6 ← «local» 16 "ObjLayer_6"
-      (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::LLJIT::createObjectLinkingLayer(LLJITBuilderState &, ExecutionSession &, jitlink::JITLinkMemoryManager &)» ([l_ObjLayer_6] ++ [(← (pure l_S_0 : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm7jitlink20JITLinkMemoryManagerESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))])); pure ()))
-      pushCleanup { obj := l_ObjLayer_6, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc11ObjectLayerESt14default_deleteIS3_EEED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::ObjectLayer>>::operator bool()» ([(← (pure l_ObjLayer_6 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← (fullExpr dtor ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure l_Err_1 : M Val))] ++ [(← ((do let t20 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::ObjectLayer>>::takeError()» ([(← (pure l_ObjLayer_6 : M Val)), t20] ++ [])); pure ()); pushTemp { obj := t20, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t20) : M Val))])) : M Val))
-              throw (.ret .unit)
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc11ObjectLayerESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (1056 : Int)) : M Val))] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::ObjectLayer>>::operator*()» ([(← (pure l_ObjLayer_6 : M Val))] ++ [])) : M Val))])) : M Val)
-      let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc20ObjectTransformLayerESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (1064 : Int)) : M Val))] ++ [(← ((do let t21 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc20ObjectTransformLayerEJRNS1_16ExecutionSessionERNS1_11ObjectLayerEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t21] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc11ObjectLayerESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1056 : Int)) : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := t21, dtor := some "_ZNSt10unique_ptrIN4llvm3orc20ObjectTransformLayerESt14default_deleteIS2_EED1Ev" }); pure t21) : M Val))])) : M Val))
-      scope dtor (do
-        let l_CompileFunction_7 ← «local» 16 "CompileFunction_7"
-        (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::LLJIT::createCompileFunction(LLJITBuilderState &, JITTargetMachineBuilder)» ([l_CompileFunction_7] ++ [(← (pure l_S_0 : M Val)), (← (do let a22 ← temp 576 false; (do (do let _ ← call Fn.«llvm::orc::JITTargetMachineBuilder::JITTargetMachineBuilder(JITTargetMachineBuilder &&) [implicit]» ([a22] ++ [(← ((do call (Fn.ext "_ZNRSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEdeEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a22, dtor := some "_ZN4llvm3orc23JITTargetMachineBuilderD1Ev" }); pure a22))])); pure ()))
-        pushCleanup { obj := l_CompileFunction_7, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc14IRCompileLayer10IRCompilerESt14default_deleteIS4_EEED1Ev" }
-        scope dtor (do
-          if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::IRCompileLayer::IRCompiler>>::operator bool()» ([(← (pure l_CompileFunction_7 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-            (do
-              scope dtor (do
-                let _ ← (fullExpr dtor ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure l_Err_1 : M Val))] ++ [(← ((do let t23 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::IRCompileLayer::IRCompiler>>::takeError()» ([(← (pure l_CompileFunction_7 : M Val)), t23] ++ [])); pure ()); pushTemp { obj := t23, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t23) : M Val))])) : M Val))
-                throw (.ret .unit)
-                pure ())
-              pure ())
-          else
-            pure ()
-          pure ())
-        let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc14IRCompileLayerESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (1072 : Int)) : M Val))] ++ [(← ((do let t24 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc14IRCompileLayerEJRNS1_16ExecutionSessionERNS1_20ObjectTransformLayerESt10unique_ptrINS2_10IRCompilerESt14default_deleteIS8_EEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t24] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc20ObjectTransformLayerESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1064 : Int)) : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::IRCompileLayer::IRCompiler>>::operator*()» ([(← (pure l_CompileFunction_7 : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := t24, dtor := some "_ZNSt10unique_ptrIN4llvm3orc14IRCompileLayerESt14default_deleteIS2_EED1Ev" }); pure t24) : M Val))])) : M Val))
-        let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc16IRTransformLayerESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (1080 : Int)) : M Val))] ++ [(← ((do let t25 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc16IRTransformLayerEJRNS1_16ExecutionSessionERNS1_14IRCompileLayerEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t25] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc14IRCompileLayerESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1072 : Int)) : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := t25, dtor := some "_ZNSt10unique_ptrIN4llvm3orc16IRTransformLayerESt14default_deleteIS2_EED1Ev" }); pure t25) : M Val))])) : M Val))
-        let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc16IRTransformLayerESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (1088 : Int)) : M Val))] ++ [(← ((do let t26 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc16IRTransformLayerEJRNS1_16ExecutionSessionERS2_EENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t26] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16IRTransformLayerESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1080 : Int)) : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := t26, dtor := some "_ZNSt10unique_ptrIN4llvm3orc16IRTransformLayerESt14default_deleteIS2_EED1Ev" }); pure t26) : M Val))])) : M Val))
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do load (← ((do call (Fn.ext "_ZNRSt8optionalIbEdeEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1780 : Int)) : M Val))] ++ [])) : M Val)) .bool) : M Val))) then
-          (do
-            let _ ← ((do call Fn.«llvm::orc::IRLayer::setCloneToNewContextOnEmit(_Bool)» ([(← ((do let p ← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16IRTransformLayerESt14default_deleteIS2_EEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1088 : Int)) : M Val))] ++ [])) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure (Val.int 1) : M Val))])) : M Val)
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do call Fn.«llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::operator bool()» ([(← ((do ptrAdd (← ((do ptrAdd (← (pure l_S_0 : M Val)) (1528 : Int)) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))) then
-          (do
-            scope dtor (do
-              scope dtor (do
-                let l_ProcSymsJD_8 ← «local» 16 "ProcSymsJD_8"
-                (fullExpr dtor (do let _ ← (do call Fn.«llvm::unique_function<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>> (llvm::orc::LLJIT &)>::operator()(class llvm::orc::LLJIT &)» ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1528 : Int)) : M Val)), l_ProcSymsJD_8] ++ [(← (pure this : M Val))])); pure ()))
-                pushCleanup { obj := l_ProcSymsJD_8, dtor := some "_ZN4llvm8ExpectedINS_18IntrusiveRefCntPtrINS_3orc8JITDylibEEEED1Ev" }
-                if (← truthy (← ((do call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::operator bool()» ([(← (pure l_ProcSymsJD_8 : M Val))] ++ [])) : M Val))) then
-                  (do
-                    scope dtor (do
-                      let _ ← ((do let v ← ((do call Fn.«llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::get()» ([(← ((do call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::operator->()» ([(← (pure l_ProcSymsJD_8 : M Val))] ++ [])) : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (40 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-                      pure ())
-                    pure ())
-                else
-                  (do
-                    scope dtor (do
-                      let _ ← (fullExpr dtor ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure l_Err_1 : M Val))] ++ [(← ((do let t27 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::takeError()» ([(← (pure l_ProcSymsJD_8 : M Val)), t27] ++ [])); pure ()); pushTemp { obj := t27, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t27) : M Val))])) : M Val))
-                      throw (.ret .unit)
-                      pure ())
-                    pure ())
-                pure ())
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do call Fn.«llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::LLJIT &>::operator bool()» ([(← ((do ptrAdd (← ((do ptrAdd (← (pure l_S_0 : M Val)) (1664 : Int)) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))) then
-          (do
-            scope dtor (do
-              if (← truthy (← (fullExpr dtor ((do call Fn.«llvm::Error::operator bool()» ([(← ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure l_Err_1 : M Val))] ++ [(← ((do let t28 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::unique_function<llvm::Error (llvm::orc::LLJIT &)>::operator()(class llvm::orc::LLJIT &)» ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1664 : Int)) : M Val)), t28] ++ [(← (pure this : M Val))])); pure ()); pushTemp { obj := t28, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t28) : M Val))])) : M Val))] ++ [])) : M Val)))) then
-                (do
-                  throw (.ret .unit)
-                  pure ())
-              else
-                pure ()
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::operator bool()» ([(← ((do ptrAdd (← ((do ptrAdd (← (pure l_S_0 : M Val)) (1704 : Int)) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            let _ ← (fullExpr dtor ((do call Fn.«llvm::unique_function<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>> (llvm::orc::LLJIT &)>::operator=(unique_function<class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> > (class llvm::orc::LLJIT &)> &&)» ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1704 : Int)) : M Val))] ++ [(← ((do let t29 ← temp 40 false; (do (do let _ ← call Fn.«llvm::unique_function<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>> (llvm::orc::LLJIT &)>::unique_function(class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> > (*)(class llvm::orc::LLJIT &), detail::EnableUnlessSameType<class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> > (*)(class llvm::orc::LLJIT &), unique_function<class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> > (class llvm::orc::LLJIT &)> > *, detail::EnableIfCallable<class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> > (*)(class llvm::orc::LLJIT &), class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> >, class llvm::orc::LLJIT &> *)» ([t29] ++ [(← (pure (.fn "_ZN4llvm3orc26setUpGenericLLVMIRPlatformERNS0_5LLJITE") : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()); pushTemp { obj := t29, dtor := some "_ZN4llvm15unique_functionIFNS_8ExpectedINS_18IntrusiveRefCntPtrINS_3orc8JITDylibEEEEERNS3_5LLJITEEED1Ev" }); pure t29) : M Val))])) : M Val))
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        let l_PlatformJDOrErr_9 ← «local» 16 "PlatformJDOrErr_9"
-        (fullExpr dtor (do let _ ← (do call Fn.«llvm::unique_function<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>> (llvm::orc::LLJIT &)>::operator()(class llvm::orc::LLJIT &)» ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1704 : Int)) : M Val)), l_PlatformJDOrErr_9] ++ [(← (pure this : M Val))])); pure ()))
-        pushCleanup { obj := l_PlatformJDOrErr_9, dtor := some "_ZN4llvm8ExpectedINS_18IntrusiveRefCntPtrINS_3orc8JITDylibEEEED1Ev" }
-        if (← truthy (← ((do call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::operator bool()» ([(← (pure l_PlatformJDOrErr_9 : M Val))] ++ [])) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← ((do let v ← ((do call Fn.«llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::get()» ([(← ((do call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::operator->()» ([(← (pure l_PlatformJDOrErr_9 : M Val))] ++ [])) : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (48 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-              scope dtor (do
-                if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (48 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
-                  (do
-                    let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt6vectorISt4pairIPN4llvm3orc8JITDylibENS2_19JITDylibLookupFlagsEESaIS6_EE9push_backEOS6_") ([(← ((do ptrAdd (← (pure this : M Val)) (64 : Int)) : M Val))] ++ [(← ((do let t30 ← temp 16 false; (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm3orc8JITDylibENS1_19JITDylibLookupFlagsEEC1IRS3_S4_TnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairIS9_SA_EEEbE4typeELb1EEEOS9_OSA_") ([t30] ++ [(← ((do ptrAdd (← (pure this : M Val)) (48 : Int)) : M Val)), (← ((do let t31 ← temp 4 false; store t31 (.int 4 true) (← (pure (Val.int (0 : Int)) : M Val)); pure t31) : M Val))]); pure ()); pure t30) : M Val))])) : M Val))
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-        else
-          (do
-            scope dtor (do
-              let _ ← (fullExpr dtor ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure l_Err_1 : M Val))] ++ [(← ((do let t32 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::takeError()» ([(← (pure l_PlatformJDOrErr_9 : M Val)), t32] ++ [])); pure ()); pushTemp { obj := t32, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t32) : M Val))])) : M Val))
-              throw (.ret .unit)
-              pure ())
-            pure ())
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do load (← ((do ptrAdd (← (pure l_S_0 : M Val)) (1520 : Int)) : M Val)) .bool) : M Val))) then
-          (do
-            let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt6vectorISt4pairIPN4llvm3orc8JITDylibENS2_19JITDylibLookupFlagsEESaIS6_EE9push_backEOS6_") ([(← ((do ptrAdd (← (pure this : M Val)) (64 : Int)) : M Val))] ++ [(← ((do let t33 ← temp 16 false; (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm3orc8JITDylibENS1_19JITDylibLookupFlagsEEC1IRS3_S4_TnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairIS9_SA_EEEbE4typeELb1EEEOS9_OSA_") ([t33] ++ [(← ((do ptrAdd (← (pure this : M Val)) (40 : Int)) : M Val)), (← ((do let t34 ← temp 4 false; store t34 (.int 4 true) (← (pure (Val.int (0 : Int)) : M Val)); pure t34) : M Val))]); pure ()); pure t33) : M Val))])) : M Val))
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        let l_MainOrErr_10 ← «local» 16 "MainOrErr_10"
-        (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::LLJIT::createJITDylib(std::string)» ([(← (pure this : M Val)), l_MainOrErr_10] ++ [(← (do let a35 ← temp 32 false; (do (do let _ ← call (Fn.ext "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC1IS3_EEPKcRKS3_") ([a35] ++ [(← (strLit "main")), (← ((do let t36 ← temp 1 false; (do (do let _ ← call (Fn.ext "_ZNSaIcEC1Ev") ([t36] ++ []); pure ()); pushTemp { obj := t36, dtor := some "_ZNSaIcED1Ev" }); pure t36) : M Val))]); pure ()); pushTemp { obj := a35, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure a35))])); pure ()))
-        pushCleanup { obj := l_MainOrErr_10, dtor := some "_ZN4llvm8ExpectedIRNS_3orc8JITDylibEED1Ev" }
-        if (← truthy (← ((do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::operator bool()» ([(← (pure l_MainOrErr_10 : M Val))] ++ [])) : M Val))) then
-          (do
-            let _ ← ((do let v ← ((do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::operator*()» ([(← (pure l_MainOrErr_10 : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (56 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-            pure ())
-        else
-          (do
-            scope dtor (do
-              let _ ← (fullExpr dtor ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure l_Err_1 : M Val))] ++ [(← ((do let t37 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::takeError()» ([(← (pure l_MainOrErr_10 : M Val)), t37] ++ [])); pure ()); pushTemp { obj := t37, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t37) : M Val))])) : M Val))
-              throw (.ret .unit)
-              pure ())
-            pure ())
-        pure ())
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::mangle(StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1101-1108. -/
-def «llvm::orc::LLJIT::mangle(StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_UnmangledName_0 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let l_MangledName_1 ← «local» 32 "MangledName_1"
-      (do let _ ← call (Fn.ext "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC1Ev") ([l_MangledName_1] ++ []); pure ())
-      pushCleanup { obj := l_MangledName_1, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }
-      scope dtor (do
-        let l_MangledNameStream_2 ← «local» 56 "MangledNameStream_2"
-        (do let _ ← call Fn.«llvm::raw_string_ostream::raw_string_ostream(std::string &)» ([l_MangledNameStream_2] ++ [(← (pure l_MangledName_1 : M Val))]); pure ())
-        pushCleanup { obj := l_MangledNameStream_2, dtor := some "_ZN4llvm18raw_string_ostreamD1Ev" }
-        let _ ← (fullExpr dtor ((do call (Fn.ext "_ZN4llvm7Mangler17getNameWithPrefixERNS_11raw_ostreamERKNS_5TwineERKNS_10DataLayoutE") [(← ((do ptrAdd (← (pure l_MangledNameStream_2 : M Val)) (0 : Int)) : M Val)), (← ((do let t1 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(StringRef)» ([t1] ++ [(← (do let a2 ← temp 16 false; memcpy a2 (← (pure l_UnmangledName_0 : M Val)) 16; pure a2))]); pure ()); pure t1) : M Val)), (← ((do ptrAdd (← (pure this : M Val)) (88 : Int)) : M Val))]) : M Val))
-        pure ())
-      (do let _ ← call (Fn.ext "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC1EOS4_") ([sret] ++ [(← (pure l_MangledName_1 : M Val))]); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLJIT::applyDataLayout(Module &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1110-1122. -/
-def «llvm::orc::LLJIT::applyDataLayout(Module &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_M_0 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do call (Fn.ext "_ZNK4llvm10DataLayout9isDefaultEv") ([(← ((do call (Fn.ext "_ZNK4llvm6Module13getDataLayoutEv") ([(← (pure l_M_0 : M Val))] ++ [])) : M Val))] ++ [])) : M Val))) then
-          (do
-            let _ ← ((do call (Fn.ext "_ZN4llvm6Module13setDataLayoutERKNS_10DataLayoutE") ([(← (pure l_M_0 : M Val))] ++ [(← ((do ptrAdd (← (pure this : M Val)) (88 : Int)) : M Val))])) : M Val)
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do call (Fn.ext "_ZNK4llvm10DataLayoutneERKS0_") ([(← ((do call (Fn.ext "_ZNK4llvm6Module13getDataLayoutEv") ([(← (pure l_M_0 : M Val))] ++ [])) : M Val))] ++ [(← ((do ptrAdd (← (pure this : M Val)) (88 : Int)) : M Val))])) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← (do call Fn.«llvm::make_error(class std::basic_string<char> &&, class std::error_code &&)» ([sret] ++ [(← ((do let t1 ← temp 32 false; (do (do let _ ← (do call (Fn.ext "_ZStplIcSt11char_traitsIcESaIcEENSt7__cxx1112basic_stringIT_T0_T1_EEOS8_PKS5_") ([t1] ++ [(← ((do let t2 ← temp 32 false; (do (do let _ ← (do call (Fn.ext "_ZStplIcSt11char_traitsIcESaIcEENSt7__cxx1112basic_stringIT_T0_T1_EEOS8_RKS8_") ([t2] ++ [(← ((do let t3 ← temp 32 false; (do (do let _ ← (do call (Fn.ext "_ZStplIcSt11char_traitsIcESaIcEENSt7__cxx1112basic_stringIT_T0_T1_EEOS8_PKS5_") ([t3] ++ [(← ((do let t4 ← temp 32 false; (do (do let _ ← (do call (Fn.ext "_ZStplIcSt11char_traitsIcESaIcEENSt7__cxx1112basic_stringIT_T0_T1_EEPKS5_RKS8_") ([t4] ++ [(← (strLit "Added modules have incompatible data layouts: ")), (← ((do call (Fn.ext "_ZNK4llvm10DataLayout23getStringRepresentationB5cxx11Ev") ([(← ((do call (Fn.ext "_ZNK4llvm6Module13getDataLayoutEv") ([(← (pure l_M_0 : M Val))] ++ [])) : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := t4, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t4) : M Val)), (← (strLit " (module) vs "))])); pure ()); pushTemp { obj := t3, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t3) : M Val)), (← ((do call (Fn.ext "_ZNK4llvm10DataLayout23getStringRepresentationB5cxx11Ev") ([(← ((do ptrAdd (← (pure this : M Val)) (88 : Int)) : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t2) : M Val)), (← (strLit " (jit)"))])); pure ()); pushTemp { obj := t1, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t1) : M Val)), (← ((do let t5 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t5] ++ [])); pure ()); pure t5) : M Val))])); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t6 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t6] ++ [])); pure ()); pushTemp { obj := t6, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t6) : M Val)) (0 : Int)) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::setUpOrcPlatformManually(LLJIT &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1124-1128. -/
-def «llvm::orc::setUpOrcPlatformManually(LLJIT &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_J_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-          (do
-            scope dtor (do
-              scope dtor (do
-                if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                  (do
-                    scope dtor (do
-                      scope dtor (do
-                        let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "Setting up orc platform support for LLJIT\n"))])) : M Val)
-                        pure ())
-                      pure ()
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-          (pure ()) (doFirst := true)
-        pure ())
-      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::LLJIT::setPlatformSupport(std::unique_ptr<PlatformSupport>)» ([(← (pure l_J_0 : M Val))] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc5LLJIT15PlatformSupportESt14default_deleteIS3_EEC1INS1_18ORCPlatformSupportES4_IS8_EvEEOS_IT_T0_E") ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc18ORCPlatformSupportEJRNS1_5LLJITEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t2] ++ [(← (pure l_J_0 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm3orc18ORCPlatformSupportESt14default_deleteIS2_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm3orc5LLJIT15PlatformSupportESt14default_deleteIS3_EED1Ev" }); pure a1))])) : M Val))
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t3 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t3] ++ [])); pure ()); pushTemp { obj := t3, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t3) : M Val)) (0 : Int)) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LoadAndLinkDynLibrary::LoadAndLinkDynLibrary(LLJIT &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1132-1132. -/
-def «llvm::orc::LoadAndLinkDynLibrary::LoadAndLinkDynLibrary(LLJIT &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_J_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    store (← ptrAdd this (0 : Int)) .ptr (← (pure l_J_0 : M Val))
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LoadAndLinkDynLibrary::operator()(JITDylib &, StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1133-1143. -/
-def «llvm::orc::LoadAndLinkDynLibrary::operator()(JITDylib &, StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_JD_0 := arg args 2
-  let l_DLLName_1 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNK4llvm9StringRef21ends_with_insensitiveES0_") ([(← (pure l_DLLName_1 : M Val))] ++ [(← (do let a1 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const char *)» ([a1] ++ [(← (strLit ".dll"))]); pure ()); pure a1))])) : M Val)))))) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← (do call Fn.«llvm::make_error(const char (&)[29], class std::error_code &&)» ([sret] ++ [(← (strLit "DLLName not ending with .dll")), (← ((do let t2 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t2] ++ [])); pure ()); pure t2) : M Val))])); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_DLLNameStr_2 ← «local» 32 "DLLNameStr_2"
-      (fullExpr dtor (do let _ ← (do call Fn.«llvm::StringRef::str()» ([(← (pure l_DLLName_1 : M Val)), l_DLLNameStr_2] ++ [])); pure ()))
-      pushCleanup { obj := l_DLLNameStr_2, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }
-      let l_DLLJD_3 ← «local» 16 "DLLJD_3"
-      (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::LLJIT::loadPlatformDynamicLibrary(const char *)» ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)), l_DLLJD_3] ++ [(← ((do call (Fn.ext "_ZNKSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE5c_strEv") ([(← (pure l_DLLNameStr_2 : M Val))] ++ [])) : M Val))])); pure ()))
-      pushCleanup { obj := l_DLLJD_3, dtor := some "_ZN4llvm8ExpectedIRNS_3orc8JITDylibEED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::operator bool()» ([(← (pure l_DLLJD_3 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← (do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::takeError()» ([(← (pure l_DLLJD_3 : M Val)), sret] ++ [])); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let _ ← ((do call (Fn.ext "_ZN4llvm3orc8JITDylib14addToLinkOrderERS1_NS0_19JITDylibLookupFlagsE") ([(← (pure l_JD_0 : M Val))] ++ [(← ((do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::operator*()» ([(← (pure l_DLLJD_3 : M Val))] ++ [])) : M Val)), (← (pure (Val.int (0 : Int)) : M Val))])) : M Val)
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t3 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t3] ++ [])); pure ()); pushTemp { obj := t3, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t3) : M Val)) (0 : Int)) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LoadAndLinkDynLibrary::LoadAndLinkDynLibrary(LoadAndLinkDynLibrary &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1130-1130. -/
-def «llvm::orc::LoadAndLinkDynLibrary::LoadAndLinkDynLibrary(LoadAndLinkDynLibrary &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::orc::DylibManager::lookupSymbols(tpctypes::DylibHandle, const SymbolLookupSet &)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/DylibManager.h:47:24)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/DylibManager.h:47:24) &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/DylibManager.h:47-47. -/
+def «llvm::orc::DylibManager::lookupSymbols(tpctypes::DylibHandle, const SymbolLookupSet &)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/DylibManager.h:47:24)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/DylibManager.h:47:24) &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_anon_0 := arg args 1
@@ -1281,1719 +46,346 @@ def «llvm::orc::LoadAndLinkDynLibrary::LoadAndLinkDynLibrary(LoadAndLinkDynLibr
       pure ())
     pure ())
 
-/-- `llvm::orc::ExecutorNativePlatform::operator()(LLJIT &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1149-1229. -/
-def «llvm::orc::ExecutorNativePlatform::operator()(LLJIT &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_J_0 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let l_ProcessSymbolsJD_1 ← «local» 8 "ProcessSymbolsJD_1"
-      (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::LLJIT::getProcessSymbolsJITDylib()» ([(← (pure l_J_0 : M Val)), l_ProcessSymbolsJD_1] ++ [])); pure ()))
-      pushCleanup { obj := l_ProcessSymbolsJD_1, dtor := some "_ZN4llvm18IntrusiveRefCntPtrINS_3orc8JITDylibEED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::operator bool()» ([(← (pure l_ProcessSymbolsJD_1 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t1 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::make_error(const char (&)[52], class std::error_code &&)» ([t1] ++ [(← (strLit "Native platforms require a process symbols JITDylib")), (← ((do let t2 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t2] ++ [])); pure ()); pure t2) : M Val))])); pure ()); pushTemp { obj := t1, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t1) : M Val))]); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_TT_2 ← ((do call Fn.«llvm::orc::LLJIT::getTargetTriple()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val)
-      let l_ObjLinkingLayer_3 ← «local» 8 "ObjLinkingLayer_3"
-      store l_ObjLinkingLayer_3 .ptr (← ((do call Fn.«llvm::dyn_cast(class llvm::orc::ObjectLayer *)» [(← ((do call Fn.«llvm::orc::LLJIT::getObjLinkingLayer()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val))]) : M Val))
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_ObjLinkingLayer_3 : M Val)) .ptr) : M Val))))) : M Val)))))) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t3 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::make_error(const char (&)[51], class std::error_code &&)» ([t3] ++ [(← (strLit "ExecutorNativePlatform requires ObjectLinkingLayer")), (← ((do let t4 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t4] ++ [])); pure ()); pure t4) : M Val))])); pure ()); pushTemp { obj := t3, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t3) : M Val))]); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_RuntimeArchiveBuffer_4 ← «local» 8 "RuntimeArchiveBuffer_4"
-      (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EEC1IS3_vEEv") ([l_RuntimeArchiveBuffer_4] ++ []); pure ())
-      pushCleanup { obj := l_RuntimeArchiveBuffer_4, dtor := some "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do let a ← ((do call (Fn.ext "_ZNKSt7variantIJNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS8_EEEE5indexEv") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
-          (do
-            scope dtor (do
-              let l_A_5 ← «local» 16 "A_5"
-              (fullExpr dtor (do let _ ← (do call Fn.«llvm::errorOrToExpected(ErrorOr<class std::unique_ptr<class llvm::MemoryBuffer, struct std::default_delete<class llvm::MemoryBuffer> > > &&)» ([l_A_5] ++ [(← ((do let t5 ← temp 24 false; (do (do let _ ← (do call (Fn.ext "_ZN4llvm12MemoryBuffer7getFileERKNS_5TwineEbbbSt8optionalINS_5AlignEE") ([t5] ++ [(← ((do let t6 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const std::string &)» ([t6] ++ [(← ((do call (Fn.ext "_ZSt3getILm0EJNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS8_EEEERNSt19variant_alternativeIXT_ESt7variantIJDpT0_EEE4typeERSG_") [(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))]) : M Val))]); pure ()); pure t6) : M Val)), (← (pure (Val.int 0) : M Val)), (← (pure (Val.int 1) : M Val)), (← (pure (Val.int 0) : M Val)), (← (do let a7 ← temp 2 false; (do let _ ← call (Fn.ext "_ZNSt8optionalIN4llvm5AlignEEC1ESt9nullopt_t") ([a7] ++ [(← (do let a8 ← temp 1 false; pure (); pure a8))]); pure ()); pure a7))])); pure ()); pushTemp { obj := t5, dtor := some "_ZN4llvm7ErrorOrISt10unique_ptrINS_12MemoryBufferESt14default_deleteIS2_EEED1Ev" }); pure t5) : M Val))])); pure ()))
-              pushCleanup { obj := l_A_5, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_12MemoryBufferESt14default_deleteIS2_EEED1Ev" }
-              scope dtor (do
-                if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::operator bool()» ([(← (pure l_A_5 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-                  (do
-                    (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t9 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::takeError()» ([(← (pure l_A_5 : M Val)), t9] ++ [])); pure ()); pushTemp { obj := t9, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t9) : M Val))]); pure ()))
-                    throw (.ret sret)
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EEaSEOS4_") ([(← (pure l_RuntimeArchiveBuffer_4 : M Val))] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::operator*()» ([(← (pure l_A_5 : M Val))] ++ [])) : M Val))])) : M Val)
-              pure ())
-            pure ())
-        else
-          (do
-            let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EEaSEOS4_") ([(← (pure l_RuntimeArchiveBuffer_4 : M Val))] ++ [(← ((do call (Fn.ext "_ZSt3getILm1EJNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS8_EEEERNSt19variant_alternativeIXT_ESt7variantIJDpT0_EEE4typeERSG_") [(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))]) : M Val))])) : M Val)
-            pure ())
-        pure ())
-      let l_ES_6 ← ((do call Fn.«llvm::orc::LLJIT::getExecutionSession()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val)
-      let l_PlatformJD_7 ← (fullExpr dtor ((do call (Fn.ext "_ZN4llvm3orc16ExecutionSession18createBareJITDylibENSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE") ([(← (pure l_ES_6 : M Val))] ++ [(← (do let a10 ← temp 32 false; (do (do let _ ← call (Fn.ext "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC1IS3_EEPKcRKS3_") ([a10] ++ [(← (strLit "<Platform>")), (← ((do let t11 ← temp 1 false; (do (do let _ ← call (Fn.ext "_ZNSaIcEC1Ev") ([t11] ++ []); pure ()); pushTemp { obj := t11, dtor := some "_ZNSaIcED1Ev" }); pure t11) : M Val))]); pure ()); pushTemp { obj := a10, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure a10))])) : M Val))
-      let _ ← ((do call (Fn.ext "_ZN4llvm3orc8JITDylib14addToLinkOrderERS1_NS0_19JITDylibLookupFlagsE") ([(← (pure l_PlatformJD_7 : M Val))] ++ [(← ((do call Fn.«llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::operator*()» ([(← (pure l_ProcessSymbolsJD_1 : M Val))] ++ [])) : M Val)), (← (pure (Val.int (0 : Int)) : M Val))])) : M Val)
-      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::LLJIT::setPlatformSupport(std::unique_ptr<PlatformSupport>)» ([(← (pure l_J_0 : M Val))] ++ [(← (do let a12 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc5LLJIT15PlatformSupportESt14default_deleteIS3_EEC1INS1_18ORCPlatformSupportES4_IS8_EvEEOS_IT_T0_E") ([a12] ++ [(← ((do let t13 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc18ORCPlatformSupportEJRNS1_5LLJITEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t13] ++ [(← (pure l_J_0 : M Val))])); pure ()); pushTemp { obj := t13, dtor := some "_ZNSt10unique_ptrIN4llvm3orc18ORCPlatformSupportESt14default_deleteIS2_EED1Ev" }); pure t13) : M Val))]); pure ()); pushTemp { obj := a12, dtor := some "_ZNSt10unique_ptrIN4llvm3orc5LLJIT15PlatformSupportESt14default_deleteIS3_EED1Ev" }); pure a12))])) : M Val))
-      scope dtor (do
-        switch (← (← ((do pure (Val.int (wrap 4 true (← (← ((do call (Fn.ext "_ZNK4llvm6Triple15getObjectFormatEv") ([(← (pure l_TT_2 : M Val))] ++ [])) : M Val)).toInt)))) : M Val)).toInt) [
-          ([(1 : Int)], false, (do
-              scope dtor (do
-                let l_VCRuntimePath_8 ← «local» 8 "VCRuntimePath_8"
-                store l_VCRuntimePath_8 .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
-                let l_StaticVCRuntime_9 ← «local» 1 "StaticVCRuntime_9"
-                store l_StaticVCRuntime_9 .bool (← (pure (Val.int 0) : M Val))
-                scope dtor (do
-                  if (← truthy (← ((do call (Fn.ext "_ZNKSt8optionalISt4pairINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEbEEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (40 : Int)) : M Val))] ++ [])) : M Val))) then
-                    (do
-                      scope dtor (do
-                        let _ ← ((do let v ← ((do call (Fn.ext "_ZNKSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE5c_strEv") ([(← ((do ptrAdd (← ((do call (Fn.ext "_ZNSt8optionalISt4pairINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEbEEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (40 : Int)) : M Val))] ++ [])) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val); let p ← (pure l_VCRuntimePath_8 : M Val); store p .ptr v; pure p) : M Val)
-                        let _ ← ((do let v ← ((do load (← ((do ptrAdd (← ((do call (Fn.ext "_ZNSt8optionalISt4pairINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEbEEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (40 : Int)) : M Val))] ++ [])) : M Val)) (32 : Int)) : M Val)) .bool) : M Val); let p ← (pure l_StaticVCRuntime_9 : M Val); store p .bool v; pure p) : M Val)
-                        pure ())
-                      pure ())
-                  else
-                    pure ()
-                  pure ())
-                scope dtor (do
-                  let l_P_10 ← «local» 16 "P_10"
-                  (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc12COFFPlatform6CreateERNS0_18ObjectLinkingLayerERNS0_8JITDylibESt10unique_ptrINS_12MemoryBufferESt14default_deleteIS7_EENS_15unique_functionIFNS_5ErrorES5_NS_9StringRefEEEEbPKcSt8optionalINS_8DenseMapINS0_15SymbolStringPtrENS0_19SymbolAliasMapEntryENS_12DenseMapInfoISK_vEENS_6detail12DenseMapPairISK_SL_EEEEE") ([l_P_10] ++ [(← ((do load (← (pure l_ObjLinkingLayer_3 : M Val)) .ptr) : M Val)), (← (pure l_PlatformJD_7 : M Val)), (← (do let a14 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EEC1EOS4_") ([a14] ++ [(← (pure l_RuntimeArchiveBuffer_4 : M Val))]); pure ()); pushTemp { obj := a14, dtor := some "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EED1Ev" }); pure a14)), (← (do let a15 ← temp 40 false; (do (do let _ ← call Fn.«llvm::unique_function<llvm::Error (llvm::orc::JITDylib &, llvm::StringRef)>::unique_function(class llvm::orc::LoadAndLinkDynLibrary, detail::EnableUnlessSameType<class llvm::orc::LoadAndLinkDynLibrary, unique_function<class llvm::Error (class llvm::orc::JITDylib &, class llvm::StringRef)> > *, detail::EnableIfCallable<class llvm::orc::LoadAndLinkDynLibrary, class llvm::Error, class llvm::orc::JITDylib &, class llvm::StringRef> *)» ([a15] ++ [(← (do let a16 ← temp 8 false; (do let _ ← call Fn.«llvm::orc::LoadAndLinkDynLibrary::LoadAndLinkDynLibrary(LLJIT &)» ([a16] ++ [(← (pure l_J_0 : M Val))]); pure ()); pure a16)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()); pushTemp { obj := a15, dtor := some "_ZN4llvm15unique_functionIFNS_5ErrorERNS_3orc8JITDylibENS_9StringRefEEED1Ev" }); pure a15)), (← ((do load (← (pure l_StaticVCRuntime_9 : M Val)) .bool) : M Val)), (← ((do load (← (pure l_VCRuntimePath_8 : M Val)) .ptr) : M Val)), (← (do let a17 ← temp 32 false; (do (do let _ ← call (Fn.ext "_ZNSt8optionalIN4llvm8DenseMapINS0_3orc15SymbolStringPtrENS2_19SymbolAliasMapEntryENS0_12DenseMapInfoIS3_vEENS0_6detail12DenseMapPairIS3_S4_EEEEEC1ESt9nullopt_t") ([a17] ++ [(← (do let a18 ← temp 1 false; pure (); pure a18))]); pure ()); pushTemp { obj := a17, dtor := some "_ZNSt8optionalIN4llvm8DenseMapINS0_3orc15SymbolStringPtrENS2_19SymbolAliasMapEntryENS0_12DenseMapInfoIS3_vEENS0_6detail12DenseMapPairIS3_S4_EEEEED1Ev" }); pure a17))])); pure ()))
-                  pushCleanup { obj := l_P_10, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc12COFFPlatformESt14default_deleteIS3_EEED1Ev" }
-                  if (← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::COFFPlatform>>::operator bool()» ([(← (pure l_P_10 : M Val))] ++ [])) : M Val))) then
-                    (do
-                      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::ExecutionSession::setPlatform(std::unique_ptr<Platform>)» ([(← ((do call Fn.«llvm::orc::LLJIT::getExecutionSession()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val))] ++ [(← (do let a19 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc8PlatformESt14default_deleteIS2_EEC1INS1_12COFFPlatformES3_IS7_EvEEOS_IT_T0_E") ([a19] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::COFFPlatform>>::operator*()» ([(← (pure l_P_10 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a19, dtor := some "_ZNSt10unique_ptrIN4llvm3orc8PlatformESt14default_deleteIS2_EED1Ev" }); pure a19))])) : M Val))
-                      pure ())
-                  else
-                    (do
-                      (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t20 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::COFFPlatform>>::takeError()» ([(← (pure l_P_10 : M Val)), t20] ++ [])); pure ()); pushTemp { obj := t20, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t20) : M Val))]); pure ()))
-                      throw (.ret sret)
-                      pure ())
-                  pure ())
-                throw .brk
-                pure ())
-              pure ())),
-          ([(3 : Int)], false, (do
-              scope dtor (do
-                let l_G_11 ← «local» 16 "G_11"
-                (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc32StaticLibraryDefinitionGenerator6CreateERNS0_11ObjectLayerESt10unique_ptrINS_12MemoryBufferESt14default_deleteIS5_EENS_15unique_functionIFNS_8ExpectedIbEERNS_6object7ArchiveENS_15MemoryBufferRefEmEEENS9_IFNSA_INS0_19MaterializationUnit9InterfaceEEERNS0_16ExecutionSessionESF_EEE") ([l_G_11] ++ [(← ((do ptrAdd (← ((do load (← (pure l_ObjLinkingLayer_3 : M Val)) .ptr) : M Val)) (176 : Int)) : M Val)), (← (do let a21 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EEC1EOS4_") ([a21] ++ [(← (pure l_RuntimeArchiveBuffer_4 : M Val))]); pure ()); pushTemp { obj := a21, dtor := some "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EED1Ev" }); pure a21)), (← (do let a22 ← temp 40 false; (do (do memset a22 0 40; let _ ← call Fn.«llvm::unique_function<llvm::Expected<bool> (llvm::object::Archive &, llvm::MemoryBufferRef, unsigned long)>::unique_function()» ([a22] ++ []); pure ()); pushTemp { obj := a22, dtor := some "_ZN4llvm15unique_functionIFNS_8ExpectedIbEERNS_6object7ArchiveENS_15MemoryBufferRefEmEED1Ev" }); pure a22)), (← (do let a23 ← temp 40 false; (do (do memset a23 0 40; let _ ← call Fn.«llvm::unique_function<llvm::Expected<llvm::orc::MaterializationUnit::Interface> (llvm::orc::ExecutionSession &, llvm::MemoryBufferRef)>::unique_function()» ([a23] ++ []); pure ()); pushTemp { obj := a23, dtor := some "_ZN4llvm15unique_functionIFNS_8ExpectedINS_3orc19MaterializationUnit9InterfaceEEERNS2_16ExecutionSessionENS_15MemoryBufferRefEEED1Ev" }); pure a23))])); pure ()))
-                pushCleanup { obj := l_G_11, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc32StaticLibraryDefinitionGeneratorESt14default_deleteIS3_EEED1Ev" }
-                scope dtor (do
-                  if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::operator bool()» ([(← (pure l_G_11 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-                    (do
-                      (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t24 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::takeError()» ([(← (pure l_G_11 : M Val)), t24] ++ [])); pure ()); pushTemp { obj := t24, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t24) : M Val))]); pure ()))
-                      throw (.ret sret)
-                      pure ())
-                  else
-                    pure ()
-                  pure ())
-                scope dtor (do
-                  let l_P_12 ← «local» 16 "P_12"
-                  (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc14ELFNixPlatform6CreateERNS0_18ObjectLinkingLayerERNS0_8JITDylibESt10unique_ptrINS0_19DefinitionGeneratorESt14default_deleteIS7_EESt8optionalINS_8DenseMapINS0_15SymbolStringPtrENS0_19SymbolAliasMapEntryENS_12DenseMapInfoISD_vEENS_6detail12DenseMapPairISD_SE_EEEEE") ([l_P_12] ++ [(← ((do load (← (pure l_ObjLinkingLayer_3 : M Val)) .ptr) : M Val)), (← (pure l_PlatformJD_7 : M Val)), (← (do let a25 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc19DefinitionGeneratorESt14default_deleteIS2_EEC1INS1_32StaticLibraryDefinitionGeneratorES3_IS7_EvEEOS_IT_T0_E") ([a25] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::operator*()» ([(← (pure l_G_11 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a25, dtor := some "_ZNSt10unique_ptrIN4llvm3orc19DefinitionGeneratorESt14default_deleteIS2_EED1Ev" }); pure a25)), (← (do let a26 ← temp 32 false; (do (do let _ ← call (Fn.ext "_ZNSt8optionalIN4llvm8DenseMapINS0_3orc15SymbolStringPtrENS2_19SymbolAliasMapEntryENS0_12DenseMapInfoIS3_vEENS0_6detail12DenseMapPairIS3_S4_EEEEEC1ESt9nullopt_t") ([a26] ++ [(← (do let a27 ← temp 1 false; pure (); pure a27))]); pure ()); pushTemp { obj := a26, dtor := some "_ZNSt8optionalIN4llvm8DenseMapINS0_3orc15SymbolStringPtrENS2_19SymbolAliasMapEntryENS0_12DenseMapInfoIS3_vEENS0_6detail12DenseMapPairIS3_S4_EEEEED1Ev" }); pure a26))])); pure ()))
-                  pushCleanup { obj := l_P_12, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc14ELFNixPlatformESt14default_deleteIS3_EEED1Ev" }
-                  if (← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::ELFNixPlatform>>::operator bool()» ([(← (pure l_P_12 : M Val))] ++ [])) : M Val))) then
-                    (do
-                      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::ExecutionSession::setPlatform(std::unique_ptr<Platform>)» ([(← ((do call Fn.«llvm::orc::LLJIT::getExecutionSession()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val))] ++ [(← (do let a28 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc8PlatformESt14default_deleteIS2_EEC1INS1_14ELFNixPlatformES3_IS7_EvEEOS_IT_T0_E") ([a28] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::ELFNixPlatform>>::operator*()» ([(← (pure l_P_12 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a28, dtor := some "_ZNSt10unique_ptrIN4llvm3orc8PlatformESt14default_deleteIS2_EED1Ev" }); pure a28))])) : M Val))
-                      pure ())
-                  else
-                    (do
-                      (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t29 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::ELFNixPlatform>>::takeError()» ([(← (pure l_P_12 : M Val)), t29] ++ [])); pure ()); pushTemp { obj := t29, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t29) : M Val))]); pure ()))
-                      throw (.ret sret)
-                      pure ())
-                  pure ())
-                throw .brk
-                pure ())
-              pure ())),
-          ([(5 : Int)], false, (do
-              scope dtor (do
-                let l_G_13 ← «local» 16 "G_13"
-                (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc32StaticLibraryDefinitionGenerator6CreateERNS0_11ObjectLayerESt10unique_ptrINS_12MemoryBufferESt14default_deleteIS5_EENS_15unique_functionIFNS_8ExpectedIbEERNS_6object7ArchiveENS_15MemoryBufferRefEmEEENS9_IFNSA_INS0_19MaterializationUnit9InterfaceEEERNS0_16ExecutionSessionESF_EEE") ([l_G_13] ++ [(← ((do ptrAdd (← ((do load (← (pure l_ObjLinkingLayer_3 : M Val)) .ptr) : M Val)) (176 : Int)) : M Val)), (← (do let a30 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EEC1EOS4_") ([a30] ++ [(← (pure l_RuntimeArchiveBuffer_4 : M Val))]); pure ()); pushTemp { obj := a30, dtor := some "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EED1Ev" }); pure a30)), (← (do let a31 ← temp 40 false; (do (do memset a31 0 40; let _ ← call Fn.«llvm::unique_function<llvm::Expected<bool> (llvm::object::Archive &, llvm::MemoryBufferRef, unsigned long)>::unique_function()» ([a31] ++ []); pure ()); pushTemp { obj := a31, dtor := some "_ZN4llvm15unique_functionIFNS_8ExpectedIbEERNS_6object7ArchiveENS_15MemoryBufferRefEmEED1Ev" }); pure a31)), (← (do let a32 ← temp 40 false; (do (do memset a32 0 40; let _ ← call Fn.«llvm::unique_function<llvm::Expected<llvm::orc::MaterializationUnit::Interface> (llvm::orc::ExecutionSession &, llvm::MemoryBufferRef)>::unique_function()» ([a32] ++ []); pure ()); pushTemp { obj := a32, dtor := some "_ZN4llvm15unique_functionIFNS_8ExpectedINS_3orc19MaterializationUnit9InterfaceEEERNS2_16ExecutionSessionENS_15MemoryBufferRefEEED1Ev" }); pure a32))])); pure ()))
-                pushCleanup { obj := l_G_13, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc32StaticLibraryDefinitionGeneratorESt14default_deleteIS3_EEED1Ev" }
-                scope dtor (do
-                  if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::operator bool()» ([(← (pure l_G_13 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-                    (do
-                      (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t33 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::takeError()» ([(← (pure l_G_13 : M Val)), t33] ++ [])); pure ()); pushTemp { obj := t33, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t33) : M Val))]); pure ()))
-                      throw (.ret sret)
-                      pure ())
-                  else
-                    pure ()
-                  pure ())
-                scope dtor (do
-                  let l_P_14 ← «local» 16 "P_14"
-                  (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc13MachOPlatform6CreateERNS0_18ObjectLinkingLayerERNS0_8JITDylibESt10unique_ptrINS0_19DefinitionGeneratorESt14default_deleteIS7_EENS_15unique_functionIFNS1_13HeaderOptionsES5_EEESC_NSB_IFS6_INS0_19MaterializationUnitES8_ISF_EERS1_SC_EEESt8optionalINS_8DenseMapINS0_15SymbolStringPtrENS0_19SymbolAliasMapEntryENS_12DenseMapInfoISN_vEENS_6detail12DenseMapPairISN_SO_EEEEE") ([l_P_14] ++ [(← ((do load (← (pure l_ObjLinkingLayer_3 : M Val)) .ptr) : M Val)), (← (pure l_PlatformJD_7 : M Val)), (← (do let a34 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc19DefinitionGeneratorESt14default_deleteIS2_EEC1INS1_32StaticLibraryDefinitionGeneratorES3_IS7_EvEEOS_IT_T0_E") ([a34] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::StaticLibraryDefinitionGenerator>>::operator*()» ([(← (pure l_G_13 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a34, dtor := some "_ZNSt10unique_ptrIN4llvm3orc19DefinitionGeneratorESt14default_deleteIS2_EED1Ev" }); pure a34)), (← (do let a35 ← temp 40 false; (do (do let _ ← call Fn.«llvm::unique_function<llvm::orc::MachOPlatform::HeaderOptions (llvm::orc::JITDylib &)>::unique_function(struct llvm::orc::MachOPlatform::HeaderOptions (*)(class llvm::orc::JITDylib &), detail::EnableUnlessSameType<struct llvm::orc::MachOPlatform::HeaderOptions (*)(class llvm::orc::JITDylib &), unique_function<struct llvm::orc::MachOPlatform::HeaderOptions (class llvm::orc::JITDylib &)> > *, detail::EnableIfCallable<struct llvm::orc::MachOPlatform::HeaderOptions (*)(class llvm::orc::JITDylib &), struct llvm::orc::MachOPlatform::HeaderOptions, class llvm::orc::JITDylib &> *)» ([a35] ++ [(← (pure (.fn "_ZN4llvm3orc13MachOPlatform17defaultHeaderOptsERNS0_8JITDylibE") : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()); pushTemp { obj := a35, dtor := some "_ZN4llvm15unique_functionIFNS_3orc13MachOPlatform13HeaderOptionsERNS1_8JITDylibEEED1Ev" }); pure a35)), (← (do let a36 ← temp 152 false; (do (do memset a36 0 152; let _ ← call Fn.«llvm::orc::MachOPlatform::HeaderOptions::HeaderOptions()» ([a36] ++ []); pure ()); pushTemp { obj := a36, dtor := some "_ZN4llvm3orc13MachOPlatform13HeaderOptionsD1Ev" }); pure a36)), (← (do let a37 ← temp 40 false; (do (do let _ ← call Fn.«llvm::unique_function<std::unique_ptr<llvm::orc::MaterializationUnit> (llvm::orc::MachOPlatform &, llvm::orc::MachOPlatform::HeaderOptions)>::unique_function(class std::unique_ptr<class llvm::orc::MaterializationUnit> (*)(class llvm::orc::MachOPlatform &, struct llvm::orc::MachOPlatform::HeaderOptions), detail::EnableUnlessSameType<class std::unique_ptr<class llvm::orc::MaterializationUnit, struct std::default_delete<class llvm::orc::MaterializationUnit> > (*)(class llvm::orc::MachOPlatform &, struct llvm::orc::MachOPlatform::HeaderOptions), unique_function<class std::unique_ptr<class llvm::orc::MaterializationUnit, struct std::default_delete<class llvm::orc::MaterializationUnit> > (class llvm::orc::MachOPlatform &, struct llvm::orc::MachOPlatform::HeaderOptions)> > *, detail::EnableIfCallable<class std::unique_ptr<class llvm::orc::MaterializationUnit, struct std::default_delete<class llvm::orc::MaterializationUnit> > (*)(class llvm::orc::MachOPlatform &, struct llvm::orc::MachOPlatform::HeaderOptions), class std::unique_ptr<class llvm::orc::MaterializationUnit, struct std::default_delete<class llvm::orc::MaterializationUnit> >, class llvm::orc::MachOPlatform &, struct llvm::orc::MachOPlatform::HeaderOptions> *)» ([a37] ++ [(← (pure (.fn "_ZN4llvm3orc13MachOPlatform24buildSimpleMachOHeaderMUERS1_NS1_13HeaderOptionsE") : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()); pushTemp { obj := a37, dtor := some "_ZN4llvm15unique_functionIFSt10unique_ptrINS_3orc19MaterializationUnitESt14default_deleteIS3_EERNS2_13MachOPlatformENS7_13HeaderOptionsEEED1Ev" }); pure a37)), (← (do let a38 ← temp 32 false; (do (do let _ ← call (Fn.ext "_ZNSt8optionalIN4llvm8DenseMapINS0_3orc15SymbolStringPtrENS2_19SymbolAliasMapEntryENS0_12DenseMapInfoIS3_vEENS0_6detail12DenseMapPairIS3_S4_EEEEEC1ESt9nullopt_t") ([a38] ++ [(← (do let a39 ← temp 1 false; pure (); pure a39))]); pure ()); pushTemp { obj := a38, dtor := some "_ZNSt8optionalIN4llvm8DenseMapINS0_3orc15SymbolStringPtrENS2_19SymbolAliasMapEntryENS0_12DenseMapInfoIS3_vEENS0_6detail12DenseMapPairIS3_S4_EEEEED1Ev" }); pure a38))])); pure ()))
-                  pushCleanup { obj := l_P_14, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc13MachOPlatformESt14default_deleteIS3_EEED1Ev" }
-                  if (← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::MachOPlatform>>::operator bool()» ([(← (pure l_P_14 : M Val))] ++ [])) : M Val))) then
-                    (do
-                      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::ExecutionSession::setPlatform(std::unique_ptr<Platform>)» ([(← (pure l_ES_6 : M Val))] ++ [(← (do let a40 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc8PlatformESt14default_deleteIS2_EEC1INS1_13MachOPlatformES3_IS7_EvEEOS_IT_T0_E") ([a40] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::MachOPlatform>>::operator*()» ([(← (pure l_P_14 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a40, dtor := some "_ZNSt10unique_ptrIN4llvm3orc8PlatformESt14default_deleteIS2_EED1Ev" }); pure a40))])) : M Val))
-                      pure ())
-                  else
-                    (do
-                      (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t41 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::MachOPlatform>>::takeError()» ([(← (pure l_P_14 : M Val)), t41] ++ [])); pure ()); pushTemp { obj := t41, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t41) : M Val))]); pure ()))
-                      throw (.ret sret)
-                      pure ())
-                  pure ())
-                throw .brk
-                pure ())
-              pure ())),
-          ([], true, (do
-              (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t42 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::make_error(class std::basic_string<char> &&, class std::error_code &&)» ([t42] ++ [(← ((do let t43 ← temp 32 false; (do (do let _ ← (do call (Fn.ext "_ZStplIcSt11char_traitsIcESaIcEENSt7__cxx1112basic_stringIT_T0_T1_EEPKS5_RKS8_") ([t43] ++ [(← (strLit "Unsupported object format in triple ")), (← ((do call (Fn.ext "_ZNK4llvm6Triple3strB5cxx11Ev") ([(← (pure l_TT_2 : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := t43, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t43) : M Val)), (← ((do let t44 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t44] ++ [])); pure ()); pure t44) : M Val))])); pure ()); pushTemp { obj := t42, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t42) : M Val))]); pure ()))
-              throw (.ret sret)
-              pure ()))
-        ]
-        pure ())
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(class llvm::orc::JITDylib *&&, std::enable_if_t<std::is_convertible_v<class llvm::orc::JITDylib *, class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> > > *)» ([sret] ++ [(← ((do let t45 ← temp 8 false; store t45 .ptr (← (pure l_PlatformJD_7 : M Val)); pure t45) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::setUpGenericLLVMIRPlatform(LLJIT &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1231-1289. -/
-def «llvm::orc::setUpGenericLLVMIRPlatform(LLJIT &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_J_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-          (do
-            scope dtor (do
-              scope dtor (do
-                if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                  (do
-                    scope dtor (do
-                      scope dtor (do
-                        let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "Setting up GenericLLVMIRPlatform support for LLJIT\n"))])) : M Val)
-                        pure ())
-                      pure ()
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-          (pure ()) (doFirst := true)
-        pure ())
-      let l_ProcessSymbolsJD_1 ← «local» 8 "ProcessSymbolsJD_1"
-      (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::LLJIT::getProcessSymbolsJITDylib()» ([(← (pure l_J_0 : M Val)), l_ProcessSymbolsJD_1] ++ [])); pure ()))
-      pushCleanup { obj := l_ProcessSymbolsJD_1, dtor := some "_ZN4llvm18IntrusiveRefCntPtrINS_3orc8JITDylibEED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::operator bool()» ([(← (pure l_ProcessSymbolsJD_1 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t1 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::make_error(const char (&)[52], class std::error_code &&)» ([t1] ++ [(← (strLit "Native platforms require a process symbols JITDylib")), (← ((do let t2 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t2] ++ [])); pure ()); pure t2) : M Val))])); pure ()); pushTemp { obj := t1, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t1) : M Val))]); pure ()))
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let l_PlatformJD_2 ← (fullExpr dtor ((do call (Fn.ext "_ZN4llvm3orc16ExecutionSession18createBareJITDylibENSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE") ([(← ((do call Fn.«llvm::orc::LLJIT::getExecutionSession()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val))] ++ [(← (do let a3 ← temp 32 false; (do (do let _ ← call (Fn.ext "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC1IS3_EEPKcRKS3_") ([a3] ++ [(← (strLit "<Platform>")), (← ((do let t4 ← temp 1 false; (do (do let _ ← call (Fn.ext "_ZNSaIcEC1Ev") ([t4] ++ []); pure ()); pushTemp { obj := t4, dtor := some "_ZNSaIcED1Ev" }); pure t4) : M Val))]); pure ()); pushTemp { obj := a3, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure a3))])) : M Val))
-      let _ ← ((do call (Fn.ext "_ZN4llvm3orc8JITDylib14addToLinkOrderERS1_NS0_19JITDylibLookupFlagsE") ([(← (pure l_PlatformJD_2 : M Val))] ++ [(← ((do call Fn.«llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>::operator*()» ([(← (pure l_ProcessSymbolsJD_1 : M Val))] ++ [])) : M Val)), (← (pure (Val.int (0 : Int)) : M Val))])) : M Val)
-      scope dtor (do
-        let l_OLL_3 ← «local» 8 "OLL_3"
-        store l_OLL_3 .ptr (← ((do call Fn.«llvm::dyn_cast(class llvm::orc::ObjectLayer *)» [(← ((do call Fn.«llvm::orc::LLJIT::getObjLinkingLayer()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val))]) : M Val))
-        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_OLL_3 : M Val)) .ptr) : M Val))))) : M Val))) then
-          (do
-            scope dtor (do
-              let l_UseEHFrames_4 ← «local» 1 "UseEHFrames_4"
-              store l_UseEHFrames_4 .bool (← (pure (Val.int 1) : M Val))
-              scope dtor (do
-                if (← truthy (← ((do if (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Triple10isOSDarwinEv") ([(← ((do call Fn.«llvm::orc::LLJIT::getTargetTriple()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val))] ++ [])) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNK4llvm6Triple18isOSBinFormatMachOEv") ([(← ((do call Fn.«llvm::orc::LLJIT::getTargetTriple()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val))] ++ [])) : M Val)))))) : M Val))) then
-                  (do
-                    scope dtor (do
-                      let l_ForceEHFrames_5 ← «local» 2 "ForceEHFrames_5"
-                      (do let _ ← call (Fn.ext "_ZNSt8optionalIbEC1Ev") ([l_ForceEHFrames_5] ++ []); pure ())
-                      scope dtor (do
-                        let l_Err_6 ← «local» 8 "Err_6"
-                        (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::ExecutionSession::getBootstrapMapValue(StringRef, std::optional<_Bool> &)» ([(← ((do call Fn.«llvm::orc::LLJIT::getExecutionSession()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val)), l_Err_6] ++ [(← (do let a5 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const char *)» ([a5] ++ [(← (strLit "darwin-use-ehframes-only"))]); pure ()); pure a5)), (← (pure l_ForceEHFrames_5 : M Val))])); pure ()))
-                        pushCleanup { obj := l_Err_6, dtor := some "_ZN4llvm5ErrorD1Ev" }
-                        if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_6 : M Val))] ++ [])) : M Val))) then
-                          (do
-                            (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← (pure l_Err_6 : M Val))]); pure ())
-                            throw (.ret sret)
-                            pure ())
-                        else
-                          pure ()
-                        pure ())
-                      scope dtor (do
-                        if (← truthy (← ((do call (Fn.ext "_ZNKSt8optionalIbE9has_valueEv") ([(← (pure l_ForceEHFrames_5 : M Val))] ++ [])) : M Val))) then
-                          (do
-                            let _ ← ((do let v ← ((do load (← ((do call (Fn.ext "_ZNRSt8optionalIbEdeEv") ([(← (pure l_ForceEHFrames_5 : M Val))] ++ [])) : M Val)) .bool) : M Val); let p ← (pure l_UseEHFrames_4 : M Val); store p .bool v; pure p) : M Val)
-                            pure ())
-                        else
-                          (do
-                            let _ ← ((do let v ← (pure (Val.int 0) : M Val); let p ← (pure l_UseEHFrames_4 : M Val); store p .bool v; pure p) : M Val)
-                            pure ())
-                        pure ())
-                      scope dtor (do
-                        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← (pure l_UseEHFrames_4 : M Val)) .bool) : M Val)))))) : M Val))) then
-                          (do
-                            scope dtor (do
-                              scope dtor (do
-                                let l_UIRP_7 ← «local» 24 "UIRP_7"
-                                (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc28UnwindInfoRegistrationPlugin6CreateERNS0_16ExecutionSessionENS0_2rt35MachOUnwindInfoRegistrarSymbolNamesE") ([l_UIRP_7] ++ [(← ((do call Fn.«llvm::orc::LLJIT::getExecutionSession()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val)), (← (do let a6 ← temp 32 false; memcpy a6 (← (gl_24 call fuel)) 32; pure a6))])); pure ()))
-                                pushCleanup { obj := l_UIRP_7, dtor := some "_ZN4llvm8ExpectedISt10shared_ptrINS_3orc28UnwindInfoRegistrationPluginEEED1Ev" }
-                                if (← truthy (← ((do call Fn.«llvm::Expected<std::shared_ptr<llvm::orc::UnwindInfoRegistrationPlugin>>::operator bool()» ([(← (pure l_UIRP_7 : M Val))] ++ [])) : M Val))) then
-                                  (do
-                                    scope dtor (do
-                                      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::LinkGraphLinkingLayer::addPlugin(std::shared_ptr<Plugin>)» ([(← ((do let p ← ((do load (← (pure l_OLL_3 : M Val)) .ptr) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (do let a7 ← temp 16 false; (do (do let _ ← call (Fn.ext "_ZNSt10shared_ptrIN4llvm3orc21LinkGraphLinkingLayer6PluginEEC1INS1_28UnwindInfoRegistrationPluginEvEEOS_IT_E") ([a7] ++ [(← ((do call Fn.«llvm::Expected<std::shared_ptr<llvm::orc::UnwindInfoRegistrationPlugin>>::operator*()» ([(← (pure l_UIRP_7 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a7, dtor := some "_ZNSt10shared_ptrIN4llvm3orc21LinkGraphLinkingLayer6PluginEED1Ev" }); pure a7))])) : M Val))
-                                      scope dtor (do
-                                        loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-                                          (do
-                                            scope dtor (do
-                                              scope dtor (do
-                                                if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                                                  (do
-                                                    scope dtor (do
-                                                      let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "Enabled compact-unwind support.\n"))])) : M Val)
-                                                      pure ())
-                                                    pure ())
-                                                else
-                                                  pure ()
-                                                pure ())
-                                              pure ())
-                                            pure ())
-                                          (pure ()) (doFirst := true)
-                                        pure ())
-                                      pure ())
-                                    pure ())
-                                else
-                                  (do
-                                    (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t8 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::shared_ptr<llvm::orc::UnwindInfoRegistrationPlugin>>::takeError()» ([(← (pure l_UIRP_7 : M Val)), t8] ++ [])); pure ()); pushTemp { obj := t8, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t8) : M Val))]); pure ()))
-                                    throw (.ret sret)
-                                    pure ())
-                                pure ())
-                              pure ())
-                            pure ())
-                        else
-                          pure ()
-                        pure ())
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              scope dtor (do
-                if (← truthy (← ((do load (← (pure l_UseEHFrames_4 : M Val)) .bool) : M Val))) then
-                  (do
-                    scope dtor (do
-                      let l_ES_8 ← ((do call Fn.«llvm::orc::LLJIT::getExecutionSession()» ([(← (pure l_J_0 : M Val))] ++ [])) : M Val)
-                      scope dtor (do
-                        let l_EHFP_9 ← «local» 16 "EHFP_9"
-                        (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc25EHFrameRegistrationPlugin6CreateERNS0_16ExecutionSessionE") ([l_EHFP_9] ++ [(← (pure l_ES_8 : M Val))])); pure ()))
-                        pushCleanup { obj := l_EHFP_9, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc25EHFrameRegistrationPluginESt14default_deleteIS3_EEED1Ev" }
-                        if (← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::EHFrameRegistrationPlugin>>::operator bool()» ([(← (pure l_EHFP_9 : M Val))] ++ [])) : M Val))) then
-                          (do
-                            scope dtor (do
-                              let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::LinkGraphLinkingLayer::addPlugin(std::shared_ptr<Plugin>)» ([(← ((do let p ← ((do load (← (pure l_OLL_3 : M Val)) .ptr) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (do let a9 ← temp 16 false; (do (do let _ ← call (Fn.ext "_ZNSt10shared_ptrIN4llvm3orc21LinkGraphLinkingLayer6PluginEEC1INS1_25EHFrameRegistrationPluginESt14default_deleteIS6_EvEEOSt10unique_ptrIT_T0_E") ([a9] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::EHFrameRegistrationPlugin>>::operator*()» ([(← (pure l_EHFP_9 : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a9, dtor := some "_ZNSt10shared_ptrIN4llvm3orc21LinkGraphLinkingLayer6PluginEED1Ev" }); pure a9))])) : M Val))
-                              scope dtor (do
-                                loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-                                  (do
-                                    scope dtor (do
-                                      scope dtor (do
-                                        if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                                          (do
-                                            scope dtor (do
-                                              let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "Enabled eh-frame support.\n"))])) : M Val)
-                                              pure ())
-                                            pure ())
-                                        else
-                                          pure ()
-                                        pure ())
-                                      pure ())
-                                    pure ())
-                                  (pure ()) (doFirst := true)
-                                pure ())
-                              pure ())
-                            pure ())
-                        else
-                          (do
-                            (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(Error &&)» ([sret] ++ [(← ((do let t10 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::EHFrameRegistrationPlugin>>::takeError()» ([(← (pure l_EHFP_9 : M Val)), t10] ++ [])); pure ()); pushTemp { obj := t10, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t10) : M Val))]); pure ()))
-                            throw (.ret sret)
-                            pure ())
-                        pure ())
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::LLJIT::setPlatformSupport(std::unique_ptr<PlatformSupport>)» ([(← (pure l_J_0 : M Val))] ++ [(← (do let a11 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc5LLJIT15PlatformSupportESt14default_deleteIS3_EEC1IN12_GLOBAL__N_128GenericLLVMIRPlatformSupportES4_IS9_EvEEOS_IT_T0_E") ([a11] ++ [(← ((do let t12 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN12_GLOBAL__N_128GenericLLVMIRPlatformSupportEJRN4llvm3orc5LLJITERNS3_8JITDylibEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t12] ++ [(← (pure l_J_0 : M Val)), (← (pure l_PlatformJD_2 : M Val))])); pure ()); pushTemp { obj := t12, dtor := some "/opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:_ZNSt10unique_ptrIN12_GLOBAL__N_128GenericLLVMIRPlatformSupportESt14default_deleteIS1_EED1Ev" }); pure t12) : M Val))]); pure ()); pushTemp { obj := a11, dtor := some "_ZNSt10unique_ptrIN4llvm3orc5LLJIT15PlatformSupportESt14default_deleteIS3_EED1Ev" }); pure a11))])) : M Val))
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(class llvm::orc::JITDylib *&&, std::enable_if_t<std::is_convertible_v<class llvm::orc::JITDylib *, class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> > > *)» ([sret] ++ [(← ((do let t13 ← temp 8 false; store t13 .ptr (← (pure l_PlatformJD_2 : M Val)); pure t13) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::setUpInactivePlatform(LLJIT &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1291-1296. -/
-def «llvm::orc::setUpInactivePlatform(LLJIT &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_J_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        loop fuel (do truthy (← (pure (Val.int 0) : M Val)))
-          (do
-            scope dtor (do
-              scope dtor (do
-                if (← truthy (← ((do if (← truthy (← ((do load (← (global "_ZN4llvm9DebugFlagE" 1)) .bool) : M Val))) then (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZN4llvm18isCurrentDebugTypeEPKci") [(← (strLit "orc")), (← (pure (Val.int (1 : Int)) : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val))) then
-                  (do
-                    scope dtor (do
-                      scope dtor (do
-                        let _ ← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call (Fn.ext "_ZN4llvm4dbgsEv") []) : M Val))] ++ [(← (strLit "Explicitly deactivated platform support for LLJIT\n"))])) : M Val)
-                        pure ())
-                      pure ()
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              pure ())
-            pure ())
-          (pure ()) (doFirst := true)
-        pure ())
-      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::LLJIT::setPlatformSupport(std::unique_ptr<PlatformSupport>)» ([(← (pure l_J_0 : M Val))] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc5LLJIT15PlatformSupportESt14default_deleteIS3_EEC1IN12_GLOBAL__N_123InactivePlatformSupportES4_IS9_EvEEOS_IT_T0_E") ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN12_GLOBAL__N_123InactivePlatformSupportEJEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t2] ++ [])); pure ()); pushTemp { obj := t2, dtor := some "/opt/homebrew/Cellar/x86_64-unknown-linux-gnu/15.2.0/toolchain/x86_64-unknown-linux-gnu/include/c++/15.2.0/bits/unique_ptr.h:_ZNSt10unique_ptrIN12_GLOBAL__N_123InactivePlatformSupportESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm3orc5LLJIT15PlatformSupportESt14default_deleteIS3_EED1Ev" }); pure a1))])) : M Val))
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>::Expected(nullptr_t &&, std::enable_if_t<std::is_convertible_v<nullptr_t, class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> > > *)» ([sret] ++ [(← ((do let t3 ← temp 8 false; store t3 .ptr (← (pure Val.null : M Val)); pure t3) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLLazyJITBuilderState::prepareForConstruction()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1298-1303. -/
-def «llvm::orc::LLLazyJITBuilderState::prepareForConstruction()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        let l_Err_0 ← «local» 8 "Err_0"
-        (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::LLJITBuilderState::prepareForConstruction()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)), l_Err_0] ++ [])); pure ()))
-        pushCleanup { obj := l_Err_0, dtor := some "_ZN4llvm5ErrorD1Ev" }
-        if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_0 : M Val))] ++ [])) : M Val))) then
-          (do
-            (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← (pure l_Err_0 : M Val))]); pure ())
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      let _ ← ((do call (Fn.ext "_ZN4llvm6TripleaSERKS0_") ([(← ((do ptrAdd (← (pure this : M Val)) (1784 : Int)) : M Val))] ++ [(← ((do call Fn.«llvm::orc::JITTargetMachineBuilder::getTargetTriple()» ([(← ((do call (Fn.ext "_ZNSt8optionalIN4llvm3orc23JITTargetMachineBuilderEEptEv") ([(← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (16 : Int)) : M Val))] ++ [])) : M Val))] ++ [])) : M Val))])) : M Val)
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t1 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t1] ++ [])); pure ()); pushTemp { obj := t1, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t1) : M Val)) (0 : Int)) : M Val))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLLazyJIT::addLazyIRModule(JITDylib &, ThreadSafeModule)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1305-1313. -/
-def «llvm::orc::LLLazyJIT::addLazyIRModule(JITDylib &, ThreadSafeModule)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_JD_0 := arg args 2
-  let l_TSM_1 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::orc::ThreadSafeModule::operator bool()» ([(← (pure l_TSM_1 : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Can not add null module"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "TSM && \"Can not add null module\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1306 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "Error llvm::orc::LLLazyJIT::addLazyIRModule(JITDylib &, ThreadSafeModule)"))]) : M Val)) : M Val)
-      scope dtor (do
-        let l_Err_2 ← «local» 8 "Err_2"
-        (fullExpr dtor (do let _ ← (do call Fn.«ThreadSafeModule.h:llvm::orc::ThreadSafeModule::withModuleDo(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1309:11) &&)» ([(← (pure l_TSM_1 : M Val)), l_Err_2] ++ [(← ((do let t1 ← temp 8 false; (do store (← ptrAdd t1 (0 : Int)) .ptr (← (pure this : M Val))); pure t1) : M Val))])); pure ()))
-        pushCleanup { obj := l_Err_2, dtor := some "_ZN4llvm5ErrorD1Ev" }
-        if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_2 : M Val))] ++ [])) : M Val))) then
-          (do
-            (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← (pure l_Err_2 : M Val))]); pure ())
-            throw (.ret sret)
-            pure ())
-        else
-          pure ()
-        pure ())
-      (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::IRLayer::add(JITDylib &, ThreadSafeModule)» ([(← ((do let p ← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc20CompileOnDemandLayerESt14default_deleteIS2_EEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1112 : Int)) : M Val))] ++ [])) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)), sret] ++ [(← (pure l_JD_0 : M Val)), (← (do let a2 ← temp 24 false; (do (do let _ ← call Fn.«llvm::orc::ThreadSafeModule::ThreadSafeModule(ThreadSafeModule &&)» ([a2] ++ [(← (pure l_TSM_1 : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZN4llvm3orc16ThreadSafeModuleD1Ev" }); pure a2))])); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::LLLazyJIT::LLLazyJIT(LLLazyJITBuilderState &, Error &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1323-1369. -/
-def «llvm::orc::LLLazyJIT::LLLazyJIT(LLLazyJITBuilderState &, Error &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::MSVCPExpected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::MSVCPExpected(Expected<class std::vector<class std::optional<class llvm::orc::ExecutorAddr>, class std::allocator<class std::optional<class llvm::orc::ExecutorAddr> > > > &&, std::enable_if_t<std::is_convertible<std::vector<std::optional<llvm::orc::ExecutorAddr>, std::allocator<std::optional<llvm::orc::ExecutorAddr> > >, std::vector<std::optional<llvm::orc::ExecutorAddr>, std::allocator<std::optional<llvm::orc::ExecutorAddr> > > >::value> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/MSVCErrorWorkarounds.h:66-69. -/
+def «llvm::MSVCPExpected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::MSVCPExpected(Expected<class std::vector<class std::optional<class llvm::orc::ExecutorAddr>, class std::allocator<class std::optional<class llvm::orc::ExecutorAddr> > > > &&, std::enable_if_t<std::is_convertible<std::vector<std::optional<llvm::orc::ExecutorAddr>, std::allocator<std::optional<llvm::orc::ExecutorAddr> > >, std::vector<std::optional<llvm::orc::ExecutorAddr>, std::allocator<std::optional<llvm::orc::ExecutorAddr> > > >::value> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
-  let l_S_0 := arg args 1
-  let l_Err_1 := arg args 2
+  let l_Other_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_anon_1 ← param (arg args 2) .ptr "anon_1"
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::Expected(Expected<class std::vector<class std::optional<class llvm::orc::ExecutorAddr> > > &&)» ([m1] ++ [(← (pure l_Other_0 : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<void, llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>>::~UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:197-200. -/
+def «llvm::detail::UniqueFunctionBase<void, llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>>::~UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
+          (do
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← (pure this : M Val))]) : M Val)
+            pure ())
+        else
+          pure ()
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::moveConstruct(Expected<class std::vector<class std::optional<class llvm::orc::ExecutorAddr>, class std::allocator<class std::optional<class llvm::orc::ExecutorAddr> > > > &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:654-665. -/
+def «llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::moveConstruct(Expected<class std::vector<class std::optional<class llvm::orc::ExecutorAddr>, class std::allocator<class std::optional<class llvm::orc::ExecutorAddr> > > > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Other_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_Other_0 : M Val)) (24 : Int)) : M Val)) .bool) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val); store p .bool v; pure p) : M Val)
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then
+          (do
+            let _ ← ((do let q := (← ((do call Fn.«llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::getStorage()» ([(← (pure this : M Val))] ++ [])) : M Val)); (do let _ ← call (Fn.ext "_ZNSt6vectorISt8optionalIN4llvm3orc12ExecutorAddrEESaIS4_EEC1EOS6_") ([q] ++ [(← ((do call Fn.«llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::getStorage()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))]); pure ()); pure q) : M Val)
+            pure ())
+        else
+          (do
+            let _ ← ((do let q := (← ((do call Fn.«llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::getErrorStorage()» ([(← (pure this : M Val))] ++ [])) : M Val)); (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EEC1EOS4_") ([q] ++ [(← ((do call Fn.«llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::getErrorStorage()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))]); pure ()); pure q) : M Val)
+            pure ())
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::~Expected()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:565-571. -/
+def «llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::~Expected()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::assertIsChecked()» ([(← (pure this : M Val))] ++ [])) : M Val)
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then
+          (do
+            let _ ← ((do call (Fn.ext "_ZNSt6vectorISt8optionalIN4llvm3orc12ExecutorAddrEESaIS4_EED1Ev") ([(← ((do call Fn.«llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::getStorage()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+            pure ())
+        else
+          (do
+            let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev") ([(← ((do call Fn.«llvm::Expected<std::vector<std::optional<llvm::orc::ExecutorAddr>>>::getErrorStorage()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+            pure ())
+        pure ())
+      pure ())
+    let _ ← call (Fn.ext "_ZN4llvm8ExpectedISt6vectorISt8optionalINS_3orc12ExecutorAddrEESaIS5_EEEUt_D1Ev") [(← ptrAdd this (0 : Int))]
+    pure ())
+
+/-- `llvm::adl_begin(class std::vector<class std::shared_ptr<class llvm::orc::LinkGraphLinkingLayer::Plugin> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ADL.h:78-81. -/
+def «llvm::adl_begin(class std::vector<class std::shared_ptr<class llvm::orc::LinkGraphLinkingLayer::Plugin> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l_range_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (do let _ ← (do call Fn.«llvm::adl_detail::begin_impl(class std::vector<class std::shared_ptr<class llvm::orc::LinkGraphLinkingLayer::Plugin> > &)» ([sret] ++ [(← (pure l_range_0 : M Val))])); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::adl_end(class std::vector<class std::shared_ptr<class llvm::orc::LinkGraphLinkingLayer::Plugin> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ADL.h:86-89. -/
+def «llvm::adl_end(class std::vector<class std::shared_ptr<class llvm::orc::LinkGraphLinkingLayer::Plugin> > &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l_range_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (do let _ ← (do call Fn.«llvm::adl_detail::end_impl(class std::vector<class std::shared_ptr<class llvm::orc::LinkGraphLinkingLayer::Plugin> > &)» ([sret] ++ [(← (pure l_range_0 : M Val))])); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::orc::LinkGraphLinkingLayer::removePlugin(Plugin &)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/LinkGraphLinkingLayer.h:105:37)(const class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/LinkGraphLinkingLayer.h:105:37) &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/LinkGraphLinkingLayer.h:105-105. -/
+def «llvm::orc::LinkGraphLinkingLayer::removePlugin(Plugin &)::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/LinkGraphLinkingLayer.h:105:37)(const class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/LinkGraphLinkingLayer.h:105:37) &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int))) .ptr) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::iterator_facade_base<llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>, std::forward_iterator_tag, llvm::GlobalValue>::iterator_facade_base()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator.h:80-80. -/
+def «llvm::iterator_facade_base<llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>, std::forward_iterator_tag, llvm::GlobalValue>::iterator_facade_base() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>::concat_iterator(const concat_iterator<class llvm::GlobalValue, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::Function, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalVariable, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalAlias, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalIFunc, false, false, void, false, void>, false, false> > &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLExtras.h:998-998. -/
+def «llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>::concat_iterator(const concat_iterator<class llvm::GlobalValue, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::Function, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalVariable, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalAlias, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalIFunc, false, false, void, false, void>, false, false> > &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::orc::LLJIT::LLJIT(LLJITBuilderState &, Error &)» ([m1] ++ [(← ((do ptrAdd (← (pure l_S_0 : M Val)) (0 : Int)) : M Val)), (← (pure l_Err_1 : M Val))]); pure ())
-    store this .ptr (.vt "llvm::orc::LLLazyJIT")
-    let m2 ← ptrAdd this (1096 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc22LazyCallThroughManagerESt14default_deleteIS2_EEC1IS4_vEEv") ([m2] ++ []); pure ())
-    let m3 ← ptrAdd this (1104 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc16IRPartitionLayerESt14default_deleteIS2_EEC1IS4_vEEv") ([m3] ++ []); pure ())
-    let m4 ← ptrAdd this (1112 : Int)
-    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc20CompileOnDemandLayerESt14default_deleteIS2_EEC1IS4_vEEv") ([m4] ++ []); pure ())
+    pure ()
+    let m2 ← ptrAdd this (0 : Int)
+    memcpy m2 (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) 32
+    let m3 ← ptrAdd this (32 : Int)
+    memcpy m3 (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (32 : Int)) : M Val)) 32
     scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>::get(std::index_sequence<0UL, 1UL, 2UL, 3UL>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLExtras.h:1064-1066. -/
+def «llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>::get(std::index_sequence<0UL, 1UL, 2UL, 3UL>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>::getImpl()» ([(← (pure this : M Val))] ++ [])) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::iterator_facade_base<llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>, std::forward_iterator_tag, llvm::GlobalValue>::operator=(const iterator_facade_base<class llvm::concat_iterator<class llvm::GlobalValue, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::Function, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalVariable, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalAlias, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalIFunc, false, false, void, false, void>, false, false> >, struct std::forward_iterator_tag, class llvm::GlobalValue> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator.h:80-80. -/
+def «llvm::iterator_facade_base<llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>, std::forward_iterator_tag, llvm::GlobalValue>::operator=(const iterator_facade_base<class llvm::concat_iterator<class llvm::GlobalValue, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::Function, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalVariable, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalAlias, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalIFunc, false, false, void, false, void>, false, false> >, struct std::forward_iterator_tag, class llvm::GlobalValue> &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← (pure this : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::iterator_facade_base<llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>, std::forward_iterator_tag, llvm::GlobalValue>::operator=(iterator_facade_base<class llvm::concat_iterator<class llvm::GlobalValue, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::Function, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalVariable, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalAlias, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalIFunc, false, false, void, false, void>, false, false> >, struct std::forward_iterator_tag, class llvm::GlobalValue> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator.h:80-80. -/
+def «llvm::iterator_facade_base<llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>, std::forward_iterator_tag, llvm::GlobalValue>::operator=(iterator_facade_base<class llvm::concat_iterator<class llvm::GlobalValue, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::Function, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalVariable, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalAlias, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalIFunc, false, false, void, false, void>, false, false> >, struct std::forward_iterator_tag, class llvm::GlobalValue> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← (pure this : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>::increment(std::index_sequence<0UL, 1UL, 2UL, 3UL>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLExtras.h:1042-1044. -/
+def «llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>::increment(std::index_sequence<0UL, 1UL, 2UL, 3UL>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>::incrementImpl()» ([(← (pure this : M Val))] ++ [])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::iterator_facade_base<llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>, std::forward_iterator_tag, llvm::GlobalValue>::iterator_facade_base(iterator_facade_base<class llvm::concat_iterator<class llvm::GlobalValue, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::Function, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalVariable, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalAlias, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalIFunc, false, false, void, false, void>, false, false> >, struct std::forward_iterator_tag, class llvm::GlobalValue> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator.h:80-80. -/
+def «llvm::iterator_facade_base<llvm::concat_iterator<llvm::GlobalValue, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::Function, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalVariable, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalAlias, false, false, void, false, void>, false, false>, llvm::ilist_iterator<llvm::ilist_detail::node_options<llvm::GlobalIFunc, false, false, void, false, void>, false, false>>, std::forward_iterator_tag, llvm::GlobalValue>::iterator_facade_base(iterator_facade_base<class llvm::concat_iterator<class llvm::GlobalValue, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::Function, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalVariable, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalAlias, false, false, void, false, void>, false, false>, class llvm::ilist_iterator<struct llvm::ilist_detail::node_options<class llvm::GlobalIFunc, false, false, void, false, void>, false, false> >, struct std::forward_iterator_tag, class llvm::GlobalValue> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::iterator_range<llvm::orc::StaticInitGVIterator>::iterator_range(class llvm::orc::StaticInitGVIterator, class llvm::orc::StaticInitGVIterator)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/iterator_range.h:50-52. -/
+def «llvm::iterator_range<llvm::orc::StaticInitGVIterator>::iterator_range(class llvm::orc::StaticInitGVIterator, class llvm::orc::StaticInitGVIterator)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_begin_iterator_0 := arg args 1
+  let l_end_iterator_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«llvm::orc::StaticInitGVIterator::StaticInitGVIterator(StaticInitGVIterator &&) [implicit]» ([m1] ++ [(← (pure l_begin_iterator_0 : M Val))]); pure ())
+    let m2 ← ptrAdd this (136 : Int)
+    (do let _ ← call Fn.«llvm::orc::StaticInitGVIterator::StaticInitGVIterator(StaticInitGVIterator &&) [implicit]» ([m2] ++ [(← (pure l_end_iterator_1 : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>, void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>, llvm::DenseMapInfo<void *>, llvm::detail::DenseMapPair<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>>::destroyAll()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:464-481. -/
+def «llvm::DenseMapBase<llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>, void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>, llvm::DenseMapInfo<void *>, llvm::detail::DenseMapPair<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>>::destroyAll()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
       scope dtor (do
-        if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_1 : M Val))] ++ [])) : M Val))) then
+        if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>, void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>, llvm::DenseMapInfo<void *>, llvm::detail::DenseMapPair<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
           (do
             throw (.ret .unit)
             pure ())
         else
           pure ()
         pure ())
-      let l___2 ← «local» 8 "__2"
-      (do let _ ← call Fn.«llvm::ErrorAsOutParameter::ErrorAsOutParameter(Error *)» ([l___2] ++ [(← (pure l_Err_1 : M Val))]); pure ())
-      pushCleanup { obj := l___2, dtor := some "_ZN4llvm19ErrorAsOutParameterD1Ev" }
+      let l_B_0 ← «local» 8 "B_0"
+      store l_B_0 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>, void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>, llvm::DenseMapInfo<void *>, llvm::detail::DenseMapPair<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_U_1 ← «local» 8 "U_1"
+      store l_U_1 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>, void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>, llvm::DenseMapInfo<void *>, llvm::detail::DenseMapPair<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_E_2 ← «local» 4 "E_2"
+      store l_E_2 (.int 4 false) (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>, void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>, llvm::DenseMapInfo<void *>, llvm::detail::DenseMapPair<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47)) #26» [(← ((do load (← (pure l_U_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_2 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 8 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_B_0 : M Val))); pure a1))]) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>::deallocateBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:911-920. -/
+def «llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>::deallocateBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
       scope dtor (do
-        if (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc22LazyCallThroughManagerESt14default_deleteIS2_EEcvbEv") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1848 : Int)) : M Val))] ++ [])) : M Val))) then
+        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
           (do
-            let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc22LazyCallThroughManagerESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (1096 : Int)) : M Val))] ++ [(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1848 : Int)) : M Val))])) : M Val)
-            pure ())
-        else
-          (do
-            scope dtor (do
-              scope dtor (do
-                let l_LCTMgrOrErr_3 ← «local» 16 "LCTMgrOrErr_3"
-                (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc33createLocalLazyCallThroughManagerERKNS_6TripleERNS0_16ExecutionSessionENS0_12ExecutorAddrE") ([l_LCTMgrOrErr_3] ++ [(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1784 : Int)) : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)), (← (do let a5 ← temp 8 false; memcpy a5 (← ((do ptrAdd (← (pure l_S_0 : M Val)) (1840 : Int)) : M Val)) 8; pure a5))])); pure ()))
-                pushCleanup { obj := l_LCTMgrOrErr_3, dtor := some "_ZN4llvm8ExpectedISt10unique_ptrINS_3orc22LazyCallThroughManagerESt14default_deleteIS3_EEED1Ev" }
-                if (← truthy (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::LazyCallThroughManager>>::operator bool()» ([(← (pure l_LCTMgrOrErr_3 : M Val))] ++ [])) : M Val))) then
-                  (do
-                    let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc22LazyCallThroughManagerESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (1096 : Int)) : M Val))] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::LazyCallThroughManager>>::operator*()» ([(← (pure l_LCTMgrOrErr_3 : M Val))] ++ [])) : M Val))])) : M Val)
-                    pure ())
-                else
-                  (do
-                    scope dtor (do
-                      let _ ← (fullExpr dtor ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure l_Err_1 : M Val))] ++ [(← ((do let t6 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::LazyCallThroughManager>>::takeError()» ([(← (pure l_LCTMgrOrErr_3 : M Val)), t6] ++ [])); pure ()); pushTemp { obj := t6, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t6) : M Val))])) : M Val))
-                      throw (.ret .unit)
-                      pure ())
-                    pure ())
-                pure ())
-              pure ())
-            pure ())
-        pure ())
-      let l_ISMBuilder_4 ← «local» 32 "ISMBuilder_4"
-      (do let _ ← call (Fn.ext "_ZNSt8functionIFSt10unique_ptrIN4llvm3orc20IndirectStubsManagerESt14default_deleteIS3_EEvEEC1EOS8_") ([l_ISMBuilder_4] ++ [(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1856 : Int)) : M Val))]); pure ())
-      pushCleanup { obj := l_ISMBuilder_4, dtor := some "_ZNSt8functionIFSt10unique_ptrIN4llvm3orc20IndirectStubsManagerESt14default_deleteIS3_EEvEED1Ev" }
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNKSt8functionIFSt10unique_ptrIN4llvm3orc20IndirectStubsManagerESt14default_deleteIS3_EEvEEcvbEv") ([(← (pure l_ISMBuilder_4 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt8functionIFSt10unique_ptrIN4llvm3orc20IndirectStubsManagerESt14default_deleteIS3_EEvEEaSEOS8_") ([(← (pure l_ISMBuilder_4 : M Val))] ++ [(← ((do let t7 ← temp 32 false; (do (do let _ ← (do call (Fn.ext "_ZN4llvm3orc38createLocalIndirectStubsManagerBuilderERKNS_6TripleE") ([t7] ++ [(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1784 : Int)) : M Val))])); pure ()); pushTemp { obj := t7, dtor := some "_ZNSt8functionIFSt10unique_ptrIN4llvm3orc20IndirectStubsManagerESt14default_deleteIS3_EEvEED1Ev" }); pure t7) : M Val))])) : M Val))
+            throw (.ret .unit)
             pure ())
         else
           pure ()
         pure ())
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNKSt8functionIFSt10unique_ptrIN4llvm3orc20IndirectStubsManagerESt14default_deleteIS3_EEvEEcvbEv") ([(← (pure l_ISMBuilder_4 : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← (fullExpr dtor ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure l_Err_1 : M Val))] ++ [(← ((do let t8 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::make_error(class std::basic_string<char> &&, class std::error_code &&)» ([t8] ++ [(← ((do let t9 ← temp 32 false; (do (do let _ ← (do call (Fn.ext "_ZStplIcSt11char_traitsIcESaIcEENSt7__cxx1112basic_stringIT_T0_T1_EEPKS5_RKS8_") ([t9] ++ [(← (strLit "Could not construct IndirectStubsManagerBuilder for target ")), (← ((do call (Fn.ext "_ZNK4llvm6Triple3strB5cxx11Ev") ([(← ((do ptrAdd (← (pure l_S_0 : M Val)) (1784 : Int)) : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := t9, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }); pure t9) : M Val)), (← ((do let t10 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZN4llvm22inconvertibleErrorCodeEv") ([t10] ++ [])); pure ()); pure t10) : M Val))])); pure ()); pushTemp { obj := t8, dtor := some "_ZN4llvm5ErrorD1Ev" }); pure t8) : M Val))])) : M Val))
-              throw (.ret .unit)
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc16IRPartitionLayerESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (1104 : Int)) : M Val))] ++ [(← ((do let t11 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc16IRPartitionLayerEJRNS1_16ExecutionSessionERNS1_16IRTransformLayerEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t11] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16IRTransformLayerESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (1088 : Int)) : M Val))] ++ [])) : M Val))])); pure ()); pushTemp { obj := t11, dtor := some "_ZNSt10unique_ptrIN4llvm3orc16IRPartitionLayerESt14default_deleteIS2_EED1Ev" }); pure t11) : M Val))])) : M Val))
-      let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc20CompileOnDemandLayerESt14default_deleteIS2_EEaSEOS5_") ([(← ((do ptrAdd (← (pure this : M Val)) (1112 : Int)) : M Val))] ++ [(← ((do let t12 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm3orc20CompileOnDemandLayerEJRNS1_16ExecutionSessionERNS1_16IRPartitionLayerERNS1_22LazyCallThroughManagerESt8functionIFSt10unique_ptrINS1_20IndirectStubsManagerESt14default_deleteISB_EEvEEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t12] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16ExecutionSessionESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (8 : Int)) : M Val))] ++ [])) : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc16IRPartitionLayerESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1104 : Int)) : M Val))] ++ [])) : M Val)), (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc22LazyCallThroughManagerESt14default_deleteIS2_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1096 : Int)) : M Val))] ++ [])) : M Val)), (← (pure l_ISMBuilder_4 : M Val))])); pure ()); pushTemp { obj := t12, dtor := some "_ZNSt10unique_ptrIN4llvm3orc20CompileOnDemandLayerESt14default_deleteIS2_EED1Ev" }); pure t12) : M Val))])) : M Val))
-      scope dtor (do
-        if (← truthy (← ((do load (← ((do call (Fn.ext "_ZNRSt8optionalIbEdeEv") ([(← ((do ptrAdd (← ((do ptrAdd (← (pure l_S_0 : M Val)) (0 : Int)) : M Val)) (1780 : Int)) : M Val))] ++ [])) : M Val)) .bool) : M Val))) then
-          (do
-            let _ ← ((do call Fn.«llvm::orc::IRLayer::setCloneToNewContextOnEmit(_Bool)» ([(← ((do let p ← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc20CompileOnDemandLayerESt14default_deleteIS2_EEptEv") ([(← ((do ptrAdd (← (pure this : M Val)) (1112 : Int)) : M Val))] ++ [])) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure (Val.int 1) : M Val))])) : M Val)
-            pure ())
-        else
-          pure ()
-        pure ())
+      let _ ← ((do call (Fn.ext "_ZN4llvm17deallocate_bufferEPvmm") [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int) #26» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign() #26» []) : M Val))]) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::orc::linkComponents()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:1373-1376. -/
-def «llvm::orc::linkComponents()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call (Fn.ext "_ZN4llvm11raw_ostreamlsEPKv") ([(← ((do call (Fn.ext "_ZN4llvm11raw_ostreamlsEPKv") ([(← ((do ptrAdd (← ((do call (Fn.ext "_ZN4llvm4errsEv") []) : M Val)) (0 : Int)) : M Val))] ++ [(← (pure (.fn "llvm_orc_registerEHFrameSectionAllocAction") : M Val))])) : M Val))] ++ [(← (pure (.fn "llvm_orc_deregisterEHFrameSectionAllocAction") : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<unsigned long>::size(const unsigned long &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
-def «llvm::orc::shared::SPSArgList<unsigned long>::size(const unsigned long &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_Arg_0 := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned long, unsigned long>::size(const unsigned long &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<>::size()» []) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::ArrayRef<char>::size()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ArrayRef.h:141-141. -/
-def «llvm::ArrayRef<char>::size()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>::DenseMap(unsigned int, typename BaseT::ExactBucketCount)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:845-847. -/
+def «llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>::DenseMap(unsigned int, typename BaseT::ExactBucketCount)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
+  let l_anon_1 := arg args 2
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 8 false)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<unsigned long>::serialize(SPSOutputBuffer &, const unsigned long &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
-def «llvm::orc::shared::SPSArgList<unsigned long>::serialize(SPSOutputBuffer &, const unsigned long &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_OB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned long, unsigned long>::serialize(SPSOutputBuffer &, const unsigned long &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::serialize(SPSOutputBuffer &)» [(← (pure l_OB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::ArrayRef<char>::empty()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ArrayRef.h:136-136. -/
-def «llvm::ArrayRef<char>::empty()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::ArrayRef<char>::data()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ArrayRef.h:138-138. -/
-def «llvm::ArrayRef<char>::data()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<unsigned long>::deserialize(SPSInputBuffer &, unsigned long &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
-def «llvm::orc::shared::SPSArgList<unsigned long>::deserialize(SPSInputBuffer &, unsigned long &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_IB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned long, unsigned long>::deserialize(SPSInputBuffer &, unsigned long &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::deserialize(SPSInputBuffer &)» [(← (pure l_IB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::ArrayRef<char>::operator=(ArrayRef<char> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ArrayRef.h:40-40. -/
-def «llvm::ArrayRef<char>::operator=(ArrayRef<char> &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_anon_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (8 : Int)) : M Val)) (.int 8 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p (.int 8 false) v; pure p) : M Val)
-      throw (.ret (← (pure this : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::ArrayRef<char>::ArrayRef(const char *, size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ArrayRef.h:73-75. -/
-def «llvm::ArrayRef<char>::ArrayRef(const char *, size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_data_0 ← param (arg args 1) .ptr "data_0"
-    let l_length_1 ← param (arg args 2) (.int 8 false) "length_1"
-    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (pure l_data_0 : M Val)) .ptr) : M Val))
-    store (← ptrAdd this (8 : Int)) (.int 8 false) (← ((do load (← (pure l_length_1 : M Val)) (.int 8 false)) : M Val))
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::StringRef::size()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:144-144. -/
-def «llvm::StringRef::size()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 8 false)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::StringRef::empty()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:141-141. -/
-def «llvm::StringRef::empty()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«llvm::StringRef::size()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::StringRef::data()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:138-138. -/
-def «llvm::StringRef::data()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::StringRef::operator=(StringRef &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:56-56. -/
-def «llvm::StringRef::operator=(StringRef &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_anon_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
-      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (8 : Int)) : M Val)) (.int 8 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p (.int 8 false) v; pure p) : M Val)
-      throw (.ret (← (pure this : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::StringRef::StringRef(const char *, size_t)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:98-100. -/
-def «llvm::StringRef::StringRef(const char *, size_t)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_data_0 ← param (arg args 1) .ptr "data_0"
-    let l_length_1 ← param (arg args 2) (.int 8 false) "length_1"
-    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← (pure l_data_0 : M Val)) .ptr) : M Val))
-    store (← ptrAdd this (8 : Int)) (.int 8 false) (← ((do load (← (pure l_length_1 : M Val)) (.int 8 false)) : M Val))
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::Error::operator bool()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:240-243. -/
-def «llvm::Error::operator bool()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::Error::setChecked(_Bool)» ([(← (pure this : M Val))] ++ [(← ((do let a ← ((do call Fn.«llvm::Error::getPtr()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))])) : M Val)
-      throw (.ret (← ((do let a ← ((do call Fn.«llvm::Error::getPtr()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::Error::Error(Error &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:196-199. -/
-def «llvm::Error::Error(Error &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    store (← ptrAdd this (0 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::Error::setChecked(_Bool)» ([(← (pure this : M Val))] ++ [(← (pure (Val.int 1) : M Val))])) : M Val)
-      let _ ← ((do call Fn.«llvm::Error::operator=(Error &&)» ([(← (pure this : M Val))] ++ [(← (pure l_Other_0 : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::Error::~Error()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:232-235. -/
-def «llvm::Error::~Error()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::Error::assertIsChecked()» ([(← (pure this : M Val))] ++ [])) : M Val)
-      let _ ← ((do let q ← ((do call Fn.«llvm::Error::getPtr()» ([(← (pure this : M Val))] ++ [])) : M Val); (if (← truthy q) then (do let _ ← vcall call "_ZN4llvm13ErrorInfoBaseD1Ev" [q]; pure ()) else pure ()); deleteBlock q; pure Val.unit) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::make_error(class std::basic_string<char> &, class std::error_code &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:340-342. -/
-def «llvm::make_error(class std::basic_string<char> &, class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_Args_0 := arg args 1
-  let l_Args_1 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EEC1INS0_11StringErrorES2_IS6_EvEEOS_IT_T0_E") ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm11StringErrorEJRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt10error_codeEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::Error::success()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:336-336. -/
-def «llvm::Error::success()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (fullExpr dtor (do memset sret 0 8; let _ ← call Fn.«llvm::ErrorSuccess::ErrorSuccess() [implicit]» ([sret] ++ []); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::ErrorSuccess::~ErrorSuccess()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:334-334. -/
-def «llvm::ErrorSuccess::~ErrorSuccess() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      pure ()
-      pure ())
-    let _ ← call Fn.«llvm::Error::~Error()» [(← ptrAdd this (0 : Int))]
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<bool>::size(const _Bool &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
-def «llvm::orc::shared::SPSArgList<bool>::size(const _Bool &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_Arg_0 := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<bool, bool>::size(const _Bool &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<>::size()» []) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>>::size(const class std::basic_string<char> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>>::size(const class std::basic_string<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_Arg_0 := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<char>, std::basic_string<char>>::size(const class std::basic_string<char> &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<>::size()» []) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<bool>::serialize(SPSOutputBuffer &, const _Bool &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
-def «llvm::orc::shared::SPSArgList<bool>::serialize(SPSOutputBuffer &, const _Bool &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_OB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<bool, bool>::serialize(SPSOutputBuffer &, const _Bool &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::serialize(SPSOutputBuffer &)» [(← (pure l_OB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>>::serialize(SPSOutputBuffer &, const class std::basic_string<char> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>>::serialize(SPSOutputBuffer &, const class std::basic_string<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_OB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<char>, std::basic_string<char>>::serialize(SPSOutputBuffer &, const class std::basic_string<char> &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::serialize(SPSOutputBuffer &)» [(← (pure l_OB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<bool>::deserialize(SPSInputBuffer &, _Bool &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
-def «llvm::orc::shared::SPSArgList<bool>::deserialize(SPSInputBuffer &, _Bool &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_IB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<bool, bool>::deserialize(SPSInputBuffer &, _Bool &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::deserialize(SPSInputBuffer &)» [(← (pure l_IB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>>::deserialize(SPSInputBuffer &, class std::basic_string<char> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>>::deserialize(SPSInputBuffer &, class std::basic_string<char> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_IB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<char>, std::basic_string<char>>::deserialize(SPSInputBuffer &, class std::basic_string<char> &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::deserialize(SPSInputBuffer &)» [(← (pure l_IB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::identity::operator()(class (anonymous namespace)::GenericLLVMIRPlatformSupport *&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLForwardCompat.h:135-137. -/
-def «STLForwardCompat.h:llvm::identity::operator()(class (anonymous namespace)::GenericLLVMIRPlatformSupport *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_self_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← (pure l_self_0 : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::identity::operator()(void (*&)(void *, void (*)(void *), void *, void *))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLForwardCompat.h:135-137. -/
-def «llvm::identity::operator()(void (*&)(void *, void (*)(void *), void *, void *))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_self_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← (pure l_self_0 : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::identity::operator()(void (*&)(void *, void *))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLForwardCompat.h:135-137. -/
-def «llvm::identity::operator()(void (*&)(void *, void *))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_self_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← (pure l_self_0 : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::identity::operator()(void (*&)(void *, void *, void (*)(void)))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLForwardCompat.h:135-137. -/
-def «llvm::identity::operator()(void (*&)(void *, void *, void (*)(void)))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_self_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← (pure l_self_0 : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::identity::operator()(class llvm::orc::JITDylib *&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLForwardCompat.h:135-137. -/
-def «llvm::identity::operator()(class llvm::orc::JITDylib *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_self_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← (pure l_self_0 : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::identity::operator()(llvm::orc::shared::CWrapperFunctionBuffer (*&&)(const char *, unsigned long))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLForwardCompat.h:135-137. -/
-def «llvm::identity::operator()(llvm::orc::shared::CWrapperFunctionBuffer (*&&)(const char *, unsigned long))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_self_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← (pure l_self_0 : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::identity::operator()(void (*&&)(void))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/STLForwardCompat.h:135-137. -/
-def «llvm::identity::operator()(void (*&&)(void))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_self_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← (pure l_self_0 : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::operator==(const ExecutorAddr &, const ExecutorAddr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/ExecutorAddress.h:142-144. -/
-def «llvm::orc::operator==(const ExecutorAddr &, const ExecutorAddr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_LHS_0 := arg args 0
-  let l_RHS_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_LHS_0 : M Val)) (0 : Int)) : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure l_RHS_1 : M Val)) (0 : Int)) : M Val)) (.int 8 false)) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::operator<=(const ExecutorAddr &, const ExecutorAddr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/ExecutorAddress.h:154-156. -/
-def «llvm::orc::operator<=(const ExecutorAddr &, const ExecutorAddr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_LHS_0 := arg args 0
-  let l_RHS_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_LHS_0 : M Val)) (0 : Int)) : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure l_RHS_1 : M Val)) (0 : Int)) : M Val)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::operator<(const ExecutorAddr &, const ExecutorAddr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/ExecutorAddress.h:150-152. -/
-def «llvm::orc::operator<(const ExecutorAddr &, const ExecutorAddr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_LHS_0 := arg args 0
-  let l_RHS_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_LHS_0 : M Val)) (0 : Int)) : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure l_RHS_1 : M Val)) (0 : Int)) : M Val)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) < (← b.toInt))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::operator>=(const ExecutorAddr &, const ExecutorAddr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/ExecutorAddress.h:162-164. -/
-def «llvm::orc::operator>=(const ExecutorAddr &, const ExecutorAddr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_LHS_0 := arg args 0
-  let l_RHS_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_LHS_0 : M Val)) (0 : Int)) : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure l_RHS_1 : M Val)) (0 : Int)) : M Val)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) >= (← b.toInt))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::formatv(const char *, unsigned long &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h:254-256. -/
-def «llvm::formatv(const char *, unsigned long &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_Vals_1 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Fmt_0 ← param (arg args 1) .ptr "Fmt_0"
-    scope dtor (do
-      (do let _ ← (do call Fn.«llvm::formatv(_Bool, const char *, unsigned long &&)» ([sret] ++ [(← (pure (Val.int 1) : M Val)), (← ((do load (← (pure l_Fmt_0 : M Val)) .ptr) : M Val)), (← (pure l_Vals_1 : M Val))])); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::formatv(const char *, unsigned long &&, unsigned long &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/FormatVariadic.h:254-256. -/
-def «llvm::formatv(const char *, unsigned long &&, unsigned long &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_Vals_1 := arg args 2
-  let l_Vals_2 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Fmt_0 ← param (arg args 1) .ptr "Fmt_0"
-    scope dtor (do
-      (do let _ ← (do call Fn.«llvm::formatv(_Bool, const char *, unsigned long &&, unsigned long &&)» ([sret] ++ [(← (pure (Val.int 1) : M Val)), (← ((do load (← (pure l_Fmt_0 : M Val)) .ptr) : M Val)), (← (pure l_Vals_1 : M Val)), (← (pure l_Vals_2 : M Val))])); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>::size(const class llvm::orc::ExecutorAddr &, const class llvm::orc::ExecutorAddr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>::size(const class llvm::orc::ExecutorAddr &, const class llvm::orc::ExecutorAddr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_Arg_0 := arg args 0
-  let l_Args_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSExecutorAddr, llvm::orc::ExecutorAddr>::size(const ExecutorAddr &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr>::size(const class llvm::orc::ExecutorAddr &)» [(← (pure l_Args_1 : M Val))]) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>::serialize(SPSOutputBuffer &, const class llvm::orc::ExecutorAddr &, const class llvm::orc::ExecutorAddr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>::serialize(SPSOutputBuffer &, const class llvm::orc::ExecutorAddr &, const class llvm::orc::ExecutorAddr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_OB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let l_Args_2 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSExecutorAddr, llvm::orc::ExecutorAddr>::serialize(SPSOutputBuffer &, const ExecutorAddr &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr>::serialize(SPSOutputBuffer &, const class llvm::orc::ExecutorAddr &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Args_2 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>::deserialize(SPSInputBuffer &, class llvm::orc::ExecutorAddr &, class llvm::orc::ExecutorAddr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>::deserialize(SPSInputBuffer &, class llvm::orc::ExecutorAddr &, class llvm::orc::ExecutorAddr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_IB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let l_Args_2 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSExecutorAddr, llvm::orc::ExecutorAddr>::deserialize(SPSInputBuffer &, ExecutorAddr &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr>::deserialize(SPSInputBuffer &, class llvm::orc::ExecutorAddr &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Args_2 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapInfo<unsigned long>::getHashValue(const unsigned long &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMapInfo.h:69-75. -/
-def «llvm::DenseMapInfo<unsigned long>::getHashValue(const unsigned long &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_Val_0 := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::densemap::detail::mix(uint64_t)» [(← ((do load (← (pure l_Val_0 : M Val)) (.int 8 false)) : M Val))]) : M Val)).toInt)))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapInfo<unsigned long>::isEqual(const unsigned long &, const unsigned long &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMapInfo.h:77-77. -/
-def «llvm::DenseMapInfo<unsigned long>::isEqual(const unsigned long &, const unsigned long &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_LHS_0 := arg args 0
-  let l_RHS_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do load (← (pure l_LHS_0 : M Val)) (.int 8 false)) : M Val); let b ← ((do load (← (pure l_RHS_1 : M Val)) (.int 8 false)) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<unsigned char, unsigned char>::size(const unsigned char &, const unsigned char &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
-def «llvm::orc::shared::SPSArgList<unsigned char, unsigned char>::size(const unsigned char &, const unsigned char &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_Arg_0 := arg args 0
-  let l_Args_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned char, unsigned char>::size(const unsigned char &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<unsigned char>::size(const unsigned char &)» [(← (pure l_Args_1 : M Val))]) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<unsigned char, unsigned char>::serialize(SPSOutputBuffer &, const unsigned char &, const unsigned char &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
-def «llvm::orc::shared::SPSArgList<unsigned char, unsigned char>::serialize(SPSOutputBuffer &, const unsigned char &, const unsigned char &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_OB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let l_Args_2 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned char, unsigned char>::serialize(SPSOutputBuffer &, const unsigned char &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<unsigned char>::serialize(SPSOutputBuffer &, const unsigned char &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Args_2 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<unsigned char, unsigned char>::deserialize(SPSInputBuffer &, unsigned char &, unsigned char &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
-def «llvm::orc::shared::SPSArgList<unsigned char, unsigned char>::deserialize(SPSInputBuffer &, unsigned char &, unsigned char &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_IB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let l_Args_2 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned char, unsigned char>::deserialize(SPSInputBuffer &, unsigned char &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<unsigned char>::deserialize(SPSInputBuffer &, unsigned char &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Args_2 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSTuple<unsigned char, unsigned char>>::size(const class llvm::orc::ExecutorAddr &, const class llvm::JITSymbolFlags &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSTuple<unsigned char, unsigned char>>::size(const class llvm::orc::ExecutorAddr &, const class llvm::JITSymbolFlags &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_Arg_0 := arg args 0
-  let l_Args_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSExecutorAddr, llvm::orc::ExecutorAddr>::size(const ExecutorAddr &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<unsigned char, unsigned char>>::size(const class llvm::JITSymbolFlags &)» [(← (pure l_Args_1 : M Val))]) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSTuple<unsigned char, unsigned char>>::serialize(SPSOutputBuffer &, const class llvm::orc::ExecutorAddr &, const class llvm::JITSymbolFlags &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSTuple<unsigned char, unsigned char>>::serialize(SPSOutputBuffer &, const class llvm::orc::ExecutorAddr &, const class llvm::JITSymbolFlags &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_OB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let l_Args_2 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSExecutorAddr, llvm::orc::ExecutorAddr>::serialize(SPSOutputBuffer &, const ExecutorAddr &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<unsigned char, unsigned char>>::serialize(SPSOutputBuffer &, const class llvm::JITSymbolFlags &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Args_2 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSTuple<unsigned char, unsigned char>>::deserialize(SPSInputBuffer &, class llvm::orc::ExecutorAddr &, class llvm::JITSymbolFlags &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSTuple<unsigned char, unsigned char>>::deserialize(SPSInputBuffer &, class llvm::orc::ExecutorAddr &, class llvm::JITSymbolFlags &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_IB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let l_Args_2 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSExecutorAddr, llvm::orc::ExecutorAddr>::deserialize(SPSInputBuffer &, ExecutorAddr &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<unsigned char, unsigned char>>::deserialize(SPSInputBuffer &, class llvm::JITSymbolFlags &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Args_2 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::StringMapEntry<std::atomic<unsigned long>>::first()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringMapEntry.h:121-121. -/
-def «llvm::StringMapEntry<std::atomic<unsigned long>>::first()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (do let _ ← (do call Fn.«llvm::StringMapEntry<std::atomic<unsigned long>>::getKey()» ([(← (pure this : M Val)), sret] ++ [])); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::StringMapEntryStorage<std::atomic<unsigned long>>::getValue()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringMapEntry.h:85-85. -/
-def «llvm::StringMapEntryStorage<std::atomic<unsigned long>>::getValue()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::StringMap<std::atomic<unsigned long>>::~StringMap()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringMap.h:187-198. -/
-def «llvm::StringMap<std::atomic<unsigned long>>::~StringMap()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::StringMapImpl::empty()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            scope dtor (do
-              scope dtor (do
-                let l___range3_0 ← (fullExpr dtor ((do let t1 ← temp 16 true; (do let _ ← (do call Fn.«llvm::StringMapImpl::buckets()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)), t1] ++ [])); pure ()); pure t1) : M Val))
-                let l___begin0_1 ← «local» 8 "__begin0_1"
-                store l___begin0_1 .ptr (← ((do call Fn.«llvm::iterator_range<llvm::StringMapEntryBase **>::begin()» ([(← (pure l___range3_0 : M Val))] ++ [])) : M Val))
-                let l___end0_2 ← «local» 8 "__end0_2"
-                store l___end0_2 .ptr (← ((do call Fn.«llvm::iterator_range<llvm::StringMapEntryBase **>::end()» ([(← (pure l___range3_0 : M Val))] ++ [])) : M Val))
-                loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___begin0_1 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___end0_2 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
-                  (do
-                    scope dtor (do
-                      let l_Bucket_3 ← «local» 8 "Bucket_3"
-                      store l_Bucket_3 .ptr (← ((do load (← ((do load (← (pure l___begin0_1 : M Val)) .ptr) : M Val)) .ptr) : M Val))
-                      scope dtor (do
-                        scope dtor (do
-                          if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Bucket_3 : M Val)) .ptr) : M Val))))) : M Val))) then
-                            (do
-                              scope dtor (do
-                                let _ ← ((do call Fn.«llvm::StringMapEntry<std::atomic<unsigned long>>::Destroy(class llvm::MallocAllocator &)» ([(← ((do let p ← ((do load (← (pure l_Bucket_3 : M Val)) .ptr) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do call Fn.«llvm::detail::AllocatorHolder<llvm::MallocAllocator>::getAllocator()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))])) : M Val)
-                                pure ())
-                              pure ())
-                          else
-                            pure ()
-                          pure ())
-                        pure ())
-                      pure ())
-                    pure ())
-                  (do let _ ← ((do let p2 ← (pure l___begin0_1 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (8 : Int)); pure p2) : M Val); pure ()) (doFirst := false)
-                pure ())
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      pure ())
-    let _ ← call Fn.«llvm::StringMapImpl::~StringMapImpl()» [(← ptrAdd this (0 : Int))]
-    pure ())
-
-/-- `llvm::StringMapImpl::empty()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringMap.h:102-102. -/
-def «llvm::StringMapImpl::empty()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (12 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::StringMapIterBase<std::atomic<unsigned long>, false>::StringMapIterBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringMap.h:477-477. -/
-def «llvm::StringMapIterBase<std::atomic<unsigned long>, false>::StringMapIterBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
+    let l_NumBuckets_0 ← param (arg args 1) (.int 4 false) "NumBuckets_0"
     let m1 ← ptrAdd this (0 : Int)
     pure ()
     store (← ptrAdd this (0 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (8 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (16 : Int)) (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+    store (← ptrAdd this (20 : Int)) (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
     scope dtor (do
-      pure ()
+      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>, void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>, llvm::DenseMapInfo<void *>, llvm::detail::DenseMapPair<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>>::initWithExactBucketCount(unsigned int)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do load (← (pure l_NumBuckets_0 : M Val)) (.int 4 false)) : M Val))])) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::StringMap<std::atomic<unsigned long>>::try_emplace(StringRef, int &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringMap.h:369-371. -/
-def «llvm::StringMap<std::atomic<unsigned long>>::try_emplace(StringRef, int &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := arg args 1
-  let l_Key_0 := arg args 2
-  let l_Args_1 := arg args 3
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (do let _ ← (do call Fn.«llvm::StringMap<std::atomic<unsigned long>>::try_emplace_with_hash(StringRef, uint32_t, int &&)» ([(← (pure this : M Val)), sret] ++ [(← (do let a1 ← temp 16 false; memcpy a1 (← (pure l_Key_0 : M Val)) 16; pure a1)), (← ((do call (Fn.ext "_ZN4llvm13StringMapImpl4hashENS_9StringRefE") [(← (do let a2 ← temp 16 false; memcpy a2 (← (pure l_Key_0 : M Val)) 16; pure a2))]) : M Val)), (← (pure l_Args_1 : M Val))])); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::StringRef::StringRef(const StringRef &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringRef.h:56-56. -/
-def «llvm::StringRef::StringRef(const StringRef &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_anon_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    store (← ptrAdd this (0 : Int)) .ptr (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val))
-    store (← ptrAdd this (8 : Int)) (.int 8 false) (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (8 : Int)) : M Val)) (.int 8 false)) : M Val))
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::StringMapIterBase<std::atomic<unsigned long>, false>::operator*()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringMap.h:493-496. -/
-def «llvm::StringMapIterBase<std::atomic<unsigned long>, false>::operator*()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapBase<llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>, void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>, llvm::DenseMapInfo<void *>, llvm::detail::DenseMapPair<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>>::getMinBucketToReserveForEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:499-506. -/
+def «llvm::DenseMapBase<llvm::DenseMap<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>, void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>, llvm::DenseMapInfo<void *>, llvm::detail::DenseMapPair<void *, std::vector<llvm::orc::ItaniumCXAAtExitSupport::AtExitRecord>>>::getMinBucketToReserveForEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
+    let l_NumEntries_0 ← param (arg args 1) (.int 4 false) "NumEntries_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::DebugEpochBase::HandleBase::isHandleInSync()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "invalid iterator access!"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "isHandleInSync() && \"invalid iterator access!\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringMap.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (494 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "reference llvm::StringMapIterBase<std::atomic<unsigned long>, false>::operator*() const [ValueTy = std::atomic<unsigned long>, IsConst = false]"))]) : M Val)) : M Val)
-      throw (.ret (← ((do let p ← ((do load (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) .ptr) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::StringMap<std::atomic<unsigned long>>::remove_if(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/SymbolStringPool.h:277:18))`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/StringMap.h:437-459. -/
-def «llvm::StringMap<std::atomic<unsigned long>>::remove_if(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/SymbolStringPool.h:277:18))» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Pred_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let l_Removed_1 ← «local» 1 "Removed_1"
-      store l_Removed_1 .bool (← (pure (Val.int 0) : M Val))
       scope dtor (do
-        let l_I_2 ← «local» 4 "I_2"
-        store l_I_2 (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
-        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l_I_2 : M Val)) (.int 4 false)) : M Val); let b ← ((do load (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (8 : Int)) : M Val)) (.int 4 false)) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+        if (← truthy (← ((do let a ← ((do load (← (pure l_NumEntries_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
           (do
-            scope dtor (do
-              let l_Bucket_3 ← «local» 8 "Bucket_3"
-              store l_Bucket_3 .ptr (← ((do load (← ((do ptrAdd (← ((do load (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) ((← (← ((do load (← (pure l_I_2 : M Val)) (.int 4 false)) : M Val)).toInt) * 8)) : M Val)) .ptr) : M Val))
-              scope dtor (do
-                if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Bucket_3 : M Val)) .ptr) : M Val))))) : M Val)))))) : M Val))) then
-                  (do
-                    scope dtor (do
-                      let _ ← ((do let p1 ← (pure l_I_2 : M Val); store p1 (.int 4 false) (.int (wrap 4 false ((← (← load p1 (.int 4 false)).toInt) + 1))); pure p1) : M Val)
-                      throw .cont
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let l_Entry_4 ← «local» 8 "Entry_4"
-              store l_Entry_4 .ptr (← ((do let p ← ((do load (← (pure l_Bucket_3 : M Val)) .ptr) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))
-              scope dtor (do
-                if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::orc::SymbolStringPool::clearDeadEntries()::(lambda)::operator()(PoolMapEntry &)» ([(← (pure l_Pred_0 : M Val))] ++ [(← ((do load (← (pure l_Entry_4 : M Val)) .ptr) : M Val))])) : M Val)))))) : M Val))) then
-                  (do
-                    scope dtor (do
-                      let _ ← ((do let p2 ← (pure l_I_2 : M Val); store p2 (.int 4 false) (.int (wrap 4 false ((← (← load p2 (.int 4 false)).toInt) + 1))); pure p2) : M Val)
-                      throw .cont
-                      pure ())
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let _ ← ((do call Fn.«llvm::StringMapEntry<std::atomic<unsigned long>>::Destroy(class llvm::MallocAllocator &)» ([(← ((do load (← (pure l_Entry_4 : M Val)) .ptr) : M Val))] ++ [(← ((do call Fn.«llvm::detail::AllocatorHolder<llvm::MallocAllocator>::getAllocator()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))])) : M Val)
-              let _ ← ((do call (Fn.ext "_ZN4llvm13StringMapImpl12removeBucketEj") ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do load (← (pure l_I_2 : M Val)) (.int 4 false)) : M Val))])) : M Val)
-              let _ ← ((do let v ← (pure (Val.int 1) : M Val); let p ← (pure l_Removed_1 : M Val); store p .bool v; pure p) : M Val)
-              pure ())
-            pure ())
-          (pure ()) (doFirst := false)
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do load (← (pure l_Removed_1 : M Val)) .bool) : M Val))) then
-          (do
-            let _ ← ((do call Fn.«llvm::DebugEpochBase::incrementEpoch()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
+            throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
             pure ())
         else
           pure ()
         pure ())
-      throw (.ret (← ((do load (← (pure l_Removed_1 : M Val)) .bool) : M Val)))
+      throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::NextPowerOf2(uint64_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do let a ← ((do let a ← ((do load (← (pure l_NumEntries_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (4 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (3 : Int)) : M Val)).toInt)))) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 4 false (Int.tdiv (← a.toInt) y))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val)))
       pure ())
     pure ())
 
-/-- `llvm::orc::SymbolStringPool::clearDeadEntries()::(lambda)::operator()(PoolMapEntry &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/SymbolStringPool.h:277-277. -/
-def «llvm::orc::SymbolStringPool::clearDeadEntries()::(lambda)::operator()(PoolMapEntry &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_E_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do call (Fn.ext "_ZNKSt13__atomic_baseImEcvmEv") ([(← ((do ptrAdd (← ((do call Fn.«llvm::StringMapEntryStorage<std::atomic<unsigned long>>::getValue()» ([(← ((do ptrAdd (← (pure l_E_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::hash_value(const class llvm::StringMapEntry<struct std::atomic<unsigned long> > *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/Hashing.h:346-349. -/
-def «llvm::hash_value(const class llvm::StringMapEntry<struct std::atomic<unsigned long> > *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_ptr_0 ← param (arg args 1) .ptr "ptr_0"
-    scope dtor (do
-      (do let _ ← (do call Fn.«llvm::hashing::detail::hash_integer_value(uint64_t)» ([sret] ++ [(← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_ptr_0 : M Val)) .ptr) : M Val)).toInt)))) : M Val))])); pure ())
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapInfo<llvm::StringMapEntry<std::atomic<unsigned long>> *>::getHashValue(const class llvm::StringMapEntry<struct std::atomic<unsigned long> > *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMapInfo.h:59-61. -/
-def «llvm::DenseMapInfo<llvm::StringMapEntry<std::atomic<unsigned long>> *>::getHashValue(const class llvm::StringMapEntry<struct std::atomic<unsigned long> > *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_PtrVal_0 ← param (arg args 0) .ptr "PtrVal_0"
-    scope dtor (do
-      throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::densemap::detail::mix(uint64_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do load (← (pure l_PtrVal_0 : M Val)) .ptr) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::~DenseMap()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:872-875. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::~DenseMap()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::JITDylib &, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::~UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:197-200. -/
+def «llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::JITDylib &, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::~UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::destroyAll()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::deallocateBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::DenseMap(DenseMap<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:858-858. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::DenseMap(DenseMap<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::DenseMap(unsigned int)» ([m1] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))]); pure ())
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::swap(class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure l_other_0 : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::count(const_arg_type_t<class llvm::orc::SymbolStringPtr>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:219-221. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::count(const_arg_type_t<class llvm::orc::SymbolStringPtr>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Val_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← ((do if (← truthy (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::contains(const_arg_type_t<class llvm::orc::SymbolStringPtr>)» ([(← (pure this : M Val))] ++ [(← (pure l_Val_0 : M Val))])) : M Val))) then (pure (Val.int (1 : Int)) : M Val) else (pure (Val.int (0 : Int)) : M Val)) : M Val)).toInt)))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::DenseMap(const DenseMap<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:856-856. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::DenseMap(const DenseMap<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::DenseMap(unsigned int)» ([m1] ++ [(← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))]); pure ())
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::copyFrom(const class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure l_other_0 : M Val))])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::erase(const class llvm::orc::SymbolStringPtr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:377-384. -/
-def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::erase(const class llvm::orc::SymbolStringPtr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Val_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let l_TheBucket_1 ← «local» 8 "TheBucket_1"
-      store l_TheBucket_1 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::doFind(const class llvm::orc::SymbolStringPtr &)» ([(← (pure this : M Val))] ++ [(← (pure l_Val_0 : M Val))])) : M Val))
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))))) : M Val)))))) : M Val))) then
-          (do
-            throw (.ret (← (pure (Val.int 0) : M Val)))
-            pure ())
-        else
-          pure ()
-        pure ())
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>, llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> *)» ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))])) : M Val)
-      throw (.ret (← (pure (Val.int 1) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::operator==(SymbolStringPtrBase, SymbolStringPtrBase)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/SymbolStringPool.h:87-89. -/
-def «llvm::orc::operator==(SymbolStringPtrBase, SymbolStringPtrBase)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_LHS_0 := arg args 0
-  let l_RHS_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do load (← ((do ptrAdd (← (pure l_LHS_0 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure l_RHS_1 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); (pure (ofBool ((← valEq a b))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::raw_ostream::operator<<(const char *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/raw_ostream.h:254-259. -/
-def «llvm::raw_ostream::operator<<(const char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Str_0 ← param (arg args 1) .ptr "Str_0"
-    scope dtor (do
-      throw (.ret (← ((do call Fn.«llvm::raw_ostream::operator<<(StringRef)» ([(← (pure this : M Val))] ++ [(← (do let a1 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const char *)» ([a1] ++ [(← ((do load (← (pure l_Str_0 : M Val)) .ptr) : M Val))]); pure ()); pure a1))])) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::raw_ostream::operator<<(StringRef)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/raw_ostream.h:225-238. -/
-def «llvm::raw_ostream::operator<<(StringRef)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Str_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let l_Size_1 ← «local» 8 "Size_1"
-      store l_Size_1 (.int 8 false) (← ((do call Fn.«llvm::StringRef::size()» ([(← (pure l_Str_0 : M Val))] ++ [])) : M Val))
-      scope dtor (do
-        if (← truthy (← ((do let a ← ((do load (← (pure l_Size_1 : M Val)) (.int 8 false)) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val)) .ptr) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 1)))) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then
-          (do
-            throw (.ret (← ((do call (Fn.ext "_ZN4llvm11raw_ostream5writeEPKcm") ([(← (pure this : M Val))] ++ [(← ((do call Fn.«llvm::StringRef::data()» ([(← (pure l_Str_0 : M Val))] ++ [])) : M Val)), (← ((do load (← (pure l_Size_1 : M Val)) (.int 8 false)) : M Val))])) : M Val)))
-            pure ())
-        else
-          pure ()
-        pure ())
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Size_1 : M Val)) (.int 8 false)) : M Val))))) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← ((do call (Fn.ext "memcpy") [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)), (← ((do call Fn.«llvm::StringRef::data()» ([(← (pure l_Str_0 : M Val))] ++ [])) : M Val)), (← ((do load (← (pure l_Size_1 : M Val)) (.int 8 false)) : M Val))]) : M Val)
-              let _ ← ((do let v ← ((do load (← (pure l_Size_1 : M Val)) (.int 8 false)) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val); let old ← load p .ptr; let n ← (do ptrAdd old ((← v.toInt) * 1)); store p .ptr n; pure p) : M Val)
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
-      throw (.ret (← (pure this : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>::~DenseMap()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:872-875. -/
-def «llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>::~DenseMap()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::destroyAll()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
-      let _ ← ((do call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>::deallocateBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val)
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr>::size(const class llvm::orc::ExecutorAddr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr>::size(const class llvm::orc::ExecutorAddr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_Arg_0 := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSExecutorAddr, llvm::orc::ExecutorAddr>::size(const ExecutorAddr &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<>::size()» []) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr>::serialize(SPSOutputBuffer &, const class llvm::orc::ExecutorAddr &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSExecutorAddr>::serialize(SPSOutputBuffer &, const class llvm::orc::ExecutorAddr &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_OB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSExecutorAddr, llvm::orc::ExecutorAddr>::serialize(SPSOutputBuffer &, const ExecutorAddr &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::serialize(SPSOutputBuffer &)» [(← (pure l_OB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>, int>::size(const class std::basic_string<char> &, const int &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>, int>::size(const class std::basic_string<char> &, const int &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_Arg_0 := arg args 0
-  let l_Args_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<char>, std::basic_string<char>>::size(const class std::basic_string<char> &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<int>::size(const int &)» [(← (pure l_Args_1 : M Val))]) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>, int>::serialize(SPSOutputBuffer &, const class std::basic_string<char> &, const int &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<char>, int>::serialize(SPSOutputBuffer &, const class std::basic_string<char> &, const int &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_OB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let l_Args_2 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<char>, std::basic_string<char>>::serialize(SPSOutputBuffer &, const class std::basic_string<char> &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<int>::serialize(SPSOutputBuffer &, const int &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Args_2 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::cantFail(Error, const char *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:769-781. -/
-def «llvm::cantFail(Error, const char *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_Err_0 := arg args 0
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let l_Msg_1 ← param (arg args 1) .ptr "Msg_1"
     scope dtor (do
       scope dtor (do
-        if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_0 : M Val))] ++ [])) : M Val))) then
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
           (do
-            scope dtor (do
-              scope dtor (do
-                if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Msg_1 : M Val)) .ptr) : M Val))))) : M Val)))))) : M Val))) then
-                  (do
-                    let _ ← ((do let v ← (strLit "Failure value returned from cantFail wrapped call"); let p ← (pure l_Msg_1 : M Val); store p .ptr v; pure p) : M Val)
-                    pure ())
-                else
-                  pure ()
-                pure ())
-              let l_Str_2 ← «local» 32 "Str_2"
-              (do let _ ← call (Fn.ext "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC1Ev") ([l_Str_2] ++ []); pure ())
-              pushCleanup { obj := l_Str_2, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }
-              let l_OS_3 ← «local» 56 "OS_3"
-              (do let _ ← call Fn.«llvm::raw_string_ostream::raw_string_ostream(std::string &)» ([l_OS_3] ++ [(← (pure l_Str_2 : M Val))]); pure ())
-              pushCleanup { obj := l_OS_3, dtor := some "_ZN4llvm18raw_string_ostreamD1Ev" }
-              let _ ← ((do call Fn.«llvm::operator<<(raw_ostream &, const Error &)» [(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do call Fn.«llvm::raw_ostream::operator<<(const char *)» ([(← ((do ptrAdd (← (pure l_OS_3 : M Val)) (0 : Int)) : M Val))] ++ [(← ((do load (← (pure l_Msg_1 : M Val)) .ptr) : M Val))])) : M Val))] ++ [(← (strLit "\n"))])) : M Val)), (← (pure l_Err_0 : M Val))]) : M Val)
-              let _ ← ((do let v ← ((do call (Fn.ext "_ZNKSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE5c_strEv") ([(← (pure l_Str_2 : M Val))] ++ [])) : M Val); let p ← (pure l_Msg_1 : M Val); store p .ptr v; pure p) : M Val)
-              let _ ← ((do call (Fn.ext "_ZN4llvm25llvm_unreachable_internalEPKcS1_j") [(← ((do load (← (pure l_Msg_1 : M Val)) .ptr) : M Val)), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (779 : Int)) : M Val)).toInt)))) : M Val))]) : M Val)
-              pure ())
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← (pure this : M Val))]) : M Val)
             pure ())
         else
           pure ()
@@ -3001,71 +393,8 @@ def «llvm::cantFail(Error, const char *)» (call : Fn → List Val → M Val) (
       pure ())
     pure ())
 
-/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSError>::deserialize(SPSInputBuffer &, struct llvm::orc::shared::detail::SPSSerializableError &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
-def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSError>::deserialize(SPSInputBuffer &, struct llvm::orc::shared::detail::SPSSerializableError &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := Val.null
-  let l_IB_0 := arg args 0
-  let l_Arg_1 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSError, llvm::orc::shared::detail::SPSSerializableError>::deserialize(SPSInputBuffer &, detail::SPSSerializableError &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::deserialize(SPSInputBuffer &)» [(← (pure l_IB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::make_error(const char (&)[51], class std::error_code &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:340-342. -/
-def «llvm::make_error(const char (&)[51], class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_Args_0 := arg args 1
-  let l_Args_1 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EEC1INS0_11StringErrorES2_IS6_EvEEOS_IT_T0_E") ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm11StringErrorEJRA51_KcSt10error_codeEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::Error::operator=(Error &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:215-228. -/
-def «llvm::Error::operator=(Error &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_Other_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      let _ ← ((do call Fn.«llvm::Error::assertIsChecked()» ([(← (pure this : M Val))] ++ [])) : M Val)
-      let _ ← ((do call Fn.«llvm::Error::setPtr(ErrorInfoBase *)» ([(← (pure this : M Val))] ++ [(← ((do call Fn.«llvm::Error::getPtr()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))])) : M Val)
-      let _ ← ((do call Fn.«llvm::Error::setChecked(_Bool)» ([(← (pure this : M Val))] ++ [(← (pure (Val.int 0) : M Val))])) : M Val)
-      let _ ← ((do call Fn.«llvm::Error::setPtr(ErrorInfoBase *)» ([(← (pure l_Other_0 : M Val))] ++ [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))])) : M Val)
-      let _ ← ((do call Fn.«llvm::Error::setChecked(_Bool)» ([(← (pure l_Other_0 : M Val))] ++ [(← (pure (Val.int 1) : M Val))])) : M Val)
-      throw (.ret (← (pure this : M Val)))
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVector<char, 24>::SmallVector()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1238-1238. -/
-def «llvm::SmallVector<char, 24>::SmallVector()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::SmallVectorImpl<char>::SmallVectorImpl(unsigned int)» ([m1] ++ [(← (pure (Val.int (24 : Int)) : M Val))]); pure ())
-    let m2 ← ptrAdd this (24 : Int)
-    pure ()
-    scope dtor (do
-      pure ()
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVector<char, 24>::SmallVector(SmallVector<char, 24> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1284-1287. -/
-def «llvm::SmallVector<char, 24>::SmallVector(SmallVector<char, 24> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::JITDylib &, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::UniqueFunctionBase(UniqueFunctionBase<class llvm::Error, class llvm::orc::JITDylib &, class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::ExecutorSymbolDef> > &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:202-216. -/
+def «llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::JITDylib &, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::UniqueFunctionBase(UniqueFunctionBase<class llvm::Error, class llvm::orc::JITDylib &, class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::ExecutorSymbolDef> > &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_RHS_0 := arg args 1
@@ -3073,14 +402,77 @@ def «llvm::SmallVector<char, 24>::SmallVector(SmallVector<char, 24> &&)» (call
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::SmallVectorImpl<char>::SmallVectorImpl(unsigned int)» ([m1] ++ [(← (pure (Val.int (24 : Int)) : M Val))]); pure ())
-    let m2 ← ptrAdd this (24 : Int)
     pure ()
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (32 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    scope dtor (do
+      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (24 : Int)) : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (32 : Int)) : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
+          (do
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← (pure this : M Val)), (← (pure l_RHS_0 : M Val))]) : M Val)
+            pure ())
+        else
+          (do
+            let _ ← ((do call (Fn.ext "memcpy") [(← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)), (← ((do ptrAdd (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)), (← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseINS_5ErrorEJRNS_3orc8JITDylibENS_8DenseMapINS3_15SymbolStringPtrENS3_17ExecutorSymbolDefENS_12DenseMapInfoIS7_vEENS0_12DenseMapPairIS7_S8_EEEEEE17InlineStorageSizeE" 8)) (.int 8 false)) : M Val))]) : M Val)
+            pure ())
+        pure ())
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (32 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::DynamicLibrarySearchGenerator>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::DynamicLibrarySearchGenerator>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::DynamicLibrarySearchGenerator>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::DynamicLibrarySearchGenerator>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::DynamicLibrarySearchGenerator>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::DynamicLibrarySearchGenerator>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::MaterializationUnit::Interface>, llvm::orc::ExecutionSession &, llvm::MemoryBufferRef>::~UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:197-200. -/
+def «llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::MaterializationUnit::Interface>, llvm::orc::ExecutionSession &, llvm::MemoryBufferRef>::~UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
     scope dtor (do
       scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::SmallVectorBase<unsigned long>::empty()» ([(← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
           (do
-            let _ ← ((do call Fn.«llvm::SmallVectorImpl<char>::operator=(SmallVectorImpl<char> &&)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val))])) : M Val)
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← (pure this : M Val))]) : M Val)
             pure ())
         else
           pure ()
@@ -3088,104 +480,84 @@ def «llvm::SmallVector<char, 24>::SmallVector(SmallVector<char, 24> &&)» (call
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorTemplateCommon<char>::data()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:297-297. -/
-def «llvm::SmallVectorTemplateCommon<char>::data()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, unsigned long>, llvm::orc::SymbolStringPtr, unsigned long, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, unsigned long>>::destroyAll()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:464-481. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, unsigned long>, llvm::orc::SymbolStringPtr, unsigned long, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, unsigned long>>::destroyAll()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::begin()» ([(← (pure this : M Val))] ++ [])) : M Val)))
+      pure ()
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, unsigned long>, llvm::orc::SymbolStringPtr, unsigned long, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, unsigned long>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret .unit)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_B_0 ← «local» 8 "B_0"
+      store l_B_0 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, unsigned long>, llvm::orc::SymbolStringPtr, unsigned long, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, unsigned long>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_U_1 ← «local» 8 "U_1"
+      store l_U_1 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, unsigned long>, llvm::orc::SymbolStringPtr, unsigned long, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, unsigned long>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_E_2 ← «local» 4 "E_2"
+      store l_E_2 (.int 4 false) (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::SymbolStringPtr, unsigned long>, llvm::orc::SymbolStringPtr, unsigned long, llvm::DenseMapInfo<llvm::orc::SymbolStringPtr>, llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, unsigned long>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47)) #27» [(← ((do load (← (pure l_U_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_2 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 8 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_B_0 : M Val))); pure a1))]) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::SmallVectorBase<unsigned long>::size()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:83-83. -/
-def «llvm::SmallVectorBase<unsigned long>::size()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::DenseMap<llvm::orc::SymbolStringPtr, unsigned long>::deallocateBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:911-920. -/
+def «llvm::DenseMap<llvm::orc::SymbolStringPtr, unsigned long>::deallocateBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 8 false)) : M Val)))
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret .unit)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do call (Fn.ext "_ZN4llvm17deallocate_bufferEPvmm") [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int) #27» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign() #27» []) : M Val))]) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
       pure ())
     pure ())
 
-/-- `llvm::make_error(const char *&, class std::error_code &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:340-342. -/
-def «llvm::make_error(const char *&, class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_Args_0 := arg args 1
-  let l_Args_1 := arg args 2
+/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::~UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:197-200. -/
+def «llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::~UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EEC1INS0_11StringErrorES2_IS6_EvEEOS_IT_T0_E") ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm11StringErrorEJRPKcSt10error_codeEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()))
-      throw (.ret sret)
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
+          (do
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← (pure this : M Val))]) : M Val)
+            pure ())
+        else
+          pure ()
+        pure ())
       pure ())
     pure ())
 
-/-- `llvm::make_error(const char (&)[67], class std::error_code &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:340-342. -/
-def «llvm::make_error(const char (&)[67], class std::error_code &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := Val.null
-  let sret := arg args 0
-  let l_Args_0 := arg args 1
-  let l_Args_1 := arg args 2
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EEC1INS0_11StringErrorES2_IS6_EvEEOS_IT_T0_E") ([a1] ++ [(← ((do let t2 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZSt11make_uniqueIN4llvm11StringErrorEJRA67_KcSt10error_codeEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_") ([t2] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))])); pure ()); pushTemp { obj := t2, dtor := some "_ZNSt10unique_ptrIN4llvm11StringErrorESt14default_deleteIS1_EED1Ev" }); pure t2) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()))
-      throw (.ret sret)
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVector<char, 24>::SmallVector(const SmallVector<char, 24> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1274-1277. -/
-def «llvm::SmallVector<char, 24>::SmallVector(const SmallVector<char, 24> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::operator=(UniqueFunctionBase<class llvm::Expected<class llvm::orc::ThreadSafeModule>, class llvm::orc::ThreadSafeModule, class llvm::orc::MaterializationResponsibility &> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:218-228. -/
+def «llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::operator=(UniqueFunctionBase<class llvm::Expected<class llvm::orc::ThreadSafeModule>, class llvm::orc::ThreadSafeModule, class llvm::orc::MaterializationResponsibility &> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
   let sret := Val.null
   let l_RHS_0 := arg args 1
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
-    let m1 ← ptrAdd this (0 : Int)
-    (do let _ ← call Fn.«llvm::SmallVectorImpl<char>::SmallVectorImpl(unsigned int)» ([m1] ++ [(← (pure (Val.int (24 : Int)) : M Val))]); pure ())
-    let m2 ← ptrAdd this (24 : Int)
-    pure ()
     scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::SmallVectorBase<unsigned long>::empty()» ([(← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val))) then
-          (do
-            let _ ← ((do call Fn.«llvm::SmallVectorImpl<char>::operator=(const SmallVectorImpl<char> &)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val))])) : M Val)
-            pure ())
-        else
-          pure ()
-        pure ())
-      pure ())
-    pure ())
-
-/-- `llvm::SmallVector<char, 24>::operator=(SmallVector<char, 24> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:1294-1310. -/
-def «llvm::SmallVector<char, 24>::operator=(SmallVector<char, 24> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
-  let this := arg args 0
-  let sret := Val.null
-  let l_RHS_0 := arg args 1
-  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
-  let _ := this_unused this sret dtor fuel
-  Cpp.body <| scope dtor (do
-    scope dtor (do
-      scope dtor (do
-        if (← truthy (← ((do pure (ofBool (← truthy (← (pure (Val.int (24 : Int)) : M Val))))) : M Val))) then
-          (do
-            scope dtor (do
-              let _ ← ((do call Fn.«llvm::SmallVectorImpl<char>::operator=(SmallVectorImpl<char> &&)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val))])) : M Val)
-              throw (.ret (← (pure this : M Val)))
-              pure ())
-            pure ())
-        else
-          pure ()
-        pure ())
       scope dtor (do
         if (← truthy (← ((do let a ← (pure this : M Val); let b ← (pure l_RHS_0 : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
           (do
@@ -3194,22 +566,1747 @@ def «llvm::SmallVector<char, 24>::operator=(SmallVector<char, 24> &&)» (call :
         else
           pure ()
         pure ())
+      let _ ← ((do call Fn.«llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::~UniqueFunctionBase()» ([(← (pure this : M Val))] ++ [])) : M Val)
+      let _ ← ((do let q := (← (pure this : M Val)); (do let _ ← call Fn.«llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::UniqueFunctionBase(UniqueFunctionBase<class llvm::Expected<class llvm::orc::ThreadSafeModule>, class llvm::orc::ThreadSafeModule, class llvm::orc::MaterializationResponsibility &> &&)» ([q] ++ [(← (pure l_RHS_0 : M Val))]); pure ()); pure q) : M Val)
+      throw (.ret (← (pure this : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::orc::ExecutorAddr>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
+def «llvm::Expected<llvm::orc::ExecutorAddr>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::SmallPtrSetImplBase::contains_imp(const void *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallPtrSet.h:230-240. -/
+def «llvm::SmallPtrSetImplBase::contains_imp(const void *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Ptr_0 ← param (arg args 1) .ptr "Ptr_0"
+    scope dtor (do
       scope dtor (do
-        if (← truthy (← ((do call Fn.«llvm::SmallVectorBase<unsigned long>::empty()» ([(← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))) then
+        if (← truthy (← ((do call Fn.«llvm::SmallPtrSetImplBase::isSmall()» ([(← (pure this : M Val))] ++ [])) : M Val))) then
           (do
             scope dtor (do
-              let _ ← ((do call Fn.«llvm::SmallVectorTemplateBase<char>::destroy_range(char *, char *)» [(← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::begin() #2» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::SmallVectorTemplateCommon<char>::end()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))]) : M Val)
-              let _ ← ((do let v ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (8 : Int)) : M Val); store p (.int 8 false) v; pure p) : M Val)
+              scope dtor (do
+                let l___range3_1 ← (fullExpr dtor ((do let t1 ← temp 16 true; (do let _ ← (do call Fn.«llvm::SmallPtrSetImplBase::small_buckets()» ([(← (pure this : M Val)), t1] ++ [])); pure ()); pure t1) : M Val))
+                let l___begin3_2 ← «local» 8 "__begin3_2"
+                store l___begin3_2 .ptr (← ((do call Fn.«llvm::iterator_range<const void *const *>::begin()» ([(← (pure l___range3_1 : M Val))] ++ [])) : M Val))
+                let l___end3_3 ← «local» 8 "__end3_3"
+                store l___end3_3 .ptr (← ((do call Fn.«llvm::iterator_range<const void *const *>::end()» ([(← (pure l___range3_1 : M Val))] ++ [])) : M Val))
+                loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___begin3_2 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___end3_3 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+                  (do
+                    scope dtor (do
+                      let l_Bucket_4 ← ((do load (← (pure l___begin3_2 : M Val)) .ptr) : M Val)
+                      scope dtor (do
+                        if (← truthy (← ((do let a ← ((do load (← (pure l_Bucket_4 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_Ptr_0 : M Val)) .ptr) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+                          (do
+                            throw (.ret (← (pure (Val.int 1) : M Val)))
+                            pure ())
+                        else
+                          pure ()
+                        pure ())
+                      pure ())
+                    pure ())
+                  (do let _ ← ((do let p2 ← (pure l___begin3_2 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (8 : Int)); pure p2) : M Val); pure ()) (doFirst := false)
+                pure ())
+              throw (.ret (← (pure (Val.int 0) : M Val)))
               pure ())
             pure ())
         else
+          pure ()
+        pure ())
+      throw (.ret (← ((do let a ← ((do call (Fn.ext "_ZNK4llvm19SmallPtrSetImplBase6doFindEPKv") ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l_Ptr_0 : M Val)) .ptr) : M Val))])) : M Val); let b ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::PointerLikeTypeTraits<const llvm::orc::JITDylib *>::getAsVoidPointer(const class llvm::orc::JITDylib *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/PointerLikeTypeTraits.h:88-90. -/
+def «llvm::PointerLikeTypeTraits<const llvm::orc::JITDylib *>::getAsVoidPointer(const class llvm::orc::JITDylib *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_P_0 ← param (arg args 0) .ptr "P_0"
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«llvm::PointerLikeTypeTraits<llvm::orc::JITDylib *>::getAsVoidPointer(class llvm::orc::JITDylib *)» [(← ((do load (← (pure l_P_0 : M Val)) .ptr) : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::SmallPtrSetImplBase::insert_imp(const void *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallPtrSet.h:167-184. -/
+def «llvm::SmallPtrSetImplBase::insert_imp(const void *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Ptr_0 ← param (arg args 2) .ptr "Ptr_0"
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do call Fn.«llvm::SmallPtrSetImplBase::isSmall()» ([(← (pure this : M Val))] ++ [])) : M Val))) then
           (do
             scope dtor (do
-              let _ ← ((do call Fn.«llvm::SmallVectorImpl<char>::assignRemote(SmallVectorImpl<char> &&)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val))])) : M Val)
+              scope dtor (do
+                let l___range3_1 ← (fullExpr dtor ((do let t1 ← temp 16 true; (do let _ ← (do call Fn.«llvm::SmallPtrSetImplBase::small_buckets() #2» ([(← (pure this : M Val)), t1] ++ [])); pure ()); pure t1) : M Val))
+                let l___begin3_2 ← «local» 8 "__begin3_2"
+                store l___begin3_2 .ptr (← ((do call Fn.«llvm::iterator_range<const void **>::begin()» ([(← (pure l___range3_1 : M Val))] ++ [])) : M Val))
+                let l___end3_3 ← «local» 8 "__end3_3"
+                store l___end3_3 .ptr (← ((do call Fn.«llvm::iterator_range<const void **>::end()» ([(← (pure l___range3_1 : M Val))] ++ [])) : M Val))
+                loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___begin3_2 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___end3_3 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+                  (do
+                    scope dtor (do
+                      let l_Bucket_4 ← ((do load (← (pure l___begin3_2 : M Val)) .ptr) : M Val)
+                      scope dtor (do
+                        scope dtor (do
+                          if (← truthy (← ((do let a ← ((do load (← (pure l_Bucket_4 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_Ptr_0 : M Val)) .ptr) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+                            (do
+                              (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPKPKvbEC1IPS1_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairIS8_S9_EEEbE4typeELb1EEEOS8_OS9_") ([sret] ++ [(← ((do let t3 ← temp 8 false; store t3 .ptr (← (pure l_Bucket_4 : M Val)); pure t3) : M Val)), (← ((do let t4 ← temp 1 false; store t4 .bool (← (pure (Val.int 0) : M Val)); pure t4) : M Val))]); pure ()))
+                              throw (.ret sret)
+                              pure ())
+                          else
+                            pure ()
+                          pure ())
+                        pure ())
+                      pure ())
+                    pure ())
+                  (do let _ ← ((do let p2 ← (pure l___begin3_2 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (8 : Int)); pure p2) : M Val); pure ()) (doFirst := false)
+                pure ())
+              scope dtor (do
+                if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (12 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) (.int 4 false)) : M Val); (do pure (ofBool ((← a.toInt) < (← b.toInt))))) : M Val))) then
+                  (do
+                    scope dtor (do
+                      let _ ← ((do let v ← ((do load (← (pure l_Ptr_0 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) ((← (← ((do let p5 ← ((do ptrAdd (← (pure this : M Val)) (12 : Int)) : M Val); let old ← load p5 (.int 4 false); store p5 (.int 4 false) (.int (wrap 4 false ((← (← load p5 (.int 4 false)).toInt) + 1))); pure old) : M Val)).toInt) * 8)) : M Val); store p .ptr v; pure p) : M Val)
+                      let _ ← ((do call Fn.«llvm::DebugEpochBase::incrementEpoch()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
+                      (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPKPKvbEC1IPS1_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairIS8_S9_EEEbE4typeELb1EEEOS8_OS9_") ([sret] ++ [(← ((do let t6 ← temp 8 false; store t6 .ptr (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val); let b ← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (12 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) - (← b.toInt)))))) : M Val); (do ptrAdd a ((← b.toInt) * 8))) : M Val)); pure t6) : M Val)), (← ((do let t7 ← temp 1 false; store t7 .bool (← (pure (Val.int 1) : M Val)); pure t7) : M Val))]); pure ()))
+                      throw (.ret sret)
+                      pure ())
+                    pure ())
+                else
+                  pure ()
+                pure ())
               pure ())
             pure ())
+        else
+          pure ()
         pure ())
+      (do let _ ← (do call (Fn.ext "_ZN4llvm19SmallPtrSetImplBase14insert_imp_bigEPKv") ([(← (pure this : M Val)), sret] ++ [(← ((do load (← (pure l_Ptr_0 : M Val)) .ptr) : M Val))])); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::SmallPtrSetImpl<const llvm::orc::JITDylib *>::makeIterator(const void *const *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallPtrSet.h:493-498. -/
+def «llvm::SmallPtrSetImpl<const llvm::orc::JITDylib *>::makeIterator(const void *const *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_P_0 ← param (arg args 2) .ptr "P_0"
+    scope dtor (do
+      (do let _ ← call Fn.«llvm::SmallPtrSetIterator<const llvm::orc::JITDylib *>::SmallPtrSetIteratorImpl(const void *const *, const void *const *, const DebugEpochBase &) [implicit]» ([sret] ++ [(← ((do load (← (pure l_P_0 : M Val)) .ptr) : M Val)), (← ((do call Fn.«llvm::SmallPtrSetImplBase::EndPointer()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)), (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))]); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::orc::ExecutorSymbolDef>::toPointer(pointer)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:677-677. -/
+def «llvm::Expected<llvm::orc::ExecutorSymbolDef>::toPointer(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Val_0 ← param (arg args 1) .ptr "Val_0"
+    scope dtor (do
+      throw (.ret (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::lookupOrInsertIntoBucket(class llvm::orc::JITDylib *&&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:630-641. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::lookupOrInsertIntoBucket(class llvm::orc::JITDylib *&&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let l_Key_0 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_TheBucket_1 ← «local» 8 "TheBucket_1"
+      store l_TheBucket_1 .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+      scope dtor (do
+        if (← truthy (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::LookupBucketFor(class llvm::orc::JITDylib *const &, struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::orc::ExecutorAddr> *&)» ([(← (pure this : M Val))] ++ [(← (pure l_Key_0 : M Val)), (← (pure l_TheBucket_1 : M Val))])) : M Val))) then
+          (do
+            (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm6detail12DenseMapPairIPNS0_3orc8JITDylibENS3_12ExecutorAddrEEEbEC1IRS8_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairISD_SE_EEEbE4typeELb1EEEOSD_OSE_") ([sret] ++ [(← (pure l_TheBucket_1 : M Val)), (← ((do let t1 ← temp 1 false; store t1 .bool (← (pure (Val.int 0) : M Val)); pure t1) : M Val))]); pure ()))
+            throw (.ret sret)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do let v ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::findBucketForInsertion(class llvm::orc::JITDylib *const &, struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::orc::ExecutorAddr> *)» ([(← (pure this : M Val))] ++ [(← (pure l_Key_0 : M Val)), (← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))])) : M Val); let p ← (pure l_TheBucket_1 : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>::getFirst()» ([(← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))] ++ [])) : M Val)); store q .ptr (← ((do load (← (pure l_Key_0 : M Val)) .ptr) : M Val)); pure q) : M Val)
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>::getSecond()» ([(← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))] ++ [])) : M Val)); (do memset q 0 8; let _ ← call Fn.«llvm::orc::ExecutorAddr::ExecutorAddr()» ([q] ++ []); pure ()); pure q) : M Val)
+      (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm6detail12DenseMapPairIPNS0_3orc8JITDylibENS3_12ExecutorAddrEEEbEC1IRS8_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairISD_SE_EEEbE4typeELb1EEEOSD_OSE_") ([sret] ++ [(← (pure l_TheBucket_1 : M Val)), (← ((do let t2 ← temp 1 false; store t2 .bool (← (pure (Val.int 1) : M Val)); pure t2) : M Val))]); pure ()))
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::doFind(class llvm::orc::JITDylib *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:743-746. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::doFind(class llvm::orc::JITDylib *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Val_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::doFind(class llvm::orc::JITDylib *const &) #2» ([(← (pure this : M Val))] ++ [(← (pure l_Val_0 : M Val))])) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::orc::ExecutorAddr> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:373-375. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::orc::ExecutorAddr> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_TheBucket_0 ← param (arg args 1) .ptr "TheBucket_0"
+    scope dtor (do
+      let _ ← (fullExpr dtor ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::eraseFromFilledBucket(struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::orc::ExecutorAddr> *, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:374:38) &&)» ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l_TheBucket_0 : M Val)) .ptr) : M Val)), (← ((do let t1 ← temp 1 false; pure (); pure t1) : M Val))])) : M Val))
+      pure ())
+    pure ())
+
+/-- `llvm::SmallPtrSetImplBase::erase_imp(const void *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallPtrSet.h:190-210. -/
+def «llvm::SmallPtrSetImplBase::erase_imp(const void *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Ptr_0 ← param (arg args 1) .ptr "Ptr_0"
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do call Fn.«llvm::SmallPtrSetImplBase::isSmall()» ([(← (pure this : M Val))] ++ [])) : M Val))) then
+          (do
+            scope dtor (do
+              scope dtor (do
+                let l___range3_1 ← (fullExpr dtor ((do let t1 ← temp 16 true; (do let _ ← (do call Fn.«llvm::SmallPtrSetImplBase::small_buckets() #2» ([(← (pure this : M Val)), t1] ++ [])); pure ()); pure t1) : M Val))
+                let l___begin3_2 ← «local» 8 "__begin3_2"
+                store l___begin3_2 .ptr (← ((do call Fn.«llvm::iterator_range<const void **>::begin()» ([(← (pure l___range3_1 : M Val))] ++ [])) : M Val))
+                let l___end3_3 ← «local» 8 "__end3_3"
+                store l___end3_3 .ptr (← ((do call Fn.«llvm::iterator_range<const void **>::end()» ([(← (pure l___range3_1 : M Val))] ++ [])) : M Val))
+                loop fuel (do truthy (← ((do let a ← ((do load (← (pure l___begin3_2 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l___end3_3 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+                  (do
+                    scope dtor (do
+                      let l_Bucket_4 ← ((do load (← (pure l___begin3_2 : M Val)) .ptr) : M Val)
+                      scope dtor (do
+                        scope dtor (do
+                          if (← truthy (← ((do let a ← ((do load (← (pure l_Bucket_4 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_Ptr_0 : M Val)) .ptr) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+                            (do
+                              scope dtor (do
+                                let _ ← ((do let v ← ((do load (← ((do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) ((← (← ((do load (← ((do let p3 ← ((do ptrAdd (← (pure this : M Val)) (12 : Int)) : M Val); store p3 (.int 4 false) (.int (wrap 4 false ((← (← load p3 (.int 4 false)).toInt) - 1))); pure p3) : M Val)) (.int 4 false)) : M Val)).toInt) * 8)) : M Val)) .ptr) : M Val); let p ← (pure l_Bucket_4 : M Val); store p .ptr v; pure p) : M Val)
+                                let _ ← ((do call Fn.«llvm::DebugEpochBase::incrementEpoch()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
+                                throw (.ret (← (pure (Val.int 1) : M Val)))
+                                pure ())
+                              pure ())
+                          else
+                            pure ()
+                          pure ())
+                        pure ())
+                      pure ())
+                    pure ())
+                  (do let _ ← ((do let p2 ← (pure l___begin3_2 : M Val); store p2 .ptr (← ptrAdd (← load p2 .ptr) (8 : Int)); pure p2) : M Val); pure ()) (doFirst := false)
+                pure ())
+              throw (.ret (← (pure (Val.int 0) : M Val)))
+              pure ())
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_Bucket_5 ← «local» 8 "Bucket_5"
+      store l_Bucket_5 .ptr (← ((do call (Fn.ext "_ZNK4llvm19SmallPtrSetImplBase6doFindEPKv") ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l_Ptr_0 : M Val)) .ptr) : M Val))])) : M Val))
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Bucket_5 : M Val)) .ptr) : M Val))))) : M Val)))))) : M Val))) then
+          (do
+            throw (.ret (← (pure (Val.int 0) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do call (Fn.ext "_ZN4llvm19SmallPtrSetImplBase15eraseFromBucketEPPKv") ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l_Bucket_5 : M Val)) .ptr) : M Val))])) : M Val)
+      let _ ← ((do let p4 ← ((do ptrAdd (← (pure this : M Val)) (12 : Int)) : M Val); store p4 (.int 4 false) (.int (wrap 4 false ((← (← load p4 (.int 4 false)).toInt) - 1))); pure p4) : M Val)
+      let _ ← ((do call Fn.«llvm::DebugEpochBase::incrementEpoch()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)
+      throw (.ret (← (pure (Val.int 1) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::destroyAll()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:464-481. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::destroyAll()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret .unit)
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret .unit)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_B_0 ← «local» 8 "B_0"
+      store l_B_0 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_U_1 ← «local» 8 "U_1"
+      store l_U_1 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_E_2 ← «local» 4 "E_2"
+      store l_E_2 (.int 4 false) (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47)) #28» [(← ((do load (← (pure l_U_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_2 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 8 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_B_0 : M Val))); pure a1))]) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>::deallocateBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:911-920. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>::deallocateBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret .unit)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do call (Fn.ext "_ZN4llvm17deallocate_bufferEPvmm") [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int) #28» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign() #28» []) : M Val))]) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::SmallPtrSetImpl<const llvm::orc::JITDylib *>::~SmallPtrSetImpl()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallPtrSet.h:365-365. -/
+def «llvm::SmallPtrSetImpl<const llvm::orc::JITDylib *>::~SmallPtrSetImpl() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    let _ ← call Fn.«llvm::SmallPtrSetImplBase::~SmallPtrSetImplBase()» [(← ptrAdd this (0 : Int))]
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>::DenseMap(unsigned int, typename BaseT::ExactBucketCount)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:845-847. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>::DenseMap(unsigned int, typename BaseT::ExactBucketCount)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_NumBuckets_0 ← param (arg args 1) (.int 4 false) "NumBuckets_0"
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (8 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (16 : Int)) (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+    store (← ptrAdd this (20 : Int)) (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::initWithExactBucketCount(unsigned int)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do load (← (pure l_NumBuckets_0 : M Val)) (.int 4 false)) : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::getMinBucketToReserveForEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:499-506. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>, llvm::orc::JITDylib *, llvm::orc::ExecutorAddr, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::ExecutorAddr>>::getMinBucketToReserveForEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_NumEntries_0 ← param (arg args 1) (.int 4 false) "NumEntries_0"
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do load (← (pure l_NumEntries_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::NextPowerOf2(uint64_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do let a ← ((do let a ← ((do load (← (pure l_NumEntries_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (4 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (3 : Int)) : M Val)).toInt)))) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 4 false (Int.tdiv (← a.toInt) y))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::SmallPtrSetImpl<const llvm::orc::JITDylib *>::SmallPtrSetImplBase(const void **, unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallPtrSet.h:372-372. -/
+def «llvm::SmallPtrSetImpl<const llvm::orc::JITDylib *>::SmallPtrSetImplBase(const void **, unsigned int) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_anon_0 ← param (arg args 1) .ptr "anon_0"
+    let l_anon_1 ← param (arg args 2) (.int 4 false) "anon_1"
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«llvm::SmallPtrSetImplBase::SmallPtrSetImplBase(const void **, unsigned int)» ([m1] ++ args.drop 1); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::JITDylib &, llvm::StringRef>::~UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:197-200. -/
+def «llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::JITDylib &, llvm::StringRef>::~UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
+          (do
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← (pure this : M Val))]) : M Val)
+            pure ())
+        else
+          pure ()
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>, llvm::orc::ExecutorAddr, llvm::orc::JITDylib *, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>>::destroyAll()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:464-481. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>, llvm::orc::ExecutorAddr, llvm::orc::JITDylib *, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>>::destroyAll()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret .unit)
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>, llvm::orc::ExecutorAddr, llvm::orc::JITDylib *, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret .unit)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_B_0 ← «local» 8 "B_0"
+      store l_B_0 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>, llvm::orc::ExecutorAddr, llvm::orc::JITDylib *, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_U_1 ← «local» 8 "U_1"
+      store l_U_1 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>, llvm::orc::ExecutorAddr, llvm::orc::JITDylib *, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_E_2 ← «local» 4 "E_2"
+      store l_E_2 (.int 4 false) (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>, llvm::orc::ExecutorAddr, llvm::orc::JITDylib *, llvm::DenseMapInfo<orc::ExecutorAddr>, llvm::detail::DenseMapPair<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47)) #29» [(← ((do load (← (pure l_U_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_2 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 8 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_B_0 : M Val))); pure a1))]) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>::deallocateBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:911-920. -/
+def «llvm::DenseMap<llvm::orc::ExecutorAddr, llvm::orc::JITDylib *>::deallocateBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret .unit)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do call (Fn.ext "_ZN4llvm17deallocate_bufferEPvmm") [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int) #29» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign() #29» []) : M Val))]) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::destroyAll()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:464-481. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::destroyAll()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret .unit)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_B_0 ← «local» 8 "B_0"
+      store l_B_0 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::getBuckets() #2» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_U_1 ← «local» 8 "U_1"
+      store l_U_1 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::getUsed() #2» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_E_2 ← «local» 4 "E_2"
+      store l_E_2 (.int 4 false) (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47)) #30» [(← ((do load (← (pure l_U_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_2 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 8 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_B_0 : M Val))); pure a1))]) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>::deallocateBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:911-920. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>::deallocateBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret .unit)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do call (Fn.ext "_ZN4llvm17deallocate_bufferEPvmm") [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int) #30» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign() #30» []) : M Val))]) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorImpl<std::pair<std::basic_string<char>, llvm::orc::ExecutorAddr>>::~SmallVectorImpl()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:619-624. -/
+def «llvm::SmallVectorImpl<std::pair<std::basic_string<char>, llvm::orc::ExecutorAddr>>::~SmallVectorImpl()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do call Fn.«llvm::SmallVectorTemplateCommon<std::pair<std::basic_string<char>, llvm::orc::ExecutorAddr>>::isSmall()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)))))) : M Val))) then
+          (do
+            let _ ← ((do call (Fn.ext "free") [(← ((do call Fn.«llvm::SmallVectorTemplateCommon<std::pair<std::basic_string<char>, llvm::orc::ExecutorAddr>>::begin()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val))]) : M Val)
+            pure ())
+        else
+          pure ()
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateBase<std::pair<std::basic_string<char>, llvm::orc::ExecutorAddr>>::destroy_range(struct std::pair<class std::basic_string<char>, class llvm::orc::ExecutorAddr> *, struct std::pair<class std::basic_string<char>, class llvm::orc::ExecutorAddr> *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:348-353. -/
+def «llvm::SmallVectorTemplateBase<std::pair<std::basic_string<char>, llvm::orc::ExecutorAddr>>::destroy_range(struct std::pair<class std::basic_string<char>, class llvm::orc::ExecutorAddr> *, struct std::pair<class std::basic_string<char>, class llvm::orc::ExecutorAddr> *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_S_0 ← param (arg args 0) .ptr "S_0"
+    let l_E_1 ← param (arg args 1) .ptr "E_1"
+    scope dtor (do
+      scope dtor (do
+        loop fuel (do truthy (← ((do let a ← ((do load (← (pure l_S_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_E_1 : M Val)) .ptr) : M Val); (pure (ofBool (!(← valEq a b))))) : M Val)))
+          (do
+            scope dtor (do
+              let _ ← ((do let p1 ← (pure l_E_1 : M Val); store p1 .ptr (← ptrAdd (← load p1 .ptr) (-40 : Int)); pure p1) : M Val)
+              let _ ← ((do call (Fn.ext "_ZNSt4pairINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEN4llvm3orc12ExecutorAddrEED1Ev") ([(← ((do load (← (pure l_E_1 : M Val)) .ptr) : M Val))] ++ [])) : M Val)
+              pure ())
+            pure ())
+          (pure ()) (doFirst := false)
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateCommon<std::pair<std::basic_string<char>, llvm::orc::ExecutorAddr>>::begin()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:276-276. -/
+def «llvm::SmallVectorTemplateCommon<std::pair<std::basic_string<char>, llvm::orc::ExecutorAddr>>::begin()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateCommon<std::pair<std::basic_string<char>, llvm::orc::ExecutorAddr>>::end()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:278-278. -/
+def «llvm::SmallVectorTemplateCommon<std::pair<std::basic_string<char>, llvm::orc::ExecutorAddr>>::end()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do call Fn.«llvm::SmallVectorTemplateCommon<std::pair<std::basic_string<char>, llvm::orc::ExecutorAddr>>::begin()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); (do ptrAdd a ((← b.toInt) * 40))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, unsigned long>, llvm::orc::JITDylib *, unsigned long, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, unsigned long>>::destroyAll()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:464-481. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, unsigned long>, llvm::orc::JITDylib *, unsigned long, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, unsigned long>>::destroyAll()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret .unit)
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, unsigned long>, llvm::orc::JITDylib *, unsigned long, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, unsigned long>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret .unit)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_B_0 ← «local» 8 "B_0"
+      store l_B_0 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, unsigned long>, llvm::orc::JITDylib *, unsigned long, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, unsigned long>>::getBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_U_1 ← «local» 8 "U_1"
+      store l_U_1 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, unsigned long>, llvm::orc::JITDylib *, unsigned long, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, unsigned long>>::getUsed()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let l_E_2 ← «local» 4 "E_2"
+      store l_E_2 (.int 4 false) (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, unsigned long>, llvm::orc::JITDylib *, unsigned long, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, unsigned long>>::getNumBuckets()» ([(← (pure this : M Val))] ++ [])) : M Val))
+      let _ ← ((do call Fn.«llvm::densemap::detail::forEachUsed(const UsedT *, unsigned int, class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:477:47)) #31» [(← ((do load (← (pure l_U_1 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_E_2 : M Val)) (.int 4 false)) : M Val)), (← (do let a1 ← temp 8 false; (do store (← ptrAdd a1 (0 : Int)) .ptr (← (pure l_B_0 : M Val))); pure a1))]) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, unsigned long>::deallocateBuckets()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:911-920. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, unsigned long>::deallocateBuckets()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret .unit)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do call (Fn.ext "_ZN4llvm17deallocate_bufferEPvmm") [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocBytes(unsigned int) #31» [(← ((do load (← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val)) (.int 4 false)) : M Val))]) : M Val)), (← ((do call Fn.«llvm::densemap::detail::allocAlign() #31» []) : M Val))]) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (20 : Int)) : M Val); store p (.int 4 false) v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>>, std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>, llvm::DenseMapInfo<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>>, llvm::detail::DenseMapPair<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>>>::lookupOrInsertIntoBucket(struct std::pair<struct llvm::orc::RuntimeFunction *, struct llvm::orc::RuntimeFunction *> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:630-641. -/
+def «llvm::DenseMapBase<llvm::DenseMap<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>>, std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>, llvm::DenseMapInfo<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>>, llvm::detail::DenseMapPair<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>>>::lookupOrInsertIntoBucket(struct std::pair<struct llvm::orc::RuntimeFunction *, struct llvm::orc::RuntimeFunction *> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let l_Key_0 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_TheBucket_1 ← «local» 8 "TheBucket_1"
+      store l_TheBucket_1 .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+      scope dtor (do
+        if (← truthy (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>>, std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>, llvm::DenseMapInfo<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>>, llvm::detail::DenseMapPair<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>>>::LookupBucketFor(const struct std::pair<struct llvm::orc::RuntimeFunction *, struct llvm::orc::RuntimeFunction *> &, struct llvm::detail::DenseMapPair<struct std::pair<struct llvm::orc::RuntimeFunction *, struct llvm::orc::RuntimeFunction *>, class llvm::SmallVector<struct std::pair<class llvm::SmallVector<char, 24>, class llvm::SmallVector<char, 24> > > > *&)» ([(← (pure this : M Val))] ++ [(← (pure l_Key_0 : M Val)), (← (pure l_TheBucket_1 : M Val))])) : M Val))) then
+          (do
+            (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm6detail12DenseMapPairIS_IPNS0_3orc15RuntimeFunctionES5_ENS0_11SmallVectorIS_INS7_IcLj24EEES8_ELj1EEEEEbEC1IRSC_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairISH_SI_EEEbE4typeELb1EEEOSH_OSI_") ([sret] ++ [(← (pure l_TheBucket_1 : M Val)), (← ((do let t1 ← temp 1 false; store t1 .bool (← (pure (Val.int 0) : M Val)); pure t1) : M Val))]); pure ()))
+            throw (.ret sret)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do let v ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>>, std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>, llvm::DenseMapInfo<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>>, llvm::detail::DenseMapPair<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>>>::findBucketForInsertion(const struct std::pair<struct llvm::orc::RuntimeFunction *, struct llvm::orc::RuntimeFunction *> &, struct llvm::detail::DenseMapPair<struct std::pair<struct llvm::orc::RuntimeFunction *, struct llvm::orc::RuntimeFunction *>, class llvm::SmallVector<struct std::pair<class llvm::SmallVector<char, 24>, class llvm::SmallVector<char, 24> > > > *)» ([(← (pure this : M Val))] ++ [(← (pure l_Key_0 : M Val)), (← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))])) : M Val); let p ← (pure l_TheBucket_1 : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>>::getFirst()» ([(← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))] ++ [])) : M Val)); memcpy q (← (pure l_Key_0 : M Val)) 16; pure q) : M Val)
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<std::pair<llvm::orc::RuntimeFunction *, llvm::orc::RuntimeFunction *>, llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>>::getSecond()» ([(← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))] ++ [])) : M Val)); (do let _ ← call Fn.«llvm::SmallVector<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::SmallVector()» ([q] ++ []); pure ()); pure q) : M Val)
+      (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm6detail12DenseMapPairIS_IPNS0_3orc15RuntimeFunctionES5_ENS0_11SmallVectorIS_INS7_IcLj24EEES8_ELj1EEEEEbEC1IRSC_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairISH_SI_EEEbE4typeELb1EEEOSH_OSI_") ([sret] ++ [(← (pure l_TheBucket_1 : M Val)), (← ((do let t2 ← temp 1 false; store t2 .bool (← (pure (Val.int 1) : M Val)); pure t2) : M Val))]); pure ()))
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateBase<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::growAndEmplaceBack(const class llvm::SmallVector<char, 24> &, const class llvm::SmallVector<char, 24> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:411-420. -/
+def «llvm::SmallVectorTemplateBase<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::growAndEmplaceBack(const class llvm::SmallVector<char, 24> &, const class llvm::SmallVector<char, 24> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Args_0 := arg args 1
+  let l_Args_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_NewCapacity_2 ← «local» 8 "NewCapacity_2"
+      let l_NewElts_3 ← «local» 8 "NewElts_3"
+      store l_NewElts_3 .ptr (← ((do call Fn.«llvm::SmallVectorTemplateBase<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::mallocForGrow(size_t, size_t &)» ([(← (pure this : M Val))] ++ [(← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)), (← (pure l_NewCapacity_2 : M Val))])) : M Val))
+      let _ ← ((do let q := (← ((do let a ← ((do load (← (pure l_NewElts_3 : M Val)) .ptr) : M Val); let b ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); (do ptrAdd a ((← b.toInt) * 96))) : M Val)); (do let _ ← call (Fn.ext "_ZNSt4pairIN4llvm11SmallVectorIcLj24EEES2_EC1IS2_S2_TnNSt9enable_ifIXaaclsr5_PCCPE18_ConstructiblePairIT_T0_EEclsr5_PCCPE26_ImplicitlyConvertiblePairIS6_S7_EEEbE4typeELb1EEERKS2_SB_") ([q] ++ [(← (pure l_Args_0 : M Val)), (← (pure l_Args_1 : M Val))]); pure ()); pure q) : M Val)
+      let _ ← ((do call Fn.«llvm::SmallVectorTemplateBase<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::moveElementsForGrow(struct std::pair<class llvm::SmallVector<char, 24>, class llvm::SmallVector<char, 24> > *)» ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l_NewElts_3 : M Val)) .ptr) : M Val))])) : M Val)
+      let _ ← ((do call Fn.«llvm::SmallVectorTemplateBase<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::takeAllocationForGrow(struct std::pair<class llvm::SmallVector<char, 24>, class llvm::SmallVector<char, 24> > *, size_t)» ([(← (pure this : M Val))] ++ [(← ((do load (← (pure l_NewElts_3 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_NewCapacity_2 : M Val)) (.int 8 false)) : M Val))])) : M Val)
+      let _ ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::set_size(size_t)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do let a ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val))])) : M Val)
+      throw (.ret (← ((do call Fn.«llvm::SmallVectorTemplateCommon<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::back()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateCommon<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::end()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:278-278. -/
+def «llvm::SmallVectorTemplateCommon<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::end()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do call Fn.«llvm::SmallVectorTemplateCommon<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::begin()» ([(← (pure this : M Val))] ++ [])) : M Val); let b ← ((do call Fn.«llvm::SmallVectorBase<unsigned int>::size()» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val); (do ptrAdd a ((← b.toInt) * 96))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::SmallVectorTemplateCommon<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::back()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/SmallVector.h:317-320. -/
+def «llvm::SmallVectorTemplateCommon<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::back()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do call Fn.«llvm::SmallVectorTemplateCommon<std::pair<llvm::SmallVector<char, 24>, llvm::SmallVector<char, 24>>>::end()» ([(← (pure this : M Val))] ++ [])) : M Val)) ((← (← ((do pure (Val.int (wrap 4 true (- (← (← (pure (Val.int (1 : Int)) : M Val)).toInt))))) : M Val)).toInt) * 96)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>>::size(const struct llvm::orc::ExecutorAddrRange &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>>::size(const struct llvm::orc::ExecutorAddrRange &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_Arg_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>, llvm::orc::ExecutorAddrRange>::size(const ExecutorAddrRange &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<>::size()» []) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>>::serialize(SPSOutputBuffer &, const struct llvm::orc::ExecutorAddrRange &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>>::serialize(SPSOutputBuffer &, const struct llvm::orc::ExecutorAddrRange &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_OB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>, llvm::orc::ExecutorAddrRange>::serialize(SPSOutputBuffer &, const ExecutorAddrRange &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::serialize(SPSOutputBuffer &)» [(← (pure l_OB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>>::deserialize(SPSInputBuffer &, struct llvm::orc::ExecutorAddrRange &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>>::deserialize(SPSInputBuffer &, struct llvm::orc::ExecutorAddrRange &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_IB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSExecutorAddr, llvm::orc::shared::SPSExecutorAddr>, llvm::orc::ExecutorAddrRange>::deserialize(SPSInputBuffer &, ExecutorAddrRange &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::deserialize(SPSInputBuffer &)» [(← (pure l_IB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<bool, const llvm::orc::SymbolStringPtr &>::~UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:197-200. -/
+def «llvm::detail::UniqueFunctionBase<bool, const llvm::orc::SymbolStringPtr &>::~UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
+          (do
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← (pure this : M Val))]) : M Val)
+            pure ())
+        else
+          pure ()
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<bool, const llvm::orc::SymbolStringPtr &>::UniqueFunctionBase(UniqueFunctionBase<_Bool, const class llvm::orc::SymbolStringPtr &> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:202-216. -/
+def «llvm::detail::UniqueFunctionBase<bool, const llvm::orc::SymbolStringPtr &>::UniqueFunctionBase(UniqueFunctionBase<_Bool, const class llvm::orc::SymbolStringPtr &> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_RHS_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (32 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    scope dtor (do
+      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (24 : Int)) : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (32 : Int)) : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
+          (do
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← (pure this : M Val)), (← (pure l_RHS_0 : M Val))]) : M Val)
+            pure ())
+        else
+          (do
+            let _ ← ((do call (Fn.ext "memcpy") [(← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)), (← ((do ptrAdd (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)), (← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseIbJRKNS_3orc15SymbolStringPtrEEE17InlineStorageSizeE" 8)) (.int 8 false)) : M Val))]) : M Val)
+            pure ())
+        pure ())
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (32 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::EPCDynamicLibrarySearchGenerator>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::EPCDynamicLibrarySearchGenerator>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::EPCDynamicLibrarySearchGenerator>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::EPCDynamicLibrarySearchGenerator>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::EPCDynamicLibrarySearchGenerator>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::EPCDynamicLibrarySearchGenerator>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<llvm::orc::MachOPlatform::HeaderOptions, llvm::orc::JITDylib &>::~UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:197-200. -/
+def «llvm::detail::UniqueFunctionBase<llvm::orc::MachOPlatform::HeaderOptions, llvm::orc::JITDylib &>::~UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
+          (do
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← (pure this : M Val))]) : M Val)
+            pure ())
+        else
+          pure ()
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<std::unique_ptr<llvm::orc::MaterializationUnit>, llvm::orc::MachOPlatform &, llvm::orc::MachOPlatform::HeaderOptions>::~UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:197-200. -/
+def «llvm::detail::UniqueFunctionBase<std::unique_ptr<llvm::orc::MaterializationUnit>, llvm::orc::MachOPlatform &, llvm::orc::MachOPlatform::HeaderOptions>::~UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
+          (do
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← (pure this : M Val))]) : M Val)
+            pure ())
+        else
+          pure ()
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::MachOPlatform::MachOPlatformPlugin::ObjCImageInfo>::DenseMap(unsigned int, typename BaseT::ExactBucketCount)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:845-847. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::MachOPlatform::MachOPlatformPlugin::ObjCImageInfo>::DenseMap(unsigned int, typename BaseT::ExactBucketCount)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_NumBuckets_0 ← param (arg args 1) (.int 4 false) "NumBuckets_0"
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (8 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (16 : Int)) (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+    store (← ptrAdd this (20 : Int)) (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::MachOPlatform::MachOPlatformPlugin::ObjCImageInfo>, llvm::orc::JITDylib *, llvm::orc::MachOPlatform::MachOPlatformPlugin::ObjCImageInfo, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::MachOPlatform::MachOPlatformPlugin::ObjCImageInfo>>::initWithExactBucketCount(unsigned int)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do load (← (pure l_NumBuckets_0 : M Val)) (.int 4 false)) : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::MachOPlatform::MachOPlatformPlugin::ObjCImageInfo>, llvm::orc::JITDylib *, llvm::orc::MachOPlatform::MachOPlatformPlugin::ObjCImageInfo, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::MachOPlatform::MachOPlatformPlugin::ObjCImageInfo>>::getMinBucketToReserveForEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:499-506. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::MachOPlatform::MachOPlatformPlugin::ObjCImageInfo>, llvm::orc::JITDylib *, llvm::orc::MachOPlatform::MachOPlatformPlugin::ObjCImageInfo, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::MachOPlatform::MachOPlatformPlugin::ObjCImageInfo>>::getMinBucketToReserveForEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_NumEntries_0 ← param (arg args 1) (.int 4 false) "NumEntries_0"
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do load (← (pure l_NumEntries_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::NextPowerOf2(uint64_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do let a ← ((do let a ← ((do load (← (pure l_NumEntries_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (4 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (3 : Int)) : M Val)).toInt)))) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 4 false (Int.tdiv (← a.toInt) y))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::FDSimpleRemoteEPCTransport>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::FDSimpleRemoteEPCTransport>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::FDSimpleRemoteEPCTransport>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::FDSimpleRemoteEPCTransport>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::FDSimpleRemoteEPCTransport>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::FDSimpleRemoteEPCTransport>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, bool>>>::size(const class std::vector<struct llvm::orc::RemoteSymbolLookupSetElement> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, bool>>>::size(const class std::vector<struct llvm::orc::RemoteSymbolLookupSetElement> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_Arg_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, bool>>, std::vector<llvm::orc::RemoteSymbolLookupSetElement>>::size(const class std::vector<struct llvm::orc::RemoteSymbolLookupSetElement> &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<>::size()» []) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, bool>>>::serialize(SPSOutputBuffer &, const class std::vector<struct llvm::orc::RemoteSymbolLookupSetElement> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, bool>>>::serialize(SPSOutputBuffer &, const class std::vector<struct llvm::orc::RemoteSymbolLookupSetElement> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_OB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, bool>>, std::vector<llvm::orc::RemoteSymbolLookupSetElement>>::serialize(SPSOutputBuffer &, const class std::vector<struct llvm::orc::RemoteSymbolLookupSetElement> &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::serialize(SPSOutputBuffer &)» [(← (pure l_OB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, bool>>>::deserialize(SPSInputBuffer &, class std::vector<struct llvm::orc::RemoteSymbolLookupSetElement> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
+def «llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, bool>>>::deserialize(SPSInputBuffer &, class std::vector<struct llvm::orc::RemoteSymbolLookupSetElement> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_IB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, bool>>, std::vector<llvm::orc::RemoteSymbolLookupSetElement>>::deserialize(SPSInputBuffer &, class std::vector<struct llvm::orc::RemoteSymbolLookupSetElement> &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<>::deserialize(SPSInputBuffer &)» [(← (pure l_IB_0 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSSequence<char>>>, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSExecutorAddr>>>::size(const unsigned long &, const class llvm::StringMap<class std::vector<char> > &, const class llvm::StringMap<class llvm::orc::ExecutorAddr> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:135-138. -/
+def «llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSSequence<char>>>, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSExecutorAddr>>>::size(const unsigned long &, const class llvm::StringMap<class std::vector<char> > &, const class llvm::StringMap<class llvm::orc::ExecutorAddr> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_Arg_0 := arg args 0
+  let l_Args_1 := arg args 1
+  let l_Args_2 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do let a ← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned long, unsigned long>::size(const unsigned long &)» [(← (pure l_Arg_0 : M Val))]) : M Val); let b ← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSSequence<char>>>, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSExecutorAddr>>>::size(const class llvm::StringMap<class std::vector<char> > &, const class llvm::StringMap<class llvm::orc::ExecutorAddr> &)» [(← (pure l_Args_1 : M Val)), (← (pure l_Args_2 : M Val))]) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) + (← b.toInt)))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSSequence<char>>>, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSExecutorAddr>>>::serialize(SPSOutputBuffer &, const unsigned long &, const class llvm::StringMap<class std::vector<char> > &, const class llvm::StringMap<class llvm::orc::ExecutorAddr> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:141-145. -/
+def «llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSSequence<char>>>, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSExecutorAddr>>>::serialize(SPSOutputBuffer &, const unsigned long &, const class llvm::StringMap<class std::vector<char> > &, const class llvm::StringMap<class llvm::orc::ExecutorAddr> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_OB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let l_Args_2 := arg args 2
+  let l_Args_3 := arg args 3
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned long, unsigned long>::serialize(SPSOutputBuffer &, const unsigned long &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSSequence<char>>>, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSExecutorAddr>>>::serialize(SPSOutputBuffer &, const class llvm::StringMap<class std::vector<char> > &, const class llvm::StringMap<class llvm::orc::ExecutorAddr> &)» [(← (pure l_OB_0 : M Val)), (← (pure l_Args_2 : M Val)), (← (pure l_Args_3 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSSequence<char>>>, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSExecutorAddr>>>::deserialize(SPSInputBuffer &, unsigned long &, class llvm::StringMap<class std::vector<char> > &, class llvm::StringMap<class llvm::orc::ExecutorAddr> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Shared/SimplePackedSerialization.h:148-151. -/
+def «llvm::orc::shared::SPSArgList<unsigned long, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSSequence<char>>>, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSExecutorAddr>>>::deserialize(SPSInputBuffer &, unsigned long &, class llvm::StringMap<class std::vector<char> > &, class llvm::StringMap<class llvm::orc::ExecutorAddr> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_IB_0 := arg args 0
+  let l_Arg_1 := arg args 1
+  let l_Args_2 := arg args 2
+  let l_Args_3 := arg args 3
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do if (← truthy (← ((do call Fn.«llvm::orc::shared::SPSSerializationTraits<unsigned long, unsigned long>::deserialize(SPSInputBuffer &, unsigned long &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Arg_1 : M Val))]) : M Val))) then (do pure (ofBool (← truthy (← ((do call Fn.«llvm::orc::shared::SPSArgList<llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSSequence<char>>>, llvm::orc::shared::SPSSequence<llvm::orc::shared::SPSTuple<llvm::orc::shared::SPSSequence<char>, llvm::orc::shared::SPSExecutorAddr>>>::deserialize(SPSInputBuffer &, class llvm::StringMap<class std::vector<char> > &, class llvm::StringMap<class llvm::orc::ExecutorAddr> &)» [(← (pure l_IB_0 : M Val)), (← (pure l_Args_2 : M Val)), (← (pure l_Args_3 : M Val))]) : M Val))))) else pure (Val.int 0)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::adl_begin(class llvm::ArrayRef<class llvm::Type *> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ADL.h:78-81. -/
+def «llvm::adl_begin(class llvm::ArrayRef<class llvm::Type *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_range_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«llvm::adl_detail::begin_impl(class llvm::ArrayRef<class llvm::Type *> &)» [(← (pure l_range_0 : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::adl_end(class llvm::ArrayRef<class llvm::Type *> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ADL.h:86-89. -/
+def «llvm::adl_end(class llvm::ArrayRef<class llvm::Type *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_range_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«llvm::adl_detail::end_impl(class llvm::ArrayRef<class llvm::Type *> &)» [(← (pure l_range_0 : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::adl_begin(class llvm::ArrayRef<class llvm::Value *> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ADL.h:78-81. -/
+def «llvm::adl_begin(class llvm::ArrayRef<class llvm::Value *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_range_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«llvm::adl_detail::begin_impl(class llvm::ArrayRef<class llvm::Value *> &)» [(← (pure l_range_0 : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::adl_end(class llvm::ArrayRef<class llvm::Value *> &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/ADL.h:86-89. -/
+def «llvm::adl_end(class llvm::ArrayRef<class llvm::Value *> &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := Val.null
+  let l_range_0 := arg args 0
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call Fn.«llvm::adl_detail::end_impl(class llvm::ArrayRef<class llvm::Value *> &)» [(← (pure l_range_0 : M Val))]) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::vector<llvm::orc::ExecutorAddr>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
+def «llvm::Expected<std::vector<llvm::orc::ExecutorAddr>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::vector<llvm::orc::ExecutorAddr>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
+def «llvm::Expected<std::vector<llvm::orc::ExecutorAddr>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::vector<llvm::orc::ExecutorAddr>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
+def «llvm::Expected<std::vector<llvm::orc::ExecutorAddr>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>::DenseMap(unsigned int, typename BaseT::ExactBucketCount)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:845-847. -/
+def «llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>::DenseMap(unsigned int, typename BaseT::ExactBucketCount)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_NumBuckets_0 ← param (arg args 1) (.int 4 false) "NumBuckets_0"
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (0 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (8 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (16 : Int)) (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+    store (← ptrAdd this (20 : Int)) (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::initWithExactBucketCount(unsigned int)» ([(← ((do let p ← (pure this : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← ((do load (← (pure l_NumBuckets_0 : M Val)) (.int 4 false)) : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::getMinBucketToReserveForEntries(unsigned int)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:499-506. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::getMinBucketToReserveForEntries(unsigned int)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_NumEntries_0 ← param (arg args 1) (.int 4 false) "NumEntries_0"
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do let a ← ((do load (← (pure l_NumEntries_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← ((do call Fn.«llvm::NextPowerOf2(uint64_t)» [(← ((do pure (Val.int (wrap 8 false (← (← ((do let a ← ((do let a ← ((do let a ← ((do load (← (pure l_NumEntries_0 : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (4 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) * (← b.toInt)))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (3 : Int)) : M Val)).toInt)))) : M Val); (do let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (wrap 4 false (Int.tdiv (← a.toInt) y))))) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (1 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 4 false ((← a.toInt) + (← b.toInt)))))) : M Val)).toInt)))) : M Val))]) : M Val)).toInt)))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::UniqueFunctionBase(class (anonymous namespace)::GlobalCtorDtorScraper, CalledAs<class (anonymous namespace)::GlobalCtorDtorScraper>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:142-195. -/
+def «FunctionExtras.h:llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::UniqueFunctionBase(class (anonymous namespace)::GlobalCtorDtorScraper, CalledAs<class (anonymous namespace)::GlobalCtorDtorScraper>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Callable_0 := arg args 1
+  let l_anon_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (32 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    scope dtor (do
+      let l_UsesInlineStorage_2 ← global "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:_ZN4llvm6detail18UniqueFunctionBaseINS_8ExpectedINS_3orc16ThreadSafeModuleEEEJS4_RNS3_29MaterializationResponsibilityEEEC1IN12_GLOBAL__N_121GlobalCtorDtorScraperESB_EET_NS8_8CalledAsIT0_EE::UsesInlineStorage_2" 1 (fun q => do store q .bool (← ((do if (← truthy (← ((do let a ← (pure (Val.int (40 : Int)) : M Val); let b ← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseINS_8ExpectedINS_3orc16ThreadSafeModuleEEEJS4_RNS3_29MaterializationResponsibilityEEE17InlineStorageSizeE" 8)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do let a ← (pure (Val.int (8 : Int)) : M Val); let b ← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseINS_8ExpectedINS_3orc16ThreadSafeModuleEEEJS4_RNS3_29MaterializationResponsibilityEEE18InlineStorageAlignE" 8)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))))) else pure (Val.int 0)) : M Val)))
+      let l_CallableAddr_3 ← «local» 8 "CallableAddr_3"
+      store l_CallableAddr_3 .ptr (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val))
+      scope dtor (do
+        let _ ← ((do let v ← ((do call (Fn.ext "_ZN4llvm15allocate_bufferEmm") [(← (pure (Val.int (40 : Int)) : M Val)), (← (pure (Val.int (8 : Int)) : M Val))]) : M Val); let p ← (pure l_CallableAddr_3 : M Val); store p .ptr v; pure p) : M Val)
+        let _ ← ((do let v ← ((do load (← (pure l_CallableAddr_3 : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+        pure ())
+      let _ ← ((do let q := (← ((do load (← (pure l_CallableAddr_3 : M Val)) .ptr) : M Val)); memcpy q (← (pure l_Callable_0 : M Val)) 40; pure q) : M Val)
+      let _ ← (fullExpr dtor ((do let v ← ((do call Fn.«FunctionExtras.h:llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::UniqueFunctionBase((anonymous namespace)::GlobalCtorDtorScraper, CalledAs<(anonymous namespace)::GlobalCtorDtorScraper>)::(lambda)::operator llvm::Expected<llvm::orc::ThreadSafeModule> (*)(const llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &> *, llvm::orc::ThreadSafeModule &, llvm::orc::MaterializationResponsibility &)() [implicit]» ([(← ((do let t2 ← temp 1 false; pure (); pure t2) : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val))
+      scope dtor (do
+        let _ ← (fullExpr dtor ((do let v ← ((do call Fn.«FunctionExtras.h:llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::UniqueFunctionBase((anonymous namespace)::GlobalCtorDtorScraper, CalledAs<(anonymous namespace)::GlobalCtorDtorScraper>)::(lambda)::operator void (*)(llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &> *, llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &> *)() [implicit]» ([(← ((do let t3 ← temp 1 false; pure (); pure t3) : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val); store p .ptr v; pure p) : M Val))
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::lookupOrInsertIntoBucket(class llvm::orc::JITDylib *&&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:630-641. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::lookupOrInsertIntoBucket(class llvm::orc::JITDylib *&&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let l_Key_0 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let l_TheBucket_1 ← «local» 8 "TheBucket_1"
+      store l_TheBucket_1 .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+      scope dtor (do
+        if (← truthy (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::LookupBucketFor(class llvm::orc::JITDylib *const &, struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::orc::SymbolLookupSet> *&)» ([(← (pure this : M Val))] ++ [(← (pure l_Key_0 : M Val)), (← (pure l_TheBucket_1 : M Val))])) : M Val))) then
+          (do
+            (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm6detail12DenseMapPairIPNS0_3orc8JITDylibENS3_15SymbolLookupSetEEEbEC1IRS8_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairISD_SE_EEEbE4typeELb1EEEOSD_OSE_") ([sret] ++ [(← (pure l_TheBucket_1 : M Val)), (← ((do let t1 ← temp 1 false; store t1 .bool (← (pure (Val.int 0) : M Val)); pure t1) : M Val))]); pure ()))
+            throw (.ret sret)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do let v ← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>, llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>>::findBucketForInsertion(class llvm::orc::JITDylib *const &, struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::orc::SymbolLookupSet> *)» ([(← (pure this : M Val))] ++ [(← (pure l_Key_0 : M Val)), (← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))])) : M Val); let p ← (pure l_TheBucket_1 : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>::getFirst()» ([(← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))] ++ [])) : M Val)); store q .ptr (← ((do load (← (pure l_Key_0 : M Val)) .ptr) : M Val)); pure q) : M Val)
+      let _ ← ((do let q := (← ((do call Fn.«llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::orc::SymbolLookupSet>::getSecond()» ([(← ((do load (← (pure l_TheBucket_1 : M Val)) .ptr) : M Val))] ++ [])) : M Val)); (do memset q 0 24; let _ ← call Fn.«llvm::orc::SymbolLookupSet::SymbolLookupSet()» ([q] ++ []); pure ()); pure q) : M Val)
+      (fullExpr dtor (do let _ ← call (Fn.ext "_ZNSt4pairIPN4llvm6detail12DenseMapPairIPNS0_3orc8JITDylibENS3_15SymbolLookupSetEEEbEC1IRS8_bTnNSt9enable_ifIXaaclsr5_PCCPE22_MoveConstructiblePairIT_T0_EEclsr5_PCCPE30_ImplicitlyMoveConvertiblePairISD_SE_EEEbE4typeELb1EEEOSD_OSE_") ([sret] ++ [(← (pure l_TheBucket_1 : M Val)), (← ((do let t2 ← temp 1 false; store t2 .bool (← (pure (Val.int 1) : M Val)); pure t2) : M Val))]); pure ()))
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
+def «llvm::Expected<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::find_as(const class llvm::orc::JITDylib *const &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:236-240. -/
+def «llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::find_as(const class llvm::orc::JITDylib *const &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let l_Val_0 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        let l_Bucket_1 ← «local» 8 "Bucket_1"
+        store l_Bucket_1 .ptr (← ((do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::doFind(const class llvm::orc::JITDylib *const &)» ([(← (pure this : M Val))] ++ [(← (pure l_Val_0 : M Val))])) : M Val))
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_Bucket_1 : M Val)) .ptr) : M Val))))) : M Val))) then
+          (do
+            (do let _ ← (do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::makeIterator(struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::ExecutorSymbolDef> > *)» ([(← (pure this : M Val)), sret] ++ [(← ((do load (← (pure l_Bucket_1 : M Val)) .ptr) : M Val))])); pure ())
+            throw (.ret sret)
+            pure ())
+        else
+          pure ()
+        pure ())
+      (do let _ ← (do call Fn.«llvm::DenseMapBase<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>, llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>, llvm::DenseMapInfo<llvm::orc::JITDylib *>, llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::end()» ([(← (pure this : M Val)), sret] ++ [])); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::toPointer(pointer)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:677-677. -/
+def «llvm::Expected<llvm::DenseMap<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>>::toPointer(pointer)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Val_0 ← param (arg args 1) .ptr "Val_0"
+    scope dtor (do
+      throw (.ret (← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::makeEnd(pointer, const UsedT *, unsigned int, const DebugEpochBase &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1306-1311. -/
+def «llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::makeEnd(pointer, const UsedT *, unsigned int, const DebugEpochBase &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := Val.null
+  let sret := arg args 0
+  let l_Epoch_3 := arg args 4
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Buckets_0 ← param (arg args 1) .ptr "Buckets_0"
+    let l_Used_1 ← param (arg args 2) .ptr "Used_1"
+    let l_NumBuckets_2 ← param (arg args 3) (.int 4 false) "NumBuckets_2"
+    scope dtor (do
+      let l_R_4 ← «local» 16 "R_4"
+      (do let _ ← (do call Fn.«llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::maybeReverse(iterator_range<pointer>)» ([l_R_4] ++ [(← (do let a1 ← temp 16 false; (do let _ ← (do call Fn.«llvm::make_range(struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::ExecutorSymbolDef> > *, struct llvm::detail::DenseMapPair<class llvm::orc::JITDylib *, class llvm::DenseMap<class llvm::orc::SymbolStringPtr, class llvm::orc::ExecutorSymbolDef> > *)» ([a1] ++ [(← ((do load (← (pure l_Buckets_0 : M Val)) .ptr) : M Val)), (← ((do let a ← ((do load (← (pure l_Buckets_0 : M Val)) .ptr) : M Val); let b ← ((do load (← (pure l_NumBuckets_2 : M Val)) (.int 4 false)) : M Val); (do ptrAdd a ((← b.toInt) * 32))) : M Val))])); pure ()); pure a1))])); pure ())
+      (do let _ ← call Fn.«llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::DenseMapIterator(BucketItTy, BucketItTy, pointer, const UsedT *, const DebugEpochBase &)» ([sret] ++ [(← ((do call Fn.«llvm::iterator_range<llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>> *>::end()» ([(← (pure l_R_4 : M Val))] ++ [])) : M Val)), (← ((do call Fn.«llvm::iterator_range<llvm::detail::DenseMapPair<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>> *>::end()» ([(← (pure l_R_4 : M Val))] ++ [])) : M Val)), (← ((do load (← (pure l_Buckets_0 : M Val)) .ptr) : M Val)), (← ((do load (← (pure l_Used_1 : M Val)) .ptr) : M Val)), (← (pure l_Epoch_3 : M Val))]); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::operator*()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/DenseMap.h:1332-1336. -/
+def «llvm::DenseMapIterator<llvm::orc::JITDylib *, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::operator*()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `(anonymous namespace)::GlobalCtorDtorScraper::operator()(ThreadSafeModule, MaterializationResponsibility &)::(lambda)::operator()(Module &)::(lambda)::operator()(GlobalVariable *, _Bool)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:517-560. -/
+def «LLJIT.cpp:(anonymous namespace)::GlobalCtorDtorScraper::operator()(ThreadSafeModule, MaterializationResponsibility &)::(lambda)::operator()(Module &)::(lambda)::operator()(GlobalVariable *, _Bool)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_GlobalCOrDtors_0 ← param (arg args 2) .ptr "GlobalCOrDtors_0"
+    let l_isCtor_1 ← param (arg args 3) .bool "isCtor_1"
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (← truthy (← ((do load (← (pure l_GlobalCOrDtors_0 : M Val)) .ptr) : M Val))))) : M Val)))))) : M Val))) then pure (Val.int 1) else (do pure (ofBool (← truthy (← ((do call (Fn.ext "_ZNK4llvm11GlobalValue13isDeclarationEv") ([(← ((do let p ← ((do load (← (pure l_GlobalCOrDtors_0 : M Val)) .ptr) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [])) : M Val)))))) : M Val))) then
+          (do
+            (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t1 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t1] ++ [])); pure ()); pushTemp { obj := t1, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t1) : M Val)) (0 : Int)) : M Val))]); pure ()))
+            throw (.ret sret)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_InitOrDeInitFunctionName_2 ← «local» 32 "InitOrDeInitFunctionName_2"
+      (do let _ ← call (Fn.ext "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC1Ev") ([l_InitOrDeInitFunctionName_2] ++ []); pure ())
+      pushCleanup { obj := l_InitOrDeInitFunctionName_2, dtor := some "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED1Ev" }
+      scope dtor (do
+        if (← truthy (← ((do load (← (pure l_isCtor_1 : M Val)) .bool) : M Val))) then
+          (do
+            let _ ← (fullExpr dtor ((do call Fn.«llvm::operator<<(class llvm::raw_string_ostream &&, const class std::basic_string<char> &)» [(← ((do call Fn.«llvm::operator<<(class llvm::raw_string_ostream &&, const class llvm::StringRef &)» [(← ((do let t2 ← temp 56 false; (do (do let _ ← call Fn.«llvm::raw_string_ostream::raw_string_ostream(std::string &)» ([t2] ++ [(← (pure l_InitOrDeInitFunctionName_2 : M Val))]); pure ()); pushTemp { obj := t2, dtor := some "_ZN4llvm18raw_string_ostreamD1Ev" }); pure t2) : M Val)), (← ((do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) (8 : Int)) : M Val))]) : M Val)), (← ((do call (Fn.ext "_ZNK4llvm6Module19getModuleIdentifierB5cxx11Ev") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (8 : Int))) .ptr) : M Val))] ++ [])) : M Val))]) : M Val))
+            pure ())
+        else
+          (do
+            let _ ← (fullExpr dtor ((do call Fn.«llvm::operator<<(class llvm::raw_string_ostream &&, const class std::basic_string<char> &)» [(← ((do call Fn.«llvm::operator<<(class llvm::raw_string_ostream &&, const class llvm::StringRef &)» [(← ((do let t3 ← temp 56 false; (do (do let _ ← call Fn.«llvm::raw_string_ostream::raw_string_ostream(std::string &)» ([t3] ++ [(← (pure l_InitOrDeInitFunctionName_2 : M Val))]); pure ()); pushTemp { obj := t3, dtor := some "_ZN4llvm18raw_string_ostreamD1Ev" }); pure t3) : M Val)), (← ((do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) (24 : Int)) : M Val))]) : M Val)), (← ((do call (Fn.ext "_ZNK4llvm6Module19getModuleIdentifierB5cxx11Ev") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (8 : Int))) .ptr) : M Val))] ++ [])) : M Val))]) : M Val))
+            pure ())
+        pure ())
+      let l_Mangle_3 ← «local» 16 "Mangle_3"
+      (do let _ ← call (Fn.ext "_ZN4llvm3orc17MangleAndInternerC1ERNS0_16ExecutionSessionERKNS_10DataLayoutE") ([l_Mangle_3] ++ [(← ((do call Fn.«LLJIT.cpp:(anonymous namespace)::GenericLLVMIRPlatformSupport::getExecutionSession()» ([(← ((do load (← (do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) (0 : Int))) .ptr) : M Val))] ++ [])) : M Val)), (← ((do call (Fn.ext "_ZNK4llvm6Module13getDataLayoutEv") ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (8 : Int))) .ptr) : M Val))] ++ [])) : M Val))]); pure ())
+      let l_InternedInitOrDeInitName_4 ← «local» 8 "InternedInitOrDeInitName_4"
+      (fullExpr dtor (do let _ ← (do call (Fn.ext "_ZN4llvm3orc17MangleAndInternerclENS_9StringRefE") ([(← (pure l_Mangle_3 : M Val)), l_InternedInitOrDeInitName_4] ++ [(← (do let a4 ← temp 16 false; (do let _ ← call Fn.«llvm::StringRef::StringRef(const std::string &)» ([a4] ++ [(← (pure l_InitOrDeInitFunctionName_2 : M Val))]); pure ()); pure a4))])); pure ()))
+      pushCleanup { obj := l_InternedInitOrDeInitName_4, dtor := some "_ZN4llvm3orc15SymbolStringPtrD1Ev" }
+      scope dtor (do
+        let l_Err_5 ← «local» 8 "Err_5"
+        (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::MaterializationResponsibility::defineMaterializing(SymbolFlagsMap)» ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (16 : Int))) .ptr) : M Val)), l_Err_5] ++ [(← (do let a5 ← temp 24 false; (do (do let _ ← call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::DenseMap(std::initializer_list<typename BaseT::value_type>)» ([a5] ++ [(← (do let a6 ← temp 16 false; (do let arr ← ((do let t7 ← temp 16 false; (do (do let f8 ← ptrAdd t7 0; (do let _ ← call Fn.«llvm::detail::DenseMapPair<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::pair(class llvm::orc::SymbolStringPtr &, enum llvm::JITSymbolFlags::FlagNames &&) [implicit]» ([f8] ++ [(← (pure l_InternedInitOrDeInitName_4 : M Val)), (← ((do let t9 ← temp 1 false; store t9 (.int 1 false) (← (pure (Val.int (32 : Int)) : M Val)); pure t9) : M Val))]); pure ())); pushTemp { obj := t7, dtor := some "_ZN4llvm6detail12DenseMapPairINS_3orc15SymbolStringPtrENS_14JITSymbolFlagsEED1Ev" }); pure t7) : M Val); store a6 .ptr arr; store (← ptrAdd a6 8) (.int 8 false) (.int 1)); pure a6))]); pure ()); pushTemp { obj := a5, dtor := some "_ZN4llvm8DenseMapINS_3orc15SymbolStringPtrENS_14JITSymbolFlagsENS_12DenseMapInfoIS2_vEENS_6detail12DenseMapPairIS2_S3_EEED1Ev" }); pure a5))])); pure ()))
+        pushCleanup { obj := l_Err_5, dtor := some "_ZN4llvm5ErrorD1Ev" }
+        if (← truthy (← ((do call Fn.«llvm::Error::operator bool()» ([(← (pure l_Err_5 : M Val))] ++ [])) : M Val))) then
+          (do
+            (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← (pure l_Err_5 : M Val))]); pure ())
+            throw (.ret sret)
+            pure ())
+        else
+          pure ()
+        pure ())
+      let l_InitOrDeInitFunc_6 ← «local» 8 "InitOrDeInitFunc_6"
+      store l_InitOrDeInitFunc_6 .ptr (← (fullExpr dtor ((do call (Fn.ext "_ZN4llvm8Function6CreateEPNS_12FunctionTypeENS_11GlobalValue12LinkageTypesERKNS_5TwineEPNS_6ModuleE") [(← ((do call (Fn.ext "_ZN4llvm12FunctionType3getEPNS_4TypeENS_8ArrayRefIS2_EEb") [(← ((do call (Fn.ext "_ZN4llvm4Type9getVoidTyERNS_11LLVMContextE") [(← ((do load (← (do ptrAdd (← (pure this : M Val)) (24 : Int))) .ptr) : M Val))]) : M Val)), (← (do let a10 ← temp 16 false; (do memset a10 0 16; let _ ← call Fn.«llvm::ArrayRef<llvm::Type *>::ArrayRef()» ([a10] ++ []); pure ()); pure a10)), (← (pure (Val.int 0) : M Val))]) : M Val)), (← (pure (Val.int (0 : Int)) : M Val)), (← ((do let t11 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const std::string &)» ([t11] ++ [(← (pure l_InitOrDeInitFunctionName_2 : M Val))]); pure ()); pure t11) : M Val)), (← ((do load (← (do ptrAdd (← (pure this : M Val)) (8 : Int))) .ptr) : M Val))]) : M Val)))
+      let _ ← ((do call (Fn.ext "_ZN4llvm11GlobalValue13setVisibilityENS0_15VisibilityTypesE") ([(← ((do let p ← ((do load (← (pure l_InitOrDeInitFunc_6 : M Val)) .ptr) : M Val); if (← truthy p) then ptrAdd p (0 : Int) else pure p) : M Val))] ++ [(← (pure (Val.int (1 : Int)) : M Val))])) : M Val)
+      let l_InitsOrDeInits_7 ← «local» 24 "InitsOrDeInits_7"
+      (do let _ ← call (Fn.ext "_ZNSt6vectorISt4pairIPN4llvm8FunctionEjESaIS4_EEC1Ev") ([l_InitsOrDeInits_7] ++ []); pure ())
+      pushCleanup { obj := l_InitsOrDeInits_7, dtor := some "_ZNSt6vectorISt4pairIPN4llvm8FunctionEjESaIS4_EED1Ev" }
+      let l_COrDtors_8 ← «local» 32 "COrDtors_8"
+      (do if (← truthy (← ((do load (← (pure l_isCtor_1 : M Val)) .bool) : M Val))) then (do let _ ← (do call (Fn.ext "_ZN4llvm3orc15getConstructorsERKNS_6ModuleE") ([l_COrDtors_8] ++ [(← ((do load (← (do ptrAdd (← (pure this : M Val)) (8 : Int))) .ptr) : M Val))])); pure ()) else (do let _ ← (do call (Fn.ext "_ZN4llvm3orc14getDestructorsERKNS_6ModuleE") ([l_COrDtors_8] ++ [(← ((do load (← (do ptrAdd (← (pure this : M Val)) (8 : Int))) .ptr) : M Val))])); pure ()))
+      scope dtor (do
+        let l___range3_9 ← (pure l_COrDtors_8 : M Val)
+        let l___begin3_10 ← «local» 16 "__begin3_10"
+        (do let _ ← (do call Fn.«llvm::iterator_range<llvm::orc::CtorDtorIterator>::begin()» ([(← (pure l___range3_9 : M Val)), l___begin3_10] ++ [])); pure ())
+        let l___end3_11 ← «local» 16 "__end3_11"
+        (do let _ ← (do call Fn.«llvm::iterator_range<llvm::orc::CtorDtorIterator>::end()» ([(← (pure l___range3_9 : M Val)), l___end3_11] ++ [])); pure ())
+        loop fuel (do truthy (← ((do call (Fn.ext "_ZNK4llvm3orc16CtorDtorIteratorneERKS1_") ([(← (pure l___begin3_10 : M Val))] ++ [(← (pure l___end3_11 : M Val))])) : M Val)))
+          (do
+            scope dtor (do
+              let l_E_12 ← «local» 24 "E_12"
+              (do let _ ← (do call (Fn.ext "_ZNK4llvm3orc16CtorDtorIteratordeEv") ([(← (pure l___begin3_10 : M Val)), l_E_12] ++ [])); pure ())
+              let _ ← (fullExpr dtor ((do call (Fn.ext "_ZNSt6vectorISt4pairIPN4llvm8FunctionEjESaIS4_EE9push_backEOS4_") ([(← (pure l_InitsOrDeInits_7 : M Val))] ++ [(← ((do let t12 ← temp 16 false; (do let _ ← (do call (Fn.ext "_ZSt9make_pairIRPN4llvm8FunctionERjESt4pairINSt25__strip_reference_wrapperINSt5decayIT_E4typeEE6__typeENS6_INS7_IT0_E4typeEE6__typeEEOS8_OSD_") ([t12] ++ [(← ((do ptrAdd (← (pure l_E_12 : M Val)) (8 : Int)) : M Val)), (← ((do ptrAdd (← (pure l_E_12 : M Val)) (0 : Int)) : M Val))])); pure ()); pure t12) : M Val))])) : M Val))
+              pure ())
+            pure ())
+          (do let _ ← ((do call (Fn.ext "_ZN4llvm3orc16CtorDtorIteratorppEv") ([(← (pure l___begin3_10 : M Val))] ++ [])) : M Val); pure ()) (doFirst := false)
+        pure ())
+      let _ ← ((do call Fn.«llvm::stable_sort(class std::vector<struct std::pair<class llvm::Function *, unsigned int> > &, struct llvm::less_second)» [(← (pure l_InitsOrDeInits_7 : M Val)), (← (do let a13 ← temp 1 false; memset a13 0 1; pure a13))]) : M Val)
+      let l_InitOrDeInitFuncEntryBlock_13 ← «local» 8 "InitOrDeInitFuncEntryBlock_13"
+      store l_InitOrDeInitFuncEntryBlock_13 .ptr (← (fullExpr dtor ((do call (Fn.ext "_ZN4llvm10BasicBlock6CreateERNS_11LLVMContextERKNS_5TwineEPNS_8FunctionEPS0_") [(← ((do load (← (do ptrAdd (← (pure this : M Val)) (24 : Int))) .ptr) : M Val)), (← ((do let t14 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t14] ++ [(← (strLit "entry"))]); pure ()); pure t14) : M Val)), (← ((do load (← (pure l_InitOrDeInitFunc_6 : M Val)) .ptr) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))]) : M Val)))
+      let l_IB_14 ← «local» 104 "IB_14"
+      (do let _ ← call (Fn.ext "_ZN4llvm9IRBuilderINS_14ConstantFolderENS_24IRBuilderDefaultInserterEEC1EPNS_10BasicBlockEPNS_6MDNodeENS_8ArrayRefINS_17OperandBundleDefTIPNS_5ValueEEEEE") ([l_IB_14] ++ [(← ((do load (← (pure l_InitOrDeInitFuncEntryBlock_13 : M Val)) .ptr) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← (do let a15 ← temp 16 false; (do memset a15 0 16; let _ ← call Fn.«llvm::ArrayRef<llvm::OperandBundleDefT<llvm::Value *>>::ArrayRef()» ([a15] ++ []); pure ()); pure a15))]); pure ())
+      pushCleanup { obj := l_IB_14, dtor := some "_ZN4llvm9IRBuilderINS_14ConstantFolderENS_24IRBuilderDefaultInserterEED1Ev" }
+      scope dtor (do
+        let l___range3_15 ← (pure l_InitsOrDeInits_7 : M Val)
+        let l___begin3_16 ← «local» 8 "__begin3_16"
+        (do let _ ← (do call (Fn.ext "_ZNSt6vectorISt4pairIPN4llvm8FunctionEjESaIS4_EE5beginEv") ([(← (pure l___range3_15 : M Val)), l___begin3_16] ++ [])); pure ())
+        let l___end3_17 ← «local» 8 "__end3_17"
+        (do let _ ← (do call (Fn.ext "_ZNSt6vectorISt4pairIPN4llvm8FunctionEjESaIS4_EE3endEv") ([(← (pure l___range3_15 : M Val)), l___end3_17] ++ [])); pure ())
+        loop fuel (do truthy (← ((do call (Fn.ext "_ZN9__gnu_cxxneIPSt4pairIPN4llvm8FunctionEjESt6vectorIS5_SaIS5_EEEEbRKNS_17__normal_iteratorIT_T0_EESF_") [(← (pure l___begin3_16 : M Val)), (← (pure l___end3_17 : M Val))]) : M Val)))
+          (do
+            scope dtor (do
+              let l_KV_18 ← ((do call (Fn.ext "_ZNK9__gnu_cxx17__normal_iteratorIPSt4pairIPN4llvm8FunctionEjESt6vectorIS5_SaIS5_EEEdeEv") ([(← (pure l___begin3_16 : M Val))] ++ [])) : M Val)
+              let _ ← (fullExpr dtor ((do call (Fn.ext "_ZN4llvm13IRBuilderBase10CreateCallENS_14FunctionCalleeENS_8ArrayRefIPNS_5ValueEEERKNS_5TwineEPNS_6MDNodeE") ([(← ((do ptrAdd (← (pure l_IB_14 : M Val)) (0 : Int)) : M Val))] ++ [(← (do let a16 ← temp 16 false; (do let _ ← call (Fn.ext "_ZN4llvm14FunctionCalleeC1INS_8FunctionEMS2_KFPNS_12FunctionTypeEvEEEPT_") ([a16] ++ [(← ((do load (← ((do ptrAdd (← (pure l_KV_18 : M Val)) (0 : Int)) : M Val)) .ptr) : M Val))]); pure ()); pure a16)), (← (do let a17 ← temp 16 false; (do memset a17 0 16; let _ ← call Fn.«llvm::ArrayRef<llvm::Value *>::ArrayRef()» ([a17] ++ []); pure ()); pure a17)), (← ((do let t18 ← temp 40 false; (do let _ ← call Fn.«llvm::Twine::Twine(const char *)» ([t18] ++ [(← (strLit ""))]); pure ()); pure t18) : M Val)), (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))])) : M Val))
+              pure ())
+            pure ())
+          (do let _ ← ((do call (Fn.ext "_ZN9__gnu_cxx17__normal_iteratorIPSt4pairIPN4llvm8FunctionEjESt6vectorIS5_SaIS5_EEEppEv") ([(← (pure l___begin3_16 : M Val))] ++ [])) : M Val); pure ()) (doFirst := false)
+        pure ())
+      let _ ← ((do call (Fn.ext "_ZN4llvm13IRBuilderBase13CreateRetVoidEv") ([(← ((do ptrAdd (← (pure l_IB_14 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)
+      scope dtor (do
+        if (← truthy (← ((do load (← (pure l_isCtor_1 : M Val)) .bool) : M Val))) then
+          (do
+            let _ ← (fullExpr dtor ((do call Fn.«LLJIT.cpp:(anonymous namespace)::GenericLLVMIRPlatformSupport::registerInitFunc(JITDylib &, SymbolStringPtr)» ([(← ((do load (← (do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) (0 : Int))) .ptr) : M Val))] ++ [(← ((do call Fn.«llvm::orc::MaterializationResponsibility::getTargetJITDylib()» ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (16 : Int))) .ptr) : M Val))] ++ [])) : M Val)), (← (do let a19 ← temp 8 false; (do (do let _ ← call Fn.«llvm::orc::SymbolStringPtr::SymbolStringPtr(const SymbolStringPtr &)» ([a19] ++ [(← (pure l_InternedInitOrDeInitName_4 : M Val))]); pure ()); pushTemp { obj := a19, dtor := some "_ZN4llvm3orc15SymbolStringPtrD1Ev" }); pure a19))])) : M Val))
+            pure ())
+        else
+          (do
+            let _ ← (fullExpr dtor ((do call Fn.«LLJIT.cpp:(anonymous namespace)::GenericLLVMIRPlatformSupport::registerDeInitFunc(JITDylib &, SymbolStringPtr)» ([(← ((do load (← (do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) (0 : Int))) .ptr) : M Val))] ++ [(← ((do call Fn.«llvm::orc::MaterializationResponsibility::getTargetJITDylib()» ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (16 : Int))) .ptr) : M Val))] ++ [])) : M Val)), (← (do let a20 ← temp 8 false; (do (do let _ ← call Fn.«llvm::orc::SymbolStringPtr::SymbolStringPtr(const SymbolStringPtr &)» ([a20] ++ [(← (pure l_InternedInitOrDeInitName_4 : M Val))]); pure ()); pushTemp { obj := a20, dtor := some "_ZN4llvm3orc15SymbolStringPtrD1Ev" }); pure a20))])) : M Val))
+            pure ())
+        pure ())
+      let _ ← ((do call (Fn.ext "_ZN4llvm14GlobalVariable15eraseFromParentEv") ([(← ((do load (← (pure l_GlobalCOrDtors_0 : M Val)) .ptr) : M Val))] ++ [])) : M Val)
+      (fullExpr dtor (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t21 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t21] ++ [])); pure ()); pushTemp { obj := t21, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t21) : M Val)) (0 : Int)) : M Val))]); pure ()))
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::orc::ThreadSafeModule>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
+def «llvm::Expected<llvm::orc::ThreadSafeModule>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::orc::ThreadSafeModule>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
+def «llvm::Expected<llvm::orc::ThreadSafeModule>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::UniqueFunctionBase(UniqueFunctionBase<class llvm::Expected<class llvm::orc::ThreadSafeModule>, class llvm::orc::ThreadSafeModule, class llvm::orc::MaterializationResponsibility &> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:202-216. -/
+def «llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::orc::ThreadSafeModule>, llvm::orc::ThreadSafeModule, llvm::orc::MaterializationResponsibility &>::UniqueFunctionBase(UniqueFunctionBase<class llvm::Expected<class llvm::orc::ThreadSafeModule>, class llvm::orc::ThreadSafeModule, class llvm::orc::MaterializationResponsibility &> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_RHS_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (32 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    scope dtor (do
+      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (24 : Int)) : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (32 : Int)) : M Val)) .ptr) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
+          (do
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← (pure this : M Val)), (← (pure l_RHS_0 : M Val))]) : M Val)
+            pure ())
+        else
+          (do
+            let _ ← ((do call (Fn.ext "memcpy") [(← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)), (← ((do ptrAdd (← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)), (← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseINS_8ExpectedINS_3orc16ThreadSafeModuleEEEJS4_RNS3_29MaterializationResponsibilityEEE17InlineStorageSizeE" 8)) (.int 8 false)) : M Val))]) : M Val)
+            pure ())
+        pure ())
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      let _ ← ((do let v ← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val); let p ← ((do ptrAdd (← (pure l_RHS_0 : M Val)) (32 : Int)) : M Val); store p .ptr v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::orc::JITTargetMachineBuilder>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
+def «llvm::Expected<llvm::orc::JITTargetMachineBuilder>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
+def «llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
+def «llvm::Expected<llvm::orc::JITTargetMachineBuilder>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::DataLayout>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
+def «llvm::Expected<llvm::DataLayout>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::SelfExecutorProcessControl>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::orc::ObjectLayer>>::Expected(class std::unique_ptr<class llvm::orc::ObjectLinkingLayer> &&, std::enable_if_t<std::is_convertible_v<class std::unique_ptr<class llvm::orc::ObjectLinkingLayer, struct std::default_delete<class llvm::orc::ObjectLinkingLayer> >, class std::unique_ptr<class llvm::orc::ObjectLayer, struct std::default_delete<class llvm::orc::ObjectLayer> > > > *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:526-536. -/
+def «llvm::Expected<std::unique_ptr<llvm::orc::ObjectLayer>>::Expected(class std::unique_ptr<class llvm::orc::ObjectLinkingLayer> &&, std::enable_if_t<std::is_convertible_v<class std::unique_ptr<class llvm::orc::ObjectLinkingLayer, struct std::default_delete<class llvm::orc::ObjectLinkingLayer> >, class std::unique_ptr<class llvm::orc::ObjectLayer, struct std::default_delete<class llvm::orc::ObjectLayer> > > > *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Val_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_anon_1 ← param (arg args 2) .ptr "anon_1"
+    storeBits (← ptrAdd this (8 : Int)) 0 1 (← (pure (Val.int 0) : M Val))
+    scope dtor (do
+      let _ ← ((do let q := (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::orc::ObjectLayer>>::getStorage()» ([(← (pure this : M Val))] ++ [])) : M Val)); (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc11ObjectLayerESt14default_deleteIS2_EEC1INS1_18ObjectLinkingLayerES3_IS7_EvEEOS_IT_T0_E") ([q] ++ [(← (pure l_Val_0 : M Val))]); pure ()); pure q) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::operator=(UniqueFunctionBase<class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> >, class llvm::orc::LLJIT &> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:218-228. -/
+def «llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::operator=(UniqueFunctionBase<class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> >, class llvm::orc::LLJIT &> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_RHS_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do let a ← (pure this : M Val); let b ← (pure l_RHS_0 : M Val); (pure (ofBool ((← valEq a b))))) : M Val))) then
+          (do
+            throw (.ret (← (pure this : M Val)))
+            pure ())
+        else
+          pure ()
+        pure ())
+      let _ ← ((do call Fn.«llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::~UniqueFunctionBase()» ([(← (pure this : M Val))] ++ [])) : M Val)
+      let _ ← ((do let q := (← (pure this : M Val)); (do let _ ← call Fn.«llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::UniqueFunctionBase(UniqueFunctionBase<class llvm::Expected<class llvm::IntrusiveRefCntPtr<class llvm::orc::JITDylib> >, class llvm::orc::LLJIT &> &&)» ([q] ++ [(← (pure l_RHS_0 : M Val))]); pure ()); pure q) : M Val)
       throw (.ret (← (pure this : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::UniqueFunctionBase(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35), CalledAs<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35)>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:142-195. -/
+def «FunctionExtras.h:llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::UniqueFunctionBase(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35), CalledAs<class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35)>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Callable_0 := arg args 1
+  let l_anon_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (32 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    scope dtor (do
+      let l_UsesInlineStorage_2 ← global "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:_ZN4llvm6detail18UniqueFunctionBaseINS_8ExpectedINS_18IntrusiveRefCntPtrINS_3orc8JITDylibEEEEEJRNS4_5LLJITEEEC1IZNS4_17LLJITBuilderState22prepareForConstructionEvE3$_1SD_EET_NSA_8CalledAsIT0_EE::UsesInlineStorage_2" 1 (fun q => do store q .bool (← ((do if (← truthy (← ((do let a ← (pure (Val.int (1 : Int)) : M Val); let b ← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseINS_8ExpectedINS_18IntrusiveRefCntPtrINS_3orc8JITDylibEEEEEJRNS4_5LLJITEEE17InlineStorageSizeE" 8)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do let a ← (pure (Val.int (1 : Int)) : M Val); let b ← ((do load (← (global "_ZN4llvm6detail18UniqueFunctionBaseINS_8ExpectedINS_18IntrusiveRefCntPtrINS_3orc8JITDylibEEEEEJRNS4_5LLJITEEE18InlineStorageAlignE" 8)) (.int 8 false)) : M Val); (do pure (ofBool ((← a.toInt) <= (← b.toInt))))) : M Val))))) else pure (Val.int 0)) : M Val)))
+      let l_CallableAddr_3 ← «local» 8 "CallableAddr_3"
+      store l_CallableAddr_3 .ptr (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val))
+      pure ()
+      let _ ← ((do let q := (← ((do load (← (pure l_CallableAddr_3 : M Val)) .ptr) : M Val)); pure (); pure q) : M Val)
+      let _ ← (fullExpr dtor ((do let v ← ((do call Fn.«FunctionExtras.h:llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::UniqueFunctionBase((lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35), CalledAs<(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35)>)::(lambda)::operator llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>> (*)(const llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &> *, llvm::orc::LLJIT &)() [implicit]» ([(← ((do let t2 ← temp 1 false; pure (); pure t2) : M Val))] ++ [])) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (24 : Int)) : M Val); store p .ptr v; pure p) : M Val))
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::LLJITBuilderState::prepareForConstruction()::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35) &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843-843. -/
+def «LLJIT.cpp:llvm::orc::LLJITBuilderState::prepareForConstruction()::(lambda)::(lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35)(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/LLJIT.cpp:843:35) &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::~UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:197-200. -/
+def «llvm::detail::UniqueFunctionBase<llvm::Expected<llvm::IntrusiveRefCntPtr<llvm::orc::JITDylib>>, llvm::orc::LLJIT &>::~UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val))))) : M Val))) then
+          (do
+            let _ ← ((do callPtr call (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (32 : Int)) : M Val)) .ptr) : M Val)) [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← (pure this : M Val))]) : M Val)
+            pure ())
+        else
+          pure ()
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::orc::JITDylib &>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
+def «llvm::Expected<llvm::orc::JITDylib &>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::orc::JITDylib &>::toPointer(wrap *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:681-681. -/
+def «llvm::Expected<llvm::orc::JITDylib &>::toPointer(wrap *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Val_0 ← param (arg args 1) .ptr "Val_0"
+    scope dtor (do
+      throw (.ret (← ((do call (Fn.ext "_ZNKSt17reference_wrapperIN4llvm3orc8JITDylibEE3getEv") ([(← ((do load (← (pure l_Val_0 : M Val)) .ptr) : M Val))] ++ [])) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<llvm::orc::JITDylib &>::moveConstruct(Expected<class llvm::orc::JITDylib &> &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:654-665. -/
+def «llvm::Expected<llvm::orc::JITDylib &>::moveConstruct(Expected<class llvm::orc::JITDylib &> &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Other_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let v ← ((do load (← ((do ptrAdd (← (pure l_Other_0 : M Val)) (8 : Int)) : M Val)) .bool) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .bool v; pure p) : M Val)
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then
+          (do
+            let _ ← ((do let q := (← ((do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::getStorage()» ([(← (pure this : M Val))] ++ [])) : M Val)); memcpy q (← ((do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::getStorage()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val)) 8; pure q) : M Val)
+            pure ())
+        else
+          (do
+            let _ ← ((do let q := (← ((do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::getErrorStorage()» ([(← (pure this : M Val))] ++ [])) : M Val)); (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EEC1EOS4_") ([q] ++ [(← ((do call Fn.«llvm::Expected<llvm::orc::JITDylib &>::getErrorStorage()» ([(← (pure l_Other_0 : M Val))] ++ [])) : M Val))]); pure ()); pure q) : M Val)
+            pure ())
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<bool, const llvm::orc::SymbolStringPtr &>::UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:230-230. -/
+def «llvm::detail::UniqueFunctionBase<bool, const llvm::orc::SymbolStringPtr &>::UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (32 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::JITDylib &, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::UniqueFunctionBase()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ADT/FunctionExtras.h:230-230. -/
+def «llvm::detail::UniqueFunctionBase<llvm::Error, llvm::orc::JITDylib &, llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::orc::ExecutorSymbolDef>>::UniqueFunctionBase()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    pure ()
+    store (← ptrAdd this (24 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    store (← ptrAdd this (32 : Int)) .ptr (← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))
+    scope dtor (do
+      pure ()
       pure ())
     pure ())
 

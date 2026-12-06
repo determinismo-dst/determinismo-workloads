@@ -6,133 +6,133 @@ namespace GenJIT
 open Cpp
 
 /-- `llvm::orc::AllocGroup::BitsForProt`. -/
-def gl_7 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_5 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc10AllocGroup11BitsForProtE" 4 (fun q => do store q (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (3 : Int)) : M Val)).toInt)))) : M Val)))
 
 /-- `llvm::orc::LookupTask::ID`. -/
-def gl_8 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_6 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc10LookupTask2IDE" 1 (fun q => do store q (.int 1 true) (← ((do pure (Val.int (wrap 1 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
 
 /-- `llvm::orc::ObjectLayer::ID`. -/
-def gl_9 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_7 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc11ObjectLayer2IDE" 1
 
 /-- `llvm::orc::JITDylibDefunct::ID`. -/
-def gl_10 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_8 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc15JITDylibDefunct2IDE" 1 (fun q => do store q (.int 1 true) (← ((do pure (Val.int (wrap 1 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
 
 /-- `llvm::orc::SymbolsNotFound::ID`. -/
-def gl_11 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_9 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc15SymbolsNotFound2IDE" 1 (fun q => do store q (.int 1 true) (← ((do pure (Val.int (wrap 1 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
 
 /-- `llvm::orc::ObjectLinkingLayer::ID`. -/
-def gl_12 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_10 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc18ObjectLinkingLayer2IDE" 1
 
 /-- `llvm::orc::DuplicateDefinition::ID`. -/
-def gl_13 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_11 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc19DuplicateDefinition2IDE" 1
 
 /-- `llvm::orc::FailedToMaterialize::ID`. -/
-def gl_14 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_12 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc19FailedToMaterialize2IDE" 1 (fun q => do store q (.int 1 true) (← ((do pure (Val.int (wrap 1 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
 
 /-- `llvm::orc::MaterializationTask::ID`. -/
-def gl_15 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_13 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc19MaterializationTask2IDE" 1 (fun q => do store q (.int 1 true) (← ((do pure (Val.int (wrap 1 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
 
 /-- `llvm::orc::SymbolStringPtrBase::InvalidPtrMask`. -/
-def gl_16 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_14 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc19SymbolStringPtrBase14InvalidPtrMaskE" 8 (fun q => do store q (.int 8 false) (← ((do let a ← ((do let a ← ((do call (Fn.ext "_ZNSt14numeric_limitsImE3maxEv") []) : M Val); let b ← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (3 : Int)) : M Val)).toInt)))) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) - (← b.toInt)))))) : M Val); let b ← ((do load (← (global "_ZN4llvm21PointerLikeTypeTraitsIPNS_14StringMapEntryISt6atomicImEEEE19NumLowBitsAvailableE" 4)) (.int 4 true)) : M Val); (do pure (Val.int (wrap 8 false ((← a.toInt) * 2 ^ (← b.toInt).toNat))))) : M Val)))
 
 /-- `llvm::orc::ObjectTransformLayer::ID`. -/
-def gl_17 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_15 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc20ObjectTransformLayer2IDE" 1
 
 /-- `llvm::orc::ResourceTrackerDefunct::ID`. -/
-def gl_18 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_16 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc22ResourceTrackerDefunct2IDE" 1 (fun q => do store q (.int 1 true) (← ((do pure (Val.int (wrap 1 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
 
 /-- `llvm::orc::MissingSymbolDefinitions::ID`. -/
-def gl_19 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_17 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc24MissingSymbolDefinitions2IDE" 1 (fun q => do store q (.int 1 true) (← ((do pure (Val.int (wrap 1 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
 
 /-- `llvm::orc::NoDependenciesToRegister`. -/
-def gl_20 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_18 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc24NoDependenciesToRegisterE" 32 (fun q => do (fullExpr dtor (do (do let _ ← call (Fn.ext "_ZNSt8functionIFvRKN4llvm8DenseMapIPNS0_3orc8JITDylibENS0_8DenseSetINS2_15SymbolStringPtrENS0_12DenseMapInfoIS6_vEEEENS7_IS4_vEENS0_6detail12DenseMapPairIS4_S9_EEEEEEC1Ev") ([q] ++ []); pure ()); pushTemp { obj := q, dtor := some "_ZNSt8functionIFvRKN4llvm8DenseMapIPNS0_3orc8JITDylibENS0_8DenseSetINS2_15SymbolStringPtrENS0_12DenseMapInfoIS6_vEEEENS7_IS4_vEENS0_6detail12DenseMapPairIS4_S9_EEEEEED1Ev" })))
 
 /-- `llvm::orc::SymbolsCouldNotBeRemoved::ID`. -/
-def gl_21 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_19 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc24SymbolsCouldNotBeRemoved2IDE" 1 (fun q => do store q (.int 1 true) (← ((do pure (Val.int (wrap 1 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
 
 /-- `llvm::orc::UnexpectedSymbolDefinitions::ID`. -/
-def gl_22 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_20 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc27UnexpectedSymbolDefinitions2IDE" 1 (fun q => do store q (.int 1 true) (← ((do pure (Val.int (wrap 1 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
 
 /-- `llvm::orc::UnsatisfiedSymbolDependencies::ID`. -/
-def gl_23 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_21 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc29UnsatisfiedSymbolDependencies2IDE" 1 (fun q => do store q (.int 1 true) (← ((do pure (Val.int (wrap 1 true (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
 
 /-- `llvm::orc::rt::orc_rt_MachOUnwindInfoRegistrarSPSSymbols`. -/
-def gl_24 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_22 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel
   global "_ZN4llvm3orc2rt41orc_rt_MachOUnwindInfoRegistrarSPSSymbolsE" 32
 
 /-- `llvm::orc::Task::ID`. -/
-def gl_25 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
+def gl_23 (call : Fn → List Val → M Val) (fuel : Nat) : M Val := do
   let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
   let this := Val.null
   let _ := this_unused this this dtor fuel

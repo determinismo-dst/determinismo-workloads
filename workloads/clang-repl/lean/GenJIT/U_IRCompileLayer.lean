@@ -8,6 +8,53 @@ set_option maxHeartbeats 4000000
 namespace GenJIT
 open Cpp
 
+/-- `llvm::orc::MaterializationUnit::Interface::Interface(Interface &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/MaterializationUnit.h:40-40. -/
+def «llvm::orc::MaterializationUnit::Interface::Interface(Interface &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call Fn.«llvm::DenseMap<llvm::orc::SymbolStringPtr, llvm::JITSymbolFlags>::DenseMap(DenseMap<class llvm::orc::SymbolStringPtr, class llvm::JITSymbolFlags> &&)» ([m1] ++ [(← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val))]); pure ())
+    let m2 ← ptrAdd this (24 : Int)
+    (do let _ ← call Fn.«llvm::orc::SymbolStringPtr::SymbolStringPtr(SymbolStringPtr &&)» ([m2] ++ [(← ((do ptrAdd (← (pure l_anon_0 : M Val)) (24 : Int)) : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeContext::State::State(std::unique_ptr<LLVMContext>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:32-32. -/
+def «llvm::orc::ThreadSafeContext::State::State(std::unique_ptr<LLVMContext>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Ctx_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm11LLVMContextESt14default_deleteIS1_EEC1EOS4_") ([m1] ++ [(← (pure l_Ctx_0 : M Val))]); pure ())
+    let m2 ← ptrAdd this (8 : Int)
+    (do let _ ← call (Fn.ext "_ZNSt15recursive_mutexC1Ev") ([m2] ++ []); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeContext::State::~State()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:31-31. -/
+def «llvm::orc::ThreadSafeContext::State::~State() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm11LLVMContextESt14default_deleteIS1_EED1Ev") [(← ptrAdd this (0 : Int))]
+    pure ())
+
 /-- `llvm::orc::ThreadSafeContext::ThreadSafeContext()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:40-40. -/
 def «llvm::orc::ThreadSafeContext::ThreadSafeContext()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
@@ -19,6 +66,81 @@ def «llvm::orc::ThreadSafeContext::ThreadSafeContext()» (call : Fn → List Va
     (do let _ ← call (Fn.ext "_ZNSt10shared_ptrIN4llvm3orc17ThreadSafeContext5StateEEC1Ev") ([m1] ++ []); pure ())
     scope dtor (do
       pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeContext::ThreadSafeContext(std::unique_ptr<LLVMContext>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:43-47. -/
+def «llvm::orc::ThreadSafeContext::ThreadSafeContext(std::unique_ptr<LLVMContext>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_NewCtx_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (fullExpr dtor (do (do let _ ← (do call (Fn.ext "_ZSt11make_sharedIN4llvm3orc17ThreadSafeContext5StateEJSt10unique_ptrINS0_11LLVMContextESt14default_deleteIS5_EEEESt10shared_ptrINSt9enable_ifIXntsr8is_arrayIT_EE5valueESB_E4typeEEDpOT0_") ([m1] ++ [(← (pure l_NewCtx_0 : M Val))])); pure ()); pushTemp { obj := m1, dtor := some "_ZNSt10shared_ptrIN4llvm3orc17ThreadSafeContext5StateEED1Ev" }))
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeContext::withContextDo(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:85:25) &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:49-55. -/
+def «llvm::orc::ThreadSafeContext::withContextDo(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:85:25) &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_F_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        let l_TmpS_1 ← «local» 16 "TmpS_1"
+        (do let _ ← call (Fn.ext "_ZNSt10shared_ptrIN4llvm3orc17ThreadSafeContext5StateEEC1ERKS4_") ([l_TmpS_1] ++ [(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))]); pure ())
+        pushCleanup { obj := l_TmpS_1, dtor := some "_ZNSt10shared_ptrIN4llvm3orc17ThreadSafeContext5StateEED1Ev" }
+        if (← truthy (← ((do call (Fn.ext "_ZNKSt12__shared_ptrIN4llvm3orc17ThreadSafeContext5StateELN9__gnu_cxx12_Lock_policyE2EEcvbEv") ([(← ((do ptrAdd (← (pure l_TmpS_1 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))) then
+          (do
+            scope dtor (do
+              let l_Lock_2 ← «local» 8 "Lock_2"
+              (do let _ ← call (Fn.ext "_ZNSt10lock_guardISt15recursive_mutexEC1ERS0_") ([l_Lock_2] ++ [(← ((do ptrAdd (← ((do call (Fn.ext "_ZNKSt19__shared_ptr_accessIN4llvm3orc17ThreadSafeContext5StateELN9__gnu_cxx12_Lock_policyE2ELb0ELb0EEptEv") ([(← ((do ptrAdd (← (pure l_TmpS_1 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)) (8 : Int)) : M Val))]); pure ())
+              pushCleanup { obj := l_Lock_2, dtor := some "_ZNSt10lock_guardISt15recursive_mutexED1Ev" }
+              throw (.ret (← ((do call Fn.«llvm::orc::ThreadSafeModule::operator=(ThreadSafeModule &&)::(lambda)::operator()(LLVMContext *)» ([(← (pure l_F_0 : M Val))] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm11LLVMContextESt14default_deleteIS1_EE3getEv") ([(← ((do ptrAdd (← ((do call (Fn.ext "_ZNKSt19__shared_ptr_accessIN4llvm3orc17ThreadSafeContext5StateELN9__gnu_cxx12_Lock_policyE2ELb0ELb0EEptEv") ([(← ((do ptrAdd (← (pure l_TmpS_1 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))])) : M Val)))
+              pure ())
+            pure ())
+        else
+          (do
+            throw (.ret (← ((do call Fn.«llvm::orc::ThreadSafeModule::operator=(ThreadSafeModule &&)::(lambda)::operator()(LLVMContext *)» ([(← (pure l_F_0 : M Val))] ++ [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))])) : M Val)))
+            pure ())
+        pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeContext::withContextDo(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:104:25) &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:49-55. -/
+def «llvm::orc::ThreadSafeContext::withContextDo(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:104:25) &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_F_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      scope dtor (do
+        let l_TmpS_1 ← «local» 16 "TmpS_1"
+        (do let _ ← call (Fn.ext "_ZNSt10shared_ptrIN4llvm3orc17ThreadSafeContext5StateEEC1ERKS4_") ([l_TmpS_1] ++ [(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))]); pure ())
+        pushCleanup { obj := l_TmpS_1, dtor := some "_ZNSt10shared_ptrIN4llvm3orc17ThreadSafeContext5StateEED1Ev" }
+        if (← truthy (← ((do call (Fn.ext "_ZNKSt12__shared_ptrIN4llvm3orc17ThreadSafeContext5StateELN9__gnu_cxx12_Lock_policyE2EEcvbEv") ([(← ((do ptrAdd (← (pure l_TmpS_1 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))) then
+          (do
+            scope dtor (do
+              let l_Lock_2 ← «local» 8 "Lock_2"
+              (do let _ ← call (Fn.ext "_ZNSt10lock_guardISt15recursive_mutexEC1ERS0_") ([l_Lock_2] ++ [(← ((do ptrAdd (← ((do call (Fn.ext "_ZNKSt19__shared_ptr_accessIN4llvm3orc17ThreadSafeContext5StateELN9__gnu_cxx12_Lock_policyE2ELb0ELb0EEptEv") ([(← ((do ptrAdd (← (pure l_TmpS_1 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)) (8 : Int)) : M Val))]); pure ())
+              pushCleanup { obj := l_Lock_2, dtor := some "_ZNSt10lock_guardISt15recursive_mutexED1Ev" }
+              throw (.ret (← ((do call Fn.«llvm::orc::ThreadSafeModule::~ThreadSafeModule()::(lambda)::operator()(LLVMContext *)» ([(← (pure l_F_0 : M Val))] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm11LLVMContextESt14default_deleteIS1_EE3getEv") ([(← ((do ptrAdd (← ((do call (Fn.ext "_ZNKSt19__shared_ptr_accessIN4llvm3orc17ThreadSafeContext5StateELN9__gnu_cxx12_Lock_policyE2ELb0ELb0EEptEv") ([(← ((do ptrAdd (← (pure l_TmpS_1 : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))])) : M Val)))
+              pure ())
+            pure ())
+        else
+          (do
+            throw (.ret (← ((do call Fn.«llvm::orc::ThreadSafeModule::~ThreadSafeModule()::(lambda)::operator()(LLVMContext *)» ([(← (pure l_F_0 : M Val))] ++ [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val))])) : M Val)))
+            pure ())
+        pure ())
       pure ())
     pure ())
 
@@ -54,6 +176,63 @@ def «llvm::orc::ThreadSafeContext::withContextDo(class (lambda at /Users/pfeodr
       pure ())
     pure ())
 
+/-- `llvm::orc::ThreadSafeContext::ThreadSafeContext(const ThreadSafeContext &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:29-29. -/
+def «llvm::orc::ThreadSafeContext::ThreadSafeContext(const ThreadSafeContext &) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call (Fn.ext "_ZNSt10shared_ptrIN4llvm3orc17ThreadSafeContext5StateEEC1ERKS4_") ([m1] ++ [(← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeContext::ThreadSafeContext(ThreadSafeContext &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:29-29. -/
+def «llvm::orc::ThreadSafeContext::ThreadSafeContext(ThreadSafeContext &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call (Fn.ext "_ZNSt10shared_ptrIN4llvm3orc17ThreadSafeContext5StateEEC1EOS4_") ([m1] ++ [(← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeContext::operator=(ThreadSafeContext &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:29-29. -/
+def «llvm::orc::ThreadSafeContext::operator=(ThreadSafeContext &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call (Fn.ext "_ZNSt10shared_ptrIN4llvm3orc17ThreadSafeContext5StateEEaSEOS4_") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [(← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val))])) : M Val)
+      throw (.ret (← (pure this : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeContext::~ThreadSafeContext()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:29-29. -/
+def «llvm::orc::ThreadSafeContext::~ThreadSafeContext() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    let _ ← call (Fn.ext "_ZNSt10shared_ptrIN4llvm3orc17ThreadSafeContext5StateEED1Ev") [(← ptrAdd this (0 : Int))]
+    pure ())
+
 /-- `llvm::orc::ThreadSafeModule::ThreadSafeModule()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:74-74. -/
 def «llvm::orc::ThreadSafeModule::ThreadSafeModule()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
@@ -70,6 +249,101 @@ def «llvm::orc::ThreadSafeModule::ThreadSafeModule()» (call : Fn → List Val 
       pure ())
     pure ())
 
+/-- `llvm::orc::ThreadSafeModule::ThreadSafeModule(ThreadSafeModule &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:76-76. -/
+def «llvm::orc::ThreadSafeModule::ThreadSafeModule(ThreadSafeModule &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Other_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EEC1EOS4_") ([m1] ++ [(← ((do ptrAdd (← (pure l_Other_0 : M Val)) (0 : Int)) : M Val))]); pure ())
+    let m2 ← ptrAdd this (8 : Int)
+    (do let _ ← call Fn.«llvm::orc::ThreadSafeContext::ThreadSafeContext(ThreadSafeContext &&) [implicit]» ([m2] ++ [(← ((do ptrAdd (← (pure l_Other_0 : M Val)) (8 : Int)) : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeModule::operator=(ThreadSafeModule &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:78-89. -/
+def «llvm::orc::ThreadSafeModule::operator=(ThreadSafeModule &&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_Other_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::ThreadSafeContext::withContextDo(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:85:25) &&)» ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [(← ((do let t1 ← temp 8 false; (do store (← ptrAdd t1 (0 : Int)) .ptr (← (pure this : M Val))); pure t1) : M Val))])) : M Val))
+      let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EEaSEOS4_") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [(← ((do ptrAdd (← (pure l_Other_0 : M Val)) (0 : Int)) : M Val))])) : M Val)
+      let _ ← ((do call Fn.«llvm::orc::ThreadSafeContext::operator=(ThreadSafeContext &&) [implicit]» ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [(← ((do ptrAdd (← (pure l_Other_0 : M Val)) (8 : Int)) : M Val))])) : M Val)
+      throw (.ret (← (pure this : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeModule::ThreadSafeModule(std::unique_ptr<Module>, std::unique_ptr<LLVMContext>)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:94-95. -/
+def «llvm::orc::ThreadSafeModule::ThreadSafeModule(std::unique_ptr<Module>, std::unique_ptr<LLVMContext>)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_M_0 := arg args 1
+  let l_Ctx_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EEC1EOS4_") ([m1] ++ [(← (pure l_M_0 : M Val))]); pure ())
+    let m2 ← ptrAdd this (8 : Int)
+    (fullExpr dtor (do let _ ← call Fn.«llvm::orc::ThreadSafeContext::ThreadSafeContext(std::unique_ptr<LLVMContext>)» ([m2] ++ [(← (do let a3 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm11LLVMContextESt14default_deleteIS1_EEC1EOS4_") ([a3] ++ [(← (pure l_Ctx_1 : M Val))]); pure ()); pushTemp { obj := a3, dtor := some "_ZNSt10unique_ptrIN4llvm11LLVMContextESt14default_deleteIS1_EED1Ev" }); pure a3))]); pure ()))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeModule::ThreadSafeModule(std::unique_ptr<Module>, ThreadSafeContext)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:99-100. -/
+def «llvm::orc::ThreadSafeModule::ThreadSafeModule(std::unique_ptr<Module>, ThreadSafeContext)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_M_0 := arg args 1
+  let l_TSCtx_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let m1 ← ptrAdd this (0 : Int)
+    (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EEC1EOS4_") ([m1] ++ [(← (pure l_M_0 : M Val))]); pure ())
+    let m2 ← ptrAdd this (8 : Int)
+    (do let _ ← call Fn.«llvm::orc::ThreadSafeContext::ThreadSafeContext(ThreadSafeContext &&) [implicit]» ([m2] ++ [(← (pure l_TSCtx_1 : M Val))]); pure ())
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeModule::~ThreadSafeModule()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:102-105. -/
+def «llvm::orc::ThreadSafeModule::~ThreadSafeModule()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← (fullExpr dtor ((do call Fn.«llvm::orc::ThreadSafeContext::withContextDo(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:104:25) &&)» ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))] ++ [(← ((do let t1 ← temp 8 false; (do store (← ptrAdd t1 (0 : Int)) .ptr (← (pure this : M Val))); pure t1) : M Val))])) : M Val))
+      pure ())
+    let _ ← call Fn.«llvm::orc::ThreadSafeContext::~ThreadSafeContext() [implicit]» [(← ptrAdd this (8 : Int))]
+    let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EED1Ev") [(← ptrAdd this (0 : Int))]
+    pure ())
+
+/-- `llvm::orc::ThreadSafeModule::operator bool()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:109-109. -/
+def «llvm::orc::ThreadSafeModule::operator bool()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do pure (ofBool (!(← truthy (← ((do pure (ofBool (!(← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EEcvbEv") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))))) : M Val)))))) : M Val)))
+      pure ())
+    pure ())
+
 /-- `llvm::orc::ThreadSafeModule::withModuleDo(class llvm::orc::IRCompileLayer::IRCompiler &)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:113-118. -/
 def «llvm::orc::ThreadSafeModule::withModuleDo(class llvm::orc::IRCompileLayer::IRCompiler &)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
@@ -79,7 +353,180 @@ def «llvm::orc::ThreadSafeModule::withModuleDo(class llvm::orc::IRCompileLayer:
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::ThreadSafeContext::withContextDo(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:114:32) &&)» ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)), sret] ++ [(← ((do let t1 ← temp 16 false; (do store (← ptrAdd t1 (0 : Int)) .ptr (← (pure this : M Val)); store (← ptrAdd t1 (8 : Int)) .ptr (← (pure l_F_0 : M Val))); pure t1) : M Val))])); pure ()))
+      (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::ThreadSafeContext::withContextDo(class (lambda at /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:114:32) &&)» ([(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)), sret] ++ [(← ((do let t1 ← temp 16 false; (do store (← ptrAdd t1 (0 : Int)) .ptr (← (pure l_F_0 : M Val)); store (← ptrAdd t1 (8 : Int)) .ptr (← (pure this : M Val))); pure t1) : M Val))])); pure ()))
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeModule::getModuleUnlocked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:140-140. -/
+def «llvm::orc::ThreadSafeModule::getModuleUnlocked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EE3getEv") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeModule::getModuleUnlocked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:143-143. -/
+def «llvm::orc::ThreadSafeModule::getModuleUnlocked() #2» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EE3getEv") ([(← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeModule::getContext()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:146-146. -/
+def «llvm::orc::ThreadSafeModule::getContext()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (do let _ ← call Fn.«llvm::orc::ThreadSafeContext::ThreadSafeContext(const ThreadSafeContext &) [implicit]» ([sret] ++ [(← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val))]); pure ())
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRSymbolMapper::ManglingOptions::ManglingOptions(ManglingOptions &&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Mangling.h:42-42. -/
+def «llvm::orc::IRSymbolMapper::ManglingOptions::ManglingOptions(ManglingOptions &&) [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_anon_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    store (← ptrAdd this (0 : Int)) .bool (← ((do load (← ((do ptrAdd (← (pure l_anon_0 : M Val)) (0 : Int)) : M Val)) .bool) : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRMaterializationUnit::getModule()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Layer.h:54-54. -/
+def «llvm::orc::IRMaterializationUnit::getModule()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do ptrAdd (← (pure this : M Val)) (40 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRLayer::IRLayer(ExecutionSession &, const IRSymbolMapper::ManglingOptions *&)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Layer.h:70-71. -/
+def «llvm::orc::IRLayer::IRLayer(ExecutionSession &, const IRSymbolMapper::ManglingOptions *&)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_ES_0 := arg args 1
+  let l_MO_1 := arg args 2
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    store this .ptr (.vt "llvm::orc::IRLayer")
+    store (← ptrAdd this (8 : Int)) .bool (← (pure (Val.int 0) : M Val))
+    store (← ptrAdd this (16 : Int)) .ptr (← (pure l_ES_0 : M Val))
+    store (← ptrAdd this (24 : Int)) .ptr (← (pure l_MO_1 : M Val))
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRLayer::getExecutionSession()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Layer.h:76-76. -/
+def «llvm::orc::IRLayer::getExecutionSession()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← (do ptrAdd (← (pure this : M Val)) (16 : Int))) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRLayer::getManglingOptions()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Layer.h:79-81. -/
+def «llvm::orc::IRLayer::getManglingOptions()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← (do ptrAdd (← (pure this : M Val)) (24 : Int))) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRLayer::setCloneToNewContextOnEmit(_Bool)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Layer.h:92-94. -/
+def «llvm::orc::IRLayer::setCloneToNewContextOnEmit(_Bool)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_CloneToNewContextOnEmit_0 ← param (arg args 1) .bool "CloneToNewContextOnEmit_0"
+    scope dtor (do
+      let _ ← ((do let v ← ((do load (← (pure l_CloneToNewContextOnEmit_0 : M Val)) .bool) : M Val); let p ← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val); store p .bool v; pure p) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRLayer::getCloneToNewContextOnEmit()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Layer.h:97-97. -/
+def «llvm::orc::IRLayer::getCloneToNewContextOnEmit()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRLayer::add(JITDylib &, ThreadSafeModule)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Layer.h:105-107. -/
+def «llvm::orc::IRLayer::add(JITDylib &, ThreadSafeModule)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let l_JD_0 := arg args 2
+  let l_TSM_1 := arg args 3
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (fullExpr dtor (do let _ ← (do vcall call "_ZN4llvm3orc7IRLayer3addENS_18IntrusiveRefCntPtrINS0_15ResourceTrackerEEENS0_16ThreadSafeModuleE" ([(← (pure this : M Val)), sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZN4llvm3orc8JITDylib25getDefaultResourceTrackerEv") ([(← (pure l_JD_0 : M Val)), a1] ++ [])); pure ()); pushTemp { obj := a1, dtor := some "_ZN4llvm18IntrusiveRefCntPtrINS_3orc15ResourceTrackerEED1Ev" }); pure a1)), (← (do let a2 ← temp 24 false; (do (do let _ ← call Fn.«llvm::orc::ThreadSafeModule::ThreadSafeModule(ThreadSafeModule &&)» ([a2] ++ [(← (pure l_TSM_1 : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZN4llvm3orc16ThreadSafeModuleD1Ev" }); pure a2))])); pure ()))
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ObjectLayer::getExecutionSession()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Layer.h:142-142. -/
+def «llvm::orc::ObjectLayer::getExecutionSession()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do load (← (do ptrAdd (← (pure this : M Val)) (8 : Int))) .ptr) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ObjectLayer::add(JITDylib &, std::unique_ptr<MemoryBuffer>, MaterializationUnit::Interface)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/Layer.h:156-159. -/
+def «llvm::orc::ObjectLayer::add(JITDylib &, std::unique_ptr<MemoryBuffer>, MaterializationUnit::Interface)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let l_JD_0 := arg args 2
+  let l_O_1 := arg args 3
+  let l_I_2 := arg args 4
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (fullExpr dtor (do let _ ← (do vcall call "_ZN4llvm3orc11ObjectLayer3addENS_18IntrusiveRefCntPtrINS0_15ResourceTrackerEEESt10unique_ptrINS_12MemoryBufferESt14default_deleteIS6_EENS0_19MaterializationUnit9InterfaceE" ([(← (pure this : M Val)), sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← (do call (Fn.ext "_ZN4llvm3orc8JITDylib25getDefaultResourceTrackerEv") ([(← (pure l_JD_0 : M Val)), a1] ++ [])); pure ()); pushTemp { obj := a1, dtor := some "_ZN4llvm18IntrusiveRefCntPtrINS_3orc15ResourceTrackerEED1Ev" }); pure a1)), (← (do let a2 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EEC1EOS4_") ([a2] ++ [(← (pure l_O_1 : M Val))]); pure ()); pushTemp { obj := a2, dtor := some "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EED1Ev" }); pure a2)), (← (do let a3 ← temp 32 false; (do (do let _ ← call Fn.«llvm::orc::MaterializationUnit::Interface::Interface(Interface &&) [implicit]» ([a3] ++ [(← (pure l_I_2 : M Val))]); pure ()); pushTemp { obj := a3, dtor := some "_ZN4llvm3orc19MaterializationUnit9InterfaceD1Ev" }); pure a3))])); pure ()))
       throw (.ret sret)
       pure ())
     pure ())
@@ -94,7 +541,7 @@ def «llvm::orc::IRCompileLayer::emit(std::unique_ptr<MaterializationResponsibil
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call Fn.«llvm::orc::ThreadSafeModule::operator bool()» ([(← (pure l_TSM_1 : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Module must not be null"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "TSM && \"Module must not be null\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/lib/ExecutionEngine/Orc/IRCompileLayer.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (30 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "virtual void llvm::orc::IRCompileLayer::emit(std::unique_ptr<MaterializationResponsibility>, ThreadSafeModule)"))]) : M Val)) : M Val)
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
       scope dtor (do
         let l_Obj_2 ← «local» 16 "Obj_2"
         (fullExpr dtor (do let _ ← (do call Fn.«llvm::orc::ThreadSafeModule::withModuleDo(class llvm::orc::IRCompileLayer::IRCompiler &)» ([(← (pure l_TSM_1 : M Val)), l_Obj_2] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc14IRCompileLayer10IRCompilerESt14default_deleteIS3_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (80 : Int)) : M Val))] ++ [])) : M Val))])); pure ()))
@@ -128,6 +575,74 @@ def «llvm::orc::IRCompileLayer::emit(std::unique_ptr<MaterializationResponsibil
               pure ())
             pure ())
         pure ())
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRCompileLayer::~IRCompileLayer()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/IRCompileLayer.h:32-32. -/
+def «llvm::orc::IRCompileLayer::~IRCompileLayer() [implicit]» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    store this .ptr (.vt "llvm::orc::IRCompileLayer")
+    scope dtor (do
+      pure ()
+      pure ())
+    let _ ← call (Fn.ext "_ZNSt8functionIFvRN4llvm3orc29MaterializationResponsibilityENS1_16ThreadSafeModuleEEED1Ev") [(← ptrAdd this (96 : Int))]
+    let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm3orc14IRCompileLayer10IRCompilerESt14default_deleteIS3_EED1Ev") [(← ptrAdd this (80 : Int))]
+    let _ ← call (Fn.ext "_ZN4llvm3orc7IRLayerD1Ev") [(← ptrAdd this (0 : Int))]
+    pure ())
+
+/-- `llvm::orc::IRCompileLayer::IRCompiler::IRCompiler(IRSymbolMapper::ManglingOptions)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/IRCompileLayer.h:36-36. -/
+def «llvm::orc::IRCompileLayer::IRCompiler::IRCompiler(IRSymbolMapper::ManglingOptions)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let l_MO_0 := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    store this .ptr (.vt "llvm::orc::IRCompileLayer::IRCompiler")
+    let m1 ← ptrAdd this (8 : Int)
+    memcpy m1 (← (pure l_MO_0 : M Val)) 1
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRCompileLayer::IRCompiler::getManglingOptions()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/IRCompileLayer.h:38-40. -/
+def «llvm::orc::IRCompileLayer::IRCompiler::getManglingOptions()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRCompileLayer::IRCompiler::manglingOptions()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/IRCompileLayer.h:44-44. -/
+def «llvm::orc::IRCompileLayer::IRCompiler::manglingOptions()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::orc::IRCompileLayer::getCompiler()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/IRCompileLayer.h:56-56. -/
+def «llvm::orc::IRCompileLayer::getCompiler()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm3orc14IRCompileLayer10IRCompilerESt14default_deleteIS3_EEdeEv") ([(← ((do ptrAdd (← (pure this : M Val)) (80 : Int)) : M Val))] ++ [])) : M Val)))
       pure ())
     pure ())
 
@@ -185,6 +700,32 @@ def «llvm::orc::IRCompileLayer::setNotifyCompiled(NotifyCompiledFunction)» (ca
       pure ())
     pure ())
 
+/-- `llvm::orc::ThreadSafeModule::operator=(ThreadSafeModule &&)::(lambda)::operator()(LLVMContext *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:85-85. -/
+def «llvm::orc::ThreadSafeModule::operator=(ThreadSafeModule &&)::(lambda)::operator()(LLVMContext *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Ctx_0 ← param (arg args 1) .ptr "Ctx_0"
+    scope dtor (do
+      let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EEaSEDn") ([(← ((do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) (0 : Int)) : M Val))] ++ [(← (pure Val.null : M Val))])) : M Val)
+      pure ())
+    pure ())
+
+/-- `llvm::orc::ThreadSafeModule::~ThreadSafeModule()::(lambda)::operator()(LLVMContext *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:104-104. -/
+def «llvm::orc::ThreadSafeModule::~ThreadSafeModule()::(lambda)::operator()(LLVMContext *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    let l_Ctx_0 ← param (arg args 1) .ptr "Ctx_0"
+    scope dtor (do
+      let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EEaSEDn") ([(← ((do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) (0 : Int)) : M Val))] ++ [(← (pure Val.null : M Val))])) : M Val)
+      pure ())
+    pure ())
+
 /-- `llvm::orc::ThreadSafeModule::withModuleDo(llvm::orc::IRCompileLayer::IRCompiler &)::(lambda)::operator()(LLVMContext *)`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:114-117. -/
 def «llvm::orc::ThreadSafeModule::withModuleDo(llvm::orc::IRCompileLayer::IRCompiler &)::(lambda)::operator()(LLVMContext *)» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
   let this := arg args 0
@@ -194,9 +735,108 @@ def «llvm::orc::ThreadSafeModule::withModuleDo(llvm::orc::IRCompileLayer::IRCom
   Cpp.body <| scope dtor (do
     let l_anon_0 ← param (arg args 2) .ptr "anon_0"
     scope dtor (do
-      let _ ← ((do if (← truthy (← ((do if (← truthy (← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EEcvbEv") ([(← ((do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Can not call on null module"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "M && \"Can not call on null module\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (115 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "auto llvm::orc::ThreadSafeModule::withModuleDo(llvm::orc::IRCompileLayer::IRCompiler &)::(lambda)::operator()(LLVMContext *) const"))]) : M Val)) : M Val)
-      (fullExpr dtor (do let _ ← (do vcall call "_ZN4llvm3orc14IRCompileLayer10IRCompilerclERNS_6ModuleE" ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (8 : Int))) .ptr) : M Val)), sret] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EEdeEv") ([(← ((do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) .ptr) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))])); pure ()))
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      (fullExpr dtor (do let _ ← (do vcall call "_ZN4llvm3orc14IRCompileLayer10IRCompilerclERNS_6ModuleE" ([(← ((do load (← (do ptrAdd (← (pure this : M Val)) (0 : Int))) .ptr) : M Val)), sret] ++ [(← ((do call (Fn.ext "_ZNKSt10unique_ptrIN4llvm6ModuleESt14default_deleteIS1_EEdeEv") ([(← ((do ptrAdd (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .ptr) : M Val)) (0 : Int)) : M Val))] ++ [])) : M Val))])); pure ()))
       throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::~Expected()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:565-571. -/
+def «llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::~Expected()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::assertIsChecked()» ([(← (pure this : M Val))] ++ [])) : M Val)
+      scope dtor (do
+        if (← truthy (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val))) then
+          (do
+            let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm12MemoryBufferESt14default_deleteIS1_EED1Ev") ([(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::getStorage()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+            pure ())
+        else
+          (do
+            let _ ← ((do call (Fn.ext "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev") ([(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::getErrorStorage()» ([(← (pure this : M Val))] ++ [])) : M Val))] ++ [])) : M Val)
+            pure ())
+        pure ())
+      pure ())
+    let _ ← call (Fn.ext "_ZN4llvm8ExpectedISt10unique_ptrINS_12MemoryBufferESt14default_deleteIS2_EEEUt_D1Ev") [(← ptrAdd this (0 : Int))]
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::operator bool()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:574-579. -/
+def «llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::operator bool()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      throw (.ret (← ((do pure (ofBool (!(← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val)))))) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::operator*()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:632-635. -/
+def «llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::operator*()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::assertIsChecked()» ([(← (pure this : M Val))] ++ [])) : M Val)
+      throw (.ret (← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::getStorage()» ([(← (pure this : M Val))] ++ [])) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::takeError()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:612-617. -/
+def «llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::takeError()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := arg args 1
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      (fullExpr dtor (do if (← truthy (← ((do load (← ((do ptrAdd (← (pure this : M Val)) (8 : Int)) : M Val)) .bool) : M Val))) then (do let _ ← call Fn.«llvm::Error::Error(std::unique_ptr<ErrorInfoBase>)» ([sret] ++ [(← (do let a1 ← temp 8 false; (do (do let _ ← call (Fn.ext "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EEC1EOS4_") ([a1] ++ [(← ((do call Fn.«llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::getErrorStorage()» ([(← (pure this : M Val))] ++ [])) : M Val))]); pure ()); pushTemp { obj := a1, dtor := some "_ZNSt10unique_ptrIN4llvm13ErrorInfoBaseESt14default_deleteIS1_EED1Ev" }); pure a1))]); pure ()) else (do let _ ← call Fn.«llvm::Error::Error(Error &&)» ([sret] ++ [(← ((do ptrAdd (← ((do let t2 ← temp 8 false; (do (do let _ ← (do call Fn.«llvm::Error::success()» ([t2] ++ [])); pure ()); pushTemp { obj := t2, dtor := some "_ZN4llvm12ErrorSuccessD1Ev" }); pure t2) : M Val)) (0 : Int)) : M Val))]); pure ())))
+      throw (.ret sret)
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::assertIsChecked()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:727-732. -/
+def «llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::assertIsChecked()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      pure ()
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::getStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:685-688. -/
+def «llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::getStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
+      pure ())
+    pure ())
+
+/-- `llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::getErrorStorage()`, /Users/pfeodrippe/dev/llvm-project-23.1.0/llvm/include/llvm/Support/Error.h:695-698. -/
+def «llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>::getErrorStorage()» (call : Fn → List Val → M Val) (fuel : Nat) (args : List Val) : M Val := do
+  let this := arg args 0
+  let sret := Val.null
+  let dtor := fun (d : String) (p : Val) => do let _ ← call (Fn.ofName d) [p]; pure ()
+  let _ := this_unused this sret dtor fuel
+  Cpp.body <| scope dtor (do
+    scope dtor (do
+      let _ ← ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val)
+      throw (.ret (← ((do ptrAdd (← ((do ptrAdd (← (pure this : M Val)) (0 : Int)) : M Val)) (0 : Int)) : M Val)))
       pure ())
     pure ())
 

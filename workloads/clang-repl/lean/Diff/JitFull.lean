@@ -165,7 +165,7 @@ def genLaterDefineLinked : Bool :=
 
 /-- A later strong definition only updates the symbol table: the full generated `defineImpl`
 completes without reaching any link/materialization call. Proved by Lean's native evaluator
-(`native_decide`); the kernel reduction of this full term exceeds Lean's recursion budget, so
+(`native_decide`); the kernel reduction of this full term, even with the release `-DNDEBUG` slice, exceeds Lean's recursion budget, so
 `Diff/ReducedOrc.lean` keeps a kernel-checked reduced copy as a cross-check. -/
 theorem gen_later_define_full_no_relink :
     genLaterDefineCompleted = true ∧ genLaterDefineLinked = false := by

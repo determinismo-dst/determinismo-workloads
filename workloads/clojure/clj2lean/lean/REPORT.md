@@ -81,7 +81,7 @@ proof modules.
 
 - the gate now runs the real macroexpanded `clojure.core` corpus through analysis **and**
   evaluation in sequence, threading Var/Namespace roots: the 735 ordinary forms are 735/735
-  analyzed and 705/735 analyzed+evaluated (the bootstrap `in-ns`/thread-binding form is
+  analyzed and 706/735 analyzed+evaluated (the bootstrap `in-ns`/thread-binding form is
   analysis-covered but is host initialization, so it is started past);
 - the evaluator now handles map literals, imports, top-level `let*`/`invoke` wrappers with
   nested `def` forms, variadic/rest parameters, Var `hasRoot`/`deref`/`alterMeta`/`alterRoot`,
@@ -93,7 +93,7 @@ proof modules.
   `load`/`require` are an explicit boundary that records the requested resources
   (`core_proxy`, `core_print`, `genclass`, `core_deftype`, `core/protocols`, `gvec`, `uuid`)
   rather than executing the loaded namespaces;
-- the 30 remaining gaps are host protocol/class lookups, `QualifiedMethodExpr`/`extend`, `alterRoot` in
+- the 29 remaining gaps are host protocol/class lookups, `QualifiedMethodExpr`/`extend`, `alterRoot` in
   pure paths, `PersistentList/creator`, class/resource lookups, and a few apply/arity cases;
 - this probe exposed a model bug: structural `Var` equality descended into Var roots and
   diverged once a root held an analyzed `FnExpr`. Vars now compare by their namespace/symbol

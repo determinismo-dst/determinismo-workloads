@@ -266,6 +266,15 @@ mutual
         let target ← xEvalHostTarget (jgetD e "target") env
         let member := valueString (symbolField (jgetD e "member") "name")
         match member, target with
+        | "creator", .jobj "java.lang.Class" fs =>
+            let cn := match fs.find? (fun (k, _) => k == "name") with
+              | some (_, .str x) => x
+              | _ => ""
+            let kind := if cn.endsWith "PersistentList" then "list"
+              else if cn.endsWith "PersistentVector" then "vector"
+              else if cn.endsWith "PersistentHashSet" then "set"
+              else "map"
+            pure (.jobj "clj.lean.CollectionCreator" [("kind", .kw kind)])
         | "getName", target =>
             match target with
             | .jobj "java.lang.Class" fs =>
@@ -323,6 +332,12 @@ mutual
         | "java.lang.System", "getProperty", [.str "line.separator"] => pure (.str "\n")
         | "clojure.lang.RT", "baseLoader", [] => pure (.jobj "clojure.lang.DynamicClassLoader" [])
         | _, _, _ => .error (Err.external s!"StaticMethodExpr {cn}/{mn}")
+    | "clojure.lang.Compiler.QualifiedMethodExpr" =>
+        let c := jgetD e "c"
+        let sym := jgetD e "sym"
+        let kind := jgetD e "kind"
+        pure (.jobj "clj.lean.HostFn"
+          [("c", c), ("name", symbolField sym "name"), ("kind", kind)])
     | "clojure.lang.Compiler.NewExpr" => do
         let args ← (asVec (jgetD e "args")).mapM (xEvalExpr · env)
         let cn := classNameOf (jgetD e "c")
@@ -432,6 +447,17 @@ mutual
           | .jobj "clojure.lang.Compiler.FnExpr" _ =>
               xEvalExpr exp [] >>= fun c => xApplyExpr c args
           | _ => pure exp
+    | .jobj "clj.lean.CollectionCreator" fs =>
+        let kind := valueString (jgetD f "kind")
+        let rec pairs : List Value → List (Value × Value)
+          | k :: v :: rest => (k, v) :: pairs rest
+          | _ => []
+        pure (match kind with
+          | "list" => .lst args
+          | "vector" => .vec args
+          | "set" => .setv args
+          | "map" => .mapv (pairs args)
+          | _ => .nil)
     | .jobj "clj.lean.FnExprClosure" fs =>
         let fexpr := jgetD f "expr"
         if isHostLoadName (valueString (jgetD fexpr "name")) then pure .nil
@@ -531,6 +557,17 @@ mutual
               let c ← xEvalTopEnv exp []
               xEvalTopApply c args
           | _ => pure exp
+    | .jobj "clj.lean.CollectionCreator" fs =>
+        let kind := valueString (jgetD f "kind")
+        let rec pairs : List Value → List (Value × Value)
+          | k :: v :: rest => (k, v) :: pairs rest
+          | _ => []
+        pure (match kind with
+          | "list" => .lst args
+          | "vector" => .vec args
+          | "set" => .setv args
+          | "map" => .mapv (pairs args)
+          | _ => .nil)
     | .jobj "clj.lean.FnExprClosure" _ =>
         let fexpr := jgetD f "expr"
         if isHostLoadName (valueString (jgetD fexpr "name")) then

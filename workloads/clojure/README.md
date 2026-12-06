@@ -43,8 +43,8 @@ translated code and the same cases on real Clojure and compares them.
   `TheVarExpr.Parser`, `Compiler.lookupVar`/`namespaceFor`/`registerVar`, `set-macro!`); a real
   class-file encoder assembles and runs nil/long/string methods on the JVM (3/3).
 - The 735 ordinary macroexpanded `clojure.core` forms now run through analysis and evaluation in
-  sequence with threaded Var/Namespace state: 735/735 analyze and 705/735 analyze+evaluate
-  end-to-end in the gate (`tests/core_expand_diff.py`). The remaining 30 are explicit evaluator
+  sequence with threaded Var/Namespace state: 735/735 analyze and 706/735 analyze+evaluate
+  end-to-end in the gate (`tests/core_expand_diff.py`). The remaining 29 are explicit evaluator
   feature gaps (MultiFn `addMethod`, `QualifiedMethodExpr`/`extend`, `alterRoot` in pure
   paths, `PersistentList/creator`, class/resource lookups, and a few apply/arity cases;
   `TryExpr`/`throw` and the host `load`/`require` resource boundary are now modeled). Building this probe exposed

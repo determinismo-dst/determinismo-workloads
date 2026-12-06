@@ -77,7 +77,19 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ⚠ [12/93] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:435:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:450:41: Variable name `fs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _fs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/ExprEval.lean:461:37: Variable name `fs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _fs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/ExprEval.lean:560:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
@@ -437,14 +449,7 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [49/93] Replayed MainCoreAnalyze
-warning: MainCoreAnalyze.lean:77:21: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [76/93] Replayed MainCoreEval
+⚠ [72/93] Replayed MainCoreEval
 warning: MainCoreEval.lean:85:21: Variable name `n` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -457,11 +462,19 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _n
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [84/93] Built JavaGen (268ms)
-✔ [86/93] Built MapGen (302ms)
-✔ [88/93] Built ListGen (355ms)
-✔ [90/93] Built VectorGen (448ms)
-ℹ [92/93] Built Clj.ClojureProofs (371ms)
+✔ [80/93] Built JavaGen (263ms)
+✔ [82/93] Built MapGen (293ms)
+✔ [84/93] Built ListGen (348ms)
+⚠ [86/93] Built MainCoreAnalyze (348ms)
+warning: MainCoreAnalyze.lean:77:21: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [89/93] Built VectorGen (447ms)
+✔ [91/93] Built «core-analyze»:exe (113ms)
+ℹ [92/93] Built Clj.ClojureProofs (364ms)
 info: Clj/ClojureProofs.lean:223:0: 'Clj.newInstanceMethod_msig_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:224:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:225:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -574,7 +587,19 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ⚠ [12/143] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:435:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:450:41: Variable name `fs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _fs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/ExprEval.lean:461:37: Variable name `fs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _fs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/ExprEval.lean:560:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
@@ -934,34 +959,34 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [84/143] Built GenTotal (1.2s)
-✔ [87/143] Built MainJava (1.1s)
-✔ [90/143] Built MainUtil (1.1s)
-✔ [93/143] Built MainSymbol (1.2s)
-✔ [96/143] Built KeywordGen (1.2s)
-✔ [99/143] Built MainList (1.2s)
-✔ [102/143] Built MainMap (1.2s)
-✔ [105/143] Built MainVector (1.2s)
-✔ [108/143] Built MainVar (1.2s)
-✔ [111/143] Built MainWorld (1.2s)
-✔ [114/143] Built «java-model»:exe (143ms)
-✔ [115/143] Built «util-model»:exe (146ms)
-✔ [116/143] Built «symbol-model»:exe (137ms)
-✔ [117/143] Built «list-model»:exe (128ms)
-✔ [118/143] Built «map-model»:exe (145ms)
-✔ [119/143] Built «vector-model»:exe (138ms)
-✔ [120/143] Built «var-model»:exe (142ms)
-✔ [121/143] Built «world-model»:exe (140ms)
-✔ [122/143] Built ReaderMacrosGen (1.3s)
-✔ [125/143] Built MainTotal (276ms)
-✔ [128/143] Built GenSet (1.5s)
-✔ [131/143] Built MainKeyword (269ms)
-✔ [134/143] Built MainReaderMacros (215ms)
-✔ [137/143] Built «total-model»:exe (104ms)
-✔ [138/143] Built «keyword-model»:exe (106ms)
+✔ [84/143] Built MainJava (490ms)
+✔ [87/143] Built MainUtil (487ms)
+✔ [90/143] Built MainSymbol (487ms)
+✔ [93/143] Built MainList (484ms)
+✔ [96/143] Built MainMap (487ms)
+✔ [99/143] Built MainVector (501ms)
+✔ [102/143] Built MainVar (482ms)
+✔ [105/143] Built MainWorld (513ms)
+✔ [108/143] Built GenTotal (554ms)
+✔ [111/143] Built «util-model»:exe (126ms)
+✔ [112/143] Built KeywordGen (589ms)
+✔ [115/143] Built «java-model»:exe (151ms)
+✔ [116/143] Built «symbol-model»:exe (151ms)
+✔ [117/143] Built «list-model»:exe (146ms)
+✔ [118/143] Built «map-model»:exe (137ms)
+✔ [119/143] Built «vector-model»:exe (150ms)
+✔ [120/143] Built «var-model»:exe (153ms)
+✔ [121/143] Built «world-model»:exe (141ms)
+✔ [122/143] Built ReaderMacrosGen (638ms)
+✔ [125/143] Built MainTotal (235ms)
+✔ [128/143] Built GenSet (831ms)
+✔ [131/143] Built MainKeyword (218ms)
+✔ [134/143] Built «total-model»:exe (105ms)
+✔ [135/143] Built «keyword-model»:exe (102ms)
+✔ [136/143] Built MainReaderMacros (204ms)
 ✔ [139/143] Built «reader-macros-model»:exe (105ms)
-✔ [140/143] Built MainSet (232ms)
-✔ [143/143] Built «set-model»:exe (102ms)
+✔ [140/143] Built MainSet (238ms)
+✔ [143/143] Built «set-model»:exe (101ms)
 Build completed successfully (143 jobs).
 ℹ [6/57] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1042,7 +1067,19 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ⚠ [12/57] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:435:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:450:41: Variable name `fs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _fs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/ExprEval.lean:461:37: Variable name `fs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _fs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/ExprEval.lean:560:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
@@ -1436,13 +1473,12 @@ info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (57 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmp2upmaorx/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpn1tf6m4u/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 core-analyze: 736/736 forms analyzed, 0 failed (of 736)
-core-eval: analyzed 735/735, evaluated 705/735, failed 30 (of 736, start 1)
+core-eval: analyzed 735/735, evaluated 706/735, failed 29 (of 736, start 1)
 core-eval: host load boundary [core_proxy, core_print, genclass, core_deftype, core/protocols, gvec, uuid]
-  first: 3 list [clojure.lang.Compiler.DefExpr]: eval: external HostMember creator
   first: 349 system-newline [clojure.lang.Compiler.DefExpr]: eval: external StaticMethodExpr System/getProperty
   first: 587 Clj.Value.lst
   [Clj.Value.sym "clojure.core/alter-meta!",
@@ -1519,7 +1555,7 @@ core-eval: host load boundary [core_proxy, core_print, genclass, core_deftype, c
   first: 642 Clj.Value.lst
   [Clj.Value.sym "do",
    Clj.Value.lst
-     [Clj.Value.sym "cloju [clojure.lang.Compiler.BodyExpr]: eval: external arg: external xEvalExpr: clojure.lang.Compiler.QualifiedMethodExpr
+     [Clj.Value.sym "cloju [clojure.lang.Compiler.BodyExpr]: eval: external invoke nil argc 3 env []: external apply on unmodeled function
   first: 664 Clj.Value.lst
   [Clj.Value.sym "let*",
    Clj.Value.vec
@@ -1532,16 +1568,14 @@ core-eval: host load boundary [core_proxy, core_print, genclass, core_deftype, c
   [Clj.Value.sym "try",
    Clj.Value.lst [Clj.Value.sym "load-data [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external HostMethod alterRoot target clojure.lang.Var argc 2
   19x external invoke clj.lean.FnExprClosure argc 3 env []: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]: external invoke clj.lean.FnExprClosure argc 3 env [1, 2]:
-  2x external invoke nil argc 3 env []: external apply on unmodeled function
+  3x external invoke nil argc 3 env []: external apply on unmodeled function
   1x external invoke clj.lean.FnExprClosure argc 0 env []: external HostMethod alterRoot target clojure.lang.Var argc 2
   1x external arg: external invoke clj.lean.FnExprClosure argc 0 env []: external StaticMethodExpr java.lang.Class/forName
   1x external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 0 env [1]: external HostMember load
-  1x external arg: external xEvalExpr: clojure.lang.Compiler.QualifiedMethodExpr
   1x external invoke clojure.lang.Var argc 2 env []: external apply on Var without expansion or root
   1x external invoke clj.lean.FnExprClosure argc 0 env []: external StaticMethodExpr java.lang.Class/forName
   1x external arg: external invoke clj.lean.FnExprClosure argc 1 env []: external StaticMethodExpr clojure.lang.Namespace/find
   1x external StaticMethodExpr System/getProperty
-  1x external HostMember creator
 reader: all 34 cases agree
 reader-macros: all 8 cases agree
 reader-io: all 7 cases agree

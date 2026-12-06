@@ -44,7 +44,7 @@ The main ones:
   `help_keeps_declarations`, beside `undo_documented` and `fail_documented` (the documented
   cases).
 
-`Theorems.lean` lists all 722 with `#print axioms`: each rests on `propext`, `Quot.sound` and
+`Theorems.lean` lists all 721 with `#print axioms`: each rests on `propext`, `Quot.sound` and
 `Classical.choice` at most; no `sorry`, no `native_decide`.
 
 ## Round 2
@@ -81,6 +81,9 @@ the Clang type queries for one fake `std::nullptr_t`), and proves about the gene
   newline between quotes; `gen_value_print_char` is the full translated `Value::print` line,
   `(char) '\n'\n` (C104). The earlier hand `CharPrint` model was removed in favor of these
   generated theorems;
+- `gen_setValue_wchar`/`char16`/`char32`/`char8`/`int128`/`fp16`: the generated
+  `__clang_Interpreter_SetValueNoAlloc` switch's default `llvm_unreachable` for the C15/C37
+  missing kinds; the hand crash theorems were removed;
 - `gen_longDouble_integral_format` / `gen_longDouble_tau_format`: the generated long-double
   `formatFloating` lambda selects `%.1f` (no `L`) for `1.0L`, and `%#.12Lg` (with `L`) for tau;
   the hand `longDouble_mismatched`/`longDouble_ok` theorems were removed;

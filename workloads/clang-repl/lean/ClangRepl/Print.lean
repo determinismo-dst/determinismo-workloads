@@ -189,34 +189,6 @@ theorem print_half_silent :
     print "_Float16" .half = .silent := by
   decide
 
-/-- `char16_t` (kind 458) hits the same missing switch case. -/
-theorem print_char16_crash :
-    print "char16_t" (.wideChar 458) = .crash := by
-  decide
-
-/-- `char32_t` (kind 459) hits the same missing switch case. -/
-theorem print_char32_crash :
-    print "char32_t" (.wideChar 459) = .crash := by
-  decide
-
-/-- **A scalar `__fp16` aborts the REPL** for the same missing-switch-case reason (C15). -/
-theorem print_fp16_crash :
-    print "__fp16" .fp16 = .crash := by
-  decide
-
-/-- **A scalar `__int128`/`unsigned __int128` aborts the REPL** for the same missing-switch-case
-reason (C15). -/
-theorem print_int128_crash :
-    print "__int128" .int128 = .crash := by
-  decide
-
-/-- **A scalar `wchar_t`/`char16_t`/`char32_t` aborts the REPL**: the generated
-`__clang_Interpreter_SetValueNoAlloc` switch has no case for those builtin kinds and reaches
-`llvm_unreachable("unknown type kind!")` (InterpreterValuePrinter.cpp 649-730). C15. -/
-theorem print_wideChar_crash :
-    print "wchar_t" (.wideChar 467) = .crash := by
-  decide
-
 /-- Every other builtin prints on one line. -/
 theorem print_int (n : Int) : print "int" (.int n) = .text ("(int) " ++ toString n ++ "\n") := rfl
 
@@ -237,11 +209,6 @@ theorem print_longDouble_half :
 /-- **A `char` array ending in `'\0'` prints only up to its first `'\0'`** (194-199): `{'a', 0, 'b', 0}`
 prints as `"a"`, the `b` hidden. -/
 theorem print_charArray_hides : print "char[4]" (.charArray ['a', '\x00', 'b', '\x00']) = .text "(char[4]) \"a\"\n" := by
-  decide
-
-/-- **A scalar `char8_t` aborts the REPL** (C37): kind 457 is absent from the
-`SetValueNoAlloc` switch, like the wide-character kinds in C15. -/
-theorem print_char8_crash : print "char8_t" .char8 = .crash := by
   decide
 
 set_option maxRecDepth 10000

@@ -278,6 +278,19 @@ def printExt (call : String → List Val → M Val) (name : String) (args : List
   | "__builtin_fabsl", [v] => match v with
       | .flt x => pure (.flt (if x < 0.0 then -x else x))
       | _ => fault "__builtin_fabsl: not a float"
+  | "_ZN4llvm25llvm_unreachable_internalEPKcS1_j", _ => fault "llvm_unreachable"
+  -- The Clang Value ABI boundary: the generated Value ctor calls into a real Interpreter/AST;
+  -- the switch under test is the generated SetValueNoAlloc body below.
+  | "_ZN5clang5ValueC1EPKNS_11InterpreterEPv", [this, interp, ty]
+  | "_ZN5clang5ValueC2EPKNS_11InterpreterEPv", [this, interp, ty] => do
+      memset this 0 48
+      store (← ptrAdd this 0) .ptr interp
+      store (← ptrAdd this 8) .ptr ty
+      store (← ptrAdd this 32) (.int 4 false) (.int 1)
+      pure .unit
+  | "_ZN5clang5ValueaSEOS0_", [this, rhs] => do
+      memcpy this rhs 48
+      pure this
   | "__builtin_expect", [v, _] => pure v
   -- Clang's type queries: the fake type is a `BuiltinType`, kind 505 (`std::nullptr_t`), and
   -- every predicate not on the nullptr path answers "no".
@@ -296,6 +309,8 @@ def printExt (call : String → List Val → M Val) (name : String) (args : List
   | "_ZNK5clang8QualTypeptEv", [q] => load q .ptr
   | "_ZNK5clang4Type5getAsINS_11BuiltinTypeEEEPKT_v", [t] => do
       if (← typeIsBuiltin) then pure t else pure .null
+  | "_ZNK5clang4Type13getAsEnumDeclEv", _ => pure .null
+  | "_ZNK5clang4Type6castAsINS_11BuiltinTypeEEEPKT_v", [t] => pure t
   -- The type printer is Clang's (`QualTypeToString`); for the int value it says "int".
   | "_ZNK5clang11Interpreter17ValueTypeToStringB5cxx11ERKNS_5ValueE", [_, sret, _] => do
       let name := match (← get).extState.lookup "typeName" with
@@ -692,6 +707,44 @@ theorem gen_longDouble_integral_format :
 /-- The non-integral control selects the correct `%#.12Lg` (with `L`). -/
 theorem gen_longDouble_tau_format :
     genLongDoubleFormat 6.2831853 76 = some "FMT(%#.12Lg)L" := by
+  decide +kernel
+
+/-- Call the generated `__clang_Interpreter_SetValueNoAlloc` switch with a fake `Value` and type
+kind. Returns the fault message for a missing switch case. -/
+def genSetValueFault (kind : Int) : Option String :=
+  let go : M Unit := do
+    let this ← alloc 8 "Interp"
+    store this .ptr .null
+    let v ← alloc 48 "Value"
+    memset v 0 48
+    let _ ← printCall Fn.«__clang_Interpreter_SetValueNoAlloc(void *, void *, void *)»
+      [this, v, .ptr 0 0x1234, .int 65]
+  match ((go.run).run { ({} : World) with extState := [("builtinKind", .int kind)] }).1 with
+  | .error (.fault m) => some m
+  | _ => none
+
+/-- The generated switch has no `WChar` case. -/
+theorem gen_setValue_wchar : genSetValueFault 467 = some "llvm_unreachable" := by
+  decide +kernel
+
+/-- The generated switch has no `Char16` case. -/
+theorem gen_setValue_char16 : genSetValueFault 458 = some "llvm_unreachable" := by
+  decide +kernel
+
+/-- The generated switch has no `Char32` case. -/
+theorem gen_setValue_char32 : genSetValueFault 459 = some "llvm_unreachable" := by
+  decide +kernel
+
+/-- The generated switch has no `Char8` case (C37). -/
+theorem gen_setValue_char8 : genSetValueFault 457 = some "llvm_unreachable" := by
+  decide +kernel
+
+/-- The generated switch has no `Int128` case. -/
+theorem gen_setValue_int128 : genSetValueFault 472 = some "llvm_unreachable" := by
+  decide +kernel
+
+/-- The generated switch has no `Half`/`__fp16` case. -/
+theorem gen_setValue_fp16 : genSetValueFault 501 = some "llvm_unreachable" := by
   decide +kernel
 
 /-- `Interpreter::getEffectivePTUSize` on a zeroed `Interpreter`: the PTU list is empty and

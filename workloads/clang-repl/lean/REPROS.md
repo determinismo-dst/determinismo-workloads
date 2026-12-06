@@ -408,7 +408,9 @@ c
 ```
 
 Seen: SIGTRAP (exit -5, no output). Expected: a `(char8_t)` value line, then `(int) 1`.
-Control: `(int)c` → `(int) 65`, then `(int) 1`. A `char8_t a[3] = {65,66,0}; a` prints
+Control: `(int)c` → `(int) 65`, then `(int) 1`. The generated switch is proved for kind 457:
+`Diff.gen_setValue_char8` returns the default `llvm_unreachable`; the hand `print_char8_crash`
+theorem was removed. A `char8_t a[3] = {65,66,0}; a` prints
 `(char8_t[3]) { { error: unknown builtin type '457 '}, { error: unknown builtin type '457 '},
 { error: unknown builtin type '457 '} }`; `u8"hi"` prints the same with a `const char8_t[3]`
 label.
@@ -1834,6 +1836,10 @@ Seen: crash (SIGTRAP, no output). Expected: the `wchar_t` value, then `(int) 1`.
 `char32_t`, `__int128`, `unsigned __int128` and `__fp16` are the same (the switch also has no
 `Int128` or `Half` case). Control: `wchar_t w = 65; (int)w` → `(int) 65`, then `(int) 1`; for `__int128`,
 `(__int128)x = 1; (long long)x` → `(long long) 1`.
+The generated switch is proved for the missing kinds: `Diff.gen_setValue_wchar` (467),
+`gen_setValue_char16` (458), `gen_setValue_char32` (459), `gen_setValue_int128` (472), and
+`gen_setValue_fp16` (501) all return the default `llvm_unreachable`; the hand crash theorems
+were removed.
 
 - [ ] **C18: with stdout on a pipe, user `printf` output appears after the value lines**
   Values are dumped through `llvm::outs()` (Interpreter.cpp 627-633) while user `printf` writes to

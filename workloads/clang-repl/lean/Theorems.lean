@@ -112,11 +112,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 
 -- Print.lean
 #print axioms ClangRepl.Print.print_half_silent
-#print axioms ClangRepl.Print.print_char16_crash
-#print axioms ClangRepl.Print.print_char32_crash
-#print axioms ClangRepl.Print.print_fp16_crash
-#print axioms ClangRepl.Print.print_int128_crash
-#print axioms ClangRepl.Print.print_wideChar_crash
 #print axioms ClangRepl.Print.print_int
 #print axioms ClangRepl.Print.double_ok
 #print axioms ClangRepl.Print.float_ok
@@ -222,7 +217,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.erase_unhook_sem_live
 #print axioms Diff.lastOr_mem_or
 #print axioms Diff.erase_sem
-#print axioms ClangRepl.Print.print_bitInt_cast
 #print axioms ClangRepl.RuntimeProps.c24_undo_keeps_code
 #print axioms ClangRepl.RuntimeProps.c24_reuse_garbage
 #print axioms ClangRepl.RuntimeProps.c24_reuse_crash
@@ -311,7 +305,6 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms ClangRepl.Consteval.template_call_not_folded
 #print axioms ClangRepl.Consteval.while_cond_symbol_error
 #print axioms ClangRepl.Consteval.template_call_symbol_error
-#print axioms ClangRepl.Print.print_char8_crash
 #print axioms ClangRepl.Print.print_char8_array
 #print axioms ClangRepl.TargetClones.feature_clone_duplicate
 #print axioms ClangRepl.TargetClones.default_clone_ok
@@ -766,3 +759,9 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_value_print_vector
 #print axioms Diff.gen_longDouble_integral_format
 #print axioms Diff.gen_longDouble_tau_format
+#print axioms Diff.gen_setValue_wchar
+#print axioms Diff.gen_setValue_char16
+#print axioms Diff.gen_setValue_char32
+#print axioms Diff.gen_setValue_char8
+#print axioms Diff.gen_setValue_int128
+#print axioms Diff.gen_setValue_fp16

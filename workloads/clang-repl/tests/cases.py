@@ -109,7 +109,7 @@ CASES = [
     },
     {
         "name": "wide-char-print-crashes",
-        "theorem": "ClangRepl.Print.wide_char_crash",
+        "theorem": "Diff.gen_setValue_wchar",
         "doc": "InterpreterValuePrinter.cpp 649-730: __clang_Interpreter_SetValueNoAlloc dispatches "
                "on BuiltinType but has no WChar/Char16/Char32 cases, so the default "
                "llvm_unreachable(\"unknown type kind!\") aborts. A scalar `wchar_t` value printed "
@@ -122,7 +122,7 @@ CASES = [
     },
     {
         "name": "char16-print-crashes",
-        "theorem": "ClangRepl.Print.char16_crash",
+        "theorem": "Diff.gen_setValue_char16",
         "doc": "Same SetValueNoAlloc switch: `char16_t` (and `char32_t`) has no case and hits "
                "llvm_unreachable(\"unknown type kind!\").",
         "lines": ["char16_t c = 65; c", "1"],
@@ -500,7 +500,7 @@ CASES = [
     },
     {
         "name": "char8-print-crashes",
-        "theorem": "ClangRepl.Print.print_char8_crash",
+        "theorem": "Diff.gen_setValue_char8",
         "doc": "With `-std=c++20`, `char8_t` is builtin kind 457 and has no case in "
                "`__clang_Interpreter_SetValueNoAlloc`: a scalar `char8_t` value line aborts the "
                "REPL (SIGTRAP), while a `char8_t` array prints `{ error: unknown builtin type "
@@ -2027,7 +2027,7 @@ CASES = [
     },
     {
         "name": "fp16-print-crashes",
-        "theorem": "ClangRepl.Print.print_fp16_crash",
+        "theorem": "Diff.gen_setValue_fp16",
         "doc": "Same SetValueNoAlloc switch: `__fp16` has no case and hits "
                "llvm_unreachable(\"unknown type kind!\"); `(float)h` goes through a supported type.",
         "lines": ["__fp16 h = 1; h", "1"],
@@ -2038,7 +2038,7 @@ CASES = [
     },
     {
         "name": "int128-print-crashes",
-        "theorem": "ClangRepl.Print.print_int128_crash",
+        "theorem": "Diff.gen_setValue_int128",
         "doc": "Same SetValueNoAlloc switch: `__int128`/`unsigned __int128` have no case and hit "
                "llvm_unreachable(\"unknown type kind!\"). Casting to long long goes through a "
                "supported type and prints.",

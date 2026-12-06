@@ -1,0 +1,101 @@
+# Property catalog
+
+The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
+its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
+
+Current total: **826 axiom checks** (118 cases, 64 distinct case theorems, 61 general laws).
+
+## Driver and session
+
+Hand model (`ClangRepl/Driver.lean`, `ClangRepl/Laws.lean`):
+
+- `run_nil`, `run_act`, `run_cont`, `run_quit` — the loop's step/action cases;
+- `step_quit`, `step_undo`, `step_help`, `step_lib_noarg` — command recognition;
+- `actions_nil`, `actions_quit`, `actions_blank`, `actions_undo`;
+- `Session.session_nil`, `Session.session_append`, `Session.outputs_nil`.
+
+Generated loop (`Diff/DriverLaws.lean`, `Diff/ReplLoop.lean`):
+
+- `repl_loop_nil`, `repl_loop_quit`, `repl_loop_quit_tail`, `repl_loop_one_quit`,
+  `repl_loop_blank_quit`;
+- `repl_loop_refines_blank`, `repl_loop_refines_undo`, `repl_loop_refines_define`.
+
+## Runtime models (`Diff/RuntimeLaws.lean`)
+
+- line editor: `run_nil`, `readLines_nil`, `step_text`, `step_ctrlC`, `step_ctrlU`,
+  `step_quit`, `step_enter_blank`, `step_enter_nonempty`, `readLines_quit`,
+  `readLines_text_enter`, `ctrlC_keeps`, `ctrlU_clears`, `run_append`;
+- libc stdout: `flush_pending`, `flush_shown`, `flush_idem`, `exit_flush`, `effect_flush`,
+  `value_effect_exit`, `effect_value_comm`, `flush_effect`;
+- libc++abi: `evalInput_uncaught`, `evalInput_caught`, `evalInput_total`.
+
+## Interpreter, PTUs, cleanup
+
+`ClangRepl/Interp.lean`, `ClangRepl/Ptu.lean`, `ClangRepl/Laws.lean`:
+
+- `parse_error_restores`, `parse_ok`, `wf_parseAndExecute_ok`;
+- `parse_error_ptus`, `iparse_error_ptus`, `undo_one_ptus`, `undo_after_error_ptus`,
+  `undo_ptus`, `undoN_ptus`;
+- `parse_error_pending`, `iparse_error_pending`, `undo_pending`, `parseItems_pending_of_error`;
+- `undo_zero`, `undo_too_many`, `undo_no_input`;
+- `registerPTU_ptus`, `registerPTU_pending`, `registerPTU_lookup`, `registerPTU_errorOccurred`;
+- `cleanUpPTU_lookup`, `cleanUpPTU_tus`, `cleanUpPTU_ptus`, `cleanUpPTU_lookup_idem`,
+  `cleanUpPTU_pending`, `cleanUpPTU_errorOccurred`, `cleanUpPTU_inputCount`,
+  `cleanUpPTU_nextTU`;
+- `execute_ptus`, `execute_lookup`, `execute_pending`;
+- `empty_input_registers`, `undo_after_blank`.
+
+Generated slices:
+
+- `parse_error_registers_no_ptu`, `parse_ok_registers_ptu`;
+- `gen_register_stores_pending`, `gen_execute_adds_pending`,
+  `gen_execute_addModule_error_skips_ctors`, `gen_execute_addModule_ok_runs_ctors`.
+
+## Value and lifetime
+
+`ClangRepl/Value.lean`:
+
+- `Inv` preservation: `inv_empty`, `inv_create`, `inv_copy_into`, `inv_transfer`,
+  `inv_release_drop`, `inv_set_plain`, `inv_step`;
+- ownership/liveness: `owned_live`, `owners_pos`, `owners_two`, `owners_retain`,
+  `owners_release`, `retain_live`, `release_live`;
+- global soundness: `refcount_sound` (all sequences without self copy-assignment),
+  `self_copy_assign_uaf`;
+- destructor behavior: `dtorEvents_noUAF`, `object_destroyed`,
+  `empty_class_not_destroyed`, `canary_object_not_destroyed`.
+
+Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
+
+- the translated operations and the `value-diff` comparison over 168,420 sequences of length
+  four and the first 1,000,000 of length five (executable cross-check);
+- the generated concrete lifetime/destructor theorems listed in `Diff/Theorems.lean`.
+
+## Printer
+
+`Diff/Print.lean`:
+
+- `gen_charPtr_null`, `gen_charPtr_bad`, `gen_charPtr_bad_fault`;
+- `gen_charPtr_hello`, `gen_charPtr_empty` — valid C strings print in quotes;
+- `gen_valueData_int_one`, `gen_valueData_int_neg`, `gen_valueData_bool_true`,
+  `gen_valueData_bool_false`, `gen_valueData_char_newline`, `gen_valueData_char_A`,
+  `gen_valueData_char_quote`, `gen_valueData_char_backslash`, `gen_valueData_nullptr`;
+- `gen_value_print_int`, `gen_value_print_char`, `gen_value_print_atomic`,
+  `gen_value_print_bitint`, `gen_value_print_complex`, `gen_value_print_vector`;
+- `printfPipeOrdered_spec`, `gen_printf_pipe_order`, `gen_value_print_five`.
+
+## JIT / ORC / JITLink
+
+- `gen_addModule_creates_main_rt` — every `addModule` creates a tracker on the main JITDylib;
+- `core_define_does_not_relink` — a later strong definition does not re-enter the linker;
+- `jitlink_real_applyFixup_pointer64`, `jitlink_real_phase3_one_shot`,
+  `gen_c98_kernel` — the real JITLink fixup/one-shot ownership path;
+- `gen_c24_undo_reuses_code`, `gen_c23_thread_reuses_code` — generated executor reuse;
+- `gen_jit_lookup_clobbers_state` — generated per-PTU `addModule` clears `dlerror` / sets
+  `errno`.
+
+## Cases
+
+`tests/cases.py` has 118 entries, every one mapped to a `Diff.*` theorem.  The
+`tests/audit_theorems.py` check enforces that each referenced theorem is in both theorem lists
+and that no case uses a hand `ClangRepl.*` theorem.  The real-binary harness is
+`tests/run.py`; `tests/results.json` records the latest run.

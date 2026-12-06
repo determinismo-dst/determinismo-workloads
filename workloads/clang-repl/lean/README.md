@@ -50,7 +50,9 @@ The main ones:
 referenced by `tests/cases.py`, and the general law modules): each rests on `propext`,
 `Quot.sound` and `Classical.choice` at most; no `sorry`, no `native_decide`.
 
-The general laws are in `ClangRepl/Laws.lean` (driver `run`/`step`, `Undo(0)`, too-many-undo,
+The full property catalog is [PROPERTIES.md](PROPERTIES.md); `tests/audit_properties.py` runs the
+consolidated audit and rejects any non-standard axiom. The general laws are in
+`ClangRepl/Laws.lean` (driver `run`/`step`, `Undo(0)`, too-many-undo,
 `RegisterPTU`, idempotent `CleanUpPTU`), `Diff/DriverLaws.lean` (the generated loop's `nil`,
 `%quit`, `%quit` with tail, one-input-then-quit, blank), and `Diff/RuntimeLaws.lean` (line
 editor, libc stdout, libc++abi termination).

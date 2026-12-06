@@ -325,4 +325,39 @@ theorem gen_c24_undo_reuses_code :
     c24Run false = some (42, none, 42, false) :=
   ⟨by decide +kernel, by decide +kernel⟩
 
+/-- **C23**: a detached thread's program counter stays at `spin`'s block; after `%undo` the next
+PTU reuses that block for `g`.  `true` means the thread's next fetch sees the reused `g` word. -/
+def c23Run (undo : Bool) : Option (Int × Bool) :=
+  let go : M (Int × Bool) := do
+    let exec ← c24MkExec
+    let free ← global "reuseFree" 8
+    let code ← global "reuseCode" 8
+    let last ← global "reuseLastBase" 8
+    store free .ptr .null
+    store code (.int 8 false) (.int 5) -- spin's code word
+    store last .ptr .null
+    let ptuSpin ← c24MkPTU (← alloc 16 "Module")
+    c24AddModule exec ptuSpin
+    let spinBase ← load last .ptr
+    -- the detached thread's PC stays here across undo
+    let threadPc := spinBase
+    if undo then c24RemoveModule exec ptuSpin
+    -- next PTU `g`, reusing the freed block
+    store code (.int 8 false) (.int 9) -- g's code word
+    let ptuG ← c24MkPTU (← alloc 16 "Module")
+    c24AddModule exec ptuG
+    let gBase ← load last .ptr
+    let word ← (← load threadPc (.int 8 false)).toInt
+    pure (word, samePtr spinBase gBase)
+  match ((go.run).run ({} : World)).1 with
+  | .ok r => some r
+  | _ => none
+
+/-- **C23 on the generated executor**: after `%undo`, the next PTU's code is materialized at the
+detached thread's PC, so its next fetch gets `g`'s word; without undo the thread keeps `spin`'s
+block and the second module gets a different one. -/
+theorem gen_c23_thread_reuses_code :
+    c23Run true = some (9, true) ∧ c23Run false = some (5, false) :=
+  ⟨by decide +kernel, by decide +kernel⟩
+
 end Diff

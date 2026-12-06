@@ -25,6 +25,8 @@ import Diff.MangleAnon
 import Diff.MangleSource
 import Diff.JitState
 import Diff.OutputOrder
+import Diff.UncaughtThrow
+import Diff.CtrlC
 import Diff.ReturnStmt
 import Diff.JitCore
 import Diff.JitLink
@@ -781,6 +783,7 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_c22_undo_dangles_atexit
 #print axioms Diff.gen_c27_exit_skips_atexit
 #print axioms Diff.gen_c24_undo_reuses_code
+#print axioms Diff.gen_c23_thread_reuses_code
 #print axioms Diff.gen_parseAndExecute_addModule_error
 #print axioms Diff.gen_parseAndExecute_addModule_ok
 #print axioms Diff.gen_visitBuiltin_void_drops_expr
@@ -811,6 +814,8 @@ Each should print at most `propext`, `Classical.choice` and `Quot.sound`: no `so
 #print axioms Diff.gen_jit_lookup_clobbers_state
 #print axioms Diff.gen_value_print_five
 #print axioms Diff.gen_printf_pipe_order
+#print axioms Diff.gen_uncaught_throw_terminates
+#print axioms Diff.gen_ctrl_c_keeps_line
 #print axioms Diff.gen_braced_return_falls_through
 #print axioms Diff.gen_cleanup_function_erases
 #print axioms Diff.gen_cleanup_prior_keeps

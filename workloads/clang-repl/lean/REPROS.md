@@ -145,6 +145,11 @@ usleep(100000);
 
 Seen: `g=` printed at `spin`'s address, then SIGSEGV (exit -11/139). Expected: the running thread
 is stopped or its PTU kept alive, so the new PTU cannot replace its code.
+Model: `Diff.gen_c23_thread_reuses_code` runs the generated `OrcIncrementalExecutor` remove/add
+bodies with an explicit block allocator and a detached thread PC; after `%undo`, the next PTU's
+code is materialized at the PC, so the thread's next fetch sees the reused code. The binary
+reproduces on x86_64; the arm64 run exits 0.
+
 
 - [ ] **C24: a function pointer in a surviving global runs reused code after `%undo`**
   `gp` is a global `void *` in a surviving PTU; a setter stores `f`'s address, then `f` is defined
@@ -1948,6 +1953,9 @@ removed.
   PTY bytes: `123`, `0x03`, `\n`, `2\n`, `%quit\n`.
   Seen: `(int) 123`, `(int) 2`, exit 0. Expected: only `(int) 2`. Control: `123`, `0x15`
   (Ctrl-U), `\n`, `2\n`, `%quit\n` → `(int) 2`, exit 0.
+Model: `Diff.gen_ctrl_c_keeps_line` runs the generated driver loop with the explicit line-editor
+model: Ctrl-C keeps `123`, so Enter reaches `ParseAndExecute`; Ctrl-U clears it.
+
 
 - [ ] **C106: a failed overload redefinition removes the earlier overload and changes resolution**
   With `f(int)=1` and `f(double)=2`, a rejected `f(int){ return unknown; }` makes `f(1)`
@@ -2057,6 +2065,10 @@ throw 1;
 Seen: SIGABRT, no `(int) 1`. Expected: the REPL reports the error and the next line prints
 `(int) 1`. Control: `int x = 0; try { throw 1; } catch (...) { x = 2; } x` → `(int) 2`, then
 `(int) 1`.
+Model: `Diff.gen_uncaught_throw_terminates` runs the generated `Interpreter::Execute`; the
+uncaught throw reaches the explicit libc++abi termination boundary, while a try/catch input
+completes.
+
 
 - [ ] **C16: an immediately invoked global-scope lambda crashes CodeGen's mangler**
   (stack: `CodeGenModule::getMangledName` → `ItaniumMangleContextImpl::mangleCXXName` →

@@ -35,6 +35,8 @@ import Diff.MangleAnon
 import Diff.MangleSource
 import Diff.JitState
 import Diff.OutputOrder
+import Diff.UncaughtThrow
+import Diff.CtrlC
 import Diff.ReturnStmt
 
 /-!
@@ -259,6 +261,7 @@ theorem gen_refines_cases :
 #print axioms gen_c22_undo_dangles_atexit
 #print axioms gen_c27_exit_skips_atexit
 #print axioms gen_c24_undo_reuses_code
+#print axioms gen_c23_thread_reuses_code
 #print axioms gen_parseAndExecute_addModule_error
 #print axioms gen_parseAndExecute_addModule_ok
 #print axioms gen_visitBuiltin_void_drops_expr
@@ -289,6 +292,8 @@ theorem gen_refines_cases :
 #print axioms gen_jit_lookup_clobbers_state
 #print axioms gen_value_print_five
 #print axioms gen_printf_pipe_order
+#print axioms gen_uncaught_throw_terminates
+#print axioms gen_ctrl_c_keeps_line
 #print axioms gen_braced_return_falls_through
 
 end Diff

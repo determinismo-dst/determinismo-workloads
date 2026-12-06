@@ -1913,7 +1913,7 @@ CASES = [
     },
     {
         "name": "ctrl-c-does-not-clear-line",
-        "theorem": "ClangRepl.InteractiveCtrlC.ctrl_c_keeps",
+        "theorem": "Diff.gen_ctrl_c_keeps_line",
         "doc": "On a real PTY, Ctrl-C does not clear the pending line: typing 123, Ctrl-C, "
                "Enter prints `(int) 123`; the next `2` prints `(int) 2`. Ctrl-U (kill line) "
                "clears it and only `(int) 2` is printed. `LineEditor.cpp` binds Tab, Ctrl-R, "
@@ -1974,7 +1974,7 @@ CASES = [
     },
     {
         "name": "undo-reuses-code-under-live-thread",
-        "theorem": "ClangRepl.RuntimeProps.c23_reuse_swaps_running_code",
+        "theorem": "Diff.gen_c23_thread_reuses_code",
         "doc": "A JIT-started pthread spins in `spin`. `%undo` removes spin's PTU but the detached "
                "thread keeps running; the next PTU reuses the same code address for `g` "
                "(observed spin=0x1092bc000 and g=0x1092bc000), so the thread executes `g` and then "
@@ -2005,7 +2005,7 @@ CASES = [
     },
     {
         "name": "uncaught-throw-aborts-repl",
-        "theorem": "ClangRepl.RuntimeProps.c19_uncaught_terminates",
+        "theorem": "Diff.gen_uncaught_throw_terminates",
         "doc": "A top-level `throw` with no handler terminates the process through libc++abi "
                "(`terminating due to uncaught exception of type int`, exit 134). A REPL should "
                "report the runtime error and keep going; the try/catch control does.",

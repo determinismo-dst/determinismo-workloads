@@ -9557,7 +9557,7 @@ mutual
                                     let a1 ← (pure lineBefore)
                                     Clj.intSub a0 a1)
                                   let a3 ← (pure lineBefore)
-                                  pure (Value.str ""))
+                                  pure (Clj.countPairString a1 a2))
                                 let x := a0
                                 let y := a1
                                 let xs ← (match x with | Value.str _ => pure x | .jobj _ _ => call x "toString" [] | Value.long n => pure (Value.str (toString n)) | Value.bool bb => pure (Value.str (if bb then "true" else "false")) | Value.nil => pure (Value.str "null") | _ => pure x)
@@ -15892,6 +15892,8 @@ mutual
                                                       | .sym "import*" => ImportExprParser_new call []
                                                       | .sym "clojure.core/import*" => ImportExprParser_new call []
                                                       | .sym "case*" => CaseExprParser_new call []
+                                                      | .sym "reify*" => pure (.jobj "clj.lean.ReifyExprParser" [])
+                                                      | .sym "deftype*" => pure (.jobj "clj.lean.DeftypeExprParser" [])
                                                       | .sym "do" => BodyExprParser_new call []
                                                       | .sym "let*" => LetExprParser_new call []
                                                       | .sym "loop*" => LetExprParser_new call []
@@ -15949,6 +15951,8 @@ mutual
                                                 | .sym "import*" => ImportExprParser_new call []
                                                 | .sym "clojure.core/import*" => ImportExprParser_new call []
                                                 | .sym "case*" => CaseExprParser_new call []
+                                                | .sym "reify*" => pure (.jobj "clj.lean.ReifyExprParser" [])
+                                                | .sym "deftype*" => pure (.jobj "clj.lean.DeftypeExprParser" [])
                                                 | .sym "do" => BodyExprParser_new call []
                                                 | .sym "let*" => LetExprParser_new call []
                                                 | .sym "loop*" => LetExprParser_new call []
@@ -16540,7 +16544,7 @@ mutual
     else
       let sym := args.getD 0 Value.nil
       do
-        let r ← (pure (Value.mapv [(Value.sym "quote", Value.nil), (Value.sym "do", Value.nil), (Value.sym "if", Value.nil), (Value.sym "let*", Value.nil), (Value.sym "loop*", Value.nil), (Value.sym "fn*", Value.nil), (Value.sym "def", Value.nil), (Value.sym "var", Value.nil), (Value.sym "set!", Value.nil), (Value.sym "new", Value.nil), (Value.sym ".", Value.nil), (Value.sym "throw", Value.nil), (Value.sym "try", Value.nil), (Value.sym "monitor-enter", Value.nil), (Value.sym "monitor-exit", Value.nil), (Value.sym "import", Value.nil), (Value.sym "reify", Value.nil), (Value.sym "deftype*", Value.nil), (Value.sym "case*", Value.nil), (Value.sym "letfn*", Value.nil), (Value.sym "recur", Value.nil), (Value.sym "set-macro!", Value.nil), (Value.sym "clojure.core/import*", Value.nil), (Value.sym "case*", Value.nil)]))
+        let r ← (pure (Value.mapv [(Value.sym "quote", Value.nil), (Value.sym "do", Value.nil), (Value.sym "if", Value.nil), (Value.sym "let*", Value.nil), (Value.sym "loop*", Value.nil), (Value.sym "fn*", Value.nil), (Value.sym "def", Value.nil), (Value.sym "var", Value.nil), (Value.sym "set!", Value.nil), (Value.sym "new", Value.nil), (Value.sym ".", Value.nil), (Value.sym "throw", Value.nil), (Value.sym "try", Value.nil), (Value.sym "monitor-enter", Value.nil), (Value.sym "monitor-exit", Value.nil), (Value.sym "import", Value.nil), (Value.sym "reify", Value.nil), (Value.sym "deftype*", Value.nil), (Value.sym "case*", Value.nil), (Value.sym "letfn*", Value.nil), (Value.sym "recur", Value.nil), (Value.sym "set-macro!", Value.nil), (Value.sym "clojure.core/import*", Value.nil), (Value.sym "case*", Value.nil), (Value.sym "reify*", Value.nil), (Value.sym "deftype*", Value.nil)]))
         let a0 ← (pure sym)
         Clj.containsV r a0
   partial def Compiler_isMacro (call : Value → String → List Value → ARun Value) (args : List Value) : ARun Value := do
@@ -18026,12 +18030,22 @@ partial def javaCallAt (call : Value → String → List Value → ARun Value)
       some (Clj.ARun.asmInvoke "emitLetFnInits" [])
   | "clojure.lang.Compiler.FnExpr", "eval" =>
       some (pure (Value.jobj "clj.lean.FnExprClosure" [("expr", recv), ("env", Value.vec [])]))
+  | "clojure.lang.Compiler.NewInstanceExpr", "hasJavaClass" => some (pure (Value.bool true))
+  | "clojure.lang.Compiler.NewInstanceExpr", "getJavaClass" => some (pure Value.nil)
   | "clojure.lang.Compiler.CaseExpr", "hasJavaClass" => some (pure (Value.bool false))
   | "clojure.lang.Compiler.CaseExpr", "getJavaClass" => some (pure Value.nil)
   | "clojure.lang.Compiler.StaticMethodExpr", "hasJavaClass" => some (pure (Value.bool true))
   | "clojure.lang.Compiler.StaticMethodExpr", "getJavaClass" => some (pure Value.nil)
   | "clojure.lang.Compiler.QualifiedMethodExpr", "hasJavaClass" => some (pure (Value.bool true))
   | "clojure.lang.Compiler.QualifiedMethodExpr", "getJavaClass" => some (pure Value.nil)
+  | "clj.lean.ReifyExprParser", "parse" =>
+      match args with
+      | [context, form] => some (pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form)]))
+      | _ => none
+  | "clj.lean.DeftypeExprParser", "parse" =>
+      match args with
+      | [context, form] => some (pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form)]))
+      | _ => none
   | "clj.lean.SetExprParser", "parse" =>
       match args with
       | [context, form] => some (do

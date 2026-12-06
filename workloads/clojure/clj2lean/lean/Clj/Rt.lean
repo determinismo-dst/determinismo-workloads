@@ -919,6 +919,11 @@ def conjV (coll x : Value) : Run Value :=
       | none, _ => .error (.type "PersistentArrayMap conj")
   | _ => .error (.type "conj")
 
+def countPairString (a b : Value) : Value :=
+  match a, b with
+  | .long x, .long y => .str (toString x ++ "/" ++ toString y)
+  | _, _ => .str "?"
+
 def mapEntrySetV : Value → Run Value
   | .mapv xs =>
       pure (.lst (xs.map (fun (k, v) =>

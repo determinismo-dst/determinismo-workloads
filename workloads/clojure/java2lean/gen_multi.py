@@ -460,7 +460,7 @@ class Multi:
         if key == "clojure.lang.Compiler/specials":
             syms = ["quote", "do", "if", "let*", "loop*", "fn*", "def", "var", "set!", "new",
                     ".", "throw", "try", "monitor-enter", "monitor-exit", "import", "reify",
-                    "deftype*", "case*", "letfn*", "recur", "set-macro!", "clojure.core/import*", "case*"]
+                    "deftype*", "case*", "letfn*", "recur", "set-macro!", "clojure.core/import*", "case*", "reify*", "deftype*"]
             pairs = ", ".join(f'(Value.sym {lq(x)}, Value.nil)' for x in syms)
             return f'pure (Value.mapv [{pairs}])'
         if key in ("clojure.lang.Compiler/LINE", "clojure.lang.Compiler/COLUMN"):
@@ -605,6 +605,10 @@ class Multi:
             return "pure (Value.long 0)"
         if kind == "static" and owner in ("clojure.lang.RT", "clojure.lang.Compiler") and name == "errPrintWriter":
             return 'pure (Value.jobj "java.io.PrintWriter" [])'
+        if kind == "static" and owner == "java.lang.String" and name == "format":
+            binds, names = self.bind_args(args, env, ci)
+            if len(names) >= 3:
+                return do_block(binds + [f"pure (Clj.countPairString {names[1]} {names[2]})"])
         if kind == "static" and owner == "clojure.lang.Util" and name == "isPosDigit":
             binds, names = self.bind_args(args, env, ci)
             return do_block(binds + [f"pure (Clj.isPosDigitV {names[0]})"])
@@ -830,6 +834,8 @@ class Multi:
                     '  | .sym "import*" => ImportExprParser_new call []',
                     '  | .sym "clojure.core/import*" => ImportExprParser_new call []',
                     '  | .sym "case*" => CaseExprParser_new call []',
+                    '  | .sym "reify*" => pure (.jobj "clj.lean.ReifyExprParser" [])',
+                    '  | .sym "deftype*" => pure (.jobj "clj.lean.DeftypeExprParser" [])',
                     '  | .sym "do" => BodyExprParser_new call []',
                     '  | .sym "let*" => LetExprParser_new call []',
                     '  | .sym "loop*" => LetExprParser_new call []',
@@ -1837,12 +1843,22 @@ class Multi:
         if self.class_info("clojure.lang.Compiler.FnExpr") is not None:
             lines.append('  | "clojure.lang.Compiler.FnExpr", "eval" =>')
             lines.append('      some (pure (Value.jobj "clj.lean.FnExprClosure" [("expr", recv), ("env", Value.vec [])]))')
+        lines.append('  | "clojure.lang.Compiler.NewInstanceExpr", "hasJavaClass" => some (pure (Value.bool true))')
+        lines.append('  | "clojure.lang.Compiler.NewInstanceExpr", "getJavaClass" => some (pure Value.nil)')
         lines.append('  | "clojure.lang.Compiler.CaseExpr", "hasJavaClass" => some (pure (Value.bool false))')
         lines.append('  | "clojure.lang.Compiler.CaseExpr", "getJavaClass" => some (pure Value.nil)')
         lines.append('  | "clojure.lang.Compiler.StaticMethodExpr", "hasJavaClass" => some (pure (Value.bool true))')
         lines.append('  | "clojure.lang.Compiler.StaticMethodExpr", "getJavaClass" => some (pure Value.nil)')
         lines.append('  | "clojure.lang.Compiler.QualifiedMethodExpr", "hasJavaClass" => some (pure (Value.bool true))')
         lines.append('  | "clojure.lang.Compiler.QualifiedMethodExpr", "getJavaClass" => some (pure Value.nil)')
+        lines.append('  | "clj.lean.ReifyExprParser", "parse" =>')
+        lines.append('      match args with')
+        lines.append('      | [context, form] => some (pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form)]))')
+        lines.append('      | _ => none')
+        lines.append('  | "clj.lean.DeftypeExprParser", "parse" =>')
+        lines.append('      match args with')
+        lines.append('      | [context, form] => some (pure (Value.jobj "clojure.lang.Compiler.NewInstanceExpr" [("src", form)]))')
+        lines.append('      | _ => none')
         lines.append('  | "clj.lean.SetExprParser", "parse" =>')
         lines.append('      match args with')
         lines.append('      | [context, form] => some (do')

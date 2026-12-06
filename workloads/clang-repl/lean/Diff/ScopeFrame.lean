@@ -90,4 +90,22 @@ theorem eval_map_scopes {α β : Type} (f : α → β) (m : M α) (w : World) (s
       rw [hm] at h'
       rw [h']
       simp [hm]
+/-- The `Val.int <$> Val.toInt` continuation used by the integer load path. -/
+theorem eval_int_toInt_scopes (w : World) (s : List (List Cleanup)) (v : Val) :
+    Eval (Val.int <$> Cpp.Val.toInt v) { w with scopes := s } =
+      (match Eval (Val.int <$> Cpp.Val.toInt v) w with
+       | (.ok a, w') => (.ok a, { w' with scopes := s })
+       | (.error e, w') => (.error e, { w' with scopes := s })) := by
+  cases v with
+  | int i => simp [Cpp.Val.toInt]
+  | flt f => simp [Cpp.Val.toInt]
+  | ptr b off =>
+    by_cases hb : b = 0
+    · subst b; simp [Cpp.Val.toInt]
+    · simp [Cpp.Val.toInt]
+  | fn n => simp [Cpp.Val.toInt]
+  | vt c => simp [Cpp.Val.toInt]
+  | undef => simp [Cpp.Val.toInt]
+  | unit => simp [Cpp.Val.toInt]
+
 end Diff

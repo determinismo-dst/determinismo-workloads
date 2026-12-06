@@ -370,6 +370,7 @@ theorem gen_refines_cases :
 #print axioms sim_start_one
 #print axioms sim_start_two
 #print axioms sim_initial
+#print axioms value_diff_out_of_range_construct
 
 end Diff
 #print axioms Diff.buildNodes_nil_general

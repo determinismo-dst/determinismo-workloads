@@ -45,4 +45,15 @@ theorem sim_initial :
     simStart 0 = true ∧ simStart 1 = true ∧ simStart 2 = true :=
   ⟨sim_start_zero, sim_start_one, sim_start_two⟩
 
+
+
+/-- **The raw `Op` type is not refined by the generated code for every value.**  `construct`
+with an out-of-range byte index is a no-op in the hand replica (`List.set`), while the generated
+`Value` writes through the object pointer and faults.  The `diff` checker reports the mismatch.
+This is why the general refinement theorem must restrict to well-formed operations (bytes inside
+the constructed object). -/
+theorem value_diff_out_of_range_construct :
+    (diff 2 [.create 0 true (some 1) 8 1, .construct 0 [(100, 1)]]).isSome = true := by
+  decide +kernel
+
 end Diff

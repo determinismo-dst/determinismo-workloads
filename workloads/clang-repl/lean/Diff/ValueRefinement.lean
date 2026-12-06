@@ -1,6 +1,7 @@
 import Diff.ValueSim
 import Diff.UndoRefine
 import Diff.Value
+import Diff.ScopeFrame
 
 /-!
 # Generated `Value` construct: success and simulation
@@ -533,11 +534,77 @@ theorem simFull_release_fault_of_freed (m : ClangRepl.Value.M) (c : CSide) (w : 
     rfl
   exact eval_release_freed_fault w (c.storages[k]!) blw hsb0 hmem hlive'
 
+/-! ## Small scope-frame lemmas needed by the live `Release` path -/
+
+theorem eval_setCells_scopes (w : World) (s : List (List Cleanup)) (b off : Nat) (cs : List Cell) :
+    Eval (Cpp.setCells b off cs) { w with scopes := s } =
+      (match Eval (Cpp.setCells b off cs) w with
+       | (.ok a, w') => (.ok a, { w' with scopes := s })
+       | (.error e, w') => (.error e, { w' with scopes := s })) := by
+  unfold Cpp.setCells
+  simp only [eval_modify]
+  cases h : w.mem[b]? with
+  | none => simp [h]
+  | some bl => simp [h]
+
+/-- The generated 4-byte store used for the refcount, under a scope frame. -/
+theorem eval_store_int4_scopes (w : World) (s : List (List Cleanup)) (sb : Nat) (off : Int) (n : Int) :
+    Eval (Cpp.store (.ptr sb off) (.int 4 false) (.int n)) { w with scopes := s } =
+      (match Eval (Cpp.store (.ptr sb off) (.int 4 false) (.int n)) w with
+       | (.ok a, w') => (.ok a, { w' with scopes := s })
+       | (.error e, w') => (.error e, { w' with scopes := s })) := by
+  simp only [Cpp.store, Ty.size]
+  rw [eval_bind]
+  rw [eval_block_scopes]
+  cases hb : Eval (Cpp.block (.ptr sb off) 4 "store") w with
+  | mk r w' =>
+    cases r with
+    | error e => simp [hb]
+    | ok a =>
+      obtain ⟨b, o, bl⟩ := a
+      simp only [hb, Cpp.Val.toInt, eval_bind, eval_pure]
+      rw [eval_setCells_scopes]
+
+/-- The generated `free` of a non-null block start, under a scope frame. -/
+theorem eval_free_ptr_zero_scopes (w : World) (s : List (List Cleanup)) (sb : Nat) (hsb : sb ≠ 0) :
+    Eval (Cpp.free (.ptr sb 0)) { w with scopes := s } =
+      (match Eval (Cpp.free (.ptr sb 0)) w with
+       | (.ok a, w') => (.ok a, { w' with scopes := s })
+       | (.error e, w') => (.error e, { w' with scopes := s })) := by
+  simp only [Cpp.free]
+  rw [eval_bind]
+  rw [eval_get]
+  cases h : w.mem[sb]? with
+  | none => simp [h]
+  | some bl =>
+    by_cases hl : bl.live = false
+    · simp [h, hl]
+    · simp [h, hl, eval_set]
+
+/-- `Cpp.body` of a body that returns normally. -/
+theorem eval_body_ok (body : M Unit) (w w' : World)
+    (h : Eval body w = (.ok (), w')) :
+    Eval (Cpp.body body) w = (.ok .unit, w') := by
+  unfold Cpp.body
+  simp [h, eval_tryCatch, eval_pure]
+
+/-- A `Cpp.scope` over a body that keeps its pushed empty frame: it just removes that frame. -/
+theorem eval_scope_ok (dtor : String → Val → M Unit) (body : M Unit)
+    (w : World) (s : List (List Cleanup)) (w' : World)
+    (h : Eval body { w with scopes := [] :: s } = (.ok (), { w' with scopes := [] :: s })) :
+    Eval (Cpp.scope dtor body) { w with scopes := s } = (.ok (), { w' with scopes := s }) := by
+  unfold Cpp.scope
+  simp only [eval_bind, eval_modify, eval_get]
+  rw [eval_tryCatch]
+  simp [h, eval_bind, eval_pure, eval_runCleanups_nil]
+
 /-! ## What is checked here and what remains
 
 Checked: the construct success/preservation of `SimCore`; the storage/liveness/refcount/destructor-
 event fields of `SimFull`; the generated `Release` fault on a freed block, and its use from
-`SimFull` (`simFull_release_fault_of_freed`).
+`SimFull` (`simFull_release_fault_of_freed`); the scope-frame lemmas for the generated 4-byte
+refcount store, the generated `free` of a non-null block start, and the `Cpp.body`/`Cpp.scope`
+wrappers used by `Release`.
 
 Not yet checked:
 * `Release` on a live block with `RefCnt > 1` (the refcount-decrement path) and with

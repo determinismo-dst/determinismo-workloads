@@ -3,9 +3,9 @@ import Diff.ValueRefinement
 /-!
 # Kernel checks for the generated/hand `Value` refinement
 
-The proof lives in `Diff/ValueRefinement.lean`: `SimCore` is the construct-level relation,
-`SimFull` adds storage refcounts/liveness/destructor-event correspondence, and
-`eval_release_freed_fault` is the checked generated `Release` fault lemma.
+The proof lives in `Diff/ValueRefinement.lean`.  Besides the construct proof and `SimFull`, this
+file checks the generated `Release` fault and the scope-frame lemmas used by the live-release
+path (`eval_store_int4_scopes`, `eval_free_ptr_zero_scopes`, `eval_scope_ok`, `eval_body_ok`).
 -/
 
 namespace Diff
@@ -15,5 +15,9 @@ namespace Diff
 #print axioms op_construct_simCore
 #print axioms eval_release_freed_fault
 #print axioms simFull_release_fault_of_freed
+#print axioms eval_store_int4_scopes
+#print axioms eval_free_ptr_zero_scopes
+#print axioms eval_body_ok
+#print axioms eval_scope_ok
 
 end Diff

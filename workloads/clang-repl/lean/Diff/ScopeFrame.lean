@@ -1,4 +1,4 @@
-import Diff.ValueRefinement
+import Diff.UndoRefine
 
 /-!
 # `Cpp.scope` frames for `block` and `Val.toInt`

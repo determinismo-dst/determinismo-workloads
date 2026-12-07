@@ -269,6 +269,29 @@ def analyzedCoreLoopStepBytes : Option (List UInt8) :=
       | .error _ => none
   | .error _ => none
 
+/-- A broader core slice combining `let*` and `if`: two local booleans are initialized, the
+conditional reads one and returns the other. -/
+def analyzedCoreLetIfBytes : Option (List UInt8) :=
+  let call := CompilerAnalyzeGen.javaCall 1000000
+  let st0 : CState :=
+    match StateT.run (do
+        let _ ← Clj.ARun.importJavaLang
+        Clj.ARun.bootstrapRT) ({ currentNSName := "clojure.core", labelsOn := true } : CState) with
+    | .ok (_, s) => s
+    | .error _ => { currentNSName := "clojure.core", labelsOn := true }
+  match Clj.readString "(def letif (fn* [z] (let* [x true y false] (if x y x))))" with
+  | .ok form =>
+      match ARun.run (do
+          let e ← CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]
+          let fn := jgetD e "init"
+          let fm := (asVec (jgetD fn "methods")).headD Value.nil
+          let cv := Value.jobj "clojure.asm.ClassVisitor" []
+          let _ ← CompilerAnalyzeGen.FnMethod_emit call 1000000 fm [fn, cv]
+          Clj.ARun.asmCalls) st0 with
+      | .ok calls => some (asmClassBytes "clj/lean/CoreLetIf" "clojure/lang/IFn" [] calls)
+      | .error _ => none
+  | .error _ => none
+
 def analyzedDeftypeEmittedBytes (src : String) : Option (List UInt8) :=
   let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
@@ -401,3 +424,6 @@ def main : IO Unit := do
   match analyzedCoreLoopStepBytes with
   | some b => IO.println ("core-loopstep " ++ hex b)
   | none => IO.println "core-loopstep ERR"
+  match analyzedCoreLetIfBytes with
+  | some b => IO.println ("core-letif " ++ hex b)
+  | none => IO.println "core-letif ERR"

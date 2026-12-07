@@ -397,6 +397,7 @@ theorem gen_refines_cases :
 #print axioms eval_load_ptrCells
 #print axioms eval_free_ptr_zero_live
 #print axioms eval_release_one_no_dtor
+#print axioms eval_release_one_dead
 #print axioms eval_getPayload_body
 #print axioms eval_callPtr_jitDtor
 #print axioms eval_ext_dtor

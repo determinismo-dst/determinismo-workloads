@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **950 axiom checks** (118 cases, 64 distinct case theorems, 185 general laws).
+Current total: **951 axiom checks** (118 cases, 64 distinct case theorems, 186 general laws).
 
 ## Driver and session
 
@@ -96,6 +96,8 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
 - `eval_free_ptr_zero_live` — the generated `free` of a live non-null block start;
 - `eval_release_one_no_dtor` — the full generated `Release` at `RefCnt = 1` when the destructor
   is null: decrement, null check, `deleteBlock`, and the freed world;
+- `eval_release_one_dead` — the same last release with a non-null destructor but a payload
+  whose first eight bytes equal the canary, so the generated `IsAlive` skips the destructor loop;
 - `decode_intCells8`, `wrap8_false_eq`, `eval_load_int8`, `eval_store_int8_base` — the generated
   eight-byte integer load/store at arbitrary offsets;
 - `eval_getPayload_body` — the generated `getPayload()` returning `this + 32`;
@@ -116,8 +118,9 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
   side condition `hglobals`: the assert's string literal is already cached, otherwise the
   generated `strLit` allocates and changes the world;
 - `SimFull` (refcount/freed/dtor/event layer) and the generated `Release`-on-freed fault lemmas
-  `eval_release_freed_fault`, `simFull_release_fault_of_freed`; live-block Release and
-  clear/destroy are still open;
+  `eval_release_freed_fault`, `simFull_release_fault_of_freed`; the symbolic live-block
+  releases with no destructor or an untouched payload (`eval_release_one_no_dtor`,
+  `eval_release_one_dead`); the live destructor loop and clear/destroy are still open;
 - `SimCore` and the construct success/no-fault proof: `op_construct_success`,
   `op_construct_success_frame`, `op_construct_simCore` (no run hypothesis), plus
   `step_construct_slots`, `step_construct_slot`, `step_construct_heap_length`;

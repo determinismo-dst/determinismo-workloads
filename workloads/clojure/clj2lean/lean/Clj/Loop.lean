@@ -25,10 +25,27 @@ def loopForInFuel {m : Type u → Type v} [Monad m] {β : Type u} :
       | .done b => pure b
       | .yield b => loopForInFuel n b f
 
+/-- Zero-fuel equation for the total loop body. -/
+theorem loopForInFuel_zero {m : Type u → Type v} [Monad m] {β : Type u}
+    (init : β) (f : Unit → β → m (ForInStep β)) :
+    loopForInFuel 0 init f = pure init := rfl
+
+/-- Successor equation for the total loop body. -/
+theorem loopForInFuel_succ {m : Type u → Type v} [Monad m] {β : Type u}
+    (n : Nat) (init : β) (f : Unit → β → m (ForInStep β)) :
+    loopForInFuel (n + 1) init f =
+      (do
+        match ← f () init with
+        | .done b => pure b
+        | .yield b => loopForInFuel n b f) := rfl
+
 /-- A high-priority replacement for the opaque `repeatM`-backed `Loop` instance.  The fuel
 constant is large enough for every modeled parser loop; it is consumed one unit per actual
 iteration, not eagerly. -/
 instance (priority := high) [Monad m] : ForIn m Lean.Loop Unit where
   forIn := fun _ init f => loopForInFuel 1000000000000 init f
+
+#print axioms loopForInFuel_zero
+#print axioms loopForInFuel_succ
 
 end Clj

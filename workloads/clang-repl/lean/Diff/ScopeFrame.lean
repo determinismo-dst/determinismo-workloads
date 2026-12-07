@@ -279,4 +279,27 @@ theorem eval_loop_zero (cond : M Bool) (b inc : M Unit) (w : World) :
     Eval (Cpp.loop 0 cond b inc) w = (.error .fuel, w) := rfl
 
 
+/-- A loop run through a traced sequence of worlds: `n` true iterations followed by a final
+false condition. -/
+theorem eval_loop_trace (n : Nat) (cond : M Bool) (body inc : M Unit)
+    (w u : Nat → World)
+    (hcond : ∀ i, i < n → Eval cond (w i) = (.ok true, w i))
+    (hbody : ∀ i, i < n → Eval body (w i) = (.ok (), u i))
+    (hinc : ∀ i, i < n → Eval inc (u i) = (.ok (), w (i + 1)))
+    (hfinal : Eval cond (w n) = (.ok false, w n)) :
+    Eval (Cpp.loop (n + 1) cond body inc) (w 0) = (.ok (), w n) := by
+  induction n generalizing w u with
+  | zero =>
+    simpa using eval_loop_cond_false 0 cond body inc (w 0) hfinal
+  | succ n ih =>
+    have h0c := hcond 0 (by omega)
+    have h0b := hbody 0 (by omega)
+    have h0i := hinc 0 (by omega)
+    rw [eval_loop_step_true (fuel := n + 1) cond body inc (w 0) (u 0) (w 1) h0c h0b h0i]
+    exact ih (fun i => w (i + 1)) (fun i => u (i + 1))
+      (fun i hi => hcond (i + 1) (by omega))
+      (fun i hi => hbody (i + 1) (by omega))
+      (fun i hi => by simpa [Nat.add_assoc] using hinc (i + 1) (by omega))
+      (by simpa using hfinal)
+
 end Diff

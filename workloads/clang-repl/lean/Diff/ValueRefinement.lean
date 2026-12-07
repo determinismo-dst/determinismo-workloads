@@ -922,9 +922,12 @@ wrappers used by `Release`; the live `Release` with `RefCnt > 1`
 and the same last release with a non-null destructor whose payload still equals the canary
 (`eval_release_one_dead`), where the generated `IsAlive` skips the loop.
 
+The destructor-loop layer is checked separately: the generated condition, body, increment, the
+index block, and the traced `n`-iteration run (`eval_dtor_loop_trace`).
+
 Not yet checked:
-* `Release` with `RefCnt = 1`, a live payload, and a destructor: the assert on `Elements`, the
-  stride, the destructor loop/events and their correspondence with `dtorEvents`;
+* `Release` with `RefCnt = 1`, a live payload, and a destructor: the `Elements` assert, the
+  `Stride`/`Idx` locals, and the composition of the traced loop through the cleanup scopes;
 * `clear` and `destroy`.  `clear` on the manual branch calls `getFromPayload(getPtr)`, hence
   `getPayloadOffset` (with the global `Dummy` initialization); the non-manual branch still needs
   the four generated stores and the slot/storage frame.

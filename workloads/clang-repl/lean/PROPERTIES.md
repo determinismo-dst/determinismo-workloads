@@ -130,7 +130,8 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
 - `SimFull` (refcount/freed/dtor/event layer) and the generated `Release`-on-freed fault lemmas
   `eval_release_freed_fault`, `simFull_release_fault_of_freed`; the symbolic live-block
   releases with no destructor or an untouched payload (`eval_release_one_no_dtor`,
-  `eval_release_one_dead`); the live destructor loop and clear/destroy are still open;
+  `eval_release_one_dead`); the traced live destructor loop is checked separately
+  (`eval_dtor_loop_trace`), while its scope/cleanup composition and clear/destroy are still open;
 - `SimCore` and the construct success/no-fault proof: `op_construct_success`,
   `op_construct_success_frame`, `op_construct_simCore` (no run hypothesis), plus
   `step_construct_slots`, `step_construct_slot`, `step_construct_heap_length`;

@@ -2969,4 +2969,20 @@ theorem eval_assert_refcnt (w : World) (call : Fn → List Val → M Val) (sb : 
     href, hbl, hlive, hsize, Cpp.arg, Cpp.ptrAdd, Cpp.truthy, Cpp.valEq, Cpp.ofBool,
     Cpp.Val.toInt, Cpp.wrap, wrap4_false_eq, wrap4_false_idem, Cpp.strLit, hp, hb]
 
+
+/-! ## The generated refcount assert with the `this` argument form -/
+
+def assertRefCntArg (sb : Nat) (call : Fn → List Val → M Val) : M Val :=
+  ((do if (← truthy (← ((do if (← truthy (← ((do let a ← ((do load (← ((do ptrAdd (← (pure (arg [Val.ptr sb 0] 0) : M Val)) (0 : Int)) : M Val)) (.int 4 false)) : M Val); let b ← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val); (do pure (ofBool ((← a.toInt) > (← b.toInt))))) : M Val))) then (do pure (ofBool (← truthy (← ((do pure (ofBool (← truthy (← (strLit "Can't release if reference count is already zero"))))) : M Val))))) else pure (Val.int 0)) : M Val))) then ((do let _ ← (pure (Val.int (0 : Int)) : M Val); pure Val.unit) : M Val) else ((do call (Fn.ext "__assert_fail") [(← (strLit "RefCnt > 0 && \"Can't release if reference count is already zero\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/Value.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (60 : Int)) : M Val)).toInt)))) : M Val)), (← (strLit "void (anonymous namespace)::ValueStorage::Release()"))]) : M Val)))
+
+theorem eval_assert_refcnt_arg (w : World) (call : Fn → List Val → M Val) (sb : Nat) (blw : Block)
+    (hsb : sb ≠ 0) (hbl : w.mem[sb]? = some blw) (hlive : blw.live = true)
+    (hsize : 4 ≤ blw.cells.size)
+    (href : blw.cells.extract 0 4 = intCells 4 1)
+    (hglobals : ∃ (b off : Nat), b ≠ 0 ∧
+      w.globals.lookup "lit:Can't release if reference count is already zero" = some (Val.ptr b off)) :
+    Eval (assertRefCntArg sb call) w = (.ok .unit, w) := by
+  simpa [assertRefCntArg, assertRefCnt, Cpp.arg] using
+    eval_assert_refcnt w call sb blw hsb hbl hlive hsize href hglobals
+
 end Diff

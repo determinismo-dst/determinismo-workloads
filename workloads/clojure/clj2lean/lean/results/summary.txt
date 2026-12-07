@@ -1,4 +1,6 @@
-ℹ [6/93] Replayed Clj.Proofs
+✔ [2/93] Built Clj.Rt (919ms)
+✔ [4/93] Built Clj.Render (327ms)
+ℹ [6/93] Built Clj.Proofs (300ms)
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/Proofs.lean:47:0: 'Clj.checked_overflow_low' depends on axioms: [propext, Quot.sound]
 info: Clj/Proofs.lean:48:0: 'Clj.i32_wrap_max' does not depend on any axioms
@@ -7,7 +9,99 @@ info: Clj/Proofs.lean:50:0: 'Clj.murmur_zero' depends on axioms: [propext, Class
 info: Clj/Proofs.lean:51:0: 'Clj.murmur_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/Proofs.lean:52:0: 'Clj.string_hash_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/Proofs.lean:53:0: 'Clj.murmur_unencoded_a' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [10/93] Replayed Clj.CompilerState
+✔ [8/93] Built Clj.World (365ms)
+⚠ [10/93] Built Clj.ReaderIO (304ms)
+warning: Clj/ReaderIO.lean:47:35: Variable name `c` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _c
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [12/93] Built Clj.DynamicClassLoader (310ms)
+warning: Clj/DynamicClassLoader.lean:34:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Clj/DynamicClassLoader.lean:45:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Clj/DynamicClassLoader.lean:63:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+info: Clj/DynamicClassLoader.lean:67:0: 'Clj.findClass?_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [19/93] Built Clj.Bytecode (448ms)
+warning: Clj/Bytecode.lean:125:26: Variable name `calls` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _calls
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [22/93] Built Clj.Reader (509ms)
+⚠ [28/93] Built Clj.Classfile (364ms)
+warning: Clj/Classfile.lean:115:13: Variable name `longC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _longC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ℹ [30/93] Built Clj.RuntimeProofs (471ms)
+info: Clj/RuntimeProofs.lean:225:0: 'Clj.countV_emoji_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:226:0: 'Clj.countV_ascii_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:227:0: 'Clj.firstV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:228:0: 'Clj.restV_string_characters' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:229:0: 'Clj.nthV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:230:0: 'Clj.getV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:231:0: 'Clj.getV_string_out_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:232:0: 'Clj.stringCharAt_utf16_low_surrogate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:233:0: 'Clj.getV_vector_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:234:0: 'Clj.assocV_vector_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:235:0: 'Clj.assocV_vector_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:236:0: 'Clj.getV_list_returns_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:237:0: 'Clj.conjV_list_prepends' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:238:0: 'Clj.restV_list_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:239:0: 'Clj.conjV_map_vector_inserts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:240:0: 'Clj.conjV_map_entry_inserts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:241:0: 'Clj.conjV_map_replaces' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:242:0: 'Clj.assocV_map_replaces' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:243:0: 'Clj.keysV_empty_is_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:244:0: 'Clj.countV_map_entry_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:245:0: 'Clj.equiv_symbol_sym_jobj' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:246:0: 'Clj.equiv_map_entry_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:247:0: 'Clj.getV_map_entry_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:248:0: 'Clj.countV_pam_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:249:0: 'Clj.getV_pam_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:250:0: 'Clj.containsV_pam_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:251:0: 'Clj.keysV_pam' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:252:0: 'Clj.assocV_pam_adds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:253:0: 'Clj.dissocV_pam_removes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:254:0: 'Clj.equiv_pam_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:255:0: 'Clj.popBindings_pushBindings' depends on axioms: [propext]
+info: Clj/RuntimeProofs.lean:256:0: 'Clj.world_push_bindings_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:258:0: 'Clj.nextV_string_characters' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:259:0: 'Clj.secondV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:260:0: 'Clj.nthV_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:261:0: 'Clj.nthOrV_nil_default' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:262:0: 'Clj.seqV_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:263:0: 'Clj.seqV_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:264:0: 'Clj.countV_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:266:0: 'Clj.hashV_long' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:267:0: 'Clj.hashV_string' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:268:0: 'Clj.hashV_keyword' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:269:0: 'Clj.hashV_symbol' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:270:0: 'Clj.hashV_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:271:0: 'Clj.hashV_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:272:0: 'Clj.hashV_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:273:0: 'Clj.hashV_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:274:0: 'Clj.hashV_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:276:0: 'Clj.firstV_map_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/RuntimeProofs.lean:277:0: 'Clj.firstV_map_singleton_mapEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [34/93] Built Clj.CompilerState (792ms)
 warning: Clj/CompilerState.lean:102:29: Variable name `tag` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -69,39 +163,47 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:873:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:874:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
   [apply] simp [CState.registerLocal, CState.lookup]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-⚠ [12/93] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:464:41: Variable name `fs` is not explicitly referenced.
+ℹ [37/93] Built Clj.AtomicProofs (260ms)
+info: Clj/AtomicProofs.lean:63:0: 'Clj.bindRoot_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/AtomicProofs.lean:64:0: 'Clj.markMacroVar_macro' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/AtomicProofs.lean:65:0: 'Clj.markMacroVar_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/AtomicProofs.lean:66:0: 'Clj.atomicSet_get' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/AtomicProofs.lean:67:0: 'Clj.atomicCompareAndSet_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/AtomicProofs.lean:68:0: 'Clj.atomicCompareAndSet_mismatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [40/93] Built Clj.Rt:c.o (1.7s)
+⚠ [42/93] Built Clj.ExprEval (868ms)
+warning: Clj/ExprEval.lean:538:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:475:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:549:37: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:620:38: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:694:38: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:630:41: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:704:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-ℹ [14/93] Replayed Clj.LanguageProofs
+ℹ [45/93] Built Clj.LanguageProofs (296ms)
 info: Clj/LanguageProofs.lean:72:0: 'Clj.lxLookup_extend_same' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/LanguageProofs.lean:73:0: 'Clj.lxLookup_extend_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/LanguageProofs.lean:74:0: 'Clj.sortParams_two' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -135,7 +237,7 @@ info: Clj/LanguageProofs.lean:185:0: 'Clj.truthy_zero' depends on axioms: [prope
 info: Clj/LanguageProofs.lean:186:0: 'Clj.stringCharAt_b' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/LanguageProofs.lean:187:0: 'Clj.stringIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/LanguageProofs.lean:188:0: 'Clj.stringLastIndexOf_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
-ℹ [18/93] Replayed Clj.SemanticProofs
+ℹ [48/93] Built Clj.SemanticProofs (774ms)
 info: Clj/SemanticProofs.lean:293:0: 'Clj.storeVar_world_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/SemanticProofs.lean:365:0: 'Clj.pushBindingsV_local_env' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/SemanticProofs.lean:366:0: 'Clj.push_pop_local_env' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -188,7 +290,59 @@ info: Clj/SemanticProofs.lean:541:0: 'Clj.parseHex_10' depends on axioms: [prope
 info: Clj/SemanticProofs.lean:542:0: 'Clj.parseHex_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/SemanticProofs.lean:543:0: 'Clj.charValue_newline' does not depend on any axioms
 info: Clj/SemanticProofs.lean:544:0: 'Clj.parseRatio_sign_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
-ℹ [20/93] Replayed Clj.RealWorldProofs
+ℹ [51/93] Built Clj.BytecodeProofs (2.1s)
+info: Clj/BytecodeProofs.lean:104:0: 'Clj.typeDescriptor_void' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:105:0: 'Clj.typeDescriptor_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:106:0: 'Clj.methodDescriptor_reifyInvoke' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:107:0: 'Clj.methodDescriptor_deftypeValAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:108:0: 'Clj.methodDescOf_methodValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:115:0: 'Clj.asmClassBytes_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:124:0: 'Clj.reifyCallsClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:125:0: 'Clj.deftypeNilClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:139:0: 'Clj.litOfExpr_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:140:0: 'Clj.litOfExpr_number' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:141:0: 'Clj.litOfExpr_string' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:142:0: 'Clj.classBytes_nil_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:143:0: 'Clj.classBytes_long_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:144:0: 'Clj.cpLong_big_high_word' does not depend on any axioms
+info: Clj/BytecodeProofs.lean:145:0: 'Clj.cpLong_42' does not depend on any axioms
+info: Clj/BytecodeProofs.lean:146:0: 'Clj.utf8Bytes_ascii' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:147:0: 'Clj.utf8Bytes_nul_modified' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:148:0: 'Clj.utf8Bytes_emoji_cesu8' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:149:0: 'Clj.constFnClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:150:0: 'Clj.objExprClassBytesFromCalls_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:151:0: 'Clj.objExprClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:152:0: 'Clj.objExprClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:153:0: 'Clj.fnMethodClassBytesNamed_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:154:0: 'Clj.codeFromAsmCalls_nilBody' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:155:0: 'Clj.fnMethodClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:156:0: 'Clj.fnIdentityInvokeCode_exact' does not depend on any axioms
+info: Clj/BytecodeProofs.lean:157:0: 'Clj.fnIdentityClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:158:0: 'Clj.fnIdentityClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/BytecodeProofs.lean:159:0: 'Clj.cpUtf8_hi_header' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [54/93] Built Clj.ConcurrentProofs (234ms)
+warning: Clj/ConcurrentProofs.lean:52:35: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pushThread, updateFun, hx]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Clj/ConcurrentProofs.lean:118:0: 'Clj.pushThread_other' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:119:0: 'Clj.popThread_pushThread_same' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:120:0: 'Clj.pushThread_commute' depends on axioms: [propext, Quot.sound]
+info: Clj/ConcurrentProofs.lean:121:0: 'Clj.pushThread_roots' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:122:0: 'Clj.killThread_roots' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:123:0: 'Clj.killThread_other' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:124:0: 'Clj.killThread_drops_bindings' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:125:0: 'Clj.varGet_pushThread_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/ConcurrentProofs.lean:126:0: 'Clj.varGet_pushThread_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/ConcurrentProofs.lean:127:0: 'Clj.varGet_killThread_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/ConcurrentProofs.lean:128:0: 'Clj.readFault_fault_unchanged' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:129:0: 'Clj.readFault_fault_no_char' depends on axioms: [propext]
+info: Clj/ConcurrentProofs.lean:130:0: 'Clj.readFault_success_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Clj/ConcurrentProofs.lean:131:0: 'Clj.readFault_fault_pos' depends on axioms: [propext]
+ℹ [57/93] Built Clj.RealWorldProofs (952ms)
 info: Clj/RealWorldProofs.lean:577:0: 'Clj.utf16Units_emoji' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:578:0: 'Clj.utf16Units_ascii_ab' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:579:0: 'Clj.countV_str_utf16' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -306,183 +460,23 @@ info: Clj/RealWorldProofs.lean:690:0: 'Clj.sortParams_idempotent' depends on axi
 info: Clj/RealWorldProofs.lean:691:0: 'Clj.sortParams_length' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:692:0: 'Clj.sortParams_two_equal_idx' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/RealWorldProofs.lean:693:0: 'Clj.parseHex_ofList_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [22/93] Replayed Clj.Bytecode
-warning: Clj/Bytecode.lean:125:26: Variable name `calls` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _calls
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [24/93] Replayed Clj.Classfile
-warning: Clj/Classfile.lean:115:13: Variable name `longC` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _longC
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-ℹ [26/93] Replayed Clj.BytecodeProofs
-info: Clj/BytecodeProofs.lean:104:0: 'Clj.typeDescriptor_void' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:105:0: 'Clj.typeDescriptor_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:106:0: 'Clj.methodDescriptor_reifyInvoke' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:107:0: 'Clj.methodDescriptor_deftypeValAt' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:108:0: 'Clj.methodDescOf_methodValue' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:115:0: 'Clj.asmClassBytes_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:124:0: 'Clj.reifyCallsClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:125:0: 'Clj.deftypeNilClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:139:0: 'Clj.litOfExpr_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:140:0: 'Clj.litOfExpr_number' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:141:0: 'Clj.litOfExpr_string' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:142:0: 'Clj.classBytes_nil_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:143:0: 'Clj.classBytes_long_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:144:0: 'Clj.cpLong_big_high_word' does not depend on any axioms
-info: Clj/BytecodeProofs.lean:145:0: 'Clj.cpLong_42' does not depend on any axioms
-info: Clj/BytecodeProofs.lean:146:0: 'Clj.utf8Bytes_ascii' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:147:0: 'Clj.utf8Bytes_nul_modified' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:148:0: 'Clj.utf8Bytes_emoji_cesu8' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:149:0: 'Clj.constFnClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:150:0: 'Clj.objExprClassBytesFromCalls_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:151:0: 'Clj.objExprClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:152:0: 'Clj.objExprClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:153:0: 'Clj.fnMethodClassBytesNamed_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:154:0: 'Clj.codeFromAsmCalls_nilBody' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:155:0: 'Clj.fnMethodClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:156:0: 'Clj.fnIdentityInvokeCode_exact' does not depend on any axioms
-info: Clj/BytecodeProofs.lean:157:0: 'Clj.fnIdentityClass_magic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:158:0: 'Clj.fnIdentityClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/BytecodeProofs.lean:159:0: 'Clj.cpUtf8_hi_header' depends on axioms: [propext, Classical.choice, Quot.sound]
-ℹ [28/93] Replayed Clj.AtomicProofs
-info: Clj/AtomicProofs.lean:63:0: 'Clj.bindRoot_root' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/AtomicProofs.lean:64:0: 'Clj.markMacroVar_macro' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/AtomicProofs.lean:65:0: 'Clj.markMacroVar_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/AtomicProofs.lean:66:0: 'Clj.atomicSet_get' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/AtomicProofs.lean:67:0: 'Clj.atomicCompareAndSet_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/AtomicProofs.lean:68:0: 'Clj.atomicCompareAndSet_mismatch' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [30/93] Replayed Clj.ReaderIO
-warning: Clj/ReaderIO.lean:47:35: Variable name `c` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _c
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-ℹ [32/93] Replayed Clj.RuntimeProofs
-info: Clj/RuntimeProofs.lean:225:0: 'Clj.countV_emoji_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:226:0: 'Clj.countV_ascii_three' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:227:0: 'Clj.firstV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:228:0: 'Clj.restV_string_characters' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:229:0: 'Clj.nthV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:230:0: 'Clj.getV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:231:0: 'Clj.getV_string_out_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:232:0: 'Clj.stringCharAt_utf16_low_surrogate' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:233:0: 'Clj.getV_vector_index' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:234:0: 'Clj.assocV_vector_set' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:235:0: 'Clj.assocV_vector_append' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:236:0: 'Clj.getV_list_returns_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:237:0: 'Clj.conjV_list_prepends' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:238:0: 'Clj.restV_list_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:239:0: 'Clj.conjV_map_vector_inserts' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:240:0: 'Clj.conjV_map_entry_inserts' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:241:0: 'Clj.conjV_map_replaces' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:242:0: 'Clj.assocV_map_replaces' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:243:0: 'Clj.keysV_empty_is_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:244:0: 'Clj.countV_map_entry_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:245:0: 'Clj.equiv_symbol_sym_jobj' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:246:0: 'Clj.equiv_map_entry_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:247:0: 'Clj.getV_map_entry_first' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:248:0: 'Clj.countV_pam_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:249:0: 'Clj.getV_pam_a' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:250:0: 'Clj.containsV_pam_b' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:251:0: 'Clj.keysV_pam' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:252:0: 'Clj.assocV_pam_adds' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:253:0: 'Clj.dissocV_pam_removes' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:254:0: 'Clj.equiv_pam_map' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:255:0: 'Clj.popBindings_pushBindings' depends on axioms: [propext]
-info: Clj/RuntimeProofs.lean:256:0: 'Clj.world_push_bindings_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:258:0: 'Clj.nextV_string_characters' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:259:0: 'Clj.secondV_string_character' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:260:0: 'Clj.nthV_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:261:0: 'Clj.nthOrV_nil_default' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:262:0: 'Clj.seqV_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:263:0: 'Clj.seqV_list' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:264:0: 'Clj.countV_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:266:0: 'Clj.hashV_long' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:267:0: 'Clj.hashV_string' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:268:0: 'Clj.hashV_keyword' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:269:0: 'Clj.hashV_symbol' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:270:0: 'Clj.hashV_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:271:0: 'Clj.hashV_list' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:272:0: 'Clj.hashV_map' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:273:0: 'Clj.hashV_set' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:274:0: 'Clj.hashV_double' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:276:0: 'Clj.firstV_map_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/RuntimeProofs.lean:277:0: 'Clj.firstV_map_singleton_mapEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [34/93] Replayed Clj.ConcurrentProofs
-warning: Clj/ConcurrentProofs.lean:52:35: This simp argument is unused:
-  h
-
-Hint: Omit it from the simp argument list.
-  [apply] simp [pushThread, updateFun, hx]
-
-Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-info: Clj/ConcurrentProofs.lean:118:0: 'Clj.pushThread_other' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:119:0: 'Clj.popThread_pushThread_same' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:120:0: 'Clj.pushThread_commute' depends on axioms: [propext, Quot.sound]
-info: Clj/ConcurrentProofs.lean:121:0: 'Clj.pushThread_roots' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:122:0: 'Clj.killThread_roots' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:123:0: 'Clj.killThread_other' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:124:0: 'Clj.killThread_drops_bindings' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:125:0: 'Clj.varGet_pushThread_same' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/ConcurrentProofs.lean:126:0: 'Clj.varGet_pushThread_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/ConcurrentProofs.lean:127:0: 'Clj.varGet_killThread_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/ConcurrentProofs.lean:128:0: 'Clj.readFault_fault_unchanged' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:129:0: 'Clj.readFault_fault_no_char' depends on axioms: [propext]
-info: Clj/ConcurrentProofs.lean:130:0: 'Clj.readFault_success_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/ConcurrentProofs.lean:131:0: 'Clj.readFault_fault_pos' depends on axioms: [propext]
-⚠ [36/93] Replayed Clj.DynamicClassLoader
-warning: Clj/DynamicClassLoader.lean:34:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
-
-Hint: Replace the deprecated name:
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-warning: Clj/DynamicClassLoader.lean:45:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
-
-Hint: Replace the deprecated name:
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-warning: Clj/DynamicClassLoader.lean:63:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
-
-Hint: Replace the deprecated name:
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-info: Clj/DynamicClassLoader.lean:67:0: 'Clj.findClass?_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [72/93] Replayed MainCoreEval
-warning: MainCoreEval.lean:85:21: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: MainCoreEval.lean:100:25: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [76/93] Built JavaGen (296ms)
-✔ [78/93] Built MainCoreReader (229ms)
-✔ [81/93] Built ListGen (387ms)
-✔ [83/93] Built MapGen (333ms)
-⚠ [85/93] Built MainCoreAnalyze (382ms)
+✔ [60/93] Built Clj (181ms)
+✔ [64/93] Built JavaGen (302ms)
+✔ [66/93] Built MapGen (336ms)
+✔ [68/93] Built UtilGen (310ms)
+✔ [71/93] Built ListGen (389ms)
+✔ [73/93] Built VectorGen (487ms)
+✔ [75/93] Built SymbolGen (285ms)
+✔ [78/93] Built VarGen (292ms)
+✔ [81/93] Built CompilerAnalyzeGen (21s)
+⚠ [84/93] Built MainCoreAnalyze (366ms)
 warning: MainCoreAnalyze.lean:77:21: Variable name `n` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _n
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [88/93] Built «core-reader»:exe (104ms)
-✔ [89/93] Built VectorGen (478ms)
-✔ [91/93] Built «core-analyze»:exe (107ms)
-ℹ [92/93] Built Clj.ClojureProofs (382ms)
+ℹ [87/93] Built Clj.ClojureProofs (425ms)
 info: Clj/ClojureProofs.lean:223:0: 'Clj.newInstanceMethod_msig_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:224:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:225:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -513,6 +507,22 @@ info: Clj/ClojureProofs.lean:249:0: 'Clj.recurExpr_new_loopLocals' depends on ax
 info: Clj/ClojureProofs.lean:250:0: 'Clj.theVarExpr_new_var' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:251:0: 'Clj.defExpr_init_provided' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [89/93] Built «core-analyze»:exe (117ms)
+⚠ [90/93] Built MainCoreEval (451ms)
+warning: MainCoreEval.lean:85:21: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: MainCoreEval.lean:99:25: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [92/93] Built MainCoreEval:c.o (219ms)
+✔ [93/93] Built «core-eval»:exe (115ms)
 Build completed successfully (93 jobs).
 clj2lean: 7 defs, 10 fns, 10 emitted
 clj2lean: 27 defs, 40 fns, 40 emitted
@@ -587,7 +597,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:873:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:874:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -595,25 +605,25 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ⚠ [12/143] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:464:41: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:538:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:475:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:549:37: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:620:38: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:694:38: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:630:41: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:704:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
@@ -973,36 +983,34 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [80/143] Built MainJava (590ms)
-✔ [83/143] Built MainUtil (608ms)
-✔ [86/143] Built MainSymbol (593ms)
-✔ [89/143] Built MainList (620ms)
-✔ [92/143] Built MainMap (600ms)
-✔ [95/143] Built MainVar (590ms)
-✔ [98/143] Built «java-model»:exe (142ms)
-✔ [99/143] Built «symbol-model»:exe (124ms)
-✔ [100/143] Built «map-model»:exe (129ms)
-✔ [101/143] Built MainVector (634ms)
-✔ [104/143] Built «var-model»:exe (138ms)
-✔ [105/143] Built MainWorld (695ms)
-✔ [108/143] Built MainReader (633ms)
-✔ [111/143] Built GenTotal (738ms)
-✔ [114/143] Built «util-model»:exe (140ms)
-✔ [115/143] Built KeywordGen (737ms)
-✔ [118/143] Built «list-model»:exe (140ms)
-✔ [119/143] Built «vector-model»:exe (136ms)
-✔ [120/143] Built «world-model»:exe (117ms)
-✔ [121/143] Built «reader-model»:exe (136ms)
-✔ [122/143] Built ReaderMacrosGen (783ms)
-✔ [125/143] Built MainTotal (232ms)
-✔ [128/143] Built GenSet (970ms)
-✔ [131/143] Built MainKeyword (221ms)
-✔ [134/143] Built MainReaderMacros (211ms)
-✔ [137/143] Built «total-model»:exe (100ms)
-✔ [138/143] Built «keyword-model»:exe (106ms)
-✔ [139/143] Built «reader-macros-model»:exe (101ms)
-✔ [140/143] Built MainSet (227ms)
-✔ [143/143] Built «set-model»:exe (102ms)
+✔ [84/143] Built MainJava (610ms)
+✔ [87/143] Built MainUtil (618ms)
+✔ [90/143] Built GenTotal (723ms)
+✔ [93/143] Built MainSymbol (640ms)
+✔ [96/143] Built MainList (632ms)
+✔ [99/143] Built MainMap (632ms)
+✔ [102/143] Built MainVector (658ms)
+✔ [105/143] Built MainVar (616ms)
+✔ [108/143] Built MainWorld (659ms)
+✔ [111/143] Built «java-model»:exe (160ms)
+✔ [112/143] Built «util-model»:exe (135ms)
+✔ [113/143] Built «symbol-model»:exe (140ms)
+✔ [114/143] Built KeywordGen (733ms)
+✔ [117/143] Built «list-model»:exe (149ms)
+✔ [118/143] Built «map-model»:exe (147ms)
+✔ [119/143] Built «vector-model»:exe (131ms)
+✔ [120/143] Built «var-model»:exe (136ms)
+✔ [121/143] Built «world-model»:exe (132ms)
+✔ [122/143] Built ReaderMacrosGen (785ms)
+✔ [125/143] Built MainTotal (252ms)
+✔ [128/143] Built GenSet (976ms)
+✔ [131/143] Built MainKeyword (234ms)
+✔ [134/143] Built MainReaderMacros (225ms)
+✔ [137/143] Built «total-model»:exe (114ms)
+✔ [138/143] Built «keyword-model»:exe (112ms)
+✔ [139/143] Built «reader-macros-model»:exe (107ms)
+✔ [140/143] Built MainSet (247ms)
+✔ [143/143] Built «set-model»:exe (111ms)
 Build completed successfully (143 jobs).
 ℹ [6/57] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1075,7 +1083,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:873:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:874:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -1083,25 +1091,25 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ⚠ [12/57] Replayed Clj.ExprEval
-warning: Clj/ExprEval.lean:464:41: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:538:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:475:37: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:549:37: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:620:38: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:694:38: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/ExprEval.lean:630:41: Variable name `fs` is not explicitly referenced.
+warning: Clj/ExprEval.lean:704:41: Variable name `fs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _fs
@@ -1495,21 +1503,12 @@ info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (57 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpkzph2gzc/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpfawkucs_/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 core-analyze: 736/736 forms analyzed, 0 failed (of 736)
-core-eval: analyzed 735/735, evaluated 733/735, failed 2 (of 736, start 1)
+core-eval: analyzed 735/735, evaluated 735/735, failed 0 (of 736, start 1)
 core-eval: host load boundary [core_proxy, core_print, genclass, core_deftype, core/protocols, gvec, instant, uuid]
-  first: 664 Clj.Value.lst
-  [Clj.Value.sym "let*",
-   Clj.Value.vec
-     [Clj.Value.sym "pro [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 2 env [4, 5]: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]:
-  first: 716 Clj.Value.lst
-  [Clj.Value.sym "try",
-   Clj.Value.lst [Clj.Value.sym "load-data [clojure.lang.Compiler.InvokeExpr]: eval: external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 2 env []: externa
-  1x external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 2 env []: externa
-  1x external invoke clj.lean.FnExprClosure argc 0 env []: external invoke clj.lean.FnExprClosure argc 2 env [4, 5]: external invoke clj.lean.FnExprClosure argc 2 env [1, 2]:
 reader: all 34 cases agree
 reader-macros: all 8 cases agree
 reader-io: all 7 cases agree

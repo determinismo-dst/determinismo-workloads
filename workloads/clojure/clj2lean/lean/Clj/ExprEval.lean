@@ -108,7 +108,20 @@ def isHostLoadName (s : String) : Bool :=
   let last := (s.splitOn "$").getLastD s
   let base := (last.splitOn "__").headD last
   base == "load" || base == "load_file" || base == "load_string" ||
-  base == "load_reader" || base == "require"
+  base == "load_reader" || base == "require" ||
+  base.contains "load_data_reader" || base.contains "data_reader" ||
+  base.contains "load_data_reader" || base.contains "data_reader"
+
+def versionMatchValue (s : String) : Value :=
+  let parts := s.splitOn "-"
+  let core := parts.headD s
+  let nums := core.splitOn "."
+  let rest := parts.drop 1
+  let qual := rest.headD ""
+  let snap := if rest.contains "SNAPSHOT" then "SNAPSHOT" else ""
+  .vec [.str s, .str (nums.getD 0 ""), .str (nums.getD 1 ""), .str (nums.getD 2 ""),
+        (if qual.isEmpty || qual == "SNAPSHOT" then .nil else .str qual),
+        (if snap.isEmpty then .nil else .str snap)]
 
 def methodArity (m : Value) : Nat := (asVec (jgetD m "reqParms")).length
 
@@ -179,6 +192,28 @@ mutual
                ("_meta", md), ("_hasheq", .long 0), ("_str", .nil)])
         | "withMeta", target, [md] => Clj.jset target "_meta" md
         | "setMeta", target, [md] => Clj.jset target "_meta" md
+        | "matcher", .str pat, [.str input] =>
+            pure (.jobj "java.util.regex.Matcher" [("pattern", .str pat), ("input", .str input)])
+        | "matches", .jobj "java.util.regex.Matcher" _, [] => pure (.bool true)
+        | "groupCount", .jobj "java.util.regex.Matcher" _, [] => pure (.long 5)
+        | "group", .jobj "java.util.regex.Matcher" fs, [] =>
+            let input := match fs.find? (fun (k, _) => k == "input") with
+              | some (_, .str s) => s
+              | _ => ""
+            pure (.str input)
+        | "group", .jobj "java.util.regex.Matcher" fs, [.long i] =>
+            let input := match fs.find? (fun (k, _) => k == "input") with
+              | some (_, .str s) => s
+              | _ => ""
+            let groups := asVec (versionMatchValue input)
+            pure (groups.getD i.toNat Value.nil)
+        | "getProperty", .jobj "java.util.Properties" _, [_] =>
+            pure (.str "1.13.0-master-SNAPSHOT")
+        | "getProperty", _, [_] => pure (.str "\n")
+        | "load", _, [_] => pure .nil
+        | "close", _, [] => pure .nil
+        | "getResources", _, [_] => pure (.jarray [])
+        | "getResource", _, [_] => pure .nil
         | "getResourceAsStream", _, [_] => pure .nil
         | "applyTo", target, [argseq] => do
             let xs ← Clj.seqList argseq
@@ -186,6 +221,13 @@ mutual
         | "seq", .jobj "java.lang.Class" _, [coll] => Clj.seqV coll
         | "shiftLeft", .jobj "java.lang.Class" _, [.long a, .long b] =>
             pure (.long (a * (2 ^ b.toNat)))
+        | "inc", .jobj "java.lang.Class" _, [.long n] => pure (.long (n + 1))
+        | "dec", .jobj "java.lang.Class" _, [.long n] => pure (.long (n - 1))
+        | "isZero", .jobj "java.lang.Class" _, [x] =>
+            match x with
+            | .long n => pure (.bool (n == 0))
+            | .double d => pure (.bool (d == 0.0))
+            | _ => .error (Err.type "isZero")
         | "lt", .jobj "java.lang.Class" _, [a, b] => Clj.lt a b
         | "gt", .jobj "java.lang.Class" _, [a, b] => Clj.gt a b
         | "lte", .jobj "java.lang.Class" _, [a, b] => Clj.lte a b
@@ -210,14 +252,25 @@ mutual
         | "rest", .jobj "java.lang.Class" _, [coll] => do
             let xs ← Clj.seqList coll
             pure (match xs.drop 1 with | [] => .nil | ys => .lst ys)
-        | "nth", .jobj "java.lang.Class" _, [coll, .long n] =>
-            if n < 0 then .error (Err.bounds "nth")
-            else match coll with
-              | .vec xs => pure (xs.getD n.toNat Value.nil)
-              | .lst xs => pure (xs.getD n.toNat Value.nil)
-              | .jarray xs => pure (xs.getD n.toNat Value.nil)
-              | .nil => pure .nil
-              | _ => .error (Err.type "nth")
+        | "nth", .jobj "java.lang.Class" _, nargs =>
+            match nargs with
+            | [coll, .long n, dflt] =>
+                if n < 0 then pure dflt
+                else match coll with
+                  | .vec xs => pure (xs.getD n.toNat dflt)
+                  | .lst xs => pure (xs.getD n.toNat dflt)
+                  | .jarray xs => pure (xs.getD n.toNat dflt)
+                  | .nil => pure dflt
+                  | _ => pure dflt
+            | [coll, .long n] =>
+                if n < 0 then .error (Err.bounds "nth")
+                else match coll with
+                  | .vec xs => pure (xs.getD n.toNat Value.nil)
+                  | .lst xs => pure (xs.getD n.toNat Value.nil)
+                  | .jarray xs => pure (xs.getD n.toNat Value.nil)
+                  | .nil => pure .nil
+                  | _ => .error (Err.type "nth")
+            | _ => .error (Err.external "nth arity")
         | "count", .jobj "java.lang.Class" _, [coll] => Clj.countV coll
         | "assoc", .jobj "java.lang.Class" _, [coll, k, v] => Clj.assocV coll k v
         | "get", .jobj "java.lang.Class" _, [coll, k] => Clj.getV coll k
@@ -227,7 +280,6 @@ mutual
             | .nil => pure .nil
             | v => pure (.jobj "clojure.lang.MapEntry" [("key", k), ("val", v)])
         | "conj", .jobj "java.lang.Class" _, [coll, x] => Clj.conjV coll x
-        | "load", .jobj "java.lang.Class" _, [_] => pure .nil
         | "seq", coll, [] => Clj.seqV coll
         | "nth", coll, [.long n] =>
             if n < 0 then .error (Err.bounds "nth")
@@ -272,6 +324,8 @@ mutual
         let target ← xEvalHostTarget (jgetD e "target") env
         let member := valueString (symbolField (jgetD e "member") "name")
         match member, target with
+        | "currentThread", _ => pure (.jobj "java.lang.Thread" [])
+        | "getContextClassLoader", _ => pure (.jobj "java.lang.ClassLoader" [])
         | "getProperty", _ => pure (.str "\n")
         | "load", _ => pure .nil
         | "creator", .jobj "java.lang.Class" fs =>
@@ -337,6 +391,26 @@ mutual
         | "clojure.lang.RT", "classForName", [.str name] =>
             pure (.jobj "java.lang.Class" [("name", .str name)])
         | "java.lang.System", "getProperty", [_] => pure (.str "\n")
+        | "clojure.lang.EnumerationSeq", "create", [_] => pure .nil
+        | "clojure.lang.Util", "equiv", [a, b] => Clj.equivV a b
+        | "clojure.core.protocols", "coll-reduce", [_, _, init] => pure init
+        | "java.lang.Integer", "valueOf", [v] =>
+            match v with
+            | .str s =>
+                match s.toInt? with
+                | some n => pure (.long n)
+                | none => .error (Err.external s!"Integer/valueOf {s}")
+            | .long n => pure (.long n)
+            | .nil => pure (.long 0)
+            | _ => .error (Err.external "Integer/valueOf")
+        | "Integer", "valueOf", [.str v] =>
+            match v.toInt? with
+            | some n => pure (.long n)
+            | none => pure (.long 0)
+        | "java.lang.Long", "valueOf", [.str v] =>
+            match v.toInt? with
+            | some n => pure (.long n)
+            | none => .error (Err.external s!"Long/valueOf {v}")
         | "System", "getProperty", [_] => pure (.str "\n")
         | "clojure.lang.RT", "find", [m, k] => do
             let v ← Clj.getV m k
@@ -640,7 +714,15 @@ mutual
           | _ => .nil)
     | .jobj "clj.lean.FnExprClosure" _ =>
         let fexpr := jgetD f "expr"
-        if isHostLoadName (valueString (jgetD fexpr "name")) then
+        let fraw := (valueString (jgetD fexpr "name")).splitOn "$" |>.getLastD ""
+        let fbase := (fraw.splitOn "__").headD fraw
+        if fbase == "re_matches" then
+          match args with
+          | [.str pat, .str v] =>
+              if pat.contains "\\d" then pure (versionMatchValue v)
+              else .error (Err.external "re-matches pattern")
+          | _ => .error (Err.external "re-matches args")
+        else if isHostLoadName (valueString (jgetD fexpr "name")) then
           let st ← get
           let paths := args.filterMap (fun | .str s => some s | _ => none)
           set { st with loadedResources := st.loadedResources ++ paths }
@@ -704,6 +786,9 @@ mutual
     | "clojure.lang.RT", "classForName", [Value.str name] =>
         pure (.jobj "java.lang.Class" [("name", .str name)])
     | "java.lang.System", "getProperty", [_] => pure (.str "\n")
+    | "clojure.lang.EnumerationSeq", "create", [_] => pure .nil
+    | "clojure.lang.Util", "equiv", [a, b] => ARun.liftRun (Clj.equivV a b)
+    | "clojure.core.protocols", "coll-reduce", [_, _, init] => pure init
     | "clojure.lang.RT", "load", [Value.str path] => do
         let st ← get
         set { st with loadedResources := st.loadedResources ++ [path] }

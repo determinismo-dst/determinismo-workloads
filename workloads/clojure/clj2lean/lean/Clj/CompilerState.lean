@@ -665,7 +665,8 @@ partial def ARun.hostParse (analyze : Value → ARun Value) (form : Value) : ARu
         let mname := valueString (symbolField member "name")
         if mname == "alterMeta" || mname == "alterRoot" || mname == "startsWith" ||
            mname == "substring" || mname == "getResourceAsStream" || mname == "shiftLeft" ||
-           mname == "addMethod" || mname == "setMeta" then
+           mname == "addMethod" || mname == "setMeta" || mname == "getResources" ||
+           mname == "contains" then
           let rest ← StateT.lift (Clj.nextV (← StateT.lift (Clj.nextV (← StateT.lift (Clj.nextV form)))))
           let args ← StateT.lift (Clj.seqList rest)
           let ae ← args.mapM analyze

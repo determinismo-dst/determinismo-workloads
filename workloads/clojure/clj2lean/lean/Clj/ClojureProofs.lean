@@ -180,27 +180,27 @@ theorem namespace_getMapping_miss :
 theorem recurExpr_new_args (call : Value → String → List Value → ARun Value)
     (ll args line col src : Value) :
     ARun.run (do
-      let e ← CompilerAnalyzeGen.RecurExpr_new call [ll, args, line, col, src]
+      let e ← CompilerAnalyzeGen.RecurExpr_new call 100000 [ll, args, line, col, src]
       Clj.jfield e "args") = .ok args := by
   rfl
 
 theorem recurExpr_new_loopLocals (call : Value → String → List Value → ARun Value)
     (ll args line col src : Value) :
     ARun.run (do
-      let e ← CompilerAnalyzeGen.RecurExpr_new call [ll, args, line, col, src]
+      let e ← CompilerAnalyzeGen.RecurExpr_new call 100000 [ll, args, line, col, src]
       Clj.jfield e "loopLocals") = .ok ll := by
   rfl
 
 theorem theVarExpr_new_var (call : Value → String → List Value → ARun Value) (v : Value) :
     ARun.run (do
-      let e ← CompilerAnalyzeGen.TheVarExpr_new call [v]
+      let e ← CompilerAnalyzeGen.TheVarExpr_new call 100000 [v]
       Clj.jfield e "var") = .ok v := by
   rfl
 
 theorem defExpr_init_provided (call : Value → String → List Value → ARun Value)
     (src l c v init m dyn : Value) :
     ARun.run (do
-      let e ← CompilerAnalyzeGen.DefExpr_new call
+      let e ← CompilerAnalyzeGen.DefExpr_new call 100000
         [src, l, c, v, init, m, Value.bool true, dyn]
       Clj.jfield e "initProvided") = .ok (.bool true) := by
   rfl
@@ -208,14 +208,14 @@ theorem defExpr_init_provided (call : Value → String → List Value → ARun V
 theorem defExpr_init_absent (call : Value → String → List Value → ARun Value)
     (src l c v init m dyn : Value) :
     ARun.run (do
-      let e ← CompilerAnalyzeGen.DefExpr_new call
+      let e ← CompilerAnalyzeGen.DefExpr_new call 100000
         [src, l, c, v, init, m, Value.bool false, dyn]
       Clj.jfield e "initProvided") = .ok (.bool false) := by
   rfl
 
 theorem newInstanceMethod_msig_empty
     (call : Value → String → List Value → ARun Value) :
-    ARun.run (CompilerAnalyzeGen.NewInstanceMethod_msig call
+    ARun.run (CompilerAnalyzeGen.NewInstanceMethod_msig call 100000
       [Value.str "m", Value.jarray []]) =
       .ok (Value.vec [Value.str "m", Value.nil]) := by
   rfl

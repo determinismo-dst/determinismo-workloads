@@ -11,6 +11,7 @@ The list slice is selected by SUITE below; unsupported constructs are refused, n
 import argparse
 import json
 import os
+import re
 import sys
 
 from gen import lq, mangle, default_value, indent, do_block, Unsupported, json_value
@@ -188,7 +189,15 @@ class Multi:
         self.recursive_methods = ["PersistentVector_doAssoc", "PersistentVector_newPath",
                                   "PersistentVector_pushTail", "PersistentVector_popTail"]
         self.stateful = False
+        self.fuel_methods = False
+        self.cur_fuel = "fuel"
         self.var_id = 0
+
+    def fuel_signature(self):
+        return " (fuel : Nat)" if self.fuel_methods else ""
+
+    def fuel_call(self):
+        return f" {self.cur_fuel}" if self.fuel_methods else ""
 
     def add_all(self, raw):
         self.add(raw)
@@ -629,7 +638,7 @@ class Multi:
             return "Clj.ARun.getCurrentNS"
         if kind == "static" and owner == "clojure.lang.Compiler" and name == "resolve":
             binds, names = self.bind_args(args, env, ci)
-            return do_block(binds + [f'Clj.ARun.withValueContext "resolve" {names[0]} (Compiler_resolve call [{names[0]}])'])
+            return do_block(binds + [f'Clj.ARun.withValueContext "resolve" {names[0]} (Compiler_resolve call{self.fuel_call()} [{names[0]}])'])
         if kind == "static" and owner == "clojure.lang.RT" and name == "nextID":
             return "pure (Value.long 0)"
         if kind == "static" and owner in ("clojure.lang.RT", "clojure.lang.Compiler") and name == "errPrintWriter":
@@ -903,30 +912,31 @@ class Multi:
                 return do_block(binds + [f"Clj.ARun.asmInvoke {lq(name)} [{', '.join(names)}]"])
             if name == "valAt" and recv0.get("op") == "name" and recv0.get("name") == "specials":
                 binds, names = self.bind_args(args, env, ci)
+                fc = self.fuel_call()
                 return do_block(binds + [
                     f"match {names[0]} with",
-                    '  | .sym "quote" => ConstantExprParser_new call []',
-                    '  | .sym "def" => DefExprParser_new call []',
-                    '  | .sym "var" => TheVarExprParser_new call []',
-                    '  | .sym "recur" => RecurExprParser_new call []',
+                    f'  | .sym "quote" => ConstantExprParser_new call{fc} []',
+                    f'  | .sym "def" => DefExprParser_new call{fc} []',
+                    f'  | .sym "var" => TheVarExprParser_new call{fc} []',
+                    f'  | .sym "recur" => RecurExprParser_new call{fc} []',
                     '  | .sym "set-macro!" => pure (.jobj "clj.lean.SetMacroExprParser" [])',
                     '  | .sym "." => pure (.jobj "clj.lean.HostExprParser" [])',
                     '  | .sym "new" => pure (.jobj "clj.lean.HostExprParser" [])',
                     '  | .sym "set!" => pure (.jobj "clj.lean.SetExprParser" [])',
-                    '  | .sym "import*" => ImportExprParser_new call []',
-                    '  | .sym "clojure.core/import*" => ImportExprParser_new call []',
-                    '  | .sym "case*" => CaseExprParser_new call []',
+                    f'  | .sym "import*" => ImportExprParser_new call{fc} []',
+                    f'  | .sym "clojure.core/import*" => ImportExprParser_new call{fc} []',
+                    f'  | .sym "case*" => CaseExprParser_new call{fc} []',
                     '  | .sym "reify*" => pure (.jobj "clj.lean.ReifyExprParser" [])',
                     '  | .sym "deftype*" => pure (.jobj "clj.lean.DeftypeExprParser" [])',
-                    '  | .sym "do" => BodyExprParser_new call []',
-                    '  | .sym "let*" => LetExprParser_new call []',
-                    '  | .sym "loop*" => LetExprParser_new call []',
-                    '  | .sym "if" => IfExprParser_new call []',
-                    '  | .sym "monitor-enter" => MonitorEnterExprParser_new call []',
-                    '  | .sym "monitor-exit" => MonitorExitExprParser_new call []',
-                    '  | .sym "throw" => ThrowExprParser_new call []',
-                    '  | .sym "try" => TryExprParser_new call []',
-                    '  | .sym "letfn*" => LetFnExprParser_new call []',
+                    f'  | .sym "do" => BodyExprParser_new call{fc} []',
+                    f'  | .sym "let*" => LetExprParser_new call{fc} []',
+                    f'  | .sym "loop*" => LetExprParser_new call{fc} []',
+                    f'  | .sym "if" => IfExprParser_new call{fc} []',
+                    f'  | .sym "monitor-enter" => MonitorEnterExprParser_new call{fc} []',
+                    f'  | .sym "monitor-exit" => MonitorExitExprParser_new call{fc} []',
+                    f'  | .sym "throw" => ThrowExprParser_new call{fc} []',
+                    f'  | .sym "try" => TryExprParser_new call{fc} []',
+                    f'  | .sym "letfn*" => LetFnExprParser_new call{fc} []',
                     "  | _ => pure Value.nil"])
             if owner == "java.util.concurrent.atomic.AtomicReference":
                 tgt = self.expr(e.get("recv"), env, ci) if e.get("recv") else "pure this"
@@ -1053,7 +1063,7 @@ class Multi:
                 fn_name = "Namespace_getMapping" if name == "getMapping" else "Namespace_findInternedVar"
                 if self.ns == "VarGen":
                     return do_block([f"let r ← ({target})"] + binds + [f"VarGen.{fn_name} (VarGen.javaCall 100) r [{names[0]}]"])
-                return do_block([f"let r ← ({target})"] + binds + [f"{fn_name} call r [{names[0]}]"])
+                return do_block([f"let r ← ({target})"] + binds + [f"{fn_name} call{self.fuel_call()} r [{names[0]}]"])
             if owner == "clojure.lang.Namespace" and name == "lookupAlias" and len(args) == 1:
                 return "pure Value.nil"
             if name == "isPrimitive" and len(args) == 0:
@@ -1158,11 +1168,11 @@ class Multi:
             if owner == "clojure.lang.Var" and name == "popThreadBindings":
                 return "Clj.ARun.popBindingsV"
             if owner == "clojure.lang.Compiler" and name == "registerKeyword":
-                return do_block(binds + [f"KeywordExpr_new call [{names[0]}]"])
+                return do_block(binds + [f"KeywordExpr_new call{self.fuel_call()} [{names[0]}]"])
             if owner == "clojure.lang.Compiler" and name in ("lineDeref", "columnDeref"):
                 return "pure (Value.long 0)"
             if owner == "clojure.lang.Compiler" and name == "macroexpand1":
-                return do_block(binds + [f"Compiler_macroexpand1 call [{names[0]}]"])
+                return do_block(binds + [f"Compiler_macroexpand1 call{self.fuel_call()} [{names[0]}]"])
             if owner == "clojure.lang.StringSeq" and name == "create":
                 binds, names = self.bind_args(args, env, ci)
                 return do_block(binds + [f"Clj.seqV {names[0]}"])
@@ -1219,7 +1229,7 @@ class Multi:
                     if mn is None:
                         mn, m, _ = cands[0]
                 if mn is not None and m is not None and "static" in m.get("modifiers", []):
-                    call_expr = f"{mn} call [{', '.join(names)}]"
+                    call_expr = f"{mn} call{self.fuel_call()} [{', '.join(names)}]"
                     if owner == "clojure.lang.Compiler.NewInstanceExpr" and name in ("gatherMethods", "interfaceNames", "slashname", "compileStub") and names:
                         call_expr = f"Clj.ARun.withValueContext {lq(name)} {names[-1]} ({call_expr})"
                     return do_block(binds + [call_expr])
@@ -1230,7 +1240,7 @@ class Multi:
             ctor = self.constructor(sup, len(args)) if sup else None
             if owner == "java.lang.Object" or ctor is None:
                 return "pure this"
-            return do_block(binds + [f"{ctor} call this [{', '.join(names)}]"])
+            return do_block(binds + [f"{ctor} call{self.fuel_call()} this [{', '.join(names)}]"])
         raise Unsupported(f"call kind {kind}")
 
     def new_expr(self, e, env, ci):
@@ -1277,7 +1287,7 @@ class Multi:
             self.externals.append(f"new {cls}")
             return f'Clj.externalV "unmodeled new: {cls}"'
         binds, names = self.bind_args(e.get("args", []), env, ci)
-        return do_block(binds + [f"{target.simple}_new call [{', '.join(names)}]"])
+        return do_block(binds + [f"{target.simple}_new call{self.fuel_call()} [{', '.join(names)}]"])
 
     def assign(self, e, env, ci):
         lhs, rhs = e["lhs"], e["rhs"]
@@ -1785,6 +1795,23 @@ class Multi:
 
     def method_text(self, n, m, ci):
         if ci.name == "clojure.lang.Compiler.RecurExpr.Parser" and m.get("name") == "parse":
+            if self.fuel_methods:
+                self.cur_fuel = "fuel'"
+                return ("def RecurExprParser_parse (call : Value → String → List Value → ARun Value) "
+                        "(fuel : Nat) (this : Value) (args : List Value) : ARun Value :=\n"
+                        "  match fuel with\n"
+                        "  | 0 => ARun.err .fuel\n"
+                        "  | fuel' + 1 => do\n"
+                        "    if args.length != 2 then\n"
+                        "      ARun.err (.arity \"clojure.lang.Compiler.RecurExpr.Parser/parse\" args.length)\n"
+                        "    else\n"
+                        "      let context := args.getD 0 Value.nil\n"
+                        "      let form := args.getD 1 Value.nil\n"
+                        "      let rest ← Clj.nextV form\n"
+                        "      let xs ← Clj.seqList rest\n"
+                        "      let ae ← xs.mapM (fun x => Compiler_analyze_2 call fuel' [Value.kw \"EXPRESSION\", x])\n"
+                        "      let ll ← Clj.ARun.recurLoopLocalsFor ae.length\n"
+                        "      RecurExpr_new call fuel' [ll, Value.vec ae, Value.long 0, Value.long 0, Value.nil]\n")
             return ("partial def RecurExprParser_parse (call : Value → String → List Value → ARun Value) "
                     "(this : Value) (args : List Value) : ARun Value := do\n"
                     "  if args.length != 2 then\n"
@@ -1804,10 +1831,17 @@ class Multi:
         self.used_names = set()
         is_static = "static" in m["modifiers"]
         is_ctor = m.get("constructor", False)
+        self.cur_fuel = "fuel'"
         head = "partial def" if (self.partial_methods or n in self.recursive_methods) and not is_ctor else "def"
+        if self.fuel_methods:
+            if not is_ctor:
+                head = "def"
+                self.cur_fuel = "fuel'"
+            else:
+                self.cur_fuel = "fuel"
         rt = "ARun Value" if self.stateful else "Run Value"
         ct = f"Value → String → List Value → {rt}"
-        sig = f"{head} {n} (call : {ct})"
+        sig = f"{head} {n} (call : {ct}){self.fuel_signature()}"
         if not is_static:
             sig += " (this : Value)"
         sig += f" (args : List Value) : {rt} := do"
@@ -1827,6 +1861,12 @@ class Multi:
         fall = "pure this" if is_ctor else "pure Value.nil"
         body = self.seq(m["body"].get("stmts", []), env, ci, is_ctor, fall) if m.get("body") else fall
         lines.extend(indent(body, 4).splitlines())
+        if self.fuel_methods and not is_ctor:
+            guarded = ["  match fuel with",
+                       "  | 0 => " + self.error_expr(".fuel"),
+                       "  | fuel' + 1 =>"]
+            guarded += indent("\n".join(lines[1:]), 2).splitlines()
+            return "\n".join([lines[0]] + guarded) + "\n"
         return "\n".join(lines) + "\n"
 
     def ordered_info(self):
@@ -1884,12 +1924,13 @@ class Multi:
                     lines.append(self.method_text(n, m, ci))
             fields = ", ".join(f"({lq(f['name'])}, {arr_default(f['type'])})" for f in self.all_fields(ci))
             rt = "ARun Value" if self.stateful else "Run Value"
-            lines.append(f"def {ci.simple}_new (call : Value → String → List Value → {rt}) (args : List Value) : {rt} := do")
+            lines.append(f"def {ci.simple}_new (call : Value → String → List Value → {rt}){self.fuel_signature()} (args : List Value) : {rt} := do")
             lines.append(f"  let this := Value.jobj {lq(ci.name)} [{fields}]")
             lines.append("  match args.length with")
             ctors = [(n, m) for n, m in ci.methods if m.get("constructor")]
+            self.cur_fuel = "fuel"
             for n, m in ctors:
-                lines.append(f"  | {len(m['params'])} => {n} call this args")
+                lines.append(f"  | {len(m['params'])} => {n} call{self.fuel_call()} this args")
             lines.append("  | _ => pure this")
             lines.append("")
         # Other methods, superclasses first; larger arities first so an overload can
@@ -1948,9 +1989,20 @@ class Multi:
         # Dispatch by class, falling back to the superclass.
         rt = "ARun Value" if self.stateful else "Run Value"
         ct = f"Value → String → List Value → {rt}"
-        lines.append(f"partial def javaCallAt (call : {ct})")
-        lines.append(f"    (cls : String) (recv : Value) (name : String) (args : List Value) : Option ({rt}) :=")
-        lines.append("  match cls, name with")
+        self.cur_fuel = "fuel'"
+        head = "def" if self.fuel_methods else "partial def"
+        lines.append(f"{head} javaCallAt (call : {ct})")
+        if self.fuel_methods:
+            lines.append(f"    (fuel : Nat) (cls : String) (recv : Value) (name : String) (args : List Value) : Option ({rt}) :=")
+            lines.append("  match fuel with")
+            lines.append("  | 0 => none")
+            lines.append("  | fuel' + 1 =>")
+            dispatch_start = len(lines) + 1
+            lines.append("    match cls, name with")
+        else:
+            lines.append(f"    (cls : String) (recv : Value) (name : String) (args : List Value) : Option ({rt}) :=")
+            dispatch_start = len(lines)
+            lines.append("  match cls, name with")
         groups = {}
         for ci in self.info:
             for n, m in ci.methods:
@@ -1964,12 +2016,12 @@ class Multi:
                 continue
             if len(ms) == 1:
                 n, m = ms[0]
-                lines.append(f"  | {lq(cname)}, {lq(mname)} => some ({n} call recv args)")
+                lines.append(f"  | {lq(cname)}, {lq(mname)} => some ({n} call{self.fuel_call()} recv args)")
             else:
                 lines.append(f"  | {lq(cname)}, {lq(mname)} =>")
                 lines.append("      match args.length with")
                 for n, m in ms:
-                    lines.append(f"      | {len(m['params'])} => some ({n} call recv args)")
+                    lines.append(f"      | {len(m['params'])} => some ({n} call{self.fuel_call()} recv args)")
                 lines.append("      | _ => none")
         lines.append('  | "clojure.lang.Namespace", "getMapping" =>')
         lines.append('      some (match args with | [sym] => Clj.ARun.namespaceGetMappingV recv sym | _ => ARun.err (.arity "Namespace/getMapping" args.length))')
@@ -2009,32 +2061,32 @@ class Multi:
         lines.append('          let rest ← Clj.nextV (← Clj.nextV form)')
         lines.append('          let ms ← Clj.seqList rest')
         lines.append('          let cls := Clj.symbolNew none "reify"')
-        lines.append('          Clj.ARun.withValueContext "reify-build" form (NewInstanceExpr_build call [ifaces, Value.nil, Value.nil, Value.str "reify", cls, Value.nil, Value.lst ms, form, Value.nil]))')
+        lines.append(f'          Clj.ARun.withValueContext "reify-build" form (NewInstanceExpr_build call{self.fuel_call()} [ifaces, Value.nil, Value.nil, Value.str "reify", cls, Value.nil, Value.lst ms, form, Value.nil]))')
         lines.append('      | _ => none')
         lines.append('  | "clj.lean.DeftypeExprParser", "parse" =>')
         lines.append('      match args with')
         lines.append('      | [context, form] => some (do')
         lines.append('          let p ← Clj.ARun.deftypeParts form')
-        lines.append('          Clj.ARun.withValueContext "deftype-build" form (NewInstanceExpr_build call [Clj.jgetD p "ifaces", Clj.jgetD p "fields", Value.nil, Clj.jgetD p "tagName", Clj.jgetD p "className", Clj.jgetD p "typeTag", Clj.jgetD p "methods", form, Clj.jgetD p "opts"]))')
+        lines.append(f'          Clj.ARun.withValueContext "deftype-build" form (NewInstanceExpr_build call{self.fuel_call()} [Clj.jgetD p "ifaces", Clj.jgetD p "fields", Value.nil, Clj.jgetD p "tagName", Clj.jgetD p "className", Clj.jgetD p "typeTag", Clj.jgetD p "methods", form, Clj.jgetD p "opts"]))')
         lines.append('      | _ => none')
         lines.append('  | "clj.lean.SetExprParser", "parse" =>')
         lines.append('      match args with')
         lines.append('      | [context, form] => some (do')
         lines.append('          let t ← Clj.secondV form')
-        lines.append('          let te ← Compiler_analyze_2 call [Value.kw "EXPRESSION", t]')
+        lines.append(f'          let te ← Compiler_analyze_2 call{self.fuel_call()} [Value.kw "EXPRESSION", t]')
         lines.append('          let v ← Clj.thirdV form')
-        lines.append('          let ve ← Compiler_analyze_2 call [Value.kw "EXPRESSION", v]')
+        lines.append(f'          let ve ← Compiler_analyze_2 call{self.fuel_call()} [Value.kw "EXPRESSION", v]')
         lines.append('          pure (.jobj "clojure.lang.Compiler.AssignExpr" [("target", te), ("val", ve)]))')
         lines.append('      | _ => none')
         lines.append('  | "clj.lean.HostExprParser", "parse" =>')
         lines.append('      match args with')
-        lines.append('      | [context, form] => some (Clj.ARun.hostParse (fun x => Compiler_analyze_2 call [context, x]) form)')
+        lines.append(f'      | [context, form] => some (Clj.ARun.hostParse (fun x => Compiler_analyze_2 call{self.fuel_call()} [context, x]) form)')
         lines.append('      | _ => none')
         lines.append('  | "clj.lean.SetMacroExprParser", "parse" =>')
         lines.append('      match args with')
         lines.append('      | [context, form] => some (do')
         lines.append('          let a1 ← Clj.secondV form')
-        lines.append('          let e ← Compiler_analyze_2 call [context, a1]')
+        lines.append(f'          let e ← Compiler_analyze_2 call{self.fuel_call()} [context, a1]')
         lines.append('          pure (.jobj "clj.lean.SetMacroExpr" [("target", e)]))')
         lines.append('      | _ => none')
         if self.class_info("clojure.lang.Var") is not None:
@@ -2051,12 +2103,14 @@ class Multi:
             lines.append("      match args with")
             lines.append("      | [k] => some (Clj.pamIndexOf recv k)")
             lines.append("      | _ => none")
-            lines.append('  | "clojure.lang.PersistentArrayMap", "create" => some (PersistentArrayMap_new call args)')
+            lines.append(f'  | "clojure.lang.PersistentArrayMap", "create" => some (PersistentArrayMap_new call{self.fuel_call()} args)')
         lines.append("  | _, _ =>")
         lines.append("      match superOf cls with")
-        lines.append("      | some s => javaCallAt call s recv name args")
+        lines.append(f"      | some s => javaCallAt call{self.fuel_call()} s recv name args")
         lines.append("      | none => none")
         lines.append("")
+        if self.fuel_methods:
+            lines[dispatch_start:] = [indent(x, 2) for x in lines[dispatch_start:]]
         lines.append(f"def javaCall (fuel : Nat) (recv : Value) (name : String) (args : List Value) : {rt} :=")
         lines.append("  match fuel with")
         lines.append(f"  | 0 => {self.error_expr('.fuel')}")
@@ -2066,7 +2120,8 @@ class Multi:
         if self.class_info("clojure.lang.Var") is not None:
             lines.append('      | .jobj "clojure.lang.Symbol" _ => SymbolGen.javaCall fuel recv name args')
         lines.append("      | .jobj cls _ =>")
-        lines.append("          match javaCallAt call cls recv name args with")
+        fuel_at = " n" if self.fuel_methods else ""
+        lines.append(f"          match javaCallAt call{fuel_at} cls recv name args with")
         lines.append("          | some r => r")
         lines.append(f'          | none => {self.error_expr("(.external s!\"unmodeled Java method {cls}/{name}\")")}')
         lines.append(f'      | _ => {self.error_expr("(.type s!\"Java call on non-object: {repr recv} / {name}\")")}')
@@ -2115,9 +2170,9 @@ class Multi:
                  "def row (label : String) (r : ARun Value) : IO Unit :=",
                  '  IO.println (label ++ " => " ++ run1 (ARun.run r))', "",
                  "def main : IO Unit := do",
-                 f"  let call := {ns}.javaCall 100",
+                 f"  let call := {ns}.javaCall 1000000",
                  '  let ctx := Value.kw "EVAL"',
-                 '  let analyze := fun f => ' + ns + '.Compiler_analyze_2 call [ctx, f]',
+                 '  let analyze := fun f => ' + ns + '.Compiler_analyze_2 call 1000000 [ctx, f]',
                  '  row "nil" (bindV (formOf "nil") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
                  '  row "true" (bindV (formOf "true") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
                  '  row "false" (bindV (formOf "false") (fun f => bindV (analyze f) (fun e => Clj.evalAnalyzed e)))',
@@ -2650,6 +2705,7 @@ def main():
     if args.suite == "compiler-analyze":
         m.partial_methods = True
         m.stateful = True
+        m.fuel_methods = True
     try:
         gen = m.emit()
         main_lean = (m.map_main() if args.suite == "map" else
@@ -2658,6 +2714,20 @@ def main():
                      m.reader_macros_main() if args.suite == "reader-macros" else
                      m.compiler_analyzer_main() if args.suite == "compiler-analyzer" else
                      m.compiler_analyze_main() if args.suite == "compiler-analyze" else m.main())
+        if args.suite == "compiler-analyze":
+            # The differential main calls generated constructors/methods directly.  Those now
+            # take an explicit fuel argument; the module itself is threaded by method_text.
+            generated = set()
+            for ci in m.info:
+                generated.add(ci.simple + "_new")
+                for n, _ in ci.methods:
+                    generated.add(n)
+            def add_fuel(match):
+                if match.group(1) in generated:
+                    return f"{match.group(1)} call 100000"
+                return match.group(0)
+            main_lean = re.sub(r'\b([A-Za-z][A-Za-z0-9_]*) call\b(?!\s+\d)',
+                               add_fuel, main_lean)
         os.makedirs(args.out, exist_ok=True)
         with open(os.path.join(args.out, f"{args.ns}.lean"), "w") as f:
             f.write(gen)

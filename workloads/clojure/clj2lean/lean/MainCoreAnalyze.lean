@@ -27,9 +27,9 @@ def main (args : List String) : IO Unit := do
   match readForms src with
   | .error e => IO.println s!"core-analyze: read ERR {repr e}"
   | .ok forms =>
-    let call := CompilerAnalyzeGen.javaCall 100
+    let call := CompilerAnalyzeGen.javaCall 1000000
     let analyze (f : Value) : ARun Value :=
-      CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", f]
+      CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", f]
     let stInit : CState :=
       match StateT.run Clj.ARun.getCurrentNS ({ currentNSName := "clojure.core" } : CState) with
       | .ok (_, s) => s

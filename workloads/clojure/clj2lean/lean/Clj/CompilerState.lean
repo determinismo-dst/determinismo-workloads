@@ -39,6 +39,9 @@ structure CState where
   noRecur : Value := .nil
   clearRoot : Value := .nil
   asmCalls : List String := []
+  asmTrace : List String := []
+  nextLabel : Nat := 0
+  labelsOn : Bool := false
   constants : List Value := []
   keywords : Value := .nil
   compilerVars : Value := .nil
@@ -242,12 +245,50 @@ def methodDescOf (v : Value) : String :=
 def ARun.asmInvoke (op : String) (args : List Value) : ARun Value := do
   let st ← get
   let call := op ++ (if args.isEmpty then "" else " " ++ String.intercalate " " (args.map argString))
-  set { st with asmCalls := st.asmCalls ++ [call] }
+  set { st with asmCalls := st.asmCalls ++ [call], asmTrace := st.asmTrace ++ [""] }
+  pure .nil
+
+/-- Allocate a fresh ASM label id and record `op L<id>`. -/
+def ARun.asmFreshLabel (op : String) : ARun Value := do
+  let st ← get
+  if st.labelsOn then
+    let id := st.nextLabel
+    set { st with nextLabel := id + 1, asmCalls := st.asmCalls ++ [s!"{op} L{id}"], asmTrace := st.asmTrace ++ [s!"{op} L{id}"] }
+    pure (.long id)
+  else
+    set { st with asmCalls := st.asmCalls ++ [op], asmTrace := st.asmTrace ++ [""] }
+    pure .nil
+
+def ARun.asmNewLabel : ARun Value := ARun.asmFreshLabel "newLabel"
+def ARun.asmMarkNew : ARun Value := ARun.asmFreshLabel "mark"
+
+def ARun.asmLabelCall (op : String) (label : Value) : ARun Value := do
+  let st ← get
+  if st.labelsOn && !identicalV label .nil then
+    set { st with asmCalls := st.asmCalls ++ [s!"{op} L{argString label}"], asmTrace := st.asmTrace ++ [s!"{op} L{argString label}"] }
+  else
+    set { st with asmCalls := st.asmCalls ++ [op], asmTrace := st.asmTrace ++ [""] }
+  pure .nil
+
+def ARun.asmMark (label : Value) : ARun Value := ARun.asmLabelCall "mark" label
+def ARun.asmIfNull (label : Value) : ARun Value := ARun.asmLabelCall "ifNull" label
+def ARun.asmGoTo (label : Value) : ARun Value := ARun.asmLabelCall "goTo" label
+
+def ARun.asmJump (op label : Value) : ARun Value := do
+  let st ← get
+  if st.labelsOn && !identicalV label .nil then
+    set { st with asmCalls := st.asmCalls ++ [s!"visitJumpInsn {argString op} L{argString label}"], asmTrace := st.asmTrace ++ [s!"visitJumpInsn {argString op} L{argString label}"] }
+  else
+    set { st with asmCalls := st.asmCalls ++ [s!"visitJumpInsn {argString op}"], asmTrace := st.asmTrace ++ [""] }
   pure .nil
 
 def ARun.asmCalls : ARun (List String) := do
   let st ← get
   pure st.asmCalls
+
+def ARun.asmTrace : ARun (List String) := do
+  let st ← get
+  pure st.asmTrace
 
 /-- `Compiler.registerConstant`: intern by identity and return the index. -/
 def ARun.registerConstantV (v : Value) : ARun Value := do

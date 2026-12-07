@@ -884,18 +884,26 @@ class Multi:
             if "GeneratorAdapter" in ((e.get("recv") or {}).get("type", "") or "") \
                or owner in ("clojure.asm.commons.GeneratorAdapter", "clojure.asm.MethodVisitor",
                             "clojure.asm.commons.LocalVariablesSorter"):
-                if name == "newLabel" or name == "mark":
+                if name == "newLabel":
                     binds, names = self.bind_args(args, env, ci)
-                    return do_block(binds + [f'Clj.ARun.asmInvoke {lq(name)} []'])
+                    return do_block(binds + ["Clj.ARun.asmNewLabel"])
+                if name == "mark":
+                    binds, names = self.bind_args(args, env, ci)
+                    if args:
+                        return do_block(binds + [f"Clj.ARun.asmMark {names[0]}"])
+                    return do_block(binds + ["Clj.ARun.asmMarkNew"])
                 if name == "visitLineNumber":
                     binds, names = self.bind_args(args, env, ci)
                     return do_block(binds + [f'Clj.ARun.asmInvoke "visitLineNumber" [{names[0]}]'])
-                if name in ("ifNull", "goTo"):
+                if name == "ifNull":
                     binds, names = self.bind_args(args, env, ci)
-                    return do_block(binds + [f'Clj.ARun.asmInvoke {lq(name)} []'])
+                    return do_block(binds + [f"Clj.ARun.asmIfNull {names[0]}"])
+                if name == "goTo":
+                    binds, names = self.bind_args(args, env, ci)
+                    return do_block(binds + [f"Clj.ARun.asmGoTo {names[0]}"])
                 if name == "visitJumpInsn":
                     binds, names = self.bind_args(args, env, ci)
-                    return do_block(binds + [f'Clj.ARun.asmInvoke "visitJumpInsn" [{names[0]}]'])
+                    return do_block(binds + [f"Clj.ARun.asmJump {names[0]} {names[1]}"])
                 if name == "checkCast":
                     binds, names = self.bind_args(args, env, ci)
                     return do_block(binds + [f'Clj.ARun.asmInvoke "checkCast" [{names[0]}]'])

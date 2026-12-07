@@ -3925,19 +3925,19 @@ mutual
         let gen := args.getD 2 Value.nil
         do
           let startTry ← (do
-            Clj.ARun.asmInvoke "newLabel" [])
+            Clj.ARun.asmNewLabel)
           do
             let endTry ← (do
-              Clj.ARun.asmInvoke "newLabel" [])
+              Clj.ARun.asmNewLabel)
             do
               let end_ ← (do
-                Clj.ARun.asmInvoke "newLabel" [])
+                Clj.ARun.asmNewLabel)
               do
                 let mut ret := (← (do
-                  Clj.ARun.asmInvoke "newLabel" []))
+                  Clj.ARun.asmNewLabel))
                 do
                   let finallyLabel ← (do
-                    Clj.ARun.asmInvoke "newLabel" [])
+                    Clj.ARun.asmNewLabel)
                   do
                     let mut i := (← (pure (Value.long 0)))
                     do
@@ -3960,12 +3960,12 @@ mutual
                               do
                                 do
                                   let v ← (do
-                                    Clj.ARun.asmInvoke "newLabel" [])
+                                    Clj.ARun.asmNewLabel)
                                   clause := (← (Clj.jset clause "label" v))
                                 do
                                   do
                                     let v ← (do
-                                      Clj.ARun.asmInvoke "newLabel" [])
+                                      Clj.ARun.asmNewLabel)
                                     clause := (← (Clj.jset clause "endLabel" v))
                                   do
                                     i := (← (Clj.intAdd i (Value.long 1)))
@@ -3975,7 +3975,7 @@ mutual
                     do
                       let _ ← (do
                         let a0 ← (pure startTry)
-                        Clj.ARun.asmInvoke "mark" [])
+                        Clj.ARun.asmMark a0)
                       do
                         let _ ← (do
                           let r ← (Clj.jfield this "tryExpr")
@@ -4006,7 +4006,7 @@ mutual
                           do
                             let _ ← (do
                               let a0 ← (pure endTry)
-                              Clj.ARun.asmInvoke "mark" [])
+                              Clj.ARun.asmMark a0)
                             do
                               let condv901 ← (do
                                 let a0 ← (Clj.jfield this "finallyExpr")
@@ -4027,7 +4027,7 @@ mutual
                               do
                                 let _ ← (do
                                   let a0 ← (pure ret)
-                                  Clj.ARun.asmInvoke "goTo" [])
+                                  Clj.ARun.asmGoTo a0)
                                 do
                                   let mut i_903 := (← (pure (Value.long 0)))
                                   do
@@ -4052,7 +4052,7 @@ mutual
                                                 let a0 ← (do
                                                   let o ← (pure clause_904)
                                                   Clj.jfield o "label")
-                                                Clj.ARun.asmInvoke "mark" [])
+                                                Clj.ARun.asmMark a0)
                                               do
                                                 let _ ← (do
                                                   let a0 ← (do
@@ -4101,7 +4101,7 @@ mutual
                                                         let a0 ← (do
                                                           let o ← (pure clause_904)
                                                           Clj.jfield o "endLabel")
-                                                        Clj.ARun.asmInvoke "mark" [])
+                                                        Clj.ARun.asmMark a0)
                                                       do
                                                         let condv909 ← (do
                                                           let a0 ← (Clj.jfield this "finallyExpr")
@@ -4122,7 +4122,7 @@ mutual
                                                         do
                                                           let _ ← (do
                                                             let a0 ← (pure ret)
-                                                            Clj.ARun.asmInvoke "goTo" [])
+                                                            Clj.ARun.asmGoTo a0)
                                                           do
                                                             i_903 := (← (Clj.intAdd i_903 (Value.long 1)))
                                                             pure ()
@@ -4138,7 +4138,7 @@ mutual
                                       do
                                         let _ ← (do
                                           let a0 ← (pure finallyLabel)
-                                          Clj.ARun.asmInvoke "mark" [])
+                                          Clj.ARun.asmMark a0)
                                         do
                                           let _ ← (do
                                             let a0 ← (do
@@ -4175,7 +4175,7 @@ mutual
                                     do
                                       let _ ← (do
                                         let a0 ← (pure ret)
-                                        Clj.ARun.asmInvoke "mark" [])
+                                        Clj.ARun.asmMark a0)
                                       do
                                         let condv971 ← (do
                                           let a0 ← (pure context)
@@ -4199,7 +4199,7 @@ mutual
                                         do
                                           let _ ← (do
                                             let a0 ← (pure end_)
-                                            Clj.ARun.asmInvoke "mark" [])
+                                            Clj.ARun.asmMark a0)
                                           do
                                             let mut i_973 := (← (pure (Value.long 0)))
                                             do
@@ -4511,18 +4511,18 @@ mutual
         let emitUnboxed := args.getD 3 Value.nil
         do
           let nullLabel ← (do
-            Clj.ARun.asmInvoke "newLabel" [])
+            Clj.ARun.asmNewLabel)
           do
             let falseLabel ← (do
-              Clj.ARun.asmInvoke "newLabel" [])
+              Clj.ARun.asmNewLabel)
             do
               let endLabel ← (do
-                Clj.ARun.asmInvoke "newLabel" [])
+                Clj.ARun.asmNewLabel)
               do
                 let _ ← (do
                   let a0 ← (Clj.jfield this "line")
                   let a1 ← (do
-                    Clj.ARun.asmInvoke "mark" [])
+                    Clj.ARun.asmMarkNew)
                   Clj.ARun.asmInvoke "visitLineNumber" [a0])
                 do
                   let condv1013 ← ((do
@@ -4585,7 +4585,7 @@ mutual
                             do
                               let _ ← (do
                                 let a0 ← (pure nullLabel)
-                                Clj.ARun.asmInvoke "ifNull" [])
+                                Clj.ARun.asmIfNull a0)
                               do
                                 let _ ← (do
                                   let a0 ← (pure (Value.str "java.lang.Boolean"))
@@ -4596,7 +4596,7 @@ mutual
                                   let _ ← (do
                                     let a0 ← (pure (Value.str "IF_ACMPEQ"))
                                     let a1 ← (pure falseLabel)
-                                    Clj.ARun.asmInvoke "visitJumpInsn" [a0])
+                                    Clj.ARun.asmJump a0 a1)
                                   pure ()
                       pure ()
                   do
@@ -4623,18 +4623,18 @@ mutual
                     do
                       let _ ← (do
                         let a0 ← (pure endLabel)
-                        Clj.ARun.asmInvoke "goTo" [])
+                        Clj.ARun.asmGoTo a0)
                       do
                         let _ ← (do
                           let a0 ← (pure nullLabel)
-                          Clj.ARun.asmInvoke "mark" [])
+                          Clj.ARun.asmMark a0)
                         do
                           let _ ← (do
                             Clj.ARun.asmInvoke "pop" [])
                           do
                             let _ ← (do
                               let a0 ← (pure falseLabel)
-                              Clj.ARun.asmInvoke "mark" [])
+                              Clj.ARun.asmMark a0)
                             do
                               let condv1021 ← (pure emitUnboxed)
                               let condb1022 ← Clj.asBool condv1021
@@ -4659,7 +4659,7 @@ mutual
                               do
                                 let _ ← (do
                                   let a0 ← (pure endLabel)
-                                  Clj.ARun.asmInvoke "mark" [])
+                                  Clj.ARun.asmMark a0)
                                 pure Value.nil
   def IfExpr_emit (call : Value → String → List Value → ARun Value) (fuel : Nat) (this : Value) (args : List Value) : ARun Value := do
     match fuel with
@@ -5961,7 +5961,7 @@ mutual
               let _ ← (do
                 let a0 ← (Clj.jfield this "line")
                 let a1 ← (do
-                  Clj.ARun.asmInvoke "mark" [])
+                  Clj.ARun.asmMarkNew)
                 Clj.ARun.asmInvoke "visitLineNumber" [a0])
               do
                 let condv1163 ← ((do
@@ -6029,7 +6029,7 @@ mutual
               let _ ← (do
                 let a0 ← (Clj.jfield this "line")
                 let a1 ← (do
-                  Clj.ARun.asmInvoke "mark" [])
+                  Clj.ARun.asmMarkNew)
                 Clj.ARun.asmInvoke "visitLineNumber" [a0])
               do
                 let _ ← (do
@@ -6051,7 +6051,7 @@ mutual
                 let _ ← (do
                   let a0 ← (Clj.jfield this "line")
                   let a1 ← (do
-                    Clj.ARun.asmInvoke "mark" [])
+                    Clj.ARun.asmMarkNew)
                   Clj.ARun.asmInvoke "visitLineNumber" [a0])
                 do
                   let _ ← (do
@@ -10464,10 +10464,10 @@ mutual
                                         pure (Value.jobj "clojure.asm.commons.GeneratorAdapter" [])))
                                       do
                                         let start ← (do
-                                          Clj.ARun.asmInvoke "newLabel" [])
+                                          Clj.ARun.asmNewLabel)
                                         do
                                           let end_ ← (do
-                                            Clj.ARun.asmInvoke "newLabel" [])
+                                            Clj.ARun.asmNewLabel)
                                           do
                                             let _ ← (do
                                               Clj.ARun.asmInvoke "visitCode" [])
@@ -10475,7 +10475,7 @@ mutual
                                               let _ ← (do
                                                 let a0 ← (Clj.jfield this "line")
                                                 let a1 ← (do
-                                                  Clj.ARun.asmInvoke "mark" [])
+                                                  Clj.ARun.asmMarkNew)
                                                 Clj.ARun.asmInvoke "visitLineNumber" [a0])
                                               do
                                                 let _ ← (do
@@ -11198,7 +11198,7 @@ mutual
                                                                                   let _ ← (do
                                                                                     let a0 ← (Clj.jfield this "line")
                                                                                     let a1 ← (do
-                                                                                      Clj.ARun.asmInvoke "mark" [])
+                                                                                      Clj.ARun.asmMarkNew)
                                                                                     Clj.ARun.asmInvoke "visitLineNumber" [a0])
                                                                                   do
                                                                                     let condv3813 ← (do
@@ -13968,7 +13968,7 @@ mutual
                 Clj.ARun.asmInvoke "visitCode" [])
               do
                 let loopLabel ← (do
-                  Clj.ARun.asmInvoke "mark" [])
+                  Clj.ARun.asmMarkNew)
                 do
                   let _ ← (do
                     let a0 ← (Clj.jfield this "line")
@@ -13992,7 +13992,7 @@ mutual
                         call r "emit" [a0, a1, a2])
                       do
                         let end_ ← (do
-                          Clj.ARun.asmInvoke "mark" [])
+                          Clj.ARun.asmMarkNew)
                         do
                           let _ ← (do
                             let a0 ← (pure (Value.str "this"))
@@ -14831,7 +14831,7 @@ mutual
                         done3 := true
                 do
                   let loopLabel ← (do
-                    Clj.ARun.asmInvoke "mark" [])
+                    Clj.ARun.asmMarkNew)
                   do
                     let _ ← (do
                       let r ← (Clj.jfield this "body")
@@ -14841,7 +14841,7 @@ mutual
                       call r "emit" [a0, a1, a2])
                     do
                       let end_ ← (do
-                        Clj.ARun.asmInvoke "mark" [])
+                        Clj.ARun.asmMarkNew)
                       do
                         let mut bis := (← (do
                           let r ← (Clj.jfield this "bindingInits")
@@ -15541,7 +15541,7 @@ mutual
                             let _ ← (do
                               let a0 ← (pure bi)
                               let a1 ← (do
-                                Clj.ARun.asmInvoke "mark" [])
+                                Clj.ARun.asmMarkNew)
                               pure Value.nil)
                             do
                               i := (← (Clj.intAdd i (Value.long 1)))
@@ -15550,7 +15550,7 @@ mutual
                     done1 := true
             do
               let loopLabel ← (do
-                Clj.ARun.asmInvoke "mark" [])
+                Clj.ARun.asmMarkNew)
               do
                 let condv10897 ← (Clj.jfield this "isLoop")
                 let condb10898 ← Clj.asBool condv10897
@@ -15609,7 +15609,7 @@ mutual
                     pure ()
                 do
                   let end_ ← (do
-                    Clj.ARun.asmInvoke "mark" [])
+                    Clj.ARun.asmMarkNew)
                   do
                     let mut bis_10903 := (← (do
                       let r ← (Clj.jfield this "bindingInits")
@@ -16055,7 +16055,7 @@ mutual
                   do
                     let _ ← (do
                       let a0 ← (pure loopLabel)
-                      Clj.ARun.asmInvoke "goTo" [])
+                      Clj.ARun.asmGoTo a0)
                     pure Value.nil
   def RecurExpr_eval (call : Value → String → List Value → ARun Value) (fuel : Nat) (this : Value) (args : List Value) : ARun Value := do
     match fuel with
@@ -18913,7 +18913,7 @@ mutual
                         Clj.ARun.asmInvoke "visitCode" [])
                       do
                         let loopLabel ← (do
-                          Clj.ARun.asmInvoke "mark" [])
+                          Clj.ARun.asmMarkNew)
                         do
                           let _ ← (do
                             let a0 ← (Clj.jfield this "line")
@@ -18937,7 +18937,7 @@ mutual
                                 ObjMethod_emitBody call fuel' [a0, a1, a2, a3])
                               do
                                 let end_ ← (do
-                                  Clj.ARun.asmInvoke "mark" [])
+                                  Clj.ARun.asmMarkNew)
                                 do
                                   let _ ← (do
                                     let a0 ← (pure (Value.str "this"))

@@ -86,13 +86,17 @@ def methodInfo (codeName : Nat) (m : MethodDef) : List UInt8 :=
   u2 m.access ++ u2 m.name ++ u2 m.desc ++ u2 1 ++
   codeAttribute codeName m.code m.maxStack m.maxLocals
 
-def classFileBytesI (cp : CP) (codeName access thisClass superClass : Nat)
+def classFileBytesIVer (version : Nat) (cp : CP) (codeName access thisClass superClass : Nat)
     (interfaces : List Nat) (fields : List FieldDef) (methods : List MethodDef) : List UInt8 :=
-  u4 0xCAFEBABE ++ u2 0 ++ u2 52 ++ u2 cp.next ++ cp.bytes ++
+  u4 0xCAFEBABE ++ u2 0 ++ u2 version ++ u2 cp.next ++ cp.bytes ++
   u2 access ++ u2 thisClass ++ u2 superClass ++
   u2 interfaces.length ++ interfaces.flatMap u2 ++
   u2 fields.length ++ fields.flatMap fieldInfo ++
   u2 methods.length ++ methods.flatMap (methodInfo codeName) ++ u2 0
+
+def classFileBytesI (cp : CP) (codeName access thisClass superClass : Nat)
+    (interfaces : List Nat) (fields : List FieldDef) (methods : List MethodDef) : List UInt8 :=
+  classFileBytesIVer 52 cp codeName access thisClass superClass interfaces fields methods
 
 def classFileBytes (cp : CP) (codeName access thisClass superClass : Nat)
     (fields : List FieldDef) (methods : List MethodDef) : List UInt8 :=
@@ -128,6 +132,35 @@ def constFnClassBytes (n : Nat) : List UInt8 :=
   let fieldDef := { access := 0x0009, name := constName, desc := constDesc }
   classFileBytes cp15 codeName 0x0031 thisC superC [fieldDef] [ctor, clinit, invoke]
 
+/-- Native branch encoder for a one-argument boolean conditional function.  The analyzed
+`IfExpr` shape `(if x thenB elseB)` compiles to `RT.booleanCast`, a conditional branch, and
+the two boxed Boolean constants.  This is the first branch/label bytecode path; it avoids the
+recorded ASM stream because that stream does not retain label identities yet. -/
+def ifBooleanClassBytes (className : String) (whenTrue whenFalse : Bool) : List UInt8 :=
+  let (cp1, thisC) := CP.class {} className
+  let (cp2, superC) := CP.class cp1 "java/lang/Object"
+  let (cp3, ifaceC) := CP.class cp2 "clojure/lang/IFn"
+  let (cp4, codeName) := cp3.utf8 "Code"
+  let (cp5, initName) := cp4.utf8 "<init>"
+  let (cp6, initDesc) := cp5.utf8 "()V"
+  let (cp7, invokeName) := cp6.utf8 "invoke"
+  let (cp8, invokeDesc) := cp7.utf8 "(Ljava/lang/Object;)Ljava/lang/Object;"
+  let (cp9, objInit) := CP.methodref cp8 "java/lang/Object" "<init>" "()V"
+  let (cp10, boolCast) := CP.methodref cp9 "clojure/lang/RT" "booleanCast" "(Ljava/lang/Object;)Z"
+  let (cp11, trueField) := CP.fieldref cp10 "java/lang/Boolean" "TRUE" "Ljava/lang/Boolean;"
+  let (cp12, falseField) := CP.fieldref cp11 "java/lang/Boolean" "FALSE" "Ljava/lang/Boolean;"
+  let trueIdx := if whenTrue then trueField else falseField
+  let falseIdx := if whenFalse then trueField else falseField
+  let code := [0x2B, 0xB8] ++ u2 boolCast ++ [0x99, 0x00, 0x07, 0xB2] ++ u2 trueIdx ++
+              [0xB0, 0xB2] ++ u2 falseIdx ++ [0xB0]
+  let ctor : MethodDef :=
+    { access := 0x0001, name := initName, desc := initDesc,
+      code := ([0x2A, 0xB7] ++ u2 objInit ++ [0xB1]), maxStack := 1, maxLocals := 1 }
+  let invoke : MethodDef :=
+    { access := 0x0001, name := invokeName, desc := invokeDesc,
+      code := code, maxStack := 1, maxLocals := 2 }
+  classFileBytesIVer 49 cp12 codeName 0x0021 thisC superC [ifaceC] [] [ctor, invoke]
+
 /-- Parse a `visitMethod <access> <name(desc)ret>` recorder header. -/
 def parseAsmMethodHeader (c : String) : Option (Nat × String × Option String) :=
   match c.splitOn " " with
@@ -140,38 +173,114 @@ def parseAsmMethodHeader (c : String) : Option (Nat × String × Option String) 
       some ((String.toNat? acc).getD 1, name, desc)
   | _ => none
 
-def asmBodyBytes (objInit valueOf : Nat) (consts : List Nat) (desc : String)
-    (calls : List String) : List UInt8 :=
-  let rec go (cs consts out) : List UInt8 :=
+/-- Parse a `L<n>` label token from a recorded call. -/
+def labelOfCall (c : String) : Option Nat :=
+  match (c.splitOn " ").reverse with
+  | x :: _ =>
+      if x.startsWith "L" then String.toNat? (x.drop 1).toString else none
+  | [] => none
+
+def branchOpcode (op : String) : Option Nat :=
+  match op with
+  | "IFEQ" => some 0x99 | "IFNE" => some 0x9A | "IFLT" => some 0x9B
+  | "IFGE" => some 0x9C | "IFGT" => some 0x9D | "IFLE" => some 0x9E
+  | "IF_ICMPEQ" => some 0x9F | "IF_ICMPNE" => some 0xA0
+  | "IF_ICMPLT" => some 0xA1 | "IF_ICMPGE" => some 0xA2
+  | "IF_ICMPGT" => some 0xA3 | "IF_ICMPLE" => some 0xA4
+  | "IF_ACMPEQ" => some 0xA5 | "IF_ACMPNE" => some 0xA6
+  | "IFNULL" => some 0xC6 | "IFNONNULL" => some 0xC7
+  | _ => none
+
+def callSize (desc : String) (c : String) : Nat :=
+  if c.startsWith "loadArg " then
+    match natFromCall c with
+    | some n => if n + 1 <= 3 then 1 else 2
+    | none => 0
+  else if c == "dup" || c == "pop" || c == "returnValue" || c == "loadThis" ||
+          c == "visitInsn ACONST_NULL" then 1
+  else if c.startsWith "getStatic " || c.startsWith "ifNull " ||
+          c.startsWith "goTo " || c.startsWith "visitJumpInsn " then 3
+  else if c == "emitConstant" then
+    if desc.endsWith ")Ljava/lang/Object;" then 5 else 3
+  else 0
+
+def labelOffsets : List String → Nat → List (Nat × Nat) × Nat
+  | [], off => ([], off)
+  | c :: cs, off =>
+      if c.startsWith "mark " then
+        match labelOfCall c with
+        | some id =>
+            let (rest, lastOff) := labelOffsets cs off
+            ((id, off) :: rest, lastOff)
+        | none =>
+            let (rest, lastOff) := labelOffsets cs off
+            (rest, lastOff)
+      else
+        let (rest, lastOff) := labelOffsets cs (off + callSize "" c)
+        (rest, lastOff)
+
+def jumpBytes (opcode : Nat) (target off : Nat) : List UInt8 :=
+  let n := target - off
+  [UInt8.ofNat opcode, UInt8.ofNat ((n / 256) % 256), UInt8.ofNat (n % 256)]
+
+/-- Assemble one method body, resolving recorded labels and jumps. Classes that can branch
+use class-file version 49 (see `asmClassBytesD`) so no StackMapTable is required. -/
+def asmBodyBytes (objInit valueOf trueField falseField : Nat) (consts : List Nat)
+    (desc : String) (calls : List String) : List UInt8 :=
+  let (labels, _) := labelOffsets calls 0
+  let findLabel (id : Nat) : Nat := (labels.find? (fun p => p.1 == id)).map (fun p => p.2) |>.getD 0
+  let rec go (cs consts out off) : List UInt8 :=
     match cs with
     | [] => out
     | c :: rest =>
-        if c.startsWith "visitMethod" || c == "mark" || c == "visitCode" ||
-           c.startsWith "visitLineNumber" || c.startsWith "visitLocalVariable" then
-          go rest consts out
-        else if c == "loadThis" then go rest consts (out ++ [0x2A])
+        if c.startsWith "visitMethod" || c == "mark" || c.startsWith "mark " ||
+           c == "visitCode" || c.startsWith "visitLineNumber" ||
+           c.startsWith "visitLocalVariable" || c.startsWith "newLabel" then
+          go rest consts out off
+        else if c == "loadThis" then go rest consts (out ++ [0x2A]) (off + 1)
         else if c.startsWith "loadArg " then
           match natFromCall c with
           | some n =>
               let i := n + 1
-              if i <= 3 then go rest consts (out ++ [UInt8.ofNat (0x2A + i)])
-              else go rest consts (out ++ [0x19, UInt8.ofNat i])
-          | none => go rest consts out
-        else if c == "visitInsn ACONST_NULL" then go rest consts (out ++ [0x01])
+              if i <= 3 then go rest consts (out ++ [UInt8.ofNat (0x2A + i)]) (off + 1)
+              else go rest consts (out ++ [0x19, UInt8.ofNat i]) (off + 2)
+          | none => go rest consts out off
+        else if c == "visitInsn ACONST_NULL" then go rest consts (out ++ [0x01]) (off + 1)
+        else if c == "dup" then go rest consts (out ++ [0x59]) (off + 1)
+        else if c == "pop" || c == "unbox nil" then
+          go rest consts (if c == "pop" then out ++ [0x57] else out) (if c == "pop" then off + 1 else off)
         else if c.startsWith "invokeConstructor java/lang/Object" then
-          go rest consts (out ++ [0xB7] ++ u2 objInit)
+          go rest consts (out ++ [0xB7] ++ u2 objInit) (off + 3)
+        else if c.startsWith "getStatic " then
+          let ci := if c.contains " TRUE " then trueField
+                    else if c.contains " FALSE " then falseField else 0
+          if ci == 0 then go rest consts out off
+          else go rest consts (out ++ [0xB2] ++ u2 ci) (off + 3)
+        else if c.startsWith "ifNull " then
+          match labelOfCall c with
+          | some id => go rest consts (out ++ jumpBytes 0xC6 (findLabel id) off) (off + 3)
+          | none => go rest consts out off
+        else if c.startsWith "goTo " then
+          match labelOfCall c with
+          | some id => go rest consts (out ++ jumpBytes 0xA7 (findLabel id) off) (off + 3)
+          | none => go rest consts out off
+        else if c.startsWith "visitJumpInsn " then
+          match c.splitOn " " with
+          | _ :: op :: _ =>
+              match branchOpcode op, labelOfCall c with
+              | some opc, some id => go rest consts (out ++ jumpBytes opc (findLabel id) off) (off + 3)
+              | _, _ => go rest consts out off
+          | _ => go rest consts out off
         else if c == "emitConstant" then
           match consts with
           | idx :: is =>
               let boxed := if desc.endsWith ")Ljava/lang/Object;" then [0xB8] ++ u2 valueOf else []
-              go rest is (out ++ [0x14] ++ u2 idx ++ boxed)
-          | [] => go rest consts out
-        else if c == "unbox nil" || c == "pop" then
-          go rest consts (if c == "pop" then out ++ [0x57] else out)
+              go rest is (out ++ [0x14] ++ u2 idx ++ boxed) (off + 3 + boxed.length)
+          | [] => go rest consts out off
         else if c == "returnValue" then
-          go rest consts (out ++ (if desc.endsWith ")V" then [0xB1] else [0xB0]))
-        else go rest consts out
-  go calls consts []
+          go rest consts (out ++ (if desc.endsWith ")V" then [0xB1] else [0xB0])) (off + 1)
+        else go rest consts out off
+  go calls consts [] 0
 
 /-- Generic class encoder over an ASM recorder stream. Method headers and bodies come from
 recorded `visitMethod` lines; `consts` supplies the long constants in `emitConstant` order. -/
@@ -182,7 +291,9 @@ def asmClassBytesD (className interfaceName : String) (consts : List Nat)
   let (cp3, ifaceC) := CP.class cp2 interfaceName
   let (cp4, codeName) := cp3.utf8 "Code"
   let (cp5, objInit) := CP.methodref cp4 "java/lang/Object" "<init>" "()V"
-  let (cp6, valueOf) := CP.methodref cp5 "java/lang/Long" "valueOf" "(J)Ljava/lang/Long;"
+  let (cp5b, trueField) := CP.fieldref cp5 "java/lang/Boolean" "TRUE" "Ljava/lang/Boolean;"
+  let (cp5c, falseField) := CP.fieldref cp5b "java/lang/Boolean" "FALSE" "Ljava/lang/Boolean;"
+  let (cp6, valueOf) := CP.methodref cp5c "java/lang/Long" "valueOf" "(J)Ljava/lang/Long;"
   let rec addLongs (cp) (ns) : CP × List Nat :=
     match ns with
     | [] => (cp, [])
@@ -203,7 +314,7 @@ def asmClassBytesD (className interfaceName : String) (consts : List Nat)
               | none => (descs.find? (fun (n, _) => n == name)).map (fun (_, d) => d) |>.getD "()V"
             let (cp1, ni) := cp.utf8 name
             let (cp2, di) := cp1.utf8 desc
-            let code := asmBodyBytes objInit valueOf constIdxs desc b
+            let code := asmBodyBytes objInit valueOf trueField falseField constIdxs desc b
             let m : MethodDef := { access := access, name := ni, desc := di, code := code,
                                    maxStack := 3, maxLocals := 4 }
             addMethods cp2 rest (ms ++ [m])
@@ -220,7 +331,7 @@ def asmClassBytesD (className interfaceName : String) (consts : List Nat)
   let ctor : MethodDef := { access := 0x0001, name := initName, desc := initDesc,
                             code := ctorCode, maxStack := 1, maxLocals := 1 }
   let methods := if hasCtor then methods else methods ++ [ctor]
-  classFileBytesI cp10 codeName 0x0021 thisC superC [ifaceC] [] methods
+  classFileBytesIVer 49 cp10 codeName 0x0021 thisC superC [ifaceC] [] methods
 
 def asmClassBytes (className interfaceName : String) (consts : List Nat)
     (calls : List String) : List UInt8 :=

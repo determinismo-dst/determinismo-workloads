@@ -1,6 +1,7 @@
 import CompilerAnalyzeGen
 
 set_option maxRecDepth 100000
+set_option maxHeartbeats 5000000
 
 /-! Kernel-checked semantic preservation for the fuel-indexed analyzer.
 
@@ -216,6 +217,92 @@ theorem analyzer_empty_collection_sound (f : EmptyCollectionForm) :
   | map => exact ⟨_, analyze_empty_map, rfl⟩
   | set => exact ⟨_, analyze_empty_set, rfl⟩
 
+/-! ## Non-empty boolean collections
+
+The constant-collection path does not need the full `RT.init` state: an empty core namespace
+is sufficient and makes the generated `VectorExpr`/`SetExpr`/`MapExpr` constant branch
+kernel-reducible.  The full analyzer differential separately confirms that the probe's
+`RT.init` state produces the same AST.
+-/
+
+def analyzerEmpty : CState := { currentNSName := "clojure.core" }
+
+def analyzeExprEmpty (fuel : Nat) (form : Value) : Option Value :=
+  match StateT.run
+      (Compiler_analyze_2 (CompilerAnalyzeGen.javaCall 1000000) fuel
+        [Value.kw "EVAL", form]) analyzerEmpty with
+  | .ok (e, _) => some e
+  | .error _ => none
+
+def constantExpr (v : Value) : Value :=
+  .jobj "clojure.lang.Compiler.ConstantExpr" [("v", v), ("id", .long 0)]
+
+/-- Semantics of an analyzed constant expression: its `v` field. -/
+def evalConstantExpr : Value → Option Value
+  | e@(.jobj "clojure.lang.Compiler.ConstantExpr" _) => some (jgetD e "v")
+  | _ => none
+
+inductive NonemptyBoolCollection where
+  | vector (b : Bool)
+  | set (b : Bool)
+  | map (b : Bool)
+  deriving Repr, DecidableEq
+
+namespace NonemptyBoolCollection
+
+def toValue : NonemptyBoolCollection → Value
+  | .vector b => .vec [.bool b]
+  | .set b => .setv [.bool b]
+  | .map b => .mapv [(.kw "a", .bool b)]
+
+end NonemptyBoolCollection
+
+theorem analyze_nonempty_vector (b : Bool) :
+    analyzeExprEmpty 1000000 (.vec [.bool b]) =
+      some (constantExpr (.vec [.bool b])) := by
+  cases b <;> (with_unfolding_all rfl)
+
+theorem analyze_nonempty_set (b : Bool) :
+    analyzeExprEmpty 1000000 (.setv [.bool b]) =
+      some (constantExpr (.setv [.bool b])) := by
+  cases b <;> (with_unfolding_all rfl)
+
+theorem analyze_nonempty_map (b : Bool) :
+    analyzeExprEmpty 1000000 (.mapv [(.kw "a", .bool b)]) =
+      some (constantExpr (.mapv [(.kw "a", .bool b)])) := by
+  cases b <;> (with_unfolding_all rfl)
+
+/-- **Conditional semantic preservation for non-empty boolean collections.** -/
+theorem analyzer_preserves_nonempty_collection_semantics
+    (f : NonemptyBoolCollection) (e : Value)
+    (h : analyzeExprEmpty 1000000 f.toValue = some e) :
+    evalConstantExpr e = some f.toValue := by
+  cases f with
+  | vector b =>
+      simp only [NonemptyBoolCollection.toValue, analyze_nonempty_vector,
+        Option.some.injEq] at h
+      subst h
+      rfl
+  | set b =>
+      simp only [NonemptyBoolCollection.toValue, analyze_nonempty_set,
+        Option.some.injEq] at h
+      subst h
+      rfl
+  | map b =>
+      simp only [NonemptyBoolCollection.toValue, analyze_nonempty_map,
+        Option.some.injEq] at h
+      subst h
+      rfl
+
+/-- The analyzer succeeds on every non-empty boolean collection and preserves its value. -/
+theorem analyzer_nonempty_collection_sound (f : NonemptyBoolCollection) :
+    ∃ e, analyzeExprEmpty 1000000 f.toValue = some e ∧
+      evalConstantExpr e = some f.toValue := by
+  cases f with
+  | vector b => exact ⟨_, analyze_nonempty_vector b, by cases b <;> rfl⟩
+  | set b => exact ⟨_, analyze_nonempty_set b, by cases b <;> rfl⟩
+  | map b => exact ⟨_, analyze_nonempty_map b, by cases b <;> rfl⟩
+
 /-! ## Boolean conditional expressions
 
 The shallow `if` form has no translated `while` loop on its analysis path, so its AST is
@@ -334,6 +421,11 @@ theorem analyzer_bool_do2_sound (a b : Bool) :
 #print axioms analyze_empty_set
 #print axioms analyzer_preserves_empty_collection_semantics
 #print axioms analyzer_empty_collection_sound
+#print axioms analyze_nonempty_vector
+#print axioms analyze_nonempty_set
+#print axioms analyze_nonempty_map
+#print axioms analyzer_preserves_nonempty_collection_semantics
+#print axioms analyzer_nonempty_collection_sound
 #print axioms analyze_bool_if
 #print axioms analyzer_preserves_bool_if_semantics
 #print axioms analyzer_bool_if_sound

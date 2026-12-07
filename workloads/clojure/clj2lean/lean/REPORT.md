@@ -65,7 +65,8 @@ proof modules.
   fuel bound (longer modeled list counts error instead of using an opaque partial recursion).
   `Clj/AnalyzerProofs.lean` proves conditional semantic preservation for literal forms,
   boolean `if` forms, empty collection literals, and two-expression boolean `do` bodies.
-  Arbitrary-length `do` and non-empty vector/map/set parsers still need loop-invariant proofs
+  Non-empty boolean vector/set/map constants are also proved in the empty-namespace state.
+  Arbitrary-length `do` and non-constant collection parsers still need loop-invariant proofs
   and remain future work.
 
 ### Code generation
@@ -110,7 +111,7 @@ proof modules.
 
 ### Proofs
 
-367 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+372 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -126,7 +127,7 @@ proof modules.
 | `Clj/AtomicProofs.lean` | 3 Var-root laws plus 3 mapping-cell laws |
 | `Clj/ClojureProofs.lean` | 30 translated-Java method laws (MapEntry, PersistentList, PersistentArrayMap, PersistentVector, TheVarExpr/DefExpr constructors) |
 | `Clj/Loop.lean` | 2 total loop-body equations (zero and successor fuel) |
-| `Clj/AnalyzerProofs.lean` | 21 fuel/analyzer laws: zero-fuel dispatcher equations, conditional semantic preservation for the literal fragment (nil/boolean/string/keyword), empty collection literals, boolean `if` forms, and two-expression boolean `do` bodies |
+| `Clj/AnalyzerProofs.lean` | 26 fuel/analyzer laws: zero-fuel dispatcher equations, conditional semantic preservation for the literal fragment (nil/boolean/string/keyword), empty and non-empty boolean collection literals, boolean `if` forms, and two-expression boolean `do` bodies |
 
 ## Replica defects found and fixed (not upstream Clojure bugs)
 

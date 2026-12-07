@@ -7,10 +7,10 @@ open Clj
 
 /-- End-to-end: read a form, run the translated `Compiler.analyze`, then assemble real bytecode. -/
 def analyzedLit (src : String) : Option Lit :=
-  let call := CompilerAnalyzeGen.javaCall 1000
+  let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
   | .ok form =>
-      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", form]) with
+      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]) with
       | .ok e => litOfExpr e
       | .error _ => none
   | .error _ => none
@@ -29,10 +29,10 @@ def emitAnalyzed (label src : String) : IO Unit :=
 /-- Read `(fn* [] 42)`, run the translated analyzer, take the first long constant from the
 resulting FnExpr, and assemble the class with the general encoder. -/
 def analyzedConstFnBytes (src : String) : Option (List UInt8) :=
-  let call := CompilerAnalyzeGen.javaCall 1000
+  let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
   | .ok form =>
-      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", form]) with
+      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]) with
       | .ok e =>
           match jget? e "constants" with
           | some (.vec cs) =>
@@ -44,10 +44,10 @@ def analyzedConstFnBytes (src : String) : Option (List UInt8) :=
   | .error _ => none
 
 def analyzedReifyConst (src : String) : Option Nat :=
-  let call := CompilerAnalyzeGen.javaCall 1000
+  let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
   | .ok form =>
-      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", form]) with
+      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]) with
       | .ok e =>
           match jget? e "methods" with
           | some (.vec (m :: _)) | some (.lst (m :: _)) =>
@@ -65,14 +65,14 @@ def analyzedReifyConst (src : String) : Option Nat :=
   | .error _ => none
 
 def analyzedReifyEmittedBytes (src : String) : Option (List UInt8) :=
-  let call := CompilerAnalyzeGen.javaCall 1000
+  let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
   | .ok form =>
       match ARun.run (do
-        let e ← CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", form]
+        let e ← CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]
         let cv := Value.jobj "clojure.asm.ClassVisitor" []
-        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitStatics call e [cv]
-        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitMethods call e [cv]
+        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitStatics call 1000000 e [cv]
+        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitMethods call 1000000 e [cv]
         let calls ← ARun.asmCalls
         let methods := jgetD e "methods"
         match methods with
@@ -92,14 +92,14 @@ def analyzedReifyEmittedBytes (src : String) : Option (List UInt8) :=
   | .error _ => none
 
 def analyzedDeftypeEmittedBytes (src : String) : Option (List UInt8) :=
-  let call := CompilerAnalyzeGen.javaCall 1000
+  let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
   | .ok form =>
       match ARun.run (do
-        let e ← CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", form]
+        let e ← CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]
         let cv := Value.jobj "clojure.asm.ClassVisitor" []
-        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitStatics call e [cv]
-        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitMethods call e [cv]
+        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitStatics call 1000000 e [cv]
+        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitMethods call 1000000 e [cv]
         let calls ← ARun.asmCalls
         if calls.any (fun c => c == "endMethod") then
           pure (some (asmClassBytes "clj/lean/Deftype" "clojure/lang/ILookup" [] calls))
@@ -109,14 +109,14 @@ def analyzedDeftypeEmittedBytes (src : String) : Option (List UInt8) :=
   | .error _ => none
 
 def analyzedReifyArgEmittedBytes (src : String) : Option (List UInt8) :=
-  let call := CompilerAnalyzeGen.javaCall 1000
+  let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
   | .ok form =>
       match ARun.run (do
-        let e ← CompilerAnalyzeGen.Compiler_analyze_2 call [Value.kw "EVAL", form]
+        let e ← CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]
         let cv := Value.jobj "clojure.asm.ClassVisitor" []
-        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitStatics call e [cv]
-        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitMethods call e [cv]
+        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitStatics call 1000000 e [cv]
+        let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitMethods call 1000000 e [cv]
         let calls ← ARun.asmCalls
         let methods := jgetD e "methods"
         match methods with
@@ -126,7 +126,7 @@ def analyzedReifyArgEmittedBytes (src : String) : Option (List UInt8) :=
             | some (.vec (x :: _)) =>
                 if calls.any (fun c => c.startsWith "loadArg") then
                   let cv2 := Value.jobj "clojure.asm.ClassVisitor" []
-                  let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitStatics call e [cv2]
+                  let _ ← CompilerAnalyzeGen.NewInstanceExpr_emitStatics call 1000000 e [cv2]
                   pure (some (asmClassBytes "clj/lean/ReifyArg" "clojure/lang/IFn" [] calls))
                 else pure none
             | _ => pure none
@@ -148,7 +148,7 @@ def main : IO Unit := do
   emitAnalyzed "analyzed-emoji" "\"😀\""
   emitAnalyzed "analyzed-big-long" "4294967296"
   IO.println ("fn-identity " ++ hex fnIdentityClassBytes)
-  let call := CompilerAnalyzeGen.javaCall 1000
+  let call := CompilerAnalyzeGen.javaCall 1000000
   let body := Value.jobj "clojure.lang.Compiler.BodyExpr"
     [("exprs", Value.vec [Value.jobj "clojure.lang.Compiler.NilExpr" []])]
   let fm := Value.jobj "clojure.lang.Compiler.FnMethod"
@@ -156,7 +156,7 @@ def main : IO Unit := do
      ("retClass", Value.nil), ("reqParms", Value.vec []), ("argLocals", Value.vec []),
      ("body", body)]
   match ARun.run (do
-      let _ ← CompilerAnalyzeGen.FnMethod_doEmit call fm
+      let _ ← CompilerAnalyzeGen.FnMethod_doEmit call 1000000 fm
         [Value.nil, Value.jobj "clojure.asm.ClassVisitor" []]
       Clj.ARun.asmCalls) with
   | .ok calls => IO.println ("fnmethod-class " ++ hex (fnMethodClassBytes calls))
@@ -172,7 +172,7 @@ def main : IO Unit := do
      ("onceOnly", Value.bool false), ("isStatic", Value.bool false),
      ("hasMeta", Value.bool false)]
   match ARun.run (do
-      let _ ← CompilerAnalyzeGen.ObjExpr_compile call obj
+      let _ ← CompilerAnalyzeGen.ObjExpr_compile call 1000000 obj
         [Value.str "java/lang/Object", Value.jarray [], Value.bool false]
       let visits ← Clj.ARun.classVisits
       let calls ← Clj.ARun.asmCalls

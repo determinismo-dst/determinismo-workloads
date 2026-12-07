@@ -22001,6 +22001,8 @@ def javaCallAt (call : Value → String → List Value → ARun Value)
         some (pure Value.nil)
     | "clojure.lang.Compiler.ObjExpr", "emitKeywordCallsites" =>
         some (pure Value.nil)
+    | "clojure.lang.Compiler.NewInstanceExpr", "emitValue" =>
+        some (do let _ ← Clj.ARun.asmInvoke "visitInsn" [Value.str "ACONST_NULL"]; pure Value.nil)
     | "clojure.lang.Compiler.ObjExpr", "emit" =>
         some (Clj.ARun.asmInvoke "initEmit" [])
     | "clojure.lang.Compiler.ObjExpr", "emitLetFnInits" =>

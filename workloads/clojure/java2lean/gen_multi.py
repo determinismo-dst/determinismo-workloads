@@ -2039,6 +2039,8 @@ class Multi:
             for helper in ("emitStatics", "emitMethods", "emitConstants", "emitKeywordCallsites"):
                 lines.append(f'  | "clojure.lang.Compiler.ObjExpr", "{helper}" =>')
                 lines.append('      some (pure Value.nil)')
+            lines.append('  | "clojure.lang.Compiler.NewInstanceExpr", "emitValue" =>')
+            lines.append('      some (do let _ ← Clj.ARun.asmInvoke "visitInsn" [Value.str "ACONST_NULL"]; pure Value.nil)')
             lines.append('  | "clojure.lang.Compiler.ObjExpr", "emit" =>')
             lines.append('      some (Clj.ARun.asmInvoke "initEmit" [])')
             lines.append('  | "clojure.lang.Compiler.ObjExpr", "emitLetFnInits" =>')

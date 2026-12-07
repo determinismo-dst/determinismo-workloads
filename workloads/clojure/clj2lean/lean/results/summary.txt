@@ -8,8 +8,9 @@ info: Clj/Proofs.lean:51:0: 'Clj.murmur_one' depends on axioms: [propext, Classi
 info: Clj/Proofs.lean:52:0: 'Clj.string_hash_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/Proofs.lean:53:0: 'Clj.murmur_unencoded_a' depends on axioms: [propext, Classical.choice, Quot.sound]
 ℹ [10/99] Replayed Clj.Loop
-info: Clj/Loop.lean:48:0: 'Clj.loopForInFuel_zero' does not depend on any axioms
-info: Clj/Loop.lean:49:0: 'Clj.loopForInFuel_succ' does not depend on any axioms
+info: Clj/Loop.lean:64:0: 'Clj.loopForInFuel_zero' does not depend on any axioms
+info: Clj/Loop.lean:65:0: 'Clj.loopForInFuel_succ' does not depend on any axioms
+info: Clj/Loop.lean:66:0: 'Clj.loopForInFuel_id_counter' depends on axioms: [propext]
 ⚠ [12/99] Replayed Clj.CompilerState
 warning: Clj/CompilerState.lean:111:29: Variable name `tag` is not explicitly referenced.
 
@@ -512,7 +513,31 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-ℹ [61/99] Replayed Clj.ClojureProofs
+✔ [82/99] Built JavaGen (406ms)
+✔ [84/99] Built ListGen (493ms)
+✔ [86/99] Built MapGen (440ms)
+⚠ [88/99] Built MainCoreAnalyze (493ms)
+warning: MainCoreAnalyze.lean:77:21: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [92/99] Built VectorGen (588ms)
+⚠ [94/99] Built MainCoreEval (604ms)
+warning: MainCoreEval.lean:93:21: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: MainCoreEval.lean:117:25: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ℹ [98/99] Built Clj.ClojureProofs (368ms)
 info: Clj/ClojureProofs.lean:223:0: 'Clj.newInstanceMethod_msig_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:224:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:225:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -543,26 +568,6 @@ info: Clj/ClojureProofs.lean:249:0: 'Clj.recurExpr_new_loopLocals' depends on ax
 info: Clj/ClojureProofs.lean:250:0: 'Clj.theVarExpr_new_var' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:251:0: 'Clj.defExpr_init_provided' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
-⚠ [63/99] Replayed MainCoreAnalyze
-warning: MainCoreAnalyze.lean:77:21: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [92/99] Replayed MainCoreEval
-warning: MainCoreEval.lean:93:21: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: MainCoreEval.lean:117:25: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
 Build completed successfully (99 jobs).
 clj2lean: 7 defs, 10 fns, 10 emitted
 clj2lean: 27 defs, 40 fns, 40 emitted
@@ -576,8 +581,9 @@ info: Clj/Proofs.lean:51:0: 'Clj.murmur_one' depends on axioms: [propext, Classi
 info: Clj/Proofs.lean:52:0: 'Clj.string_hash_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/Proofs.lean:53:0: 'Clj.murmur_unencoded_a' depends on axioms: [propext, Classical.choice, Quot.sound]
 ℹ [10/149] Replayed Clj.Loop
-info: Clj/Loop.lean:48:0: 'Clj.loopForInFuel_zero' does not depend on any axioms
-info: Clj/Loop.lean:49:0: 'Clj.loopForInFuel_succ' does not depend on any axioms
+info: Clj/Loop.lean:64:0: 'Clj.loopForInFuel_zero' does not depend on any axioms
+info: Clj/Loop.lean:65:0: 'Clj.loopForInFuel_succ' does not depend on any axioms
+info: Clj/Loop.lean:66:0: 'Clj.loopForInFuel_id_counter' depends on axioms: [propext]
 ⚠ [12/149] Replayed Clj.CompilerState
 warning: Clj/CompilerState.lean:111:29: Variable name `tag` is not explicitly referenced.
 
@@ -1080,6 +1086,22 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [90/149] Built MainJava (494ms)
+✔ [94/149] Built MainUtil (497ms)
+✔ [98/149] Built MainSymbol (496ms)
+✔ [102/149] Built MainList (494ms)
+✔ [106/149] Built MainMap (494ms)
+✔ [110/149] Built MainVector (509ms)
+✔ [114/149] Built MainVar (492ms)
+✔ [118/149] Built MainWorld (503ms)
+✔ [122/149] Built GenTotal (545ms)
+✔ [125/149] Built KeywordGen (549ms)
+✔ [128/149] Built ReaderMacrosGen (576ms)
+✔ [131/149] Built MainTotal (199ms)
+✔ [135/149] Built MainKeyword (184ms)
+✔ [139/149] Built GenSet (758ms)
+✔ [142/149] Built MainReaderMacros (194ms)
+✔ [146/149] Built MainSet (219ms)
 Build completed successfully (149 jobs).
 ℹ [6/61] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1091,8 +1113,9 @@ info: Clj/Proofs.lean:51:0: 'Clj.murmur_one' depends on axioms: [propext, Classi
 info: Clj/Proofs.lean:52:0: 'Clj.string_hash_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/Proofs.lean:53:0: 'Clj.murmur_unencoded_a' depends on axioms: [propext, Classical.choice, Quot.sound]
 ℹ [10/61] Replayed Clj.Loop
-info: Clj/Loop.lean:48:0: 'Clj.loopForInFuel_zero' does not depend on any axioms
-info: Clj/Loop.lean:49:0: 'Clj.loopForInFuel_succ' does not depend on any axioms
+info: Clj/Loop.lean:64:0: 'Clj.loopForInFuel_zero' does not depend on any axioms
+info: Clj/Loop.lean:65:0: 'Clj.loopForInFuel_succ' does not depend on any axioms
+info: Clj/Loop.lean:66:0: 'Clj.loopForInFuel_id_counter' depends on axioms: [propext]
 ⚠ [12/61] Replayed Clj.CompilerState
 warning: Clj/CompilerState.lean:111:29: Variable name `tag` is not explicitly referenced.
 
@@ -1629,7 +1652,7 @@ info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (61 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpfqy7k095/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpoyt91zms/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 core-analyze: 736/736 forms analyzed, 0 failed (of 736)

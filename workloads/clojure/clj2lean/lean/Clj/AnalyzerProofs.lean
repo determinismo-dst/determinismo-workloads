@@ -406,6 +406,47 @@ theorem analyzer_bool_do2_sound (a b : Bool) :
   exact ⟨_, analyze_bool_do2 a b, by
     cases a <;> cases b <;> rfl⟩
 
+/-! ## Three-expression `do` bodies
+
+A three-expression body makes the translated `BodyExprParser` loop execute one more
+iteration than the two-expression fragment.  It is still proved by kernel reduction rather
+than by a general loop invariant; the arbitrary-length body remains open.
+-/
+
+/-- Semantics of a three-expression `BodyExpr` whose expressions are booleans: the body's
+value is the value of its last expression. -/
+def evalBoolDo3 (e : Value) : Option Bool :=
+  match e with
+  | .jobj "clojure.lang.Compiler.BodyExpr" _ =>
+      match asVec (jgetD e "exprs") with
+      | [_, _, last] => evalBoolExprFuel 1000 last
+      | _ => none
+  | _ => none
+
+def boolDo3Form (a b c : Bool) : Value :=
+  .lst [.sym "do", .bool a, .bool b, .bool c]
+
+theorem analyze_bool_do3 (a b c : Bool) :
+    analyzeExpr 1000000 (boolDo3Form a b c) =
+      some (boolBodyExpr [boolExpr a, boolExpr b, boolExpr c]) := by
+  cases a <;> cases b <;> cases c <;> rfl
+
+/-- **Conditional semantic preservation for three-expression `do` bodies.** -/
+theorem analyzer_preserves_bool_do3_semantics (a b c : Bool) (e : Value)
+    (h : analyzeExpr 1000000 (boolDo3Form a b c) = some e) :
+    evalBoolDo3 e = some c := by
+  rw [analyze_bool_do3] at h
+  injection h with he
+  subst he
+  cases a <;> cases b <;> cases c <;> rfl
+
+/-- The analyzer succeeds on every three-expression boolean `do` and preserves the last
+value. -/
+theorem analyzer_bool_do3_sound (a b c : Bool) :
+    ∃ e, analyzeExpr 1000000 (boolDo3Form a b c) = some e ∧ evalBoolDo3 e = some c := by
+  exact ⟨_, analyze_bool_do3 a b c, by
+    cases a <;> cases b <;> cases c <;> rfl⟩
+
 #print axioms javaCall_zero
 #print axioms javaCallAt_zero
 #print axioms analyzeExpr_zero
@@ -432,5 +473,8 @@ theorem analyzer_bool_do2_sound (a b : Bool) :
 #print axioms analyze_bool_do2
 #print axioms analyzer_preserves_bool_do2_semantics
 #print axioms analyzer_bool_do2_sound
+#print axioms analyze_bool_do3
+#print axioms analyzer_preserves_bool_do3_semantics
+#print axioms analyzer_bool_do3_sound
 
 end Clj

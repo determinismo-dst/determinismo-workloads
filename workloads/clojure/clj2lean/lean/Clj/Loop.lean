@@ -45,7 +45,24 @@ iteration, not eagerly. -/
 instance (priority := high) [Monad m] : ForIn m Lean.Loop Unit where
   forIn := fun _ init f => loopForInFuel 1000000000000 init f
 
+/-- Closed-form semantics of the total loop model for a counter loop: three concrete
+iterations add three to the initial state.  This is a loop-form law over the same fueled
+`ForIn` instance that the translated `while` loops use. -/
+theorem loopForInFuel_id_counter (n init : Nat) :
+    (loopForInFuel n init
+      (fun _ s => (pure (.yield (s + 1)) : Id (ForInStep Nat))) : Id Nat) =
+      init + n := by
+  induction n generalizing init with
+  | zero => rfl
+  | succ n ih =>
+      rw [loopForInFuel_succ]
+      show loopForInFuel n (init + 1)
+        (fun _ s => (pure (.yield (s + 1)) : Id (ForInStep Nat))) = init + (n + 1)
+      rw [ih]
+      simp [Nat.add_comm, Nat.add_left_comm]
+
 #print axioms loopForInFuel_zero
 #print axioms loopForInFuel_succ
+#print axioms loopForInFuel_id_counter
 
 end Clj

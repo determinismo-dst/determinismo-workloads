@@ -246,6 +246,26 @@ theorem eval_load_bool_scopes (w : World) (s : List (List Cleanup)) (p : Val) :
        | (.error e, w') => (.error e, { w' with scopes := s })) :=
   eval_load_scopes w s p .bool
 
+/-- A true condition runs the body and increment once, then the remaining loop. -/
+theorem eval_loop_step_true (fuel : Nat) (cond : M Bool) (b inc : M Unit)
+    (w w1 w2 : World)
+    (hcond : Eval cond w = (.ok true, w))
+    (hb : Eval b w = (.ok (), w1))
+    (hinc : Eval inc w1 = (.ok (), w2)) :
+    Eval (Cpp.loop (fuel + 1) cond b inc) w =
+      Eval (Cpp.loop fuel cond b inc) w2 := by
+  unfold Cpp.loop
+  rw [Cpp.loop.go.eq_2]
+  simp [hcond, hb, hinc, eval_bind, eval_tryCatch]
+  have hfirst : Cpp.loop.go cond b inc false fuel false =
+      Cpp.loop.go cond b inc false fuel true := by
+    induction fuel with
+    | zero => rw [Cpp.loop.go.eq_1, Cpp.loop.go.eq_1]
+    | succ n ih =>
+      rw [Cpp.loop.go.eq_2, Cpp.loop.go.eq_2]
+      simp [ih]
+  rw [hfirst]
+
 /-- A non-zero loop with a false condition returns immediately. -/
 theorem eval_loop_cond_false (fuel : Nat) (cond : M Bool) (b inc : M Unit) (w : World)
     (h : Eval cond w = (.ok false, w)) :

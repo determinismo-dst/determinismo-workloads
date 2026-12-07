@@ -414,6 +414,26 @@ def analyzedCoreStrLenBytes : Option (List UInt8) :=
       | .error _ => none
   | .error _ => none
 
+/-- Non-constant host method: `(. x (toString))`, with the receiver derived from the analyzed
+local binding and the descriptor/boxing from the host descriptor table. -/
+def analyzedCoreToStringBytes : Option (List UInt8) :=
+  let call := CompilerAnalyzeGen.javaCall 1000000
+  let st0 : CState :=
+    match StateT.run (do
+        let _ ← Clj.ARun.importJavaLang
+        Clj.ARun.bootstrapRT) ({ currentNSName := "clojure.core", labelsOn := true } : CState) with
+    | .ok (_, s) => s
+    | .error _ => { currentNSName := "clojure.core", labelsOn := true }
+  match Clj.readString "(def tostr (fn* [x] (. x (toString))))" with
+  | .ok form =>
+      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]) st0 with
+      | .ok e =>
+          let fn := jgetD e "init"
+          let fm := (asVec (jgetD fn "methods")).headD Value.nil
+          hostExprClassBytes "clj/lean/CoreToStr" 1 (jgetD fm "body")
+      | .error _ => none
+  | .error _ => none
+
 def analyzedDeftypeEmittedBytes (src : String) : Option (List UInt8) :=
   let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
@@ -585,3 +605,6 @@ def main : IO Unit := do
   match analyzedCoreStrLenBytes with
   | some b => IO.println ("core-strlen " ++ hex b)
   | none => IO.println "core-strlen ERR"
+  match analyzedCoreToStringBytes with
+  | some b => IO.println ("core-tostr " ++ hex b)
+  | none => IO.println "core-tostr ERR"

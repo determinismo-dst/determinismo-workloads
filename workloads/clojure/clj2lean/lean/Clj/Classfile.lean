@@ -475,6 +475,162 @@ def hostStringLengthClassBytes (className : String) (s : String) : List UInt8 :=
       code := ([0xB8] ++ u2 staticRef ++ [0xB0]), maxStack := 1, maxLocals := 1 }
   classFileBytesIVer 49 cp16 codeName 0x0021 thisC superC [ifaceC] [] [ctor, staticMethod, invoke]
 
+/-- Descriptor-table entry for a modeled host method. -/
+structure HostSig where
+  owner : String
+  desc : String
+  isStatic : Bool
+  ret : String
+  deriving Repr
+
+def hostSigOf (member : String) (arity : Nat) : Option HostSig :=
+  match member, arity with
+  | "toString", 0 => some { owner := "java/lang/Object", desc := "()Ljava/lang/String;", isStatic := false, ret := "Ljava/lang/String;" }
+  | "length", 0 => some { owner := "java/lang/String", desc := "()I", isStatic := false, ret := "I" }
+  | "parseInt", 1 => some { owner := "java/lang/Integer", desc := "(Ljava/lang/String;)I", isStatic := true, ret := "I" }
+  | "intValue", 0 => some { owner := "java/lang/Long", desc := "()I", isStatic := false, ret := "I" }
+  | _, _ => none
+
+partial def hostStringsOf : Value → List String
+  | e@(.jobj "clojure.lang.Compiler.StringExpr" _) =>
+      match hfieldD e "str" with | .str s => [s] | _ => []
+  | e@(.jobj "clj.lean.HostMethod" _) =>
+      hostStringsOf (hfieldD e "target") ++ (hargs e).flatMap hostStringsOf
+  | e@(.jobj "clojure.lang.Compiler.BodyExpr" _) =>
+      match hfieldD e "exprs" with | .vec xs => xs.flatMap hostStringsOf | _ => []
+  | _ => []
+
+partial def hostLongsOf : Value → List Nat
+  | e@(.jobj "clojure.lang.Compiler.NumberExpr" _) =>
+      match hfieldD e "n" with | .long n => [n.toNat] | _ => []
+  | e@(.jobj "clj.lean.HostMethod" _) =>
+      hostLongsOf (hfieldD e "target") ++ (hargs e).flatMap hostLongsOf
+  | e@(.jobj "clojure.lang.Compiler.BodyExpr" _) =>
+      match hfieldD e "exprs" with | .vec xs => xs.flatMap hostLongsOf | _ => []
+  | _ => []
+
+def addStringRefs (cp : CP) (ss : List String) : CP × List (String × Nat) :=
+  match ss with
+  | [] => (cp, [])
+  | s :: rest =>
+      let (cp', idx) := CP.string cp s
+      let (cp'', rest') := addStringRefs cp' rest
+      (cp'', (s, idx) :: rest')
+
+def addHostRefs (cp : CP) (sigs : List HostSig) : CP × List (HostSig × Nat) :=
+  match sigs with
+  | [] => (cp, [])
+  | sig :: rest =>
+      let (cp', idx) := CP.methodref cp sig.owner "" sig.desc
+      -- the method name is supplied separately; this helper is only used below with names
+      let (cp'', rest') := addHostRefs cp' rest
+      (cp'', (sig, idx) :: rest')
+
+partial def hostCode (base : Nat) (longs : List (Nat × Nat)) (strings : List (String × Nat))
+    (refs : List (String × String × Nat)) (trueField falseField intValueOf : Nat)
+    (e : Value) : Option (List UInt8) :=
+  match e with
+  | e@(.jobj "clojure.lang.Compiler.LocalBindingExpr" _) =>
+      let b := hfieldD e "b"
+      match hfieldD b "idx" with
+      | .long n =>
+          if n.toNat < base then none
+          else
+            let slot := n.toNat - base
+            if slot <= 3 then some [UInt8.ofNat (0x2A + slot)]
+            else some [0x19, UInt8.ofNat slot]
+      | _ => none
+  | e@(.jobj "clojure.lang.Compiler.StringExpr" _) =>
+      match hfieldD e "str" with
+      | .str s =>
+          match strings.find? (fun p => p.1 == s) with
+          | some (_, idx) => some (if idx <= 255 then [0x12, UInt8.ofNat idx] else [0x13] ++ u2 idx)
+          | none => none
+      | _ => none
+  | e@(.jobj "clojure.lang.Compiler.NumberExpr" _) =>
+      match hfieldD e "n" with
+      | .long n =>
+          match longs.find? (fun p => p.1 == n.toNat) with
+          | some (_, idx) => some ([0x14] ++ u2 idx ++ [0xB8] ++ u2 intValueOf)
+          | none => none
+      | _ => none
+  | e@(.jobj "clojure.lang.Compiler.BooleanExpr" _) =>
+      match hfieldD e "val" with
+      | .bool b => some ([0xB2] ++ u2 (if b then trueField else falseField))
+      | _ => none
+  | e@(.jobj "clj.lean.HostMethod" _) =>
+      let op := hmemberName e
+      let as := hargs e
+      match hostSigOf op as.length with
+      | some sig =>
+          let targetCode? : Option (List UInt8) :=
+            if sig.isStatic then some [] else hostCode base longs strings refs trueField falseField intValueOf (hfieldD e "target")
+          match targetCode? with
+          | none => none
+          | some targetCode =>
+              match as.mapM (hostCode base longs strings refs trueField falseField intValueOf) with
+              | some ac =>
+                  match refs.find? (fun p => p.1 == sig.owner && p.2.1 == op) with
+                  | some (_, _, idx) =>
+                      let invokeOp := if sig.isStatic then 0xB8 else 0xB6
+                      let box := if sig.ret == "I" then [0xB8] ++ u2 intValueOf else []
+                      some (targetCode ++ ac.flatten ++ [invokeOp] ++ u2 idx ++ box)
+                  | none => none
+              | none => none
+      | none => none
+  | e@(.jobj "clojure.lang.Compiler.BodyExpr" _) =>
+      match hfieldD e "exprs" with
+      | .vec xs => match xs.reverse with | [] => some [] | x :: _ => hostCode base longs strings refs trueField falseField intValueOf x
+      | _ => none
+  | _ => none
+
+/-- General descriptor-table host-method class emitter: parses the analyzed HostMethod target,
+member, and arguments, uses `hostSigOf` for owner/descriptor/staticness, loads local/string/
+number/boolean operands, boxes integer returns, and emits static/wrapper methods. -/
+def hostExprClassBytes (className : String) (argCount : Nat) (body : Value) : Option (List UInt8) :=
+  let (cp1, thisC) := CP.class {} className
+  let (cp2, superC) := CP.class cp1 "java/lang/Object"
+  let (cp3, ifaceC) := CP.class cp2 "clojure/lang/IFn"
+  let (cp4, codeName) := cp3.utf8 "Code"
+  let (cp5, initName) := cp4.utf8 "<init>"
+  let (cp6, initDesc) := cp5.utf8 "()V"
+  let (cp7, objInit) := CP.methodref cp6 "java/lang/Object" "<init>" "()V"
+  let (cp8, invokeName) := cp7.utf8 "invoke"
+  let (cp9, invokeDesc) := cp8.utf8 (objectArgsDesc argCount)
+  let (cp10, staticName) := cp9.utf8 "invokeStatic"
+  let (cp11, trueField) := CP.fieldref cp10 "java/lang/Boolean" "TRUE" "Ljava/lang/Boolean;"
+  let (cp12, falseField) := CP.fieldref cp11 "java/lang/Boolean" "FALSE" "Ljava/lang/Boolean;"
+  let (cp13, intC) := CP.class cp12 "java/lang/Integer"
+  let (cp14, intValueOf) := CP.methodref cp13 "java/lang/Integer" "valueOf" "(I)Ljava/lang/Integer;"
+  let (cp15, toStringRef) := CP.methodref cp14 "java/lang/Object" "toString" "()Ljava/lang/String;"
+  let (cp16, lengthRef) := CP.methodref cp15 "java/lang/String" "length" "()I"
+  let (cp17, parseIntRef) := CP.methodref cp16 "java/lang/Integer" "parseInt" "(Ljava/lang/String;)I"
+  let (cp18, intValueRef) := CP.methodref cp17 "java/lang/Long" "intValue" "()I"
+  let sigs : List HostSig := [{ owner := "java/lang/Object", desc := "()Ljava/lang/String;", isStatic := false, ret := "Ljava/lang/String;" },
+               { owner := "java/lang/String", desc := "()I", isStatic := false, ret := "I" },
+               { owner := "java/lang/Integer", desc := "(Ljava/lang/String;)I", isStatic := true, ret := "I" },
+               { owner := "java/lang/Long", desc := "()I", isStatic := false, ret := "I" }]
+  let refs := [("java/lang/Object", "toString", toStringRef), ("java/lang/String", "length", lengthRef),
+               ("java/lang/Integer", "parseInt", parseIntRef), ("java/lang/Long", "intValue", intValueRef)]
+  let (cp19, strings) := addStringRefs cp18 (hostStringsOf body)
+  let (cp20, longs) := addLongRefs cp19 (hostLongsOf body)
+  let (cp21, staticRef) := CP.methodref cp20 className "invokeStatic" (objectArgsDesc argCount)
+  match hostCode 1 longs strings refs trueField falseField intValueOf body with
+  | none => none
+  | some bodyCode =>
+      let wrapperLoads := (List.range argCount).map (fun i => UInt8.ofNat (0x2B + i))
+      let wrapperCode := [0x2A] ++ wrapperLoads ++ [0xB8] ++ u2 staticRef ++ [0xB0]
+      let ctor : MethodDef :=
+        { access := 0x0001, name := initName, desc := initDesc,
+          code := ([0x2A, 0xB7] ++ u2 objInit ++ [0xB1]), maxStack := 1, maxLocals := 1 }
+      let staticMethod : MethodDef :=
+        { access := 0x0009, name := staticName, desc := invokeDesc,
+          code := bodyCode ++ [0xB0], maxStack := 4, maxLocals := argCount + 1 }
+      let invoke : MethodDef :=
+        { access := 0x0001, name := invokeName, desc := invokeDesc,
+          code := wrapperCode, maxStack := argCount + 1, maxLocals := argCount + 1 }
+      some (classFileBytesIVer 49 cp21 codeName 0x0021 thisC superC [ifaceC] [] [ctor, staticMethod, invoke])
+
 /-- Parse a `visitMethod <access> <name(desc)ret>` recorder header. -/
 def parseAsmMethodHeader (c : String) : Option (Nat × String × Option String) :=
   match c.splitOn " " with

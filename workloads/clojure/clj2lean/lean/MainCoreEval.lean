@@ -19,6 +19,14 @@ partial def collectDefs : Value → List Value
   | Value.mapv xs => xs.flatMap (fun (k, v) => collectDefs k ++ collectDefs v)
   | _ => []
 
+partial def mentionsInNs : Value → Bool
+  | .sym s => s == "in-ns" || s == "clojure.core/in-ns"
+  | .lst xs => xs.any mentionsInNs
+  | .vec xs => xs.any mentionsInNs
+  | .setv xs => xs.any mentionsInNs
+  | .mapv xs => xs.any (fun (k, v) => mentionsInNs k || mentionsInNs v)
+  | _ => false
+
 def formLabel (f : Value) : String :=
   match f with
   | .lst (.sym "def" :: name :: _) => valueString (symbolField name "name")
@@ -86,6 +94,16 @@ def main (args : List String) : IO Unit := do
           | none => reasons := reasons ++ [(msg, 1)]
       | .ok (e, st1) =>
           analyzed := analyzed + 1
+          if start == 0 && i == 0 && mentionsInNs f then
+            match StateT.run Clj.ARun.bootstrapHost st1 with
+            | .ok (_, st2) =>
+                st := st2
+                evaluated := evaluated + 1
+            | .error err =>
+                fail := fail + 1
+                let msg := Err.brief err
+                failures := failures ++ [s!"{i}: bootstrap host: {msg}"]
+          else
           match StateT.run (Clj.xEvalTop e) st1 with
           | .ok (_, st2) =>
               st := st2

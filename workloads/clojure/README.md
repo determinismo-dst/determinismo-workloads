@@ -43,7 +43,7 @@ translated code and the same cases on real Clojure and compares them.
   `TheVarExpr.Parser`, `Compiler.lookupVar`/`namespaceFor`/`registerVar`, `set-macro!`); a real
   class-file encoder assembles and runs nil/long/string methods on the JVM (3/3).
 - The 735 ordinary macroexpanded `clojure.core` forms now run through analysis and evaluation in
-  sequence with threaded Var/Namespace state: 735/735 analyze and 735/735 analyze+evaluate
+  sequence with threaded Var/Namespace state: 736/736 analyze and 736/736 analyze+evaluate
   end-to-end in the gate (`tests/core_expand_diff.py`). All ordinary forms now evaluate; the
   bootstrap `in-ns` form remains host initialization, and protocol extensions are recorded but
   not fully dispatched. Building this probe exposed

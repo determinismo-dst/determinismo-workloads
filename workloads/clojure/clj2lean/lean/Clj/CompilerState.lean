@@ -742,6 +742,13 @@ def ARun.installHostStubs : ARun Unit := do
     let _ ← ARun.defineVar n root
     pure ()
 
+/-- The bootstrap `in-ns`/thread-binding form is host initialization, not ordinary core
+evaluation. Model it explicitly and record the boundary instead of pretending to execute the
+locking/thread-binding host code. -/
+def ARun.bootstrapHost : ARun Unit := do
+  let st ← get
+  set { st with currentNSName := "clojure.core", loadedResources := st.loadedResources ++ ["host:core-bootstrap"] }
+
 /-- Static state that `RT.init` installs before `core.clj` is loaded. -/
 def ARun.bootstrapRT : ARun Unit := do
   let _ ← ARun.defineVar "*unchecked-math*" (.bool false)

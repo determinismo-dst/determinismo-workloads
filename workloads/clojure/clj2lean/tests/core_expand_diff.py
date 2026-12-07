@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
             sys.exit(2)
     a = subprocess.Popen([analyze_bin, out], stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True)
-    e = subprocess.Popen([eval_bin, out, "735", "1"], stdout=subprocess.PIPE,
+    e = subprocess.Popen([eval_bin, out, "736", "0"], stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True)
     aout, _ = a.communicate()
     eout, _ = e.communicate()
@@ -51,10 +51,10 @@ with tempfile.TemporaryDirectory() as tmp:
     if a.returncode != 0 or "736/736 forms analyzed, 0 failed" not in aout:
         print("core-expand: core-analyze did not cover all forms")
         sys.exit(1)
-    if e.returncode != 0 or "analyzed 735/735" not in eout:
+    if e.returncode != 0 or "analyzed 736/736" not in eout:
         print("core-expand: core-eval did not analyze all ordinary forms")
         sys.exit(1)
-    m = re.search(r"evaluated (\d+)/735", eout)
-    if not m or int(m.group(1)) < 735:
-        print("core-expand: core-eval coverage regressed below 735/735")
+    m = re.search(r"evaluated (\d+)/736", eout)
+    if not m or int(m.group(1)) < 736:
+        print("core-expand: core-eval coverage regressed below 736/736")
         sys.exit(1)

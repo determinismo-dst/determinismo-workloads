@@ -161,6 +161,32 @@ def ifBooleanClassBytes (className : String) (whenTrue whenFalse : Bool) : List 
       code := code, maxStack := 1, maxLocals := 2 }
   classFileBytesIVer 49 cp12 codeName 0x0021 thisC superC [ifaceC] [] [ctor, invoke]
 
+/-- A one-argument numeric function compiled from `(. clojure.lang.Numbers (inc x))`: the
+native static method calls `Numbers.inc(Object)Number`, and the wrapper invokes it. -/
+def numbersIncClassBytes (className : String) : List UInt8 :=
+  let (cp1, thisC) := CP.class {} className
+  let (cp2, superC) := CP.class cp1 "java/lang/Object"
+  let (cp3, ifaceC) := CP.class cp2 "clojure/lang/IFn"
+  let (cp4, codeName) := cp3.utf8 "Code"
+  let (cp5, initName) := cp4.utf8 "<init>"
+  let (cp6, initDesc) := cp5.utf8 "()V"
+  let (cp7, objInit) := CP.methodref cp6 "java/lang/Object" "<init>" "()V"
+  let (cp8, invokeName) := cp7.utf8 "invoke"
+  let (cp9, invokeDesc) := cp8.utf8 "(Ljava/lang/Object;)Ljava/lang/Object;"
+  let (cp10, staticName) := cp9.utf8 "invokeStatic"
+  let (cp11, numbersRef) := CP.methodref cp10 "clojure/lang/Numbers" "inc" "(Ljava/lang/Object;)Ljava/lang/Number;"
+  let (cp12, staticRef) := CP.methodref cp11 className "invokeStatic" "(Ljava/lang/Object;)Ljava/lang/Object;"
+  let ctor : MethodDef :=
+    { access := 0x0001, name := initName, desc := initDesc,
+      code := ([0x2A, 0xB7] ++ u2 objInit ++ [0xB1]), maxStack := 1, maxLocals := 1 }
+  let staticMethod : MethodDef :=
+    { access := 0x0009, name := staticName, desc := invokeDesc,
+      code := ([0x2A, 0xB8] ++ u2 numbersRef ++ [0xB0]), maxStack := 1, maxLocals := 1 }
+  let invoke : MethodDef :=
+    { access := 0x0001, name := invokeName, desc := invokeDesc,
+      code := ([0x2B, 0xB8] ++ u2 staticRef ++ [0xB0]), maxStack := 1, maxLocals := 2 }
+  classFileBytesIVer 49 cp12 codeName 0x0021 thisC superC [ifaceC] [] [ctor, staticMethod, invoke]
+
 /-- Parse a `visitMethod <access> <name(desc)ret>` recorder header. -/
 def parseAsmMethodHeader (c : String) : Option (Nat × String × Option String) :=
   match c.splitOn " " with

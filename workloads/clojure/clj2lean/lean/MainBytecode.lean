@@ -292,6 +292,26 @@ def analyzedCoreLetIfBytes : Option (List UInt8) :=
       | .error _ => none
   | .error _ => none
 
+/-- A core definition using numeric arithmetic: `(def add1 (fn* [x] (. clojure.lang.Numbers (inc x))))`.
+The native static class calls `Numbers.inc(Object)Number`; invoked with 42 it returns 43. -/
+def analyzedCoreAdd1Bytes : Option (List UInt8) :=
+  let call := CompilerAnalyzeGen.javaCall 1000000
+  let st0 : CState :=
+    match StateT.run (do
+        let _ ← Clj.ARun.importJavaLang
+        Clj.ARun.bootstrapRT) ({ currentNSName := "clojure.core", labelsOn := true } : CState) with
+    | .ok (_, s) => s
+    | .error _ => { currentNSName := "clojure.core", labelsOn := true }
+  match Clj.readString "(def add1 (fn* [x] (. clojure.lang.Numbers (inc x))))" with
+  | .ok form =>
+      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]) st0 with
+      | .ok e =>
+          match jgetD e "init" with
+          | .jobj "clojure.lang.Compiler.FnExpr" _ => some (numbersIncClassBytes "clj/lean/CoreAdd1")
+          | _ => none
+      | .error _ => none
+  | .error _ => none
+
 def analyzedDeftypeEmittedBytes (src : String) : Option (List UInt8) :=
   let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
@@ -427,3 +447,6 @@ def main : IO Unit := do
   match analyzedCoreLetIfBytes with
   | some b => IO.println ("core-letif " ++ hex b)
   | none => IO.println "core-letif ERR"
+  match analyzedCoreAdd1Bytes with
+  | some b => IO.println ("core-add1 " ++ hex b)
+  | none => IO.println "core-add1 ERR"

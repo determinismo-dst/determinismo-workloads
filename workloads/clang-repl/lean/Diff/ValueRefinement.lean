@@ -2937,4 +2937,18 @@ theorem eval_map_ofBool_exact_nat (w : World) :
   simp
 
 
+
+/-! ## The generated truthy/ofBool check -/
+
+theorem eval_truthy_ofBool_true (w : World) :
+    Eval
+      (match Cpp.ofBool true with
+       | Val.int v => pure (v != 0)
+       | Val.ptr b off => pure (b != 0 || off != 0)
+       | Val.fn name => pure true
+       | Val.flt f => pure (f != 0)
+       | v => fault (toString "not a condition: " ++ toString (repr v))) w =
+      (Except.ok true, w) := by
+  simp [Cpp.ofBool]
+
 end Diff

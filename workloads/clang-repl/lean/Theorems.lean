@@ -1019,6 +1019,7 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.eval_body_ok
 #print axioms Diff.eval_seq_pure
 #print axioms Diff.eval_map_pure
+#print axioms Diff.eval_truthy_ofBool_true
 #print axioms Diff.eval_map_ofBool_exact_nat
 #print axioms Diff.eval_map_ofBool_exact
 #print axioms Diff.eval_scope_ok

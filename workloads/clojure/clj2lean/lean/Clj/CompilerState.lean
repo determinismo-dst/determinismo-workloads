@@ -45,6 +45,7 @@ structure CState where
   staticEmit : Bool := false
   staticOwner : String := ""
   staticDesc : String := ""
+  loopLabel : Value := .nil
   constants : List Value := []
   keywords : Value := .nil
   compilerVars : Value := .nil
@@ -130,6 +131,10 @@ def ARun.referenceLocalV (sym : Value) : ARun Value := do
 def ARun.getMethod : ARun Value := do
   let st ← get
   pure st.method
+
+def ARun.getLoopLabel : ARun Value := do
+  let st ← get
+  pure st.loopLabel
 
 def ARun.setMethod (v : Value) : ARun Value := do
   let st ← get
@@ -434,6 +439,9 @@ def ARun.pushBindingsV (m : Value) : ARun Value := do
   | _ => pure ()
   match find "METHOD" with
   | some (_, v) => set { (← get) with method := v }
+  | none => pure ()
+  match find "LOOP_LABEL" with
+  | some (_, v) => set { (← get) with loopLabel := v }
   | none => pure ()
   match find "LOOP_LOCALS" with
   | some (_, v) =>

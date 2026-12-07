@@ -13977,7 +13977,7 @@ mutual
                   do
                     let _ ← (do
                       let a0 ← (do
-                        let a0 ← (pure (Value.jobj "clojure.lang.Var" [("root", Value.long 0)]))
+                        let a0 ← (pure (Value.jobj "clojure.lang.Var" [("bindingKey", Value.kw "LOOP_LABEL"), ("root", Value.long 0)]))
                         let a1 ← (pure loopLabel)
                         let a2 ← (pure (Value.kw "METHOD"))
                         let a3 ← (pure this)
@@ -15558,7 +15558,7 @@ mutual
                   do
                     let _ ← (do
                       let a0 ← (do
-                        let a0 ← (pure (Value.jobj "clojure.lang.Var" [("root", Value.long 0)]))
+                        let a0 ← (pure (Value.jobj "clojure.lang.Var" [("bindingKey", Value.kw "LOOP_LABEL"), ("root", Value.long 0)]))
                         let a1 ← (pure loopLabel)
                         pure (Value.mapv [(a0, a1)]))
                       Clj.ARun.pushBindingsV a0)
@@ -15748,9 +15748,7 @@ mutual
         let objx := args.getD 1 Value.nil
         let gen := args.getD 2 Value.nil
         do
-          let loopLabel ← (do
-            let r ← (pure (Value.jobj "clojure.lang.Var" [("root", Value.long 0)]))
-            Clj.jfield r "root")
+          let loopLabel ← (Clj.ARun.getLoopLabel)
           do
             let condv10952 ← (do
               let a0 ← (pure loopLabel)
@@ -18922,7 +18920,7 @@ mutual
                           do
                             let _ ← (do
                               let a0 ← (do
-                                let a0 ← (pure (Value.jobj "clojure.lang.Var" [("root", Value.long 0)]))
+                                let a0 ← (pure (Value.jobj "clojure.lang.Var" [("bindingKey", Value.kw "LOOP_LABEL"), ("root", Value.long 0)]))
                                 let a1 ← (pure loopLabel)
                                 let a2 ← (pure (Value.kw "METHOD"))
                                 let a3 ← (pure this)

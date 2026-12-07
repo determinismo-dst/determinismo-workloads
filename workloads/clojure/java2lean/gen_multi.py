@@ -277,6 +277,10 @@ class Multi:
                 return self.static_field(owner, e["name"])
             base = self.expr(e["expr"], env, ci)
             if e.get("kind") == "FIELD":
+                b = e.get("expr", {})
+                if e.get("name") == "root" and b.get("op") == "name" and b.get("static") and \
+                   str(b.get("owner") or "").endswith("Compiler") and b.get("name") == "LOOP_LABEL":
+                    return "Clj.ARun.getLoopLabel"
                 if e.get("expr", {}).get("type") == "clojure.lang.Symbol" and e["name"] in ("name", "ns"):
                     return do_block([f"let r ← ({base})", f"pure (Clj.symbolField r {lq(e['name'])})"])
                 if e["name"] == "length" and str(e.get("expr", {}).get("type", "")).endswith("[]"):
@@ -548,7 +552,7 @@ class Multi:
         if key in ("clojure.lang.Compiler/dynamicKey", "clojure.lang.Compiler/arglistsKey"):
             return "pure (Value.kw " + ('"dynamic"' if key.endswith('dynamicKey') else '"arglists"') + ")"
         if key == "clojure.lang.Compiler/LOOP_LABEL":
-            return 'pure (Value.jobj "clojure.lang.Var" [("root", Value.long 0)])' 
+            return 'pure (Value.jobj "clojure.lang.Var" [("bindingKey", Value.kw "LOOP_LABEL"), ("root", Value.long 0)])' 
         if key == "clojure.lang.Compiler/EXCEPTION_TYPES":
             return 'pure (Value.jarray [])'
         if key == "clojure.lang.Compiler/MAX_POSITIONAL_ARITY":
@@ -996,6 +1000,8 @@ class Multi:
                 return "Clj.ARun.getInCatchFinally"
             if name == "deref" and len(args) == 0 and fld == "LOOP_LOCALS":
                 return "Clj.ARun.getLoopLocals"
+            if name == "deref" and len(args) == 0 and fld == "LOOP_LABEL":
+                return "Clj.ARun.getLoopLabel"
             if name == "deref" and len(args) == 0 and fld == "NO_RECUR":
                 return "Clj.ARun.getNoRecur"
             if name == "deref" and len(args) == 0 and fld == "CLEAR_ROOT":

@@ -2702,4 +2702,77 @@ theorem eval_stride_body_gen
     (strideWorld_mem_ms w s stride) (strideBlock_live stride) (by simp [strideBlock_size])
     (strideBlock_extract stride) helems hnlt hn0 hn63 hnstride hs0 hs63 hof hid dtor]
 
+
+/-! ## The generated stride-value scope -/
+
+theorem eval_stride_scope_gen
+    (w : World) (s : List (List Cleanup)) (sb : Nat) (blw : Block)
+    (n stride d alloc : Nat) (name : String) (dtor : String → Val → M Unit) (call : Fn → List Val → M Val)
+    (hne : w.mem.size ≠ 0) (hsbne : w.mem.size ≠ sb)
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 40 ≤ blw.cells.size)
+    (hdto : blw.cells.extract 8 16 = ptrCells (.fn name))
+    (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (halloc : blw.cells.extract 16 24 = intCells 8 (alloc : Int))
+    (halloc0 : 0 ≤ (alloc : Int)) (halloc63 : (alloc : Int) < 2^63)
+    (hnnz : n ≠ 0)
+    (hstride : Int.tdiv (alloc : Int) (n : Int) = (stride : Int))
+    (hn : 0 < n) (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63) (hnlt : n < 63)
+    (hnstride : n * stride < 2^63)
+    (hs0 : 0 ≤ (stride : Int)) (hs63 : (stride : Int) < 2^63)
+    (hof : Fn.ofName name = .ext name) (hid : jitDtors.idxOf? name = some d)
+    (hglobals : ∃ (b off : Nat), b ≠ 0 ∧
+      w.globals.lookup "lit:We at least should have 1 element in Value" = some (Val.ptr b off)) :
+    Eval
+      (Cpp.scope dtor
+        (do
+          let _ ← assertElements sb call
+          let l ← Cpp.«local» 8 "Stride_0"
+          Cpp.store l (Ty.int 8 false) ((← ((do let a ← Cpp.load (Val.ptr sb 16) (Ty.int 8 false); let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false); let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (Cpp.wrap 8 false (Int.tdiv (← a.toInt) y)))))))
+          Cpp.scope dtor (idxBody (strideWorld w s stride) sb w.mem.size)
+          pure ()))
+      { w with scopes := s } =
+      (.ok (), strideScopeWorld w s sb d stride n) := by
+  let sw := strideWorld w s stride
+  let c : Cleanup := { obj := Val.ptr w.mem.size 0, free := true }
+  have hbody : Eval
+      (do
+        let _ ← assertElements sb call
+        let l ← Cpp.«local» 8 "Stride_0"
+        Cpp.store l (Ty.int 8 false) ((← ((do let a ← Cpp.load (Val.ptr sb 16) (Ty.int 8 false); let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false); let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (Cpp.wrap 8 false (Int.tdiv (← a.toInt) y)))))))
+        Cpp.scope dtor (idxBody sw sb w.mem.size)
+        pure ())
+      { w with scopes := [] :: s } =
+      (.ok (), idxScopeWorld sw ([c] :: s) sb d stride n) := by
+    simpa [sw, c] using eval_stride_body_gen w s sb blw n stride d alloc name dtor call
+      hne hsbne hsb hmem_sb hlive_s hsize_s hdto helems halloc halloc0 halloc63 hnnz hstride
+      hn hn0 hn63 hnlt hnstride hs0 hs63 hof hid hglobals
+  have hstride_mem : (idxScopeWorld sw ([c] :: s) sb d stride n).mem[w.mem.size]? = some (strideBlock stride) := by
+    simp [sw, idxScopeWorld, strideWorld, loopWorld, Array.set!_eq_setIfInBounds,
+      Array.getElem?_setIfInBounds, Array.getElem?_push, Array.size_push]
+  have hclean : Eval (Cpp.runCleanups dtor [c])
+      { (idxScopeWorld sw ([c] :: s) sb d stride n) with scopes := s } =
+      (.ok (), { (idxScopeWorld sw ([c] :: s) sb d stride n) with
+        mem := (idxScopeWorld sw ([c] :: s) sb d stride n).mem.set! w.mem.size
+          ({ strideBlock stride with live := false } : Block),
+        scopes := s }) := by
+    simpa [c] using eval_runCleanups_free dtor
+      ({ (idxScopeWorld sw ([c] :: s) sb d stride n) with scopes := s }) w.mem.size (strideBlock stride)
+      hne (by simpa using hstride_mem) rfl
+  have hscope := eval_scope_ok_cleanups dtor
+    (do
+      let _ ← assertElements sb call
+      let l ← Cpp.«local» 8 "Stride_0"
+      Cpp.store l (Ty.int 8 false) ((← ((do let a ← Cpp.load (Val.ptr sb 16) (Ty.int 8 false); let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false); let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (Cpp.wrap 8 false (Int.tdiv (← a.toInt) y)))))))
+      Cpp.scope dtor (idxBody sw sb w.mem.size)
+      pure ())
+    w s
+    { (idxScopeWorld sw ([c] :: s) sb d stride n) with scopes := s } [c]
+    { (idxScopeWorld sw ([c] :: s) sb d stride n) with
+      mem := (idxScopeWorld sw ([c] :: s) sb d stride n).mem.set! w.mem.size
+        ({ strideBlock stride with live := false } : Block),
+      scopes := s }
+    hbody hclean
+  simpa [strideScopeWorld, sw, c, world_scopes, Array.set!_eq_setIfInBounds] using hscope
+
 end Diff

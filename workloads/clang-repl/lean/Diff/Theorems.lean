@@ -408,6 +408,7 @@ theorem gen_refines_cases :
 #print axioms eval_stride_body_gen
 #print axioms strideStoreWorld_eq
 #print axioms eval_stride_scope
+#print axioms eval_stride_scope_gen
 #print axioms eval_stride_value
 #print axioms strideWorld_size
 #print axioms strideWorld_mem_sb

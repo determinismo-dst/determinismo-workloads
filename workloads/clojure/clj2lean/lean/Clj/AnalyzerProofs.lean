@@ -1,5 +1,7 @@
 import CompilerAnalyzeGen
 
+set_option maxRecDepth 100000
+
 /-! Kernel-checked semantic preservation for the fuel-indexed analyzer.
 
 The generated analyzer in `CompilerAnalyzeGen` is a total function: every method and
@@ -136,6 +138,84 @@ theorem analyzer_literal_sound (f : SimpleLiteralForm) :
   | str s => exact ⟨_, analyze_str s, rfl⟩
   | kw k => exact ⟨_, analyze_kw k, rfl⟩
 
+/-! ## Empty collection literals
+
+The empty vector/map/set/list parsers take the no-iteration branch, so they are
+kernel-reducible even though the non-empty parsers still need loop invariants.
+-/
+
+inductive EmptyCollectionForm where
+  | list
+  | vector
+  | map
+  | set
+  deriving Repr, DecidableEq
+
+namespace EmptyCollectionForm
+
+def toValue : EmptyCollectionForm → Value
+  | .list => .lst []
+  | .vector => .vec []
+  | .map => .mapv []
+  | .set => .setv []
+
+end EmptyCollectionForm
+
+/-- Semantics of the analyzed `EmptyExpr`: its `coll` field is the empty collection. -/
+def evalEmptyExpr : Value → Option Value
+  | e@(.jobj "clojure.lang.Compiler.EmptyExpr" _) => some (jgetD e "coll")
+  | _ => none
+
+def emptyExpr (coll : Value) : Value :=
+  .jobj "clojure.lang.Compiler.EmptyExpr" [("coll", coll)]
+
+theorem analyze_empty_list :
+    analyzeExpr 1000000 (Value.lst []) = some (emptyExpr (Value.lst [])) := by
+  rfl
+
+theorem analyze_empty_vector :
+    analyzeExpr 1000000 (Value.vec []) = some (emptyExpr (Value.vec [])) := by
+  rfl
+
+theorem analyze_empty_map :
+    analyzeExpr 1000000 (Value.mapv []) = some (emptyExpr (Value.mapv [])) := by
+  rfl
+
+theorem analyze_empty_set :
+    analyzeExpr 1000000 (Value.setv []) = some (emptyExpr (Value.setv [])) := by
+  rfl
+
+/-- **Conditional semantic preservation for empty collection literals.** -/
+theorem analyzer_preserves_empty_collection_semantics (f : EmptyCollectionForm) (e : Value)
+    (h : analyzeExpr 1000000 f.toValue = some e) :
+    evalEmptyExpr e = some f.toValue := by
+  cases f with
+  | list =>
+      simp only [EmptyCollectionForm.toValue, analyze_empty_list, Option.some.injEq] at h
+      subst h
+      rfl
+  | vector =>
+      simp only [EmptyCollectionForm.toValue, analyze_empty_vector, Option.some.injEq] at h
+      subst h
+      rfl
+  | map =>
+      simp only [EmptyCollectionForm.toValue, analyze_empty_map, Option.some.injEq] at h
+      subst h
+      rfl
+  | set =>
+      simp only [EmptyCollectionForm.toValue, analyze_empty_set, Option.some.injEq] at h
+      subst h
+      rfl
+
+/-- The analyzer succeeds on every empty collection and preserves its value. -/
+theorem analyzer_empty_collection_sound (f : EmptyCollectionForm) :
+    ∃ e, analyzeExpr 1000000 f.toValue = some e ∧ evalEmptyExpr e = some f.toValue := by
+  cases f with
+  | list => exact ⟨_, analyze_empty_list, rfl⟩
+  | vector => exact ⟨_, analyze_empty_vector, rfl⟩
+  | map => exact ⟨_, analyze_empty_map, rfl⟩
+  | set => exact ⟨_, analyze_empty_set, rfl⟩
+
 /-! ## Boolean conditional expressions
 
 The shallow `if` form has no translated `while` loop on its analysis path, so its AST is
@@ -195,6 +275,50 @@ theorem analyzer_bool_if_sound (t a b : Bool) :
   exact ⟨_, analyze_bool_if t a b, by
     cases t <;> cases a <;> cases b <;> rfl⟩
 
+/-! ## Two-expression `do` bodies
+
+The translated `BodyExprParser.parse` contains parser loops.  They are now backed by the total
+`Clj.loopForInFuel` instance, so the two-expression boolean body reduces in the kernel and its
+sequencing semantics can be proved.  The empty/arbitrary-length body still needs a loop
+invariant over the parser's index state.
+-/
+
+/-- Semantics of a two-expression `BodyExpr` whose expressions are booleans: the body's value
+is the value of its last expression. -/
+def evalBoolDo2 (e : Value) : Option Bool :=
+  match e with
+  | .jobj "clojure.lang.Compiler.BodyExpr" _ =>
+      match asVec (jgetD e "exprs") with
+      | [_, last] => evalBoolExprFuel 1000 last
+      | _ => none
+  | _ => none
+
+def boolDo2Form (a b : Bool) : Value :=
+  .lst [.sym "do", .bool a, .bool b]
+
+def boolBodyExpr (xs : List Value) : Value :=
+  .jobj "clojure.lang.Compiler.BodyExpr" [("exprs", .vec xs)]
+
+theorem analyze_bool_do2 (a b : Bool) :
+    analyzeExpr 1000000 (boolDo2Form a b) =
+      some (boolBodyExpr [boolExpr a, boolExpr b]) := by
+  cases a <;> cases b <;> rfl
+
+/-- **Conditional semantic preservation for two-expression `do` bodies.** -/
+theorem analyzer_preserves_bool_do2_semantics (a b : Bool) (e : Value)
+    (h : analyzeExpr 1000000 (boolDo2Form a b) = some e) :
+    evalBoolDo2 e = some b := by
+  rw [analyze_bool_do2] at h
+  injection h with he
+  subst he
+  cases a <;> cases b <;> rfl
+
+/-- The analyzer succeeds on every two-expression boolean `do` and preserves the last value. -/
+theorem analyzer_bool_do2_sound (a b : Bool) :
+    ∃ e, analyzeExpr 1000000 (boolDo2Form a b) = some e ∧ evalBoolDo2 e = some b := by
+  exact ⟨_, analyze_bool_do2 a b, by
+    cases a <;> cases b <;> rfl⟩
+
 #print axioms javaCall_zero
 #print axioms javaCallAt_zero
 #print axioms analyzeExpr_zero
@@ -204,8 +328,17 @@ theorem analyzer_bool_if_sound (t a b : Bool) :
 #print axioms analyze_kw
 #print axioms analyzer_preserves_literal_semantics
 #print axioms analyzer_literal_sound
+#print axioms analyze_empty_list
+#print axioms analyze_empty_vector
+#print axioms analyze_empty_map
+#print axioms analyze_empty_set
+#print axioms analyzer_preserves_empty_collection_semantics
+#print axioms analyzer_empty_collection_sound
 #print axioms analyze_bool_if
 #print axioms analyzer_preserves_bool_if_semantics
 #print axioms analyzer_bool_if_sound
+#print axioms analyze_bool_do2
+#print axioms analyzer_preserves_bool_do2_semantics
+#print axioms analyzer_bool_do2_sound
 
 end Clj

@@ -1,5 +1,6 @@
 import Clj.Rt
 import Clj.World
+import Clj.Loop
 
 /-! A model of the compiler's local-frame state, the piece `FnExpr`/`LetExpr` need before they
 can be translated mechanically.

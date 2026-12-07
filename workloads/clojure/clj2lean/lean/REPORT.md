@@ -59,12 +59,14 @@ proof modules.
   A loop-frame selector in the recur parser restores the matching enclosing loop arity.
   This is complete analyzer coverage of the corpus, not end-to-end evaluation/compilation of
   `clojure.core`; emitter construction remains. The generated analyzer is now total and
-  fuel-indexed, and `Clj/AnalyzerProofs.lean` proves conditional semantic preservation for
-  literal forms and for boolean `if` forms.  List-form analysis additionally needed a
-  kernel-reducible `javaCountV`; it is now total with a 1e6 fuel bound (longer modeled list
-  counts error instead of using an opaque partial recursion).  Forms whose parser contains a
-  translated `while` loop (for example `do`) still need those loops lowered from opaque
-  `repeatM` to a reducible total recursion before their semantics can be unfolded.
+  fuel-indexed, and `Clj/Loop.lean` replaces the opaque `repeatM`-backed `Loop` instance with
+  a total fuel-indexed `ForIn`; translated parser loops now reduce in the kernel.  List-form
+  analysis additionally needed a kernel-reducible `javaCountV`; it is now total with a 1e6
+  fuel bound (longer modeled list counts error instead of using an opaque partial recursion).
+  `Clj/AnalyzerProofs.lean` proves conditional semantic preservation for literal forms,
+  boolean `if` forms, empty collection literals, and two-expression boolean `do` bodies.
+  Arbitrary-length `do` and non-empty vector/map/set parsers still need loop-invariant proofs
+  and remain future work.
 
 ### Code generation
 
@@ -107,7 +109,7 @@ proof modules.
 
 ### Proofs
 
-356 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+365 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -122,7 +124,7 @@ proof modules.
 | `Clj/DynamicClassLoader.lean` | 5 loader laws |
 | `Clj/AtomicProofs.lean` | 3 Var-root laws plus 3 mapping-cell laws |
 | `Clj/ClojureProofs.lean` | 30 translated-Java method laws (MapEntry, PersistentList, PersistentArrayMap, PersistentVector, TheVarExpr/DefExpr constructors) |
-| `Clj/AnalyzerProofs.lean` | 12 fuel/analyzer laws: zero-fuel dispatcher equations, conditional semantic preservation for the literal fragment (nil/boolean/string/keyword), and conditional semantic preservation for boolean `if` forms |
+| `Clj/AnalyzerProofs.lean` | 21 fuel/analyzer laws: zero-fuel dispatcher equations, conditional semantic preservation for the literal fragment (nil/boolean/string/keyword), empty collection literals, boolean `if` forms, and two-expression boolean `do` bodies |
 
 ## Replica defects found and fixed (not upstream Clojure bugs)
 

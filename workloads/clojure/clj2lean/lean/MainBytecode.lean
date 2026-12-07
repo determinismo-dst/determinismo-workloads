@@ -192,6 +192,33 @@ def analyzedCoreNotStaticBytes : Option (List UInt8) :=
       | .error _ => none
   | .error _ => none
 
+/-- A core definition using `let*`: `(let* [y 2] y)` must return `2`. This exercises local
+`ASTORE`/`ALOAD` slot emission and a static invokeStatic/wrapper class. -/
+def analyzedCoreLetBytes : Option (List UInt8) :=
+  let call := CompilerAnalyzeGen.javaCall 1000000
+  let st0 : CState :=
+    match StateT.run (do
+        let _ ← Clj.ARun.importJavaLang
+        Clj.ARun.bootstrapRT) ({ currentNSName := "clojure.core", labelsOn := true } : CState) with
+    | .ok (_, s) => s
+    | .error _ => { currentNSName := "clojure.core", labelsOn := true }
+  match Clj.readString "(def let42 (fn* [x] (let* [y 2] y)))" with
+  | .ok form =>
+      match ARun.run (do
+          let e ← CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]
+          let fn := jgetD e "init"
+          let fm := (asVec (jgetD fn "methods")).headD Value.nil
+          let cv := Value.jobj "clojure.asm.ClassVisitor" []
+          let _ ← CompilerAnalyzeGen.FnMethod_emit call 1000000 fm [fn, cv]
+          let calls ← Clj.ARun.asmCalls
+          let consts := (asVec (jgetD fn "constants")).filterMap
+            (fun v => match v with | .long n => some n.toNat | _ => none)
+          pure (calls, consts)) st0 with
+      | .ok (calls, consts) =>
+          some (asmClassBytes "clj/lean/CoreLet" "clojure/lang/IFn" [consts.reverse.headD 2] calls)
+      | .error _ => none
+  | .error _ => none
+
 def analyzedDeftypeEmittedBytes (src : String) : Option (List UInt8) :=
   let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
@@ -315,3 +342,6 @@ def main : IO Unit := do
   match analyzedCoreNotStaticBytes with
   | some b => IO.println ("core-not-static " ++ hex b)
   | none => IO.println "core-not-static ERR"
+  match analyzedCoreLetBytes with
+  | some b => IO.println ("core-let " ++ hex b)
+  | none => IO.println "core-let ERR"

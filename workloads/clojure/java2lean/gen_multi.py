@@ -548,7 +548,7 @@ class Multi:
         if key in ("clojure.lang.Compiler/dynamicKey", "clojure.lang.Compiler/arglistsKey"):
             return "pure (Value.kw " + ('"dynamic"' if key.endswith('dynamicKey') else '"arglists"') + ")"
         if key == "clojure.lang.Compiler/LOOP_LABEL":
-            return "pure Value.nil"
+            return 'pure (Value.jobj "clojure.lang.Var" [("root", Value.long 0)])' 
         if key == "clojure.lang.Compiler/EXCEPTION_TYPES":
             return 'pure (Value.jarray [])'
         if key == "clojure.lang.Compiler/MAX_POSITIONAL_ARITY":

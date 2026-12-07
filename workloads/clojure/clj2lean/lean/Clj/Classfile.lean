@@ -202,6 +202,10 @@ def callSize (desc : String) (c : String) : Nat :=
   else if c.startsWith "getStatic " || c.startsWith "ifNull " ||
           c.startsWith "goTo " || c.startsWith "visitJumpInsn " ||
           c.startsWith "invokeStatic " then 3
+  else if c.startsWith "visitVarInsn " then
+    match natFromCall c with
+    | some n => if n <= 3 then 1 else 2
+    | none => 0
   else if c == "emitConstant" then
     if desc.endsWith ")Ljava/lang/Object;" then 5 else 3
   else 0
@@ -247,6 +251,26 @@ def asmBodyBytes (objInit valueOf trueField falseField argBase staticRef : Nat) 
               if i <= 3 then go rest consts (out ++ [UInt8.ofNat (0x2A + i)]) (off + 1)
               else go rest consts (out ++ [0x19, UInt8.ofNat i]) (off + 2)
           | none => go rest consts out off
+        else if c.startsWith "visitVarInsn " then
+          match c.splitOn " " with
+          | _ :: op :: _ =>
+              match natFromCall c with
+              | some n =>
+                  let base := if op == "ALOAD" then 0x2A
+                              else if op == "ASTORE" then 0x4B
+                              else if op == "ILOAD" then 0x15
+                              else if op == "ISTORE" then 0x36
+                              else if op == "LLOAD" then 0x16
+                              else if op == "LSTORE" then 0x37
+                              else 0x2A
+                  if n <= 3 then go rest consts (out ++ [UInt8.ofNat (base + n)]) (off + 1)
+                  else
+                    let opc := if op == "ALOAD" then 0x19 else if op == "ASTORE" then 0x3A
+                               else if op == "ILOAD" then 0x15 else if op == "ISTORE" then 0x36
+                               else if op == "LLOAD" then 0x16 else 0x37
+                    go rest consts (out ++ [UInt8.ofNat opc, UInt8.ofNat n]) (off + 2)
+              | none => go rest consts out off
+          | _ => go rest consts out off
         else if c == "visitInsn ACONST_NULL" then go rest consts (out ++ [0x01]) (off + 1)
         else if c == "dup" then go rest consts (out ++ [0x59]) (off + 1)
         else if c == "pop" || c == "unbox nil" then

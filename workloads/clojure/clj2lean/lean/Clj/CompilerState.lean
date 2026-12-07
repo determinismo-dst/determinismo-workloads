@@ -73,7 +73,8 @@ def LocalBinding.toValue (lb : LocalBinding) : Value :=
   .jobj "clojure.lang.Compiler.LocalBinding"
     [("idx", .long lb.idx), ("sym", .sym lb.sym), ("name", .str lb.sym),
      ("tag", match lb.tag with | some t => .sym t | none => .nil),
-     ("init", lb.init), ("isArg", .bool lb.isArg), ("used", .bool lb.isUsed)]
+     ("init", lb.init), ("isArg", .bool lb.isArg), ("used", .bool lb.isUsed),
+     ("canBeCleared", .bool false), ("recurMismatch", .bool false)]
 
 def symNameV : Value → String
   | .sym s => s

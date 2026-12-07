@@ -2572,4 +2572,37 @@ theorem eval_stride_scope
     hbody hclean
   simpa [strideScopeWorld, sw, c, world_scopes, Array.set!_eq_setIfInBounds] using hscope
 
+
+/-! ## The generated stride division -/
+
+theorem eval_stride_value (w : World) (sb : Nat) (blw : Block) (alloc n stride : Nat)
+    (hsb : sb ≠ 0) (hbl : w.mem[sb]? = some blw) (hlive : blw.live = true)
+    (hsize : 32 ≤ blw.cells.size)
+    (halloc : blw.cells.extract 16 24 = intCells 8 (alloc : Int))
+    (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (halloc0 : 0 ≤ (alloc : Int)) (halloc63 : (alloc : Int) < 2^63)
+    (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63) (hn : n ≠ 0)
+    (hstride : Int.tdiv (alloc : Int) (n : Int) = (stride : Int))
+    (hs0 : 0 ≤ (stride : Int)) (hs63 : (stride : Int) < 2^63) :
+    Eval
+      (do
+        let a ← Cpp.load (Val.ptr sb 16) (Ty.int 8 false)
+        let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false)
+        let y ← b.toInt
+        if y == 0 then fault "division by zero"
+        else pure (Val.int (Cpp.wrap 8 false (Int.tdiv (← a.toInt) y))))
+      w = (.ok (.int (stride : Int)), w) := by
+  simp only [eval_bind]
+  rw [eval_load_int8 w sb 16 blw (alloc : Int) hsb hbl hlive (by omega) (by omega) halloc]
+  simp only [Cpp.Val.toInt, wrap8_false_eq (alloc : Int) halloc0 halloc63, eval_pure]
+  rw [eval_load_int8 w sb 24 blw (n : Int) hsb hbl hlive (by omega) (by omega) helems]
+  simp only [Cpp.Val.toInt, wrap8_false_eq (n : Int) hn0 hn63, eval_pure]
+  have hn0' : (n : Int) ≠ 0 := by exact_mod_cast hn
+  have hbeq : ((n : Int) == 0) = false := by
+    rw [beq_eq_false_iff_ne]
+    exact hn0'
+  rw [hbeq]
+  simp only [Bool.false_eq_true, if_false, eval_bind, eval_pure]
+  rw [hstride, wrap8_false_eq (stride : Int) hs0 hs63]
+
 end Diff

@@ -175,7 +175,7 @@ matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEn
 multi-threaded/faulty environment; `Clj/ClojureProofs.lean` now also proves the translated
 `PersistentArrayMap` valAt/containsKey/count methods (9 laws). The class-file
 encoder now emits 64-bit long constants and JVM modified UTF-8, exercised by 23 JVM-loaded
-classes (26/26), including real `clojure.core` outputs analyzed from source, emitted through `FnMethod.emit`, assembled, and invoked (`identity` → 42, sequenced `do` → 2, `not` → false with native branch/label assembly, plus a native static `invokeStatic`/`invoke` wrapper for `not`); plus an identity-function
+classes (26/26), including real `clojure.core` outputs analyzed from source, emitted through `FnMethod.emit`, assembled, and invoked (`identity` → 42, sequenced `do` → 2, `not` → false with native branch/label assembly, plus the native `doEmitStatic` static `invokeStatic`/`invoke` wrapper for `not`); plus an identity-function
 method body invoked with an argument, one assembled from the translated `FnMethod.doEmit`
 recorder, and one with the actual `__meta` field and
 constructor/`meta`/`withMeta`/`<clinit>` methods assembled from `ObjExpr.compile`'s per-method

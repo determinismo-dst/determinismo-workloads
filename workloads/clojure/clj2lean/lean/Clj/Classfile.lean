@@ -170,7 +170,8 @@ def parseAsmMethodHeader (c : String) : Option (Nat × String × Option String) 
       let desc := if parts.length > 1 then
           some ("(" ++ String.intercalate "(" (parts.drop 1))
         else none
-      some ((String.toNat? acc).getD 1, name, desc)
+      let flags := if acc.contains "ACC_STATIC" then 0x0009 else 0x0001
+      some (flags, name, desc)
   | _ => none
 
 /-- Parse a `L<n>` label token from a recorded call. -/
@@ -199,7 +200,8 @@ def callSize (desc : String) (c : String) : Nat :=
   else if c == "dup" || c == "pop" || c == "returnValue" || c == "loadThis" ||
           c == "visitInsn ACONST_NULL" then 1
   else if c.startsWith "getStatic " || c.startsWith "ifNull " ||
-          c.startsWith "goTo " || c.startsWith "visitJumpInsn " then 3
+          c.startsWith "goTo " || c.startsWith "visitJumpInsn " ||
+          c.startsWith "invokeStatic " then 3
   else if c == "emitConstant" then
     if desc.endsWith ")Ljava/lang/Object;" then 5 else 3
   else 0
@@ -225,7 +227,7 @@ def jumpBytes (opcode : Nat) (target off : Nat) : List UInt8 :=
 
 /-- Assemble one method body, resolving recorded labels and jumps. Classes that can branch
 use class-file version 49 (see `asmClassBytesD`) so no StackMapTable is required. -/
-def asmBodyBytes (objInit valueOf trueField falseField argBase : Nat) (consts : List Nat)
+def asmBodyBytes (objInit valueOf trueField falseField argBase staticRef : Nat) (consts : List Nat)
     (desc : String) (calls : List String) : List UInt8 :=
   let (labels, _) := labelOffsets calls 0
   let findLabel (id : Nat) : Nat := (labels.find? (fun p => p.1 == id)).map (fun p => p.2) |>.getD 0
@@ -256,6 +258,8 @@ def asmBodyBytes (objInit valueOf trueField falseField argBase : Nat) (consts : 
                     else if c.contains " FALSE " then falseField else 0
           if ci == 0 then go rest consts out off
           else go rest consts (out ++ [0xB2] ++ u2 ci) (off + 3)
+        else if c.startsWith "invokeStatic " then
+          go rest consts (out ++ [0xB8] ++ u2 staticRef) (off + 3)
         else if c.startsWith "ifNull " then
           match labelOfCall c with
           | some id => go rest consts (out ++ jumpBytes 0xC6 (findLabel id) off) (off + 3)
@@ -309,7 +313,7 @@ def staticWrapperClassBytes (className : String) (consts : List Nat)
         let (cp'', is) := addLongs cp' rest
         (cp'', i :: is)
   let (cp15, constIdxs) := addLongs cp14 consts
-  let bodyCode := asmBodyBytes objInit valueOf trueField falseField 0 constIdxs
+  let bodyCode := asmBodyBytes objInit valueOf trueField falseField 0 0 constIdxs
     "(Ljava/lang/Object;)Ljava/lang/Object;" bodyCalls
   let wrapperCode := [0x2B, 0xB8] ++ u2 staticRef ++ [0xB0]
   let ctor : MethodDef :=
@@ -335,6 +339,7 @@ def asmClassBytesD (className interfaceName : String) (consts : List Nat)
   let (cp5b, trueField) := CP.fieldref cp5 "java/lang/Boolean" "TRUE" "Ljava/lang/Boolean;"
   let (cp5c, falseField) := CP.fieldref cp5b "java/lang/Boolean" "FALSE" "Ljava/lang/Boolean;"
   let (cp6, valueOf) := CP.methodref cp5c "java/lang/Long" "valueOf" "(J)Ljava/lang/Long;"
+  let (cp6b, staticRef) := CP.methodref cp6 className "invokeStatic" "(Ljava/lang/Object;)Ljava/lang/Object;"
   let rec addLongs (cp) (ns) : CP × List Nat :=
     match ns with
     | [] => (cp, [])
@@ -342,7 +347,7 @@ def asmClassBytesD (className interfaceName : String) (consts : List Nat)
         let (cp', i) := CP.addLong cp n
         let (cp'', is) := addLongs cp' rest
         (cp'', i :: is)
-  let (cp7, constIdxs) := addLongs cp6 consts
+  let (cp7, constIdxs) := addLongs cp6b consts
   let bodies := splitEndMethod calls
   let rec addMethods (cp) (bs) (ms) : CP × List MethodDef :=
     match bs with
@@ -355,7 +360,7 @@ def asmClassBytesD (className interfaceName : String) (consts : List Nat)
               | none => (descs.find? (fun (n, _) => n == name)).map (fun (_, d) => d) |>.getD "()V"
             let (cp1, ni) := cp.utf8 name
             let (cp2, di) := cp1.utf8 desc
-            let code := asmBodyBytes objInit valueOf trueField falseField 1 constIdxs desc b
+            let code := asmBodyBytes objInit valueOf trueField falseField (if access == 0x0009 then 0 else 1) staticRef constIdxs desc b
             let m : MethodDef := { access := access, name := ni, desc := di, code := code,
                                    maxStack := 3, maxLocals := 4 }
             addMethods cp2 rest (ms ++ [m])

@@ -21981,7 +21981,12 @@ def javaCallAt (call : Value → String → List Value → ARun Value)
         some (do
           let fn0 ← Clj.ARun.liftRun (Clj.jset (args.getD 0 Value.nil) "canBeDirect" (Value.bool false))
           let recv0 ← Clj.ARun.liftRun (Clj.jset recv "canBeDirect" (Value.bool false))
-          FnMethod_doEmit call fuel' recv0 (fn0 :: args.drop 1))
+          let st ← get
+          set { st with staticEmit := true, staticOwner := valueString (jgetD fn0 "objtype") }
+          let _ ← FnMethod_doEmit call fuel' recv0 (fn0 :: args.drop 1)
+          let st2 ← get
+          set { st2 with staticEmit := false }
+          pure Value.nil)
     | "clojure.lang.Namespace", "getMapping" =>
         some (match args with | [sym] => Clj.ARun.namespaceGetMappingV recv sym | _ => ARun.err (.arity "Namespace/getMapping" args.length))
     | "clojure.lang.Namespace", "findInternedVar" =>

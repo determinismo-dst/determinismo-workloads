@@ -187,8 +187,8 @@ def analyzedCoreNotStaticBytes : Option (List UInt8) :=
           let consts := (asVec (jgetD fn "constants")).filterMap
             (fun v => match v with | .long n => some n.toNat | _ => none)
           pure (calls, consts)) st0 with
-      | .ok (calls, consts) =>
-          some (staticWrapperClassBytes "clj/lean/CoreNotStatic" consts calls)
+      | .ok (calls, _consts) =>
+          some (asmClassBytes "clj/lean/CoreNotStatic" "clojure/lang/IFn" [] calls)
       | .error _ => none
   | .error _ => none
 

@@ -11,68 +11,68 @@ info: Clj/Proofs.lean:53:0: 'Clj.murmur_unencoded_a' depends on axioms: [propext
 info: Clj/Loop.lean:48:0: 'Clj.loopForInFuel_zero' does not depend on any axioms
 info: Clj/Loop.lean:49:0: 'Clj.loopForInFuel_succ' does not depend on any axioms
 ⚠ [12/96] Replayed Clj.CompilerState
-warning: Clj/CompilerState.lean:106:29: Variable name `tag` is not explicitly referenced.
+warning: Clj/CompilerState.lean:109:29: Variable name `tag` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _tag
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:197:22: Variable name `name` is not explicitly referenced.
+warning: Clj/CompilerState.lean:200:22: Variable name `name` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _name
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:237:41: `String.Slice.dropRight` has been deprecated: Use `String.Slice.dropEnd` instead
-warning: Clj/CompilerState.lean:321:21: Variable name `version` is not explicitly referenced.
+warning: Clj/CompilerState.lean:240:41: `String.Slice.dropRight` has been deprecated: Use `String.Slice.dropEnd` instead
+warning: Clj/CompilerState.lean:337:21: Variable name `version` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _version
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:321:29: Variable name `access` is not explicitly referenced.
+warning: Clj/CompilerState.lean:337:29: Variable name `access` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _access
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:321:41: Variable name `sig` is not explicitly referenced.
+warning: Clj/CompilerState.lean:337:41: Variable name `sig` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _sig
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:321:51: Variable name `interfaces` is not explicitly referenced.
+warning: Clj/CompilerState.lean:337:51: Variable name `interfaces` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _interfaces
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:26: Variable name `access` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:26: Variable name `access` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _access
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:38: Variable name `desc` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:38: Variable name `desc` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _desc
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:43: Variable name `sig` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:43: Variable name `sig` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _sig
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:47: Variable name `value` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:47: Variable name `value` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:923:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:939:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -458,19 +458,18 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [79/96] Built JavaGen (419ms)
-✔ [81/96] Built ListGen (504ms)
-✔ [83/96] Built MapGen (453ms)
-⚠ [85/96] Built MainCoreAnalyze (496ms)
+✔ [79/96] Built JavaGen (403ms)
+✔ [81/96] Built ListGen (494ms)
+✔ [83/96] Built MapGen (438ms)
+⚠ [85/96] Built MainCoreAnalyze (485ms)
 warning: MainCoreAnalyze.lean:77:21: Variable name `n` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _n
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [88/96] Built VectorGen (603ms)
-✔ [90/96] Built «core-analyze»:exe (110ms)
-⚠ [91/96] Built MainCoreEval (614ms)
+✔ [87/96] Built VectorGen (589ms)
+⚠ [89/96] Built MainCoreEval (601ms)
 warning: MainCoreEval.lean:93:21: Variable name `n` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -483,8 +482,10 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _n
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [94/96] Built «core-eval»:exe (105ms)
-ℹ [95/96] Built Clj.ClojureProofs (366ms)
+✔ [91/96] Built MainCoreAnalyze:c.o (168ms)
+✔ [92/96] Built «core-analyze»:exe (109ms)
+✔ [93/96] Built MainCoreEval:c.o (224ms)
+ℹ [94/96] Built Clj.ClojureProofs (383ms)
 info: Clj/ClojureProofs.lean:223:0: 'Clj.newInstanceMethod_msig_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:224:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:225:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -515,6 +516,7 @@ info: Clj/ClojureProofs.lean:249:0: 'Clj.recurExpr_new_loopLocals' depends on ax
 info: Clj/ClojureProofs.lean:250:0: 'Clj.theVarExpr_new_var' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:251:0: 'Clj.defExpr_init_provided' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [96/96] Built «core-eval»:exe (106ms)
 Build completed successfully (96 jobs).
 clj2lean: 7 defs, 10 fns, 10 emitted
 clj2lean: 27 defs, 40 fns, 40 emitted
@@ -531,68 +533,68 @@ info: Clj/Proofs.lean:53:0: 'Clj.murmur_unencoded_a' depends on axioms: [propext
 info: Clj/Loop.lean:48:0: 'Clj.loopForInFuel_zero' does not depend on any axioms
 info: Clj/Loop.lean:49:0: 'Clj.loopForInFuel_succ' does not depend on any axioms
 ⚠ [12/146] Replayed Clj.CompilerState
-warning: Clj/CompilerState.lean:106:29: Variable name `tag` is not explicitly referenced.
+warning: Clj/CompilerState.lean:109:29: Variable name `tag` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _tag
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:197:22: Variable name `name` is not explicitly referenced.
+warning: Clj/CompilerState.lean:200:22: Variable name `name` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _name
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:237:41: `String.Slice.dropRight` has been deprecated: Use `String.Slice.dropEnd` instead
-warning: Clj/CompilerState.lean:321:21: Variable name `version` is not explicitly referenced.
+warning: Clj/CompilerState.lean:240:41: `String.Slice.dropRight` has been deprecated: Use `String.Slice.dropEnd` instead
+warning: Clj/CompilerState.lean:337:21: Variable name `version` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _version
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:321:29: Variable name `access` is not explicitly referenced.
+warning: Clj/CompilerState.lean:337:29: Variable name `access` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _access
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:321:41: Variable name `sig` is not explicitly referenced.
+warning: Clj/CompilerState.lean:337:41: Variable name `sig` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _sig
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:321:51: Variable name `interfaces` is not explicitly referenced.
+warning: Clj/CompilerState.lean:337:51: Variable name `interfaces` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _interfaces
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:26: Variable name `access` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:26: Variable name `access` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _access
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:38: Variable name `desc` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:38: Variable name `desc` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _desc
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:43: Variable name `sig` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:43: Variable name `sig` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _sig
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:47: Variable name `value` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:47: Variable name `value` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:923:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:939:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -978,34 +980,34 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [87/146] Built MainUtil (501ms)
-✔ [90/146] Built MainSymbol (491ms)
-✔ [93/146] Built MainList (491ms)
-✔ [96/146] Built MainMap (488ms)
-✔ [99/146] Built MainVector (507ms)
-✔ [102/146] Built MainVar (482ms)
-✔ [105/146] Built MainWorld (498ms)
-✔ [108/146] Built GenTotal (551ms)
-✔ [111/146] Built «symbol-model»:exe (126ms)
-✔ [112/146] Built KeywordGen (563ms)
-✔ [115/146] Built «var-model»:exe (123ms)
-✔ [116/146] Built ReaderMacrosGen (604ms)
-✔ [119/146] Built «util-model»:exe (126ms)
-✔ [120/146] Built «list-model»:exe (129ms)
-✔ [121/146] Built «map-model»:exe (132ms)
-✔ [122/146] Built «vector-model»:exe (117ms)
-✔ [123/146] Built «world-model»:exe (117ms)
-✔ [124/146] Built MainTotal (213ms)
-✔ [127/146] Built GenSet (783ms)
-✔ [130/146] Built MainJava (782ms)
-✔ [133/146] Built MainKeyword (205ms)
-✔ [136/146] Built MainReaderMacros (202ms)
-✔ [139/146] Built «total-model»:exe (104ms)
-✔ [140/146] Built «java-model»:exe (99ms)
-✔ [141/146] Built «keyword-model»:exe (99ms)
-✔ [142/146] Built «reader-macros-model»:exe (108ms)
-✔ [143/146] Built MainSet (224ms)
-✔ [146/146] Built «set-model»:exe (97ms)
+✔ [87/146] Built MainJava (449ms)
+✔ [90/146] Built MainUtil (458ms)
+✔ [93/146] Built MainSymbol (457ms)
+✔ [96/146] Built MainList (455ms)
+✔ [99/146] Built MainMap (456ms)
+✔ [102/146] Built MainVector (468ms)
+✔ [105/146] Built MainVar (452ms)
+✔ [108/146] Built MainWorld (466ms)
+✔ [111/146] Built GenTotal (538ms)
+✔ [114/146] Built «java-model»:exe (144ms)
+✔ [115/146] Built «util-model»:exe (142ms)
+✔ [116/146] Built «symbol-model»:exe (141ms)
+✔ [117/146] Built KeywordGen (528ms)
+✔ [120/146] Built «list-model»:exe (139ms)
+✔ [121/146] Built «map-model»:exe (137ms)
+✔ [122/146] Built «vector-model»:exe (125ms)
+✔ [123/146] Built «var-model»:exe (128ms)
+✔ [124/146] Built «world-model»:exe (130ms)
+✔ [125/146] Built ReaderMacrosGen (597ms)
+✔ [128/146] Built MainTotal (213ms)
+✔ [131/146] Built GenSet (777ms)
+✔ [134/146] Built MainKeyword (207ms)
+✔ [137/146] Built MainReaderMacros (196ms)
+✔ [140/146] Built «total-model»:exe (100ms)
+✔ [141/146] Built «keyword-model»:exe (104ms)
+✔ [142/146] Built «reader-macros-model»:exe (103ms)
+✔ [143/146] Built MainSet (226ms)
+✔ [146/146] Built «set-model»:exe (99ms)
 Build completed successfully (146 jobs).
 ℹ [6/59] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1020,68 +1022,68 @@ info: Clj/Proofs.lean:53:0: 'Clj.murmur_unencoded_a' depends on axioms: [propext
 info: Clj/Loop.lean:48:0: 'Clj.loopForInFuel_zero' does not depend on any axioms
 info: Clj/Loop.lean:49:0: 'Clj.loopForInFuel_succ' does not depend on any axioms
 ⚠ [12/59] Replayed Clj.CompilerState
-warning: Clj/CompilerState.lean:106:29: Variable name `tag` is not explicitly referenced.
+warning: Clj/CompilerState.lean:109:29: Variable name `tag` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _tag
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:197:22: Variable name `name` is not explicitly referenced.
+warning: Clj/CompilerState.lean:200:22: Variable name `name` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _name
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:237:41: `String.Slice.dropRight` has been deprecated: Use `String.Slice.dropEnd` instead
-warning: Clj/CompilerState.lean:321:21: Variable name `version` is not explicitly referenced.
+warning: Clj/CompilerState.lean:240:41: `String.Slice.dropRight` has been deprecated: Use `String.Slice.dropEnd` instead
+warning: Clj/CompilerState.lean:337:21: Variable name `version` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _version
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:321:29: Variable name `access` is not explicitly referenced.
+warning: Clj/CompilerState.lean:337:29: Variable name `access` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _access
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:321:41: Variable name `sig` is not explicitly referenced.
+warning: Clj/CompilerState.lean:337:41: Variable name `sig` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _sig
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:321:51: Variable name `interfaces` is not explicitly referenced.
+warning: Clj/CompilerState.lean:337:51: Variable name `interfaces` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _interfaces
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:26: Variable name `access` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:26: Variable name `access` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _access
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:38: Variable name `desc` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:38: Variable name `desc` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _desc
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:43: Variable name `sig` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:43: Variable name `sig` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _sig
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:327:47: Variable name `value` is not explicitly referenced.
+warning: Clj/CompilerState.lean:343:47: Variable name `value` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _value
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Clj/CompilerState.lean:923:45: This simp argument is unused:
+warning: Clj/CompilerState.lean:939:45: This simp argument is unused:
   List.find?_append
 
 Hint: Omit it from the simp argument list.
@@ -1501,7 +1503,7 @@ info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (59 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmp2x_hr132/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmp864lf0v8/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 core-analyze: 736/736 forms analyzed, 0 failed (of 736)

@@ -42,6 +42,9 @@ structure CState where
   asmTrace : List String := []
   nextLabel : Nat := 0
   labelsOn : Bool := false
+  staticEmit : Bool := false
+  staticOwner : String := ""
+  staticDesc : String := ""
   constants : List Value := []
   keywords : Value := .nil
   compilerVars : Value := .nil
@@ -245,7 +248,15 @@ def methodDescOf (v : Value) : String :=
 def ARun.asmInvoke (op : String) (args : List Value) : ARun Value := do
   let st ← get
   let call := op ++ (if args.isEmpty then "" else " " ++ String.intercalate " " (args.map argString))
-  set { st with asmCalls := st.asmCalls ++ [call], asmTrace := st.asmTrace ++ [""] }
+  if st.staticEmit && op == "endMethod" then
+    let desc := st.staticDesc
+    let owner := st.staticOwner
+    let load := if desc.startsWith "()" then [] else ["loadArg 0"]
+    let wrapper := ["visitMethod ACC_PUBLIC invoke" ++ desc, "visitCode"] ++ load ++
+      ["invokeStatic " ++ owner ++ " invokeStatic", "returnValue", "endMethod"]
+    set { st with asmCalls := st.asmCalls ++ [call] ++ wrapper, asmTrace := st.asmTrace ++ [""] ++ wrapper.map (fun _ => ""), staticEmit := false }
+  else
+    set { st with asmCalls := st.asmCalls ++ [call], asmTrace := st.asmTrace ++ [""] }
   pure .nil
 
 /-- Allocate a fresh ASM label id and record `op L<id>`. -/
@@ -316,7 +327,12 @@ including the descriptor carried by the modeled `Method`. -/
 def ARun.asmMethodHeader (access m : Value) : ARun Value := do
   let name := methodNameOf m
   let desc := methodDescOf m
-  ARun.asmInvoke "visitMethod" [access, Value.str (name ++ desc)]
+  let st ← get
+  if st.staticEmit then
+    set { st with staticDesc := desc }
+    ARun.asmInvoke "visitMethod" [Value.str "ACC_PUBLIC+ACC_STATIC", Value.str ("invokeStatic" ++ desc)]
+  else
+    ARun.asmInvoke "visitMethod" [access, Value.str (name ++ desc)]
 
 def ARun.classVisit (version access name sig super interfaces : Value) : ARun Value := do
   let st ← get

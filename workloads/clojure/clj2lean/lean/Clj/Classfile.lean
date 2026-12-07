@@ -207,33 +207,34 @@ def callSize (desc : String) (c : String) : Nat :=
     | some n => if n <= 3 then 1 else 2
     | none => 0
   else if c == "emitConstant" then
-    if desc.endsWith ")Ljava/lang/Object;" then 5 else 3
+    if desc.endsWith ")Ljava/lang/Object;" then 6 else 3
   else 0
 
-def labelOffsets : List String → Nat → List (Nat × Nat) × Nat
+def labelOffsets (desc : String) : List String → Nat → List (Nat × Nat) × Nat
   | [], off => ([], off)
   | c :: cs, off =>
       if c.startsWith "mark " then
         match labelOfCall c with
         | some id =>
-            let (rest, lastOff) := labelOffsets cs off
+            let (rest, lastOff) := labelOffsets desc cs off
             ((id, off) :: rest, lastOff)
         | none =>
-            let (rest, lastOff) := labelOffsets cs off
+            let (rest, lastOff) := labelOffsets desc cs off
             (rest, lastOff)
       else
-        let (rest, lastOff) := labelOffsets cs (off + callSize "" c)
+        let (rest, lastOff) := labelOffsets desc cs (off + callSize desc c)
         (rest, lastOff)
 
 def jumpBytes (opcode : Nat) (target off : Nat) : List UInt8 :=
-  let n := target - off
-  [UInt8.ofNat opcode, UInt8.ofNat ((n / 256) % 256), UInt8.ofNat (n % 256)]
+  let raw : Int := (target : Int) - (off : Int)
+  let n : Int := if raw < 0 then raw + 65536 else raw
+  [UInt8.ofNat opcode, UInt8.ofNat ((n.toNat / 256) % 256), UInt8.ofNat (n.toNat % 256)]
 
 /-- Assemble one method body, resolving recorded labels and jumps. Classes that can branch
 use class-file version 49 (see `asmClassBytesD`) so no StackMapTable is required. -/
 def asmBodyBytes (objInit valueOf trueField falseField argBase staticRef : Nat) (consts : List Nat)
     (desc : String) (calls : List String) : List UInt8 :=
-  let (labels, _) := labelOffsets calls 0
+  let (labels, _) := labelOffsets desc calls 0
   let findLabel (id : Nat) : Nat := (labels.find? (fun p => p.1 == id)).map (fun p => p.2) |>.getD 0
   let rec go (cs consts out off) : List UInt8 :=
     match cs with

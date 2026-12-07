@@ -828,21 +828,27 @@ def countV : Value → Run Value
   | .jobj "clojure.lang.MapEntry" _ => pure (.long 2)
   | _ => .error (.type "count")
 
-partial def javaCountV : Value → Run Value
-  | .jobj cls fs =>
+/-- Fuel-indexed count for Java collection objects.  The bound is a fixed large constant so
+the function is a total, kernel-reducible definition; persistent lists are counted without
+trusting an opaque partial recursion. -/
+def javaCountVFuel : Nat → Value → Run Value
+  | 0, _ => .error (.type "RT.count fuel")
+  | n + 1, .jobj cls fs =>
       if cls == "clojure.lang.PersistentList" then
-        match fs.find? (fun (n, _) => n == "_count") with
+        match fs.find? (fun (p, _) => p == "_count") with
         | some (_, v) => pure v
         | none => .error (.type "PersistentList without _count")
       else if cls == "clojure.lang.Cons" then do
-        let more := ((fs.find? (fun (n, _) => n == "_more")).map (fun (_, v) => v)).getD Value.nil
-        let n ← javaCountV more
-        let i ← asLong n
+        let more := ((fs.find? (fun (p, _) => p == "_more")).map (fun (_, v) => v)).getD Value.nil
+        let n' ← javaCountVFuel n more
+        let i ← asLong n'
         pure (.long (i + 1))
       else if cls == "clojure.lang.PersistentList.EmptyList" then
         pure (.long 0)
       else .error (.type s!"RT.count on {cls}")
-  | v => countV v
+  | _n + 1, v => countV v
+
+def javaCountV (v : Value) : Run Value := javaCountVFuel 1000000 v
 
 def firstV : Value → Run Value
   | .nil => pure .nil

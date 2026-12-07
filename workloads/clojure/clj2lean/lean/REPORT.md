@@ -60,7 +60,10 @@ proof modules.
   This is complete analyzer coverage of the corpus, not end-to-end evaluation/compilation of
   `clojure.core`; emitter construction remains. The generated analyzer is now total and
   fuel-indexed, and `Clj/AnalyzerProofs.lean` proves conditional semantic preservation for
-  literal forms. Compound forms need the translated `while` loops lowered from opaque
+  literal forms and for boolean `if` forms.  List-form analysis additionally needed a
+  kernel-reducible `javaCountV`; it is now total with a 1e6 fuel bound (longer modeled list
+  counts error instead of using an opaque partial recursion).  Forms whose parser contains a
+  translated `while` loop (for example `do`) still need those loops lowered from opaque
   `repeatM` to a reducible total recursion before their semantics can be unfolded.
 
 ### Code generation
@@ -104,7 +107,7 @@ proof modules.
 
 ### Proofs
 
-353 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+356 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -119,7 +122,7 @@ proof modules.
 | `Clj/DynamicClassLoader.lean` | 5 loader laws |
 | `Clj/AtomicProofs.lean` | 3 Var-root laws plus 3 mapping-cell laws |
 | `Clj/ClojureProofs.lean` | 30 translated-Java method laws (MapEntry, PersistentList, PersistentArrayMap, PersistentVector, TheVarExpr/DefExpr constructors) |
-| `Clj/AnalyzerProofs.lean` | 9 fuel/analyzer laws: zero-fuel dispatcher equations and conditional semantic preservation for the literal fragment (nil/boolean/string/keyword) |
+| `Clj/AnalyzerProofs.lean` | 12 fuel/analyzer laws: zero-fuel dispatcher equations, conditional semantic preservation for the literal fragment (nil/boolean/string/keyword), and conditional semantic preservation for boolean `if` forms |
 
 ## Replica defects found and fixed (not upstream Clojure bugs)
 

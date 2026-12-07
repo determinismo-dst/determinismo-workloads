@@ -58,7 +58,7 @@ end SimpleLiteralForm
 carry their value in a constructor-specific field; this is exactly the field the generated
 `val`/`eval` methods read. -/
 def evalLiteralExpr : Value → Option Value
-  | e@(.jobj "clojure.lang.Compiler.NilExpr" _) => some .nil
+  | .jobj "clojure.lang.Compiler.NilExpr" _ => some .nil
   | e@(.jobj "clojure.lang.Compiler.BooleanExpr" _) => some (jgetD e "val")
   | e@(.jobj "clojure.lang.Compiler.StringExpr" _) => some (jgetD e "str")
   | e@(.jobj "clojure.lang.Compiler.KeywordExpr" _) => some (jgetD e "k")
@@ -81,21 +81,21 @@ theorem analyzeExpr_zero (form : Value) : analyzeExpr 0 form = none := by
 /-! ## Analysis equations for the literal fragment -/
 
 theorem analyze_nil :
-    analyzeExpr 64 Value.nil = some (.jobj "clojure.lang.Compiler.NilExpr" []) := by
+    analyzeExpr 1000000 Value.nil = some (.jobj "clojure.lang.Compiler.NilExpr" []) := by
   rfl
 
 theorem analyze_bool (b : Bool) :
-    analyzeExpr 64 (.bool b) =
+    analyzeExpr 1000000 (.bool b) =
       some (.jobj "clojure.lang.Compiler.BooleanExpr" [("val", .bool b)]) := by
   cases b <;> rfl
 
 theorem analyze_str (s : String) :
-    analyzeExpr 64 (.str s) =
+    analyzeExpr 1000000 (.str s) =
       some (.jobj "clojure.lang.Compiler.StringExpr" [("str", .str s)]) := by
   rfl
 
 theorem analyze_kw (k : String) :
-    analyzeExpr 64 (.kw k) =
+    analyzeExpr 1000000 (.kw k) =
       some (.jobj "clojure.lang.Compiler.KeywordExpr" [("k", .kw k)]) := by
   rfl
 
@@ -107,7 +107,7 @@ value.  This is the literal fragment of analyzer soundness; it is proved from th
 generated analyzer's equations, with no assumptions or extra axioms. -/
 theorem analyzer_preserves_literal_semantics
     (f : SimpleLiteralForm) (e : Value)
-    (h : analyzeExpr 64 f.toValue = some e) :
+    (h : analyzeExpr 1000000 f.toValue = some e) :
     evalLiteralExpr e = some f.toValue := by
   cases f with
   | nil =>
@@ -129,12 +129,71 @@ theorem analyzer_preserves_literal_semantics
 
 /-- The analyzer succeeds on every literal and preserves its value. -/
 theorem analyzer_literal_sound (f : SimpleLiteralForm) :
-    ∃ e, analyzeExpr 64 f.toValue = some e ∧ evalLiteralExpr e = some f.toValue := by
+    ∃ e, analyzeExpr 1000000 f.toValue = some e ∧ evalLiteralExpr e = some f.toValue := by
   cases f with
   | nil => exact ⟨_, analyze_nil, rfl⟩
   | bool b => exact ⟨_, analyze_bool b, by cases b <;> rfl⟩
   | str s => exact ⟨_, analyze_str s, rfl⟩
   | kw k => exact ⟨_, analyze_kw k, rfl⟩
+
+/-! ## Boolean conditional expressions
+
+The shallow `if` form has no translated `while` loop on its analysis path, so its AST is
+kernel-reducible when the test and branches are boolean literals.  This gives the first
+compound-form semantic-preservation theorem.
+-/
+
+/-- Total boolean-expression semantics for the analyzed `BooleanExpr`/`IfExpr` fragment. -/
+def evalBoolExprFuel : Nat → Value → Option Bool
+  | 0, _ => none
+  | n + 1, e =>
+      match e with
+      | .jobj "clojure.lang.Compiler.BooleanExpr" _ =>
+          match jgetD e "val" with
+          | .bool b => some b
+          | _ => none
+      | .jobj "clojure.lang.Compiler.IfExpr" _ =>
+          match evalBoolExprFuel n (jgetD e "testExpr") with
+          | some true => evalBoolExprFuel n (jgetD e "thenExpr")
+          | some false => evalBoolExprFuel n (jgetD e "elseExpr")
+          | none => none
+      | _ => none
+
+def evalBoolExpr (e : Value) : Option Bool := evalBoolExprFuel 1000 e
+
+def boolIfForm (t a b : Bool) : Value :=
+  .lst [.sym "if", .bool t, .bool a, .bool b]
+
+def boolExpr (b : Bool) : Value :=
+  .jobj "clojure.lang.Compiler.BooleanExpr" [("val", .bool b)]
+
+def boolIfExpr (t a b : Value) : Value :=
+  .jobj "clojure.lang.Compiler.IfExpr"
+    [("testExpr", t), ("thenExpr", a), ("elseExpr", b),
+     ("line", .long 0), ("column", .long 0)]
+
+theorem analyze_bool_if (t a b : Bool) :
+    analyzeExpr 1000000 (boolIfForm t a b) =
+      some (boolIfExpr (boolExpr t) (boolExpr a) (boolExpr b)) := by
+  cases t <;> cases a <;> cases b <;> rfl
+
+/-- **Conditional semantic preservation for boolean conditionals.**  Successful analysis of
+an `if` over boolean literals yields an expression whose boolean semantics is the source
+conditional's value. -/
+theorem analyzer_preserves_bool_if_semantics (t a b : Bool) (e : Value)
+    (h : analyzeExpr 1000000 (boolIfForm t a b) = some e) :
+    evalBoolExpr e = some (if t then a else b) := by
+  rw [analyze_bool_if] at h
+  injection h with he
+  subst he
+  cases t <;> cases a <;> cases b <;> rfl
+
+/-- The analyzer succeeds on every boolean `if` and preserves the conditional value. -/
+theorem analyzer_bool_if_sound (t a b : Bool) :
+    ∃ e, analyzeExpr 1000000 (boolIfForm t a b) = some e ∧
+      evalBoolExpr e = some (if t then a else b) := by
+  exact ⟨_, analyze_bool_if t a b, by
+    cases t <;> cases a <;> cases b <;> rfl⟩
 
 #print axioms javaCall_zero
 #print axioms javaCallAt_zero
@@ -145,5 +204,8 @@ theorem analyzer_literal_sound (f : SimpleLiteralForm) :
 #print axioms analyze_kw
 #print axioms analyzer_preserves_literal_semantics
 #print axioms analyzer_literal_sound
+#print axioms analyze_bool_if
+#print axioms analyzer_preserves_bool_if_semantics
+#print axioms analyzer_bool_if_sound
 
 end Clj

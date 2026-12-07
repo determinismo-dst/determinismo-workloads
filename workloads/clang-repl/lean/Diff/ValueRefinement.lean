@@ -2207,4 +2207,64 @@ theorem eval_idx_body' (w : World) (s : List (List Cleanup)) (sb ms : Nat) (blw 
     hne hibs hibm hsb hmem_sb hlive_s hsize_s hdto hms hmem_ms hlive_m hsize_m hstride
     helems hn hn0 hn63 hnstride hs0 hs63 hof hid
 
+
+/-! ## The index scope closes: free the index block and restore the frame -/
+
+def idxScopeWorld (w : World) (s : List (List Cleanup)) (sb d stride n : Nat) : World :=
+  let base : World := { w with
+    mem := (w.mem.push (localRaw "Idx_1")).set! w.mem.size (idxBlock 0),
+    scopes := [({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s }
+  { mem := (loopWorld base w.mem.size sb d stride n).mem.set! w.mem.size
+      ({ idxBlock n with live := false } : Block),
+    scopes := s,
+    temps := (loopWorld base w.mem.size sb d stride n).temps,
+    globals := (loopWorld base w.mem.size sb d stride n).globals,
+    events := (loopWorld base w.mem.size sb d stride n).events,
+    extState := (loopWorld base w.mem.size sb d stride n).extState }
+
+theorem eval_idx_scope
+    (w : World) (s : List (List Cleanup)) (sb ms : Nat) (blw sblk : Block)
+    (n stride d : Nat) (name : String)
+    (hne : w.mem.size ≠ 0) (hibs : w.mem.size ≠ sb) (hibm : w.mem.size ≠ ms)
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 40 ≤ blw.cells.size)
+    (hdto : blw.cells.extract 8 16 = ptrCells (.fn name))
+    (hms : ms ≠ 0) (hmem_ms : w.mem[ms]? = some sblk) (hlive_m : sblk.live = true)
+    (hsize_m : 8 ≤ sblk.cells.size) (hstride : sblk.cells.extract 0 8 = intCells 8 (stride : Int))
+    (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (hn : n < 63) (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63)
+    (hnstride : n * stride < 2^63)
+    (hs0 : 0 ≤ (stride : Int)) (hs63 : (stride : Int) < 2^63)
+    (hof : Fn.ofName name = .ext name) (hid : jitDtors.idxOf? name = some d)
+    (dtor : String → Val → M Unit) :
+    Eval (Cpp.scope dtor (idxBody w sb ms)) { w with scopes := s } = (.ok (), idxScopeWorld w s sb d stride n) := by
+  let base : World := { w with
+    mem := (w.mem.push (localRaw "Idx_1")).set! w.mem.size (idxBlock 0),
+    scopes := [({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s }
+  let c : Cleanup := { obj := Val.ptr w.mem.size 0, free := true }
+  have hbody : Eval (idxBody w sb ms) { w with scopes := [] :: s } =
+      (.ok (), loopWorld base w.mem.size sb d stride n) := by
+    simpa [base, c] using eval_idx_body' w s sb ms blw sblk n stride d name
+      hne hibs hibm hsb hmem_sb hlive_s hsize_s hdto hms hmem_ms hlive_m hsize_m hstride
+      helems hn hn0 hn63 hnstride hs0 hs63 hof hid
+  have hidx : (loopWorld base w.mem.size sb d stride n).mem[w.mem.size]? = some (idxBlock n) := by
+    simp [loopWorld, base, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, Array.size_push]
+  have hclean : Eval (Cpp.runCleanups dtor [c])
+      { (loopWorld base w.mem.size sb d stride n) with scopes := s } =
+      (.ok (), { (loopWorld base w.mem.size sb d stride n) with
+        mem := (loopWorld base w.mem.size sb d stride n).mem.set! w.mem.size
+          ({ idxBlock n with live := false } : Block),
+        scopes := s }) := by
+    simpa [c, world_scopes] using eval_runCleanups_free dtor
+      ({ (loopWorld base w.mem.size sb d stride n) with scopes := s }) w.mem.size (idxBlock n)
+      hne (by simpa using hidx) rfl
+  have hscope := eval_scope_ok_cleanups dtor (idxBody w sb ms) w s
+    { (loopWorld base w.mem.size sb d stride n) with scopes := s } [c]
+    { (loopWorld base w.mem.size sb d stride n) with
+      mem := (loopWorld base w.mem.size sb d stride n).mem.set! w.mem.size
+        ({ idxBlock n with live := false } : Block),
+      scopes := s }
+    hbody hclean
+  simpa [idxScopeWorld, base, c, world_scopes, Array.set!_eq_setIfInBounds] using hscope
+
 end Diff

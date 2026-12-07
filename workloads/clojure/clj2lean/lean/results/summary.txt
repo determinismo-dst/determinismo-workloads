@@ -1467,7 +1467,7 @@ info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (59 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmp837p10_1/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmpb9msarni/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 core-analyze: 736/736 forms analyzed, 0 failed (of 736)

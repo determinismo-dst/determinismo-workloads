@@ -77,8 +77,8 @@ proof modules.
   the translated analyzer's `FnExpr.constants`;
 - 64-bit long constants, JVM modified UTF-8 (NUL and emoji), and a modeled
   `DynamicClassLoader`;
-- 34/34 Lean-produced classes are loaded and invoked on the JVM, including seven real `clojure.core`
-  class outputs from six definitions (`identity`, a sequenced `do` body, `not` with native branch assembly plus the native static/wrapper `doEmitStatic` dispatch, a `let*` body with assembled local stores/loads, a `loop*` body with a resolved backward jump, a dynamic `loop*` that takes `recur` and rebinds loop locals, a combined `let*` + `if` slice, a numeric `Numbers.inc` slice, and generalized `Numbers.add`/`minus`/`lt` slices), and reify-shaped
+- 37/37 Lean-produced classes are loaded and invoked on the JVM, including seven real `clojure.core`
+  class outputs from six definitions (`identity`, a sequenced `do` body, `not` with native branch assembly plus the native static/wrapper `doEmitStatic` dispatch, a `let*` body with assembled local stores/loads, a `loop*` body with a resolved backward jump, a dynamic `loop*` that takes `recur` and rebinds loop locals, a combined `let*` + `if` slice, a numeric `Numbers.inc` slice, generalized `Numbers.add`/`minus`/`lt` slices, and two-argument `Numbers` slices), and reify-shaped
   classes implementing `clojure.lang.IFn`, a parameterized reify whose `invoke` loads and
   returns its argument, and a deftype-shaped `clojure.lang.ILookup` class. These class bytes are
   assembled entirely from the translated `NewInstanceExpr.emitStatics`/`emitMethods` call

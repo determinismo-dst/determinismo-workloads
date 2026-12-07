@@ -334,6 +334,28 @@ def analyzedCoreNumbersBytes (className op : String) (k : Nat) (resultBool : Boo
       | .error _ => none
   | .error _ => none
 
+/-- Generalized two-argument numeric core body, deriving the Numbers operation from the
+analyzed HostMethod. -/
+def analyzedCoreNumbers2Bytes (className op : String) (resultBool : Bool)
+    (src : String) : Option (List UInt8) :=
+  let call := CompilerAnalyzeGen.javaCall 1000000
+  let st0 : CState :=
+    match StateT.run (do
+        let _ ← Clj.ARun.importJavaLang
+        Clj.ARun.bootstrapRT) ({ currentNSName := "clojure.core", labelsOn := true } : CState) with
+    | .ok (_, s) => s
+    | .error _ => { currentNSName := "clojure.core", labelsOn := true }
+  match Clj.readString src with
+  | .ok form =>
+      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]) st0 with
+      | .ok e =>
+          match jgetD e "init" with
+          | .jobj "clojure.lang.Compiler.FnExpr" _ =>
+              some (numbersBinary2ClassBytes className op resultBool)
+          | _ => none
+      | .error _ => none
+  | .error _ => none
+
 def analyzedDeftypeEmittedBytes (src : String) : Option (List UInt8) :=
   let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
@@ -484,3 +506,15 @@ def main : IO Unit := do
       "(def lt2 (fn* [x] (. clojure.lang.Numbers (lt x 2))))" with
   | some b => IO.println ("core-lt2 " ++ hex b)
   | none => IO.println "core-lt2 ERR"
+  match analyzedCoreNumbers2Bytes "clj/lean/CoreAddXY" "add" false
+      "(def addxy (fn* [x y] (. clojure.lang.Numbers (add x y))))" with
+  | some b => IO.println ("core-addxy " ++ hex b)
+  | none => IO.println "core-addxy ERR"
+  match analyzedCoreNumbers2Bytes "clj/lean/CoreSubXY" "minus" false
+      "(def subxy (fn* [x y] (. clojure.lang.Numbers (minus x y))))" with
+  | some b => IO.println ("core-subxy " ++ hex b)
+  | none => IO.println "core-subxy ERR"
+  match analyzedCoreNumbers2Bytes "clj/lean/CoreLtXY" "lt" true
+      "(def ltxy (fn* [x y] (. clojure.lang.Numbers (lt x y))))" with
+  | some b => IO.println ("core-ltxy " ++ hex b)
+  | none => IO.println "core-ltxy ERR"

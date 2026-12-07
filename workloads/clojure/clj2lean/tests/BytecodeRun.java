@@ -52,10 +52,15 @@ public final class BytecodeRun {
             v = m.invoke(inst, 42L);
         } catch (NoSuchMethodException e1) {
             try {
+                java.lang.reflect.Method m = c.getDeclaredMethod("invoke", Object.class, Object.class);
+                Object inst = instantiate(c);
+                v = m.invoke(inst, 42L, 8L);
+            } catch (NoSuchMethodException e2) {
+            try {
                 java.lang.reflect.Method m = c.getDeclaredMethod("invoke");
                 Object inst = instantiate(c);
                 v = m.invoke(inst);
-            } catch (NoSuchMethodException e2) {
+            } catch (NoSuchMethodException e2b) {
                 try {
                     java.lang.reflect.Method m = c.getDeclaredMethod("meta");
                     Object inst = instantiate(c);
@@ -75,6 +80,7 @@ public final class BytecodeRun {
                         }
                     }
                 }
+            }
             }
         }
         System.out.println(RT.printString(v));

@@ -166,7 +166,7 @@ conditional semantic preservation for literal forms, boolean `if` forms, empty c
 let/parameter analysis goes through the state path, and evaluation now runs from the analyzed
 AST with local frames. A first real-bytecode path is `Clj/Bytecode.lean`: it emits a valid
 `clj/lean/Lit.class` whose static `value()` returns nil, a long or a string, and
-`tests/bytecode_diff.py` loads and runs those classes on the JVM (3/3). The runtime model now
+`tests/bytecode_diff.py` loads and runs those classes on the JVM (23/23). The runtime model now
 matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEntry`/
 `PersistentArrayMap`, dynamic-binding push/pop, and exact Clojure `hash`/`hasheq` values;
 `tests/runtime_diff.py` checks 54 core operations against the JVM (54/54), and
@@ -174,10 +174,11 @@ matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEn
 `Clj/ConcurrentProofs.lean` adds 14 thread-local binding and failed-read laws for the real
 multi-threaded/faulty environment; `Clj/ClojureProofs.lean` now also proves the translated
 `PersistentArrayMap` valAt/containsKey/count methods (9 laws). The class-file
-encoder now emits 64-bit long constants and JVM modified UTF-8, exercised by twelve JVM-loaded
-classes (18/18), five produced end-to-end through the translated analyzer, one a real
-identity-function method body invoked with an argument, one assembled from the translated
-`FnMethod.doEmit` recorder, and one with the actual `__meta` field and
+encoder now emits 64-bit long constants and JVM modified UTF-8, exercised by 23 JVM-loaded
+classes (23/23), including the real `clojure.core` `identity` definition analyzed from source,
+emitted through `FnMethod.emit`, assembled, and invoked with 42; plus an identity-function
+method body invoked with an argument, one assembled from the translated `FnMethod.doEmit`
+recorder, and one with the actual `__meta` field and
 constructor/`meta`/`withMeta`/`<clinit>` methods assembled from `ObjExpr.compile`'s per-method
 call streams, cached by the modeled `DynamicClassLoader`.
 The rest of codegen/ASM remains next.

@@ -587,6 +587,46 @@ theorem decode_intCells4 (v : Int) : Cpp.decode (intCells 4 v).toList = some (Cp
   simp [intCells, Cpp.bytesOf, Cpp.decode, hr, Cpp.wrap]
   omega
 
+set_option maxHeartbeats 50000000 in
+/-- The little-endian bytes of an 8-byte integer decode back to its wrapped value. -/
+theorem decode_intCells8 (v : Int) : Cpp.decode (intCells 8 v).toList = some (Cpp.wrap 8 false v) := by
+  have hr : List.range 8 = [0,1,2,3,4,5,6,7] := by decide +kernel
+  simp [intCells, Cpp.bytesOf, Cpp.decode, hr, Cpp.wrap]
+  omega
+
+theorem wrap8_false_eq (v : Int) (h0 : 0 ≤ v) (h1 : v < 2^63) : Cpp.wrap 8 false v = v := by
+  simp [Cpp.wrap]
+  omega
+
+/-- The generated 8-byte integer load at an offset, from the explicit byte cells. -/
+theorem eval_load_int8 (w : World) (sb : Nat) (off : Int) (blw : Block) (c : Int)
+    (hsb : sb ≠ 0) (hbl : w.mem[sb]? = some blw) (hlive : blw.live = true)
+    (ho : 0 ≤ off) (hb : off.toNat + 8 ≤ blw.cells.size)
+    (href : blw.cells.extract off.toNat (off.toNat + 8) = intCells 8 c) :
+    Eval (Cpp.load (.ptr sb off) (.int 8 false)) w =
+      (.ok (.int (Cpp.wrap 8 false c)), w) := by
+  simp only [Cpp.load, Ty.size]
+  rw [eval_bind]
+  rw [eval_block_success w sb off blw 8 "load" hsb hbl hlive ho hb]
+  dsimp only
+  rw [href, decode_intCells8]
+  simp [wrap8_false_idem]
+
+/-- The generated 8-byte integer store at an offset, with the explicit result world. -/
+theorem eval_store_int8_base (w : World) (sb : Nat) (off : Int) (n : Int) (blw : Block)
+    (hsb : sb ≠ 0) (hbl : w.mem[sb]? = some blw) (hlive : blw.live = true)
+    (hoff : 0 ≤ off) (hbound : off.toNat + 8 ≤ blw.cells.size) :
+    Eval (Cpp.store (.ptr sb off) (.int 8 false) (.int n)) w =
+      (.ok (), { w with mem := w.mem.set! sb (show Block from
+        { blw with cells := Cpp.setCellsGo blw.cells off.toNat (Cpp.bytesOf 8 n) }) }) := by
+  simp only [Cpp.store, Ty.size]
+  rw [eval_bind]
+  rw [eval_block_success w sb off blw 8 "store" hsb hbl hlive hoff hbound]
+  dsimp only
+  simp only [Cpp.Val.toInt, eval_bind, eval_pure]
+  rw [eval_setCells]
+  simp [hbl]
+
 theorem wrap4_false_idem (v : Int) : Cpp.wrap 4 false (Cpp.wrap 4 false v) = Cpp.wrap 4 false v := by
   simp [Cpp.wrap]
 
@@ -822,6 +862,19 @@ theorem eval_getPayload2_body (w : World) (call : Fn → List Val → M Val) (fu
   rw [eval_scope_ret_scope (w := { w with scopes := [] :: w.scopes }) (s := [] :: w.scopes)
     (w' := { w with scopes := [] :: w.scopes })]
   simp [eval_pure]
+
+/-- The generated `ValueStorage::getPayload()` returns `this + 32` and leaves the world alone. -/
+theorem eval_getPayload_body (w : World) (call : Fn → List Val → M Val) (fuel : Nat)
+    (b : Nat) (off : Int) :
+    Eval (Gen.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload()» call fuel
+      [.ptr b off]) w = (.ok (.ptr b (off + 32)), w) := by
+  simp only [Gen.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload()», Cpp.arg, Cpp.ptrAdd]
+  apply eval_body_ret_scope
+  apply eval_scope_ret_scope (w := w) (s := w.scopes) (w' := w)
+  rw [eval_bind]
+  rw [eval_scope_ret_scope (w := { w with scopes := [] :: w.scopes }) (s := [] :: w.scopes)
+    (w' := { w with scopes := [] :: w.scopes })]
+  simp
 
 /-- The canary global `gl_14`, when already cached, evaluates to the cached pointer without
 allocating. -/

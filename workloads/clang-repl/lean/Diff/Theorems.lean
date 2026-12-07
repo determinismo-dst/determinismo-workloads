@@ -397,6 +397,11 @@ theorem gen_refines_cases :
 #print axioms eval_load_ptrCells
 #print axioms eval_free_ptr_zero_live
 #print axioms eval_release_one_no_dtor
+#print axioms eval_getPayload_body
+#print axioms eval_store_int8_base
+#print axioms eval_load_int8
+#print axioms wrap8_false_eq
+#print axioms decode_intCells8
 #print axioms extract_cons
 #print axioms eval_memcmp_first_diff
 #print axioms run_ext_63

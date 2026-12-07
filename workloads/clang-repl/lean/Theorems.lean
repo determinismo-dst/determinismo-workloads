@@ -934,6 +934,7 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.strideStoreWorld_eq
 #print axioms Diff.eval_stride_scope
 #print axioms Diff.eval_stride_scope_gen
+#print axioms Diff.eval_stride_scope_gen_raw
 #print axioms Diff.eval_stride_value
 #print axioms Diff.strideWorld_size
 #print axioms Diff.strideWorld_mem_sb

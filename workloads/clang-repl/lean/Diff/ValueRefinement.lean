@@ -2775,4 +2775,50 @@ theorem eval_stride_scope_gen
     hbody hclean
   simpa [strideScopeWorld, sw, c, world_scopes, Array.set!_eq_setIfInBounds] using hscope
 
+
+/-! ## The raw generated stride scope -/
+
+theorem eval_stride_scope_gen_raw
+    (w : World) (s : List (List Cleanup)) (sb : Nat) (blw : Block)
+    (n stride d alloc : Nat) (name : String) (dtor : String → Val → M Unit) (call : Fn → List Val → M Val)
+    (hne : w.mem.size ≠ 0) (hsbne : w.mem.size ≠ sb)
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 40 ≤ blw.cells.size)
+    (hdto : blw.cells.extract 8 16 = ptrCells (.fn name))
+    (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (halloc : blw.cells.extract 16 24 = intCells 8 (alloc : Int))
+    (halloc0 : 0 ≤ (alloc : Int)) (halloc63 : (alloc : Int) < 2^63)
+    (hnnz : n ≠ 0)
+    (hstride : Int.tdiv (alloc : Int) (n : Int) = (stride : Int))
+    (hn : 0 < n) (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63) (hnlt : n < 63)
+    (hnstride : n * stride < 2^63)
+    (hs0 : 0 ≤ (stride : Int)) (hs63 : (stride : Int) < 2^63)
+    (hof : Fn.ofName name = .ext name) (hid : jitDtors.idxOf? name = some d)
+    (hglobals : ∃ (b off : Nat), b ≠ 0 ∧
+      w.globals.lookup "lit:We at least should have 1 element in Value" = some (Val.ptr b off)) :
+    Eval
+      (Cpp.scope dtor
+        (do
+          let _ ← (do
+        if (← truthy (← ((do
+          if (← truthy (← ((do
+            pure (ofBool (← truthy (← ((do
+              load (← ((do ptrAdd (← (pure (Val.ptr sb 0))) (24 : Int))))
+                (.int 8 false)))))))))) then
+            (do pure (ofBool (← truthy (← ((do
+              pure (ofBool (← truthy (← (strLit "We at least should have 1 element in Value"))))))))))
+          else pure (Val.int 0))))) then
+          (do let _ ← (pure (Val.int (0 : Int))); pure Val.unit)
+        else
+          (do call (Fn.ext "__assert_fail") [(← (strLit "Elements && \"We at least should have 1 element in Value\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/Value.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (64 : Int)))).toInt)))))), (← (strLit "void (anonymous namespace)::ValueStorage::Release()"))]))
+          let l ← Cpp.«local» 8 "Stride_0"
+          Cpp.store l (Ty.int 8 false) ((← ((do let a ← Cpp.load (Val.ptr sb 16) (Ty.int 8 false); let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false); let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (Cpp.wrap 8 false (Int.tdiv (← a.toInt) y)))))))
+          Cpp.scope dtor (idxBody (strideWorld w s stride) sb w.mem.size)
+          pure ()))
+      { w with scopes := s } =
+      (.ok (), strideScopeWorld w s sb d stride n) := by
+  simpa [assertElements] using eval_stride_scope_gen w s sb blw n stride d alloc name dtor call
+    hne hsbne hsb hmem_sb hlive_s hsize_s hdto helems halloc halloc0 halloc63 hnnz hstride
+    hn hn0 hn63 hnlt hnstride hs0 hs63 hof hid hglobals
+
 end Diff

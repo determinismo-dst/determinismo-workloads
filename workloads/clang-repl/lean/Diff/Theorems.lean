@@ -401,6 +401,8 @@ theorem gen_refines_cases :
 #print axioms eval_dtor_loop_inc
 #print axioms eval_dtor_loop_trace
 #print axioms eval_idx_body
+#print axioms eval_idx_body'
+#print axioms eval_assert_elements
 #print axioms eval_local_store_int8_bind
 #print axioms eval_local_store_int8
 #print axioms loopWorld_zero

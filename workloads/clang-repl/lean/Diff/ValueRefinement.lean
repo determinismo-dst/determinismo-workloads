@@ -2128,4 +2128,83 @@ theorem eval_idx_body
     rw [loopWorld_zero base w.mem.size sb d stride hidx0] at htrace
     exact htrace
 
+
+/-! ## The Elements assert and the abstract index body -/
+
+theorem eval_assert_elements (w : World) (call : Fn → List Val → M Val) (sb : Nat) (blw : Block) (n : Nat)
+    (hsb : sb ≠ 0) (hbl : w.mem[sb]? = some blw) (hlive : blw.live = true)
+    (hsize : 32 ≤ blw.cells.size)
+    (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (hn : 0 < n) (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63)
+    (hglobals : ∃ (b off : Nat), b ≠ 0 ∧
+      w.globals.lookup "lit:We at least should have 1 element in Value" = some (Val.ptr b off)) :
+    Eval
+      (do
+        if (← truthy (← ((do
+          if (← truthy (← ((do
+            pure (ofBool (← truthy (← ((do
+              load (← ((do ptrAdd (← (pure (Val.ptr sb 0))) (24 : Int))))
+                (.int 8 false)))))))))) then
+            (do pure (ofBool (← truthy (← ((do
+              pure (ofBool (← truthy (← (strLit "We at least should have 1 element in Value"))))))))))
+          else pure (Val.int 0))))) then
+          (do let _ ← (pure (Val.int (0 : Int))); pure Val.unit)
+        else
+          (do call (Fn.ext "__assert_fail") [(← (strLit "Elements && \"We at least should have 1 element in Value\"")), (← (strLit "/Users/pfeodrippe/dev/llvm-project-23.1.0/clang/lib/Interpreter/Value.cpp")), (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (64 : Int)))).toInt)))))), (← (strLit "void (anonymous namespace)::ValueStorage::Release()"))]))
+      w = (.ok .unit, w) := by
+  simp only [eval_bind, eval_pure, Cpp.ptrAdd, Int.zero_add]
+  rw [eval_load_int8 w sb 24 blw (n : Int) hsb hbl hlive (by omega) (by omega) (by simpa using helems)]
+  simp only [Cpp.Val.toInt, wrap8_false_eq (n : Int) hn0 hn63]
+  obtain ⟨b, off, hb, hp⟩ := hglobals
+  simp [Cpp.strLit, hp, Cpp.truthy, Cpp.ofBool, hb, show n ≠ 0 from Nat.ne_of_gt hn]
+
+def idxBody (w : World) (sb ms : Nat) : M Unit := do
+  let l ← Cpp.«local» 8 "Idx_1"
+  Cpp.store l (Ty.int 8 false) (Val.int 0)
+  Cpp.loop 63
+    (do
+      Cpp.truthy (← (do
+        let a ← Cpp.load (Val.ptr w.mem.size 0) (Ty.int 8 false)
+        let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false)
+        pure (Cpp.ofBool ((← a.toInt) < (← b.toInt))))))
+    (do
+      let dtor ← Cpp.load (Val.ptr sb 8) .ptr
+      let a ← Gen.run Diff.ext 63 Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload()»
+        [Val.ptr sb 0]
+      let b ←
+        do
+          let a ← Cpp.load (Val.ptr w.mem.size 0) (Ty.int 8 false)
+          let b ← Cpp.load (Val.ptr ms 0) (Ty.int 8 false)
+          pure (Val.int (Cpp.wrap 8 false ((← a.toInt) * (← b.toInt))))
+      let _ ← Gen.callPtr (Gen.run Diff.ext 63) dtor [← Cpp.ptrAdd a ((← b.toInt) * 1)]
+      pure ())
+    (do
+      let p2 ← pure (Val.ptr w.mem.size 0)
+      Cpp.store p2 (Ty.int 8 false) (Val.int (Cpp.wrap 8 false ((← (← Cpp.load p2 (Ty.int 8 false)).toInt) + 1)))
+      pure ())
+  pure ()
+
+theorem eval_idx_body' (w : World) (s : List (List Cleanup)) (sb ms : Nat) (blw sblk : Block)
+    (n stride d : Nat) (name : String)
+    (hne : w.mem.size ≠ 0) (hibs : w.mem.size ≠ sb) (hibm : w.mem.size ≠ ms)
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 40 ≤ blw.cells.size)
+    (hdto : blw.cells.extract 8 16 = ptrCells (.fn name))
+    (hms : ms ≠ 0) (hmem_ms : w.mem[ms]? = some sblk) (hlive_m : sblk.live = true)
+    (hsize_m : 8 ≤ sblk.cells.size) (hstride : sblk.cells.extract 0 8 = intCells 8 (stride : Int))
+    (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (hn : n < 63) (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63)
+    (hnstride : n * stride < 2^63)
+    (hs0 : 0 ≤ (stride : Int)) (hs63 : (stride : Int) < 2^63)
+    (hof : Fn.ofName name = .ext name) (hid : jitDtors.idxOf? name = some d) :
+    Eval (idxBody w sb ms) { w with scopes := [] :: s } =
+      (.ok (), loopWorld
+        { w with
+          mem := (w.mem.push (localRaw "Idx_1")).set! w.mem.size (idxBlock 0),
+          scopes := [({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s }
+        w.mem.size sb d stride n) := by
+  simpa [idxBody] using eval_idx_body w s sb ms blw sblk n stride d name
+    hne hibs hibm hsb hmem_sb hlive_s hsize_s hdto hms hmem_ms hlive_m hsize_m hstride
+    helems hn hn0 hn63 hnstride hs0 hs63 hof hid
+
 end Diff

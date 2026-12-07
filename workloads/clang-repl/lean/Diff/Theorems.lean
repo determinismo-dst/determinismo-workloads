@@ -399,6 +399,11 @@ theorem gen_refines_cases :
 #print axioms eval_release_one_no_dtor
 #print axioms eval_release_one_dead
 #print axioms eval_dtor_loop_inc
+#print axioms eval_dtor_loop_trace
+#print axioms loopEvents_succ
+#print axioms eval_dtor_loop_cond_false
+#print axioms eval_dtor_loop_cond_true
+#print axioms eval_dtor_loop_cond_truthy
 #print axioms eval_dtor_loop_body
 #print axioms eval_dtor_loop_cond
 #print axioms run_getPayload_succ

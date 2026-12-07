@@ -1798,4 +1798,178 @@ theorem eval_dtor_loop_inc (w : World) (ib : Nat) (iblk : Block) (i : Nat)
   simp
 
 
+
+/-! ## The traced live destructor loop -/
+
+theorem eval_dtor_loop_cond_truthy (w : World) (ib sb : Nat) (iblk blw : Block) (i n : Nat)
+    (hib : ib ≠ 0) (hmem_ib : w.mem[ib]? = some iblk) (hlive_i : iblk.live = true)
+    (hsize_i : 8 ≤ iblk.cells.size) (hidx : iblk.cells.extract 0 8 = intCells 8 (i : Int))
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 32 ≤ blw.cells.size) (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (hi0 : 0 ≤ (i : Int)) (hi63 : (i : Int) < 2^63)
+    (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63) :
+    Eval
+      (do
+        Cpp.truthy (← (do
+          let a ← Cpp.load (Val.ptr ib 0) (Ty.int 8 false)
+          let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false)
+          pure (Cpp.ofBool ((← a.toInt) < (← b.toInt))))))
+      w = (.ok (decide (i < n)), w) := by
+  rw [eval_bind]
+  rw [eval_dtor_loop_cond w ib sb iblk blw i n hib hmem_ib hlive_i hsize_i hidx
+    hsb hmem_sb hlive_s hsize_s helems hi0 hi63 hn0 hn63]
+  exact truthy_ofBool w (decide (i < n))
+
+theorem eval_dtor_loop_cond_true (w : World) (ib sb : Nat) (iblk blw : Block) (i n : Nat)
+    (hib : ib ≠ 0) (hmem_ib : w.mem[ib]? = some iblk) (hlive_i : iblk.live = true)
+    (hsize_i : 8 ≤ iblk.cells.size) (hidx : iblk.cells.extract 0 8 = intCells 8 (i : Int))
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 32 ≤ blw.cells.size) (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (hi0 : 0 ≤ (i : Int)) (hi63 : (i : Int) < 2^63)
+    (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63) (hi : i < n) :
+    Eval
+      (do
+        Cpp.truthy (← (do
+          let a ← Cpp.load (Val.ptr ib 0) (Ty.int 8 false)
+          let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false)
+          pure (Cpp.ofBool ((← a.toInt) < (← b.toInt))))))
+      w = (.ok true, w) := by
+  rw [eval_dtor_loop_cond_truthy w ib sb iblk blw i n hib hmem_ib hlive_i hsize_i hidx
+    hsb hmem_sb hlive_s hsize_s helems hi0 hi63 hn0 hn63]
+  simp [hi]
+
+theorem eval_dtor_loop_cond_false (w : World) (ib sb : Nat) (iblk blw : Block) (i n : Nat)
+    (hib : ib ≠ 0) (hmem_ib : w.mem[ib]? = some iblk) (hlive_i : iblk.live = true)
+    (hsize_i : 8 ≤ iblk.cells.size) (hidx : iblk.cells.extract 0 8 = intCells 8 (i : Int))
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 32 ≤ blw.cells.size) (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (hi0 : 0 ≤ (i : Int)) (hi63 : (i : Int) < 2^63)
+    (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63) (hi : ¬ i < n) :
+    Eval
+      (do
+        Cpp.truthy (← (do
+          let a ← Cpp.load (Val.ptr ib 0) (Ty.int 8 false)
+          let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false)
+          pure (Cpp.ofBool ((← a.toInt) < (← b.toInt))))))
+      w = (.ok false, w) := by
+  rw [eval_dtor_loop_cond_truthy w ib sb iblk blw i n hib hmem_ib hlive_i hsize_i hidx
+    hsb hmem_sb hlive_s hsize_s helems hi0 hi63 hn0 hn63]
+  simp [hi]
+
+def loopEvents (d sb stride : Nat) (i : Nat) : Array Event :=
+  ((List.range i).map (fun j => dtorEvent d sb (32 + j * stride))).toArray
+
+theorem loopEvents_succ (d sb stride i : Nat) :
+    loopEvents d sb stride i ++ #[dtorEvent d sb (32 + i * stride)] = loopEvents d sb stride (i + 1) := by
+  unfold loopEvents
+  rw [List.range_succ]
+  simp [List.map_append]
+
+def loopWorld (base : World) (ib sb : Nat) (d stride : Nat) (i : Nat) : World :=
+  { base with mem := base.mem.set! ib (idxBlock i), events := base.events ++ loopEvents d sb stride i }
+
+theorem eval_dtor_loop_trace
+    (base : World) (sb ib ms : Nat) (blw sblk : Block) (n stride d : Nat) (name : String)
+    (hsb : sb ≠ 0) (hbase_sb : base.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 40 ≤ blw.cells.size)
+    (hdto : blw.cells.extract 8 16 = ptrCells (.fn name))
+    (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (hib : ib ≠ 0) (hibs : ib ≠ sb) (hibm : ib ≠ ms)
+    (hms : ms ≠ 0) (hbase_ms : base.mem[ms]? = some sblk) (hlive_m : sblk.live = true)
+    (hsize_m : 8 ≤ sblk.cells.size) (hstride : sblk.cells.extract 0 8 = intCells 8 (stride : Int))
+    (hidx0 : base.mem[ib]? = some (idxBlock 0))
+    (hn : n < 63) (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63)
+    (hnstride : n * stride < 2^63)
+    (hs0 : 0 ≤ (stride : Int)) (hs63 : (stride : Int) < 2^63)
+    (hof : Fn.ofName name = .ext name) (hid : jitDtors.idxOf? name = some d) :
+    Eval
+      (Cpp.loop 63
+        (do
+          Cpp.truthy (← (do
+            let a ← Cpp.load (Val.ptr ib 0) (Ty.int 8 false)
+            let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false)
+            pure (Cpp.ofBool ((← a.toInt) < (← b.toInt))))))
+        (do
+          let dtor ← Cpp.load (Val.ptr sb 8) .ptr
+          let a ← Gen.run Diff.ext 63 Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload()»
+            [Val.ptr sb 0]
+          let b ←
+            do
+              let a ← Cpp.load (Val.ptr ib 0) (Ty.int 8 false)
+              let b ← Cpp.load (Val.ptr ms 0) (Ty.int 8 false)
+              pure (Val.int (Cpp.wrap 8 false ((← a.toInt) * (← b.toInt))))
+          let _ ← Gen.callPtr (Gen.run Diff.ext 63) dtor [← Cpp.ptrAdd a ((← b.toInt) * 1)]
+          pure ())
+        (do
+          let p2 ← pure (Val.ptr ib 0)
+          Cpp.store p2 (Ty.int 8 false) (Val.int (Cpp.wrap 8 false ((← (← Cpp.load p2 (Ty.int 8 false)).toInt) + 1)))
+          pure ()))
+      (loopWorld base ib sb d stride 0) =
+      (.ok (), loopWorld base ib sb d stride n) := by
+  have hiblt : ib < base.mem.size := (Array.getElem?_eq_some_iff.mp hidx0).1
+  apply eval_loop_trace_fuel (n := n) (w := fun i => loopWorld base ib sb d stride i)
+    (u := fun i => { loopWorld base ib sb d stride i with
+      events := (loopWorld base ib sb d stride i).events ++ #[dtorEvent d sb (32 + i * stride)] })
+  · omega
+  · intro i hi
+    exact eval_dtor_loop_cond_true (loopWorld base ib sb d stride i) ib sb (idxBlock i) blw i n
+      hib (by simp [loopWorld, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hibs, hbase_sb, hiblt])
+      (by rfl : (idxBlock i).live = true) (by simp [idxBlock, idxCells_size]) (by simp [idxBlock, idxCells_extract])
+      hsb (by simp [loopWorld, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hibs, hbase_sb, hiblt])
+      hlive_s (by omega : 32 ≤ blw.cells.size)
+      (by simp [loopWorld, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hibs, hbase_sb, helems, hiblt])
+      (by omega) (by omega) hn0 hn63 hi
+  · intro i hi
+    apply eval_dtor_loop_body (w := loopWorld base ib sb d stride i)
+      (sb := sb) (ib := ib) (ms := ms) (blw := blw) (iblk := idxBlock i) (sblk := sblk)
+      (i := i) (n := n) (stride := stride) (d := d) (name := name)
+    · exact hsb
+    · simp [loopWorld, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hibs, hbase_sb]
+    · exact hlive_s
+    · exact hsize_s
+    · exact hdto
+    · exact hib
+    · simp [loopWorld, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hbase_sb, hiblt]
+    · exact (by rfl : (idxBlock i).live = true)
+    · simp [idxBlock, idxCells_size]
+    · simp [idxBlock, idxCells_extract]
+    · exact hms
+    · simp [loopWorld, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hibm, hbase_ms]
+    · exact hlive_m
+    · exact hsize_m
+    · exact hstride
+    · omega
+    · omega
+    · exact hs0
+    · exact hs63
+    · have : i * stride < 2^63 := by
+        have : i * stride ≤ n * stride := Nat.mul_le_mul_right _ (Nat.le_of_lt hi)
+        omega
+      omega
+    · exact hof
+    · exact hid
+  · intro i hi
+    have h1 : (i : Int) + 1 < 2^63 := by omega
+    rw [eval_dtor_loop_inc (w := { loopWorld base ib sb d stride i with
+        events := (loopWorld base ib sb d stride i).events ++ #[dtorEvent d sb (32 + i * stride)] })
+      (ib := ib) (iblk := idxBlock i) (i := i) hib _ (by rfl : (idxBlock i).live = true)
+      (by simp [idxBlock, idxCells_size]) (by simp [idxBlock, idxCells_extract]) (by omega) (by omega) h1]
+    · simp only [loopWorld]
+      simp only [Except.ok.injEq, Prod.mk.injEq, and_true, true_and]
+      rw [World.mk.injEq]
+      refine ⟨?_, rfl, rfl, rfl, ?_, rfl⟩
+      · simp only [Array.set!_eq_setIfInBounds]
+        rw [Array.setIfInBounds_setIfInBounds]
+        congr 1
+      · rw [Array.append_assoc, loopEvents_succ]
+    · simp [loopWorld, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hbase_sb, hiblt]
+  · exact eval_dtor_loop_cond_false (loopWorld base ib sb d stride n) ib sb (idxBlock n) blw n n
+      hib (by simp [loopWorld, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hibs, hbase_sb, hiblt])
+      (by rfl : (idxBlock n).live = true) (by simp [idxBlock, idxCells_size])
+      (by simp [idxBlock, idxCells_extract])
+      hsb (by simp [loopWorld, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hibs, hbase_sb, hiblt])
+      hlive_s (by omega : 32 ≤ blw.cells.size)
+      (by simp [loopWorld, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hibs, hbase_sb, helems, hiblt])
+      (by omega) (by omega) hn0 hn63 (by omega)
+
 end Diff

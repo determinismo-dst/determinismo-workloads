@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **963 axiom checks** (118 cases, 64 distinct case theorems, 198 general laws).
+Current total: **968 axiom checks** (118 cases, 64 distinct case theorems, 203 general laws).
 
 ## Driver and session
 
@@ -105,6 +105,9 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
 - `dtorEvent`, `truthy_ofBool`, `run_getPayload_succ`, `eval_dtor_loop_cond`,
   `eval_dtor_loop_body`, `eval_dtor_loop_inc` — the generated destructor loop condition, body
   (getPayload, index-times-stride address, JIT dtor event), and increment;
+- `eval_dtor_loop_cond_truthy`, `eval_dtor_loop_cond_true`, `eval_dtor_loop_cond_false`,
+  `loopEvents_succ`, `eval_dtor_loop_trace` — the traced loop: `n` iterations under
+  `eval_loop_trace_fuel`, with the index block and the `dtor` event trace updated at each step;
 - `decode_intCells8`, `wrap8_false_eq`, `eval_load_int8`, `eval_store_int8_base` — the generated
   eight-byte integer load/store at arbitrary offsets;
 - `eval_getPayload_body` — the generated `getPayload()` returning `this + 32`;

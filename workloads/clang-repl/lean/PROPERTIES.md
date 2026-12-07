@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **997 axiom checks** (118 cases, 64 distinct case theorems, 232 general laws).
+Current total: **999 axiom checks** (118 cases, 64 distinct case theorems, 234 general laws).
 
 ## Driver and session
 

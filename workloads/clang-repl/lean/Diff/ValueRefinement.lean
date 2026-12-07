@@ -2919,4 +2919,22 @@ theorem eval_map_pure {α β : Type} (f : α → β) (a : α) (w : World) :
   simp [eval_pure]
 
 
+
+/-- The exact generated `ofBool` map, with the inner literal at `Int`. -/
+theorem eval_map_ofBool_exact (w : World) :
+    Eval ((fun a => Val.int (if a = true then 1 else 0)) <$>
+      pure ((if True then (1 : Int) else 0) != 0)) w =
+    (Except.ok (Val.int 1), w) := by
+  rw [eval_map_pure]
+  simp
+
+/-- The same generated map with the inner literal at `Nat`. -/
+theorem eval_map_ofBool_exact_nat (w : World) :
+    Eval ((fun a => Val.int (if a = true then 1 else 0)) <$>
+      pure ((if True then (1 : Nat) else 0) != 0)) w =
+    (Except.ok (Val.int 1), w) := by
+  rw [eval_map_pure]
+  simp
+
+
 end Diff

@@ -458,33 +458,7 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [79/96] Built JavaGen (365ms)
-✔ [81/96] Built MapGen (395ms)
-✔ [83/96] Built ListGen (449ms)
-⚠ [85/96] Built MainCoreAnalyze (441ms)
-warning: MainCoreAnalyze.lean:77:21: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [88/96] Built VectorGen (545ms)
-✔ [90/96] Built «core-analyze»:exe (113ms)
-⚠ [91/96] Built MainCoreEval (563ms)
-warning: MainCoreEval.lean:93:21: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: MainCoreEval.lean:117:25: Variable name `n` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _n
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [94/96] Built «core-eval»:exe (108ms)
-ℹ [95/96] Built Clj.ClojureProofs (379ms)
+ℹ [59/96] Replayed Clj.ClojureProofs
 info: Clj/ClojureProofs.lean:223:0: 'Clj.newInstanceMethod_msig_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:224:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:225:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -515,6 +489,26 @@ info: Clj/ClojureProofs.lean:249:0: 'Clj.recurExpr_new_loopLocals' depends on ax
 info: Clj/ClojureProofs.lean:250:0: 'Clj.theVarExpr_new_var' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:251:0: 'Clj.defExpr_init_provided' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [61/96] Replayed MainCoreAnalyze
+warning: MainCoreAnalyze.lean:77:21: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [89/96] Replayed MainCoreEval
+warning: MainCoreEval.lean:93:21: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: MainCoreEval.lean:117:25: Variable name `n` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _n
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
 Build completed successfully (96 jobs).
 clj2lean: 7 defs, 10 fns, 10 emitted
 clj2lean: 27 defs, 40 fns, 40 emitted
@@ -978,34 +972,6 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [87/146] Built MainJava (490ms)
-✔ [90/146] Built MainUtil (498ms)
-✔ [93/146] Built MainSymbol (490ms)
-✔ [96/146] Built MainList (497ms)
-✔ [99/146] Built MainMap (488ms)
-✔ [102/146] Built MainVector (510ms)
-✔ [105/146] Built MainVar (489ms)
-✔ [108/146] Built MainWorld (505ms)
-✔ [110/146] Built GenTotal (569ms)
-✔ [113/146] Built «java-model»:exe (131ms)
-✔ [114/146] Built KeywordGen (553ms)
-✔ [118/146] Built «util-model»:exe (136ms)
-✔ [119/146] Built «symbol-model»:exe (134ms)
-✔ [120/146] Built «list-model»:exe (134ms)
-✔ [121/146] Built «map-model»:exe (141ms)
-✔ [122/146] Built «vector-model»:exe (131ms)
-✔ [123/146] Built «var-model»:exe (137ms)
-✔ [124/146] Built «world-model»:exe (124ms)
-✔ [125/146] Built ReaderMacrosGen (631ms)
-✔ [128/146] Built MainTotal (221ms)
-✔ [131/146] Built GenSet (812ms)
-✔ [134/146] Built MainKeyword (211ms)
-✔ [137/146] Built MainReaderMacros (196ms)
-✔ [140/146] Built «total-model»:exe (98ms)
-✔ [141/146] Built «keyword-model»:exe (102ms)
-✔ [142/146] Built «reader-macros-model»:exe (104ms)
-✔ [143/146] Built MainSet (229ms)
-✔ [146/146] Built «set-model»:exe (99ms)
 Build completed successfully (146 jobs).
 ℹ [6/59] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1501,7 +1467,7 @@ info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (59 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmplurwx8d3/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmp837p10_1/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 core-analyze: 736/736 forms analyzed, 0 failed (of 736)
@@ -1514,7 +1480,7 @@ reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
 compiler-analyze: all 104 cases agree
 compiler-state: all 10 checks agree
-bytecode: all 23 classes ran on the JVM
+bytecode: all 24 classes ran on the JVM
 runtime: all 54 cases agree
 map: all 11 cases agree
 rt: all 12 cases agree

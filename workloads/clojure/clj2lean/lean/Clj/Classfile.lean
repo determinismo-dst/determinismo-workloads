@@ -225,7 +225,7 @@ def jumpBytes (opcode : Nat) (target off : Nat) : List UInt8 :=
 
 /-- Assemble one method body, resolving recorded labels and jumps. Classes that can branch
 use class-file version 49 (see `asmClassBytesD`) so no StackMapTable is required. -/
-def asmBodyBytes (objInit valueOf trueField falseField : Nat) (consts : List Nat)
+def asmBodyBytes (objInit valueOf trueField falseField argBase : Nat) (consts : List Nat)
     (desc : String) (calls : List String) : List UInt8 :=
   let (labels, _) := labelOffsets calls 0
   let findLabel (id : Nat) : Nat := (labels.find? (fun p => p.1 == id)).map (fun p => p.2) |>.getD 0
@@ -241,7 +241,7 @@ def asmBodyBytes (objInit valueOf trueField falseField : Nat) (consts : List Nat
         else if c.startsWith "loadArg " then
           match natFromCall c with
           | some n =>
-              let i := n + 1
+              let i := n + argBase
               if i <= 3 then go rest consts (out ++ [UInt8.ofNat (0x2A + i)]) (off + 1)
               else go rest consts (out ++ [0x19, UInt8.ofNat i]) (off + 2)
           | none => go rest consts out off
@@ -282,6 +282,47 @@ def asmBodyBytes (objInit valueOf trueField falseField : Nat) (consts : List Nat
         else go rest consts out off
   go calls consts [] 0
 
+/-- Native static function class: emits `invokeStatic` with the translated body and an
+`invoke` wrapper that calls it.  The body call stream is the one recorded by the instance
+`FnMethod.emit` fallback, but `loadArg n` is rebased to the static argument slots. -/
+def staticWrapperClassBytes (className : String) (consts : List Nat)
+    (bodyCalls : List String) : List UInt8 :=
+  let (cp1, thisC) := CP.class {} className
+  let (cp2, superC) := CP.class cp1 "java/lang/Object"
+  let (cp3, ifaceC) := CP.class cp2 "clojure/lang/IFn"
+  let (cp4, codeName) := cp3.utf8 "Code"
+  let (cp5, initName) := cp4.utf8 "<init>"
+  let (cp6, initDesc) := cp5.utf8 "()V"
+  let (cp7, objInit) := CP.methodref cp6 "java/lang/Object" "<init>" "()V"
+  let (cp8, trueField) := CP.fieldref cp7 "java/lang/Boolean" "TRUE" "Ljava/lang/Boolean;"
+  let (cp9, falseField) := CP.fieldref cp8 "java/lang/Boolean" "FALSE" "Ljava/lang/Boolean;"
+  let (cp10, valueOf) := CP.methodref cp9 "java/lang/Long" "valueOf" "(J)Ljava/lang/Long;"
+  let (cp11, invokeName) := cp10.utf8 "invoke"
+  let (cp12, invokeDesc) := cp11.utf8 "(Ljava/lang/Object;)Ljava/lang/Object;"
+  let (cp13, staticName) := cp12.utf8 "invokeStatic"
+  let (cp14, staticRef) := CP.methodref cp13 className "invokeStatic" "(Ljava/lang/Object;)Ljava/lang/Object;"
+  let rec addLongs (cp) (ns) : CP × List Nat :=
+    match ns with
+    | [] => (cp, [])
+    | n :: rest =>
+        let (cp', i) := CP.addLong cp n
+        let (cp'', is) := addLongs cp' rest
+        (cp'', i :: is)
+  let (cp15, constIdxs) := addLongs cp14 consts
+  let bodyCode := asmBodyBytes objInit valueOf trueField falseField 0 constIdxs
+    "(Ljava/lang/Object;)Ljava/lang/Object;" bodyCalls
+  let wrapperCode := [0x2B, 0xB8] ++ u2 staticRef ++ [0xB0]
+  let ctor : MethodDef :=
+    { access := 0x0001, name := initName, desc := initDesc,
+      code := ([0x2A, 0xB7] ++ u2 objInit ++ [0xB1]), maxStack := 1, maxLocals := 1 }
+  let staticMethod : MethodDef :=
+    { access := 0x0009, name := staticName, desc := invokeDesc,
+      code := bodyCode, maxStack := 3, maxLocals := 4 }
+  let invoke : MethodDef :=
+    { access := 0x0001, name := invokeName, desc := invokeDesc,
+      code := wrapperCode, maxStack := 1, maxLocals := 2 }
+  classFileBytesIVer 49 cp15 codeName 0x0021 thisC superC [ifaceC] [] [ctor, staticMethod, invoke]
+
 /-- Generic class encoder over an ASM recorder stream. Method headers and bodies come from
 recorded `visitMethod` lines; `consts` supplies the long constants in `emitConstant` order. -/
 def asmClassBytesD (className interfaceName : String) (consts : List Nat)
@@ -314,7 +355,7 @@ def asmClassBytesD (className interfaceName : String) (consts : List Nat)
               | none => (descs.find? (fun (n, _) => n == name)).map (fun (_, d) => d) |>.getD "()V"
             let (cp1, ni) := cp.utf8 name
             let (cp2, di) := cp1.utf8 desc
-            let code := asmBodyBytes objInit valueOf trueField falseField constIdxs desc b
+            let code := asmBodyBytes objInit valueOf trueField falseField 1 constIdxs desc b
             let m : MethodDef := { access := access, name := ni, desc := di, code := code,
                                    maxStack := 3, maxLocals := 4 }
             addMethods cp2 rest (ms ++ [m])

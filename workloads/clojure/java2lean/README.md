@@ -139,8 +139,8 @@ compares `eval`/`val` results: 15/15 agree.
 `gen_multi.py --suite compiler-analyze` translates `Compiler.analyze` and `Compiler.analyzeSeq`
 together with `NumberExpr.parse`, `VectorExpr.parse`, `MapExpr.parse`, `SetExpr.parse`,
 `ConstantExpr.Parser` (quote), `BodyExpr.Parser` (do) and `InvokeExpr` (argument evaluation and
-application). The differential reads 25 forms, runs `Compiler.analyze(C.EVAL, form)` and evals
-the result; it agrees 25/25, including empty collections, nested vectors/maps, a double,
+application). The differential runs `Compiler.analyze(C.EVAL, form)` and evals the result on a broad form
+suite; it agrees 104/104 including empty collections, nested vectors/maps, a double,
 `(quote x)`, `(quote (a b))`, `(quote [1 2])`, `(do 1 2)`, `(do)`, `(:a {:a 1})`, `([1 2] 0)`,
 `({:a 1} :a)`, `(#{1 2} 1)`, the local-frame `LocalBinding`/`BindingInit` values, and the
 analyzed classes for `(fn* [] 42)` (`FnExpr`) and `(let* [x 1] 42)` (`InvokeExpr`), and the
@@ -166,7 +166,7 @@ conditional semantic preservation for literal forms, boolean `if` forms, empty a
 let/parameter analysis goes through the state path, and evaluation now runs from the analyzed
 AST with local frames. A first real-bytecode path is `Clj/Bytecode.lean`: it emits a valid
 `clj/lean/Lit.class` whose static `value()` returns nil, a long or a string, and
-`tests/bytecode_diff.py` loads and runs those classes on the JVM (25/25). The runtime model now
+`tests/bytecode_diff.py` loads and runs those classes on the JVM (26/26). The runtime model now
 matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEntry`/
 `PersistentArrayMap`, dynamic-binding push/pop, and exact Clojure `hash`/`hasheq` values;
 `tests/runtime_diff.py` checks 54 core operations against the JVM (54/54), and
@@ -175,7 +175,7 @@ matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEn
 multi-threaded/faulty environment; `Clj/ClojureProofs.lean` now also proves the translated
 `PersistentArrayMap` valAt/containsKey/count methods (9 laws). The class-file
 encoder now emits 64-bit long constants and JVM modified UTF-8, exercised by 23 JVM-loaded
-classes (25/25), including three real `clojure.core` definitions analyzed from source, emitted through `FnMethod.emit`, assembled, and invoked (`identity` → 42, sequenced `do` → 2, `not` → false with native branch/label assembly); plus an identity-function
+classes (26/26), including real `clojure.core` outputs analyzed from source, emitted through `FnMethod.emit`, assembled, and invoked (`identity` → 42, sequenced `do` → 2, `not` → false with native branch/label assembly, plus a native static `invokeStatic`/`invoke` wrapper for `not`); plus an identity-function
 method body invoked with an argument, one assembled from the translated `FnMethod.doEmit`
 recorder, and one with the actual `__meta` field and
 constructor/`meta`/`withMeta`/`<clinit>` methods assembled from `ObjExpr.compile`'s per-method

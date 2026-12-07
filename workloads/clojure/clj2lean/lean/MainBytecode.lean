@@ -165,6 +165,33 @@ def analyzedCoreNotBytes : Option (List UInt8) :=
       | .error _ => none
   | .error _ => none
 
+/-- The same `clojure.core/not`, now wrapped natively: an `ACC_PUBLIC+ACC_STATIC`
+`invokeStatic` method plus an instance `invoke` wrapper that calls it. -/
+def analyzedCoreNotStaticBytes : Option (List UInt8) :=
+  let call := CompilerAnalyzeGen.javaCall 1000000
+  let st0 : CState :=
+    match StateT.run (do
+        let _ ← Clj.ARun.importJavaLang
+        Clj.ARun.bootstrapRT) ({ currentNSName := "clojure.core", labelsOn := true } : CState) with
+    | .ok (_, s) => s
+    | .error _ => { currentNSName := "clojure.core", labelsOn := true }
+  match Clj.readString "(def not (fn* [x] (if x false true)))" with
+  | .ok form =>
+      match ARun.run (do
+          let e ← CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]
+          let fn := jgetD e "init"
+          let fm := (asVec (jgetD fn "methods")).headD Value.nil
+          let cv := Value.jobj "clojure.asm.ClassVisitor" []
+          let _ ← CompilerAnalyzeGen.FnMethod_emit call 1000000 fm [fn, cv]
+          let calls ← Clj.ARun.asmCalls
+          let consts := (asVec (jgetD fn "constants")).filterMap
+            (fun v => match v with | .long n => some n.toNat | _ => none)
+          pure (calls, consts)) st0 with
+      | .ok (calls, consts) =>
+          some (staticWrapperClassBytes "clj/lean/CoreNotStatic" consts calls)
+      | .error _ => none
+  | .error _ => none
+
 def analyzedDeftypeEmittedBytes (src : String) : Option (List UInt8) :=
   let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
@@ -285,3 +312,6 @@ def main : IO Unit := do
   match analyzedCoreNotBytes with
   | some b => IO.println ("core-not " ++ hex b)
   | none => IO.println "core-not ERR"
+  match analyzedCoreNotStaticBytes with
+  | some b => IO.println ("core-not-static " ++ hex b)
+  | none => IO.println "core-not-static ERR"

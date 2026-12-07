@@ -246,4 +246,9 @@ theorem eval_load_bool_scopes (w : World) (s : List (List Cleanup)) (p : Val) :
        | (.error e, w') => (.error e, { w' with scopes := s })) :=
   eval_load_scopes w s p .bool
 
+/-- The loop with zero fuel stops with a fuel signal. -/
+theorem eval_loop_zero (cond : M Bool) (b inc : M Unit) (w : World) :
+    Eval (Cpp.loop 0 cond b inc) w = (.error .fuel, w) := rfl
+
+
 end Diff

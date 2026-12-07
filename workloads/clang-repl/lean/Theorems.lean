@@ -919,6 +919,9 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.eval_load_intCells4_zero
 #print axioms Diff.eval_store_int4_base
 #print axioms Diff.eval_release_gt_one
+#print axioms Diff.eval_load_ptrCells
+#print axioms Diff.eval_free_ptr_zero_live
+#print axioms Diff.eval_release_one_no_dtor
 #print axioms Diff.extract_cons
 #print axioms Diff.eval_memcmp_first_diff
 #print axioms Diff.run_ext_63

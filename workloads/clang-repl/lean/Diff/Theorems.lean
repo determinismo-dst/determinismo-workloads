@@ -394,6 +394,9 @@ theorem gen_refines_cases :
 #print axioms eval_load_intCells4_zero
 #print axioms eval_store_int4_base
 #print axioms eval_release_gt_one
+#print axioms eval_load_ptrCells
+#print axioms eval_free_ptr_zero_live
+#print axioms eval_release_one_no_dtor
 #print axioms extract_cons
 #print axioms eval_memcmp_first_diff
 #print axioms run_ext_63

@@ -209,7 +209,18 @@ def asmClassBytesD (className interfaceName : String) (consts : List Nat)
             addMethods cp2 rest (ms ++ [m])
         | none => addMethods cp rest ms
   let (cp8, methods) := addMethods cp7 bodies []
-  classFileBytesI cp8 codeName 0x0021 thisC superC [ifaceC] [] methods
+  let hasCtor := bodies.any (fun b => b.any (fun c =>
+    c.startsWith "visitMethod" &&
+      (match parseAsmMethodHeader c with
+       | some (_, n, _) => n == "<init>"
+       | none => false)))
+  let (cp9, initName) := cp8.utf8 "<init>"
+  let (cp10, initDesc) := cp9.utf8 "()V"
+  let ctorCode := [0x2A, 0xB7] ++ u2 objInit ++ [0xB1]
+  let ctor : MethodDef := { access := 0x0001, name := initName, desc := initDesc,
+                            code := ctorCode, maxStack := 1, maxLocals := 1 }
+  let methods := if hasCtor then methods else methods ++ [ctor]
+  classFileBytesI cp10 codeName 0x0021 thisC superC [ifaceC] [] methods
 
 def asmClassBytes (className interfaceName : String) (consts : List Nat)
     (calls : List String) : List UInt8 :=

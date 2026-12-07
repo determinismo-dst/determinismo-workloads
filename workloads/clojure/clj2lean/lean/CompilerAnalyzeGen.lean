@@ -21977,6 +21977,11 @@ def javaCallAt (call : Value → String → List Value → ARun Value)
     | "clojure.lang.Namespace", "isInternedMapping" => some (Namespace_isInternedMapping call fuel' recv args)
     | "clojure.lang.Namespace", "intern" => some (Namespace_intern call fuel' recv args)
     | "clojure.lang.Namespace", "checkReplacement" => some (Namespace_checkReplacement call fuel' recv args)
+    | "clojure.lang.Compiler.FnMethod", "doEmitStatic" =>
+        some (do
+          let fn0 ← Clj.ARun.liftRun (Clj.jset (args.getD 0 Value.nil) "canBeDirect" (Value.bool false))
+          let recv0 ← Clj.ARun.liftRun (Clj.jset recv "canBeDirect" (Value.bool false))
+          FnMethod_doEmit call fuel' recv0 (fn0 :: args.drop 1))
     | "clojure.lang.Namespace", "getMapping" =>
         some (match args with | [sym] => Clj.ARun.namespaceGetMappingV recv sym | _ => ARun.err (.arity "Namespace/getMapping" args.length))
     | "clojure.lang.Namespace", "findInternedVar" =>

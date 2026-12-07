@@ -76,7 +76,8 @@ proof modules.
   the translated analyzer's `FnExpr.constants`;
 - 64-bit long constants, JVM modified UTF-8 (NUL and emoji), and a modeled
   `DynamicClassLoader`;
-- 22/22 Lean-produced classes are loaded and invoked on the JVM, including reify-shaped
+- 23/23 Lean-produced classes are loaded and invoked on the JVM, including a real
+  `clojure.core` `identity` definition compiled from its analyzed `FnExpr`, and reify-shaped
   classes implementing `clojure.lang.IFn`, a parameterized reify whose `invoke` loads and
   returns its argument, and a deftype-shaped `clojure.lang.ILookup` class. These class bytes are
   assembled entirely from the translated `NewInstanceExpr.emitStatics`/`emitMethods` call

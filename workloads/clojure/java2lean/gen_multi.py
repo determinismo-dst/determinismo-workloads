@@ -2023,6 +2023,12 @@ class Multi:
                 for n, m in ms:
                     lines.append(f"      | {len(m['params'])} => some ({n} call{self.fuel_call()} recv args)")
                 lines.append("      | _ => none")
+        if self.class_info("clojure.lang.Compiler.FnMethod") is not None:
+            lines.append('  | "clojure.lang.Compiler.FnMethod", "doEmitStatic" =>')
+            lines.append('      some (do')
+            lines.append('        let fn0 ← Clj.ARun.liftRun (Clj.jset (args.getD 0 Value.nil) "canBeDirect" (Value.bool false))')
+            lines.append('        let recv0 ← Clj.ARun.liftRun (Clj.jset recv "canBeDirect" (Value.bool false))')
+            lines.append('        FnMethod_doEmit call fuel\' recv0 (fn0 :: args.drop 1))')
         lines.append('  | "clojure.lang.Namespace", "getMapping" =>')
         lines.append('      some (match args with | [sym] => Clj.ARun.namespaceGetMappingV recv sym | _ => ARun.err (.arity "Namespace/getMapping" args.length))')
         lines.append('  | "clojure.lang.Namespace", "findInternedVar" =>')

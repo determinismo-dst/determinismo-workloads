@@ -13,7 +13,7 @@ EXPECTED = {"nil": "nil", "long": "42", "str": '"hi"', "emoji": '"😀"',
             "analyzed-nil": "nil", "analyzed-long": "42",
             "analyzed-string": '"hi"', "analyzed-emoji": '"😀"',
             "analyzed-big-long": "4294967296", "fn-identity": "42",
-            "fnmethod-class": "nil", "objexpr-class": "nil", "objexpr-methods": "nil", "objexpr-recorded": "nil", "const-fn": "42", "analyzed-const-fn": "42", "reify-class": "42", "reify-emit-class": "42", "deftype-emit-class": "nil", "reify-arg-class": "42"}
+            "fnmethod-class": "nil", "objexpr-class": "nil", "objexpr-methods": "nil", "objexpr-recorded": "nil", "const-fn": "42", "analyzed-const-fn": "42", "reify-class": "42", "reify-emit-class": "42", "deftype-emit-class": "nil", "reify-arg-class": "42", "core-identity": "42"}
 
 
 def run(cmd, cwd):

@@ -19,6 +19,39 @@ def jgetD (o : Value) (name : String) (default : Value := .nil) : Value :=
   | .jobj _ fs => (fs.find? (fun (n, _) => n == name)).map (fun (_, v) => v) |>.getD default
   | _ => default
 
+/-- Look up a keyword key in a metadata map. -/
+def mapGetKey (m : Value) (k : Value) : Value :=
+  match m with
+  | .mapv xs => (xs.find? (fun (kk, _) => identicalV kk k)).map (fun (_, v) => v) |>.getD .nil
+  | .jobj _ fs =>
+      let name := match k with | .kw s => s | .sym s => s | _ => ""
+      (fs.find? (fun (n, _) => n == name || n == "_" ++ name)).map (fun (_, v) => v) |>.getD .nil
+  | _ => .nil
+
+/-- A type key usable against `extend`'s first argument. -/
+def typeKeyOf : Value → Value
+  | .str _ => .sym "java.lang.String"
+  | .long _ => .sym "java.lang.Long"
+  | .double _ => .sym "java.lang.Double"
+  | .bool _ => .sym "java.lang.Boolean"
+  | .kw _ => .sym "clojure.lang.Keyword"
+  | .sym _ => .sym "clojure.lang.Symbol"
+  | .vec _ => .sym "clojure.lang.PersistentVector"
+  | .lst _ => .sym "clojure.lang.PersistentList"
+  | .setv _ => .sym "clojure.lang.PersistentHashSet"
+  | .mapv _ => .sym "clojure.lang.PersistentArrayMap"
+  | .jobj c _ => .sym c
+  | .closure _ _ => .sym "clojure.lang.AFunction"
+  | .nil => .sym "nil"
+  | .jarray _ => .sym "java.lang.Object"
+
+def sameTypeKey (a b : Value) : Bool :=
+  match a, b with
+  | .sym s, .sym t => s == t
+  | .jobj "java.lang.Class" _, .sym t => valueString (jgetD a "name") == t
+  | .sym s, .jobj "java.lang.Class" _ => s == valueString (jgetD b "name")
+  | _, _ => identicalV a b
+
 def asVec (v : Value) : List Value :=
   match v with
   | .vec xs => xs
@@ -680,17 +713,38 @@ mutual
   partial def xEvalTopApply (f : Value) (args : List Value) : ARun Value := do
     match f with
     | .jobj "clojure.lang.Var" _ =>
-        let exp0 := jgetD f "expansion"
-        let exp := if identicalV exp0 .nil then jgetD f "root" else exp0
-        if identicalV exp .nil then
-          .error (Err.external "apply on Var without expansion or root")
-        else match exp with
-          | .jobj "clj.lean.FnExprClosure" _ => xEvalTopApply exp args
-          | .jobj "clojure.lang.Compiler.FnExpr" _ => do
-              let c ← xEvalTopEnv exp []
-              xEvalTopApply c args
-          | .jobj "clj.lean.HostBoundaryFn" _ => xEvalTopApply exp args
-          | _ => pure exp
+        let rootEval : ARun Value := do
+          let exp0 := jgetD f "expansion"
+          let exp := if identicalV exp0 .nil then jgetD f "root" else exp0
+          if identicalV exp .nil then
+            .error (Err.external "apply on Var without expansion or root")
+          else match exp with
+            | .jobj "clj.lean.FnExprClosure" _ => xEvalTopApply exp args
+            | .jobj "clojure.lang.Compiler.FnExpr" _ => do
+                let c ← xEvalTopEnv exp []
+                xEvalTopApply c args
+            | .jobj "clj.lean.HostBoundaryFn" _ => xEvalTopApply exp args
+            | _ => pure exp
+        let proto := mapGetKey (jgetD f "_meta") (.kw "protocol")
+        if !identicalV proto .nil && !args.isEmpty then
+          let x := args.headD .nil
+          let methodName := valueString (symbolField (jgetD f "sym") "name")
+          let st ← get
+          let impl := st.protocolImpls.find? (fun (a, p, _) =>
+            sameTypeKey a (typeKeyOf x) &&
+              (identicalV p proto || valueString p == valueString proto))
+          match impl with
+          | some (_, _, mmap) =>
+              let f? : Option Value := match mmap with
+                | .mapv xs =>
+                    (xs.find? (fun (k, _) =>
+                      identicalV k (.kw methodName) || identicalV k (.sym methodName))).map (fun (_, v) => v)
+                | _ => none
+              match f? with
+              | some impl => xEvalTopApply impl args
+              | none => rootEval
+          | none => rootEval
+        else rootEval
     | .jobj "clj.lean.HostBoundaryFn" fs =>
         let name := valueString (jgetD f "name")
         if name == "extend" then

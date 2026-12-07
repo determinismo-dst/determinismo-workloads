@@ -2912,4 +2912,11 @@ theorem eval_dtor_branch_true (w : World) (sb : Nat) (blw : Block) (name : Strin
   rw [hisalive]
   simp [Cpp.truthy, Cpp.ofBool, eval_bind, eval_pure]
 
+
+/-- `f <$> pure a` runs as `pure (f a)`; used for the generated `ofBool` maps. -/
+theorem eval_map_pure {α β : Type} (f : α → β) (a : α) (w : World) :
+    Eval (f <$> (pure a : M α)) w = (.ok (f a), w) := by
+  simp [eval_pure]
+
+
 end Diff

@@ -1018,6 +1018,7 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.eval_free_ptr_zero_scopes
 #print axioms Diff.eval_body_ok
 #print axioms Diff.eval_seq_pure
+#print axioms Diff.eval_map_pure
 #print axioms Diff.eval_scope_ok
 #print axioms Diff.simFull_release_fault_of_freed
 #print axioms Diff.sim_start_zero

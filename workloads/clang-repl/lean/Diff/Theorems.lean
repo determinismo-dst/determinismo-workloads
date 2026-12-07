@@ -369,6 +369,7 @@ theorem gen_refines_cases :
 #print axioms value_diff_builtin_clear
 #print axioms value_diff_release_one_no_dtor
 #print axioms value_diff_release_one_dtor
+#print axioms value_diff_release_three_dtor
 
 #print axioms sim_start_zero
 #print axioms sim_start_one

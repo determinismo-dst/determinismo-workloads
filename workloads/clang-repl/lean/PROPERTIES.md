@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **920 axiom checks** (118 cases, 64 distinct case theorems, 155 general laws).
+Current total: **921 axiom checks** (118 cases, 64 distinct case theorems, 156 general laws).
 
 ## Driver and session
 
@@ -112,8 +112,9 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
 - `value_diff_out_of_range_construct` — the raw `Op` model is **not** refined for every value:
   out-of-range `construct` is a hand no-op but a generated fault, so the general transfer needs
   a well-formedness condition;
-- `value_diff_release_one_no_dtor`, `value_diff_release_one_dtor` — the generated/hand
-  agreement for the `RefCnt = 1` last-release path, without and with a destructor event;
+- `value_diff_release_one_no_dtor`, `value_diff_release_one_dtor`,
+  `value_diff_release_three_dtor` — the generated/hand agreement for the `RefCnt = 1`
+  last-release path, without a destructor and with one or three destructor events;
 - kernel-checked canonical agreement: `value_diff_nil`, `value_diff_create_destroy`,
   `value_diff_copy_destroy`, `value_diff_small_array`, `value_diff_self_copy_assign`,
   `value_diff_move_destroy`, `value_diff_clear`, `value_diff_copy_assign`,

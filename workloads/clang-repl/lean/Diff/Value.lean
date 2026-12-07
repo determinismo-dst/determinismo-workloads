@@ -283,6 +283,11 @@ theorem value_diff_move_assign :
       .moveAssign 0 1, .destroy 0, .destroy 1] = none := by
   decide +kernel
 
+theorem value_diff_release_three_dtor :
+    diff 2 [.create 0 true (some 8) 24 3,
+      .construct 0 [(0, 1), (8, 2), (16, 3)], .destroy 0] = none := by
+  decide +kernel
+
 theorem value_diff_release_one_dtor :
     diff 2 [.create 0 true (some 7) 8 1, .construct 0 [(0, 1)], .destroy 0] = none := by
   decide +kernel

@@ -34,6 +34,10 @@ def CP.class (cp : CP) (name : String) : CP × Nat :=
   let (cp, ni) := cp.utf8 name
   cp.add (.cls ni)
 
+def CP.string (cp : CP) (s : String) : CP × Nat :=
+  let (cp, si) := cp.utf8 s
+  cp.add (.string si)
+
 def CP.nameAndType (cp : CP) (name desc : String) : CP × Nat :=
   let (cp, ni) := cp.utf8 name
   let (cp, di) := cp.utf8 desc
@@ -409,6 +413,67 @@ def numbersExprClassBytes (className : String) (argCount : Nat) (body : Value) :
         { access := 0x0001, name := invokeName, desc := invokeDesc,
           code := wrapperCode, maxStack := argCount + 1, maxLocals := argCount + 1 }
       some (classFileBytesIVer 49 cp19 codeName 0x0021 thisC superC [ifaceC] [] [ctor, staticMethod, invoke])
+
+/-- Zero-argument host-method class for `Integer.parseInt("42")`. Static host call, integer
+result boxing, and no Numbers dependency. -/
+def hostParseIntClassBytes (className : String) : List UInt8 :=
+  let (cp1, thisC) := CP.class {} className
+  let (cp2, superC) := CP.class cp1 "java/lang/Object"
+  let (cp3, ifaceC) := CP.class cp2 "clojure/lang/IFn"
+  let (cp4, codeName) := cp3.utf8 "Code"
+  let (cp5, initName) := cp4.utf8 "<init>"
+  let (cp6, initDesc) := cp5.utf8 "()V"
+  let (cp7, objInit) := CP.methodref cp6 "java/lang/Object" "<init>" "()V"
+  let (cp8, invokeName) := cp7.utf8 "invoke"
+  let (cp9, invokeDesc) := cp8.utf8 "()Ljava/lang/Object;"
+  let (cp10, staticName) := cp9.utf8 "invokeStatic"
+  let (cp11, strIdx) := CP.string cp10 "42"
+  let (cp12, intC) := CP.class cp11 "java/lang/Integer"
+  let (cp13, parseInt) := CP.methodref cp12 "java/lang/Integer" "parseInt" "(Ljava/lang/String;)I"
+  let (cp14, valueOf) := CP.methodref cp13 "java/lang/Integer" "valueOf" "(I)Ljava/lang/Integer;"
+  let (cp15, staticRef) := CP.methodref cp14 className "invokeStatic" "()Ljava/lang/Object;"
+  let ldc := if strIdx <= 255 then [0x12, UInt8.ofNat strIdx] else [0x13] ++ u2 strIdx
+  let ctor : MethodDef :=
+    { access := 0x0001, name := initName, desc := initDesc,
+      code := ([0x2A, 0xB7] ++ u2 objInit ++ [0xB1]), maxStack := 1, maxLocals := 1 }
+  let staticMethod : MethodDef :=
+    { access := 0x0009, name := staticName, desc := invokeDesc,
+      code := (ldc ++ [0xB8] ++ u2 parseInt ++ [0xB8] ++ u2 valueOf ++ [0xB0]), maxStack := 1, maxLocals := 0 }
+  let invoke : MethodDef :=
+    { access := 0x0001, name := invokeName, desc := invokeDesc,
+      code := ([0xB8] ++ u2 staticRef ++ [0xB0]), maxStack := 1, maxLocals := 1 }
+  classFileBytesIVer 49 cp15 codeName 0x0021 thisC superC [ifaceC] [] [ctor, staticMethod, invoke]
+
+/-- Zero-argument host-method class for `(. "hello" (length))`. Instance host call and
+integer boxing. -/
+def hostStringLengthClassBytes (className : String) (s : String) : List UInt8 :=
+  let (cp1, thisC) := CP.class {} className
+  let (cp2, superC) := CP.class cp1 "java/lang/Object"
+  let (cp3, ifaceC) := CP.class cp2 "clojure/lang/IFn"
+  let (cp4, codeName) := cp3.utf8 "Code"
+  let (cp5, initName) := cp4.utf8 "<init>"
+  let (cp6, initDesc) := cp5.utf8 "()V"
+  let (cp7, objInit) := CP.methodref cp6 "java/lang/Object" "<init>" "()V"
+  let (cp8, invokeName) := cp7.utf8 "invoke"
+  let (cp9, invokeDesc) := cp8.utf8 "()Ljava/lang/Object;"
+  let (cp10, staticName) := cp9.utf8 "invokeStatic"
+  let (cp11, strIdx) := CP.string cp10 s
+  let (cp12, strC) := CP.class cp11 "java/lang/String"
+  let (cp13, lengthRef) := CP.methodref cp12 "java/lang/String" "length" "()I"
+  let (cp14, intC) := CP.class cp13 "java/lang/Integer"
+  let (cp15, valueOf) := CP.methodref cp14 "java/lang/Integer" "valueOf" "(I)Ljava/lang/Integer;"
+  let (cp16, staticRef) := CP.methodref cp15 className "invokeStatic" "()Ljava/lang/Object;"
+  let ldc := if strIdx <= 255 then [0x12, UInt8.ofNat strIdx] else [0x13] ++ u2 strIdx
+  let ctor : MethodDef :=
+    { access := 0x0001, name := initName, desc := initDesc,
+      code := ([0x2A, 0xB7] ++ u2 objInit ++ [0xB1]), maxStack := 1, maxLocals := 1 }
+  let staticMethod : MethodDef :=
+    { access := 0x0009, name := staticName, desc := invokeDesc,
+      code := (ldc ++ [0xB6] ++ u2 lengthRef ++ [0xB8] ++ u2 valueOf ++ [0xB0]), maxStack := 1, maxLocals := 0 }
+  let invoke : MethodDef :=
+    { access := 0x0001, name := invokeName, desc := invokeDesc,
+      code := ([0xB8] ++ u2 staticRef ++ [0xB0]), maxStack := 1, maxLocals := 1 }
+  classFileBytesIVer 49 cp16 codeName 0x0021 thisC superC [ifaceC] [] [ctor, staticMethod, invoke]
 
 /-- Parse a `visitMethod <access> <name(desc)ret>` recorder header. -/
 def parseAsmMethodHeader (c : String) : Option (Nat × String × Option String) :=

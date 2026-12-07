@@ -302,4 +302,29 @@ theorem eval_loop_trace (n : Nat) (cond : M Bool) (body inc : M Unit)
       (fun i hi => by simpa [Nat.add_assoc] using hinc (i + 1) (by omega))
       (by simpa using hfinal)
 
+/-- The traced loop run at an arbitrary fuel budget. -/
+theorem eval_loop_trace_fuel (fuel n : Nat) (cond : M Bool) (body inc : M Unit)
+    (w u : Nat → World) (hn : n < fuel)
+    (hcond : ∀ i, i < n → Eval cond (w i) = (.ok true, w i))
+    (hbody : ∀ i, i < n → Eval body (w i) = (.ok (), u i))
+    (hinc : ∀ i, i < n → Eval inc (u i) = (.ok (), w (i + 1)))
+    (hfinal : Eval cond (w n) = (.ok false, w n)) :
+    Eval (Cpp.loop fuel cond body inc) (w 0) = (.ok (), w n) := by
+  induction fuel generalizing n w u with
+  | zero => omega
+  | succ f ih =>
+    cases n with
+    | zero => simpa using eval_loop_cond_false f cond body inc (w 0) hfinal
+    | succ m =>
+      have hm : m < f := by omega
+      have h0c := hcond 0 (by omega)
+      have h0b := hbody 0 (by omega)
+      have h0i := hinc 0 (by omega)
+      rw [eval_loop_step_true (fuel := f) cond body inc (w 0) (u 0) (w 1) h0c h0b h0i]
+      exact ih (n := m) (w := fun i => w (i + 1)) (u := fun i => u (i + 1)) hm
+        (fun i hi => hcond (i + 1) (by omega))
+        (fun i hi => hbody (i + 1) (by omega))
+        (fun i hi => by simpa [Nat.add_assoc] using hinc (i + 1) (by omega))
+        (by simpa using hfinal)
+
 end Diff

@@ -356,6 +356,26 @@ def analyzedCoreNumbers2Bytes (className op : String) (resultBool : Bool)
       | .error _ => none
   | .error _ => none
 
+/-- Nested arithmetic derived from the analyzed AST: `(x + 1) + 2`, with descriptors,
+constants, local slots, and boxing all derived by `numbersExprClassBytes`. -/
+def analyzedCoreNestedNumbersBytes : Option (List UInt8) :=
+  let call := CompilerAnalyzeGen.javaCall 1000000
+  let st0 : CState :=
+    match StateT.run (do
+        let _ ← Clj.ARun.importJavaLang
+        Clj.ARun.bootstrapRT) ({ currentNSName := "clojure.core", labelsOn := true } : CState) with
+    | .ok (_, s) => s
+    | .error _ => { currentNSName := "clojure.core", labelsOn := true }
+  match Clj.readString "(def addadd (fn* [x] (. clojure.lang.Numbers (add (. clojure.lang.Numbers (add x 1)) 2))))" with
+  | .ok form =>
+      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]) st0 with
+      | .ok e =>
+          let fn := jgetD e "init"
+          let fm := (asVec (jgetD fn "methods")).headD Value.nil
+          numbersExprClassBytes "clj/lean/CoreAddAdd" 1 (jgetD fm "body")
+      | .error _ => none
+  | .error _ => none
+
 def analyzedDeftypeEmittedBytes (src : String) : Option (List UInt8) :=
   let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
@@ -518,3 +538,6 @@ def main : IO Unit := do
       "(def ltxy (fn* [x y] (. clojure.lang.Numbers (lt x y))))" with
   | some b => IO.println ("core-ltxy " ++ hex b)
   | none => IO.println "core-ltxy ERR"
+  match analyzedCoreNestedNumbersBytes with
+  | some b => IO.println ("core-addadd " ++ hex b)
+  | none => IO.println "core-addadd ERR"

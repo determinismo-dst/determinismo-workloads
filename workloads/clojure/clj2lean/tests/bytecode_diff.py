@@ -13,7 +13,7 @@ EXPECTED = {"nil": "nil", "long": "42", "str": '"hi"', "emoji": '"😀"',
             "analyzed-nil": "nil", "analyzed-long": "42",
             "analyzed-string": '"hi"', "analyzed-emoji": '"😀"',
             "analyzed-big-long": "4294967296", "fn-identity": "42",
-            "fnmethod-class": "nil", "objexpr-class": "nil", "objexpr-methods": "nil", "objexpr-recorded": "nil", "const-fn": "42", "analyzed-const-fn": "42", "reify-class": "42", "reify-emit-class": "42", "deftype-emit-class": "nil", "reify-arg-class": "42", "core-identity": "42", "core-do": "2", "core-not": "false", "core-not-static": "false", "core-let": "2", "core-loop": "0", "core-loopstep": "false", "core-letif": "false", "core-add1": "43", "core-add2": "44", "core-sub2": "40", "core-lt2": "false", "core-addxy": "50", "core-subxy": "34", "core-ltxy": "false"}
+            "fnmethod-class": "nil", "objexpr-class": "nil", "objexpr-methods": "nil", "objexpr-recorded": "nil", "const-fn": "42", "analyzed-const-fn": "42", "reify-class": "42", "reify-emit-class": "42", "deftype-emit-class": "nil", "reify-arg-class": "42", "core-identity": "42", "core-do": "2", "core-not": "false", "core-not-static": "false", "core-let": "2", "core-loop": "0", "core-loopstep": "false", "core-letif": "false", "core-add1": "43", "core-add2": "44", "core-sub2": "40", "core-lt2": "false", "core-addxy": "50", "core-subxy": "34", "core-ltxy": "false", "core-addadd": "45"}
 
 
 def run(cmd, cwd):

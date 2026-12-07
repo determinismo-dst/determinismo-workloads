@@ -341,6 +341,18 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _boolC
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/Classfile.lean:390:13: Variable name `longC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _longC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/Classfile.lean:392:13: Variable name `boolC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _boolC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
 ℹ [28/96] Replayed Clj.BytecodeProofs
 info: Clj/BytecodeProofs.lean:104:0: 'Clj.typeDescriptor_void' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/BytecodeProofs.lean:105:0: 'Clj.typeDescriptor_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -476,19 +488,19 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [79/96] Built JavaGen (274ms)
-✔ [81/96] Built ListGen (360ms)
-✔ [83/96] Built MapGen (308ms)
-⚠ [85/96] Built MainCoreAnalyze (352ms)
+✔ [79/96] Built JavaGen (280ms)
+✔ [81/96] Built MapGen (311ms)
+✔ [83/96] Built ListGen (362ms)
+⚠ [85/96] Built MainCoreAnalyze (357ms)
 warning: MainCoreAnalyze.lean:77:21: Variable name `n` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _n
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [88/96] Built VectorGen (459ms)
-✔ [90/96] Built «core-analyze»:exe (104ms)
-⚠ [91/96] Built MainCoreEval (475ms)
+✔ [88/96] Built VectorGen (463ms)
+✔ [90/96] Built «core-analyze»:exe (105ms)
+⚠ [91/96] Built MainCoreEval (479ms)
 warning: MainCoreEval.lean:93:21: Variable name `n` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -502,7 +514,7 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
 ✔ [94/96] Built «core-eval»:exe (102ms)
-ℹ [95/96] Built Clj.ClojureProofs (369ms)
+ℹ [95/96] Built Clj.ClojureProofs (368ms)
 info: Clj/ClojureProofs.lean:223:0: 'Clj.newInstanceMethod_msig_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:224:0: 'Clj.mapEntry_key_create' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/ClojureProofs.lean:225:0: 'Clj.mapEntry_val_create' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -879,6 +891,18 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _boolC
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/Classfile.lean:390:13: Variable name `longC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _longC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/Classfile.lean:392:13: Variable name `boolC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _boolC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
 ℹ [28/146] Replayed Clj.BytecodeProofs
 info: Clj/BytecodeProofs.lean:104:0: 'Clj.typeDescriptor_void' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/BytecodeProofs.lean:105:0: 'Clj.typeDescriptor_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1014,34 +1038,34 @@ info: Clj/DynamicClassLoader.lean:68:0: 'Clj.defineClass_find' depends on axioms
 info: Clj/DynamicClassLoader.lean:69:0: 'Clj.defineClass_other' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:70:0: 'Clj.defineClass_duplicate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/DynamicClassLoader.lean:71:0: 'Clj.defineClass_length' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [87/146] Built MainJava (500ms)
-✔ [90/146] Built MainUtil (504ms)
-✔ [93/146] Built MainSymbol (506ms)
-✔ [96/146] Built MainList (501ms)
-✔ [99/146] Built MainMap (503ms)
-✔ [102/146] Built MainVector (518ms)
-✔ [105/146] Built MainVar (500ms)
-✔ [108/146] Built MainWorld (515ms)
-✔ [111/146] Built GenTotal (575ms)
-✔ [114/146] Built «util-model»:exe (120ms)
-✔ [115/146] Built KeywordGen (568ms)
-✔ [118/146] Built «java-model»:exe (137ms)
-✔ [119/146] Built «symbol-model»:exe (134ms)
-✔ [120/146] Built «list-model»:exe (128ms)
-✔ [121/146] Built «map-model»:exe (124ms)
-✔ [122/146] Built «vector-model»:exe (118ms)
-✔ [123/146] Built «var-model»:exe (130ms)
-✔ [124/146] Built «world-model»:exe (123ms)
-✔ [125/146] Built ReaderMacrosGen (642ms)
-✔ [128/146] Built MainTotal (207ms)
-✔ [131/146] Built GenSet (805ms)
-✔ [134/146] Built MainKeyword (205ms)
-✔ [137/146] Built «total-model»:exe (97ms)
+✔ [87/146] Built MainJava (492ms)
+✔ [90/146] Built MainUtil (499ms)
+✔ [93/146] Built MainSymbol (503ms)
+✔ [96/146] Built MainList (497ms)
+✔ [99/146] Built MainMap (497ms)
+✔ [102/146] Built MainVector (510ms)
+✔ [105/146] Built MainVar (501ms)
+✔ [108/146] Built GenTotal (568ms)
+✔ [111/146] Built «java-model»:exe (118ms)
+✔ [112/146] Built KeywordGen (562ms)
+✔ [115/146] Built MainWorld (511ms)
+✔ [118/146] Built «util-model»:exe (130ms)
+✔ [119/146] Built «symbol-model»:exe (123ms)
+✔ [120/146] Built «list-model»:exe (125ms)
+✔ [121/146] Built «map-model»:exe (128ms)
+✔ [122/146] Built «vector-model»:exe (123ms)
+✔ [123/146] Built «var-model»:exe (120ms)
+✔ [124/146] Built «world-model»:exe (119ms)
+✔ [125/146] Built ReaderMacrosGen (620ms)
+✔ [128/146] Built MainTotal (214ms)
+✔ [131/146] Built GenSet (804ms)
+✔ [134/146] Built MainKeyword (209ms)
+✔ [137/146] Built «total-model»:exe (99ms)
 ✔ [138/146] Built «keyword-model»:exe (103ms)
 ✔ [139/146] Built MainReaderMacros (197ms)
-✔ [142/146] Built MainSet (221ms)
-✔ [145/146] Built «reader-macros-model»:exe (100ms)
-✔ [146/146] Built «set-model»:exe (98ms)
+✔ [142/146] Built «reader-macros-model»:exe (100ms)
+✔ [143/146] Built MainSet (227ms)
+✔ [146/146] Built «set-model»:exe (99ms)
 Build completed successfully (146 jobs).
 ℹ [6/59] Replayed Clj.Proofs
 info: Clj/Proofs.lean:46:0: 'Clj.checked_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1386,6 +1410,18 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _boolC
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/Classfile.lean:390:13: Variable name `longC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _longC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Clj/Classfile.lean:392:13: Variable name `boolC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _boolC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
 ℹ [28/59] Replayed Clj.BytecodeProofs
 info: Clj/BytecodeProofs.lean:104:0: 'Clj.typeDescriptor_void' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Clj/BytecodeProofs.lean:105:0: 'Clj.typeDescriptor_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1555,7 +1591,7 @@ info: Clj/ClojureProofs.lean:252:0: 'Clj.defExpr_init_absent' depends on axioms:
 Build completed successfully (59 jobs).
 all 9 cases agree
 all 28 cases agree
-core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmp4qmd0v_r/core_expanded.edn
+core-expand: 736 forms -> /var/folders/7r/pcj98w556f324q4ts3k9k7wc0000gn/T/tmp81rd8qf1/core_expanded.edn
 core-expand: all 736 forms agree
 core-reader: read 736 forms
 core-analyze: 736/736 forms analyzed, 0 failed (of 736)
@@ -1568,7 +1604,7 @@ reader-state: all 10 cases agree
 compiler-analyzer: all 15 cases agree
 compiler-analyze: all 104 cases agree
 compiler-state: all 11 checks agree
-bytecode: all 37 classes ran on the JVM
+bytecode: all 38 classes ran on the JVM
 protocol: extend + protocol call agree (42)
 runtime: all 54 cases agree
 map: all 11 cases agree

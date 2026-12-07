@@ -256,6 +256,160 @@ def numbersBinary2ClassBytes (className op : String) (resultBool : Bool) : List 
       code := ([0x2B, 0x2C, 0xB8] ++ u2 staticRef ++ [0xB0]), maxStack := 2, maxLocals := 3 }
   classFileBytesIVer 49 cp14 codeName 0x0021 thisC superC [ifaceC] [] [ctor, staticMethod, invoke]
 
+def hfieldD (e : Value) (n : String) : Value := (jget? e n).getD .nil
+
+def hmemberName (e : Value) : String :=
+  match hfieldD e "member" with
+  | .sym s => s
+  | .jobj "clojure.lang.Symbol" _ => valueString (hfieldD (hfieldD e "member") "name")
+  | _ => ""
+
+def hargs (e : Value) : List Value :=
+  match hfieldD e "args" with
+  | .vec xs => xs
+  | .lst xs => xs
+  | _ => []
+
+partial def numbersOpsOf : Value → List (String × Nat)
+  | e@(.jobj "clj.lean.HostMethod" _) =>
+      let op := hmemberName e
+      let as := hargs e
+      (op, as.length) :: as.flatMap numbersOpsOf
+  | e@(.jobj "clojure.lang.Compiler.BodyExpr" _) =>
+      match hfieldD e "exprs" with
+      | .vec xs => xs.flatMap numbersOpsOf
+      | _ => []
+  | _ => []
+
+partial def numbersLongsOf : Value → List Nat
+  | e@(.jobj "clojure.lang.Compiler.NumberExpr" _) =>
+      match hfieldD e "n" with
+      | .long n => [n.toNat]
+      | _ => []
+  | e@(.jobj "clj.lean.HostMethod" _) => (hargs e).flatMap numbersLongsOf
+  | e@(.jobj "clojure.lang.Compiler.BodyExpr" _) =>
+      match hfieldD e "exprs" with
+      | .vec xs => xs.flatMap numbersLongsOf
+      | _ => []
+  | _ => []
+
+def numbersMethodDesc (op : String) (ar : Nat) : Option (String × Bool) :=
+  match op, ar with
+  | "inc", 1 => some ("(Ljava/lang/Object;)Ljava/lang/Number;", false)
+  | "minus", 1 => some ("(Ljava/lang/Object;)Ljava/lang/Number;", false)
+  | "add", 2 => some ("(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Number;", false)
+  | "minus", 2 => some ("(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Number;", false)
+  | "lt", 2 => some ("(Ljava/lang/Object;Ljava/lang/Object;)Z", true)
+  | _, _ => none
+
+def addNumberRefs (cp : CP) (ops : List (String × Nat)) :
+    CP × List (String × Nat × Nat) :=
+  match ops with
+  | [] => (cp, [])
+  | (op, ar) :: rest =>
+      let desc := (numbersMethodDesc op ar).map (fun p => p.1) |>.getD "()V"
+      let (cp', idx) := CP.methodref cp "clojure/lang/Numbers" op desc
+      let (cp'', rest') := addNumberRefs cp' rest
+      (cp'', (op, ar, idx) :: rest')
+
+def addLongRefs (cp : CP) (ns : List Nat) : CP × List (Nat × Nat) :=
+  match ns with
+  | [] => (cp, [])
+  | n :: rest =>
+      let (cp', idx) := CP.addLong cp n
+      let (cp'', rest') := addLongRefs cp' rest
+      (cp'', (n, idx) :: rest')
+
+def objectArgsDesc (n : Nat) : String :=
+  "(" ++ String.join (List.replicate n "Ljava/lang/Object;") ++ ")Ljava/lang/Object;"
+
+partial def numbersCode (base : Nat) (refs : List (String × Nat × Nat))
+    (longs : List (Nat × Nat)) (trueField falseField valueOf boolValueOf : Nat)
+    (e : Value) : Option (List UInt8) :=
+  match e with
+  | e@(.jobj "clojure.lang.Compiler.LocalBindingExpr" _) =>
+      let b := hfieldD e "b"
+      match hfieldD b "idx" with
+      | .long n =>
+          let slot := n.toNat - base
+          if n.toNat < base then none
+          else if slot <= 3 then some [UInt8.ofNat (0x2A + slot)]
+          else some [0x19, UInt8.ofNat slot]
+      | _ => none
+  | e@(.jobj "clojure.lang.Compiler.NumberExpr" _) =>
+      match hfieldD e "n" with
+      | .long n =>
+          match longs.find? (fun p => p.1 == n.toNat) with
+          | some (_, idx) => some ([0x14] ++ u2 idx ++ [0xB8] ++ u2 valueOf)
+          | none => none
+      | _ => none
+  | e@(.jobj "clojure.lang.Compiler.BooleanExpr" _) =>
+      match hfieldD e "val" with
+      | .bool b => some ([0xB2] ++ u2 (if b then trueField else falseField))
+      | _ => none
+  | e@(.jobj "clj.lean.HostMethod" _) =>
+      let op := hmemberName e
+      let as := hargs e
+      match numbersMethodDesc op as.length with
+      | some (_, resultBool) =>
+          match as.mapM (numbersCode base refs longs trueField falseField valueOf boolValueOf) with
+          | some codes =>
+              match refs.find? (fun p => p.1 == op && p.2.1 == as.length) with
+              | some (_, _, idx) =>
+                  let box := if resultBool then [0xB8] ++ u2 boolValueOf else []
+                  some (codes.flatten ++ [0xB8] ++ u2 idx ++ box)
+              | none => none
+          | none => none
+      | none => none
+  | e@(.jobj "clojure.lang.Compiler.BodyExpr" _) =>
+      match hfieldD e "exprs" with
+      | .vec xs =>
+          match xs.reverse with
+          | [] => some []
+          | x :: _ => numbersCode base refs longs trueField falseField valueOf boolValueOf x
+      | _ => none
+  | _ => none
+
+/-- AST-driven numeric class emitter: derives Numbers descriptors, constants, argument slots,
+and boolean boxing from the analyzed HostMethod/StaticMethodExpr body. -/
+def numbersExprClassBytes (className : String) (argCount : Nat) (body : Value) : Option (List UInt8) :=
+  let ops := numbersOpsOf body
+  let lns := numbersLongsOf body
+  let (cp1, thisC) := CP.class {} className
+  let (cp2, superC) := CP.class cp1 "java/lang/Object"
+  let (cp3, ifaceC) := CP.class cp2 "clojure/lang/IFn"
+  let (cp4, codeName) := cp3.utf8 "Code"
+  let (cp5, initName) := cp4.utf8 "<init>"
+  let (cp6, initDesc) := cp5.utf8 "()V"
+  let (cp7, objInit) := CP.methodref cp6 "java/lang/Object" "<init>" "()V"
+  let (cp8, invokeName) := cp7.utf8 "invoke"
+  let (cp9, invokeDesc) := cp8.utf8 (objectArgsDesc argCount)
+  let (cp10, staticName) := cp9.utf8 "invokeStatic"
+  let (cp11, trueField) := CP.fieldref cp10 "java/lang/Boolean" "TRUE" "Ljava/lang/Boolean;"
+  let (cp12, falseField) := CP.fieldref cp11 "java/lang/Boolean" "FALSE" "Ljava/lang/Boolean;"
+  let (cp13, longC) := CP.class cp12 "java/lang/Long"
+  let (cp14, valueOf) := CP.methodref cp13 "java/lang/Long" "valueOf" "(J)Ljava/lang/Long;"
+  let (cp15, boolC) := CP.class cp14 "java/lang/Boolean"
+  let (cp16, boolValueOf) := CP.methodref cp15 "java/lang/Boolean" "valueOf" "(Z)Ljava/lang/Boolean;"
+  let (cp17, refs) := addNumberRefs cp16 ops
+  let (cp18, longs) := addLongRefs cp17 lns
+  let (cp19, staticRef) := CP.methodref cp18 className "invokeStatic" (objectArgsDesc argCount)
+  match numbersCode 1 refs longs trueField falseField valueOf boolValueOf body with
+  | none => none
+  | some staticCode =>
+      let wrapperLoads := (List.range argCount).map (fun i => UInt8.ofNat (0x2B + i))
+      let wrapperCode := [0x2A] ++ wrapperLoads ++ [0xB8] ++ u2 staticRef ++ [0xB0]
+      let ctor : MethodDef :=
+        { access := 0x0001, name := initName, desc := initDesc,
+          code := ([0x2A, 0xB7] ++ u2 objInit ++ [0xB1]), maxStack := 1, maxLocals := 1 }
+      let staticMethod : MethodDef :=
+        { access := 0x0009, name := staticName, desc := invokeDesc,
+          code := staticCode ++ [0xB0], maxStack := 4, maxLocals := argCount + 1 }
+      let invoke : MethodDef :=
+        { access := 0x0001, name := invokeName, desc := invokeDesc,
+          code := wrapperCode, maxStack := argCount + 1, maxLocals := argCount + 1 }
+      some (classFileBytesIVer 49 cp19 codeName 0x0021 thisC superC [ifaceC] [] [ctor, staticMethod, invoke])
+
 /-- Parse a `visitMethod <access> <name(desc)ret>` recorder header. -/
 def parseAsmMethodHeader (c : String) : Option (Nat × String × Option String) :=
   match c.splitOn " " with

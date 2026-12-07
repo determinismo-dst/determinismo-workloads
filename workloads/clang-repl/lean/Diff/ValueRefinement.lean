@@ -1619,4 +1619,183 @@ theorem eval_release_one_dead (w : World) (sb : Nat) (blw : Block)
       hsb hcb hlive5 hlc hbound0 hbc hx10 hx2 hall]
     simp [Cpp.truthy, Cpp.ofBool, eval_bind, eval_pure]
 
+
+/-! ## The destructor loop: locals, traced iterations, cleanup -/
+
+theorem eval_alloc (w : World) (n : Nat) (s : String) :
+    Eval (Cpp.alloc n s) w =
+      (.ok (.ptr w.mem.size 0),
+        { w with mem := w.mem.push { cells := Array.replicate n .undef, live := true, what := s } }) := by
+  unfold Cpp.alloc
+  simp [eval_bind, eval_get, eval_set]
+
+theorem eval_local (w : World) (n : Nat) (s : String) (f : List Cleanup) (fs : List (List Cleanup))
+    (hs : w.scopes = f :: fs) :
+    Eval (Cpp.«local» n s) w =
+      (.ok (.ptr w.mem.size 0),
+        { w with mem := w.mem.push { cells := Array.replicate n .undef, live := true, what := s },
+                 scopes := (({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup) :: f) :: fs }) := by
+  unfold Cpp.«local»
+  simp only [eval_bind]
+  rw [eval_alloc]
+  simp only [eval_pure]
+  unfold Cpp.pushCleanup
+  simp [hs]
+
+theorem eval_scope_ok_cleanups (dtor : String → Val → M Unit) (body : M Unit)
+    (w : World) (s : List (List Cleanup)) (w' : World) (frame : List Cleanup) (w'' : World)
+    (h : Eval body { w with scopes := [] :: s } = (.ok (), { w' with scopes := frame :: s }))
+    (hc : Eval (Cpp.runCleanups dtor frame) { w' with scopes := s } = (.ok (), w'')) :
+    Eval (Cpp.scope dtor body) { w with scopes := s } = (.ok (), w'') := by
+  unfold Cpp.scope
+  simp only [eval_bind, eval_modify, eval_get]
+  rw [eval_tryCatch]
+  simp only [h, eval_bind, eval_pure]
+  simp only [List.headD_cons, List.tail_cons]
+  rw [hc]
+
+theorem eval_runCleanups_free (dtor : String → Val → M Unit) (w : World) (b : Nat) (bl : Block)
+    (hsb : b ≠ 0) (hbl : w.mem[b]? = some bl) (hlive : bl.live = true) :
+    Eval (Cpp.runCleanups dtor [({ obj := Val.ptr b 0, free := true } : Cleanup)]) w =
+      (.ok (), { w with mem := w.mem.set! b { bl with live := false } }) := by
+  unfold Cpp.runCleanups
+  simp only [if_true, eval_bind, eval_pure]
+  rw [eval_free_ptr_zero_live w b bl hsb hbl hlive]
+  simp
+
+def idxCells : Nat → Array Cell
+  | 0 => Cpp.setCellsGo (Array.replicate 8 .undef) 0 (Cpp.bytesOf 8 0)
+  | i + 1 => Cpp.setCellsGo (idxCells i) 0 (Cpp.bytesOf 8 ((i : Int) + 1))
+
+def idxBlock (i : Nat) : Block :=
+  { cells := idxCells i, live := true, what := "Idx_1" }
+
+theorem idxCells_size (i : Nat) : (idxCells i).size = 8 := by
+  induction i with
+  | zero => simp [idxCells, setCellsGo_size]
+  | succ i ih => simp [idxCells, setCellsGo_size, ih]
+
+theorem idxCells_extract (i : Nat) : (idxCells i).extract 0 8 = intCells 8 (i : Int) := by
+  induction i with
+  | zero =>
+    simp only [idxCells, intCells]
+    have h := setCellsGo_extract (a := Array.replicate 8 Cell.undef) (off := 0)
+      (cs := Cpp.bytesOf 8 0) (by simp [Cpp.bytesOf])
+    simpa [Cpp.bytesOf] using h
+  | succ i ih =>
+    simp only [idxCells, intCells]
+    have h8 : (idxCells i).size = 8 := idxCells_size i
+    have h := setCellsGo_extract (a := idxCells i) (off := 0)
+      (cs := Cpp.bytesOf 8 ((i : Int) + 1)) (by simpa [Cpp.bytesOf, h8])
+    simpa [Cpp.bytesOf] using h
+
+theorem idxCells_succ (i : Nat) :
+    Cpp.setCellsGo (idxCells i) 0 (Cpp.bytesOf 8 ((i : Int) + 1)) = idxCells (i + 1) := rfl
+
+def dtorEvent (d : Nat) (sb : Nat) (off : Nat) : Event :=
+  { what := "dtor", args := [Val.int (d : Int), Val.ptr sb (off : Int)] }
+
+theorem truthy_ofBool (w : World) (b : Bool) :
+    Eval (Cpp.truthy (Cpp.ofBool b)) w = (.ok b, w) := by
+  cases b <;> rfl
+
+theorem run_getPayload_succ (ext : (String → List Val → M Val) → String → List Val → M Val)
+    (n : Nat) (args : List Val) :
+    Gen.run ext (n + 1) Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload()» args =
+      Gen.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload()» (Gen.run ext n) n args := rfl
+
+theorem eval_dtor_loop_body (w : World) (sb ib ms : Nat) (blw iblk sblk : Block)
+    (i n stride d : Nat) (name : String)
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 40 ≤ blw.cells.size)
+    (hdto : blw.cells.extract 8 16 = ptrCells (.fn name))
+    (hib : ib ≠ 0) (hmem_ib : w.mem[ib]? = some iblk) (hlive_i : iblk.live = true)
+    (hsize_i : 8 ≤ iblk.cells.size) (hidx : iblk.cells.extract 0 8 = intCells 8 (i : Int))
+    (hms : ms ≠ 0) (hmem_ms : w.mem[ms]? = some sblk) (hlive_m : sblk.live = true)
+    (hsize_m : 8 ≤ sblk.cells.size) (hstride : sblk.cells.extract 0 8 = intCells 8 (stride : Int))
+    (hi0 : 0 ≤ (i : Int)) (hi63 : (i : Int) < 2^63)
+    (hs0 : 0 ≤ (stride : Int)) (hs63 : (stride : Int) < 2^63)
+    (his63 : (i * stride : Nat) < 2^63)
+    (hof : Fn.ofName name = .ext name) (hid : jitDtors.idxOf? name = some d) :
+    Eval
+      (do
+        let dtor ← Cpp.load (Val.ptr sb 8) .ptr
+        let a ← Gen.run Diff.ext 63 Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload()»
+          [Val.ptr sb 0]
+        let b ←
+          do
+            let a ← Cpp.load (Val.ptr ib 0) (Ty.int 8 false)
+            let b ← Cpp.load (Val.ptr ms 0) (Ty.int 8 false)
+            pure (Val.int (Cpp.wrap 8 false ((← a.toInt) * (← b.toInt))))
+        let _ ← Gen.callPtr (Gen.run Diff.ext 63) dtor [← Cpp.ptrAdd a ((← b.toInt) * 1)]
+        pure ())
+      w =
+      (.ok (), { w with events := w.events.push (dtorEvent d sb (32 + i * stride)) }) := by
+  simp only [eval_bind]
+  rw [eval_load_ptrCells w sb 8 blw (.fn name) hsb hmem_sb hlive_s (by omega) (by omega) hdto]
+  simp only [eval_pure]
+  rw [run_getPayload_succ]
+  rw [eval_getPayload_body]
+  simp only [eval_bind, eval_pure]
+  rw [eval_load_int8 w ib 0 iblk (i : Int) hib hmem_ib hlive_i (by omega) (by omega) (by simpa using hidx)]
+  simp only [eval_bind, eval_pure, Cpp.Val.toInt, wrap8_false_eq (i : Int) hi0 hi63]
+  rw [eval_load_int8 w ms 0 sblk (stride : Int) hms hmem_ms hlive_m (by omega) (by omega) (by simpa using hstride)]
+  simp only [eval_pure, Cpp.Val.toInt, wrap8_false_eq (stride : Int) hs0 hs63]
+  have hmul : Cpp.wrap 8 false ((i : Int) * (stride : Int)) = (i * stride : Nat) := by
+    rw [wrap8_false_eq]
+    · simp
+    · omega
+    · have h' : ((i * stride : Nat) : Int) < 2^63 := by exact_mod_cast his63
+      simpa [Int.natCast_mul] using h'
+  rw [hmul]
+  simp only [eval_bind, eval_pure, Cpp.ptrAdd]
+  rw [eval_callPtr_jitDtor w name d _ hof hid]
+  simp only [dtorEvent, Int.natCast_add, Int.natCast_mul, Int.mul_one, Int.zero_add]
+  rfl
+
+theorem eval_dtor_loop_cond (w : World) (ib sb : Nat) (iblk blw : Block) (i n : Nat)
+    (hib : ib ≠ 0) (hmem_ib : w.mem[ib]? = some iblk) (hlive_i : iblk.live = true)
+    (hsize_i : 8 ≤ iblk.cells.size) (hidx : iblk.cells.extract 0 8 = intCells 8 (i : Int))
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 32 ≤ blw.cells.size) (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (hi0 : 0 ≤ (i : Int)) (hi63 : (i : Int) < 2^63)
+    (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63) :
+    Eval
+      (do
+        let a ← Cpp.load (Val.ptr ib 0) (Ty.int 8 false)
+        let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false)
+        pure (Cpp.ofBool ((← a.toInt) < (← b.toInt))))
+      w = (.ok (Cpp.ofBool (i < n)), w) := by
+  simp only [eval_bind]
+  rw [eval_load_int8 w ib 0 iblk (i : Int) hib hmem_ib hlive_i (by omega) (by omega)
+    (by simpa using hidx)]
+  simp only [eval_bind, eval_pure, wrap8_false_eq (i : Int) hi0 hi63]
+  rw [eval_load_int8 w sb 24 blw (n : Int) hsb hmem_sb hlive_s (by omega) (by omega)
+    (by simpa using helems)]
+  simp only [eval_pure, wrap8_false_eq (n : Int) hn0 hn63]
+  simp [Cpp.Val.toInt, Cpp.ofBool, Int.ofNat_lt]
+
+theorem eval_dtor_loop_inc (w : World) (ib : Nat) (iblk : Block) (i : Nat)
+    (hib : ib ≠ 0) (hmem : w.mem[ib]? = some iblk) (hlive : iblk.live = true)
+    (hsize : 8 ≤ iblk.cells.size) (hidx : iblk.cells.extract 0 8 = intCells 8 (i : Int))
+    (hi0 : 0 ≤ (i : Int)) (hi63 : (i : Int) < 2^63) (hi1 : (i : Int) + 1 < 2^63) :
+    Eval
+      (do
+        let p2 ← pure (Val.ptr ib 0)
+        Cpp.store p2 (Ty.int 8 false) (Val.int (Cpp.wrap 8 false ((← (← Cpp.load p2 (Ty.int 8 false)).toInt) + 1)))
+        pure ())
+      w =
+      (.ok (), { w with mem := w.mem.set! ib (show Block from
+        { iblk with cells := Cpp.setCellsGo iblk.cells 0 (Cpp.bytesOf 8 ((i : Int) + 1)) }) }) := by
+  simp only [eval_bind, eval_pure]
+  rw [eval_load_int8 w ib 0 iblk (i : Int) hib hmem hlive (by omega) (by omega) (by simpa using hidx)]
+  simp only [Cpp.Val.toInt, wrap8_false_eq (i : Int) hi0 hi63]
+  simp only [eval_pure]
+  have hw : Cpp.wrap 8 false ((i : Int) + 1) = (i : Int) + 1 :=
+    wrap8_false_eq ((i : Int) + 1) (by omega) hi1
+  rw [hw]
+  rw [eval_store_int8_base w ib 0 ((i : Int) + 1) iblk hib hmem hlive (by omega) (by omega)]
+  simp
+
+
 end Diff

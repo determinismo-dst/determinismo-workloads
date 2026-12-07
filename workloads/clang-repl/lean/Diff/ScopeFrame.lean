@@ -246,6 +246,14 @@ theorem eval_load_bool_scopes (w : World) (s : List (List Cleanup)) (p : Val) :
        | (.error e, w') => (.error e, { w' with scopes := s })) :=
   eval_load_scopes w s p .bool
 
+/-- A non-zero loop with a false condition returns immediately. -/
+theorem eval_loop_cond_false (fuel : Nat) (cond : M Bool) (b inc : M Unit) (w : World)
+    (h : Eval cond w = (.ok false, w)) :
+    Eval (Cpp.loop (fuel + 1) cond b inc) w = (.ok (), w) := by
+  unfold Cpp.loop
+  rw [Cpp.loop.go.eq_2]
+  simp [h]
+
 /-- The loop with zero fuel stops with a fuel signal. -/
 theorem eval_loop_zero (cond : M Bool) (b inc : M Unit) (w : World) :
     Eval (Cpp.loop 0 cond b inc) w = (.error .fuel, w) := rfl

@@ -166,7 +166,7 @@ conditional semantic preservation for literal forms, boolean `if` forms, empty a
 let/parameter analysis goes through the state path, and evaluation now runs from the analyzed
 AST with local frames. A first real-bytecode path is `Clj/Bytecode.lean`: it emits a valid
 `clj/lean/Lit.class` whose static `value()` returns nil, a long or a string, and
-`tests/bytecode_diff.py` loads and runs those classes on the JVM (41/41). The runtime model now
+`tests/bytecode_diff.py` loads and runs those classes on the JVM (42/42). The runtime model now
 matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEntry`/
 `PersistentArrayMap`, dynamic-binding push/pop, and exact Clojure `hash`/`hasheq` values;
 `tests/runtime_diff.py` checks 54 core operations against the JVM (54/54), and
@@ -175,7 +175,7 @@ matches real JVM behavior for UTF-16 strings, vector `assoc`, list `get`, `MapEn
 multi-threaded/faulty environment; `Clj/ClojureProofs.lean` now also proves the translated
 `PersistentArrayMap` valAt/containsKey/count methods (9 laws). The class-file
 encoder now emits 64-bit long constants and JVM modified UTF-8, exercised by 23 JVM-loaded
-classes (41/41), including real `clojure.core` outputs analyzed from source, emitted through `FnMethod.emit`, assembled, and invoked (`identity` → 42, sequenced `do` → 2, `not` → false with native branch/label assembly, plus the native `doEmitStatic` static `invokeStatic`/`invoke` wrapper for `not`, a `let*` body compiled with assembled `ASTORE`/`ALOAD` locals → 2, a `loop*` body with a resolved backward `goTo` → 0, a dynamic `loop*` that takes `recur`, rebinds loop locals, and returns false, a combined `let*` + `if` slice returning false, a numeric `Numbers.inc` slice → 43, generalized `Numbers.add`/`minus`/`lt` slices → 44/40/false, two-argument `Numbers.add`/`minus`/`lt` slices → 50/34/false, an AST-derived nested `Numbers.add` slice → 45, non-Numbers `Integer.parseInt`/`String.length` host methods → 42/5, and a non-constant `toString` host receiver → "42"); plus an identity-function
+classes (42/42), including real `clojure.core` outputs analyzed from source, emitted through `FnMethod.emit`, assembled, and invoked (`identity` → 42, sequenced `do` → 2, `not` → false with native branch/label assembly, plus the native `doEmitStatic` static `invokeStatic`/`invoke` wrapper for `not`, a `let*` body compiled with assembled `ASTORE`/`ALOAD` locals → 2, a `loop*` body with a resolved backward `goTo` → 0, a dynamic `loop*` that takes `recur`, rebinds loop locals, and returns false, a combined `let*` + `if` slice returning false, a numeric `Numbers.inc` slice → 43, generalized `Numbers.add`/`minus`/`lt` slices → 44/40/false, two-argument `Numbers.add`/`minus`/`lt` slices → 50/34/false, an AST-derived nested `Numbers.add` slice → 45, non-Numbers `Integer.parseInt`/`String.length` host methods → 42/5, a non-constant `toString` host receiver → "42", and a metadata-table `toUpperCase` host method → "HELLO"); plus an identity-function
 method body invoked with an argument, one assembled from the translated `FnMethod.doEmit`
 recorder, and one with the actual `__meta` field and
 constructor/`meta`/`withMeta`/`<clinit>` methods assembled from `ObjExpr.compile`'s per-method

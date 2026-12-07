@@ -312,6 +312,28 @@ def analyzedCoreAdd1Bytes : Option (List UInt8) :=
       | .error _ => none
   | .error _ => none
 
+/-- Generic numeric core body: analyze `(. clojure.lang.Numbers (op x k))` and emit a native
+static class for `add`, `minus`, or `lt`. -/
+def analyzedCoreNumbersBytes (className op : String) (k : Nat) (resultBool : Bool)
+    (src : String) : Option (List UInt8) :=
+  let call := CompilerAnalyzeGen.javaCall 1000000
+  let st0 : CState :=
+    match StateT.run (do
+        let _ ← Clj.ARun.importJavaLang
+        Clj.ARun.bootstrapRT) ({ currentNSName := "clojure.core", labelsOn := true } : CState) with
+    | .ok (_, s) => s
+    | .error _ => { currentNSName := "clojure.core", labelsOn := true }
+  match Clj.readString src with
+  | .ok form =>
+      match ARun.run (CompilerAnalyzeGen.Compiler_analyze_2 call 1000000 [Value.kw "EVAL", form]) st0 with
+      | .ok e =>
+          match jgetD e "init" with
+          | .jobj "clojure.lang.Compiler.FnExpr" _ =>
+              some (numbersBinaryClassBytes className op k resultBool)
+          | _ => none
+      | .error _ => none
+  | .error _ => none
+
 def analyzedDeftypeEmittedBytes (src : String) : Option (List UInt8) :=
   let call := CompilerAnalyzeGen.javaCall 1000000
   match Clj.readString src with
@@ -450,3 +472,15 @@ def main : IO Unit := do
   match analyzedCoreAdd1Bytes with
   | some b => IO.println ("core-add1 " ++ hex b)
   | none => IO.println "core-add1 ERR"
+  match analyzedCoreNumbersBytes "clj/lean/CoreAdd2" "add" 2 false
+      "(def add2 (fn* [x] (. clojure.lang.Numbers (add x 2))))" with
+  | some b => IO.println ("core-add2 " ++ hex b)
+  | none => IO.println "core-add2 ERR"
+  match analyzedCoreNumbersBytes "clj/lean/CoreSub2" "minus" 2 false
+      "(def sub2 (fn* [x] (. clojure.lang.Numbers (minus x 2))))" with
+  | some b => IO.println ("core-sub2 " ++ hex b)
+  | none => IO.println "core-sub2 ERR"
+  match analyzedCoreNumbersBytes "clj/lean/CoreLt2" "lt" 2 true
+      "(def lt2 (fn* [x] (. clojure.lang.Numbers (lt x 2))))" with
+  | some b => IO.println ("core-lt2 " ++ hex b)
+  | none => IO.println "core-lt2 ERR"

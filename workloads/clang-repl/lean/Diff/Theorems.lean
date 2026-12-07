@@ -404,6 +404,14 @@ theorem gen_refines_cases :
 #print axioms eval_idx_body'
 #print axioms eval_idx_scope
 #print axioms eval_assert_elements
+#print axioms eval_stride_body
+#print axioms strideWorld_size
+#print axioms strideWorld_mem_sb
+#print axioms strideWorld_mem_ms
+#print axioms strideBlock_size
+#print axioms strideBlock_live
+#print axioms strideBlock_extract
+#print axioms eval_assert_elements'
 #print axioms eval_local_store_int8_bind
 #print axioms eval_local_store_int8
 #print axioms loopWorld_zero

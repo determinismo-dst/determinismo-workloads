@@ -985,6 +985,7 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.eval_isAlive_inner
 #print axioms Diff.eval_isAlive
 #print axioms Diff.eval_isAlive_gen
+#print axioms Diff.eval_dtor_check_true
 #print axioms Diff.eval_isAlive_inner_gen
 #print axioms Diff.eval_memcmp_ext_any_record
 #print axioms Diff.eval_memcmp_ext_any

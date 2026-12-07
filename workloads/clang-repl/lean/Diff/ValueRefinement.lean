@@ -2821,4 +2821,37 @@ theorem eval_stride_scope_gen_raw
     hne hsbne hsb hmem_sb hlive_s hsize_s hdto helems halloc halloc0 halloc63 hnnz hstride
     hn hn0 hn63 hnlt hnstride hs0 hs63 hof hid hglobals
 
+
+/-! ## The generated dtor/IsAlive check -/
+
+theorem eval_dtor_check_true (w : World) (sb : Nat) (blw : Block) (name : String)
+    (cb : Nat) (coff : Int) (blc : Block) (x y : UInt8)
+    (hsb : sb ≠ 0) (hbl : w.mem[sb]? = some blw) (hlive : blw.live = true)
+    (hsize : 40 ≤ blw.cells.size)
+    (hdto : blw.cells.extract 8 16 = ptrCells (.fn name))
+    (hcb : cb ≠ 0) (hcoff0 : 0 ≤ coff)
+    (hcanary : w.mem[cb]? = some blc)
+    (hgl : w.globals.lookup "_ZN12_GLOBAL__N_112ValueStorage6CanaryE" = some (.ptr cb coff))
+    (hlc : blc.live = true) (hbc : coff.toNat + 8 ≤ blc.cells.size)
+    (hcw : blw.cells[32]? = some (.byte x))
+    (hcc : blc.cells[coff.toNat]? = some (.byte y))
+    (hne : x ≠ y) :
+    Eval
+      (do
+        Cpp.truthy (← (do
+          if (← Cpp.truthy (← (do
+            pure (Cpp.ofBool (← Cpp.truthy (← (do
+              Cpp.load (← (do Cpp.ptrAdd (← (pure (Val.ptr sb 0))) 8)) .ptr))))))) then
+            (do pure (Cpp.ofBool (← Cpp.truthy (← (Gen.run Diff.ext 63
+              Fn.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()» [.ptr sb 0])))))
+          else pure (Val.int 0))))
+      w = (.ok true, w) := by
+  simp only [eval_bind, eval_pure, Cpp.ptrAdd, Int.zero_add]
+  rw [eval_load_ptrCells w sb 8 blw (.fn name) hsb hbl hlive (by omega) (by omega) hdto]
+  simp [eval_pure, Cpp.truthy, Cpp.ofBool]
+  rw [eval_isAlive_gen 61 w sb 0 cb coff blw blc x y (by omega) hcoff0
+    (by simpa using hgl) (by simpa using hbl) (by simpa using hcanary)
+    hsb hcb hlive hlc (by omega) hbc hcw hcc hne]
+  simp [Cpp.truthy, Cpp.ofBool]
+
 end Diff

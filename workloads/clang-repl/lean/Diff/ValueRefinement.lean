@@ -1377,4 +1377,136 @@ theorem eval_isAlive_false
   simpa using eval_isAlive_false_inner w sb off cb coff blw blc xs ho hcoff0
     hgl hmem0 hcanary hsb hcb hlw hlc hbw hbc hx1 hx2 hall
 
+
+/-! ## Fuel-generic `IsAlive` and shifts -/
+
+theorem run_ext_succ (ext : (String → List Val → M Val) → String → List Val → M Val)
+    (n : Nat) (s : String) (args : List Val) :
+    Gen.run ext (n + 1) (.ext s) args =
+      ext (fun m a => Gen.run ext n (Fn.ofName m) a) s args := rfl
+
+theorem run_getPayload2_succ (ext : (String → List Val → M Val) → String → List Val → M Val)
+    (n : Nat) (args : List Val) :
+    Gen.run ext (n + 1) Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload() #2» args =
+      Gen.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload() #2» (Gen.run ext n) n args := rfl
+
+theorem eval_memcmp_ext_gen (n : Nat) (w : World) (a b : Val) :
+    Eval (Gen.run Diff.ext (n + 1) (.ext "memcmp") [a, b, .int 8]) w =
+      (match Eval (Cpp.memcmp a b 8) w with
+       | (.ok i, w') => (.ok (.int i), w')
+       | (.error e, w') => (.error e, w')) := by
+  rw [run_ext_succ]
+  simp [Diff.ext, Cpp.Val.toInt]
+  cases h : Eval (Cpp.memcmp a b 8) w with
+  | mk r w' => cases r <;> simp
+
+theorem eval_memcmp_ext_gen_scope (n : Nat) (w : World) (s : List (List Cleanup)) (a b : Val) :
+    Eval (Gen.run Diff.ext (n + 1) (.ext "memcmp") [a, b, .int 8]) { w with scopes := s } =
+      (match Eval (Cpp.memcmp a b 8) { w with scopes := s } with
+       | (.ok i, w') => (.ok (.int i), w')
+       | (.error e, w') => (.error e, w')) := by
+  simpa using eval_memcmp_ext_gen n { w with scopes := s } a b
+
+theorem eval_memcmp_ext_gen_record (n : Nat) (w : World) (s : List (List Cleanup)) (a b : Val) :
+    Eval (Gen.run Diff.ext (n + 1) (.ext "memcmp") [a, b, .int 8])
+      ({ mem := w.mem, scopes := s, temps := w.temps, globals := w.globals,
+         events := w.events, extState := w.extState } : World) =
+      (match Eval (Cpp.memcmp a b 8)
+        ({ mem := w.mem, scopes := s, temps := w.temps, globals := w.globals,
+           events := w.events, extState := w.extState } : World) with
+       | (.ok i, w') => (.ok (.int i), w')
+       | (.error e, w') => (.error e, w')) := by
+  simpa using eval_memcmp_ext_gen_scope n w s a b
+
+theorem eval_isAlive_false_inner_gen
+    (m : Nat) (w : World) (sb : Nat) (off : Int) (cb : Nat) (coff : Int)
+    (blw blc : Block) (xs : List Cell)
+    (ho : 0 ≤ off) (hcoff0 : 0 ≤ coff)
+    (hgl : w.globals.lookup "_ZN12_GLOBAL__N_112ValueStorage6CanaryE" = some (.ptr cb coff))
+    (hmem0 : w.mem[sb]? = some blw) (hcanary : w.mem[cb]? = some blc)
+    (hsb : sb ≠ 0) (hcb : cb ≠ 0)
+    (hlw : blw.live = true) (hlc : blc.live = true)
+    (hbw : (off + 32).toNat + 8 ≤ blw.cells.size)
+    (hbc : coff.toNat + 8 ≤ blc.cells.size)
+    (hx1 : (blw.cells.extract (off + 32).toNat ((off + 32).toNat + 8)).toList = xs)
+    (hx2 : (blc.cells.extract coff.toNat (coff.toNat + 8)).toList = xs)
+    (hall : ∀ c ∈ xs, ∃ x : UInt8, c = .byte x) :
+    Eval
+      (do
+        let __do_lift ←
+          do
+            let a ←
+              do
+                let __do_lift ←
+                  do
+                    let __do_lift ← pure (arg [Val.ptr sb off] 0)
+                    run ext (m + 1) Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload() #2»
+                      ([__do_lift] ++ [])
+                let __do_lift_1 ← gl_14 (run ext (m + 1)) (m + 1)
+                let __do_lift_2 ← pure (Val.int 8)
+                run ext (m + 1) (Fn.ext "memcmp") [__do_lift, __do_lift_1, __do_lift_2]
+            let b ← pure (Val.int 0)
+            let __do_lift ← valEq a b
+            pure (ofBool !__do_lift)
+        throw (Sig.ret __do_lift)
+        pure ())
+      { w with scopes := [] :: [] :: w.scopes } =
+      (Except.error (Sig.ret (ofBool false)), { w with scopes := [] :: [] :: w.scopes }) := by
+  simp only [list_getD_singleton, List.append_nil, eval_bind, eval_pure, run_getPayload2_succ,
+    eval_getPayload2_body, Cpp.arg]
+  have hgl14 : Eval (gl_14 (Gen.run Diff.ext (m + 1)) (m + 1))
+      ({ mem := w.mem, scopes := [] :: [] :: w.scopes, temps := w.temps, globals := w.globals,
+         events := w.events, extState := w.extState } : World) =
+      (.ok (.ptr cb coff),
+        ({ mem := w.mem, scopes := [] :: [] :: w.scopes, temps := w.temps, globals := w.globals,
+           events := w.events, extState := w.extState } : World)) :=
+    eval_gl14_cached_record (Gen.run Diff.ext (m + 1)) (m + 1) w ([] :: [] :: w.scopes) cb coff (by simpa using hgl)
+  simp only [hgl14]
+  have hoff : ((off + 32).toNat : Int) = off + 32 := Int.toNat_of_nonneg (by omega)
+  have hcoff : (coff.toNat : Int) = coff := Int.toNat_of_nonneg hcoff0
+  rw [← hoff, ← hcoff]
+  rw [eval_memcmp_ext_gen_record m]
+  have hmem : Eval (Cpp.memcmp (Val.ptr sb ((off + 32).toNat : Int))
+      (Val.ptr cb (coff.toNat : Int)) 8)
+      ({ mem := w.mem, scopes := [] :: [] :: w.scopes, temps := w.temps, globals := w.globals,
+         events := w.events, extState := w.extState } : World) =
+      (.ok 0,
+        ({ mem := w.mem, scopes := [] :: [] :: w.scopes, temps := w.temps, globals := w.globals,
+           events := w.events, extState := w.extState } : World)) :=
+    eval_memcmp_eq_record w ([] :: [] :: w.scopes) sb cb (off + 32).toNat coff.toNat
+      blw blc 8 xs hsb hcb hmem0 hcanary hlw hlc hbw hbc hx1 hx2 hall (by omega)
+  rw [hmem]
+  simp [Cpp.Val.toInt, Cpp.valEq, Cpp.ofBool]
+
+theorem run_isAlive_succ (ext : (String → List Val → M Val) → String → List Val → M Val)
+    (fuel : Nat) (args : List Val) :
+    Gen.run ext (fuel + 1) Fn.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()» args =
+      Gen.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()» (Gen.run ext fuel) fuel args := rfl
+
+theorem eval_isAlive_false_gen
+    (m : Nat) (w : World) (sb : Nat) (off : Int) (cb : Nat) (coff : Int)
+    (blw blc : Block) (xs : List Cell)
+    (ho : 0 ≤ off) (hcoff0 : 0 ≤ coff)
+    (hgl : w.globals.lookup "_ZN12_GLOBAL__N_112ValueStorage6CanaryE" = some (.ptr cb coff))
+    (hmem0 : w.mem[sb]? = some blw) (hcanary : w.mem[cb]? = some blc)
+    (hsb : sb ≠ 0) (hcb : cb ≠ 0)
+    (hlw : blw.live = true) (hlc : blc.live = true)
+    (hbw : (off + 32).toNat + 8 ≤ blw.cells.size)
+    (hbc : coff.toNat + 8 ≤ blc.cells.size)
+    (hx1 : (blw.cells.extract (off + 32).toNat ((off + 32).toNat + 8)).toList = xs)
+    (hx2 : (blc.cells.extract coff.toNat (coff.toNat + 8)).toList = xs)
+    (hall : ∀ c ∈ xs, ∃ x : UInt8, c = .byte x) :
+    Eval (Gen.run Diff.ext (m + 2) Fn.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()»
+      [.ptr sb off]) w = (.ok (Cpp.ofBool false), w) := by
+  rw [run_isAlive_succ]
+  simp only [Gen.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()»]
+  apply eval_body_ret_scope
+  rw [← world_scopes_self w]
+  apply eval_scope_ret_scope
+  rw [eval_seq_pure]
+  rw [← world_scopes_self w]
+  apply eval_scope_ret_scope
+  simpa using eval_isAlive_false_inner_gen m w sb off cb coff blw blc xs ho hcoff0
+    hgl hmem0 hcanary hsb hcb hlw hlc hbw hbc hx1 hx2 hall
+
 end Diff

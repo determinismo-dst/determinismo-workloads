@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **942 axiom checks** (118 cases, 64 distinct case theorems, 177 general laws).
+Current total: **950 axiom checks** (118 cases, 64 distinct case theorems, 185 general laws).
 
 ## Driver and session
 
@@ -89,6 +89,9 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
   zero;
 - `eval_isAlive_false_inner`, `eval_isAlive_false` — the full generated `IsAlive` when the
   payload's first eight bytes equal the canary;
+- `run_ext_succ`, `run_getPayload2_succ`, `run_isAlive_succ`, `eval_memcmp_ext_gen`,
+  `eval_memcmp_ext_gen_scope`, `eval_memcmp_ext_gen_record`, `eval_isAlive_false_inner_gen`,
+  `eval_isAlive_false_gen` — the same at arbitrary call depth;
 - `eval_load_ptrCells` — a generated `.ptr` load from the eight pointer fragments;
 - `eval_free_ptr_zero_live` — the generated `free` of a live non-null block start;
 - `eval_release_one_no_dtor` — the full generated `Release` at `RefCnt = 1` when the destructor

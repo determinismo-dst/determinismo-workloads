@@ -18,6 +18,7 @@ EXPECTED = [
     "next-local 3",
     "depth 1/1",
     "arun y@1",
+    "ns-authoritative 7",
 ]
 
 

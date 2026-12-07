@@ -27,3 +27,11 @@ def main : IO Unit := do
   IO.println (match ar with
     | .ok (some b) => s!"arun y@{b.idx}"
     | _ => "arun none")
+  let nsAr := ARun.run (do
+    let _ ← ARun.defineVarIn "clojure.core" "x" (.long 7)
+    let ns ← ARun.findNamespace (.sym "clojure.core")
+    let v ← ARun.namespaceGetMappingV ns (symbolNew none "x")
+    pure (match v with | .jobj "clojure.lang.Var" _ => (jget? v "root").getD .nil | v => v)) { currentNSName := "user" }
+  IO.println (match nsAr with
+    | .ok (.long n) => s!"ns-authoritative {n}"
+    | _ => "ns-authoritative ERR")

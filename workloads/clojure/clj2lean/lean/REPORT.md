@@ -104,7 +104,7 @@ proof modules.
   (`core_proxy`, `core_print`, `genclass`, `core_deftype`, `core/protocols`, `gvec`, `uuid`)
   rather than executing the loaded namespaces;
 - all 736 forms analyze and evaluate, with the bootstrap modeled explicitly as host
-  initialization; protocol extensions are recorded and dispatched at the generated Var-application boundary using `:protocol` metadata, plus a `protocol-call` lookup/apply path; `tests/protocol_diff.py` agrees with real Clojure on an extend + protocol-call example;
+  initialization; protocol extensions are recorded and dispatched at the generated Var-application boundary using `:protocol` metadata, plus a `protocol-call` lookup/apply path; namespace lookup is unified on the authoritative `nsMappings` table, with the object mapping reference inert and checked by the compiler-state probe; `tests/protocol_diff.py` agrees with real Clojure on an extend + protocol-call example;
 - this probe exposed a model bug: structural `Var` equality descended into Var roots and
   diverged once a root held an analyzed `FnExpr`. Vars now compare by their namespace/symbol
   identity key, matching Clojure's reference equality, which unblocked the evaluation run.

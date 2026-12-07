@@ -760,20 +760,14 @@ def ARun.getCurrentNS : ARun Value := do
         namespaces := st'.world.namespaces ++ [(st.currentNSName, ns)] } }
       pure ns
 
-/-- Namespace lookup over both the namespace object's mapping reference and the compiler's
-authoritative `nsMappings` table. This lets classes and Vars share one visible mapping even
-while the two storage representations are being reconciled. -/
+/-- Namespace lookup over the single authoritative compiler-side namespace mapping table.
+The namespace object's `mappings` field is retained only as an inert compatibility field. -/
 def ARun.namespaceGetMappingV (ns sym : Value) : ARun Value := do
-  let ref0 := (jget? ns "mappings").getD .nil
-  let cur := (jget? ref0 "value").getD .nil
-  let r ← Clj.getV cur sym
-  if !identicalV r .nil then pure r
-  else
-    let st ← get
-    let n := (namespaceNameOf ns).getD ""
-    match wfind? st.nsMappings n with
-    | some m => Clj.getV m sym
-    | none => pure .nil
+  let st ← get
+  let n := (namespaceNameOf ns).getD ""
+  match wfind? st.nsMappings n with
+  | some m => Clj.getV m sym
+  | none => pure .nil
 
 def ARun.namespaceFindInternedV (ns sym : Value) : ARun Value := do
   let r ← ARun.namespaceGetMappingV ns sym
@@ -908,15 +902,11 @@ def ARun.addMacro (name : String) (expansion : Value) : ARun Value := do
   let v3 ← jset v2 "expansion" expansion
   let v4 ← jset v3 "root" expansion
   let key := st.currentNSName ++ "/" ++ name
-  let map := namespaceMappings nsV
+  let map := (wfind? st.nsMappings st.currentNSName).getD (.mapv [])
   let map' ← Clj.assocV map symV v4
-  let cell ← jset nsV "mappings"
-    (.jobj "java.util.concurrent.atomic.AtomicReference"
-      [("value", map'), ("owner", .str st.currentNSName)])
   let st' := { st with nsMappings := wassoc st.nsMappings st.currentNSName map' }
   set { st' with world := { st'.world with
-    vars := wassoc st'.world.vars key v4
-    namespaces := wassoc st'.world.namespaces st.currentNSName cell } }
+    vars := wassoc st'.world.vars key v4 } }
   pure v4
 
 def ARun.err (e : Err) : ARun α := StateT.lift (.error e)

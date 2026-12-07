@@ -192,9 +192,9 @@ program is the expansion the real compiler produced. Two consequences, stated up
   differential cases now, and by a hand-vs-generated comparison later, as `cpp2lean` does for
   `Value`.
 
-No theorems are claimed yet. The gate is the differential harness; proofs come after the
-runtime's laws (equality, collections, seqs, numbers) are stated and the translated code is
-stable.
+Kernel-checked theorems now cover the runtime laws (equality, collections, seqs, numbers),
+translated Java methods, the class-file encoder, and the fuel-indexed analyzer's literal
+fragment; see `lean/REPORT.md` for the module-by-module counts and the remaining gaps.
 
 ## Next
 

@@ -58,7 +58,10 @@ proof modules.
   emitter milestone.
   A loop-frame selector in the recur parser restores the matching enclosing loop arity.
   This is complete analyzer coverage of the corpus, not end-to-end evaluation/compilation of
-  `clojure.core`; emitter construction and analyzer soundness proofs remain.
+  `clojure.core`; emitter construction remains. The generated analyzer is now total and
+  fuel-indexed, and `Clj/AnalyzerProofs.lean` proves conditional semantic preservation for
+  literal forms. Compound forms need the translated `while` loops lowered from opaque
+  `repeatM` to a reducible total recursion before their semantics can be unfolded.
 
 ### Code generation
 
@@ -101,7 +104,7 @@ proof modules.
 
 ### Proofs
 
-344 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
+353 kernel-checked theorems, no `sorry`/`admit`/`axiom`/`native_decide`; every theorem has a
 `#print axioms` check:
 
 | Module | Laws |
@@ -116,6 +119,7 @@ proof modules.
 | `Clj/DynamicClassLoader.lean` | 5 loader laws |
 | `Clj/AtomicProofs.lean` | 3 Var-root laws plus 3 mapping-cell laws |
 | `Clj/ClojureProofs.lean` | 30 translated-Java method laws (MapEntry, PersistentList, PersistentArrayMap, PersistentVector, TheVarExpr/DefExpr constructors) |
+| `Clj/AnalyzerProofs.lean` | 9 fuel/analyzer laws: zero-fuel dispatcher equations and conditional semantic preservation for the literal fragment (nil/boolean/string/keyword) |
 
 ## Replica defects found and fixed (not upstream Clojure bugs)
 

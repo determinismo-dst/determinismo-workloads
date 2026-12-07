@@ -155,7 +155,11 @@ register/lookup laws. This exercises the `try` wrapper (success path), class ide
 native `classOfV`, `instanceof`, `RT.meta`/`RT.seq`, the map-entry `key`/`val` paths,
 assignment-in-condition hoisting, the special-form parser dispatch table (mapped to the
 translated quote/do parsers), and keyword/vector/map/set application. `FnExpr.parse` and `LetExpr.Parser` are translated, and the generated
-analyzer/`javaCall` run in `ARun`. `METHOD`/`LOCAL_ENV`/`NEXT_LOCAL_NUM`, `registerLocal`,
+analyzer/`javaCall` run in `ARun`. The analyzer is now total and fuel-indexed: every generated
+method and constructor carries a `Nat` fuel, every direct generated call passes its
+predecessor, and the mutual block terminates structurally, leaving no `partial def` in
+`CompilerAnalyzeGen`; `Clj/AnalyzerProofs.lean` proves the zero-fuel dispatcher equations and
+conditional semantic preservation for literal forms. `METHOD`/`LOCAL_ENV`/`NEXT_LOCAL_NUM`, `registerLocal`,
 `getAndIncLocalNum` and `referenceLocal` are backed by `CState`; `analyzeSymbol` is translated;
 `FnMethod.parse` is mechanically translated as well: the back end lowers `switch` over the
 `PSTATE` enum, registers parameters through `CState`, and analyzes the body. Local-variable

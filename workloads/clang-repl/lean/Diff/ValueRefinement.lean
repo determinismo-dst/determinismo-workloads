@@ -2854,4 +2854,62 @@ theorem eval_dtor_check_true (w : World) (sb : Nat) (blw : Block) (name : String
     hsb hcb hlive hlc (by omega) hbc hcw hcc hne]
   simp [Cpp.truthy, Cpp.ofBool]
 
+
+/-! ## The generated dtor branch -/
+
+theorem eval_dtor_branch_true (w : World) (sb : Nat) (blw : Block) (name : String)
+    (cb : Nat) (coff : Int) (blc : Block) (x y : UInt8) (body : M Unit)
+    (hsb : sb ≠ 0) (hbl : w.mem[sb]? = some blw) (hlive : blw.live = true)
+    (hsize : 40 ≤ blw.cells.size)
+    (hdto : blw.cells.extract 8 16 = ptrCells (.fn name))
+    (hcb : cb ≠ 0) (hcoff0 : 0 ≤ coff)
+    (hcanary : w.mem[cb]? = some blc)
+    (hgl : w.globals.lookup "_ZN12_GLOBAL__N_112ValueStorage6CanaryE" = some (.ptr cb coff))
+    (hlc : blc.live = true) (hbc : coff.toNat + 8 ≤ blc.cells.size)
+    (hcw : blw.cells[32]? = some (.byte x))
+    (hcc : blc.cells[coff.toNat]? = some (.byte y))
+    (hne : x ≠ y) :
+    Eval
+      (do
+        let x ← Cpp.load (Val.ptr sb 8) Ty.ptr
+        let x ←
+          match x with
+            | Val.int v => pure (v != 0)
+            | Val.ptr b off => pure (b != 0 || off != 0)
+            | Val.fn name => pure true
+            | Val.flt f => pure (f != 0)
+            | v => fault (toString "not a condition: " ++ toString (repr v))
+        let __do_lift ←
+          if x = true then do
+              let __do_lift ← Gen.run Diff.ext 63
+                Fn.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()» [Val.ptr sb 0]
+              (fun a => Val.int (if a = true then 1 else 0)) <$>
+                  match __do_lift with
+                  | Val.int v => pure (v != 0)
+                  | Val.ptr b off => pure (b != 0 || off != 0)
+                  | Val.fn name => pure true
+                  | Val.flt f => pure (f != 0)
+                  | v => fault (toString "not a condition: " ++ toString (repr v))
+            else pure (Val.int 0)
+        let __do_lift ←
+          match __do_lift with
+            | Val.int v => pure (v != 0)
+            | Val.ptr b off => pure (b != 0 || off != 0)
+            | Val.fn name => pure true
+            | Val.flt f => pure (f != 0)
+            | v => fault (toString "not a condition: " ++ toString (repr v))
+        if __do_lift = true then body else pure ())
+      w = Eval body w := by
+  simp only [eval_bind]
+  rw [eval_load_ptrCells w sb 8 blw (.fn name) hsb hbl hlive (by omega) (by omega) hdto]
+  simp only [eval_bind, eval_pure, ite_true]
+  have hisalive : Eval (Gen.run Diff.ext 63
+      Fn.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()» [Val.ptr sb 0]) w =
+      (.ok (Cpp.ofBool true), w) := by
+    simpa using eval_isAlive_gen 61 w sb 0 cb coff blw blc x y (by omega) hcoff0
+      (by simpa using hgl) (by simpa using hbl) (by simpa using hcanary)
+      hsb hcb hlive hlc (by omega) hbc hcw hcc hne
+  rw [hisalive]
+  simp [Cpp.truthy, Cpp.ofBool, eval_bind, eval_pure]
+
 end Diff

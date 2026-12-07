@@ -461,6 +461,7 @@ theorem gen_refines_cases :
 #print axioms eval_isAlive
 #print axioms eval_isAlive_gen
 #print axioms eval_dtor_check_true
+#print axioms eval_dtor_branch_true
 #print axioms eval_isAlive_inner_gen
 #print axioms eval_memcmp_ext_any_record
 #print axioms eval_memcmp_ext_any

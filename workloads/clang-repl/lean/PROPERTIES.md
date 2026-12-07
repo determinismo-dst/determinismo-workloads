@@ -3,7 +3,7 @@
 The project's checked theorems, by area.  `lake env lean Theorems.lean` prints every entry with
 its axioms; the expected axioms are only `propext`, `Classical.choice`, `Quot.sound`.
 
-Current total: **934 axiom checks** (118 cases, 64 distinct case theorems, 169 general laws).
+Current total: **937 axiom checks** (118 cases, 64 distinct case theorems, 172 general laws).
 
 ## Driver and session
 
@@ -92,6 +92,9 @@ Generated `Value` code (`Diff/Value.lean`, `Diff/Theorems.lean`):
 - `decode_intCells8`, `wrap8_false_eq`, `eval_load_int8`, `eval_store_int8_base` — the generated
   eight-byte integer load/store at arbitrary offsets;
 - `eval_getPayload_body` — the generated `getPayload()` returning `this + 32`;
+- `eval_strLit_cached` — a cached string-literal global;
+- `eval_ext_dtor`, `eval_callPtr_jitDtor` — the external JIT destructor call, recording its
+  `dtor` event with the destructor number and payload address;
 - `eval_gl14_cached_record`, `eval_memcmp_ext_direct_record`, `eval_memcmp_first_diff_record` —
   the exact-record-literal forms used by `eval_isAlive`;
 - `eval_memcmp_ext`, `eval_memcmp_ext_direct`, `eval_memcmp_ext_scope`, `world_scopes2`,

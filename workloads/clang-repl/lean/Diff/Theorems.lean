@@ -398,6 +398,9 @@ theorem gen_refines_cases :
 #print axioms eval_free_ptr_zero_live
 #print axioms eval_release_one_no_dtor
 #print axioms eval_getPayload_body
+#print axioms eval_callPtr_jitDtor
+#print axioms eval_ext_dtor
+#print axioms eval_strLit_cached
 #print axioms eval_store_int8_base
 #print axioms eval_load_int8
 #print axioms wrap8_false_eq

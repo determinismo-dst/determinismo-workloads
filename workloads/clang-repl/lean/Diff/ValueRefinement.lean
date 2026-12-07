@@ -876,6 +876,31 @@ theorem eval_getPayload_body (w : World) (call : Fn → List Val → M Val) (fue
     (w' := { w with scopes := [] :: w.scopes })]
   simp
 
+theorem eval_ext_dtor (w : World) (call : String → List Val → M Val)
+    (s : String) (d : Nat) (args : List Val)
+    (hidx : jitDtors.idxOf? s = some d) :
+    Eval (Diff.ext call s args) w =
+      (.ok .unit, { w with events := w.events.push { what := "dtor", args := Val.int (d : Int) :: args } }) := by
+  obtain ⟨h, heq, -⟩ := List.idxOf?_eq_some_iff.mp hidx
+  have hmem : s ∈ jitDtors := by simpa [heq] using List.getElem_mem h
+  have h1 : s ≠ "memcpy" := by intro hs; rw [hs] at hmem; simp [jitDtors] at hmem
+  have h2 : s ≠ "memcmp" := by intro hs; rw [hs] at hmem; simp [jitDtors] at hmem
+  have h3 : s ≠ "__assert_fail" := by intro hs; rw [hs] at hmem; simp [jitDtors] at hmem
+  simp [Diff.ext, hidx, h1, h2, Cpp.event, eval_modify]
+
+theorem eval_callPtr_jitDtor (w : World) (s : String) (d : Nat) (args : List Val)
+    (hof : Fn.ofName s = .ext s) (hidx : jitDtors.idxOf? s = some d) :
+    Eval (Gen.callPtr (Gen.run Diff.ext 63) (.fn s) args) w =
+      (.ok .unit, { w with events := w.events.push { what := "dtor", args := Val.int (d : Int) :: args } }) := by
+  simp only [Gen.callPtr, hof, run_ext_63]
+  exact eval_ext_dtor w (fun m a => Gen.run Diff.ext 62 (Fn.ofName m) a) s d args hidx
+
+/-- A string literal already cached in the globals evaluates to its pointer. -/
+theorem eval_strLit_cached (w : World) (s : String) (p : Val)
+    (h : w.globals.lookup ("lit:" ++ s) = some p) :
+    Eval (Cpp.strLit s) w = (.ok p, w) := by
+  simp [Cpp.strLit, h]
+
 /-- The canary global `gl_14`, when already cached, evaluates to the cached pointer without
 allocating. -/
 theorem eval_gl14_cached (call : Fn → List Val → M Val) (fuel : Nat) (w : World)

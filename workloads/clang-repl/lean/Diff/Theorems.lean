@@ -405,6 +405,7 @@ theorem gen_refines_cases :
 #print axioms eval_idx_scope
 #print axioms eval_assert_elements
 #print axioms eval_stride_body
+#print axioms eval_stride_scope
 #print axioms strideWorld_size
 #print axioms strideWorld_mem_sb
 #print axioms strideWorld_mem_ms
@@ -453,6 +454,10 @@ theorem gen_refines_cases :
 #print axioms list_getD_singleton
 #print axioms eval_isAlive_inner
 #print axioms eval_isAlive
+#print axioms eval_isAlive_gen
+#print axioms eval_isAlive_inner_gen
+#print axioms eval_memcmp_ext_any_record
+#print axioms eval_memcmp_ext_any
 #print axioms eval_isAlive_false_inner
 #print axioms eval_memcmp_eq_record
 #print axioms eval_memcmp_eq

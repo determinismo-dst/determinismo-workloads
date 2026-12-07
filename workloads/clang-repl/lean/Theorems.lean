@@ -930,6 +930,7 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.eval_idx_scope
 #print axioms Diff.eval_assert_elements
 #print axioms Diff.eval_stride_body
+#print axioms Diff.eval_stride_scope
 #print axioms Diff.strideWorld_size
 #print axioms Diff.strideWorld_mem_sb
 #print axioms Diff.strideWorld_mem_ms
@@ -978,6 +979,10 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.list_getD_singleton
 #print axioms Diff.eval_isAlive_inner
 #print axioms Diff.eval_isAlive
+#print axioms Diff.eval_isAlive_gen
+#print axioms Diff.eval_isAlive_inner_gen
+#print axioms Diff.eval_memcmp_ext_any_record
+#print axioms Diff.eval_memcmp_ext_any
 #print axioms Diff.eval_isAlive_false
 #print axioms Diff.eval_isAlive_false_gen
 #print axioms Diff.run_isAlive_succ

@@ -2385,4 +2385,191 @@ theorem eval_stride_body
       (strideWorld_mem_ms w s stride) (strideBlock_live stride) (by simp [strideBlock_size])
       (strideBlock_extract stride) helems hnlt hn0 hn63 hnstride hs0 hs63 hof hid dtor
 
+
+/-! ## Fuel-generic live `IsAlive` -/
+
+theorem eval_memcmp_ext_any (call : String → List Val → M Val) (w : World) (a b : Val) :
+    Eval (Diff.ext call "memcmp" [a, b, .int 8]) w =
+      (match Eval (Cpp.memcmp a b 8) w with
+       | (.ok i, w') => (.ok (.int i), w')
+       | (.error e, w') => (.error e, w')) := by
+  simp [Diff.ext, Cpp.Val.toInt]
+  cases h : Eval (Cpp.memcmp a b 8) w with
+  | mk r w' => cases r <;> simp
+
+theorem eval_memcmp_ext_any_record (call : String → List Val → M Val) (w : World)
+    (s : List (List Cleanup)) (a b : Val) :
+    Eval (Diff.ext call "memcmp" [a, b, .int 8])
+      ({ mem := w.mem, scopes := s, temps := w.temps, globals := w.globals,
+         events := w.events, extState := w.extState } : World) =
+      (match Eval (Cpp.memcmp a b 8)
+        ({ mem := w.mem, scopes := s, temps := w.temps, globals := w.globals,
+           events := w.events, extState := w.extState } : World) with
+       | (.ok i, w') => (.ok (.int i), w')
+       | (.error e, w') => (.error e, w')) := by
+  simpa using eval_memcmp_ext_any call { w with scopes := s } a b
+
+theorem eval_isAlive_inner_gen
+    (m : Nat) (w : World) (sb : Nat) (off : Int) (cb : Nat) (coff : Int)
+    (blw blc : Block) (x y : UInt8)
+    (ho : 0 ≤ off) (hcoff0 : 0 ≤ coff)
+    (hgl : w.globals.lookup "_ZN12_GLOBAL__N_112ValueStorage6CanaryE" = some (.ptr cb coff))
+    (hmem0 : w.mem[sb]? = some blw) (hcanary : w.mem[cb]? = some blc)
+    (hsb : sb ≠ 0) (hcb : cb ≠ 0)
+    (hlw : blw.live = true) (hlc : blc.live = true)
+    (hbw : (off + 32).toNat + 8 ≤ blw.cells.size)
+    (hbc : coff.toNat + 8 ≤ blc.cells.size)
+    (hcw : blw.cells[(off + 32).toNat]? = some (.byte x))
+    (hcc : blc.cells[coff.toNat]? = some (.byte y))
+    (hne : x ≠ y) :
+    Eval
+      (do
+        let __do_lift ←
+          do
+            let a ←
+              do
+                let __do_lift ←
+                  do
+                    let __do_lift ← pure (arg [Val.ptr sb off] 0)
+                    run ext (m + 1) Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload() #2»
+                      ([__do_lift] ++ [])
+                let __do_lift_1 ← gl_14 (run ext (m + 1)) (m + 1)
+                let __do_lift_2 ← pure (Val.int 8)
+                run ext (m + 1) (Fn.ext "memcmp") [__do_lift, __do_lift_1, __do_lift_2]
+            let b ← pure (Val.int 0)
+            let __do_lift ← valEq a b
+            pure (ofBool !__do_lift)
+        throw (Sig.ret __do_lift)
+        pure ())
+      { w with scopes := [] :: [] :: w.scopes } =
+      (Except.error (Sig.ret (ofBool true)), { w with scopes := [] :: [] :: w.scopes }) := by
+  simp only [list_getD_singleton, List.append_nil, eval_bind, eval_pure, run_getPayload2_succ,
+    eval_getPayload2_body, Cpp.arg]
+  have hgl14 : Eval (gl_14 (Gen.run Diff.ext (m + 1)) (m + 1))
+      ({ mem := w.mem, scopes := [] :: [] :: w.scopes, temps := w.temps, globals := w.globals,
+         events := w.events, extState := w.extState } : World) =
+      (.ok (.ptr cb coff),
+        ({ mem := w.mem, scopes := [] :: [] :: w.scopes, temps := w.temps, globals := w.globals,
+           events := w.events, extState := w.extState } : World)) :=
+    eval_gl14_cached_record (Gen.run Diff.ext (m + 1)) (m + 1) w ([] :: [] :: w.scopes) cb coff (by simpa using hgl)
+  simp only [hgl14]
+  have hoff : ((off + 32).toNat : Int) = off + 32 := Int.toNat_of_nonneg (by omega)
+  have hcoff : (coff.toNat : Int) = coff := Int.toNat_of_nonneg hcoff0
+  rw [← hoff, ← hcoff]
+  rw [run_ext_succ]
+  rw [eval_memcmp_ext_any_record (fun mname a => Gen.run Diff.ext m (Fn.ofName mname) a)]
+  have hmem : Eval (Cpp.memcmp (Val.ptr sb ((off + 32).toNat : Int))
+      (Val.ptr cb (coff.toNat : Int)) 8)
+      ({ mem := w.mem, scopes := [] :: [] :: w.scopes, temps := w.temps, globals := w.globals,
+         events := w.events, extState := w.extState } : World) =
+      (.ok ((x.toNat : Int) - (y.toNat : Int)),
+        ({ mem := w.mem, scopes := [] :: [] :: w.scopes, temps := w.temps, globals := w.globals,
+           events := w.events, extState := w.extState } : World)) :=
+    eval_memcmp_first_diff_record w ([] :: [] :: w.scopes) sb cb (off + 32).toNat coff.toNat
+      blw blc x y hsb hcb hmem0 hcanary hlw hlc hbw hbc hcw hcc hne
+  rw [hmem]
+  have hxy : x.toNat ≠ y.toNat := fun h => hne (UInt8.toNat.inj h)
+  simp [Cpp.Val.toInt, Cpp.valEq, Cpp.ofBool, hxy]
+  omega
+
+theorem eval_isAlive_gen
+    (m : Nat) (w : World) (sb : Nat) (off : Int) (cb : Nat) (coff : Int)
+    (blw blc : Block) (x y : UInt8)
+    (ho : 0 ≤ off) (hcoff0 : 0 ≤ coff)
+    (hgl : w.globals.lookup "_ZN12_GLOBAL__N_112ValueStorage6CanaryE" = some (.ptr cb coff))
+    (hmem0 : w.mem[sb]? = some blw) (hcanary : w.mem[cb]? = some blc)
+    (hsb : sb ≠ 0) (hcb : cb ≠ 0)
+    (hlw : blw.live = true) (hlc : blc.live = true)
+    (hbw : (off + 32).toNat + 8 ≤ blw.cells.size)
+    (hbc : coff.toNat + 8 ≤ blc.cells.size)
+    (hcw : blw.cells[(off + 32).toNat]? = some (.byte x))
+    (hcc : blc.cells[coff.toNat]? = some (.byte y))
+    (hne : x ≠ y) :
+    Eval (Gen.run Diff.ext (m + 2) Fn.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()»
+      [.ptr sb off]) w = (.ok (Cpp.ofBool true), w) := by
+  rw [run_isAlive_succ (fuel := m + 1)]
+  simp only [Gen.«Value.cpp:(anonymous namespace)::ValueStorage::IsAlive()»]
+  apply eval_body_ret_scope
+  rw [← world_scopes_self w]
+  apply eval_scope_ret_scope
+  rw [eval_seq_pure]
+  rw [← world_scopes_self w]
+  apply eval_scope_ret_scope
+  simpa using eval_isAlive_inner_gen m w sb off cb coff blw blc x y ho hcoff0
+    hgl hmem0 hcanary hsb hcb hlw hlc hbw hbc hcw hcc hne
+
+
+/-! ## The Stride scope closes -/
+
+def strideScopeWorld (w : World) (s : List (List Cleanup)) (sb d stride n : Nat) : World :=
+  let sw := strideWorld w s stride
+  let iw := idxScopeWorld sw ([({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s) sb d stride n
+  { mem := iw.mem.set! w.mem.size ({ strideBlock stride with live := false } : Block),
+    scopes := s, temps := iw.temps, globals := iw.globals, events := iw.events, extState := iw.extState }
+
+theorem eval_stride_scope
+    (w : World) (s : List (List Cleanup)) (sb : Nat) (blw : Block)
+    (n stride d : Nat) (name : String) (dtor : String → Val → M Unit) (call : Fn → List Val → M Val)
+    (hne : w.mem.size ≠ 0) (hsbne : w.mem.size ≠ sb)
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 40 ≤ blw.cells.size)
+    (hdto : blw.cells.extract 8 16 = ptrCells (.fn name))
+    (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (hn : 0 < n) (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63) (hnlt : n < 63)
+    (hnstride : n * stride < 2^63)
+    (hs0 : 0 ≤ (stride : Int)) (hs63 : (stride : Int) < 2^63)
+    (hof : Fn.ofName name = .ext name) (hid : jitDtors.idxOf? name = some d)
+    (hglobals : ∃ (b off : Nat), b ≠ 0 ∧
+      w.globals.lookup "lit:We at least should have 1 element in Value" = some (Val.ptr b off)) :
+    Eval
+      (Cpp.scope dtor
+        (do
+          let _ ← assertElements sb call
+          let l ← Cpp.«local» 8 "Stride_0"
+          Cpp.store l (Ty.int 8 false) (Val.int (stride : Int))
+          Cpp.scope dtor (idxBody (strideWorld w s stride) sb w.mem.size)
+          pure ()))
+      { w with scopes := s } =
+      (.ok (), strideScopeWorld w s sb d stride n) := by
+  let sw := strideWorld w s stride
+  let c : Cleanup := { obj := Val.ptr w.mem.size 0, free := true }
+  have hbody : Eval
+      (do
+        let _ ← assertElements sb call
+        let l ← Cpp.«local» 8 "Stride_0"
+        Cpp.store l (Ty.int 8 false) (Val.int (stride : Int))
+        Cpp.scope dtor (idxBody sw sb w.mem.size)
+        pure ())
+      { w with scopes := [] :: s } =
+      (.ok (), idxScopeWorld sw ([c] :: s) sb d stride n) := by
+    simpa [sw, c] using eval_stride_body w s sb blw n stride d name dtor call
+      hne hsbne hsb hmem_sb hlive_s hsize_s hdto helems hn hn0 hn63 hnlt hnstride hs0 hs63 hof hid hglobals
+  have hstride_mem : (idxScopeWorld sw ([c] :: s) sb d stride n).mem[w.mem.size]? = some (strideBlock stride) := by
+    simp [sw, idxScopeWorld, strideWorld, loopWorld, Array.set!_eq_setIfInBounds,
+      Array.getElem?_setIfInBounds, Array.getElem?_push, Array.size_push]
+  have hclean : Eval (Cpp.runCleanups dtor [c])
+      { (idxScopeWorld sw ([c] :: s) sb d stride n) with scopes := s } =
+      (.ok (), { (idxScopeWorld sw ([c] :: s) sb d stride n) with
+        mem := (idxScopeWorld sw ([c] :: s) sb d stride n).mem.set! w.mem.size
+          ({ strideBlock stride with live := false } : Block),
+        scopes := s }) := by
+    simpa [c] using eval_runCleanups_free dtor
+      ({ (idxScopeWorld sw ([c] :: s) sb d stride n) with scopes := s }) w.mem.size (strideBlock stride)
+      hne (by simpa using hstride_mem) rfl
+  have hscope := eval_scope_ok_cleanups dtor
+    (do
+      let _ ← assertElements sb call
+      let l ← Cpp.«local» 8 "Stride_0"
+      Cpp.store l (Ty.int 8 false) (Val.int (stride : Int))
+      Cpp.scope dtor (idxBody sw sb w.mem.size)
+      pure ())
+    w s
+    { (idxScopeWorld sw ([c] :: s) sb d stride n) with scopes := s } [c]
+    { (idxScopeWorld sw ([c] :: s) sb d stride n) with
+      mem := (idxScopeWorld sw ([c] :: s) sb d stride n).mem.set! w.mem.size
+        ({ strideBlock stride with live := false } : Block),
+      scopes := s }
+    hbody hclean
+  simpa [strideScopeWorld, sw, c, world_scopes, Array.set!_eq_setIfInBounds] using hscope
+
 end Diff

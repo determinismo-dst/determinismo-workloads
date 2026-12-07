@@ -925,6 +925,11 @@ each rests on (`lake env lean Theorems.lean`).  Each should print at most `prope
 #print axioms Diff.eval_release_one_dead
 #print axioms Diff.eval_dtor_loop_inc
 #print axioms Diff.eval_dtor_loop_trace
+#print axioms Diff.eval_idx_body
+#print axioms Diff.eval_local_store_int8_bind
+#print axioms Diff.eval_local_store_int8
+#print axioms Diff.loopWorld_zero
+#print axioms Diff.array_set!_eq_self
 #print axioms Diff.loopEvents_succ
 #print axioms Diff.eval_dtor_loop_cond_false
 #print axioms Diff.eval_dtor_loop_cond_true

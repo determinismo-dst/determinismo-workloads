@@ -1975,4 +1975,157 @@ theorem eval_dtor_loop_trace
       (by simp [loopWorld, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, hibs, hbase_sb, helems, hiblt])
       (by omega) (by omega) hn0 hn63 (by omega)
 
+
+/-! ## Index-local allocation/store and the loop-body composition -/
+
+def localRaw (what : String) : Block := { cells := Array.replicate 8 .undef, what := what }
+
+theorem array_set!_eq_self {α : Type} (a : Array α) (i : Nat) (v : α)
+    (h : a[i]? = some v) : a.set! i v = a := by
+  apply Array.ext
+  · simp [Array.size_set!]
+  · intro j hj1 hj2
+    have hget : a[j]? = (a.set! i v)[j]? := by
+      rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+      by_cases hji : i = j
+      · subst j
+        rw [h]
+        simp [hj2]
+      · simp [hji]
+    rw [Array.getElem?_eq_getElem hj2, Array.getElem?_eq_getElem hj1] at hget
+    exact Option.some.inj hget.symm
+
+theorem loopWorld_zero (base : World) (ib sb d stride : Nat)
+    (h : base.mem[ib]? = some (idxBlock 0)) :
+    loopWorld base ib sb d stride 0 = base := by
+  unfold loopWorld loopEvents
+  rw [array_set!_eq_self base.mem ib (idxBlock 0) h]
+  simp [Array.append_empty]
+
+theorem eval_local_store_int8 (w : World) (s : List (List Cleanup)) (what : String) (v : Int)
+    (hne : w.mem.size ≠ 0) :
+    Eval
+      (do
+        let l ← Cpp.«local» 8 what
+        Cpp.store l (Ty.int 8 false) (Val.int v)
+        pure ())
+      { w with scopes := [] :: s } =
+      (.ok (), { w with
+        mem := (w.mem.push (localRaw what)).set! w.mem.size
+          ({ localRaw what with cells := Cpp.setCellsGo (localRaw what).cells 0 (Cpp.bytesOf 8 v) } : Block),
+        scopes := [({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s }) := by
+  simp only [eval_bind, eval_pure]
+  rw [eval_local { w with scopes := [] :: s } 8 what [] s rfl]
+  simp only [eval_pure]
+  let raw : Block := { cells := Array.replicate 8 Cell.undef, what := what }
+  let c : Cleanup := { obj := Val.ptr w.mem.size 0, free := true }
+  have hstore : Eval (Cpp.store (.ptr w.mem.size 0) (Ty.int 8 false) (Val.int v))
+      ({ w with mem := w.mem.push raw, scopes := [c] :: s } : World) =
+      (.ok (), { w with
+        mem := (w.mem.push raw).set! w.mem.size ({ raw with cells := Cpp.setCellsGo raw.cells 0 (Cpp.bytesOf 8 v) } : Block),
+        scopes := [c] :: s }) :=
+    eval_store_int8_base (w := ({ w with mem := w.mem.push raw, scopes := [c] :: s } : World))
+      (sb := w.mem.size) (off := 0) (n := v) (blw := raw) hne (by simp) rfl (by omega) (by simp [raw])
+  rw [hstore]
+  simp [raw, c, localRaw]
+
+theorem eval_local_store_int8_bind (w : World) (s : List (List Cleanup)) (what : String) (v : Int)
+    (hne : w.mem.size ≠ 0) (k : M Unit) :
+    Eval
+      (do
+        let l ← Cpp.«local» 8 what
+        Cpp.store l (Ty.int 8 false) (Val.int v)
+        k)
+      { w with scopes := [] :: s } =
+      Eval k { w with
+        mem := (w.mem.push (localRaw what)).set! w.mem.size
+          ({ localRaw what with cells := Cpp.setCellsGo (localRaw what).cells 0 (Cpp.bytesOf 8 v) } : Block),
+        scopes := [({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s } := by
+  simp only [eval_bind]
+  rw [eval_local { w with scopes := [] :: s } 8 what [] s rfl]
+  simp only [eval_pure]
+  let raw : Block := { cells := Array.replicate 8 Cell.undef, what := what }
+  let c : Cleanup := { obj := Val.ptr w.mem.size 0, free := true }
+  have hstore : Eval (Cpp.store (.ptr w.mem.size 0) (Ty.int 8 false) (Val.int v))
+      ({ w with mem := w.mem.push raw, scopes := [c] :: s } : World) =
+      (.ok (), { w with
+        mem := (w.mem.push raw).set! w.mem.size ({ raw with cells := Cpp.setCellsGo raw.cells 0 (Cpp.bytesOf 8 v) } : Block),
+        scopes := [c] :: s }) :=
+    eval_store_int8_base (w := ({ w with mem := w.mem.push raw, scopes := [c] :: s } : World))
+      (sb := w.mem.size) (off := 0) (n := v) (blw := raw) hne (by simp) rfl (by omega) (by simp [raw])
+  rw [hstore]
+  simp [raw, c, localRaw]
+
+theorem eval_idx_body
+    (w : World) (s : List (List Cleanup)) (sb ms : Nat) (blw sblk : Block)
+    (n stride d : Nat) (name : String)
+    (hne : w.mem.size ≠ 0) (hibs : w.mem.size ≠ sb) (hibm : w.mem.size ≠ ms)
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 40 ≤ blw.cells.size)
+    (hdto : blw.cells.extract 8 16 = ptrCells (.fn name))
+    (hms : ms ≠ 0) (hmem_ms : w.mem[ms]? = some sblk) (hlive_m : sblk.live = true)
+    (hsize_m : 8 ≤ sblk.cells.size) (hstride : sblk.cells.extract 0 8 = intCells 8 (stride : Int))
+    (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (hn : n < 63) (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63)
+    (hnstride : n * stride < 2^63)
+    (hs0 : 0 ≤ (stride : Int)) (hs63 : (stride : Int) < 2^63)
+    (hof : Fn.ofName name = .ext name) (hid : jitDtors.idxOf? name = some d) :
+    Eval
+      (do
+        let l ← Cpp.«local» 8 "Idx_1"
+        Cpp.store l (Ty.int 8 false) (Val.int 0)
+        Cpp.loop 63
+          (do
+            Cpp.truthy (← (do
+              let a ← Cpp.load (Val.ptr w.mem.size 0) (Ty.int 8 false)
+              let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false)
+              pure (Cpp.ofBool ((← a.toInt) < (← b.toInt))))))
+          (do
+            let dtor ← Cpp.load (Val.ptr sb 8) .ptr
+            let a ← Gen.run Diff.ext 63 Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload()»
+              [Val.ptr sb 0]
+            let b ←
+              do
+                let a ← Cpp.load (Val.ptr w.mem.size 0) (Ty.int 8 false)
+                let b ← Cpp.load (Val.ptr ms 0) (Ty.int 8 false)
+                pure (Val.int (Cpp.wrap 8 false ((← a.toInt) * (← b.toInt))))
+            let _ ← Gen.callPtr (Gen.run Diff.ext 63) dtor [← Cpp.ptrAdd a ((← b.toInt) * 1)]
+            pure ())
+          (do
+            let p2 ← pure (Val.ptr w.mem.size 0)
+            Cpp.store p2 (Ty.int 8 false) (Val.int (Cpp.wrap 8 false ((← (← Cpp.load p2 (Ty.int 8 false)).toInt) + 1)))
+            pure ())
+        pure ())
+      { w with scopes := [] :: s } =
+      (.ok (), loopWorld
+        { w with
+          mem := (w.mem.push (localRaw "Idx_1")).set! w.mem.size (idxBlock 0),
+          scopes := [({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s }
+        w.mem.size sb d stride n) := by
+  rw [eval_local_store_int8_bind (w := w) (s := s) (what := "Idx_1") (v := 0) hne]
+  · rw [eval_seq_pure]
+    let base : World := { w with
+      mem := (w.mem.push (localRaw "Idx_1")).set! w.mem.size (idxBlock 0),
+      scopes := [({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s }
+    have hbase_sb : base.mem[sb]? = some blw := by
+      simp only [base, Array.set!_eq_setIfInBounds]
+      rw [Array.getElem?_setIfInBounds]
+      rw [Array.getElem?_push]
+      simp [hibs, show sb ≠ w.mem.size from fun h => hibs h.symm, hmem_sb]
+    have hbase_ms : base.mem[ms]? = some sblk := by
+      simp only [base, Array.set!_eq_setIfInBounds]
+      rw [Array.getElem?_setIfInBounds]
+      rw [Array.getElem?_push]
+      simp [hibm, show ms ≠ w.mem.size from fun h => hibm h.symm, hmem_ms]
+    have hidx0 : base.mem[w.mem.size]? = some (idxBlock 0) := by
+      simp only [base, Array.set!_eq_setIfInBounds]
+      rw [Array.getElem?_setIfInBounds]
+      simp [Array.size_push, Array.getElem?_push_eq]
+    have htrace := eval_dtor_loop_trace base sb w.mem.size ms blw sblk n stride d name
+      hsb hbase_sb hlive_s hsize_s hdto helems
+      hne hibs hibm hms hbase_ms hlive_m hsize_m hstride hidx0
+      hn hn0 hn63 hnstride hs0 hs63 hof hid
+    rw [loopWorld_zero base w.mem.size sb d stride hidx0] at htrace
+    exact htrace
+
 end Diff

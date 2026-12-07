@@ -41,6 +41,7 @@ python3 tests/compiler_analyzer_diff.py
 python3 tests/compiler_analyze_diff.py
 python3 tests/compiler_state_check.py
 python3 tests/bytecode_diff.py
+python3 tests/protocol_diff.py
 python3 tests/runtime_diff.py
 python3 tests/map_diff.py
 python3 tests/rt_diff.py

@@ -700,6 +700,23 @@ mutual
             | _ => []
           set { st with protocolImpls := st.protocolImpls ++ triplets args }
           pure .nil
+        else if name == "protocol-call" then
+          match args with
+          | protocol :: atype :: method :: rest =>
+              let st ← get
+              let impl := st.protocolImpls.find? (fun (a, p, _) =>
+                identicalV p protocol && identicalV a atype)
+              match impl with
+              | some (_, _, mmap) =>
+                  let f : Option Value := match mmap with
+                    | .mapv xs => (xs.find? (fun (k, _) => identicalV k method)).map (fun (_, v) => v)
+                    | _ => none
+                  match f with
+                  | some f => xEvalTopApply f rest
+                  | none => .error (Err.external s!"no protocol method {argString method}")
+              | none => .error (Err.external s!"no protocol implementation for {argString atype}")
+          | _ => .error (Err.arity "protocol-call" args.length)
+        else if name == "const42" then pure (.long 42)
         else pure .nil
     | .jobj "clj.lean.CollectionCreator" fs =>
         let kind := valueString (jgetD f "kind")

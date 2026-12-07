@@ -147,3 +147,7 @@ root = "MainCompilerState"
 name = "core-eval"
 srcDir = "."
 root = "MainCoreEval"
+
+[[lean_exe]]
+name = "protocol-model"
+root = "MainProtocol"

@@ -2605,4 +2605,101 @@ theorem eval_stride_value (w : World) (sb : Nat) (blw : Block) (alloc n stride :
   simp only [Bool.false_eq_true, if_false, eval_bind, eval_pure]
   rw [hstride, wrap8_false_eq (stride : Int) hs0 hs63]
 
+
+/-! ## The generated stride-value body -/
+
+theorem strideStoreWorld_eq (w : World) (s : List (List Cleanup)) (stride : Nat) :
+    ({ w with
+        mem := (w.mem.push (localRaw "Stride_0")).set! w.mem.size
+          ({ localRaw "Stride_0" with
+             cells := Cpp.setCellsGo (localRaw "Stride_0").cells 0 (Cpp.bytesOf 8 (stride : Int)) } : Block),
+        scopes := [({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s } : World) =
+      strideWorld w s stride := by
+  simp [strideWorld, localRaw, strideBlock]
+
+theorem eval_stride_body_gen
+    (w : World) (s : List (List Cleanup)) (sb : Nat) (blw : Block)
+    (n stride d alloc : Nat) (name : String) (dtor : String → Val → M Unit) (call : Fn → List Val → M Val)
+    (hne : w.mem.size ≠ 0) (hsbne : w.mem.size ≠ sb)
+    (hsb : sb ≠ 0) (hmem_sb : w.mem[sb]? = some blw) (hlive_s : blw.live = true)
+    (hsize_s : 40 ≤ blw.cells.size)
+    (hdto : blw.cells.extract 8 16 = ptrCells (.fn name))
+    (helems : blw.cells.extract 24 32 = intCells 8 (n : Int))
+    (halloc : blw.cells.extract 16 24 = intCells 8 (alloc : Int))
+    (halloc0 : 0 ≤ (alloc : Int)) (halloc63 : (alloc : Int) < 2^63)
+    (hnnz : n ≠ 0)
+    (hstride : Int.tdiv (alloc : Int) (n : Int) = (stride : Int))
+    (hn : 0 < n) (hn0 : 0 ≤ (n : Int)) (hn63 : (n : Int) < 2^63) (hnlt : n < 63)
+    (hnstride : n * stride < 2^63)
+    (hs0 : 0 ≤ (stride : Int)) (hs63 : (stride : Int) < 2^63)
+    (hof : Fn.ofName name = .ext name) (hid : jitDtors.idxOf? name = some d)
+    (hglobals : ∃ (b off : Nat), b ≠ 0 ∧
+      w.globals.lookup "lit:We at least should have 1 element in Value" = some (Val.ptr b off)) :
+    Eval
+      (do
+        let _ ← assertElements sb call
+        let l ← Cpp.«local» 8 "Stride_0"
+        Cpp.store l (Ty.int 8 false) (← ((do let a ← Cpp.load (Val.ptr sb 16) (Ty.int 8 false); let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false); let y ← b.toInt; if y == 0 then fault "division by zero" else pure (Val.int (Cpp.wrap 8 false (Int.tdiv (← a.toInt) y))))))
+        Cpp.scope dtor (idxBody (strideWorld w s stride) sb w.mem.size)
+        pure ())
+      { w with scopes := [] :: s } =
+      (Except.ok (), idxScopeWorld (strideWorld w s stride)
+        ([({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s)
+        sb d stride n)  := by
+  rw [eval_bind]
+  rw [eval_assert_elements' (w := { w with scopes := [] :: s }) call sb blw n
+    hsb (by simpa using hmem_sb) hlive_s (by simpa using (by omega : 32 ≤ blw.cells.size))
+    (by simpa using helems) hn hn0 hn63 (by simpa using hglobals)]
+  dsimp only
+  rw [eval_bind]
+  rw [eval_local { w with scopes := [] :: s } 8 "Stride_0" [] s rfl]
+  simp only [eval_pure]
+  let c : Cleanup := { obj := Val.ptr w.mem.size 0, free := true }
+  let w1 : World := { w with
+    mem := w.mem.push (localRaw "Stride_0"),
+    scopes := [c] :: s }
+  change Eval
+      (do
+        let a ← (do
+          let a ← Cpp.load (Val.ptr sb 16) (Ty.int 8 false)
+          let b ← Cpp.load (Val.ptr sb 24) (Ty.int 8 false)
+          let y ← b.toInt
+          if y == 0 then fault "division by zero"
+          else pure (Val.int (Cpp.wrap 8 false (Int.tdiv (← a.toInt) y))))
+        Cpp.store (Val.ptr w.mem.size 0) (Ty.int 8 false) a
+        Cpp.scope dtor (idxBody (strideWorld w s stride) sb w.mem.size)
+        pure ()) w1 = _
+  rw [eval_bind]
+  have hw1_sb : w1.mem[sb]? = some blw := by
+    simp [w1, Array.getElem?_push, show sb ≠ w.mem.size from fun h => hsbne h.symm, hmem_sb]
+  rw [eval_stride_value w1 sb blw alloc n stride hsb hw1_sb hlive_s (by omega) halloc helems
+    halloc0 halloc63 hn0 hn63 hnnz hstride hs0 hs63]
+  simp only [eval_pure]
+  rw [eval_bind]
+  rw [eval_store_int8_base w1 w.mem.size 0 (stride : Int) (localRaw "Stride_0") hne
+    (by simp [w1]) (by simp [localRaw]) (by omega) (by simp [localRaw])]
+  simp only [eval_bind, eval_pure]
+  have hsb_lt : sb < w.mem.size := (Array.getElem?_eq_some_iff.mp hmem_sb).1
+  have hnew0 : (strideWorld w s stride).mem.size ≠ 0 := by rw [strideWorld_size]; omega
+  have hnew_sb : (strideWorld w s stride).mem.size ≠ sb := by rw [strideWorld_size]; omega
+  have hnew_old : (strideWorld w s stride).mem.size ≠ w.mem.size := by rw [strideWorld_size]; omega
+  simp only [w1, Int.toNat_zero]
+  rw [strideStoreWorld_eq w s stride]
+  have hworld : ({ strideWorld w s stride with
+      scopes := [({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s } : World) =
+      strideWorld w s stride := rfl
+  rw [show Eval (Cpp.scope dtor (idxBody (strideWorld w s stride) sb w.mem.size))
+        (strideWorld w s stride) =
+      Eval (Cpp.scope dtor (idxBody (strideWorld w s stride) sb w.mem.size))
+        ({ strideWorld w s stride with
+           scopes := [({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s } : World) from rfl]
+  rw [eval_idx_scope (strideWorld w s stride)
+    ([({ obj := Val.ptr w.mem.size 0, free := true } : Cleanup)] :: s)
+    sb w.mem.size blw (strideBlock stride) n stride d name
+    hnew0 hnew_sb hnew_old
+    hsb (strideWorld_mem_sb w s stride sb hsbne hmem_sb) hlive_s hsize_s hdto
+    hne
+    (strideWorld_mem_ms w s stride) (strideBlock_live stride) (by simp [strideBlock_size])
+    (strideBlock_extract stride) helems hnlt hn0 hn63 hnstride hs0 hs63 hof hid dtor]
+
 end Diff

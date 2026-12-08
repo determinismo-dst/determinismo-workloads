@@ -1,13 +1,20 @@
 import Clj.Rt
 
 /-!
-# The world translated programs run in: threads, atoms, futures, promises
+# The world translated programs run in: threads, atoms, futures, promises, refs
 
 A translated program (`Prog`) runs until it asks for an effect; the world answers it, and that
 thread goes on. Threads take turns at effects in any order: between two effects a thread's pure
 computation happens at once, and every effect is one atomic step, as an atom's
-`AtomicReference` operation, a future's completion and a promise's delivery are on the JVM. A
-thread waiting for a future that has not finished, or a promise not yet delivered, cannot step.
+`AtomicReference` operation, a future's completion, a promise's delivery and each lock and
+status change of a transaction are on the JVM. A thread waiting for a future that has not
+finished, a promise not yet delivered, or a ref's lock, cannot step.
+
+The world is data: a thread is a stack of calls (`Frame`), each the function, its arguments and
+the answers its effects got so far, and its program now is the call replayed with those answers
+(`Frame.prog`). So two schedules that reach the same world can be told apart from two that do
+not (`SEq`), and every world a program can reach is a finite set the kernel can list and check
+closed (`W.space`, `W.checkAll_sound`), where listing every interleaving would not end.
 
 References are values (`Value.jobj`) carrying the world's index:
 
@@ -15,29 +22,329 @@ References are values (`Value.jobj`) carrying the world's index:
   write (the version stands for the object `AtomicReference.compareAndSet` compares, so `swap!`'s
   compare-and-set succeeds exactly when no write came since its read);
 - a future: `clojure.core$future_call` with `thread`, the thread running it;
-- a promise: `clojure.core$promise` with `id`.
-
-`W.outcomes` gives every end of every interleaving; `Reach` is the step relation's closure, for
-theorems over every schedule.
+- a promise: `clojure.core$promise` with `id`;
+- a ref: `clojure.lang.Ref` with `id`; its history, locks and the transactions on it follow
+  `LockingTransaction.java` and `Ref.java` (Clojure 1.12.3; line numbers in comments), as the STM
+  model in `workloads/clojure/stm` does.
 
 Not modeled yet: validators and watches, `future-cancel`, timeouts on `deref`, the executor's
-thread limit, refs and the STM (`workloads/clojure/stm`), agents, vars' thread bindings.
+thread limit, agents (and sends from transactions), `io!`, vars' thread bindings.
 -/
 
 namespace Clj
 
+/-! ## Equality the kernel can decide
+
+`SEq.beq a b = true` only when `a = b`. Floats have no such test, so values holding a double are
+never equal here: worlds holding them are told apart even when equal, which costs only search. -/
+
+class SEq (α : Type) where
+  beq : α → α → Bool
+  sound : ∀ {a b : α}, beq a b = true → a = b
+
+def SEq.ofDecEq (α : Type) [DecidableEq α] : SEq α :=
+  ⟨fun a b => decide (a = b), fun h => of_decide_eq_true h⟩
+
+def SEq.ofInj {α β : Type} [SEq β] (f : α → β) (inj : ∀ {a b : α}, f a = f b → a = b) : SEq α :=
+  ⟨fun a b => SEq.beq (f a) (f b), fun h => inj (SEq.sound h)⟩
+
+instance : SEq Nat := SEq.ofDecEq Nat
+instance : SEq Bool := SEq.ofDecEq Bool
+instance : SEq Int := SEq.ofDecEq Int
+instance : SEq String := SEq.ofDecEq String
+
+def SEq.list {α : Type} [SEq α] : List α → List α → Bool
+  | [], [] => true
+  | a :: as, b :: bs => SEq.beq a b && SEq.list as bs
+  | _, _ => false
+
+theorem SEq.list_sound {α : Type} [SEq α] : ∀ {as bs : List α}, SEq.list as bs = true → as = bs
+  | [], [], _ => rfl
+  | a :: as, b :: bs, h => by
+    simp only [SEq.list, Bool.and_eq_true] at h
+    rw [SEq.sound h.1, SEq.list_sound h.2]
+  | [], _ :: _, h => by simp [SEq.list] at h
+  | _ :: _, [], h => by simp [SEq.list] at h
+
+instance {α : Type} [SEq α] : SEq (List α) := ⟨SEq.list, SEq.list_sound⟩
+
+instance {α β : Type} [SEq α] [SEq β] : SEq (α × β) :=
+  ⟨fun a b => SEq.beq a.1 b.1 && SEq.beq a.2 b.2, by
+    intro ⟨a1, a2⟩ ⟨b1, b2⟩ h
+    simp only [Bool.and_eq_true] at h
+    rw [SEq.sound h.1, SEq.sound h.2]⟩
+
+def SEq.opt {α : Type} [SEq α] : Option α → Option α → Bool
+  | none, none => true
+  | some a, some b => SEq.beq a b
+  | _, _ => false
+
+instance {α : Type} [SEq α] : SEq (Option α) :=
+  ⟨SEq.opt, by
+    intro a b h
+    cases a <;> cases b <;> simp [SEq.opt] at h ⊢
+    exact SEq.sound h⟩
+
+def SEq.exc {ε α : Type} [SEq ε] [SEq α] : Except ε α → Except ε α → Bool
+  | .error a, .error b => SEq.beq a b
+  | .ok a, .ok b => SEq.beq a b
+  | _, _ => false
+
+instance {ε α : Type} [SEq ε] [SEq α] : SEq (Except ε α) :=
+  ⟨SEq.exc, by
+    intro a b h
+    cases a <;> cases b <;> simp [SEq.exc] at h ⊢ <;> exact SEq.sound h⟩
+
+mutual
+def Value.beqS : Value → Value → Bool
+  | .nil, b => match b with | .nil => true | _ => false
+  | .bool x, b => match b with | .bool y => x == y | _ => false
+  | .long x, b => match b with | .long y => x == y | _ => false
+  | .double _, _ => false
+  | .str x, b => match b with | .str y => x == y | _ => false
+  | .kw x, b => match b with | .kw y => x == y | _ => false
+  | .sym x, b => match b with | .sym y => x == y | _ => false
+  | .vec xs, b => match b with | .vec ys => Value.beqL xs ys | _ => false
+  | .lst xs, b => match b with | .lst ys => Value.beqL xs ys | _ => false
+  | .setv xs, b => match b with | .setv ys => Value.beqL xs ys | _ => false
+  | .mapv xs, b => match b with | .mapv ys => Value.beqP xs ys | _ => false
+  | .closure i xs, b => match b with | .closure j ys => i == j && Value.beqL xs ys | _ => false
+  | .jobj c xs, b => match b with | .jobj d ys => c == d && Value.beqF xs ys | _ => false
+  | .jarray xs, b => match b with | .jarray ys => Value.beqL xs ys | _ => false
+def Value.beqL : List Value → List Value → Bool
+  | [], b => match b with | [] => true | _ => false
+  | x :: xs, b => match b with | y :: ys => Value.beqS x y && Value.beqL xs ys | _ => false
+def Value.beqP : List (Value × Value) → List (Value × Value) → Bool
+  | [], b => match b with | [] => true | _ => false
+  | (x, x') :: xs, b => match b with
+    | (y, y') :: ys => Value.beqS x y && Value.beqS x' y' && Value.beqP xs ys
+    | _ => false
+def Value.beqF : List (String × Value) → List (String × Value) → Bool
+  | [], b => match b with | [] => true | _ => false
+  | (s, x) :: xs, b => match b with
+    | (t, y) :: ys => s == t && Value.beqS x y && Value.beqF xs ys
+    | _ => false
+end
+
+mutual
+theorem Value.beqS_sound : (a b : Value) → Value.beqS a b = true → a = b
+  | .nil, b, h => by cases b <;> simp_all [Value.beqS]
+  | .bool x, b, h => by cases b <;> simp_all [Value.beqS]
+  | .long x, b, h => by cases b <;> simp_all [Value.beqS]
+  | .double x, b, h => by simp [Value.beqS] at h
+  | .str x, b, h => by cases b <;> simp_all [Value.beqS]
+  | .kw x, b, h => by cases b <;> simp_all [Value.beqS]
+  | .sym x, b, h => by cases b <;> simp_all [Value.beqS]
+  | .vec xs, b, h => by
+    cases b <;> simp only [Value.beqS, Bool.false_eq_true] at h
+    rw [Value.beqL_sound _ _ h]
+  | .lst xs, b, h => by
+    cases b <;> simp only [Value.beqS, Bool.false_eq_true] at h
+    rw [Value.beqL_sound _ _ h]
+  | .setv xs, b, h => by
+    cases b <;> simp only [Value.beqS, Bool.false_eq_true] at h
+    rw [Value.beqL_sound _ _ h]
+  | .mapv xs, b, h => by
+    cases b <;> simp only [Value.beqS, Bool.false_eq_true] at h
+    rw [Value.beqP_sound _ _ h]
+  | .closure i xs, b, h => by
+    cases b <;> simp only [Value.beqS, Bool.false_eq_true, Bool.and_eq_true, beq_iff_eq] at h
+    rw [h.1, Value.beqL_sound _ _ h.2]
+  | .jobj c xs, b, h => by
+    cases b <;> simp only [Value.beqS, Bool.false_eq_true, Bool.and_eq_true, beq_iff_eq] at h
+    rw [h.1, Value.beqF_sound _ _ h.2]
+  | .jarray xs, b, h => by
+    cases b <;> simp only [Value.beqS, Bool.false_eq_true] at h
+    rw [Value.beqL_sound _ _ h]
+theorem Value.beqL_sound : (a b : List Value) → Value.beqL a b = true → a = b
+  | [], b, h => by cases b <;> simp_all [Value.beqL]
+  | x :: xs, b, h => by
+    cases b with
+    | nil => simp [Value.beqL] at h
+    | cons y ys =>
+      simp only [Value.beqL, Bool.and_eq_true] at h
+      rw [Value.beqS_sound _ _ h.1, Value.beqL_sound _ _ h.2]
+theorem Value.beqP_sound : (a b : List (Value × Value)) → Value.beqP a b = true → a = b
+  | [], b, h => by cases b <;> simp_all [Value.beqP]
+  | (x, x') :: xs, b, h => by
+    cases b with
+    | nil => simp [Value.beqP] at h
+    | cons y ys =>
+      obtain ⟨y, y'⟩ := y
+      simp only [Value.beqP, Bool.and_eq_true] at h
+      rw [Value.beqS_sound _ _ h.1.1, Value.beqS_sound _ _ h.1.2, Value.beqP_sound _ _ h.2]
+theorem Value.beqF_sound : (a b : List (String × Value)) → Value.beqF a b = true → a = b
+  | [], b, h => by cases b <;> simp_all [Value.beqF]
+  | (s, x) :: xs, b, h => by
+    cases b with
+    | nil => simp [Value.beqF] at h
+    | cons y ys =>
+      obtain ⟨t, y⟩ := y
+      simp only [Value.beqF, Bool.and_eq_true, beq_iff_eq] at h
+      rw [h.1.1, Value.beqS_sound _ _ h.1.2, Value.beqF_sound _ _ h.2]
+end
+
+instance : SEq Value := ⟨Value.beqS, fun h => Value.beqS_sound _ _ h⟩
+
+/-- An error as a tuple, to compare. -/
+def Err.code : Err → Nat × String × Nat × List Value × Value
+  | .external s => (0, s, 0, [], .nil)
+  | .arity f n => (1, f, n, [], .nil)
+  | .type s => (2, s, 0, [], .nil)
+  | .overflow s => (3, s, 0, [], .nil)
+  | .divZero => (4, "", 0, [], .nil)
+  | .bounds s => (5, s, 0, [], .nil)
+  | .unsupported s => (6, s, 0, [], .nil)
+  | .fuel => (7, "", 0, [], .nil)
+  | .recur args => (8, "", 0, args, .nil)
+  | .thrown v => (9, "", 0, [], v)
+
+instance : SEq Err :=
+  SEq.ofInj Err.code (by intro a b h; cases a <;> cases b <;> simp_all [Err.code])
+
 /-- A thread: what is left of its program. -/
 abbrev Thread := Prog Value
+
+/-! ## The STM's state (LockingTransaction.java, Ref.java, Clojure 1.12.3)
+
+As in `workloads/clojure/stm` (whose replica these steps follow, with Clojure values and
+functions in place of its vectors and `conj`): an `Info` per attempt, a ref's history ring,
+read-write lock and `tinfo`, and a thread's running transaction. -/
+
+inductive Status where
+  | running | committing | retry | killed | committed
+  deriving Repr, DecidableEq, BEq
+
+instance : SEq Status := SEq.ofDecEq Status
+
+/-- `Info` (45-61). -/
+structure Info where
+  status : Status
+  startPoint : Nat
+  deriving Repr
+
+instance : SEq Info :=
+  SEq.ofInj (fun i : Info => (i.status, i.startPoint))
+    (by intro a b h; cases a; cases b; simp only [Prod.mk.injEq] at h; rw [h.1, h.2])
+
+def Info.running (i : Info) : Bool := i.status == .running || i.status == .committing
+
+/-- A ref (Ref.java): its history newest first (a ring, 47-71), read faults, the threads holding
+its read lock (one entry per hold), the one holding its write lock, and `tinfo`. -/
+structure RefS where
+  hist : List (Value × Nat)
+  faults : Nat := 0
+  readers : List Nat := []
+  writer : Option Nat := none
+  tinfo : Option Nat := none
+  minHistory : Nat := 0
+  maxHistory : Nat := 10
+
+instance : SEq RefS :=
+  SEq.ofInj (fun r : RefS => (r.hist, r.faults, r.readers, r.writer, r.tinfo, r.minHistory, r.maxHistory))
+    (by
+      intro a b h; cases a; cases b
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
+      subst h1 h2 h3 h4 h5 h6 h7; rfl)
+
+/-- Where a transaction is: a new attempt to start, its body running, or a step of its commit
+(275, 277-302, 303-307, 318-366). -/
+inductive Phase where
+  | begin | body | cas | commuteLock (rs : List Nat) (k : Nat) | setLock (rs : List Nat) | write
+  deriving DecidableEq
+
+instance : SEq Phase := SEq.ofDecEq Phase
+
+/-- A thread's running transaction (`LockingTransaction`, 101-111): its body (rerun on a retry),
+how many of the thread's frames are below it, and the attempt's state. -/
+structure Tx where
+  depth : Nat
+  body : Value
+  readPoint : Nat := 0
+  startPoint : Nat := 0
+  info : Option Nat := none
+  vals : List (Nat × Value) := []
+  sets : List Nat := []
+  commutes : List (Nat × List (Value × List Value)) := []
+  ensures : List Nat := []
+  locked : List Nat := []
+  attempt : Nat := 0
+  phase : Phase := .begin
+  /-- the body's value, committed -/
+  result : Value := .nil
+  /-- `doSet`'s `lock`: its read lock released, waiting for the write lock (114-124) -/
+  setWaiting : Bool := false
+  wasEnsured : Bool := false
+
+instance : SEq Tx :=
+  SEq.ofInj (fun x : Tx => (x.depth, x.body, x.readPoint, x.startPoint, x.info, x.vals, x.sets,
+      x.commutes, x.ensures, x.locked, x.attempt, x.phase, x.result, x.setWaiting, x.wasEnsured))
+    (by
+      intro a b h; cases a; cases b
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
+      subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15; rfl)
+
+/-- A call in progress: the function, its arguments, and the answers its effects got so far,
+newest first. -/
+structure Frame where
+  fn : Value
+  args : List Value
+  answers : List Value := []
+
+instance : SEq Frame :=
+  SEq.ofInj (fun f : Frame => (f.fn, f.args, f.answers))
+    (by intro a b h; cases a; cases b; simp only [Prod.mk.injEq] at h; obtain ⟨h1, h2, h3⟩ := h; subst h1 h2 h3; rfl)
+
+/-- A program fed answers, in order. -/
+def feed : Prog Value → List Value → Prog Value
+  | p, [] => p
+  | .eff _ k, v :: vs => feed (k v) vs
+  | p, _ :: _ => p
+
+/-- What is left of a call's program. -/
+def Frame.prog (call : Value → List Value → M Value) (f : Frame) : Prog Value :=
+  feed (call f.fn f.args) f.answers.reverse
+
+/-- A thread: its calls, innermost first (none once it finished), how it finished, and its
+running transaction. -/
+structure Th where
+  frames : List Frame
+  result : Except Err Value := .ok .nil
+  tx : Option Tx := none
+
+instance : SEq Th :=
+  SEq.ofInj (fun t : Th => (t.frames, t.result, t.tx))
+    (by intro a b h; cases a; cases b; simp only [Prod.mk.injEq] at h; obtain ⟨h1, h2, h3⟩ := h; subst h1 h2 h3; rfl)
 
 structure W where
   /-- each atom's value and version -/
   atoms : List (Value × Nat) := []
   promises : List (Option Value) := []
-  threads : List Thread
+  threads : List Th
+  /-- `lastPoint` (74) -/
+  lastPoint : Nat := 0
+  refs : List RefS := []
+  infos : List Info := []
+  /-- attempts per transaction before it fails (Java's limit is 10,000) -/
+  maxAttempts : Nat := 3
+  /-- `doCommute` with S1's fix: the in-transaction value from the read point -/
+  fixCommute : Bool := false
+
+instance : SEq W :=
+  SEq.ofInj (fun w : W => (w.atoms, w.promises, w.threads, w.lastPoint, w.refs, w.infos,
+      w.maxAttempts, w.fixCommute))
+    (by
+      intro a b h; cases a; cases b
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
+      subst h1 h2 h3 h4 h5 h6 h7 h8; rfl)
 
 def W.atomRef (n : Nat) : Value := .jobj "clojure.lang.Atom" [("id", .long n)]
 def W.futureRef (t : Nat) : Value := .jobj "clojure.core$future_call" [("thread", .long t)]
 def W.promiseRef (n : Nat) : Value := .jobj "clojure.core$promise" [("id", .long n)]
+def W.refRef (n : Nat) : Value := .jobj "clojure.lang.Ref" [("id", .long n)]
 
 /-- The index a reference of class `cls` carries in field `f`. -/
 def refIndex (cls f : String) : Value → Option Nat
@@ -49,215 +356,635 @@ def refIndex (cls f : String) : Value → Option Nat
     else none
   | _ => none
 
-def W.thread (w : W) (t : Nat) : Thread := w.threads.getD t (.ok .nil)
-def W.setThread (w : W) (t : Nat) (p : Thread) : W := { w with threads := w.threads.set t p }
+def W.th (w : W) (t : Nat) : Th := w.threads.getD t { frames := [] }
+def W.setTh (w : W) (t : Nat) (x : Th) : W := { w with threads := w.threads.set t x }
+def W.tx (w : W) (t : Nat) : Option Tx := (w.th t).tx
+def W.setTx (w : W) (t : Nat) (x : Option Tx) : W := w.setTh t { w.th t with tx := x }
+def W.ref (w : W) (r : Nat) : RefS := w.refs.getD r { hist := [] }
+def W.setRef (w : W) (r : Nat) (x : RefS) : W := { w with refs := w.refs.set r x }
+def W.info (w : W) (i : Nat) : Info := w.infos.getD i { status := .retry, startPoint := 0 }
+def W.setInfo (w : W) (i : Nat) (x : Info) : W := { w with infos := w.infos.set i x }
 
-/-- Thread `t` has finished (a value or an error). -/
-def W.done (w : W) (t : Nat) : Bool :=
-  match w.thread t with
-  | .eff _ _ => false
+/-- Thread `t` has finished: no call left and no transaction running. -/
+def W.done (w : W) (t : Nat) : Bool := (w.th t).frames.isEmpty && (w.th t).tx.isNone
+
+/-- Thread `t` fails with `e`: no `try` is modeled, so it leaves every call. -/
+def W.fail (w : W) (t : Nat) (e : Err) : W := w.setTh t { frames := [], result := .error e }
+
+/-- A call pushed on thread `t`. -/
+def W.push (w : W) (t : Nat) (f : Frame) : W :=
+  w.setTh t { w.th t with frames := f :: (w.th t).frames }
+
+/-- The innermost call of thread `t` gets answer `v`. -/
+def W.answer (w : W) (t : Nat) (v : Value) : W :=
+  match (w.th t).frames with
+  | f :: fs => w.setTh t { w.th t with frames := { f with answers := v :: f.answers } :: fs }
+  | [] => w
+
+/-- Calls that returned, left: each one's value is the answer to the call below it, or the
+thread's result. A transaction's body is left only by its commit. -/
+def W.settleN (call : Value → List Value → M Value) (t : Nat) : Nat → W → W
+  | 0, w => w
+  | n + 1, w =>
+    let th := w.th t
+    match th.frames with
+    | [] => w
+    | f :: fs =>
+      if th.tx.any (fun x => x.phase == .body && th.frames.length == x.depth + 1) then w else
+      match f.prog call with
+      | .ok v =>
+        match fs with
+        | [] => w.setTh t { th with frames := [], result := .ok v }
+        | _ :: _ => W.settleN call t n ((w.setTh t { th with frames := fs }).answer t v)
+      | _ => w
+
+def W.settle (w : W) (call : Value → List Value → M Value) (t : Nat) : W :=
+  W.settleN call t (w.th t).frames.length w
+
+/-- Thread `t`'s effect answered with `v`. -/
+def W.reply (w : W) (call : Value → List Value → M Value) (t : Nat) (v : Value) : W :=
+  (w.answer t v).settle call t
+
+/-- The innermost call of thread `t` returned `v` (a transaction's body, at the commit). -/
+def W.finishFrame (w : W) (call : Value → List Value → M Value) (t : Nat) (v : Value) : W :=
+  let th := w.th t
+  match th.frames with
+  | [] => w
+  | [_] => w.setTh t { th with frames := [], result := .ok v }
+  | _ :: fs => (w.setTh t { th with frames := fs }).reply call t v
+
+/-! ## The STM's steps -/
+
+def versionAt (h : List (Value × Nat)) (p : Nat) : Option Value := (h.find? (·.2 ≤ p)).map (·.1)
+
+def setv (l : List (Nat × Value)) (r : Nat) (v : Value) : List (Nat × Value) :=
+  (r, v) :: l.filter (·.1 != r)
+
+def insertNat (x : Nat) : List Nat → List Nat
+  | [] => [x]
+  | y :: ys => if x ≤ y then x :: y :: ys else y :: insertNat x ys
+
+def sortNat : List Nat → List Nat
+  | [] => []
+  | x :: xs => insertNat x (sortNat xs)
+
+def W.canRead (w : W) (r t : Nat) : Bool := (w.ref r).writer.all (· == t)
+def W.canWrite (w : W) (r : Nat) : Bool := (w.ref r).writer.isNone && (w.ref r).readers.isEmpty
+
+/-- The `finally` (354-366): the refs locked unlocked, the ensures' read locks released, the
+attempt `stop`ped with `status` (84-98). -/
+def W.release (w : W) (t : Nat) (x : Tx) (status : Status) : W :=
+  let w := x.locked.foldl (fun w r => w.setRef r { w.ref r with writer := none }) w
+  let w := x.ensures.foldl (fun w r => w.setRef r { w.ref r with readers := (w.ref r).readers.erase t }) w
+  match x.info with
+  | some i => w.setInfo i { w.info i with status }
+  | none => w
+
+/-- A retry (`RetryEx`, caught at 350): the `finally`, then a new attempt of the same body (the
+frames it pushed dropped), or past `maxAttempts` the error Java throws past its `RETRY_LIMIT`
+(10,000, 259-263). -/
+def W.retry (w : W) (t : Nat) (x : Tx) : W :=
+  let w := w.release t x .retry
+  let n := x.attempt + 1
+  if n < w.maxAttempts then
+    let th := w.th t
+    w.setTh t { th with frames := th.frames.drop (th.frames.length - x.depth),
+                        tx := some { depth := x.depth, body := x.body, startPoint := x.startPoint,
+                                     attempt := n } }
+  else w.fail t (.thrown (.str "Transaction failed after reaching retry limit"))
+
+/-- An exception out of the body or the commit: the `finally`, and the exception goes on. -/
+def W.abort (w : W) (t : Nat) (x : Tx) (e : Err) : W :=
+  (w.release t x .retry).fail t e
+
+def W.running (w : W) (x : Tx) : Bool :=
+  match x.info with
+  | some i => (w.info i).running
+  | none => false
+
+/-- `barge` (192-203): if ten milliseconds have passed (either way) and this transaction is
+older, kill the other attempt. Each outcome, with whether it barged. -/
+def W.barge (w : W) (x : Tx) (other : Nat) : List (W × Bool) :=
+  let o := w.info other
+  if x.startPoint < o.startPoint && o.status == .running then
+    [(w.setInfo other { o with status := .killed }, true), (w, false)]
+  else [(w, false)]
+
+/-- A history ring after a commit writes `v` at `cp` (322-341). -/
+def RefS.install (ref : RefS) (v : Value) (cp : Nat) : RefS :=
+  let hc := ref.hist.length - 1
+  if (ref.faults > 0 && hc < ref.maxHistory) || hc < ref.minHistory then
+    { ref with hist := (v, cp) :: ref.hist, faults := 0 }
+  else { ref with hist := (v, cp) :: ref.hist.dropLast }
+
+/-- The commit's steps, thread `t`'s transaction `x` past its body. -/
+def W.commitStep (call : Value → List Value → M Value) (w : W) (t : Nat) (x : Tx) : List W :=
+  match x.phase with
+  | .cas =>
+    -- 275
+    match x.info with
+    | some i =>
+      if (w.info i).status == .running then
+        let w := w.setInfo i { w.info i with status := .committing }
+        let rs := sortNat ((x.commutes.map (·.1)).filter (!x.sets.contains ·))
+        [w.setTx t (some { x with phase := .commuteLock rs 0 })]
+      else [w.retry t x]
+    | none => [w.retry t x]
+  | .commuteLock [] _ => [w.setTx t (some { x with phase := .setLock x.sets })]
+  | .commuteLock (r :: rs) 0 =>
+    -- 282-284
+    let was := x.ensures.contains r
+    let w := if was then w.setRef r { w.ref r with readers := (w.ref r).readers.erase t } else w
+    [w.setTx t (some { x with ensures := x.ensures.erase r, wasEnsured := was,
+                               phase := .commuteLock (r :: rs) 1 })]
+  | .commuteLock (r :: rs) _ =>
+    if !w.canWrite r then [w.retry t x]
+    else
+      -- 285-301, holding the write lock: the functions again, on the newest value
+      let w := w.setRef r { w.ref r with writer := some t }
+      let x := { x with locked := x.locked ++ [r] }
+      let ref := w.ref r
+      if x.wasEnsured && (ref.hist.head?.map (·.2) |>.getD 0) > x.readPoint then [w.retry t x]
+      else
+        let apply := fun (w : W) =>
+          let fs := (x.commutes.lookup r).getD []
+          let res := fs.foldlM (fun v (f, args) => (call f (v :: args)).toExcept)
+            ((ref.hist.head?.map (·.1)).getD .nil)
+          match res with
+          | .ok v => w.setTx t (some { x with vals := setv x.vals r v, phase := .commuteLock rs 0 })
+          | .error e => w.abort t x e
+        match ref.tinfo with
+        | some o =>
+          if some o != x.info && (w.info o).running then
+            (w.barge x o).map fun (w', barged) => if barged then apply w' else w'.retry t x
+          else [apply w]
+        | none => [apply w]
+  | .setLock [] => [w.setTx t (some { x with phase := .write })]
+  | .setLock (r :: rs) =>
+    -- 303-307
+    if w.canWrite r then
+      [(w.setRef r { w.ref r with writer := some t }).setTx t
+        (some { x with locked := x.locked ++ [r], phase := .setLock rs })]
+    else [w.retry t x]
+  | .write =>
+    -- 318-347: the commit point, every value written, COMMITTED; the `finally`; what
+    -- follows the `dosync`, with the body's value
+    let cp := w.lastPoint + 1
+    let w := { w with lastPoint := cp }
+    let w := x.vals.foldl (fun w (r, v) => w.setRef r ((w.ref r).install v cp)) w
+    let w := w.release t x .committed
+    [(w.setTx t none).finishFrame call t x.result]
+  | _ => []
+
+/-- A step of thread `t`'s transaction body at effect `e`. -/
+def W.txStep (call : Value → List Value → M Value) (w : W) (t : Nat) (x : Tx) (e : Eff) : List W :=
+  let go (w : W) (x : Tx) (v : Value) : W := (w.setTx t (some x)).reply call t v
+  match e with
+  | .refDeref r =>
+    match refIndex "clojure.lang.Ref" "id" r with
+    | none => [w.abort t x (.type "deref: not a ref")]
+    | some ri =>
+      -- `doGet` (397-422)
+      if !w.running x then [w.retry t x]
+      else match x.vals.lookup ri with
+        | some v => [go w x v]
+        | none =>
+          if !w.canRead ri t then []
+          else match versionAt (w.ref ri).hist x.readPoint with
+            | some v => [go w x v]
+            | none => [(w.setRef ri { w.ref ri with faults := (w.ref ri).faults + 1 }).retry t x]
+  | .txRun f =>
+    -- a nested `dosync` joins the running transaction (runInTransaction 89-95)
+    [(w.push t { fn := f, args := [] }).settle call t]
+  | .txSet r v =>
+    match refIndex "clojure.lang.Ref" "id" r with
+    | none => [w.abort t x (.type "ref-set: not a ref")]
+    | some ri =>
+      -- `doSet` (424-436) and `lock` (127-159)
+      if !w.running x then [w.retry t x]
+      else if x.commutes.any (·.1 == ri) then [w.abort t x (.type "Can't set after commute")]
+      else if x.sets.contains ri && !x.setWaiting then [go w { x with vals := setv x.vals ri v } v]
+      else if !x.setWaiting then
+        let was := x.ensures.contains ri
+        let w := if was then w.setRef ri { w.ref ri with readers := (w.ref ri).readers.erase t } else w
+        [w.setTx t (some { x with sets := x.sets ++ [ri], ensures := x.ensures.erase ri,
+                                   setWaiting := true })]
+      else if !w.canWrite ri then [w.retry t x]
+      else
+        let ref := w.ref ri
+        let unlock := fun (w : W) => w.setRef ri { w.ref ri with writer := none }
+        if (ref.hist.head?.map (·.2) |>.getD 0) > x.readPoint then [w.retry t x]
+        else
+          let x' := { x with setWaiting := false, vals := setv x.vals ri v }
+          let proceed := fun (w : W) => go (unlock (w.setRef ri { w.ref ri with tinfo := x.info })) x' v
+          match ref.tinfo with
+          | some o =>
+            if some o != x.info && (w.info o).running then
+              (w.barge x o).map fun (w', barged) => if barged then proceed w' else w'.retry t x
+            else [proceed w]
+          | none => [proceed w]
+  | .txEnsure r =>
+    match refIndex "clojure.lang.Ref" "id" r with
+    | none => [w.abort t x (.type "ensure: not a ref")]
+    | some ri =>
+      -- `doEnsure` (438-465)
+      if !w.running x then [w.retry t x]
+      else if x.ensures.contains ri then [go w x .nil]
+      else if !w.canRead ri t then []
+      else
+        let ref := w.ref ri
+        if (ref.hist.head?.map (·.2) |>.getD 0) > x.readPoint then [w.retry t x]
+        else
+          let hold := fun (_ : Unit) =>
+            go (w.setRef ri { ref with readers := ref.readers ++ [t] }) { x with ensures := x.ensures ++ [ri] } .nil
+          match ref.tinfo with
+          | some o =>
+            if (w.info o).running then
+              if some o != x.info then [w.retry t x] else [go w x .nil]
+            else [hold ()]
+          | none => [hold ()]
+  | .txCommuteInit r =>
+    match refIndex "clojure.lang.Ref" "id" r with
+    | none => [w.abort t x (.type "commute: not a ref")]
+    | some ri =>
+      -- `doCommute` (467-483)
+      if !w.running x then [w.retry t x]
+      else match x.vals.lookup ri with
+        | some v => [go w x v]
+        | none =>
+          if !w.canRead ri t then []
+          else if w.fixCommute then
+            match versionAt (w.ref ri).hist x.readPoint with
+            | some v => [go w { x with vals := setv x.vals ri v } v]
+            | none => [(w.setRef ri { w.ref ri with faults := (w.ref ri).faults + 1 }).retry t x]
+          else
+            let v := ((w.ref ri).hist.head?.map (·.1)).getD .nil
+            [go w { x with vals := setv x.vals ri v } v]
+  | .txCommuteRecord r f args v' =>
+    match refIndex "clojure.lang.Ref" "id" r with
+    | none => [w.abort t x (.type "commute: not a ref")]
+    | some ri =>
+      -- 484-491
+      let cs := match x.commutes.lookup ri with
+        | some fs => x.commutes.map fun (r', gs) => if r' == ri then (ri, fs ++ [(f, args)]) else (r', gs)
+        | none => x.commutes ++ [(ri, [(f, args)])]
+      [go w { x with vals := setv x.vals ri v', commutes := cs } v']
+  | _ => []
+
+/-- Effects other than the STM's: atoms, futures, promises, a new ref. -/
+def isPlain : Eff → Bool
+  | .refDeref _ | .txRun _ | .txSet _ _ | .txEnsure _ | .txCommuteInit _ | .txCommuteRecord _ _ _ _ => false
   | _ => true
 
-/-- The step thread `t` takes: the world's answer to its effect, or `none` if it has finished or
-waits. `call` runs a function value (the generated dispatcher), for a new future's thread. -/
-def W.step (call : Value → List Value → M Value) (w : W) (t : Nat) : Option W :=
-  match w.thread t with
-  | .ok _ | .error _ => none
-  | .eff e k =>
-    let fail (msg : String) : Option W := some (w.setThread t (.error (.type msg)))
-    match e with
-    | .atomNew v =>
-      let n := w.atoms.length
-      some ({ w with atoms := w.atoms ++ [(v, 0)] }.setThread t (k (W.atomRef n)))
-    | .atomRead a =>
-      match refIndex "clojure.lang.Atom" "id" a >>= (w.atoms[·]?) with
-      | some (v, ver) => some (w.setThread t (k (.vec [v, .long ver])))
-      | none => fail "deref: not an atom"
-    | .atomCas a ver nv =>
-      match refIndex "clojure.lang.Atom" "id" a with
-      | some i =>
-        match w.atoms[i]? with
-        | some (_, ver') =>
-          if ver' == ver then
-            some ({ w with atoms := w.atoms.set i (nv, ver + 1) }.setThread t (k (.bool true)))
-          else some (w.setThread t (k (.bool false)))
-        | none => fail "swap!: not an atom"
+/-- The answer to an atom's, a future's or a promise's effect, at thread `t`. -/
+def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e : Eff) : List W :=
+  let fail (msg : String) : List W := [w.fail t (.type msg)]
+  match e with
+  | .atomNew v =>
+    let n := w.atoms.length
+    [{ w with atoms := w.atoms ++ [(v, 0)] }.reply call t (W.atomRef n)]
+  | .atomRead a =>
+    match refIndex "clojure.lang.Atom" "id" a >>= (w.atoms[·]?) with
+    | some (v, ver) => [w.reply call t (.vec [v, .long ver])]
+    | none => fail "deref: not an atom"
+  | .atomCas a ver nv =>
+    match refIndex "clojure.lang.Atom" "id" a with
+    | some i =>
+      match w.atoms[i]? with
+      | some (_, ver') =>
+        if ver' == ver then
+          [{ w with atoms := w.atoms.set i (nv, ver + 1) }.reply call t (.bool true)]
+        else [w.reply call t (.bool false)]
       | none => fail "swap!: not an atom"
-    | .atomCasValue a old nv =>
-      match refIndex "clojure.lang.Atom" "id" a with
-      | some i =>
-        match w.atoms[i]? with
-        | some (v, ver) =>
-          if equiv v old then
-            some ({ w with atoms := w.atoms.set i (nv, ver + 1) }.setThread t (k (.bool true)))
-          else some (w.setThread t (k (.bool false)))
-        | none => fail "compare-and-set!: not an atom"
+    | none => fail "swap!: not an atom"
+  | .atomCasValue a old nv =>
+    match refIndex "clojure.lang.Atom" "id" a with
+    | some i =>
+      match w.atoms[i]? with
+      | some (v, ver) =>
+        if equiv v old then
+          [{ w with atoms := w.atoms.set i (nv, ver + 1) }.reply call t (.bool true)]
+        else [w.reply call t (.bool false)]
       | none => fail "compare-and-set!: not an atom"
-    | .atomSet a v =>
-      match refIndex "clojure.lang.Atom" "id" a with
-      | some i =>
-        match w.atoms[i]? with
-        | some (_, ver) => some ({ w with atoms := w.atoms.set i (v, ver + 1) }.setThread t (k v))
-        | none => fail "reset!: not an atom"
+    | none => fail "compare-and-set!: not an atom"
+  | .atomSet a v =>
+    match refIndex "clojure.lang.Atom" "id" a with
+    | some i =>
+      match w.atoms[i]? with
+      | some (_, ver) => [{ w with atoms := w.atoms.set i (v, ver + 1) }.reply call t v]
       | none => fail "reset!: not an atom"
-    | .spawn f =>
-      let n := w.threads.length
-      let w' := { w with threads := w.threads ++ [call f []] }
-      some (w'.setThread t (k (W.futureRef n)))
-    | .await x =>
-      match refIndex "clojure.core$future_call" "thread" x with
-      | some u =>
-        if u < w.threads.length then
-          match w.thread u with
-          | .ok v => some (w.setThread t (k v))
-          | .error e => some (w.setThread t (.error e))
-          | .eff _ _ => none
-        else fail "deref: no such future"
-      | none =>
-        match refIndex "clojure.core$promise" "id" x with
-        | some i =>
-          match w.promises[i]? with
-          | some (some v) => some (w.setThread t (k v))
-          | some none => none
-          | none => fail "deref: no such promise"
-        | none => fail "deref: not a reference"
-    | .promiseNew =>
-      let n := w.promises.length
-      some ({ w with promises := w.promises ++ [none] }.setThread t (k (W.promiseRef n)))
-    | .deliver p v =>
-      match refIndex "clojure.core$promise" "id" p with
+    | none => fail "reset!: not an atom"
+  | .spawn f =>
+    let n := w.threads.length
+    let w' : W := { w with threads := w.threads ++ [{ frames := [{ fn := f, args := [] }] }] }
+    [w'.reply call t (W.futureRef n)]
+  | .await x =>
+    match refIndex "clojure.core$future_call" "thread" x with
+    | some u =>
+      if u < w.threads.length then
+        if w.done u then
+          match (w.th u).result with
+          | .ok v => [w.reply call t v]
+          | .error e => [w.fail t e]
+        else []
+      else fail "deref: no such future"
+    | none =>
+      match refIndex "clojure.core$promise" "id" x with
       | some i =>
         match w.promises[i]? with
-        | some none => some ({ w with promises := w.promises.set i (some v) }.setThread t (k p))
-        | some (some _) => some (w.setThread t (k .nil))
-        | none => fail "deliver: no such promise"
-      | none => fail "deliver: not a promise"
+        | some (some v) => [w.reply call t v]
+        | some none => []
+        | none => fail "deref: no such promise"
+      | none => fail "deref: not a reference"
+  | .promiseNew =>
+    let n := w.promises.length
+    [{ w with promises := w.promises ++ [none] }.reply call t (W.promiseRef n)]
+  | .deliver p v =>
+    match refIndex "clojure.core$promise" "id" p with
+    | some i =>
+      match w.promises[i]? with
+      | some none => [{ w with promises := w.promises.set i (some v) }.reply call t p]
+      | some (some _) => [w.reply call t .nil]
+      | none => fail "deliver: no such promise"
+    | none => fail "deliver: not a promise"
+  | .refNew v =>
+    let n := w.refs.length
+    let r0 : RefS := { hist := [(v, 0)] }
+    [({ w with refs := w.refs ++ [r0] } : W).reply call t (W.refRef n)]
+  | _ => []
+
+/-- The steps thread `t` can take (none if it has finished or waits): an effect answered, a call
+returned, or a step of its transaction. `call` runs a function value (the generated dispatcher):
+a frame's call, and `commute`'s functions at the commit. -/
+def W.step (call : Value → List Value → M Value) (w : W) (t : Nat) : List W :=
+  if t ≥ w.threads.length then [] else
+  let th := w.th t
+  match th.tx with
+  | some x =>
+    match x.phase with
+    | .begin =>
+      -- 266-272: a read point; the first attempt's is the start point; a new `Info`; the body
+      let p := w.lastPoint + 1
+      let sp := if x.attempt == 0 then p else x.startPoint
+      let inf : Info := { status := .running, startPoint := sp }
+      let w : W := { w with lastPoint := p, infos := w.infos ++ [inf] }
+      let w := w.setTx t (some { x with readPoint := p, startPoint := sp,
+                                        info := some (w.infos.length - 1), phase := .body })
+      [(w.push t { fn := x.body, args := [] }).settle call t]
+    | .body =>
+      match th.frames with
+      | [] => []
+      | f :: _ =>
+        match f.prog call with
+        | .ok v =>
+          -- the body returned: the commit starts
+          w.commitStep call t { x with result := v, phase := .cas }
+        | .error e => [w.abort t x e]
+        | .eff e _ => if isPlain e then w.plainStep call t e else w.txStep call t x e
+    | _ => w.commitStep call t x
+  | none =>
+    match th.frames with
+    | [] => []
+    | f :: _ =>
+      match f.prog call with
+      | .ok _ => [w.settle call t]
+      | .error e => [w.fail t e]
+      | .eff e _ =>
+        match e with
+        | .txRun f => [w.setTx t (some { depth := th.frames.length, body := f })]
+        | .refDeref r =>
+          -- outside a transaction: the newest committed value (Ref.currentVal, read lock held)
+          match refIndex "clojure.lang.Ref" "id" r with
+          | some ri =>
+            if w.canRead ri t then
+              match (w.ref ri).hist.head? with
+              | some (v, _) => [w.reply call t v]
+              | none => [w.fail t (.type "deref: no such ref")]
+            else []
+          | none => [w.fail t (.type "deref: not a ref")]
+        | .txSet _ _ | .txEnsure _ | .txCommuteInit _ | .txCommuteRecord _ _ _ _ =>
+          [w.fail t (.thrown (.str "No transaction running"))]
+        | _ => w.plainStep call t e
 
 /-- Every step any thread can take. -/
 def W.next (call : Value → List Value → M Value) (w : W) : List W :=
-  (List.range w.threads.length).filterMap (w.step call)
+  (List.range w.threads.length).flatMap (w.step call)
 
 /-- `w'` is reachable from `w`. -/
 inductive Reach (call : Value → List Value → M Value) : W → W → Prop
   | refl (w : W) : Reach call w w
-  | step {w w₁ w₂ : W} (t : Nat) : Reach call w w₁ → w₁.step call t = some w₂ → Reach call w w₂
+  | step {w w₁ w₂ : W} : Reach call w w₁ → w₂ ∈ w₁.next call → Reach call w w₂
 
-/-- Every end of every interleaving within `n` steps: a world no thread can step from (all
-finished, or the rest waiting: a deadlock), or one cut at the bound (`false`). -/
-def W.outcomes (call : Value → List Value → M Value) : Nat → W → List (W × Bool)
-  | 0, w => if (w.next call).isEmpty then [(w, true)] else [(w, false)]
-  | n + 1, w =>
-    match w.next call with
-    | [] => [(w, true)]
-    | ws => ws.flatMap (W.outcomes call n)
-
-/-- A world whose only thread runs `(f args)`. -/
-def W.start (call : Value → List Value → M Value) (f : Value) (args : List Value) : W :=
-  { threads := [call f args] }
-
-/-- How the main thread ended: its value, its error, or `waiting` (it never finished: a deadlock
-or the step bound). -/
-def W.mainResult (w : W) : Except Err Value :=
-  match w.thread 0 with
-  | .ok v => .ok v
-  | .error e => .error e
-  | .eff _ _ => .error (.unsupported "waiting")
-
-/-! ## The outcome list is every run's end
-
-`ReachR` is reachability built from the start. `outcomes_sound`: every finished outcome is
-reachable; `outcomes_complete`: when no outcome is cut at the bound, every world a run can end
-in is one of them. So a property checked on the list holds for every schedule. -/
-
-inductive ReachR (call : Value → List Value → M Value) : W → W → Prop
-  | refl (w : W) : ReachR call w w
-  | step {w w₁ w₂ : W} (t : Nat) : w.step call t = some w₁ → ReachR call w₁ w₂ → ReachR call w w₂
+theorem Reach.trans {call : Value → List Value → M Value} {a b c : W}
+    (h₁ : Reach call a b) (h₂ : Reach call b c) : Reach call a c := by
+  induction h₂ with
+  | refl => exact h₁
+  | step _ hn ih => exact Reach.step ih hn
 
 /-- No thread can step: every thread finished, or the rest wait. -/
 def W.final (call : Value → List Value → M Value) (w : W) : Prop := w.next call = []
 
+/-- A world whose only thread runs `(f args)`. -/
+def W.start (f : Value) (args : List Value) (fixCommute : Bool := false) (maxAttempts : Nat := 3) : W :=
+  { threads := [{ frames := [{ fn := f, args }] }], fixCommute, maxAttempts }
+
+/-- How the main thread ended: its value, its error, or `waiting` (it never finished: a
+deadlock). -/
+def W.mainResult (w : W) : Except Err Value :=
+  if w.done 0 then (w.th 0).result else .error (.unsupported "waiting")
+
 theorem mem_next {call : Value → List Value → M Value} {w w₁ : W} {t : Nat}
-    (h : w.step call t = some w₁) : w₁ ∈ w.next call := by
+    (h : w₁ ∈ w.step call t) : w₁ ∈ w.next call := by
   have ht : t < w.threads.length := by
     by_cases hlt : t < w.threads.length
     · exact hlt
-    · have : w.thread t = .ok .nil := by
-        simp [W.thread, List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega : w.threads.length ≤ t)]
-      simp [W.step, this] at h
-  simp only [W.next, List.mem_filterMap, List.mem_range]
+    · unfold W.step at h
+      rw [if_pos (by omega)] at h
+      simp at h
+  simp only [W.next, List.mem_flatMap, List.mem_range]
   exact ⟨t, ht, h⟩
 
-theorem outcomes_sound (call : Value → List Value → M Value) :
-    ∀ (n : Nat) (w : W) (o : W × Bool), o ∈ w.outcomes call n → ReachR call w o.1 := by
-  intro n
-  induction n with
-  | zero =>
-    intro w o ho
-    simp only [W.outcomes] at ho
-    split at ho <;> (simp at ho; subst ho; exact ReachR.refl w)
-  | succ n ih =>
-    intro w o ho
-    simp only [W.outcomes] at ho
-    split at ho
-    · simp at ho; subst ho; exact ReachR.refl w
-    · obtain ⟨w₁, hw₁, ho₁⟩ := List.mem_flatMap.mp ho
-      simp only [W.next, List.mem_filterMap, List.mem_range] at hw₁
-      obtain ⟨t, _, hs⟩ := hw₁
-      exact ReachR.step t hs (ih w₁ o ho₁)
+/-! ## Every reachable world, listed
 
-theorem outcomes_complete (call : Value → List Value → M Value) {w w' : W}
-    (h : ReachR call w w') (hf : w'.final call) :
-    ∀ n, (∀ o ∈ w.outcomes call n, o.2 = true) → (w', true) ∈ w.outcomes call n := by
-  induction h with
-  | refl w =>
-    intro n _
-    unfold W.final at hf
-    cases n <;> simp [W.outcomes, hf]
-  | @step w0 w1 w2 t hs _ ih =>
-    intro n hall
-    have hm := mem_next hs
-    cases n with
-    | zero =>
-      have hne : (w0.next call).isEmpty = false := by
-        cases hn : w0.next call with
-        | nil => rw [hn] at hm; simp at hm
-        | cons _ _ => rfl
-      have := hall (w0, false) (by simp [W.outcomes, hne])
-      simp at this
-    | succ n =>
-      have hsub : ∀ o ∈ w1.outcomes call n, o ∈ w0.outcomes call (n + 1) := by
-        intro o ho
-        simp only [W.outcomes]
-        split
-        · next hn => rw [hn] at hm; simp at hm
-        · exact List.mem_flatMap.mpr ⟨w1, hm, ho⟩
-      exact hsub _ (ih hf n (fun o ho => hall o (hsub o ho)))
+A set of worlds kept as a search tree on a cheap fingerprint (`W.key`), each bucket a list. A
+set that holds the start and every successor of every member holds every reachable world
+(`reach_closed`), so a property checked on its members holds for every schedule. -/
 
-theorem outcomes_final (call : Value → List Value → M Value) :
-    ∀ (n : Nat) (w w' : W), (w', true) ∈ w.outcomes call n → w'.final call := by
-  intro n
-  induction n with
-  | zero =>
-    intro w w' h
-    simp only [W.outcomes] at h
+def mixKey (h n : Nat) : Nat := (h * 1000003 + n) % 4294967291
+
+def Frame.key (f : Frame) : Nat := mixKey f.args.length f.answers.length
+
+def Phase.code : Phase → Nat
+  | .begin => 1 | .body => 2 | .cas => 3 | .commuteLock rs k => 4 + 7 * rs.length + k
+  | .setLock rs => 5 + 7 * rs.length | .write => 6
+
+def Th.key (t : Th) : Nat :=
+  let h := t.frames.foldl (fun h f => mixKey h f.key) t.frames.length
+  let h := mixKey h (match t.result with | .ok _ => 1 | .error _ => 2)
+  match t.tx with
+  | none => h
+  | some x => mixKey (mixKey (mixKey (mixKey h x.phase.code) x.attempt) x.readPoint)
+      (x.vals.length + 13 * x.locked.length + 101 * x.ensures.length)
+
+def RefS.key (r : RefS) : Nat :=
+  mixKey (mixKey (mixKey r.hist.length r.readers.length) (r.writer.getD 7)) (r.tinfo.getD 11)
+
+def W.key (w : W) : Nat :=
+  let h := w.atoms.foldl (fun h a => mixKey h a.2) w.lastPoint
+  let h := w.promises.foldl (fun h p => mixKey h (if p.isSome then 1 else 2)) h
+  let h := w.threads.foldl (fun h t => mixKey h t.key) h
+  let h := w.refs.foldl (fun h r => mixKey h r.key) h
+  w.infos.foldl (fun h i => mixKey h (match i.status with
+    | .running => 1 | .committing => 2 | .retry => 3 | .killed => 4 | .committed => 5)) h
+
+inductive WSet where
+  | leaf
+  | node (l : WSet) (k : Nat) (ws : List W) (r : WSet)
+
+def WSet.find : WSet → Nat → List W
+  | .leaf, _ => []
+  | .node l k ws r, k' => if k' < k then l.find k' else if k < k' then r.find k' else ws
+
+def WSet.mem (s : WSet) (w : W) : Bool := (s.find w.key).any (SEq.beq w)
+
+def WSet.add : WSet → Nat → W → WSet
+  | .leaf, k', w => .node .leaf k' [w] .leaf
+  | .node l k ws r, k', w =>
+    if k' < k then .node (l.add k' w) k ws r
+    else if k < k' then .node l k ws (r.add k' w)
+    else .node l k (w :: ws) r
+
+def WSet.insert (s : WSet) (w : W) : WSet := s.add w.key w
+
+def WSet.toList : WSet → List W
+  | .leaf => []
+  | .node l _ ws r => l.toList ++ ws ++ r.toList
+
+def WSet.size (s : WSet) : Nat := s.toList.length
+
+theorem WSet.find_sub : ∀ (s : WSet) (k : Nat) (w : W), w ∈ s.find k → w ∈ s.toList
+  | .leaf, _, _, h => by simp [WSet.find] at h
+  | .node l k ws r, k', w, h => by
+    simp only [WSet.find] at h
+    simp only [WSet.toList, List.mem_append]
     split at h
-    · next hn => simp at h; subst h; unfold W.final; simpa using hn
+    · exact Or.inl (Or.inl (WSet.find_sub l k' w h))
+    · split at h
+      · exact Or.inr (WSet.find_sub r k' w h)
+      · exact Or.inl (Or.inr h)
+
+theorem WSet.mem_sound {s : WSet} {w : W} (h : s.mem w = true) : w ∈ s.toList := by
+  simp only [WSet.mem, List.any_eq_true] at h
+  obtain ⟨x, hx, he⟩ := h
+  rw [SEq.sound he]
+  exact WSet.find_sub s _ x hx
+
+/-- New successors of `w` added to `s`, and the list of them. -/
+def W.addNew (s : WSet) (ws : List W) : WSet × List W :=
+  ws.foldl (fun acc w' => if acc.1.mem w' then acc else (acc.1.insert w', w' :: acc.2)) (s, [])
+
+/-- Every world reachable from the worklist, at most `n` of them expanded; `none` if the bound
+cut it. -/
+def W.explore (call : Value → List Value → M Value) : Nat → WSet → List W → Option WSet
+  | 0, _, _ => none
+  | _ + 1, s, [] => some s
+  | n + 1, s, w :: ws =>
+    let (s', new) := W.addNew s (w.next call)
+    W.explore call n s' (new ++ ws)
+
+/-- Every world reachable from `w` (at most `n` expanded). -/
+def W.space (call : Value → List Value → M Value) (w : W) (n : Nat) : WSet :=
+  (W.explore call n (WSet.leaf.insert w) [w]).getD .leaf
+
+/-- `s` holds `w0` and every successor of each member, and `p` holds at each member no thread
+can step from. -/
+def W.checkAll (call : Value → List Value → M Value) (w0 : W) (s : WSet) (p : W → Bool) : Bool :=
+  s.mem w0 && s.toList.all (fun w =>
+    let ns := w.next call
+    ns.all s.mem && (!ns.isEmpty || p w))
+
+theorem reach_closed (call : Value → List Value → M Value) (S : List W)
+    (hS : ∀ w ∈ S, ∀ w' ∈ w.next call, w' ∈ S) {w0 w : W} (h0 : w0 ∈ S)
+    (hr : Reach call w0 w) : w ∈ S := by
+  induction hr with
+  | refl => exact h0
+  | step _ hn ih => exact hS _ ih _ hn
+
+/-- A property of every world a run can end in, for every schedule: checked on a closed set. -/
+theorem W.checkAll_sound (call : Value → List Value → M Value) (w0 : W) (s : WSet)
+    (p : W → Bool) (h : W.checkAll call w0 s p = true) :
+    ∀ w, Reach call w0 w → w.final call → p w = true := by
+  intro w hr hf
+  simp only [W.checkAll, Bool.and_eq_true, List.all_eq_true] at h
+  obtain ⟨h0, hall⟩ := h
+  have hclosed : ∀ w ∈ s.toList, ∀ w' ∈ w.next call, w' ∈ s.toList := by
+    intro w hw w' hw'
+    have := (hall w hw).1
+    exact WSet.mem_sound (this w' hw')
+  have hw := reach_closed call s.toList hclosed (WSet.mem_sound h0) hr
+  have := (hall w hw).2
+  unfold W.final at hf
+  simpa [hf] using this
+
+/-! ## One run, for theorems that some schedule does something -/
+
+/-- A run: at each step, which thread and which of its steps. -/
+def W.runPath (call : Value → List Value → M Value) : W → List (Nat × Nat) → Option W
+  | w, [] => some w
+  | w, (t, i) :: rest =>
+    match (w.step call t)[i]? with
+    | some w' => W.runPath call w' rest
+    | none => none
+
+theorem W.runPath_reach (call : Value → List Value → M Value) :
+    ∀ (w : W) (path : List (Nat × Nat)) (w' : W), W.runPath call w path = some w' → Reach call w w'
+  | w, [], w', h => by simp [W.runPath] at h; subst h; exact Reach.refl w
+  | w, (t, i) :: rest, w', h => by
+    simp only [W.runPath] at h
+    split at h
+    · next w₁ hw₁ =>
+      have hm : w₁ ∈ w.next call := mem_next (List.mem_of_getElem? hw₁)
+      exact Reach.trans (Reach.step (Reach.refl w) hm) (W.runPath_reach call w₁ rest w' h)
     · simp at h
-  | succ n ih =>
-    intro w w' h
-    simp only [W.outcomes] at h
-    split at h
-    · next hn => simp at h; subst h; exact hn
-    · obtain ⟨w₁, _, h₁⟩ := List.mem_flatMap.mp h
-      exact ih w₁ w' h₁
 
-/-- A property of how the main thread ended, for every schedule: checked on the outcome list
-(which must have no run cut at the bound). -/
-theorem every_schedule (call : Value → List Value → M Value) (w : W) (n : Nat)
-    (P : W → Prop) (hall : ∀ o ∈ w.outcomes call n, o.2 = true ∧ P o.1) :
-    ∀ w', ReachR call w w' → w'.final call → P w' := by
-  intro w' hr hf
-  have hm := outcomes_complete call hr hf n (fun o ho => (hall o ho).1)
-  exact (hall _ hm).2
+def withIndex {α : Type} : List α → Nat → List (α × Nat)
+  | [], _ => []
+  | x :: xs, i => (x, i) :: withIndex xs (i + 1)
+
+/-- A run from `w` to a world where `goal` holds, searched depth first (at most `n` worlds
+expanded). -/
+def W.search (call : Value → List Value → M Value) (goal : W → Bool) :
+    Nat → WSet → List (W × List (Nat × Nat)) → Option (List (Nat × Nat))
+  | 0, _, _ => none
+  | _ + 1, _, [] => none
+  | n + 1, s, (w, path) :: ws =>
+    if goal w then some path.reverse else
+    let succs := (List.range w.threads.length).flatMap fun t =>
+      (withIndex (w.step call t) 0).map fun (w', i) => (w', (t, i) :: path)
+    let (s', new) := succs.foldl (fun (acc : WSet × List (W × List (Nat × Nat))) (w', p) =>
+      if acc.1.mem w' then acc else (acc.1.insert w', (w', p) :: acc.2)) (s, [])
+    W.search call goal n s' (new.reverse ++ ws)
+
+/-- A run that ends where `p` holds and no thread can step. -/
+def W.endsWith (call : Value → List Value → M Value) (w0 : W) (path : List (Nat × Nat))
+    (p : W → Bool) : Bool :=
+  match W.runPath call w0 path with
+  | some w => (w.next call).isEmpty && p w
+  | none => false
+
+theorem W.endsWith_sound (call : Value → List Value → M Value) (w0 : W)
+    (path : List (Nat × Nat)) (p : W → Bool) (h : W.endsWith call w0 path p = true) :
+    ∃ w, Reach call w0 w ∧ w.final call ∧ p w = true := by
+  unfold W.endsWith at h
+  split at h
+  · next w hw =>
+    simp only [Bool.and_eq_true, List.isEmpty_iff] at h
+    exact ⟨w, W.runPath_reach call w0 path w hw, h.1, h.2⟩
+  · simp at h
+
+/-- A run from `w0` that ends where `p` holds and no thread can step, searched. -/
+def W.findEnd (call : Value → List Value → M Value) (w0 : W) (p : W → Bool) (n : Nat) :
+    List (Nat × Nat) :=
+  (W.search call (fun w => (w.next call).isEmpty && p w) n (WSet.leaf.insert w0) [(w0, [])]).getD []
 
 end Clj

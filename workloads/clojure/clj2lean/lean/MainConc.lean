@@ -7,22 +7,31 @@ open Clj
 def cases : List (String × List Value) := [
   ("conc/atomic-incs", []),
   ("conc/racy-incs", []),
-  ("conc/handoff", [])
+  ("conc/handoff", []),
+  ("conc/transfer-total", []),
+  ("conc/commute-view", [])
 ]
 
-def showOutcome (o : W × Bool) : String :=
-  if !o.2 then "CUT" else
-  match o.1.mainResult with
+def showEnd (w : W) : String :=
+  match w.mainResult with
   | .ok v => render v
   | .error (.unsupported "waiting") => "DEADLOCK"
   | .error e => s!"ERROR {e.brief}"
 
-def main : IO Unit := do
+/-- `conc-model [fix] [attempts N]`: every world each case can reach; `fix` runs the STM with S1's fix, `attempts` bounds a transaction's attempts (3). -/
+def main (argv : List String) : IO Unit := do
+  let fix := argv.contains "fix"
+  let attempts := ((argv.dropWhile (· != "attempts")).drop 1).head?.bind String.toNat? |>.getD 3
   for (name, args) in cases do
     match GenConc.lookup name with
     | some id =>
         let call := GenConc.call 100000
-        let os := (W.start call (Value.closure id []) args).outcomes call 500
-        let strs := (os.map showOutcome).eraseDups.mergeSort (fun a b => decide (a < b) || a == b)
-        IO.println s!"{name} => {String.intercalate " | " strs}"
+        let w0 := W.start (Value.closure id []) args (fixCommute := fix) (maxAttempts := attempts)
+        match W.explore call 1000000 (WSet.leaf.insert w0) [w0] with
+        | some s =>
+          let ends := s.toList.filter (fun w => (w.next call).isEmpty)
+          let strs := (ends.map showEnd).eraseDups.mergeSort (fun a b => decide (a < b) || a == b)
+          IO.println s!"{name} => {String.intercalate " | " strs}"
+          IO.eprintln s!"{name}: {s.size} worlds, {ends.length} ends"
+        | none => IO.println s!"{name} => CUT"
     | none => IO.println s!"{name} => ERROR unknown function"

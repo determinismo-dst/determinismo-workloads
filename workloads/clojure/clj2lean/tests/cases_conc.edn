@@ -1,3 +1,5 @@
 [["conc/atomic-incs" []]
  ["conc/racy-incs" []]
- ["conc/handoff" []]]
+ ["conc/handoff" []]
+ ["conc/transfer-total" []]
+ ["conc/commute-view" []]]

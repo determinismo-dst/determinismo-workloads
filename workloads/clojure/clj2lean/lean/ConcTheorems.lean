@@ -5,9 +5,10 @@ import Clj.Sched
 # Theorems over translated code, for every schedule
 
 `examples/conc.clj`, translated by clj2lean (`GenConc`), runs in the world of `Clj/Sched.lean`.
-Each theorem is about every interleaving of the program's threads: the outcome list is computed
-by Lean's kernel (`decide +kernel`) and `every_schedule` / `outcomes_sound` carry it to every
-run.
+For a theorem over every schedule, Lean's kernel (`decide +kernel`) lists every world the
+program can reach and checks the list closed under steps (`W.checkAll`), and `W.checkAll_sound`
+carries the check to every run. For a theorem that some schedule does something, the kernel
+searches a run and replays it (`W.endsWith_sound`).
 -/
 
 namespace ConcTheorems
@@ -17,49 +18,72 @@ open Clj
 def call : Value → List Value → M Value := GenConc.call 100000
 
 /-- A world whose main thread runs the translated function `name` with no arguments. -/
-def startOf (name : String) : W := W.start call (.closure ((GenConc.lookup name).getD 0) []) []
+def startOf (name : String) (fixCommute : Bool := false) : W :=
+  W.start (.closure ((GenConc.lookup name).getD 0) []) [] (fixCommute := fixCommute)
 
-def mainIs (n : Int) (w : W) : Bool :=
+def mainIs (v : Value) (w : W) : Bool :=
   match w.mainResult with
-  | .ok (.long m) => m == n
+  | .ok u => SEq.beq u v
   | _ => false
 
-theorem all_of {l : List (W × Bool)} {p : W → Bool} (h : l.all (fun o => o.2 && p o.1) = true) :
-    ∀ o ∈ l, o.2 = true ∧ p o.1 = true := by
-  intro o ho
-  have := List.all_eq_true.mp h o ho
-  simpa using this
+/-- A transaction failed after its attempts ran out (Java: after `RETRY_LIMIT`, 10,000). The
+world's schedules are untimed, so one can starve a transaction that `blockAndBail` would have
+waited 100 ms for, again and again; on the JVM it takes that many retries. -/
+def gaveUp (w : W) : Bool :=
+  match w.mainResult with
+  | .error (.thrown (.str "Transaction failed after reaching retry limit")) => true
+  | _ => false
 
 /-- `(atomic-incs)`: two threads each `(swap! a inc)`. In every schedule, it returns 2. -/
 theorem atomic_incs_two :
-    ∀ w, ReachR call (startOf "conc/atomic-incs") w → w.final call → mainIs 2 w = true :=
-  every_schedule call _ 200 _ (all_of (by decide +kernel))
+    ∀ w, Reach call (startOf "conc/atomic-incs") w → w.final call → mainIs (.long 2) w = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/atomic-incs") 1000) _ (by decide +kernel)
 
 /-- `(racy-incs)`: two threads each `(reset! a (inc @a))`. Some schedule loses an update: it
 returns 1. -/
 theorem racy_incs_can_lose :
-    ∃ w, ReachR call (startOf "conc/racy-incs") w ∧ w.final call ∧ mainIs 1 w = true := by
-  have h : ((startOf "conc/racy-incs").outcomes call 200).any (fun o => o.2 && mainIs 1 o.1) = true := by
-    decide +kernel
-  obtain ⟨o, ho, hp⟩ := List.any_eq_true.mp h
-  simp only [Bool.and_eq_true] at hp
-  obtain ⟨⟨w, b⟩, rfl⟩ : ∃ x, x = o := ⟨o, rfl⟩
-  simp only at hp
-  obtain ⟨hb, hm⟩ := hp
-  subst hb
-  exact ⟨w, outcomes_sound call 200 _ _ ho, outcomes_final call 200 _ _ ho, hm⟩
+    ∃ w, Reach call (startOf "conc/racy-incs") w ∧ w.final call ∧ mainIs (.long 1) w = true :=
+  W.endsWith_sound call _ (W.findEnd call (startOf "conc/racy-incs") (mainIs (.long 1)) 1000) _
+    (by decide +kernel)
 
 /-- ... and in every schedule it returns 1 or 2. -/
 theorem racy_incs_one_or_two :
-    ∀ w, ReachR call (startOf "conc/racy-incs") w → w.final call →
-      (mainIs 1 w || mainIs 2 w) = true :=
-  every_schedule call _ 200 _ (all_of (p := fun w => mainIs 1 w || mainIs 2 w) (by decide +kernel))
+    ∀ w, Reach call (startOf "conc/racy-incs") w → w.final call →
+      (mainIs (.long 1) w || mainIs (.long 2) w) = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/racy-incs") 1000)
+    (fun w => mainIs (.long 1) w || mainIs (.long 2) w) (by decide +kernel)
 
 /-- `(handoff)`: a future delivers 42 to a promise the caller waits on. In every schedule, it
 returns 42 (and never deadlocks). -/
 theorem handoff_42 :
-    ∀ w, ReachR call (startOf "conc/handoff") w → w.final call → mainIs 42 w = true :=
-  every_schedule call _ 200 _ (all_of (by decide +kernel))
+    ∀ w, Reach call (startOf "conc/handoff") w → w.final call → mainIs (.long 42) w = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/handoff") 1000) _ (by decide +kernel)
+
+/-- `(transfer-total)`: a future moves 3 from ref `a` to ref `b` in a transaction while the
+caller sums both in one. In every schedule, the sum is 10: a transaction reads one snapshot. -/
+theorem transfer_total_ten :
+    ∀ w, Reach call (startOf "conc/transfer-total") w → w.final call →
+      mainIs (.long 10) w = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/transfer-total") 10000) _ (by decide +kernel)
+
+/-- `(commute-view)` on Clojure 1.12.3's STM: a future increments refs `a` and `b` together;
+the caller reads `a`, then `(commute b inc)`, and gives what it read of `a` and `b`. Some
+schedule gives `[0 1]`: `b` newer than `a`, which no snapshot holds (S1, REPROS.md). -/
+theorem commute_view_not_snapshot :
+    ∃ w, Reach call (startOf "conc/commute-view") w ∧ w.final call ∧
+      mainIs (.vec [.long 0, .long 1]) w = true :=
+  W.endsWith_sound call _
+    (W.findEnd call (startOf "conc/commute-view") (mainIs (.vec [.long 0, .long 1])) 10000) _
+    (by decide +kernel)
+
+/-- ... and with S1's fix (`doCommute` takes the value at the read point), every schedule gives
+`[0 0]` or `[1 1]`, unless a transaction gave up. -/
+theorem commute_view_fixed :
+    ∀ w, Reach call (startOf "conc/commute-view" (fixCommute := true)) w → w.final call →
+      (mainIs (.vec [.long 0, .long 0]) w || mainIs (.vec [.long 1, .long 1]) w || gaveUp w) = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/commute-view" (fixCommute := true)) 10000)
+    (fun w => mainIs (.vec [.long 0, .long 0]) w || mainIs (.vec [.long 1, .long 1]) w || gaveUp w)
+    (by decide +kernel)
 
 end ConcTheorems
 
@@ -67,3 +91,6 @@ end ConcTheorems
 #print axioms ConcTheorems.racy_incs_can_lose
 #print axioms ConcTheorems.racy_incs_one_or_two
 #print axioms ConcTheorems.handoff_42
+#print axioms ConcTheorems.transfer_total_ten
+#print axioms ConcTheorems.commute_view_not_snapshot
+#print axioms ConcTheorems.commute_view_fixed

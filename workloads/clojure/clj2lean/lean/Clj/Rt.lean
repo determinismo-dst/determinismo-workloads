@@ -101,6 +101,23 @@ inductive Eff where
   | promiseNew
   /-- `(deliver p v)`: the promise if this delivered it, `nil` if it was delivered already -/
   | deliver (p : Value) (v : Value)
+  /-- `(ref v)`: a new ref (Ref.java 86-92) -/
+  | refNew (v : Value)
+  /-- `deref` of a ref: in a transaction `doGet` (LockingTransaction.java 397-422), outside one
+  the newest committed value (`Ref.currentVal`) -/
+  | refDeref (r : Value)
+  /-- `(dosync ...)`: `LockingTransaction.runInTransaction` with the body `f`; the answer is the
+  body's value once committed -/
+  | txRun (f : Value)
+  /-- `doSet` (424-436): `ref-set`, and the end of `alter` -/
+  | txSet (r : Value) (v : Value)
+  /-- `doEnsure` (438-465) -/
+  | txEnsure (r : Value)
+  /-- the start of `doCommute` (467-483): the ref's in-transaction value, taking one first if
+  it has none -/
+  | txCommuteInit (r : Value)
+  /-- the end of `doCommute` (484-491): `(f v args)` was `v'`; recorded for the commit -/
+  | txCommuteRecord (r : Value) (f : Value) (args : List Value) (v' : Value)
 
 inductive Prog (α : Type) where
   | ok (a : α)
@@ -1359,7 +1376,8 @@ def isAtom : Value → Bool
 
 /-- `deref`: an atom's value (Atom.deref); a future's or promise's, once done or delivered. -/
 def derefV (x : Value) : M Value :=
-  if isAtom x then do
+  if (match x with | .jobj "clojure.lang.Ref" _ => true | _ => false) then perform (.refDeref x)
+  else if isAtom x then do
     let r ← perform (.atomRead x)
     match r with
     | .vec [v, _] => pure v
@@ -1389,9 +1407,42 @@ def promiseV : M Value := perform .promiseNew
 
 def deliverV (p v : Value) : M Value := perform (.deliver p v)
 
+/-! ## Refs and transactions
+
+The transaction's state and its steps are the world's (`Clj/Sched.lean`), written from
+`LockingTransaction.java`; these are `Ref`'s methods (Ref.java) and core.clj's functions. -/
+
+def refV (v : Value) : M Value := perform (.refNew v)
+
+def isRef : Value → Bool
+  | .jobj "clojure.lang.Ref" _ => true
+  | _ => false
+
+/-- `(dosync ...)`, expanded to `LockingTransaction.runInTransaction(fn)`. -/
+def txRunV (f : Value) : M Value := perform (.txRun f)
+
+/-- `(alter r f & args)` (Ref.alter, Ref.java 169-172): `doGet`, apply, `doSet`. -/
+def alterV (call : Value → List Value → M Value) (r f : Value) (args : List Value) : M Value := do
+  let v ← perform (.refDeref r)
+  let nv ← call f (v :: args)
+  perform (.txSet r nv)
+
+def refSetV (r v : Value) : M Value := perform (.txSet r v)
+
+/-- `(commute r f & args)` (Ref.commute, Ref.java 165-167; `doCommute`). -/
+def commuteV (call : Value → List Value → M Value) (r f : Value) (args : List Value) : M Value := do
+  let v ← perform (.txCommuteInit r)
+  let nv ← call f (v :: args)
+  perform (.txCommuteRecord r f args nv)
+
+/-- `(ensure r)` (core.clj 2505-2513): `touch` (`doEnsure`), then `deref`. -/
+def ensureV (r : Value) : M Value := do
+  let _ ← perform (.txEnsure r)
+  perform (.refDeref r)
+
 /-! ## The kernel's function ids
 
-Ids 0-47 are the kernel's; `Gen` starts at 100. A var in value position becomes `.closure id [],
+Ids 0-52 are the kernel's; `Gen` starts at 100. A var in value position becomes `.closure id [],
 which is what lets `(reduce + 0 xs)` pass `+` as a value. -/
 
 def valueString : Value → String
@@ -1482,6 +1533,11 @@ def coreCompareAndSet : Nat := 44
 def coreFutureCall : Nat := 45
 def corePromise : Nat := 46
 def coreDeliver : Nat := 47
+def coreRef : Nat := 48
+def coreAlter : Nat := 49
+def coreCommute : Nat := 50
+def coreEnsure : Nat := 51
+def coreRefSet : Nat := 52
 
 def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List Value) : Option (M Value) :=
   match id, args with
@@ -1543,6 +1599,11 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   | 45, [f] => some (futureCallV f)
   | 46, [] => some promiseV
   | 47, [p, v] => some (deliverV p v)
+  | 48, [v] => some (refV v)
+  | 49, r :: f :: rest => some (alterV call r f rest)
+  | 50, r :: f :: rest => some (commuteV call r f rest)
+  | 51, [r] => some (ensureV r)
+  | 52, [r, v] => some (refSetV r v)
   | _, _ => none
 
 end Clj

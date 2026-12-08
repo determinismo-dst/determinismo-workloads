@@ -70,6 +70,11 @@ CORE_VALUES = {
     "clojure.core/future-call": 45,
     "clojure.core/promise": 46,
     "clojure.core/deliver": 47,
+    "clojure.core/ref": 48,
+    "clojure.core/alter": 49,
+    "clojure.core/commute": 50,
+    "clojure.core/ensure": 51,
+    "clojure.core/ref-set": 52,
 }
 
 # Direct call -> (Lean function, arity) for plain kernel functions.
@@ -117,6 +122,21 @@ CORE_EFF = {
     "clojure.core/future-call": ("Clj.futureCallV", 1),
     "clojure.core/promise": ("Clj.promiseV", 0),
     "clojure.core/deliver": ("Clj.deliverV", 2),
+    "clojure.core/ref": ("Clj.refV", 1),
+    "clojure.core/ensure": ("Clj.ensureV", 1),
+    "clojure.core/ref-set": ("Clj.refSetV", 2),
+}
+
+# Calls with a function and rest arguments that ask for effects: (f ref fn & args).
+CORE_EFF_HOF = {
+    "clojure.core/swap!": "Clj.swapV",
+    "clojure.core/alter": "Clj.alterV",
+    "clojure.core/commute": "Clj.commuteV",
+}
+
+# Static calls that ask for effects: `dosync` expands to LockingTransaction.runInTransaction.
+STATIC_EFF = {
+    ("clojure.lang.LockingTransaction", "runInTransaction"): ("Clj.txRunV", 1),
 }
 
 # Higher-order kernel calls: the dispatcher (`call`) is the first Lean argument.
@@ -475,6 +495,12 @@ class Gen:
         if key == ("clojure.lang.RT", "nth") and len(args) == 3:
             binds, names = self.bind_args(args, env, fid)
             return do_block(binds + [f"liftRun (Clj.nthOrV {names[0]} {names[1]} {names[2]})"])
+        if key in STATIC_EFF:
+            fn, arity = STATIC_EFF[key]
+            if len(args) != arity:
+                raise Unsupported(f"line {e.get('line')}: {cls}/{meth} arity {len(args)} != {arity}")
+            binds, names = self.bind_args(args, env, fid)
+            return do_block(binds + [f"{fn} {' '.join(names)}"])
         if key in STATIC_CALLS:
             fn, arity = STATIC_CALLS[key]
             if len(args) != arity:
@@ -513,11 +539,12 @@ class Gen:
                     raise Unsupported(f"line {line}: {name} with {len(args)} args, expected {arity}")
                 binds, names = self.bind_args(args, env, fid)
                 return do_block(binds + [f"liftRun ({fn} {' '.join(names)})"])
-            if name == "clojure.core/swap!":
+            if name in CORE_EFF_HOF:
                 if len(args) < 2:
-                    raise Unsupported(f"line {line}: swap! with {len(args)} args")
+                    raise Unsupported(f"line {line}: {name} with {len(args)} args")
                 binds, names = self.bind_args(args, env, fid)
-                return do_block(binds + [f"Clj.swapV call {names[0]} {names[1]} [{', '.join(names[2:])}] 1000"])
+                fuel = " 1000" if name == "clojure.core/swap!" else ""
+                return do_block(binds + [f"{CORE_EFF_HOF[name]} call {names[0]} {names[1]} [{', '.join(names[2:])}]{fuel}"])
             if name in CORE_EFF:
                 fn, arity = CORE_EFF[name]
                 if len(args) != arity:
@@ -891,7 +918,7 @@ def emit_main(cases, name=""):
 
 
 def emit_main_conc(cases, name=""):
-    """The cases run in the world (Clj/Sched.lean): every outcome of every interleaving."""
+    """The cases run in the world (Clj/Sched.lean): how each world every interleaving reaches ends."""
     ns = "Gen" + name
     lines = [f"import {ns}", "import Clj.Render", "import Clj.Sched", "", "open Clj", ""]
     lines.append("def cases : List (String × List Value) := [")
@@ -900,21 +927,28 @@ def emit_main_conc(cases, name=""):
         lines.append(f"  ({lq(cname)}, [{', '.join(lean_value(a) for a in args)}]){comma}")
     lines.append("]")
     lines.append("")
-    lines.append("def showOutcome (o : W × Bool) : String :=")
-    lines.append('  if !o.2 then "CUT" else')
-    lines.append("  match o.1.mainResult with")
+    lines.append("def showEnd (w : W) : String :=")
+    lines.append("  match w.mainResult with")
     lines.append("  | .ok v => render v")
     lines.append('  | .error (.unsupported "waiting") => "DEADLOCK"')
     lines.append('  | .error e => s!"ERROR {e.brief}"')
     lines.append("")
-    lines.append("def main : IO Unit := do")
+    lines.append("/-- `conc-model [fix] [attempts N]`: every world each case can reach; `fix` runs the STM with S1's fix, `attempts` bounds a transaction's attempts (3). -/")
+    lines.append("def main (argv : List String) : IO Unit := do")
+    lines.append('  let fix := argv.contains "fix"')
+    lines.append('  let attempts := ((argv.dropWhile (· != "attempts")).drop 1).head?.bind String.toNat? |>.getD 3')
     lines.append("  for (name, args) in cases do")
     lines.append(f"    match {ns}.lookup name with")
     lines.append("    | some id =>")
     lines.append(f"        let call := {ns}.call 100000")
-    lines.append("        let os := (W.start call (Value.closure id []) args).outcomes call 500")
-    lines.append("        let strs := (os.map showOutcome).eraseDups.mergeSort (fun a b => decide (a < b) || a == b)")
-    lines.append('        IO.println s!"{name} => {String.intercalate " | " strs}"')
+    lines.append("        let w0 := W.start (Value.closure id []) args (fixCommute := fix) (maxAttempts := attempts)")
+    lines.append("        match W.explore call 1000000 (WSet.leaf.insert w0) [w0] with")
+    lines.append("        | some s =>")
+    lines.append("          let ends := s.toList.filter (fun w => (w.next call).isEmpty)")
+    lines.append("          let strs := (ends.map showEnd).eraseDups.mergeSort (fun a b => decide (a < b) || a == b)")
+    lines.append('          IO.println s!"{name} => {String.intercalate " | " strs}"')
+    lines.append('          IO.eprintln s!"{name}: {s.size} worlds, {ends.length} ends"')
+    lines.append('        | none => IO.println s!"{name} => CUT"')
     lines.append('    | none => IO.println s!"{name} => ERROR unknown function"')
     return "\n".join(lines) + "\n"
 

@@ -26,6 +26,22 @@
    "fn": 104,
    "translated": true,
    "externals": []
+  },
+  {
+   "def": "conc/transfer-total",
+   "file": "examples/conc.clj",
+   "line": 31,
+   "fn": 106,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "conc/commute-view",
+   "file": "examples/conc.clj",
+   "line": 41,
+   "fn": 110,
+   "translated": true,
+   "externals": []
   }
  ]
 }

@@ -24,3 +24,26 @@
   (let [p (promise)
         f (future (deliver p 42))]
     @p))
+;; Refs and the STM.
+
+;; One thread moves 3 from a to b in a transaction; another reads both in one: always 10
+;; (a transaction reads a consistent snapshot).
+(defn transfer-total []
+  (let [a (ref 10)
+        b (ref 0)
+        f (future (dosync (alter a - 3) (alter b + 3)))
+        total (dosync (+ @a @b))]
+    @f
+    total))
+
+;; One thread increments a and b together; another reads a, then commutes (inc b) and takes
+;; b before its own inc. A snapshot gives [n n]; S1 lets it see [0 1]: b newer than a.
+(defn commute-view []
+  (let [a (ref 0)
+        b (ref 0)
+        f (future (dosync (alter a inc) (alter b inc)))
+        seen (dosync (let [av @a
+                           bv (commute b inc)]
+                       [av (dec bv)]))]
+    @f
+    seen))

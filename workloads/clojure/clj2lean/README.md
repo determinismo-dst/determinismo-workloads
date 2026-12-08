@@ -28,7 +28,7 @@ lean/GenConc.lean        generated from examples/conc.clj (threads and atoms)
   ▼
 lean/MainTotal.lean      the cases, run on the model and on real Clojure
 lean/MainSet.lean
-lean/MainConc.lean       every interleaving's result of each concurrent case
+lean/MainConc.lean       how each world every interleaving reaches ends, per concurrent case
 tests/diff.py            compares the two sides, line by line
 tests/conc_diff.py       every result real Clojure gives must be one of the model's
 lean/ConcTheorems.lean   theorems over the translated code, for every schedule
@@ -40,14 +40,22 @@ A translated function is a program (`Clj.Prog`, the monad `M`): it finishes with
 with an error, or asks for an effect (`Clj.Eff`) and continues with the answer. Pure kernel
 functions are unchanged (`Run`, lifted), so their theorems stand. The effects so far: `atom`,
 `deref`, `swap!` (Atom.swap's read, apply, compare-and-set loop), `reset!`, `compare-and-set!`,
-`future-call` (so `future`), `promise`, `deliver`.
+`future-call` (so `future`), `promise`, `deliver`, and the STM's `ref`, `dosync`
+(`LockingTransaction.runInTransaction`), `alter`, `commute`, `ensure`, `ref-set`.
 
 `Clj/Sched.lean` is the world that answers them: threads, atoms (a value and a version, the
-version standing for the object `AtomicReference` compares), futures (a thread each) and
-promises. Threads take turns at effects in any order; a thread waiting on an unfinished future or
-an undelivered promise cannot step. `W.outcomes` lists the end of every interleaving, and
-`every_schedule` (with `outcomes_sound` and `outcomes_complete`) turns a check on that list into
-a theorem about every run.
+version standing for the object `AtomicReference` compares), futures (a thread each), promises,
+and refs with the STM of `LockingTransaction.java` (1.12.3): read points, each attempt's `Info`,
+history rings, read and write locks, `tinfo`, barging, the commit's lock and write steps, and
+retries, as `workloads/clojure/stm` models them. Threads take turns at effects in any order; a
+thread waiting on an unfinished future, an undelivered promise or a ref's lock cannot step.
+
+The world is data: a thread is a stack of calls, each a function, its arguments and the answers
+its effects got so far, its program the call replayed with them. So `W.space` lists every world
+a program can reach (two schedules reaching the same world count once), and
+`W.checkAll_sound` turns a check that the list is closed under steps, and that a property holds
+wherever no thread can step, into a theorem about every run. `W.endsWith_sound` turns one run
+found by `W.findEnd` into a theorem that some schedule ends that way.
 
 `examples/conc.clj`, translated, gives in `ConcTheorems.lean` (`decide +kernel`; axioms
 `propext`, `Classical.choice`, `Quot.sound`):
@@ -56,10 +64,23 @@ a theorem about every run.
 - `racy_incs_can_lose` and `racy_incs_one_or_two`: two threads each `(reset! a (inc @a))`: some
   schedule returns 1 (a lost update), and every one returns 1 or 2;
 - `handoff_42`: a future delivers 42 to a promise the caller waits on: every schedule returns 42
-  and none deadlocks.
+  and none deadlocks;
+- `transfer_total_ten`: a future moves 3 from ref `a` to ref `b` in a transaction while the
+  caller sums both in one: every schedule gives 10 (293 worlds);
+- `commute_view_not_snapshot`: a future increments `a` and `b` together; the caller reads `a`,
+  then `(commute b inc)`: some schedule gives `[0 1]`, `b` newer than `a` (S1 in
+  [../REPROS.md](../REPROS.md), here through translated code);
+- `commute_view_fixed`: with S1's fix every schedule gives `[0 0]` or `[1 1]`, unless a
+  transaction gave up after its attempts ran out.
 
-On the JVM (`tests/conc_diff.py`, 2,000 runs per case) every result is one of the model's; the
-lost update shows up in some runs.
+Schedules are untimed, so one can starve a transaction that Java's `blockAndBail` would wait
+100 ms for, time after time, until it reaches the retry limit (3 attempts here, 10,000 in Java;
+`conc-model attempts N` changes it). Those ends are in the model at any bound and not seen on the
+JVM.
+
+On the JVM (`tests/conc_diff.py`, 2,000 runs per case) every result is one of the model's. The
+races show up only in some runs: `[0 1]` from `commute-view` came up in a run of 20,000, and the
+lost update in CI runs.
 
 ### The front end is Clojure's compiler
 

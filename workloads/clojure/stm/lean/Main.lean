@@ -9,7 +9,9 @@ Two threads, one transaction each, at most four operations in all, over two refs
 `@r`, `(alter r conj x)`, `(commute r conj x)`, `(ensure r)`, every `x` distinct. Every
 interleaving of the replica's steps (each lock taken or given up, each barge done or not), up
 to two attempts per transaction. In each end state: every read of a committed transaction is
-its snapshot plus its own changes (`W.observe`), what clojure.org/reference/refs promises; and,
+its snapshot plus its own changes (`W.observe`), and no other transaction committed to a ref it
+altered or ensured between its read point and its commit point, what clojure.org/reference/refs
+promises; and,
 for programs without `commute`, the history is judged by the Lean replica of Elle against
 snapshot isolation ("The Clojure STM uses multiversion concurrency control with adaptive
 history queues for snapshot isolation"), and a program whose reads are all `ensure`s also
@@ -35,6 +37,7 @@ partial def explore (w : W) (sched : List Nat) (seen : IO.Ref (Std.HashSet W))
   if w.ths.any (·.pc == .stuck) then return none
   if !w.ths.all (·.pc == .done) then return some (w, sched, "deadlock")
   if !w.snapshotViolations.isEmpty then return some (w, sched, "a read not of the snapshot plus the transaction's own changes")
+  if !w.protectViolations.isEmpty then return some (w, sched, "another transaction committed to a ref this one altered or ensured")
   match ← judge' w.hist with
   | some v => return some (w, sched, v)
   | none => return none
@@ -103,6 +106,8 @@ def runOne (prog : List (List (List Op))) (fix : Bool) : IO (Option (String × S
     out := out ++ s!"   history: {repr w.hist}\n"
     if !w.snapshotViolations.isEmpty then
       out := out ++ s!"   reads (thread, ref, got, snapshot plus own changes): {w.snapshotViolations}\n"
+    if !w.protectViolations.isEmpty then
+      out := out ++ s!"   (thread, ref, point of the other commit): {w.protectViolations}\n"
     return some (v, out)
 
 /-- The programs of exactly `total` operations, two threads. -/

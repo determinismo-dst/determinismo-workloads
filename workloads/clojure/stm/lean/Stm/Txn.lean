@@ -115,6 +115,8 @@ structure Th where
   own : List (Nat × List Int) := []
   /-- the attempt's reads that were not its snapshot plus its own changes: ref, got, expected -/
   badReads : List (Nat × V × V) := []
+  /-- the refs the attempt altered or ensured (for the protection property) -/
+  protect : List Nat := []
   deriving Repr, DecidableEq, BEq, Hashable
 
 /-- An event of the history Elle reads. -/
@@ -137,6 +139,9 @@ structure W where
   /-- committed transactions' reads that were not their snapshot plus their own changes:
   thread, ref, got, expected -/
   snapshotViolations : List (Nat × Nat × V × V) := []
+  /-- committed transactions that altered or ensured a ref another transaction committed to
+  between their read point and their commit point: thread, ref, that commit's point -/
+  protectViolations : List (Nat × Nat × Nat) := []
   /-- attempts per transaction before the search gives up on a schedule -/
   maxAttempts : Nat := 2
   /-- run `doCommute` with the fix (`W.stepBody`): the in-transaction value from the read point -/
@@ -172,23 +177,30 @@ def sortNat : List Nat → List Nat
   | [] => []
   | x :: xs => insertNat x (sortNat xs)
 
+/-- A map by ref (a `HashMap` in the source): `r` set to `v`. -/
 def setv (l : List (Nat × V)) (r : Nat) (v : V) : List (Nat × V) :=
-  if l.any (·.1 == r) then l.map fun (r', v') => if r' == r then (r, v) else (r', v') else l ++ [(r, v)]
+  (r, v) :: l.filter (·.1 != r)
 
-/-- A retry (`RetryEx`, caught at 350): the `finally` (354-366) unlocks the refs locked, last
-first, releases the ensures' read locks and `stop`s the attempt (84-98: status `RETRY`, the
-attempt's sets, vals and commutes cleared). Then the next attempt, or `stuck` past the bound. -/
-def W.retry (w : W) (t : Nat) : W :=
+/-- The `finally` of a retry (354-366): the refs locked are unlocked, last first, the ensures'
+read locks released, and the attempt `stop`ped (84-98: status `RETRY`). -/
+def W.release (w : W) (t : Nat) : W :=
   let th := w.th t
   let w := th.locked.foldl (fun w r => w.setRef r { w.ref r with writer := none }) w
   let w := th.ensures.foldl (fun w r => w.setRef r { w.ref r with readers := (w.ref r).readers.erase t }) w
-  let w := match th.info with
-    | some i => w.setInfo i { w.info i with status := .retry }
-    | none => w
+  match th.info with
+  | some i => w.setInfo i { w.info i with status := .retry }
+  | none => w
+
+/-- A retry (`RetryEx`, caught at 350): the `finally` (`W.release`), the attempt's sets, vals and
+commutes cleared (`stop`), then the next attempt, or `stuck` past the bound. -/
+def W.retry (w : W) (t : Nat) : W :=
+  let th := w.th t
   let n := th.attempt + 1
-  w.setTh t { th with locked := [], ensures := [], info := none, vals := [], sets := [], commutes := [],
-                      obs := [], own := [], badReads := [], attempt := n,
-                      pc := if n < w.maxAttempts then .begin else .stuck }
+  let th' : Th :=
+    { th with locked := [], ensures := [], info := none, vals := [], sets := [], commutes := [],
+              obs := [], own := [], badReads := [], protect := [], attempt := n,
+              pc := if n < w.maxAttempts then .begin else .stuck }
+  (w.release t).setTh t th'
 
 /-- Whether thread `t`'s attempt is running (`info.running()`, checked first by `doGet` 398,
 `doSet` 425, `doEnsure` 439 and `doCommute` 468). -/
@@ -203,6 +215,10 @@ def W.nextOp (w : W) (t : Nat) (i : Nat) : W :=
   let body := th.txns.headD []
   w.setTh t { th with pc := if i + 1 < body.length then .body (i + 1) 0 else .cas }
 
+/-- Append `x` to an attempt's own appends to `r`. -/
+def addOwn (own : List (Nat × List Int)) (r : Nat) (x : Int) : List (Nat × List Int) :=
+  setv own r ((own.lookup r).getD [] ++ [x])
+
 /-- Record what thread `t` observed. A read is also compared with what clojure.org/reference/refs
 promises: "All reads of Refs will see a consistent snapshot of the 'Ref world' as of the starting
 point of the transaction (its 'read point'). The transaction will see any changes it has made":
@@ -214,11 +230,7 @@ def W.observe (w : W) (t : Nat) (o : Obs) : W :=
     let snap := (versionAt (w.ghost.getD r []) th.readPoint).getD []
     let exp := snap ++ ((th.own.lookup r).getD [])
     w.setTh t { th with obs := th.obs ++ [o], badReads := if v == exp then th.badReads else th.badReads ++ [(r, v, exp)] }
-  | .append r x =>
-    let own := match th.own.lookup r with
-      | some xs => th.own.map fun (r', ys) => if r' == r then (r, xs ++ [x]) else (r', ys)
-      | none => th.own ++ [(r, [x])]
-    w.setTh t { th with obs := th.obs ++ [o], own }
+  | .append r x => w.setTh t { th with obs := th.obs ++ [o], own := addOwn th.own r x }
 
 /-- `doGet` (397-422) for thread `t`, then `k` with the value; `[]` while another thread holds
 the write lock (it waits). -/
@@ -287,7 +299,7 @@ def W.stepBody (w : W) (t i k : Nat) : List W :=
       -- `lock` releases this attempt's read lock if it ensured it (129, 175-181)
       if !w.running t then [w.retry t]
       else if th.sets.contains r then
-        let w := w.setTh t { th with vals := setv th.vals r th.carry }
+        let w := w.setTh t { th with vals := setv th.vals r th.carry, protect := th.protect ++ [r] }
         [(w.observe t (.append r x)).nextOp t i]
       else
         let w := if th.ensures.contains r then
@@ -295,7 +307,7 @@ def W.stepBody (w : W) (t i k : Nat) : List W :=
               { th with ensures := th.ensures.erase r }
           else w
         let th := w.th t
-        [w.setTh t { th with sets := th.sets ++ [r], pc := .body i 2 }]
+        [w.setTh t { th with sets := th.sets ++ [r], protect := th.protect ++ [r], pc := .body i 2 }]
     | _ =>
       -- `tryWriteLock` (114-124), then `lock`'s section
       if w.canWrite r then
@@ -333,7 +345,7 @@ def W.stepBody (w : W) (t i k : Nat) : List W :=
     | 0 =>
       -- `doEnsure` (438-465)
       if !w.running t then [w.retry t]
-      else if th.ensures.contains r then [w.setTh t { th with pc := .body i 1 }]
+      else if th.ensures.contains r then [w.setTh t { th with protect := th.protect ++ [r], pc := .body i 1 }]
       else if !w.canRead r t then []
       else
         let ref := w.ref r
@@ -345,13 +357,13 @@ def W.stepBody (w : W) (t i k : Nat) : List W :=
               -- a writer exists: if it is another attempt, `blockAndBail`; if this one, the
               -- read lock is released and the ref not added
               if some o != th.info then [w.retry t]
-              else [w.setTh t { th with pc := .body i 1 }]
+              else [w.setTh t { th with protect := th.protect ++ [r], pc := .body i 1 }]
             else
               [(w.setRef r { ref with readers := ref.readers ++ [t] }).setTh t
-                { th with ensures := th.ensures ++ [r], pc := .body i 1 }]
+                { th with ensures := th.ensures ++ [r], protect := th.protect ++ [r], pc := .body i 1 }]
           | none =>
             [(w.setRef r { ref with readers := ref.readers ++ [t] }).setTh t
-              { th with ensures := th.ensures ++ [r], pc := .body i 1 }]
+              { th with ensures := th.ensures ++ [r], protect := th.protect ++ [r], pc := .body i 1 }]
     | _ => w.doGet t r fun w v => (w.observe t (.read r v)).nextOp t i
 
 /-- The steps of thread `t`, one list entry per outcome. -/
@@ -426,7 +438,11 @@ def W.stepT (w : W) (t : Nat) : List W :=
     -- (and it is under `maxHistory`) or it is under `minHistory`, else its oldest version
     -- reused; COMMITTED. Then the `finally` (354-366) and the next transaction
     let cp := w.lastPoint + 1
-    let w := { w with lastPoint := cp }
+    -- clojure.org/reference/refs: "No changes will have been made by any other transactions to
+    -- any Refs that have been ref-set / altered / ensured by this transaction."
+    let pv : List (Nat × Nat × Nat) := th.protect.flatMap fun r =>
+      ((w.ghost.getD r []).filter fun (_, p) => th.readPoint < p).map fun (_, p) => (t, r, p)
+    let w := { w with lastPoint := cp, protectViolations := w.protectViolations ++ pv }
     let w := th.vals.foldl (fun w (r, v) =>
       let ref := w.ref r
       let hc := ref.hist.length - 1

@@ -5,6 +5,8 @@ real Clojure, and a translator that turns a Clojure project's own code into Lean
 models, for searches and proofs about the project. The plan and its rules are in
 [PLAN.md](PLAN.md).
 
+Findings, each with its reproduction on the real release: [REPROS.md](REPROS.md).
+
 ## What is here
 
 - [`clj2lean`](clj2lean/README.md), the user-code translator. Real Clojure (pinned to master

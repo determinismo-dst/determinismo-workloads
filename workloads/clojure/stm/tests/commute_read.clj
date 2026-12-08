@@ -66,6 +66,18 @@
          {:s [] :r [1]} {:s [2] :r [2 1]} {:s [] :r [2 1]})
   (println "     final r" @r "s" @s))
 
+;; what T1 saw, written into a third ref and committed: a, b kept equal by T2
+(let [a (ref 0) b (ref 0) seen (ref [])
+      [saw tries] (run-case (fn [wait]
+                              (let [av @a]
+                                (wait)
+                                (let [bv (dec (commute b inc))] ; b before T1's own inc
+                                  (alter seen conj {:a av :b bv})
+                                  @seen)))
+                            #(dosync (alter a inc) (alter b inc)))]
+  (check "committed record of T1's view of a, b:" saw tries [{:a 0 :b 0}] [{:a 1 :b 1}] [{:a 0 :b 1}])
+  (println "     committed seen" @seen "final a" @a "b" @b))
+
 (println "LockingTransaction from" (str (.getResource (clojure.lang.RT/baseLoader) "clojure/lang/LockingTransaction.class")))
 (shutdown-agents)
 (System/exit (if @failed 1 0))

@@ -19,7 +19,12 @@ models, for searches and proofs about the project. The plan and its rules are in
   UTF-16 string counts, map and seq operations). Kernel-checked; axioms `propext`,
   `Classical.choice`, `Quot.sound`.
 
-Next is core.async (PLAN.md, Order).
+- [`core.async`](core.async/README.md): a replica of its channels, written from the source of
+  v1.9.865; a search over its interleavings; and A1, found by the search and raced on the real
+  core.async: an `alts` that registered an operation, then reaches a put on a closed channel,
+  answers `[false closed-port]` even when another thread completed that operation in between, so
+  a value taken is lost, a put done is reported not done, and a go block runs on twice. A
+  one-expression fix, checked in the replica and on the JVM.
 
 ## Running it
 

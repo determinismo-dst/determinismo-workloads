@@ -1,0 +1,17 @@
+--- a/clojure/core/async/impl/channels.clj
++++ b/clojure/core/async/impl/channels.clj
+@@ -80,10 +80,10 @@
+    (if @closed
+      (let [^Lock handler handler]
+        (.lock handler)
+-       (when (impl/active? handler) (impl/commit handler))
+-       (.unlock handler)
+-       (.unlock mutex)
+-       (box false))
++       (let [committed (and (impl/active? handler) (impl/commit handler))]
++         (.unlock handler)
++         (.unlock mutex)
++         (when committed (box false))))
+      (let [^Lock handler handler]
+        (if (and buf (not (impl/full? buf)) (not (.isEmpty takes)))
+          (do

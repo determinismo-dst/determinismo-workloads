@@ -6,10 +6,10 @@ import Std.Data.HashSet
 
 Every program of up to three operations over one or two channels, run by up to two threads, in
 every interleaving the replica allows; each channel unbuffered or with a buffer of one (fixed,
-dropping, sliding), open or already closed. For each property, the shortest program and schedule
-that break it are printed: once over all programs, and once with each `alts!!`'s ports on
-different channels (an `alts!!` that both puts to and takes from one channel is a known report,
-ask.clojure.org 338).
+dropping, sliding), open or already closed. For each kind of violation, the shortest program and
+schedule are printed: over all programs; with each `alts!!`'s ports on different channels (an
+`alts!!` that both puts to and takes from one channel is a known report, ask.clojure.org 338);
+and the same with `put!` fixed (`St.fix`).
 -/
 
 open Async
@@ -80,7 +80,7 @@ def seqs (alpha : List Op) : Nat → List (List Op)
   | 0 => [[]]
   | n + 1 => alpha.flatMap fun o => (seqs alpha n).map (o :: ·)
 
-def search (distinct : Bool) (maxSize : Nat) : IO Unit := do
+def search (distinct : Bool) (maxSize : Nat) (fix : Bool := false) : IO Unit := do
   let mut found : List String := []
   for size in List.range (maxSize + 1) do
     if size = 0 then continue
@@ -97,7 +97,7 @@ def search (distinct : Bool) (maxSize : Nat) : IO Unit := do
         for prog in progs do
           let prog := number prog
           for chans in configs do
-            let w : W := { s := { chans, flags := [], calls := [], evs := [] }, ths := prog.map ({ prog := · }) }
+            let w : W := { s := { chans, flags := [], calls := [], evs := [], fix }, ths := prog.map ({ prog := · }) }
             let seen ← IO.mkRef ({} : Std.HashSet W)
             if let some (wf, sched, vs) ← explore w [] seen then
               -- one report per kind: the properties broken, and what the unseen callbacks carried
@@ -124,3 +124,5 @@ def main (args : List String) : IO Unit := do
   search false maxSize
   IO.println "== alts!! ports on different channels"
   search true maxSize
+  IO.println "== alts!! ports on different channels, put! with the fix (Async/Chan.lean, St.put)"
+  search true maxSize (fix := true)

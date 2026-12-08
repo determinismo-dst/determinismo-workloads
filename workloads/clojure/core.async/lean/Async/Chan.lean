@@ -65,8 +65,8 @@ def remove (b : Buf) : Option V × Buf :=
 end Buf
 
 /-- A callback: the operation it completes. Blocking operations (`>!!`, `<!!`, `alts!!`)
-deliver to a promise that operation waits on (async.clj 168-171, 206-209, 343-347); `port`
-is the alts port (`fret-with`, 322-323). -/
+deliver to a promise that operation waits on (async.clj 168-172, 207-211, 352-356); `port`
+is the alts port (`fret-with`, 321-322). -/
 structure Cb where
   thread : Nat
   op : Nat
@@ -118,13 +118,15 @@ structure St where
   /-- every callback dispatched, with what it was called with, in order -/
   calls : List (Cb × Payload)
   evs : List Ev
+  /-- run `put!` with the fix below (`St.put`, closed channel) instead of v1.9.865's code -/
+  fix : Bool := false
   deriving Repr, DecidableEq, BEq, Hashable
 
 def St.chan (s : St) (c : Nat) : Chan := s.chans.getD c { buf := none, takes := [], puts := [], closed := false }
 def St.setChan (s : St) (c : Nat) (ch : Chan) : St := { s with chans := s.chans.set c ch }
 def St.ev (s : St) (e : Ev) : St := { s with evs := s.evs ++ [e] }
 
-/-- `active?` (async.clj 82, 286, 300). -/
+/-- `active?` (async.clj 83, 285, 299). -/
 def St.active (s : St) : Handler → Bool
   | .fn _ _ => true
   | .alt f _ => s.flags.getD f false
@@ -133,8 +135,8 @@ def blockable : Handler → Bool
   | .fn _ b => b
   | .alt _ _ => true
 
-/-- `commit`: a fn-handler returns its fn (84); an alt handler resets its flag and returns its
-callback (290, 303-304). The result is truthy in both cases (`some`); the callback is `none` for
+/-- `commit`: a fn-handler returns its fn (86); an alt handler resets its flag and returns its
+callback (288-290, 302-304). The result is truthy in both cases (`some`); the callback is `none` for
 a no-op fn. Called without checking `active?`, as the code does on lines 134 and 216. -/
 def St.commit (s : St) : Handler → St × Option Cb
   | .fn cb _ => (s, cb)
@@ -210,9 +212,14 @@ def St.put (s0 : St) (c : Nat) (v : V) (h : Handler) : St × Ret :=
   let s := s0.cleanup c
   let ch := s.chan c
   if ch.closed then
-    -- 80-86: commit the handler if it is active, and answer `false` either way
-    let s := if s.active h then (s.commit h).1 else s
-    (s, some (.ok false))
+    if s.fix then
+      -- the fix: answer `false` only when the handler was active and committed, as `take!`'s
+      -- closed path does (236-242); otherwise `nil`, as for any operation that did not happen
+      if s.active h then ((s.commit h).1, some (.ok false)) else (s, none)
+    else
+      -- 80-86: commit the handler if it is active, and answer `false` either way
+      let s := if s.active h then (s.commit h).1 else s
+      (s, some (.ok false))
   else
     match ch.buf with
     | some b =>

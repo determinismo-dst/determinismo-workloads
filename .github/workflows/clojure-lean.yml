@@ -7,7 +7,8 @@
 # stale translation.
 # core-async: the core.async replica and its kernel-checked counterexamples, the search against its
 # recorded results, and the counterexamples raced on the real core.async (counts in the summary;
-# a race not hit is reported, not failed).
+# a race not hit is reported, not failed), then raced again with tests/fix.patch applied (fails if
+# any is still seen).
 name: clojure-lean
 
 on:
@@ -120,6 +121,21 @@ jobs:
             echo
             grep -E "extra channels" /tmp/race.txt | sed 's/^/- /'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: The same with the fix (tests/fix.patch on the release's channels.clj)
+        run: |
+          jar=$(tr ':' '\n' < /tmp/cp.txt | grep '/core.async-1.9.865.jar$')
+          mkdir -p /tmp/fix/clojure/core/async/impl
+          unzip -p "$jar" clojure/core/async/impl/channels.clj > /tmp/fix/clojure/core/async/impl/channels.clj
+          (cd /tmp/fix && patch -p1 < "$GITHUB_WORKSPACE/workloads/clojure/core.async/tests/fix.patch")
+          java -cp "/tmp/fix:$(cat /tmp/cp.txt)" clojure.main tests/alts_race.clj 300 | tee /tmp/race-fixed.txt
+          grep -q "channels   file:/tmp/fix/" /tmp/race-fixed.txt
+          {
+            echo
+            echo "With tests/fix.patch:"
+            echo
+            grep -E "extra channels" /tmp/race-fixed.txt | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if grep -E "LOST|UNREPORTED|TWICE" /tmp/race-fixed.txt; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -127,3 +143,4 @@ jobs:
           path: |
             /tmp/search.txt
             /tmp/race.txt
+            /tmp/race-fixed.txt

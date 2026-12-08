@@ -58,3 +58,5 @@
    schedule (thread per step): [1, 1, 0, 1]
    results: [[Async.Res.unit], [Async.Res.alt (Async.Payload.ok false) (some 1)]]
 == 3 kind(s) of violation up to 3 operations
+== alts!! ports on different channels, put! with the fix (Async/Chan.lean, St.put)
+== 0 kind(s) of violation up to 3 operations

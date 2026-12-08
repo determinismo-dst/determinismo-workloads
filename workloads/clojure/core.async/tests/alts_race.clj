@@ -82,8 +82,9 @@
     (let [rs (frequencies (repeatedly trials #(f k)))]
       (println (format "%-15s extra channels %2d: %s" nm k (into (sorted-map) rs))))))
 
-(println "core.async" (-> (Thread/currentThread) .getContextClassLoader
-                          (.getResource "clojure/core/async.clj") str))
+(let [res #(-> (Thread/currentThread) .getContextClassLoader (.getResource %) str)]
+  (println "core.async" (res "clojure/core/async.clj"))
+  (println "channels  " (res "clojure/core/async/impl/channels.clj")))
 (run "take-lost" take-lost)
 (run "put-unreported" put-unreported)
 (run "go-twice" go-twice)

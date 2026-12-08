@@ -5,7 +5,7 @@ import Async.Chan
 
 Each thread runs a list of blocking operations (`>!!`, `<!!`, `close!`, `offer!`, `poll!`,
 `alts!!` with `:priority`, so its ports are tried in order). A step is one channel call, or a
-waiting thread taking its promise's value. `alts!!` (async.clj 306-347) tries one port per
+waiting thread taking its promise's value. `alts!!` (async.clj 306-356) tries one port per
 step: other threads run between its ports, as they do on the JVM.
 -/
 
@@ -17,9 +17,9 @@ inductive Port where
   deriving Repr, DecidableEq, BEq, Hashable
 
 inductive Op where
-  /-- `>!!` (async.clj 213-221) -/
+  /-- `>!!` (async.clj 200-211) -/
   | put (c : Nat) (v : V)
-  /-- `<!!` (167-174) -/
+  /-- `<!!` (161-172) -/
   | take (c : Nat)
   /-- `close!` (248-260) -/
   | close (c : Nat)
@@ -27,7 +27,7 @@ inductive Op where
   | offer (c : Nat) (v : V)
   /-- `poll!` (478-483) -/
   | poll (c : Nat)
-  /-- `alts!! ports :priority true` (and `:default`) (338-347) -/
+  /-- `alts!! ports :priority true` (and `:default`) (345-356) -/
   | alts (ports : List Port) (dflt : Bool)
   deriving Repr, DecidableEq, BEq, Hashable
 
@@ -150,7 +150,7 @@ def W.unseenCalls (w : W) : List (Cb × Payload) :=
 
 /-- An `alts!!` that returned port `i` committed its flag with port `i`'s handler (or with
 `:default`): it completed that operation and no other ("Completes at most one of several channel
-operations", async.clj 348-349). -/
+operations", the docstring of `alts!`, async.clj 358-369). -/
 def W.altsMismatch (w : W) : List (Nat × Nat) := Id.run do
   let mut bad := []
   for t in List.range w.ths.length do

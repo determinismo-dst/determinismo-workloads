@@ -21,6 +21,10 @@ def unbuffered (closed : Bool) : Chan := { buf := none, takes := [], puts := [],
 def start (chans : List Chan) (progs : List (List Op)) : W :=
   { s := { chans, flags := [], calls := [], evs := [] }, ths := progs.map ({ prog := · }) }
 
+/-- `start`, with `put!` fixed. -/
+def start' (chans : List Chan) (progs : List (List Op)) : W :=
+  { s := { chans, flags := [], calls := [], evs := [], fix := true }, ths := progs.map ({ prog := · }) }
+
 /-- **A value taken by an `alts!!` and lost.** Thread 1 runs `(alts!! [a [b 2]] :priority true)`
 with `b` closed; thread 0 runs `(>!! a 1)`. Thread 1 registers its take on `a`; thread 0's put
 finds it, commits the alt flag and hands it `1`, and `>!!` returns `true`; then thread 1 tries the
@@ -52,6 +56,16 @@ theorem alts_take_control :
     let w := (start [unbuffered false, unbuffered true] [[.put 0 1], [.alts [.take 0, .put 1 2] false]]).runSched
       [1, 1, 1, 0]
     w.ths.map (·.results) = [[], [.alt (.ok false) (some 1)]] ∧ w.unseenCalls = [] ∧ w.altsMismatch = [] := by
+  decide +kernel
+
+/-- **The fix**: the same schedule, with `put!` answering `nil` on a closed channel when the
+handler is no longer active. The alts finds no port done, waits on its promise, and takes the
+`1` it was handed. -/
+theorem alts_take_fixed :
+    let w := (start' [unbuffered false, unbuffered true] [[.put 0 1], [.alts [.take 0, .put 1 2] false]]).runSched
+      [1, 1, 0, 1, 1, 1]
+    w.ths.map (·.results) = [[.ok true], [.alt (.val (some 1)) (some 0)]] ∧ w.unseenCalls = [] ∧
+      w.altsMismatch = [] := by
   decide +kernel
 
 /-- The known one (ask.clojure.org 338): `(alts!! [a [a 1]])` on one thread completes both its

@@ -24,7 +24,7 @@ def scenario (ops : List ClangRepl.Value.Op) : Option String × List (Nat × Nat
   let go : M CSide := do
     let mut c ← start 2
     for o in ops do
-      c ← op c o
+      c ← op fuel c o
     pure c
   match (go.run).run {} with
   | (.ok c, w) => (none, genDtors w c)
@@ -36,7 +36,7 @@ def refCnt (ops : List ClangRepl.Value.Op) (k : Nat) : Option Int :=
   let go : M Int := do
     let mut c ← start 2
     for o in ops do
-      c ← op c o
+      c ← op fuel c o
     (← load (.ptr c.storages[k]! 0) (.int 4 false)).toInt
   match ((go.run).run {}).1 with
   | .ok n => some n
@@ -47,7 +47,7 @@ def payloadByte (ops : List ClangRepl.Value.Op) (k : Nat) (off : Int) : Option I
   let go : M Int := do
     let mut c ← start 2
     for o in ops do
-      c ← op c o
+      c ← op fuel c o
     (← load (.ptr c.storages[k]! (payloadOffset + off)) (.int 1 false)).toInt
   match ((go.run).run {}).1 with
   | .ok n => some n
@@ -111,7 +111,7 @@ reaches 0, the destructor runs, `delete[]`), then `Retain` loads the count from 
 The hand replica's `self_copy_assign_uaf`. -/
 theorem gen_self_copy_assign_uaf :
     scenario [.create 0 true (some 1) 8 1, .construct 0 [(0, 1)], .copyAssign 0 0] =
-      (some "load: block 15 (new[]) already freed", []) := by
+      (some "load: block 14 (new[]) already freed", []) := by
   decide +kernel
 
 /-- The hand replica and the generated code agree, state for state, on these sequences

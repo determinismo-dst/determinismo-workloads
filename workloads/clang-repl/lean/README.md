@@ -53,7 +53,9 @@ its own code and every standard-library and LLVM header function it reaches (4,8
 replica's `Value` operations on the translated Value.cpp and compares the states after every
 operation: they agree on all 168,420 sequences of up to four operations
 (`results-value-diff.txt`). `Diff/Theorems.lean` proves the concrete `Value` theorems again about
-the translated code, by the kernel.
+the translated code, by the kernel, and `Diff.Sim.refines` (`Diff/RefineMain.lean`) proves the
+agreement for every sequence a C++ program can do (no self copy-assignment, sizes in range,
+constructed bytes inside the payload), so `refcount_sound` holds of the translated Value.cpp.
 
 ## Running it
 

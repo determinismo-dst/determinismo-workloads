@@ -46,23 +46,27 @@ def ext (_callName : String → List Val → M Val) (name : String) (args : List
     | some k => do event "dtor" (.int k :: args); pure .unit
     | none => fault s!"external function without a model: {name}"
 
-/-- Calls nest at most this deep (Value's deepest chain is a few calls). -/
+/-- Calls nest at most this deep, and a loop runs at most this many times: the bound the
+translation puts on recursion and loops (`Cpp.loop`). Enough for Value's calls and for arrays of
+up to 50 elements; the refinement theorem (`Diff.Sim.refines`) holds for any bound that covers
+the arrays in the sequence. -/
 def fuel : Nat := 64
 
-def callN (name : String) (args : List Val) : M Val := run ext fuel (Fn.ofName name) args
+def callN (F : Nat) (f : Fn) (args : List Val) : M Val := run ext F f args
 
-def mCopyCtor := "_ZN5clang5ValueC1ERKS0_"
-def mMoveCtor := "_ZN5clang5ValueC1EOS0_"
-def mCopyAssign := "_ZN5clang5ValueaSERKS0_"
-def mMoveAssign := "_ZN5clang5ValueaSEOS0_"
-def mClear := "_ZN5clang5Value5clearEv"
-def mDtor := "_ZN5clang5ValueD1Ev"
-def mGetPtr := "_ZNK5clang5Value6getPtrEv"
-def mSetPtr := "_ZN5clang5Value6setPtrEPv"
-def mSetKind := "_ZN5clang5Value7setKindENS0_4KindE"
-def mGetKind := "_ZNK5clang5Value7getKindEv"
-def mIsManual := "_ZNK5clang5Value15isManuallyAllocEv"
-def mCreatePayload := "clang/lib/Interpreter/Value.cpp:_ZN12_GLOBAL__N_112ValueStorage13CreatePayloadEPvmm"
+def mCopyCtor : Fn := Fn.«clang::Value::Value(const Value &)»
+def mMoveCtor : Fn := Fn.«clang::Value::Value(Value &&)»
+def mCopyAssign : Fn := Fn.«clang::Value::operator=(const Value &)»
+def mMoveAssign : Fn := Fn.«clang::Value::operator=(Value &&)»
+def mClear : Fn := Fn.«clang::Value::clear()»
+def mDtor : Fn := Fn.«clang::Value::~Value()»
+def mGetPtr : Fn := Fn.«clang::Value::getPtr()»
+def mSetPtr : Fn := Fn.«clang::Value::setPtr(void *)»
+def mSetKind : Fn := Fn.«clang::Value::setKind(Kind)»
+def mGetKind : Fn := Fn.«clang::Value::getKind()»
+def mIsManual : Fn := Fn.«clang::Value::isManuallyAlloc()»
+def mCreatePayload : Fn := Fn.«Value.cpp:(anonymous namespace)::ValueStorage::CreatePayload(void *, size_t, size_t)»
+def mGetPayloadOffset : Fn := Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayloadOffset()»
 
 /-- `sizeof(Value)`, and where `IsManuallyAlloc` is (from the layout Clang computed). -/
 def valueSize : Nat := 48
@@ -83,64 +87,74 @@ def blockOf : Val → Option Nat
 
 /-- One hand operation on the generated code. Operations the hand replica ignores (constructing
 over a live value, using an empty slot) are not run. -/
-def op (s : CSide) : ClangRepl.Value.Op → M CSide
+def op (F : Nat) (s : CSide) : ClangRepl.Value.Op → M CSide
   | .create i alloc dtor size n => do
     if h : i < s.slots.size then
       if s.live[i]! then return s
       let v := s.slots[i]
       memset v 0 valueSize
-      let _ ← callN mClear [v]
-      let kUnspec ← callN mGetKind [v]
+      let _ ← callN F mClear [v]
+      let kUnspec ← callN F mGetKind [v]
       let mut s := { s with live := s.live.set! i true }
       if alloc then
         let dt : Val := match dtor with | some d => jitDtor d | none => Val.null
-        let p ← callN mCreatePayload [dt, .int size, .int n]
+        let p ← callN F mCreatePayload [dt, .int size, .int n]
         store (← ptrAdd v offManual) .bool (.int 1)
-        let _ ← callN mSetPtr [v, p]
-        let _ ← callN mSetKind [v, .int ((← kUnspec.toInt) - 1)]
+        let _ ← callN F mSetPtr [v, p]
+        let _ ← callN F mSetKind [v, .int ((← kUnspec.toInt) - 1)]
         if let some b := blockOf p then s := { s with storages := s.storages.push b }
       else
-        let _ ← callN mSetKind [v, .int 0]
+        let _ ← callN F mSetKind [v, .int 0]
       return s
     else return s
   | .construct i bytes => do
     if i < s.slots.size && s.live[i]! then
       let v := s.slots[i]!
-      if ← truthy (← callN mIsManual [v]) then
-        let p ← callN mGetPtr [v]
+      if ← truthy (← callN F mIsManual [v]) then
+        let p ← callN F mGetPtr [v]
         for (k, x) in bytes do
           store (← ptrAdd p k) (.int 1 false) (.int x.toNat)
     return s
   | .copyCtor i j => do
     if i < s.slots.size && j < s.slots.size && !s.live[i]! && s.live[j]! then
-      let _ ← callN mCopyCtor [s.slots[i]!, s.slots[j]!]
+      let _ ← callN F mCopyCtor [s.slots[i]!, s.slots[j]!]
       return { s with live := s.live.set! i true }
     return s
   | .moveCtor i j => do
     if i < s.slots.size && j < s.slots.size && i != j && !s.live[i]! && s.live[j]! then
-      let _ ← callN mMoveCtor [s.slots[i]!, s.slots[j]!]
+      let _ ← callN F mMoveCtor [s.slots[i]!, s.slots[j]!]
       return { s with live := s.live.set! i true }
     return s
   | .copyAssign i j => do
     if i < s.slots.size && j < s.slots.size && s.live[i]! && s.live[j]! then
-      let _ ← callN mCopyAssign [s.slots[i]!, s.slots[j]!]
+      let _ ← callN F mCopyAssign [s.slots[i]!, s.slots[j]!]
     return s
   | .moveAssign i j => do
     if i < s.slots.size && j < s.slots.size && s.live[i]! && s.live[j]! then
-      let _ ← callN mMoveAssign [s.slots[i]!, s.slots[j]!]
+      let _ ← callN F mMoveAssign [s.slots[i]!, s.slots[j]!]
     return s
   | .clear i => do
     if i < s.slots.size && s.live[i]! then
-      let _ ← callN mClear [s.slots[i]!]
+      let _ ← callN F mClear [s.slots[i]!]
     return s
   | .destroy i => do
     if i < s.slots.size && s.live[i]! then
-      let _ ← callN mDtor [s.slots[i]!]
+      let _ ← callN F mDtor [s.slots[i]!]
       return { s with live := s.live.set! i false }
     return s
 
-/-- `n` slots: blocks for `Value` objects, none constructed. -/
+/-- What exists before the first `Value`: the two string literals `Release`'s assertions use and
+the canary (in the binary's read-only data from the start), and `getPayloadOffset`'s `Dummy` (a
+function-local static, made by the first call). Made with a fuel of its own. -/
+def prelude : M Unit := do
+  let _ ← strLit "Can't release if reference count is already zero"
+  let _ ← strLit "We at least should have 1 element in Value"
+  let _ ← gl_14 (run ext 16) 16
+  let _ ← callN 16 mGetPayloadOffset []
+
+/-- `n` slots: blocks for `Value` objects, none constructed, after the prelude. -/
 def start (n : Nat) : M CSide := do
+  prelude
   let mut slots := #[]
   for k in [0:n] do
     slots := slots.push (← alloc valueSize s!"slot {k}")
@@ -164,71 +178,83 @@ def genDtors (w : World) (c : CSide) : List (Nat × Nat × Nat) :=
       | none => some (d.toNat, 1000000 + b, off.toNat)
     | _ => none
 
+/-- The first of these checks that finds a difference. -/
+def firstDiff : List (M (Option String)) → M (Option String)
+  | [] => pure none
+  | x :: xs => do
+    match ← x with
+    | some d => pure (some d)
+    | none => firstDiff xs
+
+/-- Slot `i`, read through the C++ accessors, against the hand replica's. -/
+def compareSlot (F : Nat) (m : ClangRepl.Value.M) (c : CSide) (i : Nat) : M (Option String) := do
+  let hs := ClangRepl.Value.slot m i
+  match hs, c.live[i]! with
+  | none, false => pure none
+  | some hv, true =>
+    let v := c.slots[i]!
+    let manual ← truthy (← callN F mIsManual [v])
+    if manual != hv.manual then return some s!"slot {i}: IsManuallyAlloc {manual}, hand {hv.manual}"
+    if manual then
+      let p ← callN F mGetPtr [v]
+      match blockOf p with
+      | some b =>
+        if c.storages.idxOf? b != some hv.ptr then
+          return some s!"slot {i}: storage block {b}, hand storage {hv.ptr}"
+      | none => return some s!"slot {i}: pointer {repr p}"
+    pure none
+  | _, _ => pure (some s!"slot {i}: constructed {c.live[i]!}, hand {hs.isSome}")
+
+/-- Storage `k`: freed or not, and its `RefCnt` while live. `w` is the world before the slots
+were read (reading them changes no block). -/
+def compareStorage (m : ClangRepl.Value.M) (c : CSide) (w : World) (k : Nat) : M (Option String) := do
+  let b := c.storages[k]!
+  let hb := m.heap[k]!
+  let live := (w.mem[b]?.map (·.live)).getD false
+  if live == hb.freed then return some s!"storage {k}: live {live}, hand freed {hb.freed}"
+  if live then
+    let rc ← load (.ptr b 0) (.int 4 false)
+    if (← rc.toInt) != hb.refCnt then return some s!"storage {k}: RefCnt {repr rc}, hand {hb.refCnt}"
+  pure none
+
 /-- Read the generated state as the hand replica's terms, and compare. -/
-def compare (m : ClangRepl.Value.M) (c : CSide) : M (Option String) := do
+def compare (F : Nat) (m : ClangRepl.Value.M) (c : CSide) : M (Option String) := do
   let w ← get
-  -- slots
-  for i in [0:c.slots.size] do
-    let hs := ClangRepl.Value.slot m i
-    match hs, c.live[i]! with
-    | none, false => pure ()
-    | some hv, true =>
-      let v := c.slots[i]!
-      let manual ← truthy (← callN mIsManual [v])
-      if manual != hv.manual then return some s!"slot {i}: IsManuallyAlloc {manual}, hand {hv.manual}"
-      if manual then
-        let p ← callN mGetPtr [v]
-        match blockOf p with
-        | some b =>
-          if c.storages.idxOf? b != some hv.ptr then
-            return some s!"slot {i}: storage block {b}, hand storage {hv.ptr}"
-        | none => return some s!"slot {i}: pointer {repr p}"
-    | _, _ => return some s!"slot {i}: constructed {c.live[i]!}, hand {hs.isSome}"
-  -- storages
+  if let some d ← firstDiff ((List.range c.slots.size).map (compareSlot F m c)) then return some d
   if c.storages.size != m.heap.length then return some s!"{c.storages.size} storages, hand {m.heap.length}"
-  for k in [0:c.storages.size] do
-    let b := c.storages[k]!
-    let hb := m.heap[k]!
-    let live := (w.mem[b]?.map (·.live)).getD false
-    if live == hb.freed then return some s!"storage {k}: live {live}, hand freed {hb.freed}"
-    if live then
-      let rc ← load (.ptr b 0) (.int 4 false)
-      if (← rc.toInt) != hb.refCnt then return some s!"storage {k}: RefCnt {repr rc}, hand {hb.refCnt}"
-  -- destructor calls
+  if let some d ← firstDiff ((List.range c.storages.size).map (compareStorage m c w)) then return some d
   let gd := genDtors w c
   if gd != handDtors m then return some s!"destructor calls {gd}, hand {handDtors m}"
   pure none
 
-/-- Both sides through a list of operations, compared after each. `none`: they agree throughout
-(up to a use after free, which both must reach at the same operation). -/
-def diff (nslots : Nat) (ops : List ClangRepl.Value.Op) : Option String := Id.run do
-  let init : M (CSide × ClangRepl.Value.M) := do pure (← start nslots, ClangRepl.Value.empty nslots)
-  let ((r : Except Sig (CSide × ClangRepl.Value.M)), w0) := (init.run).run {}
-  let .ok (c0, m0) := r | return some "start failed"
-  let mut c := c0
-  let mut m := m0
-  let mut w := w0
-  let mut k := 0
-  for o in ops do
-    k := k + 1
+/-- Run on a world. -/
+def exec {α} (c : M α) (w : World) : Except Sig α × World := c.run.run w
+
+/-- Both sides through the rest of a list of operations, compared after each; `k` numbers them. -/
+def diffFrom (F : Nat) : CSide → ClangRepl.Value.M → World → Nat → List ClangRepl.Value.Op → Option String
+  | _, _, _, _, [] => none
+  | c, m, w, k, o :: os =>
     let m' := ClangRepl.Value.step m o
-    let (r, w') := ((op c o).run).run w
     let uafH := handUAF m' && !handUAF m
-    match r with
-    | .error (.fault msg) =>
-      if uafH then return none   -- both reach the use after free here
-      return some s!"op {k} ({repr o}): the C++ faults ({msg}), the hand replica does not"
-    | .error e => return some s!"op {k}: {repr e}"
-    | .ok c' =>
-      if uafH then return some s!"op {k} ({repr o}): use after free in the hand replica, the C++ runs on"
-      let (r2, _) := ((compare m' c').run).run w'
-      match r2 with
-      | .ok (some d) => return some s!"op {k} ({repr o}): {d}"
-      | .ok none => pure ()
-      | .error e => return some s!"op {k}: comparing: {repr e}"
-      c := c'
-      m := m'
-      w := w'
-  none
+    match exec (op F c o) w with
+    | (.error (.fault msg), _) =>
+      if uafH then none   -- both reach the use after free here
+      else some s!"op {k} ({repr o}): the C++ faults ({msg}), the hand replica does not"
+    | (.error e, _) => some s!"op {k}: {repr e}"
+    | (.ok c', w') =>
+      if uafH then some s!"op {k} ({repr o}): use after free in the hand replica, the C++ runs on"
+      else match exec (compare F m' c') w' with
+        | (.ok (some d), _) => some s!"op {k} ({repr o}): {d}"
+        | (.ok none, _) => diffFrom F c' m' w' (k + 1) os
+        | (.error e, _) => some s!"op {k}: comparing: {repr e}"
+
+/-- Both sides through a list of operations, compared after each, with `F` as the fuel. `none`:
+they agree throughout (up to a use after free, which both must reach at the same operation). -/
+def diffF (F nslots : Nat) (ops : List ClangRepl.Value.Op) : Option String :=
+  match exec (start nslots) {} with
+  | (.ok c0, w0) => diffFrom F c0 (ClangRepl.Value.empty nslots) w0 1 ops
+  | _ => some "start failed"
+
+def diff (nslots : Nat) (ops : List ClangRepl.Value.Op) : Option String := diffF fuel nslots ops
 
 end Diff

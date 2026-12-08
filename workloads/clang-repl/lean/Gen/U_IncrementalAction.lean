@@ -284,7 +284,7 @@ def «clang::IncrementalAction::GenModule()» (call : Fn → List Val → M Val)
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let l_ID_0 ← global "_ZN5clang17IncrementalAction9GenModuleEv::ID_0" 4 (fun q => do store q (.int 4 false) (← ((do pure (Val.int (wrap 4 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)))
+      let l_ID_0 ← (gl_53 call fuel)
       scope dtor (do
         let l_CG_1 ← «local» 8 "CG_1"
         store l_CG_1 .ptr (← ((do call Fn.«clang::IncrementalAction::getCodeGen()» ([(← (pure this : M Val))] ++ [])) : M Val))

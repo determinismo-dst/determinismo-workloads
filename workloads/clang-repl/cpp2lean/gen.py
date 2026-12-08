@@ -878,6 +878,16 @@ class Body:
                 out.append(p + f'let {name} := Val.null')
             return out
         if v.get('static'):
+            # A function-local static is a global: the references to it name it by its mangled
+            # name (`_ZZ<function>E<length><name>`), so the declaration uses the same object.
+            orig = re.sub(r'_\d+$', '', v['name'])
+            fname = self.f.get('name', '')
+            if fname.startswith('_Z'):
+                mkey = '_ZZ' + fname[2:] + 'E' + str(len(orig)) + orig
+                gid = self.g.gident.get(mkey)
+                if gid:
+                    out.append(p + f'let {name} ← (gl_{gid} call fuel)')
+                    return out
             size = self.size(v['ty'])
             key = self.g.fkey(self.f) + '::' + v['name']
             init = ''

@@ -94,7 +94,7 @@ def «Value.cpp:(anonymous namespace)::ValueStorage::getPayloadOffset()» (call 
   let _ := this_unused this sret dtor fuel
   Cpp.body <| scope dtor (do
     scope dtor (do
-      let l_Dummy_0 ← global "clang/lib/Interpreter/Value.cpp:_ZN12_GLOBAL__N_112ValueStorage16getPayloadOffsetEv::Dummy_0" 40 (fun q => do (do let _ ← call Fn.«Value.cpp:(anonymous namespace)::ValueStorage::ValueStorage(void *, size_t, size_t)» ([q] ++ [(← ((do let _ ← (pure Val.null : M Val); pure Val.null) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val)), (← ((do pure (Val.int (wrap 8 false (← (← (pure (Val.int (0 : Int)) : M Val)).toInt)))) : M Val))]); pure ()))
+      let l_Dummy_0 ← (gl_50 call fuel)
       throw (.ret (← ((do pure (Val.int (wrap 4 false (← (← ((do let a ← ((do call Fn.«Value.cpp:(anonymous namespace)::ValueStorage::getPayload()» ([(← (gl_50 call fuel))] ++ [])) : M Val); let b ← (gl_50 call fuel); (do pure (Val.int (Int.tdiv (← ptrDiff a b) 1)))) : M Val)).toInt)))) : M Val)))
       pure ())
     pure ())

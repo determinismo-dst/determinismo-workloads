@@ -23,7 +23,9 @@ to it goes to a model given with the run, or stops the run.
 2. **Back end** (`gen.py`). Each function becomes a Lean definition over the runtime: an lvalue
    evaluates to an address, a scalar prvalue to a value, an aggregate prvalue into a destination;
    locals, parameters and temporaries are blocks with lifetimes; `return`, `break`, `continue` are
-   signals that run the destructors of the scopes they leave. No body is recursive: each takes the
+   signals that run the destructors of the scopes they leave. A function-local `static` is the
+   global its mangled name (`_ZZ<function>E<length><name>`) names, so its declaration and every
+   use reach one object. No body is recursive: each takes the
    dispatcher (`call`) and fuel, and the dispatcher (`Gen/Run.lean`) recurses on fuel only, so
    every definition can be unfolded in a proof.
 3. **Runtime** (`../lean/Cpp/Rt.lean`). One semantics for the subset of C++ used: values,
@@ -57,9 +59,15 @@ the second reading the canary's byte 45 (C10); a copy counting 2; a shared stora
 its last owner; move assignment, and self move assignment doing nothing; a self copy-assignment
 reading the freed block (C12); and the state-for-state agreement on four sequences.
 
-What is not proved: the agreement for every sequence (the hand replica's `refcount_sound`,
-transferred). That is a simulation proof over the byte-level heap, the next step; the exhaustive
-comparison above is the evidence for it so far.
+`Diff.Sim.refines` (`../lean/Diff/RefineMain.lean`) proves the agreement for every sequence: for
+every sequence of operations a C++ program can do (no self copy-assignment, sizes in range,
+constructed bytes inside the payload), on any number of slots below 2^31 and with fuel enough for
+the destructor loops, the generated code agrees with the hand replica after every operation and
+never faults. So the hand replica's `refcount_sound` holds of the generated code. The proof runs
+the generated Lean symbolically, one function at a time (`Diff/Exec.lean`, `Diff/Specs.lean`:
+`Release` in each of its four cases, `Retain`, `CreatePayload`, the accessors), and keeps one
+relation between the two states (`Diff.Sim.R`: each slot's object and each storage's header and
+payload, byte for byte where the code reads them; `Diff/Refine*.lean`).
 
 ## Running it
 

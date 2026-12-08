@@ -8,3 +8,4 @@ import Adya.PL2Plus
 import Adya.SnapshotIsolation
 import Adya.CeroneGotsman
 import Adya.Examples
+import Adya.Flexibility

@@ -1,0 +1,9 @@
+name = "adya"
+version = "0.1.0"
+defaultTargets = ["Adya"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "Adya"

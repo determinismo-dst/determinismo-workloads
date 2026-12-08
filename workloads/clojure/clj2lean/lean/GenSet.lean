@@ -6,18 +6,18 @@ namespace GenSet
 
 open Clj
 
-def fn_100_m1 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_100_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x4 := args.getD 0 Value.nil
   let x5 := args.getD 1 Value.nil
   (do
     let t ← (do
     let a0 ← (do
       let a0 ← (pure x4)
-      Clj.countV a0)
+      liftRun (Clj.countV a0))
     let a1 ← (do
       let a0 ← (pure x5)
-      Clj.countV a0)
-    Clj.lt a0 a1)
+      liftRun (Clj.countV a0))
+    liftRun (Clj.lt a0 a1))
     if truthy t then
       do
         let a0 ← (pure (Value.closure 15 []))
@@ -32,21 +32,21 @@ def fn_100_m1 (call : Value → List Value → Run Value) (env : List Value) (ar
         Clj.reduceV call a0 a1 a2
   )
 
-def fn_100_m2 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_100_m2 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x6 := args.getD 0 Value.nil
   pure x6
 
-def fn_100_m3 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_100_m3 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   pure (Value.setv [])
 
-def fn_100 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_100 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_100_m1 call env args
   | 1 => fn_100_m2 call env args
   | 0 => fn_100_m3 call env args
   | _ => .error (.external s!"unsupported arity: clojure.set/union {args.length}")
 
-def fn_102_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_102_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x7 := args.getD 0 Value.nil
   let x8 := args.getD 1 Value.nil
   let c6 := env.getD 0 Value.nil
@@ -54,25 +54,25 @@ def fn_102_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
     let t ← (do
     let a0 ← (pure c6)
     let a1 ← (pure x8)
-    Clj.containsV a0 a1)
+    liftRun (Clj.containsV a0 a1))
     if truthy t then
       pure x7
     else
       do
         let a0 ← (pure x7)
         let a1 ← (pure x8)
-        Clj.disjV a0 a1
+        liftRun (Clj.disjV a0 a1)
   )
 
-def fn_102 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_102 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_102_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$intersection$fn__210 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$intersection$fn {args.length}")
 
-def fn_101_m1 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_101_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x5 := args.getD 0 Value.nil
   let x6 := args.getD 1 Value.nil
-  let rec fn_101_m1_loop (fuel : Nat) (x5 : Value) (x6 : Value) : Run Value :=
+  let rec fn_101_m1_loop (fuel : Nat) (x5 : Value) (x6 : Value) : M Value :=
     match fuel with
     | 0 => .error .fuel
     | nfuel + 1 =>
@@ -80,11 +80,11 @@ def fn_101_m1 (call : Value → List Value → Run Value) (env : List Value) (ar
           let t ← (do
           let a0 ← (do
             let a0 ← (pure x6)
-            Clj.countV a0)
+            liftRun (Clj.countV a0))
           let a1 ← (do
             let a0 ← (pure x5)
-            Clj.countV a0)
-          Clj.lt a0 a1)
+            liftRun (Clj.countV a0))
+          liftRun (Clj.lt a0 a1))
           if truthy t then
             do
               let a0 ← (pure x6)
@@ -99,17 +99,17 @@ def fn_101_m1 (call : Value → List Value → Run Value) (env : List Value) (ar
         )
   fn_101_m1_loop 1000000 x5 x6
 
-def fn_101_m2 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_101_m2 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x9 := args.getD 0 Value.nil
   pure x9
 
-def fn_101 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_101 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_101_m1 call env args
   | 1 => fn_101_m2 call env args
   | _ => .error (.external s!"unsupported arity: clojure.set/intersection {args.length}")
 
-def fn_104_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_104_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x5 := args.getD 0 Value.nil
   let x6 := args.getD 1 Value.nil
   let c4 := env.getD 0 Value.nil
@@ -117,33 +117,33 @@ def fn_104_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
     let t ← (do
     let a0 ← (pure c4)
     let a1 ← (pure x6)
-    Clj.containsV a0 a1)
+    liftRun (Clj.containsV a0 a1))
     if truthy t then
       do
         let a0 ← (pure x5)
         let a1 ← (pure x6)
-        Clj.disjV a0 a1
+        liftRun (Clj.disjV a0 a1)
     else
       pure x5
   )
 
-def fn_104 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_104 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_104_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$difference$fn__215 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$difference$fn {args.length}")
 
-def fn_103_m1 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_103_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
   let x4 := args.getD 1 Value.nil
   (do
     let t ← (do
     let a0 ← (do
       let a0 ← (pure x3)
-      Clj.countV a0)
+      liftRun (Clj.countV a0))
     let a1 ← (do
       let a0 ← (pure x4)
-      Clj.countV a0)
-    Clj.lt a0 a1)
+      liftRun (Clj.countV a0))
+    liftRun (Clj.lt a0 a1))
     if truthy t then
       do
         let a0 ← (pure (Value.closure 104 [x4]))
@@ -158,17 +158,17 @@ def fn_103_m1 (call : Value → List Value → Run Value) (env : List Value) (ar
         Clj.reduceV call a0 a1 a2
   )
 
-def fn_103_m2 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_103_m2 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x7 := args.getD 0 Value.nil
   pure x7
 
-def fn_103 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_103 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_103_m1 call env args
   | 1 => fn_103_m2 call env args
   | _ => .error (.external s!"unsupported arity: clojure.set/difference {args.length}")
 
-def fn_106_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_106_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x2 := args.getD 0 Value.nil
   let x3 := args.getD 1 Value.nil
   let c0 := env.getD 0 Value.nil
@@ -183,15 +183,15 @@ def fn_106_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       do
         let a0 ← (pure x2)
         let a1 ← (pure x3)
-        Clj.disjV a0 a1
+        liftRun (Clj.disjV a0 a1)
   )
 
-def fn_106 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_106 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_106_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$select$fn__218 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$select$fn {args.length}")
 
-def fn_105_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_105_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -200,12 +200,12 @@ def fn_105_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
     let a2 ← (pure x1)
     Clj.reduceV call a0 a1 a2
 
-def fn_105 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_105 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_105_m0 call env args
   | _ => .error (.external s!"unsupported arity: clojure.set/select {args.length}")
 
-def fn_108_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_108_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x2 := args.getD 0 Value.nil
   let x3 := args.getD 1 Value.nil
   let c0 := env.getD 0 Value.nil
@@ -215,17 +215,17 @@ def fn_108_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a0 ← (pure x4)
       let a1 ← (pure (Value.long 0))
       let a2 ← (pure Value.nil)
-      Clj.nthOrV a0 a1 a2)
+      liftRun (Clj.nthOrV a0 a1 a2))
     let x6 ← (do
       let a0 ← (pure x4)
       let a1 ← (pure (Value.long 1))
       let a2 ← (pure Value.nil)
-      Clj.nthOrV a0 a1 a2)
+      liftRun (Clj.nthOrV a0 a1 a2))
     (do
       let t ← (do
       let a0 ← (pure c0)
       let a1 ← (pure x5)
-      Clj.containsV a0 a1)
+      liftRun (Clj.containsV a0 a1))
       if truthy t then
         do
           let a0 ← (pure x2)
@@ -233,18 +233,18 @@ def fn_108_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
           let a2 ← (do
             let a0 ← (pure c0)
             let a1 ← (pure x5)
-            Clj.getV a0 a1)
-          Clj.assocV a0 a1 a2
+            liftRun (Clj.getV a0 a1))
+          liftRun (Clj.assocV a0 a1 a2)
       else
         pure x2
     )
 
-def fn_108 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_108 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_108_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$rename_keys$fn__225 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$rename_keys$fn {args.length}")
 
-def fn_107_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_107_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -254,17 +254,17 @@ def fn_107_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a1 ← (pure x0)
       let a2 ← (do
         let a0 ← (pure x1)
-        Clj.keysV a0)
+        liftRun (Clj.keysV a0))
       Clj.applyV call a0 [a1] a2)
     let a2 ← (pure x1)
     Clj.reduceV call a0 a1 a2
 
-def fn_107 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_107 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_107_m0 call env args
   | _ => .error (.external s!"unsupported arity: clojure.set/rename-keys {args.length}")
 
-def fn_110_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_110_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x2 := args.getD 0 Value.nil
   let x3 := args.getD 1 Value.nil
   let c1 := env.getD 0 Value.nil
@@ -272,7 +272,7 @@ def fn_110_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
     let x4 ← (do
       let a0 ← (pure x3)
       let a1 ← (pure c1)
-      Clj.selectKeysV a0 a1)
+      liftRun (Clj.selectKeysV a0 a1))
     do
       let a0 ← (pure x2)
       let a1 ← (pure x4)
@@ -281,17 +281,17 @@ def fn_110_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
           let a0 ← (pure x2)
           let a1 ← (pure x4)
           let a2 ← (pure (Value.setv []))
-          Clj.getOrV a0 a1 a2)
+          liftRun (Clj.getOrV a0 a1 a2))
         let a1 ← (pure x3)
-        Clj.conjV a0 a1)
-      Clj.assocV a0 a1 a2
+        liftRun (Clj.conjV a0 a1))
+      liftRun (Clj.assocV a0 a1 a2)
 
-def fn_110 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_110 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_110_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$index$fn__234 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$index$fn {args.length}")
 
-def fn_109_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_109_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -300,12 +300,12 @@ def fn_109_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
     let a2 ← (pure x0)
     Clj.reduceV call a0 a1 a2
 
-def fn_109 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_109 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_109_m0 call env args
   | _ => .error (.external s!"unsupported arity: clojure.set/index {args.length}")
 
-def fn_112_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_112_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x1 := args.getD 0 Value.nil
   let x2 := args.getD 1 Value.nil
   let x3 := args.getD 2 Value.nil
@@ -313,31 +313,31 @@ def fn_112_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
     let a0 ← (pure x1)
     let a1 ← (pure x3)
     let a2 ← (pure x2)
-    Clj.assocV a0 a1 a2
+    liftRun (Clj.assocV a0 a1 a2)
 
-def fn_112 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_112 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 3 => fn_112_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$map_invert$fn__237 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$map_invert$fn {args.length}")
 
-def fn_111_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_111_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   do
     let a0 ← (do
       let a0 ← (pure (Value.closure 112 []))
       let a1 ← (do
         let a0 ← (pure (Value.mapv []))
-        Clj.transientV a0)
+        liftRun (Clj.transientV a0))
       let a2 ← (pure x0)
       Clj.reduceKvV call a0 a1 a2)
-    Clj.persistentV a0
+    liftRun (Clj.persistentV a0)
 
-def fn_111 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_111 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_111_m0 call env args
   | _ => .error (.external s!"unsupported arity: clojure.set/map-invert {args.length}")
 
-def fn_115_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_115_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x11 := args.getD 0 Value.nil
   let x12 := args.getD 1 Value.nil
   let c9 := env.getD 0 Value.nil
@@ -346,15 +346,15 @@ def fn_115_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
     let a1 ← (do
       let a0 ← (pure x12)
       let a1 ← (pure c9)
-      Clj.merge2V a0 a1)
-    Clj.conjV a0 a1
+      liftRun (Clj.merge2V a0 a1))
+    liftRun (Clj.conjV a0 a1)
 
-def fn_115 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_115 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_115_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$join$fn__250$fn__251 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$join$fn$fn {args.length}")
 
-def fn_114_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_114_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x8 := args.getD 0 Value.nil
   let x9 := args.getD 1 Value.nil
   let c6 := env.getD 0 Value.nil
@@ -367,8 +367,8 @@ def fn_114_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
           let a0 ← (pure x9)
           let a1 ← (do
             let a0 ← (pure c6)
-            Clj.keysV a0)
-          Clj.selectKeysV a0 a1)
+            liftRun (Clj.keysV a0))
+          liftRun (Clj.selectKeysV a0 a1))
         let a1 ← (pure c6)
         fn_107 call [] [a0, a1])
       call f [a0])
@@ -384,12 +384,12 @@ def fn_114_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
         pure x8
     )
 
-def fn_114 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_114 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_114_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$join$fn__250 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$join$fn {args.length}")
 
-def fn_117_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_117_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x24 := args.getD 0 Value.nil
   let x25 := args.getD 1 Value.nil
   let c22 := env.getD 0 Value.nil
@@ -398,15 +398,15 @@ def fn_117_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
     let a1 ← (do
       let a0 ← (pure x25)
       let a1 ← (pure c22)
-      Clj.merge2V a0 a1)
-    Clj.conjV a0 a1
+      liftRun (Clj.merge2V a0 a1))
+    liftRun (Clj.conjV a0 a1)
 
-def fn_117 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_117 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_117_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$join$fn__243$fn__244 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$join$fn$fn {args.length}")
 
-def fn_116_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_116_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x21 := args.getD 0 Value.nil
   let x22 := args.getD 1 Value.nil
   let c16 := env.getD 0 Value.nil
@@ -417,7 +417,7 @@ def fn_116_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a0 ← (do
         let a0 ← (pure x22)
         let a1 ← (pure c16)
-        Clj.selectKeysV a0 a1)
+        liftRun (Clj.selectKeysV a0 a1))
       call f [a0])
     (do
       let t ← (pure x23)
@@ -431,12 +431,12 @@ def fn_116_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
         pure x21
     )
 
-def fn_116 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_116 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_116_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$join$fn__243 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$join$fn {args.length}")
 
-def fn_113_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_113_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   let x2 := args.getD 2 Value.nil
@@ -445,11 +445,11 @@ def fn_113_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let t ← (do
       let a0 ← (do
         let a0 ← (pure x0)
-        Clj.countV a0)
+        liftRun (Clj.countV a0))
       let a1 ← (do
         let a0 ← (pure x1)
-        Clj.countV a0)
-      Clj.lte a0 a1)
+        liftRun (Clj.countV a0))
+      liftRun (Clj.lte a0 a1))
       if truthy t then
         do
           let a0 ← (pure x0)
@@ -469,22 +469,22 @@ def fn_113_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a0 ← (pure x3)
       let a1 ← (pure (Value.long 0))
       let a2 ← (pure Value.nil)
-      Clj.nthOrV a0 a1 a2)
+      liftRun (Clj.nthOrV a0 a1 a2))
     let x5 ← (do
       let a0 ← (pure x3)
       let a1 ← (pure (Value.long 1))
       let a2 ← (pure Value.nil)
-      Clj.nthOrV a0 a1 a2)
+      liftRun (Clj.nthOrV a0 a1 a2))
     let x6 ← (do
       let a0 ← (pure x3)
       let a1 ← (pure (Value.long 2))
       let a2 ← (pure Value.nil)
-      Clj.nthOrV a0 a1 a2)
+      liftRun (Clj.nthOrV a0 a1 a2))
     let x7 ← (do
       let a0 ← (pure x4)
       let a1 ← (do
         let a0 ← (pure x6)
-        Clj.valsV a0)
+        liftRun (Clj.valsV a0))
       fn_109 call [] [a0, a1])
     do
       let a0 ← (pure (Value.closure 114 [x6, x7]))
@@ -492,20 +492,20 @@ def fn_113_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a2 ← (pure x5)
       Clj.reduceV call a0 a1 a2
 
-def fn_113_m1 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_113_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x13 := args.getD 0 Value.nil
   let x14 := args.getD 1 Value.nil
   (do
     let t ← (do
     let x15 ← (do
       let a0 ← (pure x13)
-      Clj.seqV a0)
+      liftRun (Clj.seqV a0))
     (do
       let t ← (pure x15)
       if truthy t then
         do
           let a0 ← (pure x14)
-          Clj.seqV a0
+          liftRun (Clj.seqV a0)
       else
         pure x15
     ))
@@ -516,26 +516,26 @@ def fn_113_m1 (call : Value → List Value → Run Value) (env : List Value) (ar
             let a0 ← (do
               let a0 ← (do
                 let a0 ← (pure x13)
-                Clj.firstV a0)
-              Clj.keysV a0)
-            Clj.setV a0)
+                liftRun (Clj.firstV a0))
+              liftRun (Clj.keysV a0))
+            liftRun (Clj.setV a0))
           let a1 ← (do
             let a0 ← (do
               let a0 ← (do
                 let a0 ← (pure x14)
-                Clj.firstV a0)
-              Clj.keysV a0)
-            Clj.setV a0)
+                liftRun (Clj.firstV a0))
+              liftRun (Clj.keysV a0))
+            liftRun (Clj.setV a0))
           fn_101 call [] [a0, a1])
         let x17 ← ((do
           let t ← (do
           let a0 ← (do
             let a0 ← (pure x13)
-            Clj.countV a0)
+            liftRun (Clj.countV a0))
           let a1 ← (do
             let a0 ← (pure x14)
-            Clj.countV a0)
-          Clj.lte a0 a1)
+            liftRun (Clj.countV a0))
+          liftRun (Clj.lte a0 a1))
           if truthy t then
             do
               let a0 ← (pure x13)
@@ -551,12 +551,12 @@ def fn_113_m1 (call : Value → List Value → Run Value) (env : List Value) (ar
           let a0 ← (pure x17)
           let a1 ← (pure (Value.long 0))
           let a2 ← (pure Value.nil)
-          Clj.nthOrV a0 a1 a2)
+          liftRun (Clj.nthOrV a0 a1 a2))
         let x19 ← (do
           let a0 ← (pure x17)
           let a1 ← (pure (Value.long 1))
           let a2 ← (pure Value.nil)
-          Clj.nthOrV a0 a1 a2)
+          liftRun (Clj.nthOrV a0 a1 a2))
         let x20 ← (do
           let a0 ← (pure x18)
           let a1 ← (pure x16)
@@ -570,37 +570,37 @@ def fn_113_m1 (call : Value → List Value → Run Value) (env : List Value) (ar
       pure (Value.setv [])
   )
 
-def fn_113 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_113 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 3 => fn_113_m0 call env args
   | 2 => fn_113_m1 call env args
   | _ => .error (.external s!"unsupported arity: clojure.set/join {args.length}")
 
-def fn_119_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
   let c1 := env.getD 0 Value.nil
   do
     let a0 ← (pure c1)
     let a1 ← (pure x3)
-    Clj.containsV a0 a1
+    liftRun (Clj.containsV a0 a1)
 
-def fn_119 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_119 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_119_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$subset_QMARK_$fn__256 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$subset_QMARK_$fn {args.length}")
 
-def fn_118_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_118_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
     let x2 ← (do
       let a0 ← (do
         let a0 ← (pure x0)
-        Clj.countV a0)
+        liftRun (Clj.countV a0))
       let a1 ← (do
         let a0 ← (pure x1)
-        Clj.countV a0)
-      Clj.lte a0 a1)
+        liftRun (Clj.countV a0))
+      liftRun (Clj.lte a0 a1))
     (do
       let t ← (pure x2)
       if truthy t then
@@ -612,36 +612,36 @@ def fn_118_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
         pure x2
     )
 
-def fn_118 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_118 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_118_m0 call env args
   | _ => .error (.external s!"unsupported arity: clojure.set/subset? {args.length}")
 
-def fn_121_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_121_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
   let c0 := env.getD 0 Value.nil
   do
     let a0 ← (pure c0)
     let a1 ← (pure x3)
-    Clj.containsV a0 a1
+    liftRun (Clj.containsV a0 a1)
 
-def fn_121 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_121 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_121_m0 call env args
-  | _ => .error (.external s!"unsupported arity: clojure.set$superset_QMARK_$fn__260 {args.length}")
+  | _ => .error (.external s!"unsupported arity: clojure.set$superset_QMARK_$fn {args.length}")
 
-def fn_120_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_120_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
     let x2 ← (do
       let a0 ← (do
         let a0 ← (pure x0)
-        Clj.countV a0)
+        liftRun (Clj.countV a0))
       let a1 ← (do
         let a0 ← (pure x1)
-        Clj.countV a0)
-      Clj.gte a0 a1)
+        liftRun (Clj.countV a0))
+      liftRun (Clj.gte a0 a1))
     (do
       let t ← (pure x2)
       if truthy t then
@@ -653,12 +653,12 @@ def fn_120_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
         pure x2
     )
 
-def fn_120 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_120 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_120_m0 call env args
   | _ => .error (.external s!"unsupported arity: clojure.set/superset? {args.length}")
 
-def fn_122_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_122_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -666,14 +666,14 @@ def fn_122_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a0 ← (pure x0)
       let a1 ← (pure x1)
       fn_100 call [] [a0, a1])
-    Clj.countV a0
+    liftRun (Clj.countV a0)
 
-def fn_122 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_122 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_122_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/union-count {args.length}")
 
-def fn_123_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_123_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   let x2 := args.getD 2 Value.nil
@@ -683,38 +683,38 @@ def fn_123_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a1 ← (pure x1)
       fn_100 call [] [a0, a1])
     let a1 ← (pure x2)
-    Clj.containsV a0 a1
+    liftRun (Clj.containsV a0 a1)
 
-def fn_123 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_123 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 3 => fn_123_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/union-has {args.length}")
 
-def fn_124_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_124_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
     let a0 ← (do
       fn_100 call [] [])
-    Clj.countV a0
+    liftRun (Clj.countV a0)
 
-def fn_124 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_124 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_124_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/union-empty-count {args.length}")
 
-def fn_125_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_125_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   do
     let a0 ← (do
       let a0 ← (pure x0)
       fn_100 call [] [a0])
-    Clj.countV a0
+    liftRun (Clj.countV a0)
 
-def fn_125 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_125 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_125_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/union-one-count {args.length}")
 
-def fn_126_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_126_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -722,14 +722,14 @@ def fn_126_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a0 ← (pure x0)
       let a1 ← (pure x1)
       fn_103 call [] [a0, a1])
-    Clj.countV a0
+    liftRun (Clj.countV a0)
 
-def fn_126 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_126 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_126_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/difference-count {args.length}")
 
-def fn_127_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_127_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -737,12 +737,12 @@ def fn_127_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
     let a1 ← (pure x1)
     fn_118 call [] [a0, a1]
 
-def fn_127 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_127 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_127_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/subset? {args.length}")
 
-def fn_128_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_128_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -750,38 +750,38 @@ def fn_128_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
     let a1 ← (pure x1)
     fn_120 call [] [a0, a1]
 
-def fn_128 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_128 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_128_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/superset? {args.length}")
 
-def fn_130_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_130_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x1 := args.getD 0 Value.nil
   do
     let a0 ← (pure x1)
     let a1 ← (pure (Value.long 0))
-    Clj.gt a0 a1
+    liftRun (Clj.gt a0 a1)
 
-def fn_130 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_130 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_130_m0 call env args
-  | _ => .error (.external s!"unsupported arity: set_slice$select_positive_count$fn__203 {args.length}")
+  | _ => .error (.external s!"unsupported arity: set_slice$select_positive_count$fn {args.length}")
 
-def fn_129_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_129_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   do
     let a0 ← (do
       let a0 ← (pure (Value.closure 130 []))
       let a1 ← (pure x0)
       fn_105 call [] [a0, a1])
-    Clj.countV a0
+    liftRun (Clj.countV a0)
 
-def fn_129 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_129 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_129_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/select-positive-count {args.length}")
 
-def fn_131_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_131_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -789,14 +789,14 @@ def fn_131_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a0 ← (pure x0)
       let a1 ← (pure x1)
       fn_101 call [] [a0, a1])
-    Clj.countV a0
+    liftRun (Clj.countV a0)
 
-def fn_131 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_131 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_131_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/intersection-count {args.length}")
 
-def fn_132_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_132_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -804,14 +804,14 @@ def fn_132_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a0 ← (pure x0)
       let a1 ← (pure x1)
       fn_109 call [] [a0, a1])
-    Clj.countV a0
+    liftRun (Clj.countV a0)
 
-def fn_132 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_132 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_132_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/index-count {args.length}")
 
-def fn_133_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_133_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   let x2 := args.getD 2 Value.nil
@@ -821,14 +821,14 @@ def fn_133_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a1 ← (pure x1)
       fn_109 call [] [a0, a1])
     let a1 ← (pure x2)
-    Clj.containsV a0 a1
+    liftRun (Clj.containsV a0 a1)
 
-def fn_133 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_133 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 3 => fn_133_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/index-contains {args.length}")
 
-def fn_134_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_134_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -836,14 +836,14 @@ def fn_134_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a0 ← (pure x0)
       let a1 ← (pure x1)
       fn_113 call [] [a0, a1])
-    Clj.countV a0
+    liftRun (Clj.countV a0)
 
-def fn_134 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_134 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_134_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/join-count {args.length}")
 
-def fn_135_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_135_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   let x2 := args.getD 2 Value.nil
@@ -853,14 +853,14 @@ def fn_135_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a1 ← (pure x1)
       fn_113 call [] [a0, a1])
     let a1 ← (pure x2)
-    Clj.containsV a0 a1
+    liftRun (Clj.containsV a0 a1)
 
-def fn_135 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_135 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 3 => fn_135_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/join-has {args.length}")
 
-def fn_136_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_136_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -872,14 +872,14 @@ def fn_136_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
         pure (Value.mapv [(k0, v0)]))
       fn_107 call [] [a0, a1])
     let a1 ← (pure x1)
-    Clj.getV a0 a1
+    liftRun (Clj.getV a0 a1)
 
-def fn_136 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_136 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_136_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/rename-get {args.length}")
 
-def fn_137_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_137_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   do
@@ -887,14 +887,14 @@ def fn_137_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a0 ← (pure x0)
       fn_111 call [] [a0])
     let a1 ← (pure x1)
-    Clj.getV a0 a1
+    liftRun (Clj.getV a0 a1)
 
-def fn_137 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_137 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_137_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/invert-get {args.length}")
 
-def fn_138_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_138_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   let x2 := args.getD 2 Value.nil
@@ -904,14 +904,14 @@ def fn_138_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a1 ← (pure x1)
       let a2 ← (pure x2)
       fn_113 call [] [a0, a1, a2])
-    Clj.countV a0
+    liftRun (Clj.countV a0)
 
-def fn_138 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_138 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 3 => fn_138_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/join-keymap-count {args.length}")
 
-def fn_139_m0 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do
+def fn_139_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   let x2 := args.getD 2 Value.nil
@@ -923,14 +923,14 @@ def fn_139_m0 (call : Value → List Value → Run Value) (env : List Value) (ar
       let a2 ← (pure x2)
       fn_113 call [] [a0, a1, a2])
     let a1 ← (pure x3)
-    Clj.containsV a0 a1
+    liftRun (Clj.containsV a0 a1)
 
-def fn_139 (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=
+def fn_139 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 4 => fn_139_m0 call env args
   | _ => .error (.external s!"unsupported arity: set-slice/join-keymap-has {args.length}")
 
-def applyGenerated (call : Value → List Value → Run Value) (id : Nat) (env : List Value) (args : List Value) : Option (Run Value) :=
+def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : List Value) (args : List Value) : Option (M Value) :=
   match id with
   | 100 => some (fn_100 call env args)
   | 102 => some (fn_102 call env args)
@@ -974,7 +974,7 @@ def applyGenerated (call : Value → List Value → Run Value) (id : Nat) (env :
   | 139 => some (fn_139 call env args)
   | _ => none
 
-def call (fuel : Nat) (f : Value) (args : List Value) : Run Value :=
+def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
   match fuel with
   | 0 => .error .fuel
   | n + 1 =>

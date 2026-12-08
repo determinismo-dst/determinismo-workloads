@@ -15,6 +15,7 @@ call named. The next slice adds rules; nothing silently falls back.
 import argparse
 import json
 import os
+import re
 import sys
 
 # ---------------------------------------------------------------- kernel tables
@@ -61,6 +62,14 @@ CORE_VALUES = {
     "clojure.core/transient": 37,
     "clojure.core/persistent!": 38,
     "clojure.core/assoc!": 39,
+    "clojure.core/atom": 40,
+    "clojure.core/deref": 41,
+    "clojure.core/swap!": 42,
+    "clojure.core/reset!": 43,
+    "clojure.core/compare-and-set!": 44,
+    "clojure.core/future-call": 45,
+    "clojure.core/promise": 46,
+    "clojure.core/deliver": 47,
 }
 
 # Direct call -> (Lean function, arity) for plain kernel functions.
@@ -97,6 +106,17 @@ CORE_CALLS = {
     "clojure.core/transient": ("Clj.transientV", 1),
     "clojure.core/persistent!": ("Clj.persistentV", 1),
     "clojure.core/assoc!": ("Clj.assocV", 3),
+}
+
+# Calls that ask the world for an effect (Clj.Eff): the Lean function already returns a program.
+CORE_EFF = {
+    "clojure.core/atom": ("Clj.atomV", 1),
+    "clojure.core/deref": ("Clj.derefV", 1),
+    "clojure.core/reset!": ("Clj.resetV", 2),
+    "clojure.core/compare-and-set!": ("Clj.casV", 3),
+    "clojure.core/future-call": ("Clj.futureCallV", 1),
+    "clojure.core/promise": ("Clj.promiseV", 0),
+    "clojure.core/deliver": ("Clj.deliverV", 2),
 }
 
 # Higher-order kernel calls: the dispatcher (`call`) is the first Lean argument.
@@ -217,7 +237,11 @@ class Gen:
         return fn.get("methods") or []
 
     def fn_label(self, fn, fid):
-        return fn.get("name") or f"fn_{fid}"
+        """For error messages. The compiler numbers anonymous fns' classes by how many it has
+        compiled (`fn__195`), which changes with the environment; the number is dropped so the
+        translation is the same wherever it is generated."""
+        name = fn.get("name")
+        return re.sub(r"__\d+", "", name) if name else f"fn_{fid}"
 
     def free_vars(self, fn):
         """The locals a fn captures from enclosing scopes: all locals read in its bodies that
@@ -392,7 +416,7 @@ class Gen:
         if name in CORE_VALUES:
             return f"pure (Value.closure {CORE_VALUES[name]} [])"
         self.external(fid, f"var {name}", None)
-        return f'Clj.externalV "unmodeled var: {name}"'
+        return f'liftRun (Clj.externalV "unmodeled var: {name}")'
 
     def external(self, fid, what, line):
         self.externals.setdefault(fid, []).append({"what": what, "line": line})
@@ -424,7 +448,7 @@ class Gen:
             self.recur_stack.pop()
         pdecl = " ".join(f"(x{p} : Value)" for p in params)
         pnames = " ".join(f"x{p}" for p in params)
-        rec = [f"let rec {name} (fuel : Nat) {pdecl} : Run Value :=",
+        rec = [f"let rec {name} (fuel : Nat) {pdecl} : M Value :=",
                "  match fuel with",
                "  | 0 => .error .fuel",
                "  | nfuel + 1 =>"]
@@ -447,19 +471,19 @@ class Gen:
         key = (cls, meth)
         if key == ("clojure.lang.RT", "get") and len(args) == 3:
             binds, names = self.bind_args(args, env, fid)
-            return do_block(binds + [f"Clj.getOrV {names[0]} {names[1]} {names[2]}"])
+            return do_block(binds + [f"liftRun (Clj.getOrV {names[0]} {names[1]} {names[2]})"])
         if key == ("clojure.lang.RT", "nth") and len(args) == 3:
             binds, names = self.bind_args(args, env, fid)
-            return do_block(binds + [f"Clj.nthOrV {names[0]} {names[1]} {names[2]}"])
+            return do_block(binds + [f"liftRun (Clj.nthOrV {names[0]} {names[1]} {names[2]})"])
         if key in STATIC_CALLS:
             fn, arity = STATIC_CALLS[key]
             if len(args) != arity:
                 raise Unsupported(f"line {e.get('line')}: {cls}/{meth} arity {len(args)} != {arity}")
             binds, names = self.bind_args(args, env, fid)
-            return do_block(binds + [f"{fn} {' '.join(names)}"])
+            return do_block(binds + [f"liftRun ({fn} {' '.join(names)})"])
         self.external(fid, f"static {cls}/{meth}", e.get("line"))
         binds = [f"let _ ← ({self.emit_expr(a, env, fid)})" for a in args]
-        return do_block(binds + [f'Clj.externalV "unmodeled static call: {cls}/{meth}"'])
+        return do_block(binds + [f'liftRun (Clj.externalV "unmodeled static call: {cls}/{meth}")'])
 
     def emit_invoke(self, e, env, fid):
         f = unwrap_meta(e.get("f"))
@@ -469,7 +493,7 @@ class Gen:
             name = f["name"]
             if name == "clojure.core/get" and len(args) == 3:
                 binds, names = self.bind_args(args, env, fid)
-                return do_block(binds + [f"Clj.getOrV {names[0]} {names[1]} {names[2]}"])
+                return do_block(binds + [f"liftRun (Clj.getOrV {names[0]} {names[1]} {names[2]})"])
             if name == "clojure.core/apply":
                 if len(args) < 2:
                     raise Unsupported(f"line {line}: apply with {len(args)} args")
@@ -488,12 +512,23 @@ class Gen:
                 if len(args) != arity:
                     raise Unsupported(f"line {line}: {name} with {len(args)} args, expected {arity}")
                 binds, names = self.bind_args(args, env, fid)
-                return do_block(binds + [f"{fn} {' '.join(names)}"])
+                return do_block(binds + [f"liftRun ({fn} {' '.join(names)})"])
+            if name == "clojure.core/swap!":
+                if len(args) < 2:
+                    raise Unsupported(f"line {line}: swap! with {len(args)} args")
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"Clj.swapV call {names[0]} {names[1]} [{', '.join(names[2:])}] 1000"])
+            if name in CORE_EFF:
+                fn, arity = CORE_EFF[name]
+                if len(args) != arity:
+                    raise Unsupported(f"line {line}: {name} with {len(args)} args, expected {arity}")
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"{fn} {' '.join(names)}".rstrip()])
             if name in self.def_names:
                 binds, names = self.bind_args(args, env, fid)
                 return do_block(binds + [f"fn_{self.def_names[name]} call [] [{', '.join(names)}]"])
             self.external(fid, f"call {name}", line)
-            return f'Clj.externalV "unmodeled call: {name}"'
+            return f'liftRun (Clj.externalV "unmodeled call: {name}")'
         if is_dict(f) and f.get("op") == "fn":
             target = self.fn_ids[id(f)]
             caps = []
@@ -594,7 +629,7 @@ class Gen:
                     self.recur_stack.pop()
                 pdecl = " ".join(f"(x{p} : Value)" for p in params)
                 pnames = " ".join(f"x{p}" for p in params)
-                rec = [f"let rec {loop_name} (fuel : Nat) {pdecl} : Run Value :=",
+                rec = [f"let rec {loop_name} (fuel : Nat) {pdecl} : M Value :=",
                        "  match fuel with",
                        "  | 0 => .error .fuel",
                        "  | nfuel + 1 =>"]
@@ -603,14 +638,14 @@ class Gen:
                 body = "\n".join(rec)
             else:
                 body = self.emit_expr(m["body"], env, fid)
-            lines.append(f"def fn_{fid}_m{k} (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value := do")
+            lines.append(f"def fn_{fid}_m{k} (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do")
             for i, p in enumerate(params):
                 lines.append(f"  let x{p} := args.getD {i} Value.nil")
             for j, c in enumerate(cap):
                 lines.append(f"  let c{c} := env.getD {j} Value.nil")
             lines.extend(indent_block(body, 2))
             lines.append("")
-        lines.append(f"def fn_{fid} (call : Value → List Value → Run Value) (env : List Value) (args : List Value) : Run Value :=")
+        lines.append(f"def fn_{fid} (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=")
         lines.append("  match args.length with")
         for k, m in fixed:
             lines.append(f"  | {len(m['req'])} => fn_{fid}_m{k} call env args")
@@ -618,7 +653,7 @@ class Gen:
         return "\n".join(lines)
 
     def emit_apply_generated(self, ids):
-        lines = ["def applyGenerated (call : Value → List Value → Run Value) (id : Nat) (env : List Value) (args : List Value) : Option (Run Value) :="]
+        lines = ["def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : List Value) (args : List Value) : Option (M Value) :="]
         lines.append("  match id with")
         for fid in ids:
             lines.append(f"  | {fid} => some (fn_{fid} call env args)")
@@ -626,7 +661,7 @@ class Gen:
         return "\n".join(lines)
 
     def emit_call(self):
-        return """def call (fuel : Nat) (f : Value) (args : List Value) : Run Value :=
+        return """def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
   match fuel with
   | 0 => .error .fuel
   | n + 1 =>
@@ -848,9 +883,38 @@ def emit_main(cases, name=""):
     lines.append("  for (name, args) in cases do")
     lines.append(f"    match {ns}.lookup name with")
     lines.append("    | some id =>")
-    lines.append(f"        match {ns}.call 1000000 (Value.closure id []) args with")
+    lines.append(f"        match ({ns}.call 1000000 (Value.closure id []) args).toExcept with")
     lines.append('        | .ok v => IO.println s!"{name} => {render v}"')
     lines.append('        | .error e => IO.println s!"{name} => ERROR {repr e}"')
+    lines.append('    | none => IO.println s!"{name} => ERROR unknown function"')
+    return "\n".join(lines) + "\n"
+
+
+def emit_main_conc(cases, name=""):
+    """The cases run in the world (Clj/Sched.lean): every outcome of every interleaving."""
+    ns = "Gen" + name
+    lines = [f"import {ns}", "import Clj.Render", "import Clj.Sched", "", "open Clj", ""]
+    lines.append("def cases : List (String × List Value) := [")
+    for i, (cname, args) in enumerate(cases):
+        comma = "," if i + 1 < len(cases) else ""
+        lines.append(f"  ({lq(cname)}, [{', '.join(lean_value(a) for a in args)}]){comma}")
+    lines.append("]")
+    lines.append("")
+    lines.append("def showOutcome (o : W × Bool) : String :=")
+    lines.append('  if !o.2 then "CUT" else')
+    lines.append("  match o.1.mainResult with")
+    lines.append("  | .ok v => render v")
+    lines.append('  | .error (.unsupported "waiting") => "DEADLOCK"')
+    lines.append('  | .error e => s!"ERROR {e.brief}"')
+    lines.append("")
+    lines.append("def main : IO Unit := do")
+    lines.append("  for (name, args) in cases do")
+    lines.append(f"    match {ns}.lookup name with")
+    lines.append("    | some id =>")
+    lines.append(f"        let call := {ns}.call 100000")
+    lines.append("        let os := (W.start call (Value.closure id []) args).outcomes call 500")
+    lines.append("        let strs := (os.map showOutcome).eraseDups.mergeSort (fun a b => decide (a < b) || a == b)")
+    lines.append('        IO.println s!"{name} => {String.intercalate " | " strs}"')
     lines.append('    | none => IO.println s!"{name} => ERROR unknown function"')
     return "\n".join(lines) + "\n"
 
@@ -863,6 +927,8 @@ def main():
     ap.add_argument("--defs", default=None,
                     help="comma-separated ns/name list; only these top-level defs are translated")
     ap.add_argument("--name", default="", help="module suffix, e.g. Total -> GenTotal/MainTotal")
+    ap.add_argument("--conc", action="store_true",
+                    help="cases run in the world, every interleaving (Clj/Sched.lean)")
     args = ap.parse_args()
 
     irs = []
@@ -879,7 +945,7 @@ def main():
         with open(os.path.join(args.out, f"Gen{args.name}.lean"), "w") as f:
             f.write(g.emit_leigen(order))
         with open(os.path.join(args.out, f"Main{args.name}.lean"), "w") as f:
-            f.write(emit_main(cases, args.name))
+            f.write(emit_main_conc(cases, args.name) if args.conc else emit_main(cases, args.name))
         cov = f"coverage{('-' + args.name.lower()) if args.name else ''}.json"
         with open(os.path.join(args.out, cov), "w") as f:
             json.dump(g.coverage(order), f, indent=1)

@@ -1,0 +1,31 @@
+{
+ "files": [
+  "examples/conc.clj"
+ ],
+ "defs": [
+  {
+   "def": "conc/atomic-incs",
+   "file": "examples/conc.clj",
+   "line": 7,
+   "fn": 100,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "conc/racy-incs",
+   "file": "examples/conc.clj",
+   "line": 15,
+   "fn": 102,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "conc/handoff",
+   "file": "examples/conc.clj",
+   "line": 23,
+   "fn": 104,
+   "translated": true,
+   "externals": []
+  }
+ ]
+}

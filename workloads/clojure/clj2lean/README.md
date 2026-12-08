@@ -20,14 +20,46 @@ tool/Analyze.java        resolved Expr tree -> JSON, with file:line and each cal
   ▼
 gen.py                   one non-recursive Lean def per Clojure fn, a defunctionalized
   ▼                      dispatcher, closures with captured environments, and coverage
-lean/Clj/Rt.lean         hand-modeled values and kernel
+lean/Clj/Rt.lean         hand-modeled values and kernel; programs with effects (Prog)
+lean/Clj/Sched.lean      the world effects run in: threads, atoms, futures, promises
 lean/GenTotal.lean       generated from the kernel example
 lean/GenSet.lean         generated from clojure.set and its consumer
+lean/GenConc.lean        generated from examples/conc.clj (threads and atoms)
   ▼
 lean/MainTotal.lean      the cases, run on the model and on real Clojure
 lean/MainSet.lean
+lean/MainConc.lean       every interleaving's result of each concurrent case
 tests/diff.py            compares the two sides, line by line
+tests/conc_diff.py       every result real Clojure gives must be one of the model's
+lean/ConcTheorems.lean   theorems over the translated code, for every schedule
 ```
+
+### Programs, effects and the world
+
+A translated function is a program (`Clj.Prog`, the monad `M`): it finishes with a value, fails
+with an error, or asks for an effect (`Clj.Eff`) and continues with the answer. Pure kernel
+functions are unchanged (`Run`, lifted), so their theorems stand. The effects so far: `atom`,
+`deref`, `swap!` (Atom.swap's read, apply, compare-and-set loop), `reset!`, `compare-and-set!`,
+`future-call` (so `future`), `promise`, `deliver`.
+
+`Clj/Sched.lean` is the world that answers them: threads, atoms (a value and a version, the
+version standing for the object `AtomicReference` compares), futures (a thread each) and
+promises. Threads take turns at effects in any order; a thread waiting on an unfinished future or
+an undelivered promise cannot step. `W.outcomes` lists the end of every interleaving, and
+`every_schedule` (with `outcomes_sound` and `outcomes_complete`) turns a check on that list into
+a theorem about every run.
+
+`examples/conc.clj`, translated, gives in `ConcTheorems.lean` (`decide +kernel`; axioms
+`propext`, `Classical.choice`, `Quot.sound`):
+
+- `atomic_incs_two`: two threads each `(swap! a inc)`: every schedule returns 2;
+- `racy_incs_can_lose` and `racy_incs_one_or_two`: two threads each `(reset! a (inc @a))`: some
+  schedule returns 1 (a lost update), and every one returns 1 or 2;
+- `handoff_42`: a future delivers 42 to a promise the caller waits on: every schedule returns 42
+  and none deadlocks.
+
+On the JVM (`tests/conc_diff.py`, 2,000 runs per case) every result is one of the model's; the
+lost update shows up in some runs.
 
 ### The front end is Clojure's compiler
 
@@ -101,8 +133,10 @@ The back end refuses these with a line-numbered error; they are not silently app
 - metadata (`with-meta`/`meta`), so `clojure.set/project` and `rename` are not selected;
 - `try`/`catch`/`finally`, `throw`, `case`, `deftype`/`reify`/records as code;
 - vars/namespaces as mutable state, dynamic binding, `set!`, `def` redefinition;
-- protocols and multimethods as dispatch, atoms/refs/agents;
-- interop, `eval`, reflection, I/O, time, randomness, concurrency;
+- protocols and multimethods as dispatch; refs and agents (atoms, futures and promises are
+  effects, above; refs come from `../stm`, channels from `../core.async`, next);
+- atoms' validators and watches, `future-cancel`, `deref` with a timeout, the executor's limit;
+- interop, `eval`, reflection, I/O, time, randomness;
 - ratios, BigInt, BigDecimal, chars, UTF-16 string operations, regex.
 
 `map` and `filter` are eager in the runtime. Values agree when the result is fully realized;

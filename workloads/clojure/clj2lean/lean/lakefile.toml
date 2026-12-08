@@ -1,6 +1,6 @@
 name = "clj2lean"
 version = "0.1.0"
-defaultTargets = ["Clj", "total-model", "set-model", "reader-model", "reader-io-model", "reader-state-model"]
+defaultTargets = ["Clj", "total-model", "set-model", "conc-model", "ConcTheorems", "reader-model", "reader-io-model", "reader-state-model"]
 
 [[lean_lib]]
 name = "Clj"
@@ -10,6 +10,12 @@ name = "GenTotal"
 
 [[lean_lib]]
 name = "GenSet"
+
+[[lean_lib]]
+name = "GenConc"
+
+[[lean_lib]]
+name = "ConcTheorems"
 
 [[lean_exe]]
 name = "total-model"
@@ -30,3 +36,7 @@ root = "MainReaderIO"
 [[lean_exe]]
 name = "reader-state-model"
 root = "MainReaderState"
+
+[[lean_exe]]
+name = "conc-model"
+root = "MainConc"

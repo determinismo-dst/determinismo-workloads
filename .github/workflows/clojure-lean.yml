@@ -53,7 +53,7 @@ jobs:
       - name: Axioms
         run: |
           cd lean
-          for f in Clj/Proofs.lean Clj/RuntimeProofs.lean; do lake env lean "$f"; done > /tmp/axioms.txt
+          for f in Clj/Proofs.lean Clj/RuntimeProofs.lean ConcTheorems.lean; do lake env lean "$f"; done > /tmp/axioms.txt
           grep -c "depends on axioms" /tmp/axioms.txt
           if grep -E "sorryAx|ofReduceBool|ofReduceNat" /tmp/axioms.txt; then exit 1; fi
       - uses: actions/setup-java@v5

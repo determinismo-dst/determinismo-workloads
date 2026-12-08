@@ -70,6 +70,79 @@ def Err.brief : Err → String
 
 abbrev Run α := Except Err α
 
+/-! ## Programs with effects
+
+A translated function is a `Prog`: it finishes with a value, fails with an error, or asks the
+world for an effect (`Eff`) and continues with the world's answer. Pure kernel functions stay
+`Run` and are lifted. The world (threads, atoms, futures, promises) and its interleavings are in
+`Clj/Sched.lean`. -/
+
+/-- An effect a translated program asks the world for. References (an atom, a future, a
+promise) are values: `Value.jobj` with the world's index (`Sched.ref?`). -/
+inductive Eff where
+  /-- `(atom v)` (Atom.java): a new atom; the answer is the atom -/
+  | atomNew (v : Value)
+  /-- an atom's value and its version, `[v version]`: `Atom.deref` (the version stands for the
+  reference `AtomicReference.compareAndSet` compares) -/
+  | atomRead (a : Value)
+  /-- `state.compareAndSet(v, newv)` where `v` is the value read at `version`: `true` and the new
+  value if no write came since, else `false` -/
+  | atomCas (a : Value) (version : Nat) (new : Value)
+  /-- `compare-and-set!` (Atom.compareAndSet, Atom.java 145-151): by equality of values, standing for Java's
+  reference comparison -/
+  | atomCasValue (a : Value) (old new : Value)
+  /-- `reset!` (Atom.reset, Atom.java 153-160): the new value -/
+  | atomSet (a : Value) (v : Value)
+  /-- `future-call`: a new thread runs `(f)`; the answer is the future -/
+  | spawn (f : Value)
+  /-- `deref` of a future or a promise: waits until it is done or delivered -/
+  | await (x : Value)
+  /-- `(promise)`: a new promise -/
+  | promiseNew
+  /-- `(deliver p v)`: the promise if this delivered it, `nil` if it was delivered already -/
+  | deliver (p : Value) (v : Value)
+
+inductive Prog (α : Type) where
+  | ok (a : α)
+  | error (e : Err)
+  | eff (e : Eff) (k : Value → Prog α)
+
+namespace Prog
+
+def bind {α β : Type} : Prog α → (α → Prog β) → Prog β
+  | .ok a, f => f a
+  | .error e, _ => .error e
+  | .eff e k, f => .eff e (fun v => bind (k v) f)
+
+instance : Monad Prog where
+  pure := .ok
+  bind := bind
+
+instance {α : Type} : Inhabited (Prog α) := ⟨.error (.external "no value")⟩
+
+/-- A pure kernel's result, as a program. -/
+def ofRun {α : Type} : Except Err α → Prog α
+  | .ok a => .ok a
+  | .error e => .error e
+
+instance : MonadLift (Except Err) Prog := ⟨ofRun⟩
+
+/-- The result of a program that asks for no effect; an effect is an error here (run it in the
+world: `Clj/Sched.lean`). -/
+def toExcept {α : Type} : Prog α → Except Err α
+  | .ok a => .ok a
+  | .error e => .error e
+  | .eff _ _ => .error (.unsupported "an effect outside the world")
+
+end Prog
+
+/-- The monad of translated code. -/
+abbrev M := Prog
+
+def liftRun {α : Type} (r : Run α) : M α := Prog.ofRun r
+
+def perform (e : Eff) : M Value := .eff e .ok
+
 def truthy : Value → Bool
   | .nil => false
   | .bool false => false
@@ -1057,35 +1130,35 @@ def nthOrV (coll i default : Value) : Run Value :=
 `call` is supplied by the generated dispatcher; it applies a function value to arguments.
 No kernel body is recursive except through it (the dispatcher recurses on fuel). -/
 
-def reduceV (call : Value → List Value → Run Value) (f init coll : Value) : Run Value := do
+def reduceV (call : Value → List Value → M Value) (f init coll : Value) : M Value := do
   let xs ← seqList coll
   xs.foldlM (fun acc x => call f [acc, x]) init
 
-def reduce2V (call : Value → List Value → Run Value) (f coll : Value) : Run Value := do
+def reduce2V (call : Value → List Value → M Value) (f coll : Value) : M Value := do
   let xs ← seqList coll
   match xs with
   | [] => .error (.arity "reduce" 2)
   | x :: rest => reduceV call f x (.lst rest)
 
-def mapV (call : Value → List Value → Run Value) (f coll : Value) : Run Value := do
+def mapV (call : Value → List Value → M Value) (f coll : Value) : M Value := do
   let xs ← seqList coll
   let ys ← xs.mapM (fun x => call f [x])
   pure (.lst ys)
 
-def filterV (call : Value → List Value → Run Value) (f coll : Value) : Run Value := do
+def filterV (call : Value → List Value → M Value) (f coll : Value) : M Value := do
   let xs ← seqList coll
   let ys ← xs.filterM (fun x => do
     let r ← call f [x]
     pure (truthy r))
   pure (.lst ys)
 
-partial def everyGo (call : Value → List Value → Run Value) (f : Value) : List Value → Run Bool
+def everyGo (call : Value → List Value → M Value) (f : Value) : List Value → M Bool
   | [] => pure true
   | x :: xs => do
       let r ← call f [x]
       if truthy r then everyGo call f xs else pure false
 
-def everyV (call : Value → List Value → Run Value) (f coll : Value) : Run Value := do
+def everyV (call : Value → List Value → M Value) (f coll : Value) : M Value := do
   let xs ← seqList coll
   let b ← everyGo call f xs
   pure (.bool b)
@@ -1248,11 +1321,11 @@ def merge2V (a b : Value) : Run Value :=
         | none => acc ++ [(k, v)]) xs))
   | _, _ => .error (.type "merge")
 
-def applyV (call : Value → List Value → Run Value) (f : Value) (fixed : List Value) (last : Value) : Run Value := do
+def applyV (call : Value → List Value → M Value) (f : Value) (fixed : List Value) (last : Value) : M Value := do
   let xs ← seqList last
   call f (fixed ++ xs)
 
-def reduceKvV (call : Value → List Value → Run Value) (f init coll : Value) : Run Value :=
+def reduceKvV (call : Value → List Value → M Value) (f init coll : Value) : M Value :=
   match coll with
   | .nil => pure init
   | .mapv xs => xs.foldlM (fun acc (k, v) => call f [acc, k, v]) init
@@ -1274,9 +1347,51 @@ def applyValue (f : Value) (args : List Value) : Option (Run Value) :=
   | .vec _, [k] => some (getV f k)
   | _, _ => none
 
+/-! ## Atoms, futures and promises
+
+Their state is the world's (`Clj/Sched.lean`); these ask for it. -/
+
+def atomV (v : Value) : M Value := perform (.atomNew v)
+
+def isAtom : Value → Bool
+  | .jobj "clojure.lang.Atom" _ => true
+  | _ => false
+
+/-- `deref`: an atom's value (Atom.deref); a future's or promise's, once done or delivered. -/
+def derefV (x : Value) : M Value :=
+  if isAtom x then do
+    let r ← perform (.atomRead x)
+    match r with
+    | .vec [v, _] => pure v
+    | _ => .error (.type "atom read")
+  else perform (.await x)
+
+/-- `swap!` (Atom.swap, Atom.java 33-46): read, apply `f`, compare-and-set against what was read,
+and again until it succeeds; `fuel` bounds the retries. -/
+def swapV (call : Value → List Value → M Value) (a f : Value) (args : List Value) : Nat → M Value
+  | 0 => .error .fuel
+  | n + 1 => do
+    let r ← perform (.atomRead a)
+    match r with
+    | .vec [v, .long ver] =>
+      let nv ← call f (v :: args)
+      let ok ← perform (.atomCas a ver.toNat nv)
+      if truthy ok then pure nv else swapV call a f args n
+    | _ => .error (.type "atom read")
+
+def resetV (a v : Value) : M Value := perform (.atomSet a v)
+
+def casV (a old new : Value) : M Value := perform (.atomCasValue a old new)
+
+def futureCallV (f : Value) : M Value := perform (.spawn f)
+
+def promiseV : M Value := perform .promiseNew
+
+def deliverV (p v : Value) : M Value := perform (.deliver p v)
+
 /-! ## The kernel's function ids
 
-Ids 0-39 are the kernel's; `Gen` starts at 100. A var in value position becomes `.closure id [],
+Ids 0-47 are the kernel's; `Gen` starts at 100. A var in value position becomes `.closure id [],
 which is what lets `(reduce + 0 xs)` pass `+` as a value. -/
 
 def valueString : Value → String
@@ -1359,59 +1474,75 @@ def coreReduceKv : Nat := 36
 def coreTransient : Nat := 37
 def corePersistent : Nat := 38
 def coreAssocBang : Nat := 39
+def coreAtom : Nat := 40
+def coreDeref : Nat := 41
+def coreSwap : Nat := 42
+def coreReset : Nat := 43
+def coreCompareAndSet : Nat := 44
+def coreFutureCall : Nat := 45
+def corePromise : Nat := 46
+def coreDeliver : Nat := 47
 
-def applyCore (call : Value → List Value → Run Value) (id : Nat) (args : List Value) : Option (Run Value) :=
+def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List Value) : Option (M Value) :=
   match id, args with
-  | 0, [a, b] => some (add a b)
-  | 1, [a, b] => some (minus a b)
-  | 2, [a, b] => some (multiply a b)
-  | 3, [a] => some (inc a)
-  | 4, [a] => some (dec a)
-  | 5, [a, b] => some (lt a b)
-  | 6, [a, b] => some (gt a b)
-  | 7, [a, b] => some (lte a b)
-  | 8, [a, b] => some (gte a b)
-  | 9, [a, b] => some (equivV a b)
-  | 10, [a] => some (countV a)
-  | 11, [a] => some (firstV a)
-  | 12, [a] => some (restV a)
-  | 13, [a] => some (nextV a)
-  | 14, [a] => some (secondV a)
-  | 15, [a, b] => some (conjV a b)
-  | 16, [a, b] => some (nthV a b)
+  | 0, [a, b] => some (liftRun (add a b))
+  | 1, [a, b] => some (liftRun (minus a b))
+  | 2, [a, b] => some (liftRun (multiply a b))
+  | 3, [a] => some (liftRun (inc a))
+  | 4, [a] => some (liftRun (dec a))
+  | 5, [a, b] => some (liftRun (lt a b))
+  | 6, [a, b] => some (liftRun (gt a b))
+  | 7, [a, b] => some (liftRun (lte a b))
+  | 8, [a, b] => some (liftRun (gte a b))
+  | 9, [a, b] => some (liftRun (equivV a b))
+  | 10, [a] => some (liftRun (countV a))
+  | 11, [a] => some (liftRun (firstV a))
+  | 12, [a] => some (liftRun (restV a))
+  | 13, [a] => some (liftRun (nextV a))
+  | 14, [a] => some (liftRun (secondV a))
+  | 15, [a, b] => some (liftRun (conjV a b))
+  | 16, [a, b] => some (liftRun (nthV a b))
   | 17, [f, init, coll] => some (reduceV call f init coll)
   | 17, [f, coll] => some (reduce2V call f coll)
   | 18, [f, coll] => some (mapV call f coll)
   | 19, [f, coll] => some (filterV call f coll)
-  | 20, [a] => some (seqV a)
-  | 21, [a, b] => some (consV a b)
-  | 22, [a] => some (do
+  | 20, [a] => some (liftRun (seqV a))
+  | 21, [a, b] => some (liftRun (consV a b))
+  | 22, [a] => some (liftRun (do
       let xs ← seqList a
-      pure (.vec xs))
-  | 23, [a] => some (do
+      pure (.vec xs)))
+  | 23, [a] => some (liftRun (do
       let xs ← seqList a
-      pure (.lst xs))
+      pure (.lst xs)))
   | 24, [f, coll] => some (everyV call f coll)
-  | 25, [coll, k] => some (containsV coll k)
-  | 26, [coll, k] => some (disjV coll k)
-  | 27, [coll] => some (setV coll)
-  | 28, [coll, k] => some (getV coll k)
-  | 28, [coll, k, default] => some (getOrV coll k default)
-  | 29, [coll, k, v] => some (assocV coll k v)
-  | 30, [coll] => some (pure coll)
-  | 30, [coll, k] => some (dissocV coll k)
-  | 30, coll :: k1 :: k2 :: ks => some (dissocAllV coll (k1 :: k2 :: ks))
-  | 31, [coll] => some (keysV coll)
-  | 32, [coll] => some (valsV coll)
-  | 33, [a, b] => some (merge2V a b)
-  | 34, [m, ks] => some (selectKeysV m ks)
+  | 25, [coll, k] => some (liftRun (containsV coll k))
+  | 26, [coll, k] => some (liftRun (disjV coll k))
+  | 27, [coll] => some (liftRun (setV coll))
+  | 28, [coll, k] => some (liftRun (getV coll k))
+  | 28, [coll, k, default] => some (liftRun (getOrV coll k default))
+  | 29, [coll, k, v] => some (liftRun (assocV coll k v))
+  | 30, [coll] => some (liftRun (pure coll))
+  | 30, [coll, k] => some (liftRun (dissocV coll k))
+  | 30, coll :: k1 :: k2 :: ks => some (liftRun (dissocAllV coll (k1 :: k2 :: ks)))
+  | 31, [coll] => some (liftRun (keysV coll))
+  | 32, [coll] => some (liftRun (valsV coll))
+  | 33, [a, b] => some (liftRun (merge2V a b))
+  | 34, [m, ks] => some (liftRun (selectKeysV m ks))
   | 35, [f, coll] => some (applyV call f [] coll)
   | 35, [f, a, coll] => some (applyV call f [a] coll)
   | 35, [f, a, b, coll] => some (applyV call f [a, b] coll)
   | 36, [f, init, coll] => some (reduceKvV call f init coll)
-  | 37, [a] => some (transientV a)
-  | 38, [a] => some (persistentV a)
-  | 39, [a, k, v] => some (assocV a k v)
+  | 37, [a] => some (liftRun (transientV a))
+  | 38, [a] => some (liftRun (persistentV a))
+  | 39, [a, k, v] => some (liftRun (assocV a k v))
+  | 40, [v] => some (atomV v)
+  | 41, [x] => some (derefV x)
+  | 42, a :: f :: rest => some (swapV call a f rest 1000)
+  | 43, [a, v] => some (resetV a v)
+  | 44, [a, old, new] => some (casV a old new)
+  | 45, [f] => some (futureCallV f)
+  | 46, [] => some promiseV
+  | 47, [p, v] => some (deliverV p v)
   | _, _ => none
 
 end Clj

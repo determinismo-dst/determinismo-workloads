@@ -73,10 +73,11 @@ each; extra empty channels between the two ports widen the window):
 | a put done, reported not done | thread 1: `(alts!! [[a 42] [b :x]] :priority true)`, `b` closed; thread 0: `(<!! a)` | thread 0 takes `42`, `alts!!` returns `[false b]` |
 | a go block resumed twice | `(go (let [r (alts! [a [b :x]] :priority true)] ...))`, `b` closed; another thread: `(>!! a 42)` | the code after `alts!` runs twice: once from the callback, once from the immediate answer (`ioc-alts!`, async.clj 460-469) |
 
-In CI (Linux x86-64, Temurin 21, the release jars), with 0, 50 and 500 extra channels: lost
-values 0, 19 and 20 times out of 300; puts done and reported not done 0, 4 and 247 times; a go
-block resumed twice 0, 1 and 2 times. With the fix applied to the release's `channels.clj`, none
-of the three is seen.
+In two CI runs (Linux x86-64, Temurin 21, the release jars), out of 300 trials with 50 and with
+500 extra channels: a value lost 19-52 and 17-20 times; a put done and reported not done 4-19 and
+206-247 times; a go block resumed twice 1-11 and 1-2 times. With no extra channel the window is
+too narrow to hit in 300 trials. With the fix applied to the release's `channels.clj`, none of
+the three is seen in 2,700 trials.
 
 - **Replica:** [`Async/Counterexamples.lean`](lean/Async/Counterexamples.lean),
   `alts_take_lost` and `alts_put_done_unreported` (schedule `[1, 1, 0, 1]`), checked by the

@@ -91,6 +91,10 @@ between T1's reads:
 In the second row T1 sees `a = 0` and, before its own `inc`, `b = 1`: no committed state ever had
 `a ≠ b`. In the third, T1 sees T2's write to `r` but not its write to `s`.
 
+**Versions:** not only 1.12.3. `doCommute` takes the newest value in every release from 1.0
+(2009) to 1.13.0-alpha12 and on master (fa861c4, 2026-12-04); CI runs the JVM test on 1.8.0,
+1.9.0, 1.10.3, 1.11.4, 1.12.3 and 1.13.0-alpha12, and all five cases show it on each.
+
 **Found** reading `doCommute`, then by the search: it is the only kind of violation up to five
 operations, smallest at three (T2 `alter`, T1 `commute` then read). Kernel-checked as
 `commute_read_not_snapshot` (and `_kept`, with `:min-history 2`); the promise for every run is

@@ -58,6 +58,10 @@ take lost 19-52 / 11-20; put done but reported not done 4-106 / 206-247; go bloc
   first attempt with what it saw, so a view of a state that never existed can be written into
   other refs. The replica's search finds it at three operations, the only violation up to five
   (`stm-search`); the kernel checks the run (`commute_read_not_snapshot`).
+  Versions: `doCommute` takes the newest value in every release from 1.0 (2009) to
+  1.13.0-alpha12 and on master (fa861c4, 2026-12-04); CI runs `stm/tests/commute_read.clj` on
+  1.8.0, 1.9.0, 1.10.3, 1.11.4, 1.12.3 and 1.13.0-alpha12, and all five of its cases show it on
+  each.
   Tracker: not found. Related: a 2009 clojure mailing-list thread ("commute documentation
   detail") describes the code taking the most recently committed value as the in-transaction
   value, without the snapshot; documented and different, a commute's in-transaction value need

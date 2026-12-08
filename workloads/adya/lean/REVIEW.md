@@ -9,46 +9,65 @@ graph, independent of how a database is implemented. It is still the vocabulary 
 and nothing below changes that. These are the problems found while formalizing it
 ([README.md](README.md)), and what could be improved, from most to least serious.
 
-## 1. Two theorems are false as stated
+## 1. Three results are false as stated
 
-Both are checked in Lean, each with a counterexample and a repaired statement. Details are in the
-README's [Findings](README.md#findings).
+All three are checked in Lean, each with a counterexample and a repaired statement. Details are
+in the README's [Findings](README.md#findings). In each case the thesis's *use* of the result
+survives.
 
 * **Theorem 2+** (§4.1) says that no G-single is equivalent to no-depend-misses. The
   "⇒" direction fails when the transaction that reads an old version also wrote the next
   version itself: the proof's anti-dependency edge would be a self-loop. It holds once G1c is
-  excluded, which is enough for PL-2+ (`PL2plus_iff`).
+  excluded, which is enough for PL-2+ (`PL2plus_iff`). The basic-consistency theorem (§4.1.2)
+  needs the same exclusion.
 * **Theorem 2** (§4.3) says that Snapshot Isolation is equivalent to no G1 and no G-SI. The
   "⇒" direction fails when the version order of blindly written objects runs against the
   commit order, which the thesis's model allows. It holds once "versions are ordered as their
-  writers commit" is added to the definition of SI (`PLSI_iff`).
+  writers commit" is added to the definition of SI (`PLSI_iff`). A 2024 paper defining SI with
+  "BC-graphs" (DOI 10.1145/3642976.3653032) had already listed this among the assumptions of
+  Adya's proof, without calling it an error.
+* **PL-2L** (§4.2): G-monotonic is said to be equivalent to the failure of lock-monotonicity,
+  with one direction argued. The other direction fails. The unfolded graph includes `Tᵢ`'s
+  *write* events, so a G-monotonic cycle can enter `Tᵢ` where it overwrote another
+  transaction's version, which lock-monotonicity (a property of reads) does not see
+  (`lockMonotonic_counterexample`). The equivalence holds for the graph entered only at reads
+  (`gmonotonicR_iff_not_lockMonotonic`), the one the thesis uses for running transactions.
 
-*Improvement*: state Theorem 2+ for histories without G1 (or G1c), and add the version-order
-condition to Definition 18 (Snapshot Write), e.g. "if `xi ≪ xj` then `ci ≺t sj`".
+A related point, not an error: CLOCC's correctness is argued from "an MSG edge `Tᵢ → Tⱼ`
+implies `Tᵢ.ts < Tⱼ.ts`", which needs every transaction to read what it writes (true in Thor).
+With blind writes the checks pass while timestamps run backwards along a write-dependency
+(`clocc_blind_counterexample`). CLOCC is still correct, because every edge goes forward in
+validation order.
+
+*Improvement*: state Theorem 2+ for histories without G1 (or G1c); add the version-order
+condition to Definition 18 (Snapshot Write), e.g. "if `xi ≪ xj` then `ci ≺t sj`"; and either
+attach only read events to incoming edges in the USG or extend lock-monotonicity to write events.
 
 ## 2. Several results are only sketched
 
-Seen while reading the proofs. Each is a place where a careful reader has to supply the
-argument.
+Each is a place where a careful reader has to supply the argument. All of them are now proved
+here, under the assumptions the thesis uses implicitly.
 
 * **PL-3 ⇔ conflict-serializability** is cited to textbooks [BHG87, GR93], whose multi-version
   setting differs in detail (Adya's version order is free; reads may be of aborted or
-  intermediate versions). It is proved here (`PL3_iff_serializable`).
+  intermediate versions). Proved here (`PL3_iff_serializable`), and with predicates
+  (`serial_of_PL3`).
 * **Flexibility Theorem** (§3.4): the PL-3 case is called simple and left out; the other cases
-  rely on single-version facts stated in prose. Proved here under explicit assumptions
+  rely on single-version facts stated in prose. Proved under explicit assumptions
   (`PL3_of_preventative` and the `SingleVersion` structure).
-* **Mixing Theorem** (§3.3): stated and argued informally.
-* **PL-2L ⇔ no G-monotonic** (§4.2): said to be proved "in a way similar to Theorem 2+", with one
-  direction sketched. (Since Theorem 2+ itself needs a repair, the similar argument should be
-  checked for the same self-loop case.)
-* **Basic consistency** (§4.1.2): sufficiency is argued in prose; necessity is shown by a family
-  of example histories rather than a proof.
-* **Chapter 5's protocols** (CLOCC, multistamps, truncation) come with informal correctness
-  arguments; the claim that the mixed serialization graph is acyclic is sketched.
-
-*Improvement*: complete proofs for these, or mark them as conjectures. The protocols would need
-a state-machine model and a refinement proof (as VerIso does for other protocols in
-Isabelle/HOL).
+* **Mixing Theorem** (§3.3): stated informally ("each transaction is provided the guarantees of
+  its level"). Made precise and proved: mixing-correct exactly when one serial order explains
+  every transaction at its own level (`mixingCorrect_iff`).
+* **PL-2L, PL-3U** (§4.2, §4.7): equivalences said to follow "similarly to Theorem 2+". For
+  PL-2L only one direction holds (section 1); for PL-3U it holds for read-only transactions
+  (`GUpdate_iff_updateConflictMiss`).
+* **Basic consistency** (§4.1.2): sufficiency argued in prose; necessity shown by example.
+  Sufficiency proved (`basicConsistent_of_noGSingle`); necessity is, as in the thesis, by
+  example.
+* **Chapter 5's protocols** (CLOCC, multistamps, truncation): informal correctness arguments.
+  Proved at the level of the rules each protocol enforces (Protocols.lean). A message-level
+  model and refinement proof (as VerIso does for other protocols in Isabelle/HOL) would be the
+  next step.
 
 ## 3. The definitions rest on information clients do not have
 
@@ -81,10 +100,13 @@ G1-predA/B) carry most of the definitional weight that distinguishes PL-2.99 fro
 * the variants PL-2′ and PL-2″ are named inconsistently in the text;
 * Elle, the most widely used Adya-based checker, checks every anomaly except the predicate ones.
 
-This formalization models item reads and writes only (so PL-2.99 is PL-3 here).
+The formalization gives one precise reading (Predicates.lean), checked against H_phantom and
+H_atomicreads, but G1-predA needs the order of the writes a predicate write generates, which it
+does not model.
 
-*Improvement*: a precise model of predicate operations, checked against its examples (H_phantom
-and others), would be the most useful extension of this work.
+*Improvement*: state Definition 3 as "installs a later version `xⱼ` of an object whose selected
+version `x_k` is in `Vset(P)`, with exactly one of `x_k`, `xⱼ` matching `P`", and define ghost
+writes as the non-matching members of the version set.
 
 ## 5. The evaluation is narrow
 
@@ -117,5 +139,6 @@ systems use.
 * Cerone, Gotsman, *Analysing Snapshot Isolation*, J. ACM 2018:
   <https://software.imdea.org/~gotsman/papers/si-jacm.pdf>
 * Jepsen, *Snapshot Isolation*: <https://jepsen.io/consistency/models/snapshot-isolation>
+* The 2024 BC-graph SI paper (DOI 10.1145/3642976.3653032): <https://par.nsf.gov/servlets/purl/10559721>
 * Ghasemirad et al., *VerIso: Verifiable Isolation Guarantees for Database Transactions*,
   VLDB 2025: <https://www.vldb.org/pvldb/vol18/p1362-ghasemirad.pdf>

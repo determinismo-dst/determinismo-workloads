@@ -45,11 +45,13 @@ changed (19 files), the rest only moved; Elle's main is still the replica's comm
 
 ## Lean formalizations
 
-- [adya/lean](workloads/adya/lean/README.md): the theory of Atul Adya's thesis (1999), where the
-  isolation levels Elle checks are defined: its phenomena and levels, PL-3 as serializability,
-  the Flexibility Theorem, PL-2+ and Snapshot Isolation, all proved, with Cerone and Gotsman's
-  graph characterisation of SI. Two of the thesis's theorems (2+ and 2) are false as stated;
-  each has a checked counterexample and a repaired statement. A review of the thesis:
+- [adya/lean](workloads/adya/lean/README.md): Atul Adya's thesis (1999), where the isolation
+  levels Elle checks are defined. Its theory (phenomena and levels with and without predicates,
+  mixed and running transactions, PL-2+, PL-2L, PL-SI, PL-MSR, PL-CS, PL-3U, PL-SS, the
+  Flexibility and Mixing theorems) and the correctness of its CLOCC and multistamp protocols,
+  all proved, with Cerone and Gotsman's graph characterisation of SI. Three of the thesis's
+  results (Theorem 2+, Theorem 2, the PL-2L equivalence) are false as stated; each has a checked
+  counterexample and a repaired statement. A review of the thesis:
   [REVIEW.md](workloads/adya/lean/REVIEW.md).
 
 ## Build

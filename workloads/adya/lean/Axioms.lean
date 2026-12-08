@@ -6,7 +6,7 @@ Every line should list at most `propext`, `Classical.choice` and `Quot.sound` (L
 axioms); `sorryAx` would mean an unfinished proof.
 -/
 
-open Adya Adya.History
+open Adya Adya.History Adya.PHistory
 
 -- Chapter 3: the DSG phenomena as stated (cycles) agree with the relational forms
 #print axioms G0_iff_G0Cycle
@@ -39,3 +39,51 @@ open Adya Adya.History
 #print axioms PL3.exists_PLSI
 -- Examples
 #print axioms hierarchy_strict
+-- Section 3.3: mixed histories
+#print axioms mixingCorrect_iff
+#print axioms mixingCorrect_all_pl1
+#print axioms mixingCorrect_all_pl2
+#print axioms mixingCorrect_all_pl3
+#print axioms mixingCorrect_of_locking
+-- Sections 3.1.3, 3.2: predicates
+#print axioms PL3_iff_of_noPred
+#print axioms PL299_iff_of_noPred
+#print axioms serial_of_PL3
+#print axioms PL299_strictly_weaker
+#print axioms Hatomicreads_not_PL2dd
+-- Section 3.5, Appendix A: running transactions
+#print axioms ESingle_iff_dependMiss
+#print axioms commitRO_ESingle_iff
+#print axioms commitRO_E2_iff
+#print axioms commitRO_RunP1_iff
+#print axioms Hantidepcycle_EPL3
+#print axioms HantidepcycleCommitted_not_PL3
+-- Section 4.1.2: basic consistency
+#print axioms basicConsistent_of_noGSingle
+#print axioms PL2plus.basicConsistent
+#print axioms basic_consistency_needs_PL2plus
+-- Section 4.2: PL-2L
+#print axioms Unfold.PL2L.lockMonotonic
+#print axioms gmonotonicR_iff_not_lockMonotonic
+#print axioms lockMonotonic_counterexample
+#print axioms PL2plus.PL2L
+#print axioms PL2L_strictly_weaker
+-- Section 4.5: PL-MSR
+#print axioms Unfold.PLMSR.PL2L
+#print axioms PLMSR_PL2plus_incomparable
+-- Sections 4.6, 4.7, 4.9: PL-CS, PL-3U, PL-SS
+#print axioms GCursorAt_iff_GCursorCycle
+#print axioms PL2plus.PLCS
+#print axioms GUpdate_iff_updateConflictMiss
+#print axioms PL3U.PL2plus
+#print axioms PLSS_iff
+#print axioms more_levels_strict
+-- Chapter 5: CLOCC and multistamps
+#print axioms CLOCCRun.mixingCorrect
+#print axioms CLOCCRun.PL3
+#print axioms CLOCCRun.PL2
+#print axioms CLOCCRun.ts_forward
+#print axioms clocc_blind_counterexample
+#print axioms cover_of_merge
+#print axioms MultistampRun.noDependMisses
+#print axioms MultistampRun.noGSingle

@@ -12,3 +12,4 @@ import Adya.Flexibility
 import Adya.MoreLevels
 import Adya.Mixing
 import Adya.BasicConsistency
+import Adya.Executing

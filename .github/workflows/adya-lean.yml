@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+# The Lean formalization of Adya's thesis (workloads/adya/lean) checked on GitHub's hosted
+# runners: every proof built with the toolchain in its lean-toolchain, no `sorry` in the
+# sources, and the headline theorems' axioms printed (failing if any depends on `sorryAx`).
+# No dependencies, no secrets.
+name: adya-lean
+
+on:
+  push:
+    paths:
+      - workloads/adya/lean/**
+      - .github/workflows/adya-lean.yml
+  pull_request:
+    paths:
+      - workloads/adya/lean/**
+      - .github/workflows/adya-lean.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: workloads/adya/lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: elan
+        run: |
+          curl -fsSL -o /tmp/elan-init.sh https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: lake build
+      - name: No sorry
+        run: "! grep -rn --include='*.lean' -w sorry Adya Adya.lean"
+      - name: Axioms
+        run: |
+          lake env lean Axioms.lean | tee /tmp/axioms.txt
+          ! grep -q sorryAx /tmp/axioms.txt

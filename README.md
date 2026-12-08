@@ -43,6 +43,15 @@ changed (19 files), the rest only moved; Elle's main is still the replica's comm
     workloads/lean-drift.py --replica workloads/jank-interop/lean --repo <jank clone> \
       --base f3d82d654 --base Jank/R4/=7135b77 --new <commit> --changed-only
 
+## Lean formalizations
+
+- [adya/lean](workloads/adya/lean/README.md): the theory of Atul Adya's thesis (1999), where the
+  isolation levels Elle checks are defined: its phenomena and levels, PL-3 as serializability,
+  the Flexibility Theorem, PL-2+ and Snapshot Isolation, all proved, with Cerone and Gotsman's
+  graph characterisation of SI. Two of the thesis's theorems (2+ and 2) are false as stated;
+  each has a checked counterexample and a repaired statement. A review of the thesis:
+  [REVIEW.md](workloads/adya/lean/REVIEW.md).
+
 ## Build
 
 With Zig 0.17.0, the platform a pinned dependency (`build.zig.zon`):

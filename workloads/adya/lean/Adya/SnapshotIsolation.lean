@@ -29,9 +29,9 @@ this precise relative to a **time-precedes order** chosen by the scheduler:
 **Theorem 2 is false as stated** (`theorem2_counterexample`). The thesis lets the version order
 differ from the commit order (Section 3.1, and Section 4.3 never ties them together), and
 Definitions 17–18 constrain the version order only through reads. Two non-concurrent blind
-writers `T0` (committing first) and `T1` (starting after `T0` committed) whose versions are
-ordered `x1 ≪ x0` satisfy Snapshot Read and Snapshot Write, but the write-dependency
-`T1 →ww T0` has no start-dependency: G-SIa. The proof's step "then `Tᵢ` and `Tⱼ` are
+writers `T1` (committing first) and `T2` (starting after `T1` committed) whose versions are
+ordered `x2 ≪ x1` (after the initial `x0`) satisfy Snapshot Read and Snapshot Write, but the
+write-dependency `T2 →ww T1` has no start-dependency: G-SIa. The proof's step "then `Tᵢ` and `Tⱼ` are
 concurrent" (Part A, G-SIa case) and its Fact 1 for write-dependencies assume the version
 order follows the commit order.
 
@@ -315,14 +315,17 @@ def TimeOrder.ofTimes (H : History T O) (st ct : T → Nat)
 
 /-! ## The counterexample to Theorem 2 as stated
 
-One object `x = 0`. `T0` starts at time 0 and commits at 1; `T1` starts at 2 and commits at 3;
-both blindly write `x`, and the version order is `x1 ≪ x0`. -/
+One object `x = 0`. `T0`, the initial transaction, writes `x0` during `[0, 1]`; `T1` runs during
+`[2, 3]` and `T2` during `[4, 5]`, both blindly writing `x`. The version order is
+`x0 ≪ x2 ≪ x1`: the initial version first, as the thesis requires, then against the commit
+order. -/
 
 /-- The history of the counterexample: version order reversed with respect to commits. -/
 abbrev HSI : History Nat Nat :=
-  simple [0, 1] [(0, 0), (1, 0)] [] (fun t => 1 - t) (by decide)
+  simple [0, 1, 2] [(0, 0), (1, 0), (2, 0)] [] (fun t => match t with | 0 => 0 | 1 => 2 | _ => 1)
+    (by decide)
 
-/-- `T0` runs in `[0, 1]`, `T1` in `[2, 3]`. -/
+/-- `Tt` runs during `[2t, 2t + 1]`. -/
 def τSI : TimeOrder HSI :=
   TimeOrder.ofTimes HSI (fun t => 2 * t) (fun t => 2 * t + 1)
     (fun _ _ => by omega) (fun _ _ _ _ _ => by omega)
@@ -338,11 +341,14 @@ theorem HSI_SI : HSI.SI τSI := by
 theorem HSI_not_PLSI : ¬ HSI.PLSI τSI := by
   rintro ⟨-, h⟩
   apply h
-  refine Or.inl ⟨1, 0, Or.inr ⟨by decide, 0, ?_⟩, ?_⟩
-  · exact simple_next ⟨by decide, by decide⟩ ⟨by decide, by decide⟩ (by decide)
-      (by intro c _ _ h; simp at h; omega)
+  -- `T2 →ww T1` (`x2` is followed by `x1`), but `T2` commits after `T1` starts
+  refine Or.inl ⟨2, 1, Or.inr ⟨by decide, 0, ?_⟩, ?_⟩
+  · refine simple_next ⟨by decide, by decide⟩ ⟨by decide, by decide⟩ (by decide) ?_
+    intro c hc _ h
+    simp at hc
+    rcases hc with rfl | rfl | rfl <;> simp at h
   · rintro ⟨-, -, -, h⟩
-    change 2 * 1 + 1 < 2 * 0 at h
+    change 2 * 2 + 1 < 2 * 1 at h
     omega
 
 /-- **Theorem 2 fails as stated**: a history that satisfies Snapshot Read and Snapshot Write

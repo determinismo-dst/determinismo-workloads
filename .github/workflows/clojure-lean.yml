@@ -29,9 +29,10 @@ jobs:
       CLOJURE_REV: fa861c4ea728b99cdd8daee82de3ae7bb8dfea77
     defaults:
       run:
+        shell: bash
         working-directory: workloads/clojure/clj2lean
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Lean (elan; the toolchain in lean/lean-toolchain)
         run: |
           curl -fsSL -o /tmp/elan-init.sh https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh
@@ -45,7 +46,7 @@ jobs:
           for f in Clj/Proofs.lean Clj/RuntimeProofs.lean; do lake env lean "$f"; done > /tmp/axioms.txt
           grep -c "depends on axioms" /tmp/axioms.txt
           if grep -E "sorryAx|ofReduceBool|ofReduceNat" /tmp/axioms.txt; then exit 1; fi
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"

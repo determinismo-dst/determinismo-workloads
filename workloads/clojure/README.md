@@ -12,8 +12,8 @@ models, for searches and proofs about the project. The plan and its rules are in
   Lean over the hand-written runtime `clj2lean/lean/Clj/Rt.lean`. Two slices, each compared with
   real Clojure: a small example (9 cases) and `clojure.set` with a consumer namespace (28 cases).
 - Reader models (`clj2lean/lean/Clj/Reader.lean`, `ReaderIO.lean`), compared with
-  `clojure.lang.LispReader` on `tests/reader_corpus.txt` (34 forms), its I/O failure cases and its
-  reader state.
+  `clojure.lang.LispReader` on `tests/reader_corpus.txt` (34 forms), on failing reads (7 cases)
+  and on the reader's state across reads (10 cases).
 - Theorems about the runtime (`clj2lean/lean/Clj/Proofs.lean`, `RuntimeProofs.lean`): checked
   `long` arithmetic in general, and fixed cases pinning the runtime to the JVM's answers (hashes,
   UTF-16 string counts, map and seq operations). Kernel-checked; axioms `propext`,

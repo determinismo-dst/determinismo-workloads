@@ -1,4 +1,4 @@
-import Adya.MoreLevels
+import Adya.Executing
 
 /-!
 # PL-2L and PL-MSR: graphs that unfold a transaction into its events (Sections 4.2, 4.5)
@@ -62,10 +62,11 @@ inductive UNode (T : Type)
   | tx (t : T)
   | ev (n : Nat)
 
-/-- The events of a committed transaction `Tᵢ`, in program order. -/
+/-- The events of a transaction `Tᵢ`, in program order. `Tᵢ` may be committed (for the USG) or
+still running (for the UTG of Appendix A: a running transaction installs nothing, so its write
+events get no edges). -/
 structure Unfold (H : History T O) (i : T) where
   seq : List (UEv T O)
-  committed : H.Committed i
   reads_ok : ∀ (n : Nat) (x : O) (w : T) (k : Nat), seq[n]? = some (UEv.r x w k) → H.rd i x w k
   writes_ok : ∀ (n : Nat) (x : O) (k : Nat), seq[n]? = some (UEv.w x k) → k < H.nw i x
 
@@ -170,8 +171,8 @@ theorem Unfold.readNode_lt {n : Nat} {x : O} {w : T} (h : U.readNode n x w) : n 
   · rw [List.getElem?_eq_none hge] at h1; cases h1
 
 /-- The read-dependency `Tⱼ →wr Tᵢ` behind a read node. -/
-theorem Unfold.readNode_wr {n : Nat} {x : O} {j : T} (h : U.readNode n x j) (hj : j ≠ i) :
-    H.WR j i := ⟨hj, U.committed, x, h.2, U.reads_ok n x j _ h.1⟩
+theorem Unfold.readNode_wr (hic : H.Committed i) {n : Nat} {x : O} {j : T}
+    (h : U.readNode n x j) (hj : j ≠ i) : H.WR j i := ⟨hj, hic, x, h.2, U.reads_ok n x j _ h.1⟩
 
 /-! ## The thesis's direction: not lock-monotonic ⇒ G-monotonic -/
 
@@ -186,7 +187,8 @@ theorem dep_path_avoids (h1c : ¬ H.G1c) {a b : T} (hab : Star H.Dep a b)
     have hyi : y ≠ i := by rintro rfl; exact h1c ⟨y, TG.of_head_star hyz (TG.toStar hbi)⟩
     exact Star.tail (ih (TG.of_head_star hyz (TG.toStar hbi))) ⟨hyz, hyi, hzi⟩
 
-theorem gmonotonicR_of_not_lockMonotonic (h1c : ¬ H.G1c) (h : ¬ U.LockMonotonic) :
+theorem gmonotonicR_of_not_lockMonotonic (hic : H.Committed i) (h1c : ¬ H.G1c)
+    (h : ¬ U.LockMonotonic) :
     U.GMonotonicR := by
   have hex : ∃ n m x j y k, n < m ∧ U.readNode n x j ∧ j ≠ i ∧ U.readNode m y k ∧
       ∃ l, (l = j ∨ TransGen H.Dep l j) ∧ H.VO y k l := by
@@ -204,7 +206,7 @@ theorem gmonotonicR_of_not_lockMonotonic (h1c : ¬ H.G1c) (h : ¬ U.LockMonotoni
     rcases hul with rfl | hul
     · exact Star.refl _
     · exact TG.toStar (TG.mono (fun _ _ h => WW.dep h) (VO.ww_chain hul))
-  have hji' : TransGen H.Dep j i := .single (WR.dep (U.readNode_wr hn hji))
+  have hji' : TransGen H.Dep j i := .single (WR.dep (U.readNode_wr hic hn hji))
   have hui : u ≠ i := by
     rintro rfl
     exact h1c ⟨u, TG.of_star_trans huj hji'⟩
@@ -214,9 +216,9 @@ theorem gmonotonicR_of_not_lockMonotonic (h1c : ¬ H.G1c) (h : ¬ U.LockMonotoni
     (Star.mono (fun _ _ h => Or.inr h) (U.ord_star (Nat.le_of_lt hnm) (U.readNode_lt hm)))
 
 /-- The thesis's direction: PL-2L gives lock-monotonicity. -/
-theorem Unfold.PL2L.lockMonotonic (h : U.PL2L) : U.LockMonotonic :=
+theorem Unfold.PL2L.lockMonotonic (hic : H.Committed i) (h : U.PL2L) : U.LockMonotonic :=
   Classical.byContradiction fun hl =>
-    h.2 (gmonotonicR_of_not_lockMonotonic (fun h' => h.1 (Or.inr (Or.inr h'))) hl).gmonotonic
+    h.2 (gmonotonicR_of_not_lockMonotonic hic (fun h' => h.1 (Or.inr (Or.inr h'))) hl).gmonotonic
 
 /-! ## The other direction, for the graph entered only at reads -/
 
@@ -226,7 +228,8 @@ def Unfold.Reach (u : T) : UNode T → Prop
   | .tx t => Star H.Dep u t
   | .ev p => ∃ n x j, n ≤ p ∧ U.readNode n x j ∧ j ≠ i ∧ Star H.Dep u j
 
-theorem Unfold.reach_of_path {u : T} {z : UNode T} (h : Star U.UStepR (.tx u) z) : U.Reach u z := by
+theorem Unfold.reach_of_path (hic : H.Committed i) {u : T} {z : UNode T}
+    (h : Star U.UStepR (.tx u) z) : U.Reach u z := by
   induction h with
   | refl => exact Star.refl _
   | @tail y z _ hyz ih =>
@@ -240,15 +243,16 @@ theorem Unfold.reach_of_path {u : T} {z : UNode T} (h : Star U.UStepR (.tx u) z)
           rcases hb' with hn | ⟨hbc, hri⟩
           · exact Or.inl ⟨Ne.symm hb, _, hn⟩
           · exact Or.inr ⟨Ne.symm hb, hbc, _, hri⟩
-        exact Star.tail (Star.tail huj (WR.dep (U.readNode_wr hr hji))) hd
+        exact Star.tail (Star.tail huj (WR.dep (U.readNode_wr hic hr hji))) hd
     · obtain ⟨p, rfl, rfl⟩ := U.uord_cases hyz
       obtain ⟨n', x', j, hle, hr, hji, huj⟩ := ih
       exact ⟨n', x', j, by omega, hr, hji, huj⟩
 
-theorem not_lockMonotonic_of_gmonotonicR (h1c : ¬ H.G1c) (h : U.GMonotonicR) :
+theorem not_lockMonotonic_of_gmonotonicR (hic : H.Committed i) (h1c : ¬ H.G1c)
+    (h : U.GMonotonicR) :
     ¬ U.LockMonotonic := by
   obtain ⟨m, u, ⟨hui, y, k, hm, hku⟩, hp⟩ := h
-  obtain ⟨n, x, j, hnm, hn, hji, huj⟩ := U.reach_of_path hp
+  obtain ⟨n, x, j, hnm, hn, hji, huj⟩ := U.reach_of_path hic hp
   intro hlock
   rcases Nat.lt_or_ge n m with hlt | hge
   · apply hlock n m x j y k hlt hn hji hm u
@@ -268,9 +272,9 @@ theorem not_lockMonotonic_of_gmonotonicR (h1c : ¬ H.G1c) (h : U.GMonotonicR) :
 
 /-- **G-monotonic ⇔ not lock-monotonic**, for the graph in which other transactions reach `Tᵢ`
 only at its reads (assuming no G1c). -/
-theorem gmonotonicR_iff_not_lockMonotonic (h1c : ¬ H.G1c) :
+theorem gmonotonicR_iff_not_lockMonotonic (hic : H.Committed i) (h1c : ¬ H.G1c) :
     U.GMonotonicR ↔ ¬ U.LockMonotonic :=
-  ⟨not_lockMonotonic_of_gmonotonicR h1c, gmonotonicR_of_not_lockMonotonic h1c⟩
+  ⟨not_lockMonotonic_of_gmonotonicR hic h1c, gmonotonicR_of_not_lockMonotonic hic h1c⟩
 
 /-! ## PL-2+ ⇒ PL-2L -/
 
@@ -280,7 +284,8 @@ def Unfold.ReachD (_U : Unfold H i) (u : T) : UNode T → Prop
   | .tx t => Star H.Dep u t
   | .ev _ => Star H.Dep u i
 
-theorem Unfold.reachD_of_path {u : T} {z : UNode T} (h : Star U.UStep (.tx u) z) :
+theorem Unfold.reachD_of_path (hic : H.Committed i) {u : T} {z : UNode T}
+    (h : Star U.UStep (.tx u) z) :
     U.ReachD u z := by
   induction h with
   | refl => exact Star.refl _
@@ -288,7 +293,7 @@ theorem Unfold.reachD_of_path {u : T} {z : UNode T} (h : Star U.UStep (.tx u) z)
     rcases hyz with hyz | hyz
     · cases hyz with
       | tt ha hb hd => exact Star.tail ih hd
-      | toRead ha hr => exact Star.tail ih (WR.dep (U.readNode_wr hr ha))
+      | toRead ha hr => exact Star.tail ih (WR.dep (U.readNode_wr hic hr ha))
       | toWrite ha hw hn => exact Star.tail ih (Or.inl ⟨ha, _, hn⟩)
       | @fromWrite b n x hb hw hb' =>
         rcases hb' with hn | ⟨hbc, hri⟩
@@ -298,12 +303,160 @@ theorem Unfold.reachD_of_path {u : T} {z : UNode T} (h : Star U.UStep (.tx u) z)
       exact ih
 
 /-- A G-monotonic cycle collapses to a G-single cycle of the DSG. -/
-theorem Unfold.GMonotonic.GSingle (h : U.GMonotonic) : H.GSingle := by
+theorem Unfold.GMonotonic.GSingle (hic : H.Committed i) (h : U.GMonotonic) : H.GSingle := by
   obtain ⟨m, u, ⟨hui, y, k, hm, hku⟩, hp⟩ := h
-  exact ⟨i, u, ⟨Ne.symm hui, U.committed, y, k, ⟨hm.2, U.reads_ok m y k _ hm.1⟩, hku⟩,
-    U.reachD_of_path hp⟩
+  exact ⟨i, u, ⟨Ne.symm hui, hic, y, k, ⟨hm.2, U.reads_ok m y k _ hm.1⟩, hku⟩,
+    U.reachD_of_path hic hp⟩
 
-theorem PL2plus.PL2L (h : H.PL2plus) : U.PL2L := ⟨h.1, fun hg => h.2 hg.GSingle⟩
+theorem PL2plus.PL2L (hic : H.Committed i) (h : H.PL2plus) : U.PL2L :=
+  ⟨h.1, fun hg => h.2 (hg.GSingle hic)⟩
+
+/-! ## Read-before-write: the equivalence in Thor's setting
+
+In Thor a client fetches an object before modifying it, so a transaction reads the version it
+overwrites before writing. Then an edge reaching a write event of `Tᵢ` can be rerouted through
+that earlier read, and G-monotonic is the read-entry variant: the thesis's equivalence holds. -/
+
+/-- Before each installed write of `x`, `Tᵢ` read the version it overwrites. -/
+def Unfold.ReadBeforeWrite : Prop :=
+  ∀ n x a, U.writeNode n x → H.Next x a i → a ≠ i → ∃ n', n' < n ∧ U.readNode n' x a
+
+theorem Unfold.writeNode_lt {n : Nat} {x : O} (h : U.writeNode n x) : n < U.seq.length := by
+  rcases Nat.lt_or_ge n U.seq.length with hlt | hge
+  · exact hlt
+  · unfold Unfold.writeNode at h; rw [List.getElem?_eq_none hge] at h; cases h
+
+theorem Unfold.star_R_of_rbw (hrbw : U.ReadBeforeWrite) {a z : UNode T}
+    (hp : Star U.UStep a z) : Star U.UStepR a z := by
+  induction hp with
+  | refl => exact Star.refl _
+  | @tail y z _ hyz ih =>
+    rcases hyz with hyz | hyz
+    · cases hyz with
+      | tt ha hb hd => exact Star.tail ih (Or.inl (.tt ha hb hd))
+      | toRead ha hr => exact Star.tail ih (Or.inl (.toRead ha hr))
+      | @toWrite a n x ha hw hn =>
+        -- reroute through the read of the overwritten version
+        obtain ⟨n', hlt, hr⟩ := hrbw n x a hw hn ha
+        exact Star.trans (Star.tail ih (Or.inl (.toRead ha hr)))
+          (Star.mono (fun _ _ h => Or.inr h) (U.ord_star (Nat.le_of_lt hlt) (U.writeNode_lt hw)))
+      | fromWrite hb hw h => exact Star.tail ih (Or.inl (.fromWrite hb hw h))
+    · exact Star.tail ih (Or.inr hyz)
+
+theorem Unfold.gmonotonic_iff_R_of_rbw (hrbw : U.ReadBeforeWrite) :
+    U.GMonotonic ↔ U.GMonotonicR :=
+  ⟨fun ⟨n, u, hrw, hp⟩ => ⟨n, u, hrw, U.star_R_of_rbw hrbw hp⟩, fun h => h.gmonotonic⟩
+
+/-- **The PL-2L equivalence, for transactions that read before they write.** -/
+theorem gmonotonic_iff_not_lockMonotonic_of_rbw (hic : H.Committed i) (h1c : ¬ H.G1c)
+    (hrbw : U.ReadBeforeWrite) : U.GMonotonic ↔ ¬ U.LockMonotonic :=
+  (U.gmonotonic_iff_R_of_rbw hrbw).trans (gmonotonicR_iff_not_lockMonotonic hic h1c)
+
+/-! ## Running transactions: EPL-2L (Appendix A)
+
+For a running transaction the USG is the UTG: its uncommitted writes install nothing, so no edge
+reaches or leaves its write events. **E-monotonic** is G-monotonic on this graph; **EPL-2L**
+proscribes run-time P1 and E-monotonic. -/
+
+/-- **EPL-2L** for the running `Tᵢ`. -/
+def Unfold.EPL2L : Prop := ¬ H.RunP1 i ∧ ¬ U.GMonotonic
+
+theorem Unfold.udepR_of_running (hi : ¬ H.Committed i) {a b : UNode T} (h : U.UDep a b) :
+    U.UDepR a b := by
+  cases h with
+  | tt ha hb hd => exact .tt ha hb hd
+  | toRead ha hr => exact .toRead ha hr
+  | toWrite ha hw hn => exact absurd hn.1.2.1.1 hi
+  | fromWrite hb hw h =>
+    rcases h with hn | ⟨-, hr⟩
+    · exact absurd hn.1.1.1 hi
+    · exact absurd hr.1.1 hi
+
+theorem Unfold.gmonotonic_running (hi : ¬ H.Committed i) : U.GMonotonic ↔ U.GMonotonicR := by
+  refine ⟨fun ⟨n, u, hrw, hp⟩ => ⟨n, u, hrw, Star.mono (fun _ _ h => ?_) hp⟩, fun h => h.gmonotonic⟩
+  rcases h with h | h
+  · exact Or.inl (U.udepR_of_running hi h)
+  · exact Or.inr h
+
+/-- What a UTG path from `Tᵤ` gives: dependency paths among committed transactions, and at an
+event of `Tᵢ`, an earlier read of some `Tⱼ` with `u ⇝ j`. -/
+def Unfold.RReach (u : T) : UNode T → Prop
+  | .tx t => Star H.Dep u t
+  | .ev p => ∃ n x j, n ≤ p ∧ U.readNode n x j ∧ Star H.Dep u j
+
+theorem Unfold.rreach_of_path (hi : ¬ H.Committed i) {u : T} {z : UNode T}
+    (h : Star U.UStepR (.tx u) z) : U.RReach u z := by
+  induction h with
+  | refl => exact Star.refl _
+  | @tail y z _ hyz ih =>
+    rcases hyz with hyz | hyz
+    · cases hyz with
+      | tt ha hb hd => exact Star.tail ih hd
+      | toRead ha hr => exact ⟨_, _, _, Nat.le_refl _, hr, ih⟩
+      | fromWrite hb hw h =>
+        rcases h with hn | ⟨-, hr⟩
+        · exact absurd hn.1.1.1 hi
+        · exact absurd hr.1.1 hi
+    · obtain ⟨p, rfl, rfl⟩ := U.uord_cases hyz
+      obtain ⟨n', x', j, hle, hr, huj⟩ := ih
+      exact ⟨n', x', j, by omega, hr, huj⟩
+
+/-- **E-monotonic ⇔ the running transaction is not lock-monotonic** (Appendix A), assuming the
+committed transactions have no G1c cycle. -/
+theorem emonotonic_iff_not_lockMonotonic (hi : ¬ H.Committed i) (h1c : ¬ H.G1c) :
+    U.GMonotonic ↔ ¬ U.LockMonotonic := by
+  rw [U.gmonotonic_running hi]
+  constructor
+  · rintro ⟨m, u, ⟨hui, y, k, hm, hku⟩, hp⟩ hlock
+    obtain ⟨n, x, j, hnm, hn, huj⟩ := U.rreach_of_path hi hp
+    have hji : j ≠ i := by rintro rfl; exact hi hn.2.1
+    rcases Nat.lt_or_ge n m with hlt | hge
+    · apply hlock n m x j y k hlt hn hji hm u
+      · rcases Star.cases_head huj with rfl | ⟨c, hc, hcj⟩
+        · exact Or.inl rfl
+        · exact Or.inr (TG.of_head_star hc hcj)
+      · exact hku.1
+    · have hnm' : n = m := by omega
+      subst hnm'
+      have := hn.1
+      rw [hm.1] at this
+      simp only [Option.some.injEq, UEv.r.injEq] at this
+      obtain ⟨hyx, hkj, -⟩ := this
+      subst hyx; subst hkj
+      exact h1c ⟨_, TG.of_head_star (WW.dep hku.ww) huj⟩
+  · intro h
+    have hex : ∃ n m x j y k, n < m ∧ U.readNode n x j ∧ j ≠ i ∧ U.readNode m y k ∧
+        ∃ l, (l = j ∨ TransGen H.Dep l j) ∧ H.VO y k l := by
+      refine Classical.byContradiction fun hne => h ?_
+      intro n m x j y k hnm hn hji hm l hl hvo
+      exact hne ⟨n, m, x, j, y, k, hnm, hn, hji, hm, l, hl, hvo⟩
+    obtain ⟨n, m, x, j, y, k, hnm, hn, hji, hm, l, hl, hvo⟩ := hex
+    obtain ⟨u, hku, hul⟩ := VO.exists_next hvo
+    have huj : Star H.Dep u j := by
+      refine Star.trans ?_ (show Star H.Dep l j by
+        rcases hl with rfl | hl
+        · exact Star.refl _
+        · exact TG.toStar hl)
+      rcases hul with rfl | hul
+      · exact Star.refl _
+      · exact TG.toStar (TG.mono (fun _ _ h => WW.dep h) (VO.ww_chain hul))
+    -- every transaction on the path committed, so none is the running `Tᵢ`
+    have havoid : Star (fun x y => H.Dep x y ∧ x ≠ i ∧ y ≠ i) u j :=
+      Star.mono (fun a b h => ⟨h, fun h' => hi (h' ▸ h.committed.1),
+        fun h' => hi (h' ▸ h.committed.2)⟩) huj
+    have hui : u ≠ i := fun h' => hi (h' ▸ hku.1.2.1.1)
+    exact ⟨m, u, ⟨hui, y, k, hm, hku⟩, Star.trans (Star.tail (U.lift_avoid havoid)
+      (Or.inl (.toRead hji hn)))
+      (Star.mono (fun _ _ h => Or.inr h) (U.ord_star (Nat.le_of_lt hnm) (U.readNode_lt hm)))⟩
+
+/-- **EPL-2+ ⇒ EPL-2L**: an E-monotonic cycle collapses to an E-single cycle of the DTG. -/
+theorem Unfold.EPL2L_of_EPL2plus (hi : ¬ H.Committed i) (h : H.EPL2plus i) : U.EPL2L := by
+  refine ⟨h.1, fun hg => h.2 ?_⟩
+  obtain ⟨m, u, ⟨hui, y, k, hm, hku⟩, hp⟩ := (U.gmonotonic_running hi).mp hg
+  obtain ⟨n, x, j, -, hn, huj⟩ := U.rreach_of_path hi hp
+  have hji : j ≠ i := by rintro rfl; exact hi hn.2.1
+  exact ⟨u, j, ⟨hui, y, k, ⟨hm.2, U.reads_ok m y k _ hm.1⟩, hku⟩, huj,
+    ⟨hji, x, ⟨hn.2, U.reads_ok n x j _ hn.1⟩⟩⟩
 
 /-! ## PL-MSR -/
 
@@ -336,6 +489,13 @@ variable {τ cb}
 theorem Unfold.PLMSR.PL2L (h : U.PLMSR τ cb) : U.PL2L := by
   refine ⟨h.1, fun ⟨n, u, hrw, hp⟩ => h.2.2 ⟨n, u, hrw, Star.mono (fun _ _ h => .step h) hp⟩⟩
 
+/-- **EPL-MSR** for a running `Tᵢ`: no run-time P1, E-MSRa or E-MSRb (G-MSRa/b on the SUTG). -/
+def Unfold.EPLMSR (τ : TimeOrder H) (cb : T → Nat → Prop) : Prop :=
+  ¬ H.RunP1 i ∧ ¬ U.GMSRa cb ∧ ¬ U.GMSRb τ cb
+
+theorem Unfold.EPLMSR.EPL2L (h : U.EPLMSR τ cb) : U.EPL2L :=
+  ⟨h.1, fun ⟨n, u, hrw, hp⟩ => h.2.2 ⟨n, u, hrw, Star.mono (fun _ _ h => .step h) hp⟩⟩
+
 end MSR
 
 /-! ## Examples -/
@@ -349,7 +509,6 @@ abbrev Hlm : History Nat Nat :=
 /-- `T2`'s events: `w2(x2)`, then `r2(y0)`. -/
 def HlmU : Unfold Hlm 2 where
   seq := [UEv.w 0 0, UEv.r 1 0 0]
-  committed := by decide
   reads_ok := by
     intro n x w k h
     rcases n with _ | _ | n
@@ -399,7 +558,6 @@ abbrev Hmonotonic : History Nat Nat :=
 /-- `T3`'s events: `r3(x1)`, then `r3(y2)`. -/
 def HmonotonicU : Unfold Hmonotonic 3 where
   seq := [UEv.r 0 1 0, UEv.r 1 2 0]
-  committed := by decide
   reads_ok := by
     intro n x w k h
     rcases n with _ | _ | n
@@ -494,7 +652,6 @@ abbrev HnonMSR : History Nat Nat :=
 
 def HnonMSRU : Unfold HnonMSR 3 where
   seq := [UEv.r 0 0 0, UEv.r 1 2 0]
-  committed := by decide
   reads_ok := by
     intro n x w k h
     rcases n with _ | _ | n
@@ -532,7 +689,6 @@ theorem HnonMSR_not_PLMSR : ¬ HnonMSRU.PLMSR τnonMSR (fun j _ => j ∈ [0, 1, 
 commits `x1`, `y1`, then `T2` reads `y1`. -/
 def HreadSkewU : Unfold HreadSkew 2 where
   seq := [UEv.r 0 0 0, UEv.r 1 1 0]
-  committed := by decide
   reads_ok := by
     intro n x w k h
     rcases n with _ | _ | n
@@ -644,6 +800,90 @@ theorem PLMSR_PL2plus_incomparable :
       U.PLMSR τ cb ∧ ¬ H.PL2plus) :=
   ⟨⟨HnonMSR, 3, HnonMSRU, τnonMSR, _, PL3.PL2plus HnonMSR_PL3, HnonMSR_not_PLMSR⟩,
    ⟨HreadSkew, 2, HreadSkewU, τreadSkew, cbReadSkew, HreadSkewU_PLMSR, HreadSkew_not_PL2plus⟩⟩
+
+/-! ### The counterexample breaks read-before-write; EPL-2L is weaker than EPL-2+ -/
+
+/-- In `Hlm`, `T2` overwrites `x1` without having read it: the read-before-write discipline (under
+which the equivalence holds) is exactly what the counterexample violates. -/
+theorem HlmU_not_readBeforeWrite : ¬ HlmU.ReadBeforeWrite := by
+  intro h
+  obtain ⟨n', hlt, hr⟩ := h 0 0 1 (by unfold Unfold.writeNode; decide) (by decide) (by decide)
+  omega
+
+/-- The running `T2` of H_inconsview reads `x0`, then `y1`. -/
+def HinconsviewU : Unfold Hinconsview 2 where
+  seq := [UEv.r 0 0 0, UEv.r 1 1 0]
+  reads_ok := by
+    intro n x w k h
+    rcases n with _ | _ | n
+    · simp at h
+      obtain ⟨rfl, rfl, rfl⟩ := h
+      exact simple_rd.mpr ⟨by decide, by decide, rfl⟩
+    · simp at h
+      obtain ⟨rfl, rfl, rfl⟩ := h
+      exact simple_rd.mpr ⟨by decide, by decide, rfl⟩
+    · simp at h
+  writes_ok := by
+    intro n x k h
+    rcases n with _ | _ | n <;> simp at h
+
+def fIncons : UNode Nat → Nat
+  | .tx 0 => 0
+  | .ev 0 => 1
+  | .tx 1 => 2
+  | .ev 1 => 3
+  | _ => 4
+
+theorem HinconsviewU_rank {a b : UNode Nat} (h : HinconsviewU.UStep a b) : fIncons a < fIncons b := by
+  rcases h with h | h
+  · cases h with
+    | @tt a b ha hb hd =>
+      have hab : ∀ a ∈ [0, 1], ∀ b ∈ [0, 1], Hinconsview.Dep a b → a = 0 ∧ b = 1 := by decide
+      obtain ⟨rfl, rfl⟩ := hab a hd.committed.1 b hd.committed.2 hd
+      decide
+    | @toRead a n x ha hr =>
+      have := hr.1
+      rcases n with _ | _ | n
+      · simp [HinconsviewU] at this; obtain ⟨rfl, rfl, -⟩ := this; decide
+      · simp [HinconsviewU] at this; obtain ⟨rfl, rfl, -⟩ := this; decide
+      · simp [HinconsviewU] at this
+    | toWrite ha hw hn => exact absurd hn.1.2.1.1 (by decide)
+    | fromWrite hb hw h =>
+      rcases h with hn | ⟨-, hr⟩
+      · exact absurd hn.1.1.1 (by decide)
+      · exact absurd hr.1.1 (by decide)
+  · obtain ⟨p, rfl, rfl⟩ := HinconsviewU.uord_cases h
+    have hp := h.2
+    simp [HinconsviewU] at hp
+    have : p = 0 := by omega
+    subst this; decide
+
+/-- The running `T2` of H_inconsview satisfies EPL-2L (its stale read comes first, so it never
+reads stale data after depending on the writer) but not EPL-2+. -/
+theorem HinconsviewU_EPL2L : HinconsviewU.EPL2L := by
+  refine ⟨Hinconsview_EPL2, ?_⟩
+  rintro ⟨n, u, ⟨hu, y, k, hr, hn⟩, hp⟩
+  have hle := TG.star_le_of_rank fIncons (fun _ _ h => HinconsviewU_rank h) hp
+  have := hr.1
+  rcases n with _ | _ | n
+  · simp [HinconsviewU] at this
+    obtain ⟨rfl, rfl, -⟩ := this
+    have hu1 : u = 1 := by
+      have hv := simple_vo.mp hn.1
+      simp at hv
+      omega
+    subst hu1
+    simp [fIncons] at hle
+  · simp [HinconsviewU] at this
+    obtain ⟨rfl, rfl, -⟩ := this
+    have hv := simple_vo.mp hn.1
+    simp at hv
+    omega
+  · simp [HinconsviewU] at this
+
+theorem EPL2L_strictly_weaker :
+    ∃ (H : History Nat Nat) (i : Nat) (U : Unfold H i), U.EPL2L ∧ ¬ H.EPL2plus i :=
+  ⟨Hinconsview, 2, HinconsviewU, HinconsviewU_EPL2L, Hinconsview_not_EPL2plus⟩
 
 end History
 

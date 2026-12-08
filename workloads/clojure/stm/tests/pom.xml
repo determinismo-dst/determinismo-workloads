@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The classpath for the STM's JVM tests: the Clojure release the replica follows. -->
+<!-- The classpath for the STM's JVM tests: the Clojure release the replica follows
+     (-Dclojure.version=... for another). -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>local</groupId>
   <artifactId>stm-replica-tests</artifactId>
   <version>0</version>
+  <properties>
+    <clojure.version>1.12.3</clojure.version>
+  </properties>
   <dependencies>
     <dependency>
       <groupId>org.clojure</groupId>
       <artifactId>clojure</artifactId>
-      <version>1.12.3</version>
+      <version>${clojure.version}</version>
     </dependency>
   </dependencies>
 </project>

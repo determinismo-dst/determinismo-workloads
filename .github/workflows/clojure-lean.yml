@@ -204,6 +204,18 @@ jobs:
             echo
             sed 's/^/    /' /tmp/commute.txt
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: The same on other releases (doCommute is unchanged from 1.0 to 1.13's alphas)
+        run: |
+          {
+            echo
+            echo "Other releases (each must show the departure):"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          for v in 1.8.0 1.9.0 1.10.3 1.11.4 1.13.0-alpha12; do
+            mvn -q -B -f tests/pom.xml -Dclojure.version=$v dependency:build-classpath -Dmdep.outputFile=/tmp/cp-$v.txt
+            java -cp "$(cat /tmp/cp-$v.txt)" clojure.main tests/commute_read.clj release > /tmp/commute-$v.txt
+            echo "- Clojure $v: $(grep -c '^ok' /tmp/commute-$v.txt) of 5 cases show it; first: $(grep -m1 'T1 saw' /tmp/commute-$v.txt | sed 's/ |.*//')" >> "$GITHUB_STEP_SUMMARY"
+          done
       - name: The same with tests/fix.patch on LockingTransaction.java
         run: |
           mkdir -p /tmp/fix/src/jvm/clojure/lang /tmp/fixed
@@ -247,5 +259,6 @@ jobs:
             /tmp/search.txt
             /tmp/commute.txt
             /tmp/commute-fixed.txt
+            /tmp/commute-1.*.txt
             /tmp/elle.txt
             /tmp/h-*.txt

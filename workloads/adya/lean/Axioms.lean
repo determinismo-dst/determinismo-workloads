@@ -6,7 +6,7 @@ Every line should list at most `propext`, `Classical.choice` and `Quot.sound` (L
 axioms); `sorryAx` would mean an unfinished proof.
 -/
 
-open Adya Adya.History Adya.PHistory
+open Adya Adya.History Adya.PHistory Adya.Thor
 
 -- Chapter 3: the DSG phenomena as stated (cycles) agree with the relational forms
 #print axioms G0_iff_G0Cycle
@@ -51,6 +51,14 @@ open Adya Adya.History Adya.PHistory
 #print axioms serial_of_PL3
 #print axioms PL299_strictly_weaker
 #print axioms Hatomicreads_not_PL2dd
+-- Sections 3.2, 3.3.2, 3.4: G1-predA and PL-2′, predicate locking (P3), SQL statements
+#print axioms G1predA.G1predB
+#print axioms PL2d_strict
+#print axioms PL3_of_preventative_pred
+#print axioms P3_strict
+#print axioms statement_atomic_of_PL3
+#print axioms Hsql_statement
+#print axioms Hsql_not_mixingCorrect_pl3
 -- Section 3.5, Appendix A: running transactions
 #print axioms ESingle_iff_dependMiss
 #print axioms commitRO_ESingle_iff
@@ -68,6 +76,13 @@ open Adya Adya.History Adya.PHistory
 #print axioms lockMonotonic_counterexample
 #print axioms PL2plus.PL2L
 #print axioms PL2L_strictly_weaker
+#print axioms gmonotonic_iff_not_lockMonotonic_of_rbw
+#print axioms HlmU_not_readBeforeWrite
+-- Appendix A: EPL-2L and EPL-MSR on the UTG
+#print axioms emonotonic_iff_not_lockMonotonic
+#print axioms Unfold.EPL2L_of_EPL2plus
+#print axioms Unfold.EPLMSR.EPL2L
+#print axioms EPL2L_strictly_weaker
 -- Section 4.5: PL-MSR
 #print axioms Unfold.PLMSR.PL2L
 #print axioms PLMSR_PL2plus_incomparable
@@ -87,3 +102,25 @@ open Adya Adya.History Adya.PHistory
 #print axioms cover_of_merge
 #print axioms MultistampRun.noDependMisses
 #print axioms MultistampRun.noGSingle
+-- Sections 5.3.5, 5.4, Appendix B: more mechanisms
+#print axioms StampedReads.EPL2plus
+#print axioms StampedReads.EPL3U
+#print axioms StampedReads.EPL3
+#print axioms StampedReads.globalCausality
+#print axioms StampedReads.localCausality
+#print axioms StampedReads.readFromNoMiss
+#print axioms PL3U_of_stamps
+#print axioms causality_not_isolation
+#print axioms Unfold.StampedRun.lockMonotonic
+#print axioms Unfold.StampedRun.EPL2L
+#print axioms Unfold.StampedRun.PL2L
+#print axioms Unfold.StampedRun.PL2L_readOnly
+#print axioms WatermarkRead.PL3
+#print axioms WatermarkRead.EPL3
+#print axioms watermark_lt_counterexample
+-- A message-level model of CLOCC with invalidations and multistamps
+#print axioms Reachable.inv
+#print axioms reachable_mixingCorrect
+#print axioms reachable_PL3
+#print axioms reachable_localPL2plus
+#print axioms ex4_nonvacuous

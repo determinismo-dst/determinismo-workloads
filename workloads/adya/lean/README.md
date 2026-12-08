@@ -7,11 +7,13 @@ Barbara Liskov). The thesis is the origin of the "Adya" definitions of isolation
 G1a–c, G2, G-single, PL-1 … PL-3, PL-2+, PL-SI) that Jepsen's Elle, Hermitage and most later
 work use.
 
-* **The theory chapters (3 and 4, Appendix A) and the correctness arguments of Chapter 5 are
-  formalized and proved**: 5,300 lines of Lean 4.36 in `Adya/`, no `sorry`, only Lean's standard
-  axioms (`propext`, `Classical.choice`, `Quot.sound`). `Axioms.lean` prints the axioms of the 64
-  headline theorems. What is left out, and why, is [listed below](#what-is-not-formalized).
-* **No dependencies** (not even Mathlib): `lake build` checks it all in seconds.
+* **The thesis's theory and mechanisms are formalized and proved**: Chapters 3 and 4 and
+  Appendix A, and the mechanisms of Chapter 5 and Appendix B, both from the rules they enforce
+  and, for CLOCC and multistamps, as a message-level state machine. 8,000 lines of Lean 4.36 in
+  `Adya/`, no `sorry`, only Lean's standard axioms (`propext`, `Classical.choice`,
+  `Quot.sound`). `Axioms.lean` prints the axioms of 97 headline theorems. The simulation study
+  is the main thing left out ([what else, and why](#what-is-not-formalized)).
+* **No dependencies** (not even Mathlib): `lake build` checks it all in about 15 seconds.
 * **Three of the thesis's results are false as stated.** Each is repaired by an assumption the
   thesis uses implicitly, and each counterexample is checked: [Findings](#findings). A review
   of the thesis is in [REVIEW.md](REVIEW.md).
@@ -45,13 +47,17 @@ Thesis results, with the Lean names that state them:
 | §3.1 histories, version order `≪`, Defs 2–8: `wr`, `rw`, `ww`, DSG | `History`, `VO`, `WR`, `RW`, `WW`, `dsg` (History.lean) | modelled ([simplifications](#the-model-and-its-simplifications)) |
 | §3.2 G0, G1a–c, G2, G2-item; PL-1, PL-2, PL-2.99, PL-3 | Phenomena.lean | modelled; the thesis's cycle wording proved equal to relational forms; hierarchy |
 | §3.1.3, §3.2 predicates: version sets, predicate dependencies, G2-item, G1-predB, PL-2″, phantoms | `PHistory` (Predicates.lean) | modelled; agrees with the item levels when there are no predicates; **H_phantom: PL-2.99 but not PL-3**; H_atomicreads: PL-2 but not PL-2″ |
+| §3.2 G1-predA, PL-2′ | `PTiming`, `G1predA` (PredicatesMore.lean) | modelled with the times of generated writes and predicate reads; PL-2″ ⇒ PL-2′; H_atomicreads PL-2′ but not PL-2″; with the read mid-write, not PL-2′ |
 | §3.3 mixed histories, MSG, Def. 10 mixing-correct, **Mixing Theorem** (informal in the thesis) | Mixing.lean | **proved, made precise**: mixing-correct ⇔ one serial order explains every transaction at its own level (`mixingCorrect_iff`); locking produces mixing-correct histories |
+| §3.3.2 SQL statement atomicity: MSSG, G-SQL-atomic | PredicatesMore.lean | **proved**: statements of PL-3 transactions are atomic when the MSG is acyclic; H_sqlinsert is PL-2″ and mixing-correct at PL-2, yet G-SQL-atomic |
 | §3.4 PL-3 is conflict-serializability (cited, not proved, in the thesis) | `PL3_iff_serializable` | **proved**, both directions; with predicates, PL-3 ⇒ a serial order that also explains what predicate reads matched (`serial_of_PL3`) |
 | §3.4 **Flexibility Theorem**: the preventative (locking) reading is strictly more restrictive | Flexibility.lean | **proved** for PL-1/2/3 under explicit single-version assumptions (checked satisfiable); strictness for P0, P1, P2 |
+| §3.4 predicate locking, P3 | PredicatesMore.lean | **proved**: no P0–P3 (and no P1 for predicate operations) ⇒ PL-3 with predicate edges; strictness for P3 |
 | §3.5, App. A: running transactions, DTG, P1, E2, E-single, E-update, E-SI; EPL-1/2/2+/3/3U/SI/FCV/CS | Executing.lean | modelled; hierarchy; **E-single ⇔ depend-miss** (no extra assumption needed); for read-only transactions, run-time and commit-time phenomena coincide; H_inconsview, H_antidepcycle |
+| App. A: UTG, E-monotonic, EPL-2L, SUTG, EPL-MSR | Monotonic.lean | **E-monotonic ⇔ not lock-monotonic** for running transactions; EPL-2+ ⇒ EPL-2L (strict: H_inconsview); EPL-MSR ⇒ EPL-2L |
 | §4.1 G-single, PL-2+, Defs 12–13, **Theorem 2+** | PL2Plus.lean | **false as stated**; true without G1c, so `PL2plus_iff` holds |
 | §4.1.2 **basic consistency** (sufficiency argued in prose, necessity by example) | BasicConsistency.lean | **proved**: PL-2+ (per transaction) + serializable updates ⇒ basic consistency; necessity by example (read skew, dirty read) |
-| §4.2 USG, G-monotonic, PL-2L, lock-monotonicity "equivalence" | Monotonic.lean | **only one direction holds**; true for the graph entered only at reads; PL-2+ ⇒ PL-2L; H_monotonic: PL-2L but not PL-2+ |
+| §4.2 USG, G-monotonic, PL-2L, lock-monotonicity "equivalence" | Monotonic.lean | **only one direction holds**; the equivalence holds when transactions read before they write (as in Thor), and for the graph entered only at reads; PL-2+ ⇒ PL-2L; H_monotonic: PL-2L but not PL-2+ |
 | §4.3 time-precedes order, Snapshot Read/Write, SSG, G-SIa/b, PL-SI, PL-FCV, **Theorem 2** | SnapshotIsolation.lean | **false as stated**; true when the version order follows commits |
 | §4.5 SUSG, G-MSRa/b, PL-MSR | Monotonic.lean | PL-MSR ⇒ PL-2L; **PL-MSR and PL-2+ incomparable** (H_nonMSR, and read skew with a late second read) |
 | §4.6 LDSG, G-cursor, PL-CS | MoreLevels.lean | thesis's cycle wording = relational; PL-2+ ⊊ PL-CS ⊊ PL-2 (read skew, lost update) |
@@ -59,6 +65,11 @@ Thesis results, with the Lean names that state them:
 | §4.9 PL-SS, real-time serialization graph | MoreLevels.lean | **PL-SS ⇔ a serial order that respects real time**; stale read: PL-3 but not PL-SS |
 | §5.1–5.2 **CLOCC, Weak-CLOCC** | Protocols.lean | **proved**: mixing-correct, so PL-3 / PL-2; the timestamp-order invariant needs reads-before-writes (counterexample otherwise) |
 | §5.3 **multistamps**, read-dependency check, truncation | Protocols.lean | **proved**: multistamps cover dependencies; a read-only transaction passing the check gets PL-2+; truncation is safe |
+| §5.3.5, §5.4: EPL-2+ at each fetch; PL-3U, EPL-3U and EPL-3 multistamps | Mechanisms.lean | **proved**: one check, with stamps merged along dependencies / update conflicts / all conflicts, gives EPL-2+ / EPL-3U and PL-3U / EPL-3 |
+| App. B.1: the EPL-2L scheme, PL-2L, read-only commits at the client | Mechanisms.lean | **proved**: the scheme makes transactions lock-monotonic, hence EPL-2L running and PL-2L committed (with read-before-write) |
+| App. B.2: local, global and no causality (PREVREQ, ALLSTAMP, SSTAMP) | Mechanisms.lean | **proved** for each mechanism; causality is not implied even by PL-3 |
+| App. B.3: serializable read-only commits with `maxread` and watermarks; EPL-3 variant | Mechanisms.lean | **proved** (with check 1 read as "at most `maxread`"; see [the note](#a-note-on-appendix-b3)) |
+| §5.1–5.3 as a system: clients, caches, servers, invalidation channels | ThorModel.lean | **proved**: every reachable history is mixing-correct (PL-3 if all validated); read-only commits at clients get PL-2+; a reachable trace uses both kinds of commit |
 
 Beyond the thesis:
 
@@ -130,9 +141,23 @@ G-monotonic, the history is PL-2, and `T2` is lock-monotonic (it reads nothing a
 read). So PL-2L is strictly stronger than "PL-2 + lock-monotonicity".
 
 **Repair.** The thesis's direction holds with G1c excluded (`Unfold.PL2L.lockMonotonic`). The
-equivalence holds for the graph in which other transactions reach `Ti` only at its reads
+equivalence holds when `Ti` reads every object before writing it, as Thor's clients do
+(`gmonotonic_iff_not_lockMonotonic_of_rbw`; the counterexample's `T2` writes `x` blind), and for
+the graph in which other transactions reach `Ti` only at its reads
 (`gmonotonicR_iff_not_lockMonotonic`). That is the graph the thesis itself uses for running
-transactions (the UTG of Appendix A).
+transactions (the UTG of Appendix A), where the equivalence holds too
+(`emonotonic_iff_not_lockMonotonic`).
+
+### Checking the findings against the text
+
+Each finding was checked once more against the thesis's own wording; this is a self-audit, not
+an independent review. Theorem 2+ is stated as a plain equivalence (no G-single iff
+no-depend-misses), and its proof draws the anti-dependency from the reader to the next
+installer without considering that they may be the same transaction. Theorem 2 is stated for
+any history of committed transactions, and §4.3 never ties the version order to commit order
+(Snapshot Read constrains reads only). §4.2 calls disallowing G-monotonic identical to
+lock-monotonicity. The Lean statements say the same things, so the counterexamples refute the
+results as written; the repairs are the weakest assumptions we found that make them true.
 
 ### A note on CLOCC's invariant
 
@@ -144,6 +169,17 @@ invariant. Every MSG edge goes forward in *validation* order, with or without bl
 (`CLOCCRun.msg_forward`), so CLOCC histories are mixing-correct and PL-3 regardless. The
 invariant matters only for the stronger claim that the timestamp order is the serial order
 (`CLOCCRun.ts_forward`).
+
+### A note on Appendix B.3
+
+The client commits a read-only `Tr` locally if it has the invalidations of the transactions
+with timestamps *less than* `Tr.maxread` and `Tr.maxread` is below the watermarks. Taken alone,
+these conditions miss the transaction whose timestamp *is* `Tr.maxread`: if it wrote at two
+servers and `Tr` saw one write but not the other, `Tr` commits after a fractured read, a G-single
+cycle (`watermark_lt_counterexample`). Thor may rule this out through the order in which a server
+sends watermarks and invalidations on a channel, which the appendix does not describe; we did
+not count it as a finding. With "at most `Tr.maxread`" no such argument is needed, and the
+scheme is serializable with `Tr` placed just after `Tr.maxread` (`WatermarkRead.PL3`).
 
 ## The model and its simplifications
 
@@ -170,11 +206,16 @@ What this leaves out, and what that changes:
 * **The Flexibility Theorem** and **locking for mixed histories** assume single-version storage
   (`SingleVersion`): the version order is the order of final writes, and reads return the latest
   surviving value. The thesis uses these facts in prose.
-* **The protocols** are modelled by the rules they enforce: one validation order (Thor validates
-  per server and uses two-phase commit; the per-object checks are the same), unique timestamps,
-  and, for multistamps, the invalidation semantics as an assumption (`coherent`: once a client
-  has processed an invalidation, the transaction cannot keep a version it makes stale). Message
-  passing and clocks are abstracted away.
+* **The protocols** are modelled twice. Protocols.lean and Mechanisms.lean state the rules each
+  mechanism enforces: one validation order (Thor validates per server and uses two-phase commit;
+  the per-object checks are the same), unique timestamps, and, for multistamps, the invalidation
+  semantics as an assumption (`coherent`: once a client has processed an invalidation, the
+  transaction cannot keep a version it makes stale). ThorModel.lean derives those rules for CLOCC
+  and multistamps from a state machine of clients, caches, servers and FIFO invalidation
+  channels. Its simplifications all allow more behaviours, so the proofs cover the real ones:
+  atomic fetches and two-phase commit, an invalidation (possibly empty) from every server to every
+  other client at each commit, any multistamp above the merge rule's bound, and invalidation
+  stamps from one counter, so each channel's FIFO order is its stamp order.
 * **Values** are versions: two reads see the same value when they see the same version. This
   matters for basic consistency and for the thesis's warning (H_mixing) that a mixing-correct
   history can still show a PL-3 transaction a broken invariant.
@@ -183,16 +224,10 @@ What this leaves out, and what that changes:
 
 * **Chapters 6–7 (the simulation study).** These are performance measurements, not claims that
   can be proved.
-* **G1-predA and PL-2′.** They depend on the order of the item writes a predicate write generates,
-  which the predicate model does not keep. G1-predB and PL-2″ are formalized.
-* **SQL statement atomicity** (§3.3.2: MSSG, G-SQL-atomic), which needs statements as
-  sub-transactions.
-* **EPL-2L and EPL-MSR** (E-monotonic and E-MSR on the UTG/SUTG). Their committed counterparts
-  are formalized, and the UTG is the read-entry graph of `gmonotonicR_iff_not_lockMonotonic`.
-* **P3 in the Flexibility Theorem** (predicate locking for PL-3 with predicates).
-* **Appendix B's mechanisms** (EPL-2L validation, causality levels, local commit of read-only
-  transactions) and the PL-3U variant of multistamps (§5.3.5). The thesis gives these informal
-  arguments only.
+* **Values and application invariants.** Versions stand for values, so the thesis's warnings
+  about invariants (H_mixing) are outside the model.
+* **Clocks, message loss and failures** in the protocols. The message-level model has reliable
+  FIFO channels and no crashes, as the thesis's correctness arguments assume.
 
 ## Reading the Lean
 
@@ -215,7 +250,10 @@ What this leaves out, and what that changes:
 | `Executing.lean` | levels for running transactions |
 | `Monotonic.lean` | unfolded graphs, PL-2L (finding 3), PL-MSR |
 | `Predicates.lean` | predicates, phantoms, PL-2.99, PL-2″ |
+| `PredicatesMore.lean` | G1-predA and PL-2′, predicate locking (P3), SQL statement atomicity |
 | `Protocols.lean` | CLOCC, Weak-CLOCC, multistamps |
+| `Mechanisms.lean` | §5.3.5, §5.4 and Appendix B: EPL levels, PL-3U, causality, EPL-2L, watermarks |
+| `ThorModel.lean` | a message-level model of CLOCC and multistamps, and its invariant |
 
 Most phenomena are stated twice: as in the thesis ("a cycle with exactly one anti-dependency
 edge", over walks whose edges carry labels) and relationally ("an `rw` edge `a → b` and a path of

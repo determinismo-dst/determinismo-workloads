@@ -46,7 +46,10 @@ equivalence) and **PL-2L** once committed with Weak-CLOCC and read-before-write
 Each fetch reply carries the page's `modts`; `Tr.maxread` is the largest. `Tr` commits at its
 client if (1) the client has the invalidations of the transactions with timestamps up to
 `Tr.maxread` at the servers it used, and (2) `Tr.maxread` is below those servers' watermarks
-(every transaction below a watermark has been decided). `WatermarkRead.PL3` proves the result
+(every transaction below a watermark has been decided). The thesis says "less than `Tr.maxread`"
+in (1); with that wording the conditions as modelled admit a fractured read across two servers
+(`watermark_lt_counterexample`), unless the order of watermarks and invalidations on each
+channel, which the model does not keep, excludes it. The model uses "at most". `WatermarkRead.PL3` proves the result
 is serializable, with `Tr` serialized just after `Tr.maxread` in timestamp order
 (`WatermarkRead.conf_forward`), given that update transactions' edges go forward in timestamp
 order (`CLOCCRun.ts_forward`). The variant that keeps a running transaction's `maxread` below
@@ -429,6 +432,69 @@ theorem WatermarkRead.EPL3 (M : WatermarkRead srv H ts r) (hi : ¬ H.Committed r
     have h₁ := M.no_older hr hn.1
     have h₂ := (M.reads_ok y j _ hy.2 hjr).2.2
     omega
+
+/-! ### Check 1 with "less than" -/
+
+variable (srv) (H) (ts) (r) in
+/-- The thesis words check 1 as "the invalidations of all transactions … with a timestamp less
+than `Tr.maxread`". This is `WatermarkRead` with that strict comparison. -/
+structure WatermarkReadLt where
+  maxread : Nat
+  watermark : S → Nat
+  decided : T → Prop
+  recv : T → S → Prop
+  reads_ok : ∀ x w k, H.rd r x w k → w ≠ r → H.Installs w x ∧ k = H.final w x ∧ ts w ≤ maxread
+  wm_ok : ∀ A x, H.Installs A x → ts A < watermark (srv x) → decided A
+  check2 : ∀ x w k, H.rd r x w k → maxread < watermark (srv x)
+  check1 : ∀ A x w k, H.rd r x w k → decided A → H.Installs A x → ts A < maxread → recv A (srv x)
+  coherent : ∀ x w A, H.ReadsInst r x w → H.VO x w A → recv A (srv x) → False
+
+/-- A fractured read across two servers: `T1` (timestamp 1) writes `y` at server 0 and `z` at
+server 1. `Tr = T2` fetched `y0` before `T1` committed and `z1` after, so `maxread = 1`. `T1`'s
+invalidation from server 0 has not arrived, and check 1 does not ask for it, since `T1`'s
+timestamp is not less than `maxread`. -/
+abbrev Hfrac : History Nat Nat :=
+  simple [0, 1, 2] [(0, 0), (0, 1), (1, 0), (1, 1)] [(2, 0, 0), (2, 1, 1)] id
+    (by intro a _ b _ h; exact h)
+
+/-- The client's state when `T2` commits: watermarks at 2, `T0` and `T1` decided, only `T0`'s
+invalidations received. -/
+def Mfrac : WatermarkReadLt (id : Nat → Nat) Hfrac id 2 where
+  maxread := 1
+  watermark _ := 2
+  decided A := A ≤ 1
+  recv A _ := A = 0
+  reads_ok := by
+    intro x w k ⟨hr, hw, hk⟩ _
+    simp at hr
+    refine ⟨simple_installs.mpr ⟨by simp; omega, hw⟩, ?_, by show w ≤ 1; omega⟩
+    rw [simple_final_of_writes hw]; exact hk
+  wm_ok A x hA hlt := by show A ≤ 1; exact Nat.le_of_lt_succ hlt
+  check2 _ _ _ _ := by decide
+  check1 A _ _ _ _ _ _ hlt := by show A = 0; exact Nat.lt_one_iff.mp hlt
+  coherent _ w A _ hvo hrecv := by
+    have : id w < id A := (simple_vo.mp hvo).2.2
+    change A = 0 at hrecv
+    subst hrecv
+    exact Nat.not_lt_zero _ this
+
+/-- **With "less than", the conditions as modelled here allow a G-single cycle**: `T2 →rw T1`
+(it read `y0`) and `T1 →wr T2` (it read `z1`), although every condition holds and the update
+transactions' edges go forward in timestamp order. With "at most" (`WatermarkRead`) the history
+is serializable (`WatermarkRead.PL3`). Whether Thor itself allows this case depends on how each
+server orders watermark announcements and invalidations on its channel to a client: if a
+watermark above `T1`'s timestamp can only arrive after `T1`'s invalidations, check 2 already
+covers `T1`. The model does not record that ordering, so it states check 1 with "at most". -/
+theorem watermark_lt_counterexample :
+    Hfrac.GSingle ∧ (∀ a b, Hfrac.Conf a b → a ≠ 2 → b ≠ 2 → a < b) ∧
+      Nonempty (WatermarkReadLt (id : Nat → Nat) Hfrac id 2) :=
+  ⟨⟨2, 1, by decide, Star.single (by decide)⟩,
+   fun a b h ha hb => by
+     have hc := h.committed
+     have hitem : ∀ a ∈ [0, 1, 2], ∀ b ∈ [0, 1, 2], a ≠ 2 → b ≠ 2 → Hfrac.Conf a b → a < b := by
+       decide
+     exact hitem a hc.1 b hc.2 ha hb h,
+   ⟨Mfrac⟩⟩
 
 end B3
 

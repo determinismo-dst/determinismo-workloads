@@ -31,7 +31,18 @@ survives.
   *write* events, so a G-monotonic cycle can enter `Tᵢ` where it overwrote another
   transaction's version, which lock-monotonicity (a property of reads) does not see
   (`lockMonotonic_counterexample`). The equivalence holds for the graph entered only at reads
-  (`gmonotonicR_iff_not_lockMonotonic`), the one the thesis uses for running transactions.
+  (`gmonotonicR_iff_not_lockMonotonic`), the one the thesis uses for running transactions, and
+  for the full graph when every transaction reads an object before writing it, as clients do in
+  Thor (`gmonotonic_iff_not_lockMonotonic_of_rbw`).
+
+Each finding was checked once more against the thesis's own wording (a self-audit, not an
+independent review): Theorem 2+ is stated as a plain equivalence between no G-single and
+no-depend-misses, and its proof takes the anti-dependency from the reader to the next
+installer without considering that they may be the same transaction; Theorem 2 is stated for
+any history of committed transactions, and §4.3 never ties the version order to commit order
+(Snapshot Read constrains only reads); §4.2 calls disallowing G-monotonic identical to
+lock-monotonicity. The Lean statements say the same things, so the counterexamples refute the
+results as written.
 
 A related point, not an error: CLOCC's correctness is argued from "an MSG edge `Tᵢ → Tⱼ`
 implies `Tᵢ.ts < Tⱼ.ts`", which needs every transaction to read what it writes (true in Thor).
@@ -65,9 +76,17 @@ here, under the assumptions the thesis uses implicitly.
   Sufficiency proved (`basicConsistent_of_noGSingle`); necessity is, as in the thesis, by
   example.
 * **Chapter 5's protocols** (CLOCC, multistamps, truncation): informal correctness arguments.
-  Proved at the level of the rules each protocol enforces (Protocols.lean). A message-level
-  model and refinement proof (as VerIso does for other protocols in Isabelle/HOL) would be the
-  next step.
+  Proved at the level of the rules each protocol enforces (Protocols.lean), and again for a
+  message-level model with clients, caches, servers and FIFO invalidation channels
+  (ThorModel.lean): every reachable history is mixing-correct (PL-3 when every transaction is
+  validated), and read-only transactions committed at their clients get PL-2+.
+* **The extensions of §5.3.5, §5.4 and Appendix B** (EPL-2+ checked at each fetch, PL-3U and
+  EPL-3U multistamps, EPL-3, the EPL-2L scheme, causality, read-only commits under watermarks):
+  argued in a sentence or two each. Proved from the facts each mechanism establishes
+  (Mechanisms.lean).
+* **SQL statement atomicity** (§3.3.2): "for PL-3 transactions no additional constraints are
+  needed". Proved (`statement_atomic_of_PL3`), and H_sqlinsert checked: PL-2″ and
+  mixing-correct at PL-2, yet its INSERT … SELECT is not atomic.
 
 ## 3. The definitions rest on information clients do not have
 
@@ -101,8 +120,11 @@ G1-predA/B) carry most of the definitional weight that distinguishes PL-2.99 fro
 * Elle, the most widely used Adya-based checker, checks every anomaly except the predicate ones.
 
 The formalization gives one precise reading (Predicates.lean), checked against H_phantom and
-H_atomicreads, but G1-predA needs the order of the writes a predicate write generates, which it
-does not model.
+H_atomicreads. G1-predA needs the times of the writes a predicate write generates and of the
+predicate read; with those added (PredicatesMore.lean), H_atomicreads is PL-2′ but not PL-2″, and
+with the read in the middle of the predicate write it is not even PL-2′. Predicate locking (no
+P3) gives PL-3 with predicate edges, under single-version assumptions like those of the item
+case.
 
 *Improvement*: state Definition 3 as "installs a later version `xⱼ` of an object whose selected
 version `x_k` is in `Vset(P)`, with exactly one of `x_k`, `xⱼ` matching `P`", and define ghost
@@ -128,6 +150,12 @@ systems use.
   harder to check.
 * Claims about commercial systems (SQL statement atomicity, Oracle's Read Consistency) are
   asserted rather than shown.
+* Appendix B.3 asks the client for the invalidations of transactions with timestamps *less
+  than* `Tr.maxread`. Taken alone, with the watermark condition, that leaves out the transaction
+  whose timestamp equals `Tr.maxread`, and the conditions then admit a fractured read across two
+  servers (`watermark_lt_counterexample`). Thor may exclude it through the order of watermark
+  announcements and invalidations on each channel, which the appendix does not describe.
+  "At most `Tr.maxread`" needs no such argument (`WatermarkRead.PL3`).
 
 ## Sources
 

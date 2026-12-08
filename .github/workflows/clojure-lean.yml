@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: MIT
-# The Clojure workload (workloads/clojure) on GitHub's hosted Linux runners: the Lean models and
-# their theorems built with the pinned Lean (each theorem's axioms printed and checked), then the
-# translated slices and the reader models compared with real Clojure at the pinned commit (built
-# from source, with its spec dependencies), and the regenerated translations checked against the
-# committed ones. Fails on any build error, any disagreement, or a stale translation.
+# The Clojure workload (workloads/clojure) on GitHub's hosted Linux runners.
+# clojure: the Lean models and their theorems built with the pinned Lean (each theorem's axioms
+# printed and checked), then the translated slices and the reader models compared with real
+# Clojure at the pinned commit (built from source, with its spec dependencies), and the regenerated
+# translations checked against the committed ones. Fails on any build error, any disagreement, or a
+# stale translation.
+# core-async: the core.async replica and its kernel-checked counterexamples, the search against its
+# recorded results, and the counterexamples raced on the real core.async (counts in the summary;
+# a race not hit is reported, not failed).
 name: clojure-lean
 
 on:
@@ -72,3 +76,54 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: The committed translations are the regenerated ones
         run: git diff --exit-code -- .
+
+  core-async:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: workloads/clojure/core.async
+    steps:
+      - uses: actions/checkout@v5
+      - name: Lean (elan; the toolchain in lean/lean-toolchain)
+        run: |
+          curl -fsSL -o /tmp/elan-init.sh https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: The replica and its counterexamples (kernel-checked)
+        run: |
+          cd lean && lake build
+          lake env lean Axioms.lean | tee /tmp/axioms.txt
+          if grep -E "sorryAx|ofReduceBool|ofReduceNat" /tmp/axioms.txt; then exit 1; fi
+      - name: The search, against its recorded results
+        run: |
+          lean/.lake/build/bin/async-search 3 > /tmp/search.txt
+          diff -u results-search.txt /tmp/search.txt
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: m2-core-async-${{ hashFiles('workloads/clojure/core.async/tests/pom.xml') }}
+      - name: Clojure 1.12.3 and core.async 1.9.865
+        run: mvn -q -B -f tests/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt
+      - name: The counterexamples on the real core.async
+        run: |
+          java -cp "$(cat /tmp/cp.txt)" clojure.main tests/alts_race.clj 300 | tee /tmp/race.txt
+          {
+            echo "### core.async 1.9.865: the replica's counterexamples, raced on the JVM"
+            echo
+            echo "Outcomes in capitals are the counterexample (300 trials each; see tests/alts_race.clj)."
+            echo
+            grep -E "extra channels" /tmp/race.txt | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core-async-${{ github.sha }}
+          path: |
+            /tmp/search.txt
+            /tmp/race.txt

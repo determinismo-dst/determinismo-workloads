@@ -1,0 +1,5 @@
+import Async
+#print axioms Async.alts_take_lost
+#print axioms Async.alts_put_done_unreported
+#print axioms Async.alts_take_control
+#print axioms Async.alts_same_channel_both

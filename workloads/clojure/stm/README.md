@@ -25,7 +25,11 @@ definition cites the lines it follows). Its histories are judged by the Lean rep
   - every read of a committed transaction is its snapshot plus its own changes, what
     clojure.org/reference/refs promises: "All reads of Refs will see a consistent snapshot of the
     'Ref world' as of the starting point of the transaction (its 'read point'). The transaction
-    will see any changes it has made";
+    will see any changes it has made" (proved for every run with the fix: `snapshot_reads`);
+  - no other transaction commits to a ref a transaction altered or ensured between its read
+    point and its commit point: "No changes will have been made by any other transactions to any
+    Refs that have been ref-set / altered / ensured by this transaction" (a mutation of `lock`'s
+    newer-commit test makes it fire at two operations);
   - for programs without `commute`, Elle: snapshot isolation ("The Clojure STM uses multiversion
     concurrency control with adaptive history queues for snapshot isolation"), and
     serializability when every read is an `ensure`. A commute's write lands at the commit point
@@ -37,6 +41,17 @@ definition cites the lines it follows). Its histories are judged by the Lean rep
 - [`lean/Stm/Counterexamples.lean`](lean/Stm/Counterexamples.lean): kernel-checked runs
   (`decide +kernel`; axioms `propext`, `Classical.choice`, `Quot.sound`): S1, its fix, and the
   documented write skew, which `ensure` prevents.
+- [`lean/Stm/Snapshot.lean`](lean/Stm/Snapshot.lean): **the snapshot promise, proved for every
+  run**. `snapshot_reads`: with the fix, in every run of every program (any number of threads,
+  refs, transactions and operations, any interleaving, any lock wait given up, any barge, any
+  bound on attempts), no committed transaction read anything but its snapshot plus its own
+  changes. `snapshot_reads_fails`: on 1.12.3's `doCommute` the same statement is false (S1's run
+  is one of its runs). The proof is an invariant every step keeps: a ref's history ring is a
+  prefix of every version it ever had, every version's point is at most the last point, and a
+  thread in a transaction's body holds, for every ref it wrote, its snapshot plus its own
+  appends; a commit adds versions newer than every running transaction's read point, so no
+  snapshot moves. Without the fix, the one step that breaks it is `doCommute`'s, which stores
+  the newest version. Same axioms.
 - [`lean/Judge.lean`](lean/Judge.lean), `stm-judge`: a JVM history judged by the Lean Elle.
 - `tests/`: [`commute_read.clj`](tests/commute_read.clj) (S1 on the JVM),
   [`stm_history.clj`](tests/stm_history.clj) (random transactions, their history),
@@ -63,16 +78,19 @@ between T1's reads:
 | `x` conj 1 | `(commute x conj 2)`, `@x` | `[1 2]` | `[2]` |
 | `a` and `b` inc, kept equal | `@a`, `(commute b inc)`, `@b` | `[0 2 2]` | `[0 1 1]` |
 | `r` and `s` conj 2 | `@s`, `(commute r conj 1)`, `@r` | `s []`, `r [2 1]` | `s []`, `r [1]` |
+| `a` and `b` inc, kept equal | `@a`, `(commute b inc)`, writes `{:a @a :b (dec b)}` into `seen` | commits `{:a 0, :b 1}` | `{:a 0, :b 0}` |
 
 In the second row T1 sees `a = 0` and, before its own `inc`, `b = 1`: no committed state ever had
 `a ≠ b`. In the third, T1 sees T2's write to `r` but not its write to `s`.
 
 **Found** reading `doCommute`, then by the search: it is the only kind of violation up to five
 operations, smallest at three (T2 `alter`, T1 `commute` then read). Kernel-checked as
-`commute_read_not_snapshot` (and `_kept`, with `:min-history 2`).
+`commute_read_not_snapshot` (and `_kept`, with `:min-history 2`); the promise for every run is
+false on 1.12.3 (`snapshot_reads_fails`) and proved with the fix (`snapshot_reads`).
 
 **Fix** ([`tests/fix.patch`](tests/fix.patch)): start the in-transaction value from the read
-point, as a read does: `vals.put(ref, doGet(ref))`. The commit is unchanged: it still runs the
+point, as a read does: `vals.put(ref, doGet(ref))`. With it the promise holds in every run
+(`snapshot_reads`). The commit is unchanged: it still runs the
 functions again on the newest value. With history kept (`:min-history 2`) T1 then reads `[2]` on
 its first attempt (`commute_read_fixed`). With none (the default, `:min-history 0`) the commute
 finds no version old enough, faults and retries as a read does, and the second attempt sees a

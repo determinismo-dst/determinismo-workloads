@@ -366,6 +366,18 @@ def W.stepBody (w : W) (t i k : Nat) : List W :=
               { th with ensures := th.ensures ++ [r], protect := th.protect ++ [r], pc := .body i 1 }]
     | _ => w.doGet t r fun w v => (w.observe t (.read r v)).nextOp t i
 
+/-- A value written at commit point `cp` (322-341): the history grown if a reader faulted on the
+ref (and it is under `maxHistory`) or it is under `minHistory`, else its oldest version reused. -/
+def W.install (cp : Nat) (w : W) (rv : Nat × V) : W :=
+  let r := rv.1
+  let v := rv.2
+  let ref := w.ref r
+  let hc := ref.hist.length - 1
+  let w := { w with ghost := w.ghost.set r ((v, cp) :: w.ghost.getD r []) }
+  if (ref.faults > 0 && hc < ref.maxHistory) || hc < ref.minHistory then
+    w.setRef r { ref with hist := (v, cp) :: ref.hist, faults := 0 }
+  else w.setRef r { ref with hist := (v, cp) :: ref.hist.dropLast }
+
 /-- The steps of thread `t`, one list entry per outcome. -/
 def W.stepT (w : W) (t : Nat) : List W :=
   let th := w.th t
@@ -434,22 +446,15 @@ def W.stepT (w : W) (t : Nat) : List W :=
       [w.setTh t { th with locked := th.locked ++ [r], pc := .setLock rs }]
     else [w.retry t]
   | .write =>
-    -- 318-347: a commit point; each value written, the history grown if a reader faulted
-    -- (and it is under `maxHistory`) or it is under `minHistory`, else its oldest version
-    -- reused; COMMITTED. Then the `finally` (354-366) and the next transaction
+    -- 318-347: a commit point; each value written (`W.install`); COMMITTED. Then the
+    -- `finally` (354-366) and the next transaction
     let cp := w.lastPoint + 1
     -- clojure.org/reference/refs: "No changes will have been made by any other transactions to
     -- any Refs that have been ref-set / altered / ensured by this transaction."
     let pv : List (Nat × Nat × Nat) := th.protect.flatMap fun r =>
       ((w.ghost.getD r []).filter fun (_, p) => th.readPoint < p).map fun (_, p) => (t, r, p)
     let w := { w with lastPoint := cp, protectViolations := w.protectViolations ++ pv }
-    let w := th.vals.foldl (fun w (r, v) =>
-      let ref := w.ref r
-      let hc := ref.hist.length - 1
-      let w := { w with ghost := w.ghost.set r ((v, cp) :: w.ghost.getD r []) }
-      if (ref.faults > 0 && hc < ref.maxHistory) || hc < ref.minHistory then
-        w.setRef r { ref with hist := (v, cp) :: ref.hist, faults := 0 }
-      else w.setRef r { ref with hist := (v, cp) :: ref.hist.dropLast }) w
+    let w := th.vals.foldl (W.install cp) w
     let bad : List (Nat × Nat × V × V) := th.badReads.map fun (r, g, e) => (t, r, g, e)
     let w := { w with snapshotViolations := w.snapshotViolations ++ bad }
     let w := match th.info with

@@ -63,8 +63,9 @@ take lost 19-52 / 11-20; put done but reported not done 4-106 / 206-247; go bloc
   value, without the snapshot; documented and different, a commute's in-transaction value need
   not be the value it commits.
   Proposed fix ([stm/tests/fix.patch](stm/tests/fix.patch)): `vals.put(ref, doGet(ref))`; the
-  commit still applies the functions to the newest value. Verified: in the replica, nothing up
-  to five operations (`commute_read_fixed`, `commute_read_fixed_retry`); on the release with the
+  commit still applies the functions to the newest value. Verified: in the replica, proved for
+  every run of every program (`snapshot_reads`; on 1.12.3 the same statement is false,
+  `snapshot_reads_fails`), and nothing up to five operations in the search; on the release with the
   patched class first on the classpath, every case of `stm/tests/commute_read.clj` sees its
   snapshot. The cost: with no history kept (`:min-history 0`, the default) such a commute faults
   and retries, as a read does.

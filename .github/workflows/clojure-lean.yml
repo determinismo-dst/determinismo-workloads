@@ -178,7 +178,7 @@ jobs:
         run: |
           cd lean && lake build
           lake env lean Axioms.lean | tee /tmp/axioms.txt
-          test "$(grep -c 'depends on axioms' /tmp/axioms.txt)" -eq 6
+          test "$(grep -c 'depends on axioms' /tmp/axioms.txt)" -eq 8
           if grep -E "sorryAx|ofReduceBool|ofReduceNat" /tmp/axioms.txt; then exit 1; fi
       - name: The search, against results-search.txt
         run: |

@@ -15,4 +15,5 @@ import Adya.BasicConsistency
 import Adya.Executing
 import Adya.Monotonic
 import Adya.Predicates
+import Adya.PredicatesMore
 import Adya.Protocols

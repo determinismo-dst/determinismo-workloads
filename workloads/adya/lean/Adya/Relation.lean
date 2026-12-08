@@ -114,6 +114,13 @@ theorem star_le_of_rank (f : α → Nat) (hf : ∀ x y, r x y → f x < f y) {a 
   | refl => exact Nat.le_refl _
   | tail _ h ih => exact Nat.le_of_lt (Nat.lt_of_le_of_lt ih (hf _ _ h))
 
+/-- A map that sends edges to edges sends paths to paths. -/
+theorem map {β : Type _} {q : β → β → Prop} (f : α → β) (hf : ∀ x y, r x y → q (f x) (f y))
+    {a b : α} (h : TransGen r a b) : TransGen q (f a) (f b) := by
+  induction h with
+  | single h => exact .single (hf _ _ h)
+  | tail _ h ih => exact .tail ih (hf _ _ h)
+
 end TG
 
 /-! ## Labelled walks -/

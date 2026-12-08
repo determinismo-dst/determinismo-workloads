@@ -65,6 +65,9 @@ variable {T O : Type} (H : History T O)
 /-- `t` committed. -/
 def Committed (t : T) : Prop := t ∈ H.txns
 
+instance [DecidableEq T] (t : T) : Decidable (H.Committed t) :=
+  inferInstanceAs (Decidable (t ∈ H.txns))
+
 /-- `t` installs a version of `x`: it committed and wrote `x`. -/
 def Installs (t : T) (x : O) : Prop := H.Committed t ∧ 0 < H.nw t x
 

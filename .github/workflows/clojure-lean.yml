@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: MIT
+# The Clojure workload (workloads/clojure) on GitHub's hosted Linux runners: the Lean models and
+# their theorems built with the pinned Lean (each theorem's axioms printed and checked), then the
+# translated slices and the reader models compared with real Clojure at the pinned commit (built
+# from source, with its spec dependencies), and the regenerated translations checked against the
+# committed ones. Fails on any build error, any disagreement, or a stale translation.
+name: clojure-lean
+
+on:
+  push:
+    branches: [main, clojure]
+    paths:
+      - workloads/clojure/**
+      - .github/workflows/clojure-lean.yml
+  pull_request:
+    paths:
+      - workloads/clojure/**
+      - .github/workflows/clojure-lean.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clojure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CLOJURE_REV: fa861c4ea728b99cdd8daee82de3ae7bb8dfea77
+    defaults:
+      run:
+        working-directory: workloads/clojure/clj2lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lean (elan; the toolchain in lean/lean-toolchain)
+        run: |
+          curl -fsSL -o /tmp/elan-init.sh https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Models, slices and theorems
+        run: cd lean && lake build
+      - name: Axioms
+        run: |
+          cd lean
+          for f in Clj/Proofs.lean Clj/RuntimeProofs.lean; do lake env lean "$f"; done > /tmp/axioms.txt
+          grep -c "depends on axioms" /tmp/axioms.txt
+          if grep -E "sorryAx|ofReduceBool|ofReduceNat" /tmp/axioms.txt; then exit 1; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: m2-clojure-${{ env.CLOJURE_REV }}
+      - name: Clojure at the pinned commit
+        run: |
+          git clone -q https://github.com/clojure/clojure /tmp/clojure
+          git -C /tmp/clojure checkout -q "$CLOJURE_REV"
+          (cd /tmp/clojure && mvn -q -B -Dmaven.test.skip=true package \
+            dependency:build-classpath -Dmdep.outputFile=/tmp/clojure-deps.txt)
+          echo "CLOJURE_CP=/tmp/clojure/target/classes:$(cat /tmp/clojure-deps.txt)" >> "$GITHUB_ENV"
+      - name: Translate, build, compare with real Clojure
+        run: |
+          tool/build.sh
+          tests/run.sh 2>&1 | tee /tmp/compare.txt
+          {
+            echo "### Clojure at ${CLOJURE_REV:0:7}: the Lean side compared"
+            echo
+            grep -E "agree|differ|cases|forms" /tmp/compare.txt | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: The committed translations are the regenerated ones
+        run: git diff --exit-code -- .

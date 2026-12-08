@@ -1,0 +1,34 @@
+nil
+true
+false
+42
+-7
+"hello"
+"hello\nworld"
+foo
+foo/bar
+:a
+:foo/bar
+(a b 1 :k "s")
+[1 2 [3]]
+{:a 1}
+#{1}
+'(a b)
+@x
+#_ 1 2
+[]
+()
+{}
+#{}
+\a
+\newline
+\space
+\tab
+\u0041
+1/2
+-3/4
+#"a+"
+#'x
+^:foo [1]
+\,
+#:foo{:a 1}

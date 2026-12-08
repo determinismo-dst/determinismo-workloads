@@ -1,0 +1,32 @@
+name = "clj2lean"
+version = "0.1.0"
+defaultTargets = ["Clj", "total-model", "set-model", "reader-model", "reader-io-model", "reader-state-model"]
+
+[[lean_lib]]
+name = "Clj"
+
+[[lean_lib]]
+name = "GenTotal"
+
+[[lean_lib]]
+name = "GenSet"
+
+[[lean_exe]]
+name = "total-model"
+root = "MainTotal"
+
+[[lean_exe]]
+name = "set-model"
+root = "MainSet"
+
+[[lean_exe]]
+name = "reader-model"
+root = "MainReader"
+
+[[lean_exe]]
+name = "reader-io-model"
+root = "MainReaderIO"
+
+[[lean_exe]]
+name = "reader-state-model"
+root = "MainReaderState"

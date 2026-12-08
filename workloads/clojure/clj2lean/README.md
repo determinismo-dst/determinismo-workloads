@@ -1,0 +1,141 @@
+# clj2lean: a Clojure project's code, translated to Lean
+
+The translator a Clojure project goes through to be searched and proved about in Lean: the real
+Clojure compiler reads, macroexpands and analyzes the code, and `gen.py` lowers the analyzed tree
+to Lean over the hand-written runtime (`lean/Clj/Rt.lean`). Everything the runtime does not model
+is a generation error or an explicit `Clj.external` that stops the run; nothing is guessed. What
+the project calls (the runtime, core.async, ...) is modeled by hand from Clojure's source
+([../PLAN.md](../PLAN.md)); only the project's own code is translated.
+
+Pinned to Clojure master `fa861c4ea728b99cdd8daee82de3ae7bb8dfea77` (2026-12-04,
+`1.13.0-master-SNAPSHOT`).
+
+## The pipeline
+
+```
+examples/total.clj, examples/clojure_set.clj, examples/set_slice.clj
+  │  reader + macroexpander + analyzer + inliner   (real Clojure, pinned)
+  ▼
+tool/Analyze.java        resolved Expr tree -> JSON, with file:line and each call resolved
+  ▼
+gen.py                   one non-recursive Lean def per Clojure fn, a defunctionalized
+  ▼                      dispatcher, closures with captured environments, and coverage
+lean/Clj/Rt.lean         hand-modeled values and kernel
+lean/GenTotal.lean       generated from the kernel example
+lean/GenSet.lean         generated from clojure.set and its consumer
+  ▼
+lean/MainTotal.lean      the cases, run on the model and on real Clojure
+lean/MainSet.lean
+tests/diff.py            compares the two sides, line by line
+```
+
+### The front end is Clojure's compiler
+
+`tool/Analyze.java` lives in package `clojure.lang` because `Compiler.Expr` and its subclasses are
+package-private. It calls `Compiler.analyze(C.EVAL, form)` — the entry `Compiler.eval` uses — and
+lowers the result to JSON. Clojure does the parts a translator would otherwise guess:
+
+- macroexpansion and inlining (`->>`, `let`, `case`, `filter`, `+`);
+- which function each call resolves to, and its arity;
+- where the compiler kept a primitive type (`long`, `boolean`) and where it boxed;
+- direct static calls (`clojure.lang.Numbers.add(long,long)`) versus `Var` calls;
+- protocol cache lowering, source file and line.
+
+For example:
+
+```clojure
+(let [x 1] (+ x 2))
+```
+
+is analyzed as a `LetExpr [long]` whose body is
+`StaticMethodExpr [long] clojure.lang.Numbers.add(long,long)`, not as a call to `+`. That
+resolution is the value of using the real analyzer. `defprotocol` and `defrecord` also work at
+top level: their expansions (including a record's generated methods) are in the tree; a protocol
+call's cache lookup is visible as `set!` on `.__methodImplCache`.
+
+The tool is version-specific, like `cpp2lean`'s Clang front end: a Clojure change to
+`Compiler.java` changes it.
+
+## What the slices translate
+
+| Construct | Lean |
+|---|---|
+| `defn`/`fn`, fixed arities (one wrapper per arity) | `fn_<id> : (Value → List Value → Run Value) → List Value → List Value → Run Value`; the wrapper matches `args.length`, unsupported arities are external |
+| `fn` with captured locals | `Value.closure <id> [captured values]`; the generated fn reads its `env` |
+| `if` | `if Clj.truthy t then ... else ...` |
+| `do`, `let*` | nested Lean `do` / `let` |
+| `Numbers.add/minus/multiply/inc/dec/lt/gt/lte/gte`, `Util.equiv`, `RT.count`, `RT/nth`, `RT/get` | checked kernel functions |
+| `+ - * inc dec < > <= >= = count first second rest next conj nth seq cons reduce map filter every? contains? disj set get assoc dissoc keys vals merge select-keys apply reduce-kv` | kernel calls; the higher-order ones receive the dispatcher; maps, sets and keywords are callable as functions |
+| vector/list/set/map literals, keywords, strings, longs, doubles, booleans, nil | `Clj.Value` |
+| `loop`/`recur` | a `let rec` over fuel, closed over the enclosing env; method-level `recur` (as in `intersection`) gets the same treatment |
+| transients (`transient`, `assoc!`, `persistent!`) | the same value: single-threaded, the observable map is what a transient builds |
+
+`applyCore`/`call` are the only recursion: every generated body takes the dispatcher and fuel,
+as in `cpp2lean`, so a definition can later be unfolded in a proof.
+
+The kernel example, `examples/total.clj` (`tests/cases.edn`, 9 cases): `reduce` with `+` as a
+value, an anonymous `map` lambda, `filter` with a predicate, `if`, `let`, vectors,
+`first`/`second`; all 9 agree with real Clojure.
+
+The first real consumer, `examples/set_slice.clj` over `examples/clojure_set.clj` (Clojure's own
+`src/clj/clojure/set.clj` at the pinned commit, EPL 1.0, kept verbatim; `tests/cases_set.edn`,
+28 cases): `union` at 0, 1 and 2 arities, `intersection` at 1 and 2, `difference` at 1 and 2,
+`select`, `rename-keys`, `index`, `map-invert`, `join` at 2 and 3 arities, `subset?`,
+`superset?`. It exercises sets and maps, captured closures (`difference`'s predicate captures
+`s2`; `subset?`'s captures `set2`; `join`'s inner lambdas capture `idx`, `ks` and `x`), method
+`recur` (`intersection` swaps its arguments), map-as-function (`idx` is a map called with a key),
+`apply` (`rename-keys`), and transients (`map-invert`). All 28 agree with real Clojure, and the
+selected defs have no external calls in `coverage-set.json`.
+
+`gen.py --defs ...` selects the top-level defs to translate; the rest of `clojure.set` is left out
+rather than translated with a guessed runtime.
+
+## What is not translated yet
+
+The back end refuses these with a line-numbered error; they are not silently approximated:
+
+- rest parameters: a variadic method is skipped and its arities report `unsupported arity`
+  (this is why `clojure.set/union` with 3+ sets and `difference` with 3+ are external);
+- recursion between generated fns: a direct call cycle is rejected; `loop`/`recur` is the
+  translated form of iteration;
+- metadata (`with-meta`/`meta`), so `clojure.set/project` and `rename` are not selected;
+- `try`/`catch`/`finally`, `throw`, `case`, `deftype`/`reify`/records as code;
+- vars/namespaces as mutable state, dynamic binding, `set!`, `def` redefinition;
+- protocols and multimethods as dispatch, atoms/refs/agents;
+- interop, `eval`, reflection, I/O, time, randomness, concurrency;
+- ratios, BigInt, BigDecimal, chars, UTF-16 string operations, regex.
+
+`map` and `filter` are eager in the runtime. Values agree when the result is fully realized;
+realization order, chunking and side effects are not modeled yet. The differential harness
+compares values only; error class/text alignment is next.
+
+## The reader
+
+`lean/Clj/Reader.lean` is a model of `clojure.lang.LispReader` at the form level, compared with it
+on `tests/reader_corpus.txt` (`tests/reader_diff.py`); `lean/Clj/ReaderIO.lean` models a failing
+read (the stream is not advanced, `tests/reader_io_diff.py`); `tests/reader_state_diff.py` checks
+the reader's state across reads.
+
+## Running it
+
+See [../README.md](../README.md): `tests/run.sh` analyzes both slices, regenerates
+`lean/GenTotal.lean`, `lean/GenSet.lean` and their `Main` files, builds the Lean side, and
+compares the slices and the reader models with real Clojure. CI also checks that the regenerated
+files are the committed ones.
+
+To translate another file:
+
+```sh
+tool/run.sh path/to/file.clj /tmp/file.json
+python3 gen.py --ir /tmp/file.json --out lean --cases tests/cases.edn --name MySlice
+```
+
+`gen.py` writes `lean/coverage-<name>.json`: every top-level def, its file and line, its generated
+id, and every call it left external.
+
+## The trust boundary
+
+Clojure's reader, macroexpander and analyzer are the front end and are not modeled, as Clang's
+parser and Sema are for clang-repl: a bug in macroexpansion is on both sides of a comparison. The
+runtime `lean/Clj/Rt.lean` is trusted, checked by the comparisons with real Clojure; its review
+against the source, and the models of the rest of what projects call, are the plan's next steps.

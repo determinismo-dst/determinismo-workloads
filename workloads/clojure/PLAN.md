@@ -30,7 +30,14 @@ be searched for counterexamples and proved.
    channel's lock, a compare-and-set, a volatile write) under a scheduler the searches enumerate
    and the proofs quantify over. Interleavings are sequentially consistent at first, stated as an
    assumption; the Java memory model comes in where a result depends on it.
-7. **A finding is one root cause.** Reproduced on a released version, with a control that does
+7. **Promised consistency models are checked with Elle.** Where Clojure promises one (refs and
+   the STM: snapshot isolation, serializable reads with `ensure`; an atom: linearizable), the
+   histories of the replica's interleavings and of JVM runs are judged by the Lean replica of
+   Elle in `workloads/elle/lean` (list-append and rw-register, Adya's anomalies), refs holding
+   vectors written with `alter conj`. A channel promises no transactional model: each operation
+   is atomic, so JVM histories of channel operations are checked for linearizability against
+   the channel replica.
+8. **A finding is one root cause.** Reproduced on a released version, with a control that does
    not fail, and the tracker searched. Variants of one cause are one finding.
 
 ## Order

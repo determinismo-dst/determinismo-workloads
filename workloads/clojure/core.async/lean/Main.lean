@@ -9,7 +9,10 @@ every interleaving the replica allows; each channel unbuffered or with a buffer 
 dropping, sliding), open or already closed. For each kind of violation, the shortest program and
 schedule are printed: over all programs; with each `alts!!`'s ports on different channels (an
 `alts!!` that both puts to and takes from one channel is a known report, ask.clojure.org 338);
-and the same with `put!` fixed (`St.fix`).
+and the same with `put!` fixed (`St.fix`). Then channels with transducers and promise channels
+(channel 0), the second channel unbuffered or with a fixed buffer of one, with `put!` fixed and
+the completion called once (`St.fixComplete`): calling it on every take from a drained closed
+channel is known (ASYNC-183, `Counterexamples.lean`) and would hide the rest.
 -/
 
 open Async
@@ -35,6 +38,23 @@ def chanConfigs : List Chan := Id.run do
     for k in [BufKind.fixed, .dropping, .sliding] do
       cs := cs ++ [{ buf := some { kind := k, n := 1, items := [] }, takes := [], puts := [], closed }]
   return cs
+
+/-- Channel 0 of the transducer search: a buffer of one (fixed, dropping, sliding) or a promise
+buffer, with each transducer (the promise buffer also without), open or closed. -/
+def xfConfigs : List Chan := Id.run do
+  let mut cs := []
+  for closed in [false, true] do
+    for k in [BufKind.fixed, .dropping, .sliding, .promise] do
+      let xfs : List (Option Xf) :=
+        (if k == .promise then [none] else []) ++ [Xf.inc, .odd, .take 1, .take 2, .dup, .sum].map some
+      for xf in xfs do
+        cs := cs ++ [{ buf := some { kind := k, n := 1, items := [] }, takes := [], puts := [], closed,
+                       xf, xst := (xf.map Xf.init).getD 0 }]
+  return cs
+
+def plainConfigs : List Chan :=
+  [{ buf := none, takes := [], puts := [], closed := false },
+   { buf := some { kind := .fixed, n := 1, items := [] }, takes := [], puts := [], closed := false }]
 
 def ports (nc : Nat) : List Port :=
   (List.range nc).flatMap fun c => [Port.take c, .put c 0]
@@ -80,7 +100,54 @@ def seqs (alpha : List Op) : Nat → List (List Op)
   | 0 => [[]]
   | n + 1 => alpha.flatMap fun o => (seqs alpha n).map (o :: ·)
 
-def search (distinct : Bool) (maxSize : Nat) (fix : Bool := false) : IO Unit := do
+/-- One run: every interleaving of `prog` over `chans`; the kind of the first violation found and
+its report. -/
+def runOne (prog : List (List Op)) (chans : List Chan) (fix fixComplete : Bool) :
+    IO (Option (String × String)) := do
+  let w : W := { s := { chans, flags := [], calls := [], evs := [], fix, fixComplete }, ths := prog.map ({ prog := · }) }
+  let seen ← IO.mkRef ({} : Std.HashSet W)
+  let some (wf, sched, vs) ← explore w [] seen | return none
+  -- the kind: the properties broken, and what the unseen callbacks carried
+  let tags := [("unseen", !wf.unseenCalls.isEmpty), ("alts", !wf.altsMismatch.isEmpty),
+    ("fifo", !wf.fifoViolations.isEmpty), ("accept", !wf.unacceptedPuts.isEmpty),
+    ("complete2", !wf.completeTwice.isEmpty), ("bypass", !wf.bypass.isEmpty),
+    ("promise", !wf.promiseViolations.isEmpty), ("stranded", !wf.stranded.isEmpty)]
+  let payloads := wf.unseenCalls.map fun (_, p) => match p with
+    | .val (some _) => "value" | .val none => "nil" | .ok b => s!"{b}"
+  let kinds := ["value", "nil", "true", "false"].filter payloads.contains
+  let key := String.intercalate "," ((tags.filter (·.2)).map (·.1) ++ kinds)
+  let mut out := ""
+  for v in vs do out := out ++ s!"   {v}\n"
+  out := out ++ s!"   channels: {repr chans}\n"
+  for (t, th) in (List.range prog.length).zip prog do
+    out := out ++ s!"   thread {t}: {repr th}\n"
+  out := out ++ s!"   schedule (thread per step): {sched}\n"
+  out := out ++ s!"   results: {repr (wf.ths.map (·.results))}\n"
+  return some (key, out)
+
+/-- Run `jobs` on `n` threads, thread `k` taking jobs `k`, `k + n`, ...; for each kind, the first
+job (in order) that has it. The result is the same as one thread's. -/
+def runAll (jobs : Array (List (List Op) × List Chan)) (fix fixComplete : Bool) (n : Nat) :
+    IO (List (Nat × String × String)) := do
+  let mut tasks := #[]
+  for k in List.range n do
+    tasks := tasks.push (← IO.asTask (prio := .dedicated) do
+      let mut firsts : List (Nat × String × String) := []
+      for j in List.range ((jobs.size + n - 1 - k) / n) do
+        let i := k + j * n
+        let (prog, chans) := jobs[i]!
+        if let some (key, text) ← runOne prog chans fix fixComplete then
+          if !(firsts.any (·.2.1 == key)) then firsts := firsts ++ [(i, key, text)]
+      return firsts)
+  let mut all := []
+  for t in tasks do
+    match ← IO.wait t with
+    | .ok r => all := all ++ r
+    | .error e => throw e
+  return all.mergeSort (fun a b => a.1 ≤ b.1)
+
+def search (distinct : Bool) (maxSize : Nat) (fix : Bool := false) (xf : Bool := false) (n : Nat := 1) : IO Unit := do
+  let fixComplete := xf
   let mut found : List String := []
   for size in List.range (maxSize + 1) do
     if size = 0 then continue
@@ -91,38 +158,28 @@ def search (distinct : Bool) (maxSize : Nat) (fix : Bool := false) : IO Unit := 
           | [a] => (seqs alpha a).map ([·])
           | [a, b] => (seqs alpha a).flatMap fun x => (seqs alpha b).map ([x, ·])
           | _ => []
-        let configs : List (List Chan) := match nc with
-          | 1 => chanConfigs.map ([·])
-          | _ => chanConfigs.flatMap fun c0 => chanConfigs.map ([c0, ·])
-        for prog in progs do
-          let prog := number prog
-          for chans in configs do
-            let w : W := { s := { chans, flags := [], calls := [], evs := [], fix }, ths := prog.map ({ prog := · }) }
-            let seen ← IO.mkRef ({} : Std.HashSet W)
-            if let some (wf, sched, vs) ← explore w [] seen then
-              -- one report per kind: the properties broken, and what the unseen callbacks carried
-              let tags := [("unseen", !wf.unseenCalls.isEmpty), ("alts", !wf.altsMismatch.isEmpty),
-                ("fifo", !wf.fifoViolations.isEmpty), ("accept", !wf.unacceptedPuts.isEmpty)]
-              let payloads := wf.unseenCalls.map fun (_, p) => match p with
-                | .val (some _) => "value" | .val none => "nil" | .ok b => s!"{b}"
-              let kinds := ["value", "nil", "true", "false"].filter payloads.contains
-              let key := String.intercalate "," ((tags.filter (·.2)).map (·.1) ++ kinds)
-              if !found.contains key then
-                found := found ++ [key]
-                IO.println s!"-- {key}: {size} operation(s)"
-                for v in vs do IO.println s!"   {v}"
-                IO.println s!"   channels: {repr chans}"
-                for (t, th) in (List.range prog.length).zip prog do
-                  IO.println s!"   thread {t}: {repr th}"
-                IO.println s!"   schedule (thread per step): {sched}"
-                IO.println s!"   results: {repr (wf.ths.map (·.results))}"
+        let configs : List (List Chan) := match xf, nc with
+          | false, 1 => chanConfigs.map ([·])
+          | false, _ => chanConfigs.flatMap fun c0 => chanConfigs.map ([c0, ·])
+          | true, 1 => xfConfigs.map ([·])
+          | true, _ => xfConfigs.flatMap fun c0 => plainConfigs.map ([c0, ·])
+        let jobs := (progs.flatMap fun prog => configs.map (number prog, ·)).toArray
+        for (_, key, text) in ← runAll jobs fix fixComplete n do
+          if !found.contains key then
+            found := found ++ [key]
+            IO.println s!"-- {key}: {size} operation(s)"
+            IO.print text
   IO.println s!"== {found.length} kind(s) of violation up to {maxSize} operations"
 
+/-- `async-search [size] [threads]` -/
 def main (args : List String) : IO Unit := do
   let maxSize := (args.headD "3").toNat!
+  let n := ((args.drop 1).headD "4").toNat!
   IO.println "== all programs"
-  search false maxSize
+  search false maxSize (n := n)
   IO.println "== alts!! ports on different channels"
-  search true maxSize
+  search true maxSize (n := n)
   IO.println "== alts!! ports on different channels, put! with the fix (Async/Chan.lean, St.put)"
-  search true maxSize (fix := true)
+  search true maxSize (fix := true) (n := n)
+  IO.println "== transducers and promise channels (channel 0), put! with the fix, completion called once (ASYNC-183)"
+  search true maxSize (fix := true) (xf := true) (n := n)

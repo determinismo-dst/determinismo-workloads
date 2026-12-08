@@ -76,4 +76,40 @@ theorem alts_same_channel_both :
     w.unseenCalls = [({ thread := 0, op := 0, port := some 0 }, .val (some 1))] := by
   decide +kernel
 
+/-- A channel with a fixed buffer of `n` and transducer `x`. -/
+def withXf (n : Nat) (x : Xf) : Chan :=
+  { buf := some { kind := .fixed, n, items := [] }, takes := [], puts := [], closed := false, xf := some x, xst := x.init }
+
+/-- **ASYNC-183 (known since 2017): the completion on every take.** `(chan 2 xf)` where `xf` sums
+its inputs and gives the sum on completion, a valid stateful transducer (`into` calls its
+completion once and gets `[3]`). Put `1` and `2`, close, take three times: `close!` calls the
+completion (`3`), and so does every take that finds the channel drained (channels.clj 234), so
+every take gets `3`: the channel never reports closed. On v1.9.865 on the JVM, five takes give
+`[3 3 3 3 3]`. -/
+theorem completion_every_take :
+    let w := (start [withXf 2 .sum] [[.put 0 1, .put 0 2, .close 0, .take 0, .take 0, .take 0]]).runSched
+      [0, 0, 0, 0, 0, 0]
+    w.ths.map (·.results) = [[.ok true, .ok true, .unit, .val (some 3), .val (some 3), .val (some 3)]] ∧
+    w.completeTwice = [0] := by
+  decide +kernel
+
+/-- The same with the completion called once (`St.fixComplete`): `3`, then `nil`. -/
+theorem completion_once_fixed :
+    let w := ({ start [withXf 2 .sum] [[.put 0 1, .put 0 2, .close 0, .take 0, .take 0, .take 0]] with
+        s.fixComplete := true }).runSched [0, 0, 0, 0, 0, 0]
+    w.ths.map (·.results) = [[.ok true, .ok true, .unit, .val (some 3), .val none, .val none]] ∧
+    w.violations = [] := by
+  decide +kernel
+
+/-- `(chan 1 (take 2))` with two putters waiting: a take gets `1` and moves the first putter's
+`2` into the buffer, which makes `(take 2)` return `reduced`; `abort` (channels.clj 58-72) tells
+the other putter `true`, drops its `3` and closes the channel. The takes get `1`, `2`, `nil`: by
+design (`abort` answers `true`), and as on the JVM (`tests/xf_paths.clj`). -/
+theorem take_abort_releases :
+    let w := (start [withXf 1 (.take 2)] [[.put 0 1, .put 0 2], [.put 0 3], [.take 0, .take 0, .take 0]]).runSched
+      [0, 0, 1, 2, 0, 1, 2, 2]
+    w.ths.map (·.results) = [[.ok true, .ok true], [.ok true], [.val (some 1), .val (some 2), .val none]] ∧
+    w.unseenCalls = [] ∧ w.s.evs.contains (.drop 0 3) := by
+  decide +kernel
+
 end Async

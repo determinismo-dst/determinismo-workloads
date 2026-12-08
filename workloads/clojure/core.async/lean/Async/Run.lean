@@ -167,14 +167,54 @@ def W.altsMismatch (w : W) : List (Nat × Nat) := Id.run do
       | _, _ => pure ()
   return bad
 
-/-- Per channel, values leave in the order they were accepted, less those a buffer dropped. -/
+/-- Per channel, values leave in the order they were accepted, less those a buffer dropped
+(channels with no transducer and no promise buffer; those have the properties below). -/
 def W.fifoViolations (w : W) : List Nat :=
   (List.range w.s.chans.length).filter fun c =>
+    let ch := w.s.chan c
+    ch.xf.isNone && ch.buf.map (·.kind) != some .promise &&
     let acc := w.s.evs.filterMap fun | .accept c' v => if c' == c then some v else none | _ => none
     let drp := w.s.evs.filterMap fun | .drop c' v => if c' == c then some v else none | _ => none
     let out := w.s.evs.filterMap fun | .out c' v => if c' == c then some v else none | _ => none
     let kept := acc.filter (fun v => !drp.contains v)
     !(out.isPrefixOf kept)
+
+/-- A transducer's completion is called once: "A completing process must call the completion
+operation on the final accumulated value exactly once" (clojure.org/reference/transducers).
+core.async calls it on every take that finds a closed channel drained (channels.clj 234): known
+since 2017, ASYNC-183. -/
+def W.completeTwice (w : W) : List Nat :=
+  (List.range w.s.chans.length).filter fun c =>
+    (w.s.evs.filter (· == .complete c)).length ≥ 2
+
+/-- Every value through a channel with a transducer goes through the transducer: none passes from
+a putter straight to a taker (ASYNC-140 was this, on unbuffered channels; `chan` now requires a
+buffer with a transducer, async.clj 130). -/
+def W.bypass (w : W) : List Nat :=
+  (List.range w.s.chans.length).filter fun c =>
+    (w.s.chan c).xf.isSome && w.s.evs.any fun | .pass c' _ => c' == c | _ => false
+
+/-- A promise channel gives every taker the first value it was given (the docstring of
+`promise-chan`, async.clj 133-139). -/
+def W.promiseViolations (w : W) : List Nat :=
+  (List.range w.s.chans.length).filter fun c =>
+    (w.s.chan c).buf.map (·.kind) == some .promise &&
+    let first := w.s.evs.findSome? fun | .add c' v => if c' == c then some v else none | _ => none
+    w.s.evs.any fun | .out c' v => c' == c && some v != first | _ => false
+
+/-- When no thread can take a step, no operation waits that could complete: a taker waits on a
+channel with a value buffered, or closed, or with a putter waiting (not of the same `alts!!`);
+a putter waits on a fixed buffer with room. -/
+def W.stranded (w : W) : List Nat :=
+  (List.range w.s.chans.length).filter fun c =>
+    let ch := w.s.chan c
+    let ts := ch.takes.filter w.s.active
+    let ps := (ch.puts.filter (fun p => w.s.active p.1)).map (·.1)
+    let flag : Handler → Option Nat := fun | .alt f _ => some f | .fn _ _ => none
+    let cnt := (ch.buf.map Buf.count).getD 0
+    let pair := ts.any fun t => ps.any fun p => flag t == none || flag t != flag p
+    let room := match ch.buf with | some b => !b.full | none => false
+    (!ts.isEmpty && (cnt > 0 || ch.closed)) || pair || (!ps.isEmpty && room)
 
 /-- A put its caller was told succeeded (`true`) was accepted by the channel. -/
 def W.unacceptedPuts (w : W) : List V := Id.run do
@@ -196,6 +236,10 @@ def W.violations (w : W) : List String :=
   (w.unseenCalls.map fun (cb, p) => s!"thread {cb.thread} op {cb.op}: callback {repr p} (port {repr cb.port}) never seen; it returned {repr ((w.ths.getD cb.thread {prog := []}).results[cb.op]?)}") ++
   (w.altsMismatch.map fun (t, k) => s!"thread {t} op {k}: alts returned a port whose operation did not commit its flag") ++
   (w.fifoViolations.map fun c => s!"channel {c}: values left out of order") ++
-  (w.unacceptedPuts.map fun v => s!"put of {v} reported true but not accepted")
+  (w.unacceptedPuts.map fun v => s!"put of {v} reported true but not accepted") ++
+  (w.completeTwice.map fun c => s!"channel {c}: transducer completion called more than once (known, ASYNC-183)") ++
+  (w.bypass.map fun c => s!"channel {c}: a value passed without the transducer") ++
+  (w.promiseViolations.map fun c => s!"promise channel {c}: a taker got another value than the first") ++
+  (w.stranded.map fun c => s!"channel {c}: an operation waits that could complete")
 
 end Async

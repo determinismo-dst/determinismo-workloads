@@ -7,8 +7,8 @@
 # stale translation.
 # core-async: the core.async replica and its kernel-checked counterexamples, the search against its
 # recorded results, and the counterexamples raced on the real core.async (counts in the summary;
-# a race not hit is reported, not failed), then raced again with tests/fix.patch applied (fails if
-# any is still seen).
+# a race not hit is reported, not failed), the transducer paths' theorems on the JVM, then the races
+# again with tests/fix.patch applied (fails if any is still seen).
 name: clojure-lean
 
 on:
@@ -99,7 +99,7 @@ jobs:
           if grep -E "sorryAx|ofReduceBool|ofReduceNat" /tmp/axioms.txt; then exit 1; fi
       - name: The search, against its recorded results
         run: |
-          lean/.lake/build/bin/async-search 3 > /tmp/search.txt
+          lean/.lake/build/bin/async-search 3 "$(nproc)" > /tmp/search.txt
           diff -u results-search.txt /tmp/search.txt
       - uses: actions/setup-java@v5
         with:
@@ -120,6 +120,15 @@ jobs:
             echo "Outcomes in capitals are the counterexample (300 trials each; see tests/alts_race.clj)."
             echo
             grep -E "extra channels" /tmp/race.txt | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Transducer paths on the real core.async (tests/xf_paths.clj)
+        run: |
+          java -cp "$(cat /tmp/cp.txt)" clojure.main tests/xf_paths.clj | tee /tmp/xf.txt
+          {
+            echo
+            echo "Transducer paths (the replica's theorems, on the JVM):"
+            echo
+            sed 's/^/- /' /tmp/xf.txt
           } >> "$GITHUB_STEP_SUMMARY"
       - name: The same with the fix (tests/fix.patch on the release's channels.clj)
         run: |
@@ -144,3 +153,4 @@ jobs:
             /tmp/search.txt
             /tmp/race.txt
             /tmp/race-fixed.txt
+            /tmp/xf.txt

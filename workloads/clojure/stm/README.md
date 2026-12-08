@@ -41,6 +41,14 @@ definition cites the lines it follows). Its histories are judged by the Lean rep
 - [`lean/Stm/Counterexamples.lean`](lean/Stm/Counterexamples.lean): kernel-checked runs
   (`decide +kernel`; axioms `propext`, `Classical.choice`, `Quot.sound`): S1, its fix, and the
   documented write skew, which `ensure` prevents.
+- [`lean/Stm/Promises.lean`](lean/Stm/Promises.lean): the documented promises as named
+  statements about every run of every program, each proved, refuted (a kernel-checked
+  counterexample) or open; never `sorry`.
+
+  | promise | 1.12.3 | with the fix |
+  |---|---|---|
+  | `SnapshotReads` (reads are the snapshot plus own changes) | refuted, `snapshot_reads_fails` | proved, `snapshot_reads` |
+  | `NoChangeToProtected` (no other commit to a ref altered or ensured) | open (none up to five operations) | open |
 - [`lean/Stm/Snapshot.lean`](lean/Stm/Snapshot.lean): **the snapshot promise, proved for every
   run**. `snapshot_reads`: with the fix, in every run of every program (any number of threads,
   refs, transactions and operations, any interleaving, any lock wait given up, any barge, any

@@ -8,10 +8,9 @@ clojure.org/reference/refs: "All reads of Refs will see a consistent snapshot of
 as of the starting point of the transaction (its 'read point'). The transaction will see any
 changes it has made."
 
-`snapshot_reads`: with `doCommute`'s in-transaction value taken from the read point
-(`W.fixCommute`), every run of every program, any number of threads, transactions, operations
-and refs, keeps the promise: no committed transaction read anything but its snapshot plus its
-own changes. `snapshot_reads_fails`: on Clojure 1.12.3's `doCommute` it does not hold.
+`SnapshotReads` states the promise on the replica. `snapshot_reads` proves it with
+`doCommute`'s in-transaction value taken from the read point (`W.fixCommute`);
+`snapshot_reads_fails` refutes it on Clojure 1.12.3's `doCommute`.
 
 The proof is an invariant every step keeps (`Inv`): a ref's history ring is a prefix of every
 version it ever had (`W.ghost`); every version's point is at most `lastPoint`; and for a thread
@@ -802,15 +801,20 @@ theorem Inv.reach {w w' : W} (hi : Inv w) (h : Reach w w') : Inv w' := by
   | refl => exact hi
   | step t _ hm ih => exact ih.step t _ hm
 
-/-- **Snapshot reads.** With `doCommute`'s in-transaction value taken from the read point
-(`fixCommute`), in every run of every program (any number of threads, transactions, operations
-and refs, any interleaving, any lock waits given up or barges done), no committed transaction
-read anything but its snapshot plus its own changes: clojure.org/reference/refs, "All reads of
-Refs will see a consistent snapshot of the 'Ref world' as of the starting point of the
-transaction (its 'read point'). The transaction will see any changes it has made." -/
-theorem snapshot_reads (nr : Nat) (progs : List (List (List Op))) (ma : Nat) (w : W)
-    (h : Reach (W.start nr progs ma (fixCommute := true)) w) : w.snapshotViolations = [] :=
-  ((Inv.start nr progs ma).reach h).sv
+/-- **The promise** (clojure.org/reference/refs): "All reads of Refs will see a consistent
+snapshot of the 'Ref world' as of the starting point of the transaction (its 'read point'). The
+transaction will see any changes it has made." On the replica: in every run of every program
+(any number of threads, transactions, operations and refs, any interleaving, any lock wait
+given up, any barge, any bound on attempts), no committed transaction read anything but its
+snapshot plus its own changes. `fixCommute` picks Clojure 1.12.3's `doCommute` (`false`) or
+the fix (`true`). -/
+def SnapshotReads (fixCommute : Bool) : Prop :=
+  ∀ (nr : Nat) (progs : List (List (List Op))) (ma : Nat) (w : W),
+    Reach (W.start nr progs ma (fixCommute := fixCommute)) w → w.snapshotViolations = []
+
+/-- **Proved with the fix.** -/
+theorem snapshot_reads : SnapshotReads true :=
+  fun nr progs ma _ h => ((Inv.start nr progs ma).reach h).sv
 
 /-- `W.runSched` takes, at each step, the first outcome of a step the thread can take. -/
 theorem reach_runSched (w : W) (sched : List Nat) : Reach w (w.runSched sched) := by
@@ -823,12 +827,9 @@ theorem reach_runSched (w : W) (sched : List Nat) : Reach w (w.runSched sched) :
       exact (Reach.step t (Reach.refl w) (by rw [hs]; simp)).trans (ih w')
     · exact Reach.refl w
 
-/-- **On Clojure 1.12.3's `doCommute`, it fails** (S1): `commute_read_not_snapshot`'s run is one
-of its runs, and a transaction there read `[1 2]` where its snapshot plus its own change is
-`[2]`. -/
-theorem snapshot_reads_fails :
-    ¬ ∀ (nr : Nat) (progs : List (List (List Op))) (ma : Nat) (w : W),
-      Reach (W.start nr progs ma (fixCommute := false)) w → w.snapshotViolations = [] := by
+/-- **Refuted on Clojure 1.12.3** (S1): `commute_read_not_snapshot`'s run is one of its runs,
+and a transaction there read `[1 2]` where its snapshot plus its own change is `[2]`. -/
+theorem snapshot_reads_fails : ¬ SnapshotReads false := by
   intro h
   have hr := reach_runSched (W.start 2 [[[.alter 0 1]], [[.commute 0 2, .read 0]]])
     [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1]

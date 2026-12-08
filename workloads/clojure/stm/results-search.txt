@@ -1,0 +1,20 @@
+== Elle on the write skew of Stm.write_skew (documented: snapshot isolation allows it)
+   history: [Stm.Ev.invoke 0,
+ Stm.Ev.invoke 1,
+ Stm.Ev.ok 0 [Stm.Obs.read 0 [], Stm.Obs.append 1 1],
+ Stm.Ev.ok 1 [Stm.Obs.read 1 [], Stm.Obs.append 0 2]]
+   snapshot-isolation: valid
+   serializable: not valid, [G2-item]
+== Clojure 1.12.3's STM
+-- a read not of the snapshot plus the transaction's own changes: 3 operation(s)
+   thread 0: [[Stm.Op.alter 0 1]]
+   thread 1: [[Stm.Op.commute 0 2, Stm.Op.read 0]]
+   schedule (thread per step): [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1]
+   history: [Stm.Ev.invoke 0,
+ Stm.Ev.invoke 1,
+ Stm.Ev.ok 0 [Stm.Obs.append 0 1],
+ Stm.Ev.ok 1 [Stm.Obs.append 0 2, Stm.Obs.read 0 [1, 2]]]
+   reads (thread, ref, got, snapshot plus own changes): [(1, (0, ([1, 2], [2])))]
+== 125716 programs, 1 kind(s) of violation up to 5 operations
+== with doCommute's in-transaction value from the read point (W.fixCommute)
+== 125716 programs, 0 kind(s) of violation up to 5 operations

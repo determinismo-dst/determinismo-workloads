@@ -9,6 +9,11 @@
 # recorded results, and the counterexamples raced on the real core.async (counts in the summary;
 # a race not hit is reported, not failed), the transducer paths' theorems on the JVM, then the races
 # again with tests/fix.patch applied (fails if any is still seen).
+# stm: the STM replica (with the Lean Elle's list-append checker compiled from workloads/elle/lean)
+# and its kernel-checked theorems, the search against its recorded results, the commute read on
+# Clojure 1.12.3 and with tests/fix.patch on LockingTransaction.java, and JVM histories of random
+# transactions judged by the Lean Elle (snapshot isolation must hold; serializability must hold
+# when every read is an ensure).
 name: clojure-lean
 
 on:
@@ -154,3 +159,93 @@ jobs:
             /tmp/race.txt
             /tmp/race-fixed.txt
             /tmp/xf.txt
+
+  stm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: workloads/clojure/stm
+    steps:
+      - uses: actions/checkout@v5
+      - name: Lean (elan; the toolchain in lean/lean-toolchain)
+        run: |
+          curl -fsSL -o /tmp/elan-init.sh https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: The replica and its theorems (kernel-checked)
+        run: |
+          cd lean && lake build
+          lake env lean Axioms.lean | tee /tmp/axioms.txt
+          test "$(grep -c 'depends on axioms' /tmp/axioms.txt)" -eq 6
+          if grep -E "sorryAx|ofReduceBool|ofReduceNat" /tmp/axioms.txt; then exit 1; fi
+      - name: The search, against results-search.txt
+        run: |
+          time lean/.lake/build/bin/stm-search 5 "$(nproc)" > /tmp/search.txt
+          diff -u results-search.txt /tmp/search.txt
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: m2-stm-${{ hashFiles('workloads/clojure/stm/tests/pom.xml') }}
+      - name: Clojure 1.12.3
+        run: mvn -q -B -f tests/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt
+      - name: A read after commute, on Clojure 1.12.3 (tests/commute_read.clj)
+        run: |
+          java -cp "$(cat /tmp/cp.txt)" clojure.main tests/commute_read.clj release | tee /tmp/commute.txt
+          {
+            echo "### A read after commute"
+            echo
+            echo "Clojure 1.12.3:"
+            echo
+            sed 's/^/    /' /tmp/commute.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: The same with tests/fix.patch on LockingTransaction.java
+        run: |
+          mkdir -p /tmp/fix/src/jvm/clojure/lang /tmp/fixed
+          curl -fsSL -o /tmp/fix/src/jvm/clojure/lang/LockingTransaction.java \
+            https://raw.githubusercontent.com/clojure/clojure/clojure-1.12.3/src/jvm/clojure/lang/LockingTransaction.java
+          patch -d /tmp/fix -p1 < tests/fix.patch
+          javac -nowarn -cp "$(cat /tmp/cp.txt)" -d /tmp/fixed /tmp/fix/src/jvm/clojure/lang/LockingTransaction.java
+          java -cp "/tmp/fixed:$(cat /tmp/cp.txt)" clojure.main tests/commute_read.clj fixed | tee /tmp/commute-fixed.txt
+          grep -q "LockingTransaction from file:/tmp/fixed/" /tmp/commute-fixed.txt
+          {
+            echo
+            echo "With tests/fix.patch:"
+            echo
+            sed 's/^/    /' /tmp/commute-fixed.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: JVM histories judged by the Lean Elle
+        run: |
+          {
+            echo
+            echo "### Elle (the Lean replica) on JVM histories: 4 threads, 300 transactions each, 3 refs"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          for seed in 1 2 3; do
+            for mode in mixed ensure; do
+              java -cp "$(cat /tmp/cp.txt)" clojure.main tests/stm_history.clj $mode 4 300 3 $seed > /tmp/h-$mode-$seed.txt
+              lean/.lake/build/bin/stm-judge snapshot-isolation < /tmp/h-$mode-$seed.txt | tee -a /tmp/elle.txt
+              if [ $mode = ensure ]; then
+                lean/.lake/build/bin/stm-judge serializable < /tmp/h-$mode-$seed.txt | tee -a /tmp/elle.txt
+              else
+                # without ensure, write skew is allowed (documented); printed, not failed
+                lean/.lake/build/bin/stm-judge serializable < /tmp/h-$mode-$seed.txt | tee -a /tmp/elle.txt || true
+              fi
+              tail -n 2 /tmp/elle.txt | sed "s/^/- seed $seed, $mode reads: /" >> "$GITHUB_STEP_SUMMARY"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stm-histories
+          path: |
+            /tmp/search.txt
+            /tmp/commute.txt
+            /tmp/commute-fixed.txt
+            /tmp/elle.txt
+            /tmp/h-*.txt

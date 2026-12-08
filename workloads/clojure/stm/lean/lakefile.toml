@@ -1,0 +1,22 @@
+name = "stm"
+version = "0.1.0"
+defaultTargets = ["Stm", "stm-search", "stm-judge"]
+
+# The Lean replica of Elle (workloads/elle/lean), its list-append checker and what it imports,
+# compiled from that folder (the modules it imports, listed): no dependency to fetch.
+[[lean_lib]]
+name = "Elle"
+srcDir = "../../../elle/lean"
+roots = ["Elle.ListAppend"]
+globs = ["Elle.Basic", "Elle.Bfs", "Elle.Core", "Elle.Graph", "Elle.Hash", "Elle.ListAppend", "Elle.Model", "Elle.Txn"]
+
+[[lean_lib]]
+name = "Stm"
+
+[[lean_exe]]
+name = "stm-search"
+root = "Main"
+
+[[lean_exe]]
+name = "stm-judge"
+root = "Judge"

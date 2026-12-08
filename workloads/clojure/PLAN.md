@@ -51,8 +51,9 @@ be searched for counterexamples and proved.
    - spec: values leave a channel in the order they entered it; none is lost or delivered twice;
      after `close!`, buffered values are still taken, then `nil`; `alts!` completes exactly one
      operation; pending puts past the limit throw.
-2. **Reference state**: atoms (compare-and-set, validators, watches), Vars (roots, thread
-   bindings, binding conveyance to futures and go blocks), then refs and the STM, then agents.
+2. **Reference state**: refs and the STM (first, for Elle: `stm/`), atoms (compare-and-set,
+   validators, watches), Vars (roots, thread bindings, binding conveyance to futures and go
+   blocks), then agents.
 3. **Values**: the persistent collections, seqs and laziness, equality and hashing. The runtime
    in `clj2lean/lean/Clj/Rt.lean` is the start; it is reviewed against the source.
 4. **The translator**: rest parameters, `try`/`catch`, protocols, records, and calls into the

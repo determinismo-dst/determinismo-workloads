@@ -25,6 +25,13 @@ models, for searches and proofs about the project. The plan and its rules are in
   answers `[false closed-port]` even when another thread completed that operation in between, so
   a value taken is lost, a put done is reported not done, and a go block runs on twice. A
   one-expression fix, checked in the replica and on the JVM.
+- [`stm`](stm/README.md): a replica of refs and the STM, written from Clojure 1.12.3's
+  `LockingTransaction.java`; a search over its interleavings whose histories the Lean replica of
+  Elle (`workloads/elle/lean`) judges, as it judges histories recorded on the JVM: snapshot
+  isolation holds, and serializability when reads are `ensure`s. And S1: a read after `commute`
+  sees commits made after the transaction's read point, so a committed transaction can see part
+  of another (`doCommute` starts from the newest value, not the snapshot). A one-line fix,
+  checked in the replica and on the JVM.
 
 ## Running it
 

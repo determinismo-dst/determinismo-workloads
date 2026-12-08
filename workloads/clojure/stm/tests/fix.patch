@@ -1,0 +1,22 @@
+--- a/src/jvm/clojure/lang/LockingTransaction.java	2026-12-08 07:47:51.256588179 -0500
++++ b/src/jvm/clojure/lang/LockingTransaction.java	2026-12-08 07:47:51.260557037 -0500
+@@ -469,17 +469,8 @@
+ 		throw retryex;
+ 	if(!vals.containsKey(ref))
+ 		{
+-		Object val = null;
+-		try
+-			{
+-			ref.lock.readLock().lock();
+-			val = ref.tvals == null ? null : ref.tvals.val;
+-			}
+-		finally
+-			{
+-			ref.lock.readLock().unlock();
+-			}
+-		vals.put(ref, val);
++		//the in-transaction value starts from the read point, as a read's does
++		vals.put(ref, doGet(ref));
+ 		}
+ 	ArrayList<CFn> fns = commutes.get(ref);
+ 	if(fns == null)

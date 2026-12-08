@@ -18,3 +18,4 @@ import Adya.Predicates
 import Adya.PredicatesMore
 import Adya.Protocols
 import Adya.Mechanisms
+import Adya.ThorModel

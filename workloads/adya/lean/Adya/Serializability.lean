@@ -96,16 +96,16 @@ theorem PL3_of_serializable (h : H.Serializable) : H.PL3 := by
   · exact hk (S.reads r x w k hr hrd (Ne.symm hne)).2.1
   · exact h1c h1c'
 
-/-- (⇒) A history satisfying PL-3 is serializable. -/
-theorem serializable_of_PL3 (h : H.PL3) : H.Serializable := by
-  obtain ⟨hG1, hG2⟩ := h
-  have hG1a : ¬ H.G1a := fun h => hG1 (Or.inl h)
-  have hG1b : ¬ H.G1b := fun h => hG1 (Or.inr (Or.inl h))
-  have hG1c : ¬ H.G1c := fun h => hG1 (Or.inr (Or.inr h))
-  have hac : ∀ a, ¬ TransGen H.Conf a a := dsg_acyclic_iff.mpr ⟨hG1c, hG2⟩
-  obtain ⟨f, hf, hinj⟩ := exists_rank H.Conf hac H.txns (fun a b h => h.committed)
-  -- ranks only grow along paths of edges
-  have hfT : ∀ a b, TransGen H.Conf a b → f a < f b := fun a b h => TG.irrefl_of_rank f hf h
+/-- A serial order exists for any acyclic relation that contains every DSG edge (and only
+relates committed transactions), provided there are no aborted or intermediate reads; it can be
+chosen to extend that relation. With the DSG itself this is PL-3 ⇒ serializable; with extra
+edges (real time, in `MoreLevels.lean`) it gives stronger orders. -/
+theorem exists_serialOrder_extending (R : T → T → Prop) (hconf : ∀ a b, H.Conf a b → R a b)
+    (hcomm : ∀ a b, R a b → H.Committed a ∧ H.Committed b) (hac : ∀ a, ¬ TransGen R a a)
+    (hG1a : ¬ H.G1a) (hG1b : ¬ H.G1b) : ∃ S : SerialOrder H, ∀ a b, R a b → S.lt a b := by
+  obtain ⟨f, hf, hinj⟩ := exists_rank R hac H.txns hcomm
+  have hfT : ∀ a b, TransGen H.Conf a b → f a < f b := fun a b h =>
+    TG.irrefl_of_rank f (fun x y h => hf x y (hconf x y h)) h
   have hvo : ∀ x a b, H.VO x a b → f a < f b := fun x a b h =>
     hfT a b (TG.mono (fun _ _ h => Dep.conf (WW.dep h)) (VO.ww_chain h))
   refine ⟨{
@@ -118,7 +118,7 @@ theorem serializable_of_PL3 (h : H.PL3) : H.Serializable := by
       · exact absurd (hinj a b ha hb h) hne
       · exact Or.inr h
     vo := hvo
-    reads := ?_ }⟩
+    reads := ?_ }, fun a b h => hf a b h⟩
   intro r x w k hr hrd hwr
   have hwc : H.Committed w := Classical.byContradiction fun hc => hG1a ⟨r, x, w, k, hr, hrd, hc⟩
   have hk : k = H.final w x :=
@@ -126,24 +126,32 @@ theorem serializable_of_PL3 (h : H.PL3) : H.Serializable := by
   have hinst : H.Installs w x := ⟨hwc, H.rd_writes hrd⟩
   have hreads : H.ReadsInst r x w := ⟨hinst, hk ▸ hrd⟩
   have hwr_edge : H.WR w r := ⟨hwr, hr, x, hreads⟩
-  refine ⟨hwc, hk, hf _ _ (Dep.conf (WR.dep hwr_edge)), ?_⟩
+  refine ⟨hwc, hk, hf _ _ (hconf _ _ (Dep.conf (WR.dep hwr_edge))), ?_⟩
   intro w' hw' hlt
   by_cases heq : w' = w
   · exact Or.inl heq
   · rcases VO.total hw' hinst heq with h | h
     · exact Or.inr h
-    · -- `x_w ≪ x_w'` with `w'` before `r`: the version after `x_w` gives a backward edge
-      exfalso
+    · exfalso
       obtain ⟨n, hn, hnw'⟩ := VO.exists_next h
       have hle : f n ≤ f w' := by
         rcases hnw' with rfl | h'
         · exact Nat.le_refl _
         · exact Nat.le_of_lt (hvo x _ _ h')
       by_cases hnr : n = r
-      · subst hnr; omega
+      · subst hnr; exact absurd hlt (Nat.not_lt.mpr hle)
       · have hrw : H.RW r n := ⟨Ne.symm hnr, hr, x, w, hreads, hn⟩
-        have := hf _ _ (RW.conf hrw)
+        have := hf _ _ (hconf _ _ (RW.conf hrw))
         omega
+
+/-- (⇒) A history satisfying PL-3 is serializable. -/
+theorem serializable_of_PL3 (h : H.PL3) : H.Serializable := by
+  obtain ⟨hG1, hG2⟩ := h
+  have hac : ∀ a, ¬ TransGen H.Conf a a :=
+    dsg_acyclic_iff.mpr ⟨fun h => hG1 (Or.inr (Or.inr h)), hG2⟩
+  obtain ⟨S, -⟩ := exists_serialOrder_extending H.Conf (fun _ _ h => h) (fun _ _ h => h.committed)
+    hac (fun h => hG1 (Or.inl h)) (fun h => hG1 (Or.inr (Or.inl h)))
+  exact ⟨S⟩
 
 /-- **PL-3 is serializability** (thesis §3.4, cited there from [BHG87]). -/
 theorem PL3_iff_serializable : H.PL3 ↔ H.Serializable :=

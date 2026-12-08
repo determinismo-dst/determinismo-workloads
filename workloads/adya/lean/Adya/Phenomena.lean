@@ -159,6 +159,13 @@ theorem dsg_acyclic_iff : (∀ a, ¬ TransGen H.Conf a a) ↔ ¬ H.G1c ∧ ¬ H.
     · exact h1 ⟨a, h⟩
     · exact h2 ⟨u, v, huv, Star.trans hva hau⟩
 
+/-- PL-3 from its three ingredients: no aborted reads, no intermediate reads, and an acyclic
+DSG. -/
+theorem PL3_of_acyclic (h1a : ¬ H.G1a) (h1b : ¬ H.G1b) (hac : ∀ a, ¬ TransGen H.Conf a a) :
+    H.PL3 := by
+  obtain ⟨h1c, h2⟩ := dsg_acyclic_iff.mp hac
+  exact ⟨fun h => by rcases h with h | h | h <;> contradiction, h2⟩
+
 /-! ## The level hierarchy -/
 
 theorem G0.G1c : H.G0 → H.G1c := fun ⟨a, h⟩ => ⟨a, TG.mono (fun _ _ h => WW.dep h) h⟩

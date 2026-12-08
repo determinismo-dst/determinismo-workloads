@@ -121,7 +121,94 @@ theorem simple_next {x a b : Nat} (ha : a ∈ txns ∧ (a, x) ∈ writes)
     (simple txns writes reads rank hrank).Next x a b :=
   ⟨simple_vo.mpr ⟨ha, hb, hlt⟩, fun c hc => hgap c (simple_installs.mp hc).1 (simple_installs.mp hc).2⟩
 
+/-! ## Deciding edges of small histories
+
+For `simple` histories every edge relation is equivalent to a check over the finite lists, so
+`decide` can settle questions about a concrete history. -/
+
+/-- `x_b` is right after `x_a`, as a check over the lists. -/
+def nextB (txns : List Nat) (writes : List (Nat × Nat)) (rank : Nat → Nat) (x a b : Nat) : Prop :=
+  a ∈ txns ∧ (a, x) ∈ writes ∧ b ∈ txns ∧ (b, x) ∈ writes ∧ rank a < rank b ∧
+    ∀ c ∈ txns, (c, x) ∈ writes → ¬ (rank a < rank c ∧ rank c < rank b)
+
+instance (txns : List Nat) (writes : List (Nat × Nat)) (rank : Nat → Nat) (x a b : Nat) :
+    Decidable (nextB txns writes rank x a b) := by
+  unfold nextB; infer_instance
+
+theorem simple_next_iff {x a b : Nat} :
+    (simple txns writes reads rank hrank).Next x a b ↔ nextB txns writes rank x a b := by
+  simp only [Next, simple_vo, simple_installs, simple_pos, nextB]
+  constructor
+  · rintro ⟨⟨⟨ha, haw⟩, ⟨hb, hbw⟩, hlt⟩, hgap⟩
+    exact ⟨ha, haw, hb, hbw, hlt, fun c hc hcw => hgap c ⟨hc, hcw⟩⟩
+  · rintro ⟨ha, haw, hb, hbw, hlt, hgap⟩
+    exact ⟨⟨⟨ha, haw⟩, ⟨hb, hbw⟩, hlt⟩, fun c ⟨hc, hcw⟩ => hgap c hc hcw⟩
+
+theorem simple_ww_iff {a b : Nat} :
+    (simple txns writes reads rank hrank).WW a b ↔
+      a ≠ b ∧ ∃ e ∈ writes, e.1 = a ∧ nextB txns writes rank e.2 a b := by
+  simp only [WW, simple_next_iff]
+  constructor
+  · rintro ⟨hne, x, hn⟩
+    exact ⟨hne, (a, x), hn.2.1, rfl, hn⟩
+  · rintro ⟨hne, e, -, -, hn⟩
+    exact ⟨hne, e.2, hn⟩
+
+theorem simple_wr_iff {a b : Nat} :
+    (simple txns writes reads rank hrank).WR a b ↔
+      a ≠ b ∧ b ∈ txns ∧ ∃ e ∈ reads, e.1 = b ∧ e.2.2 = a ∧ a ∈ txns ∧ (a, e.2.1) ∈ writes := by
+  simp only [WR, simple_committed, simple_readsInst]
+  constructor
+  · rintro ⟨hne, hb, x, ha, haw, hr⟩
+    exact ⟨hne, hb, (b, x, a), hr, rfl, rfl, ha, haw⟩
+  · rintro ⟨hne, hb, ⟨r, x, w⟩, hr, rfl, rfl, ha, haw⟩
+    exact ⟨hne, hb, x, ha, haw, hr⟩
+
+theorem simple_rw_iff {a b : Nat} :
+    (simple txns writes reads rank hrank).RW a b ↔
+      a ≠ b ∧ a ∈ txns ∧ ∃ e ∈ reads, e.1 = a ∧ e.2.2 ∈ txns ∧ (e.2.2, e.2.1) ∈ writes ∧
+        nextB txns writes rank e.2.1 e.2.2 b := by
+  simp only [RW, simple_committed, simple_readsInst, simple_next_iff]
+  constructor
+  · rintro ⟨hne, ha, x, w, ⟨hw, hww, hr⟩, hn⟩
+    exact ⟨hne, ha, (a, x, w), hr, rfl, hw, hww, hn⟩
+  · rintro ⟨hne, ha, ⟨r, x, w⟩, hr, rfl, hw, hww, hn⟩
+    exact ⟨hne, ha, x, w, ⟨hw, hww, hr⟩, hn⟩
+
+instance instDecNext (x a b : Nat) : Decidable ((simple txns writes reads rank hrank).Next x a b) :=
+  decidable_of_iff _ simple_next_iff.symm
+
+instance instDecReadsInst (r x w : Nat) :
+    Decidable ((simple txns writes reads rank hrank).ReadsInst r x w) :=
+  decidable_of_iff _ simple_readsInst.symm
+
+theorem simple_nw_pos {t x : Nat} :
+    0 < (simple txns writes reads rank hrank).nw t x ↔ (t, x) ∈ writes := by
+  by_cases h : (t, x) ∈ writes <;> simp [simple, h]
+
+instance instDecWW (a b : Nat) : Decidable ((simple txns writes reads rank hrank).WW a b) :=
+  decidable_of_iff _ simple_ww_iff.symm
+
+instance instDecWR (a b : Nat) : Decidable ((simple txns writes reads rank hrank).WR a b) :=
+  decidable_of_iff _ simple_wr_iff.symm
+
+instance instDecRW (a b : Nat) : Decidable ((simple txns writes reads rank hrank).RW a b) :=
+  decidable_of_iff _ simple_rw_iff.symm
+
+instance instDecDep (a b : Nat) : Decidable ((simple txns writes reads rank hrank).Dep a b) := by
+  unfold Dep; infer_instance
+
+instance instDecConf (a b : Nat) : Decidable ((simple txns writes reads rank hrank).Conf a b) := by
+  unfold Conf; infer_instance
+
 end
+
+/-- A relation whose edges stay inside a list and increase a rank (checked on the list's
+members) has no cycle. With the instances above this makes acyclicity a matter of `decide`. -/
+theorem no_cycle_of_rank {R : Nat → Nat → Prop} {l : List Nat} (f : Nat → Nat)
+    (hin : ∀ a b, R a b → a ∈ l ∧ b ∈ l)
+    (hf : ∀ a ∈ l, ∀ b ∈ l, R a b → f a < f b) {a b : Nat} (h : TransGen R a b) : f a < f b :=
+  TG.irrefl_of_rank f (fun x y h => hf x (hin x y h).1 y (hin x y h).2 h) h
 
 end History
 

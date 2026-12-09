@@ -191,6 +191,17 @@ inductive Eff where
   done; else it is cancelled (its deref throws `CancellationException`), its thread interrupted
   if `mayInterrupt`, and `true` -/
   | futureCancel (f : Value) (mayInterrupt : Bool)
+  /-- a heap object's monitor released however many times this thread holds it (`Condition.await`
+  releasing its `ReentrantLock`); the answer is that count, `IllegalMonitorStateException` if
+  another thread holds it -/
+  | monitorRelease (r : Value)
+  /-- the monitor taken again that many times (waits while another thread holds it) -/
+  | monitorAcquire (r : Value) (holds : Nat)
+  /-- a timed wait's time may pass: answers `true` if it does (while the world's budget of
+  timeouts lasts, `W.timeouts`), and `false`, the wait going on to a signal -/
+  | mayTimeOut
+  /-- waits until a heap object's field is truthy (a condition's waiter signalled) -/
+  | awaitFlag (r : Value) (f : String)
 
 inductive Prog (α : Type) where
   | ok (a : α)
@@ -1901,6 +1912,12 @@ where
       | some (.error err) => some (.error err)
       | none => firstCatch rest e
 
+/-- `p`'s value or error, as a value: the error is not raised. -/
+def catchAll : Prog Value → Prog (Except Err Value)
+  | .ok a => .ok (.ok a)
+  | .error e => .ok (.error e)
+  | .eff e k => .eff e (fun v => catchAll (k v))
+
 /-- `(throw x)`: `x` must be a `Throwable`. -/
 def throwV (x : Value) : M Value :=
   match x with
@@ -2965,6 +2982,235 @@ def rangeV (args : List Value) : Run Value :=
   | [.long s, .long e, .long st] => mk s e st
   | _ => .error (.unsupported "range of numbers other than longs")
 
+/-! ## java.util.concurrent: locks, conditions, time units, the thread pool
+
+By hand from JDK 21's source. A `ReentrantLock` is a heap object whose monitor is the lock
+(re-entrant; the world chooses who takes it next, which covers both fairness policies). A
+`Condition` keeps its waiters (a promise each) in a field, under its lock. Time is not modeled:
+a timed wait may end without a signal at any point (the world chooses, within its budget of
+timeouts, `W.timeouts`), which covers every timing. Atomic integers are heap objects whose field accesses are synchronization actions
+(`isLocalHeap`). -/
+
+def reentrantLockNewV (fair : Value) : M Value :=
+  newObj "java.util.concurrent.locks.ReentrantLock" [("fair", fair)]
+
+def lockV (l : Value) : M Value := monitorEnterV l
+def unlockV (l : Value) : M Value := monitorExitV l
+
+def newConditionV (l : Value) : M Value :=
+  newObj "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject"
+    [("lock", l), ("waiters", .vec [])]
+
+/-- Above this many nanoseconds a timed wait does not time out (`take`'s `Long.MAX_VALUE`). -/
+def untimedNanos : Int := 4611686018427387904
+
+/-- `ConditionObject.awaitNanos(n)` (AQS, JDK 21): `InterruptedException` if this thread is
+interrupted; else this thread joins the waiters (`addConditionWaiter`, the lock held), the lock is
+released however many times it is held (`fullyRelease`; `IllegalMonitorStateException` if not
+held), it waits for a signal or for the time to pass, takes the lock again as many times, and
+answers what is left of `n`: above zero if signalled, zero if the time passed. A signal may
+come and the wait still time out, as in `transferAfterCancelledWait`. -/
+def condAwaitNanosV (c n : Value) : M Value := do
+  if truthy (← perform (.interruptStatus true)) then
+    .error (.thrown (exceptionV "java.lang.InterruptedException" .nil))
+  let l ← getF c "lock"
+  let p ← newObj "clj2lean.Waiter" [("signalled", .bool false)]
+  let ws ← getF c "waiters"
+  let _ ← setF c "waiters" (match ws with | .vec xs => .vec (xs ++ [p]) | _ => .vec [p])
+  let holds ← performH (.monitorRelease l)
+  let nanos := match n with | .long k => k | _ => 0
+  let signalled ←
+    if nanos ≥ untimedNanos then do let _ ← performH (.awaitFlag p "signalled"); pure true
+    else if nanos ≤ 0 then pure false
+    else do
+      match ← perform .mayTimeOut with
+      | .bool true => pure false
+      | _ => do let _ ← performH (.awaitFlag p "signalled"); pure true
+  let _ ← performH (.monitorAcquire l (match holds with | .long h => h.toNat | _ => 1))
+  if !signalled then do
+    -- the time passed: this thread leaves the waiters, if a signal has not taken it
+    let ws ← getF c "waiters"
+    let _ ← setF c "waiters" (match ws with
+      | .vec xs => .vec (xs.filter (fun x => !(heapAddr x == heapAddr p && SEqV x p)))
+      | w => w)
+    pure (.long 0)
+  else pure (.long nanos)
+where
+  SEqV (a b : Value) : Bool := equiv a b
+
+/-- `Condition.await()`: `awaitNanos` that does not time out. -/
+def condAwaitV (c : Value) : M Value := do
+  let _ ← condAwaitNanosV c (.long untimedNanos)
+  pure .nil
+
+/-- `ConditionObject.signal()`: the first waiter, if any, woken (the lock held). -/
+def condSignalV (c : Value) : M Value := do
+  match ← getF c "waiters" with
+  | .vec (p :: rest) => do
+    let _ ← setF c "waiters" (.vec rest)
+    let _ ← setF p "signalled" (.bool true)
+    pure .nil
+  | _ => pure .nil
+
+/-- `ConditionObject.signalAll()`: every waiter woken. -/
+def condSignalAllV (c : Value) : M Value := do
+  match ← getF c "waiters" with
+  | .vec ps => do
+    let _ ← setF c "waiters" (.vec [])
+    for p in ps do
+      let _ ← setF p "signalled" (.bool true)
+    pure .nil
+  | _ => pure .nil
+
+/-- A `TimeUnit` constant. -/
+def timeUnitV (name : String) : Value := .jobj "java.util.concurrent.TimeUnit" [("name", .str name)]
+
+/-- `TimeUnit.toNanos(d)`: saturating at `Long.MAX_VALUE` and `MIN_VALUE`. -/
+def timeUnitToNanosV (u d : Value) : M Value :=
+  let scale : Int := match u with
+    | .jobj _ [("name", .str "NANOSECONDS")] => 1
+    | .jobj _ [("name", .str "MICROSECONDS")] => 1000
+    | .jobj _ [("name", .str "MILLISECONDS")] => 1000000
+    | .jobj _ [("name", .str "SECONDS")] => 1000000000
+    | .jobj _ [("name", .str "MINUTES")] => 60000000000
+    | .jobj _ [("name", .str "HOURS")] => 3600000000000
+    | _ => 86400000000000
+  match d with
+  | .long k =>
+    let r := k * scale
+    pure (.long (if r > 9223372036854775807 then 9223372036854775807
+                 else if r < -9223372036854775808 then -9223372036854775808 else r))
+  | _ => .error (.type "toNanos of a number other than a long")
+
+/-! ### ThreadPoolExecutor (JDK 21), without shutdown
+
+Its fields: `core`, `max` and `keepAlive` (nanoseconds), the `queue`, `allowCoreThreadTimeOut`,
+and `ctl`, an atomic integer holding the worker count (the run state is always RUNNING: shutdown
+is not modeled). A worker is a world thread running `runWorker` (fn id 63). Steps follow the
+source: `execute`, `addWorker`, `runWorker`, `getTask`, `processWorkerExit`. -/
+
+def intOf (v : Value) : Int := match v with | .long n => n | _ => 0
+
+def tpeNewV (core max keepAlive unit queue : Value) : M Value := do
+  let ctl ← newObj "java.util.concurrent.atomic.AtomicInteger" [("value", .long 0)]
+  let ka ← timeUnitToNanosV unit keepAlive
+  newObj "java.util.concurrent.ThreadPoolExecutor"
+    [("core", core), ("max", max), ("keepAlive", ka), ("queue", queue),
+     ("allowCoreThreadTimeOut", .bool false), ("ctl", ctl)]
+
+def tpeAllowCoreTimeOutV (tpe b : Value) : M Value := do
+  let _ ← setF tpe "allowCoreThreadTimeOut" (.bool (truthy b))
+  pure .nil
+
+def wcGet (ctl : Value) : M Int := do pure (intOf (← getF ctl "value"))
+
+def wcCas (ctl : Value) (old new : Int) : M Bool := do
+  pure (truthy (← performH (.heapCas ctl "value" (.long old) (.long new))))
+
+/-- `addWorker(firstTask, core)` (1033-1093): the count raised by compare-and-set while under the
+bound, then a new thread started on the worker. -/
+def tpeAddWorker (tpe first : Value) (core : Bool) : Nat → M Bool
+  | 0 => .error .fuel
+  | n + 1 => do
+    let ctl ← getF tpe "ctl"
+    let c ← wcGet ctl
+    let bound := intOf (← getF tpe (if core then "core" else "max"))
+    if c ≥ bound then pure false
+    else if ← wcCas ctl c (c + 1) then do
+      let thr ← newObj "java.lang.Thread"
+        [("group", .nil), ("target", .closure 63 [tpe, first]), ("name", .str "pool-worker")]
+      let _ ← threadStartV thr
+      pure true
+    else tpeAddWorker tpe first core n
+
+def queueEmpty (call : Value → List Value → M Value) (q : Value) : M Bool := do
+  pure (truthy (← jvirt call q "java.util.Collection" "isEmpty()" []))
+
+/-- `execute(command)` (1348-1379). -/
+def tpeExecuteV (call : Value → List Value → M Value) (tpe cmd : Value) : M Value := do
+  let ctl ← getF tpe "ctl"
+  let c ← wcGet ctl
+  let added ←
+    if c < intOf (← getF tpe "core") then tpeAddWorker tpe cmd true 1000 else pure false
+  if added then pure .nil else do
+  let q ← getF tpe "queue"
+  if truthy (← jvirt call q "java.util.concurrent.BlockingQueue" "offer(java.lang.Object)" [cmd]) then do
+    let recheck ← wcGet ctl
+    if recheck == 0 then do let _ ← tpeAddWorker tpe .nil false 1000; pure .nil
+    else pure .nil
+  else if ← tpeAddWorker tpe cmd false 1000 then pure .nil
+  else .error (.thrown (exceptionV "java.util.concurrent.RejectedExecutionException" .nil))
+
+/-- `getTask()` (1180-1214): `nil` when this worker is to exit (the count already lowered). -/
+def tpeGetTask (call : Value → List Value → M Value) (tpe : Value) : Nat → Bool → M Value
+  | 0, _ => .error .fuel
+  | n + 1, timedOut => do
+    let ctl ← getF tpe "ctl"
+    let wc ← wcGet ctl
+    let core := intOf (← getF tpe "core")
+    let max := intOf (← getF tpe "max")
+    let allow := truthy (← getF tpe "allowCoreThreadTimeOut")
+    let timed := allow || wc > core
+    let q ← getF tpe "queue"
+    let exit ←
+      if wc > max || (timed && timedOut) then
+        if wc > 1 then pure true else queueEmpty call q
+      else pure false
+    if exit then
+      if ← wcCas ctl wc (wc - 1) then pure .nil else tpeGetTask call tpe n timedOut
+    else do
+      let r ←
+        if timed then do
+          let ka ← getF tpe "keepAlive"
+          jvirt call q "java.util.concurrent.BlockingQueue"
+            "poll(long,java.util.concurrent.TimeUnit)" [ka, timeUnitV "NANOSECONDS"]
+        else jvirt call q "java.util.concurrent.BlockingQueue" "take()" []
+      match r with
+      | .nil => tpeGetTask call tpe n true
+      | r => pure r
+
+/-- `processWorkerExit(w, completedAbruptly)` (1103-1144), without termination. -/
+def tpeWorkerExit (call : Value → List Value → M Value) (tpe : Value) (abrupt : Bool) : M Value := do
+  let ctl ← getF tpe "ctl"
+  if abrupt then do
+    -- decrementWorkerCount: a compare-and-set loop
+    let rec dec : Nat → M Unit
+      | 0 => pure ()
+      | k + 1 => do
+        let c ← wcGet ctl
+        if ← wcCas ctl c (c - 1) then pure () else dec k
+    dec 1000
+  let c ← wcGet ctl
+  let need ←
+    if abrupt then pure true
+    else do
+      let allow := truthy (← getF tpe "allowCoreThreadTimeOut")
+      let core := intOf (← getF tpe "core")
+      let min ←
+        if allow then do
+          if ← queueEmpty call (← getF tpe "queue") then pure 0 else pure 1
+        else pure core
+      pure (c < min)
+  if need then do let _ ← tpeAddWorker tpe .nil false 1000; pure .nil
+  else pure .nil
+
+/-- `runWorker(w)` (1136-1170): its first task, then each `getTask` gives, run; a task that
+throws ends the worker abruptly (the exception is the thread's). -/
+def tpeRunWorker (call : Value → List Value → M Value) (tpe first : Value) : Nat → M Value
+  | 0 => .error .fuel
+  | n + 1 => do
+    let task ← match first with
+      | .nil => tpeGetTask call tpe 1000 false
+      | t => pure t
+    match task with
+    | .nil => tpeWorkerExit call tpe false
+    | t => do
+      match ← catchAll (jvirt call t "java.lang.Runnable" "run()" []) with
+      | .ok _ => tpeRunWorker call tpe .nil n
+      | .error e => do
+        let _ ← tpeWorkerExit call tpe true
+        .error e
+
 def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List Value) : Option (M Value) :=
   match id, args with
   | 0, [a, b] => some (liftRun (add a b))
@@ -3049,6 +3295,8 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   | 60, [x, c] => some (consM x c)
   | 61, [a, b] => some (equivM call a b)
   | 62, args => some (liftRun (strV args))
+  -- a ThreadPoolExecutor's worker thread
+  | 63, [tpe, first] => some (tpeRunWorker call tpe first 100000)
   | _, _ => none
 
 end Clj

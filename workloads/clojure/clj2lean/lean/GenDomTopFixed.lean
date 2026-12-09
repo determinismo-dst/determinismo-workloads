@@ -2506,7 +2506,44 @@ def fn_174_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x16 := args.getD 0 Value.nil
   let x17 := args.getD 1 Value.nil
   let x18 := args.getD 2 Value.nil
-  liftRun (Clj.externalV "unsupported: line None: no rule for static-field")
+  do
+    let x0 ← (do
+      let t ← (pure x16)
+      Clj.fieldM t "latch")
+    let x1 ← (do
+      let t ← (pure x16)
+      Clj.fieldM t "value")
+    let x2 ← (do
+      let t ← (pure x16)
+      Clj.fieldM t "error")
+    (do
+      let t ← (do
+      let t ← (pure x0)
+      let a0 ← (pure x17)
+      let a1 ← (pure (Clj.timeUnitV "MILLISECONDS"))
+      Clj.jvirt call t "java.util.concurrent.CountDownLatch" "await(long,java.util.concurrent.TimeUnit)" [a0, a1])
+      if truthy t then
+        do
+          let x19 ← (do
+            let a0 ← (pure x1)
+            Clj.derefM call a0)
+          (do
+            let t ← (do
+            let a0 ← (pure (Value.kw "dom-top.core/throw"))
+            let a1 ← (pure x19)
+            (fun a b => liftRun (Clj.identicalRun a b)) a0 a1)
+            if truthy t then
+              do
+                let x ← (do
+                  let a0 ← (pure x2)
+                  Clj.derefM call a0)
+                Clj.throwV x
+            else
+              pure x19
+          )
+      else
+        pure x18
+    )
 
 def fn_174 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with

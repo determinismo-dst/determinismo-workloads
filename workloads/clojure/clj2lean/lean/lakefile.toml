@@ -136,3 +136,10 @@ name = "GenHTask"
 [[lean_exe]]
 name = "htask-model"
 root = "MainHTask"
+
+[[lean_lib]]
+name = "GenHExec"
+
+[[lean_exe]]
+name = "hexec-model"
+root = "MainHExec"

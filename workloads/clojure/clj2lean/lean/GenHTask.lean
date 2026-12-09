@@ -3698,7 +3698,7 @@ def fn_198_m0 (call : Value → List Value → M Value) (env : List Value) (args
       do
         let _ ← (do
           let t ← (pure c2)
-          Clj.jvirt call t "java.util.concurrent.locks.ReentrantLock" "lock()" [])
+          Clj.lockV t)
         do
           let a0 ← (do
             let t ← (pure c0)
@@ -3710,7 +3710,7 @@ def fn_198_m0 (call : Value → List Value → M Value) (env : List Value) (args
     (some (
       do
         let t ← (pure c2)
-        Clj.jvirt call t "java.util.concurrent.locks.ReentrantLock" "unlock()" []
+        Clj.unlockV t
     ))
 
 def fn_198 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -3778,7 +3778,7 @@ def fn_205_m0 (call : Value → List Value → M Value) (env : List Value) (args
                   do
                     let t ← (pure x6)
                     let a0 ← (call (Value.closure 207 []) [])
-                    Clj.jvirt call t "java.util.concurrent.Executor" "execute(java.lang.Runnable)" [a0]
+                    (Clj.tpeExecuteV call) t a0
               else
                 do
                   let x ← (do
@@ -4156,7 +4156,44 @@ def fn_211_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x16 := args.getD 0 Value.nil
   let x17 := args.getD 1 Value.nil
   let x18 := args.getD 2 Value.nil
-  liftRun (Clj.externalV "unsupported: line None: no rule for static-field")
+  do
+    let x0 ← (do
+      let t ← (pure x16)
+      Clj.fieldM t "latch")
+    let x1 ← (do
+      let t ← (pure x16)
+      Clj.fieldM t "value")
+    let x2 ← (do
+      let t ← (pure x16)
+      Clj.fieldM t "error")
+    (do
+      let t ← (do
+      let t ← (pure x0)
+      let a0 ← (pure x17)
+      let a1 ← (pure (Clj.timeUnitV "MILLISECONDS"))
+      Clj.jvirt call t "java.util.concurrent.CountDownLatch" "await(long,java.util.concurrent.TimeUnit)" [a0, a1])
+      if truthy t then
+        do
+          let x19 ← (do
+            let a0 ← (pure x1)
+            Clj.derefM call a0)
+          (do
+            let t ← (do
+            let a0 ← (pure (Value.kw "dom-top.core/throw"))
+            let a1 ← (pure x19)
+            (fun a b => liftRun (Clj.identicalRun a b)) a0 a1)
+            if truthy t then
+              do
+                let x ← (do
+                  let a0 ← (pure x2)
+                  Clj.derefM call a0)
+                Clj.throwV x
+            else
+              pure x19
+          )
+      else
+        pure x18
+    )
 
 def fn_211 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -5126,16 +5163,16 @@ def fn_236_m0 (call : Value → List Value → M Value) (env : List Value) (args
       do
         let _ ← (do
           let t ← (pure c1)
-          Clj.jvirt call t "java.util.concurrent.locks.ReentrantLock" "lock()" [])
+          Clj.lockV t)
         do
           let t ← (pure c2)
-          Clj.jvirt call t "java.util.concurrent.locks.Condition" "signal()" []
+          Clj.condSignalV t
     )
     []
     (some (
       do
         let t ← (pure c1)
-        Clj.jvirt call t "java.util.concurrent.locks.ReentrantLock" "unlock()" []
+        Clj.unlockV t
     ))
 
 def fn_236 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -5189,12 +5226,12 @@ def fn_237_m0 (call : Value → List Value → M Value) (env : List Value) (args
           do
             let _ ← (do
               let t ← (pure x1)
-              Clj.jvirt call t "java.util.concurrent.locks.ReentrantLock" "lock()" [])
+              Clj.lockV t)
             do
               let x10 ← (do
                 let t ← (pure x8)
                 let a0 ← (pure x7)
-                Clj.jvirt call t "java.util.concurrent.TimeUnit" "toNanos(long)" [a0])
+                Clj.timeUnitToNanosV t a0)
               let rec loop_237_4 (fuel : Nat) (x10 : Value) : M Value :=
                 match fuel with
                 | 0 => .error .fuel
@@ -5229,7 +5266,7 @@ def fn_237_m0 (call : Value → List Value → M Value) (env : List Value) (args
                                   if truthy t then
                                     do
                                       let t ← (pure x2)
-                                      Clj.jvirt call t "java.util.concurrent.locks.Condition" "signal()" []
+                                      Clj.condSignalV t
                                   else
                                     pure Value.nil
                                 ))
@@ -5247,7 +5284,7 @@ def fn_237_m0 (call : Value → List Value → M Value) (env : List Value) (args
                                   let a0 ← (do
                                     let t ← (pure x2)
                                     let a0 ← (pure x10)
-                                    Clj.jvirt call t "java.util.concurrent.locks.Condition" "awaitNanos(long)" [a0])
+                                    Clj.condAwaitNanosV t a0)
                                   loop_237_4 nfuel a0
                               else
                                 pure Value.nil
@@ -5259,7 +5296,7 @@ def fn_237_m0 (call : Value → List Value → M Value) (env : List Value) (args
         (some (
           do
             let t ← (pure x1)
-            Clj.jvirt call t "java.util.concurrent.locks.ReentrantLock" "unlock()" []
+            Clj.unlockV t
         ))
 
 def fn_237 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -5269,7 +5306,21 @@ def fn_237 (call : Value → List Value → M Value) (env : List Value) (args : 
 
 def fn_238_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x5 := args.getD 0 Value.nil
-  liftRun (Clj.externalV "unsupported: line None: no rule for static-field")
+  do
+    let x0 ← (do
+      let t ← (pure x5)
+      Clj.fieldM t "state")
+    let x1 ← (do
+      let t ← (pure x5)
+      Clj.fieldM t "lock")
+    let x2 ← (do
+      let t ← (pure x5)
+      Clj.fieldM t "not-empty")
+    do
+      let t ← (pure x5)
+      let a0 ← (pure (Value.long 9223372036854775807))
+      let a1 ← (pure (Clj.timeUnitV "NANOSECONDS"))
+      Clj.jvirt call t "java.util.concurrent.BlockingQueue" "poll(long,java.util.concurrent.TimeUnit)" [a0, a1]
 
 def fn_238 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with

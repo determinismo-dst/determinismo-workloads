@@ -141,6 +141,21 @@ STATIC_FIELDS = {
     ("clojure.lang.PersistentVector", "EMPTY"): "Value.vec []",
     ("clojure.lang.PersistentList", "EMPTY"): "Value.lst []",
     ("clojure.lang.PersistentHashSet", "EMPTY"): "Value.setv []",
+    ("java.lang.Long", "MAX_VALUE"): "Value.long 9223372036854775807",
+    ("java.lang.Long", "MIN_VALUE"): "Value.long (-9223372036854775808)",
+    ("java.util.concurrent.TimeUnit", "NANOSECONDS"): 'Clj.timeUnitV "NANOSECONDS"',
+    ("java.util.concurrent.TimeUnit", "MICROSECONDS"): 'Clj.timeUnitV "MICROSECONDS"',
+    ("java.util.concurrent.TimeUnit", "MILLISECONDS"): 'Clj.timeUnitV "MILLISECONDS"',
+    ("java.util.concurrent.TimeUnit", "SECONDS"): 'Clj.timeUnitV "SECONDS"',
+    ("java.util.concurrent.TimeUnit", "MINUTES"): 'Clj.timeUnitV "MINUTES"',
+}
+
+# Constructors that are Lean functions of their arguments: (class, parameter types) -> function.
+NEW_M = {
+    ("java.util.concurrent.locks.ReentrantLock", ("boolean",)): "Clj.reentrantLockNewV",
+    ("java.util.concurrent.locks.ReentrantLock", ()): "Clj.reentrantLockNewV (Value.bool false)",
+    ("java.util.concurrent.ThreadPoolExecutor",
+     ("int", "int", "long", "java.util.concurrent.TimeUnit", "java.util.concurrent.BlockingQueue")): "Clj.tpeNewV",
 }
 
 # Heap objects by (class, constructor parameter types) -> their fields, from the arguments: the
@@ -177,6 +192,19 @@ JAVA_METHODS = {
     ("java.util.concurrent.Future", "cancel", 1): "Clj.futureCancelV",
     ("java.lang.ref.SoftReference", "get", 0): "(fun r => Clj.getF r \"referent\")",
     ("java.lang.ref.Reference", "get", 0): "(fun r => Clj.getF r \"referent\")",
+    ("java.util.concurrent.locks.ReentrantLock", "lock", 0): "Clj.lockV",
+    ("java.util.concurrent.locks.ReentrantLock", "unlock", 0): "Clj.unlockV",
+    ("java.util.concurrent.locks.ReentrantLock", "newCondition", 0): "Clj.newConditionV",
+    ("java.util.concurrent.locks.Lock", "lock", 0): "Clj.lockV",
+    ("java.util.concurrent.locks.Lock", "unlock", 0): "Clj.unlockV",
+    ("java.util.concurrent.locks.Condition", "awaitNanos", 1): "Clj.condAwaitNanosV",
+    ("java.util.concurrent.locks.Condition", "await", 0): "Clj.condAwaitV",
+    ("java.util.concurrent.locks.Condition", "signal", 0): "Clj.condSignalV",
+    ("java.util.concurrent.locks.Condition", "signalAll", 0): "Clj.condSignalAllV",
+    ("java.util.concurrent.TimeUnit", "toNanos", 1): "Clj.timeUnitToNanosV",
+    ("java.util.concurrent.ThreadPoolExecutor", "allowCoreThreadTimeOut", 1): "Clj.tpeAllowCoreTimeOutV",
+    ("java.util.concurrent.Executor", "execute", 1): "(Clj.tpeExecuteV call)",
+    ("java.util.concurrent.ThreadPoolExecutor", "execute", 1): "(Clj.tpeExecuteV call)",
 }
 
 # Exception classes `new` builds (Clj.exceptionParents).
@@ -1399,6 +1427,8 @@ class Gen:
         cls, args = e["class"], e.get("args", [])
         binds, names = self.bind_args(args, env, fid)
         params = tuple(e["params"]) if e.get("params") is not None else None
+        if (cls, params) in NEW_M:
+            return do_block(binds + [f"{NEW_M[(cls, params)]} {' '.join(names)}".rstrip()])
         if (cls, params) in HEAP_NEW_CTOR:
             fs = ", ".join(f"({lq(f)}, {n})" for f, n in zip(HEAP_NEW_CTOR[(cls, params)], names))
             return do_block(binds + [f"Clj.newObj {lq(cls)} [{fs}]"])
@@ -2096,7 +2126,7 @@ def emit_main_solo(cases, name=""):
     return "\n".join(lines) + "\n"
 
 
-def emit_main_conc(cases, name=""):
+def emit_main_conc(cases, name="", atomic_heap=False, timeouts=0):
     """The cases run in the world (Clj/Sched.lean): how each world every interleaving reaches ends."""
     ns = "Gen" + name
     lines = [f"import {ns}", "import Clj.Render", "import Clj.Sched", "", "open Clj", ""]
@@ -2120,7 +2150,9 @@ def emit_main_conc(cases, name=""):
     lines.append(f"    match {ns}.lookup name with")
     lines.append("    | some id =>")
     lines.append(f"        let call := {ns}.call 100000")
-    lines.append("        let w0 := W.start (realizedFn (Value.closure id [])) args (fixCommute := fix) (maxAttempts := attempts) (fixAlts := fix)")
+    lines.append("        let w0 := W.start (realizedFn (Value.closure id [])) args (fixCommute := fix) (maxAttempts := attempts) (fixAlts := fix)"
+                 + (" (atomicHeap := true)" if atomic_heap else "")
+                 + (f" (timeouts := {timeouts})" if timeouts else ""))
     lines.append("        match W.explore call 1000000 (WSet.leaf.insert w0) [w0] with")
     lines.append("        | some s =>")
     lines.append("          let ends := s.toList.filter (fun w => (w.next call).isEmpty)")
@@ -2143,6 +2175,10 @@ def main():
     ap.add_argument("--closure", action="store_true",
                     help="also translate the defs (in the given IR) the selected defs use and "
                          "the runtime does not model by hand, transitively")
+    ap.add_argument("--atomic-heap", action="store_true",
+                    help="with --conc: threads switch only at synchronization actions (W.atomicHeap)")
+    ap.add_argument("--timeouts", type=int, default=0,
+                    help="with --conc: how many timed waits may time out in a run (W.timeouts)")
     ap.add_argument("--conc", action="store_true",
                     help="cases run in the world, every interleaving (Clj/Sched.lean)")
     ap.add_argument("--solo", action="store_true",
@@ -2170,7 +2206,7 @@ def main():
         with open(os.path.join(args.out, f"Gen{args.name}.lean"), "w") as f:
             f.write(g.emit_leigen(order))
         with open(os.path.join(args.out, f"Main{args.name}.lean"), "w") as f:
-            f.write(emit_main_conc(cases, args.name) if args.conc else
+            f.write(emit_main_conc(cases, args.name, args.atomic_heap, args.timeouts) if args.conc else
                     emit_main_solo(cases, args.name) if args.solo else emit_main(cases, args.name))
         cov = f"coverage{('-' + args.name.lower()) if args.name else ''}.json"
         with open(os.path.join(args.out, cov), "w") as f:

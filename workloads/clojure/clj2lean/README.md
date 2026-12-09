@@ -264,6 +264,21 @@ compiler names the JVM's way (`next_task_id`) are the record's own; fns a macro'
 inside a top-level form (potemkin's `definterface+`) are found by `--closure`. Tasks are run by
 hand here; all 10 agree with real Clojure.
 
+jepsen.history.task's executor, `examples/hexec.clj` (`tests/cases_hexec.edn`, 2 cases): a task
+submitted to `t/executor` runs on a `ThreadPoolExecutor`'s worker thread, which takes it from the
+`StateQueue` (a deftype `BlockingQueue` over the executor's state atom) under a `ReentrantLock`
+and its `Condition`. These JDK classes are modeled by hand from JDK 21's source (`Clj/Rt.lean`):
+the pool's `execute`, `addWorker`, `runWorker`, `getTask` and `processWorkerExit` with its worker
+count in an atomic integer, workers as world threads; a lock's monitor; a condition's waiters as
+heap flags; a timed wait that may time out at any point (no clock). The world runs these
+`--atomic-heap`: threads switch only at synchronization actions (locks, monitors, atoms,
+promises, threads, compare-and-set, volatiles, a class's first use), each thread's plain heap
+accesses running on with it, and each thread allocating from addresses of its own, so that the
+interleaving does not decide where an object lives. Every execution of a data-race-free program
+is one of these; data races are not explored. `--timeouts 1` lets one timed wait time out in a
+run. A single task, returning or throwing, gives its result in every such run (82 and 106
+worlds); two tasks reach tens of thousands of worlds, which the next step's exploration is for.
+
 ## What is not translated yet
 
 The back end refuses these with a line-numbered error; they are not silently approximated:

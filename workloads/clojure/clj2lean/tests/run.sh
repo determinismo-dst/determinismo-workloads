@@ -112,7 +112,15 @@ python3 gen.py --ir "$tmp/core.json" "$tmp/domtop.json" "$tmp/htask.json" "$tmp/
   --out lean --cases tests/cases_htask.edn --name HTask --conc --closure --java lean/link-bifurcan.json \
   --defs htask/submit-one,htask/run-one,htask/with-deps,htask/chain,htask/throws,htask/catch-passes,htask/cancel,htask/equality,htask/claim,htask/bfs
 
-(cd lean && lake build && lake build bclj-model htask-model)
+# Slice 12: jepsen.history.task's executor: a ThreadPoolExecutor's workers taking tasks from the
+# StateQueue under a ReentrantLock and its Condition, explored at synchronization actions with
+# one keep-alive timeout anywhere.
+tool/run.sh examples/hexec.clj "$tmp/hexec-x.json"
+python3 gen.py --ir "$tmp/core.json" "$tmp/domtop.json" "$tmp/htask.json" "$tmp/hexec-x.json" \
+  --out lean --cases tests/cases_hexec.edn --name HExec --conc --atomic-heap --timeouts 1 --closure \
+  --java lean/link-bifurcan.json --defs hexec/one,hexec/one-throws
+
+(cd lean && lake build && lake build bclj-model htask-model hexec-model)
 
 python3 tests/diff.py --lean lean/.lake/build/bin/total-model \
   --client examples/total.clj --cases tests/cases.edn
@@ -141,6 +149,8 @@ CLOJURE_CP="$tmp/history-fix/src:$CLOJURE_CP" python3 tests/conc_diff.py \
   --cases tests/cases_hcore.edn --trials 1
 python3 tests/conc_diff.py --lean lean/.lake/build/bin/htask-model --client examples/htask.clj \
   --cases tests/cases_htask.edn --trials 1
+python3 tests/conc_diff.py --lean lean/.lake/build/bin/hexec-model --client examples/hexec.clj \
+  --cases tests/cases_hexec.edn --trials 20
 python3 tests/reader_diff.py
 python3 tests/reader_io_diff.py
 python3 tests/reader_state_diff.py

@@ -410,14 +410,17 @@ structure Th where
   group : Value := .nil
   /-- a future's: cancelled before it finished (`Future.cancel`) -/
   cancelled : Bool := false
+  /-- how many heap objects it has made (`W.atomicHeap`: its addresses are its own) -/
+  allocs : Nat := 0
 
 instance : SEq Th :=
-  SEq.ofInj (fun t : Th => (t.frames, t.result, t.tx, t.wait, t.alts, t.interrupted, t.group, t.cancelled))
+  SEq.ofInj (fun t : Th => (t.frames, t.result, t.tx, t.wait, t.alts, t.interrupted, t.group, t.cancelled,
+      t.allocs))
     (by
       intro a b h; cases a; cases b
       simp only [Prod.mk.injEq] at h
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
-      subst h1 h2 h3 h4 h5 h6 h7 h8; rfl)
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
+      subst h1 h2 h3 h4 h5 h6 h7 h8 h9; rfl)
 
 /-- A heap object: its class, fields, elements (an array's), and its monitor: the thread
 holding it and how many times (re-entrant). -/
@@ -496,7 +499,7 @@ instance : SEq Heap :=
 
 def Heap.get (h : Heap) (a : Nat) : Option HObj := h.tree.get a
 def Heap.set (h : Heap) (a : Nat) (o : HObj) : Heap :=
-  if a < h.size then { h with tree := h.tree.set a o } else h
+  if a < h.size || (h.tree.get a).isSome then { h with tree := h.tree.set a o } else h
 def Heap.push (h : Heap) (o : HObj) : Heap := { tree := h.tree.set h.size o, size := h.size + 1 }
 
 structure W where
@@ -524,15 +527,23 @@ structure W where
   /-- monitors of objects that are not on the heap (an atom, a promise): the object, the thread
   holding it, how many times -/
   locks : List (Value × Nat × Nat) := []
+  /-- threads switch only at synchronization actions: a thread's plain heap accesses (fields
+  other than a volatile's, arrays, new objects) run on with it to its next other effect
+  (`W.runLocal`). Every execution of a data-race-free program is one of these; a data race is
+  not explored. -/
+  atomicHeap : Bool := false
+  /-- how many more timed waits may time out (`Eff.mayTimeOut`): a bound on what is explored -/
+  timeouts : Nat := 0
 
 instance : SEq W :=
   SEq.ofInj (fun w : W => (w.atoms, w.promises, w.threads, w.lastPoint, w.refs, w.infos,
-      w.maxAttempts, w.fixCommute, w.chans, w.hds, w.fixAlts, w.heap, w.classes, w.locks))
+      w.maxAttempts, w.fixCommute, w.chans, w.hds, w.fixAlts, w.heap, w.classes, w.locks,
+      w.atomicHeap, w.timeouts))
     (by
       intro a b h; cases a; cases b
       simp only [Prod.mk.injEq] at h
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩ := h
-      subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14; rfl)
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16⟩ := h
+      subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16; rfl)
 
 def W.atomRef (n : Nat) : Value := .jobj "clojure.lang.Atom" [("id", .long n)]
 def W.futureRef (t : Nat) : Value := .jobj "clojure.core$future_call" [("thread", .long t)]
@@ -1035,6 +1046,17 @@ def optLookup (k : String) : List Value → Option Value
 def W.obj (w : W) (a : Nat) : Option HObj := w.heap.get a
 def W.setObj (w : W) (a : Nat) (o : HObj) : W := { w with heap := w.heap.set a o }
 
+/-- A new heap object by thread `t`: the next address; with `atomicHeap`, the thread's own next
+(`k * 1024 + t` for its `k`-th), so that where an object lives does not depend on how threads
+interleave. -/
+def W.alloc (w : W) (t : Nat) (o : HObj) : W × Nat :=
+  if w.atomicHeap then
+    let th := w.th t
+    let a := th.allocs * 1024 + t
+    ({ w with heap := { tree := w.heap.tree.set a o, size := w.heap.size + 1 },
+               threads := w.threads.set t { th with allocs := th.allocs + 1 } }, a)
+  else ({ w with heap := w.heap.push o }, w.heap.size)
+
 def npe : Err := .thrown (exceptionV "java.lang.NullPointerException" .nil)
 
 /-- Java's `==` on what a field holds: references by identity; other values by equality (a
@@ -1066,9 +1088,8 @@ A failure (null, bounds, monitor) is answered with `thrownMark`, which `performH
 def W.heapStep (w : W) (t : Nat) (e : Eff) : List (W × Value) :=
   match e with
   | .heapNew cls fs es =>
-    let a := w.heap.size
-    let o : HObj := { cls, fields := fs, elems := es }
-    [(({ w with heap := w.heap.push o } : W), (heapRef cls a))]
+    let (w', a) := w.alloc t { cls, fields := fs, elems := es }
+    [(w', (heapRef cls a))]
   | .heapGet r f =>
     match heapAddr r >>= w.obj with
     | some o => [(w, ((o.fields.lookup f).getD .nil))]
@@ -1156,12 +1177,29 @@ def W.heapStep (w : W) (t : Nat) (e : Eff) : List (W × Value) :=
           [((w.setObj a o'), .nil)]
         else [(w, (thrownMark (exceptionV "java.lang.IllegalMonitorStateException" .nil)))]
       | none => [(w, (thrownMark npeV))]
+  | .awaitFlag r f =>
+    match heapAddr r >>= w.obj with
+    | some o => if truthy ((o.fields.lookup f).getD .nil) then [(w, .bool true)] else []
+    | none => [(w, (thrownMark npeV))]
+  | .monitorRelease r =>
+    match heapAddr r >>= w.obj with
+    | some o =>
+      if o.owner == some t then
+        [((w.setObj ((heapAddr r).getD 0) { o with owner := none, holds := 0 }), .long o.holds)]
+      else [(w, (thrownMark (exceptionV "java.lang.IllegalMonitorStateException" .nil)))]
+    | none => [(w, (thrownMark npeV))]
+  | .monitorAcquire r holds =>
+    match heapAddr r >>= w.obj with
+    | some o =>
+      match o.owner with
+      | none => [((w.setObj ((heapAddr r).getD 0) { o with owner := some t, holds := holds }), .nil)]
+      | some _ => []
+    | none => [(w, (thrownMark npeV))]
   | .classStatics cls =>
     match w.classes.lookup cls with
     | none =>
-      let a := w.heap.size
-      let o : HObj := { cls := "static " ++ cls }
-      [(({ w with heap := w.heap.push o, classes := w.classes ++ [(cls, a, some t)] } : W),
+      let (w', a) := w.alloc t { cls := "static " ++ cls }
+      [(({ w' with classes := w.classes ++ [(cls, a, some t)] } : W),
         .vec [heapRef ("static " ++ cls) a, .bool true])]
     | some (a, none) => [(w, (.vec [heapRef ("static " ++ cls) a, .bool false]))]
     | some (a, some u) =>
@@ -1352,8 +1390,13 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
       let orders := if priority then [ops] else perms ops
       orders.map fun o => w1.setAlts t (some { flag := h, ops := o, hasDefault, dflt, park := true })
   | .heapNew _ _ _ | .heapGet _ _ | .heapSet _ _ _ | .heapCas _ _ _ _ | .arrGet _ _ | .arrSet _ _ _
-  | .arrLen _ | .monitorEnter _ | .monitorExit _ | .classStatics _ | .classInitDone _ =>
+  | .arrLen _ | .monitorEnter _ | .monitorExit _ | .classStatics _ | .classInitDone _
+  | .monitorRelease _ | .monitorAcquire _ _ | .awaitFlag _ _ =>
     (w.heapStep t e).map fun (w', v) => w'.reply call t v
+  | .mayTimeOut =>
+    match w.timeouts with
+    | 0 => [w.reply call t (.bool false)]
+    | k + 1 => [w.reply call t (.bool false), ({ w with timeouts := k } : W).reply call t (.bool true)]
   | .threadStart thr =>
     match heapAddr thr with
     | some a =>
@@ -1463,7 +1506,7 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
 /-- The steps thread `t` can take (none if it has finished or waits): an effect answered, a call
 returned, or a step of its transaction. `call` runs a function value (the generated dispatcher):
 a frame's call, and `commute`'s functions at the commit. -/
-def W.step (call : Value → List Value → M Value) (w : W) (t : Nat) : List W :=
+def W.step0 (call : Value → List Value → M Value) (w : W) (t : Nat) : List W :=
   if t ≥ w.threads.length then [] else
   let th := w.th t
   match th.wait, th.alts with
@@ -1538,6 +1581,48 @@ def W.step (call : Value → List Value → M Value) (w : W) (t : Nat) : List W 
           [w.fail t (.thrown (exceptionV "java.lang.IllegalStateException" (.str "No transaction running")))]
         | _ => w.plainStep call t e
 
+/-- A plain heap access (`W.atomicHeap`): a new object, an array's element or length, a field of
+an object that is not a volatile. -/
+def isLocalHeap : Eff → Bool
+  | .heapNew _ _ _ | .arrGet _ _ | .arrSet _ _ _ | .arrLen _ => true
+  | .heapGet r _ | .heapSet r _ _ =>
+    !(r matches .jobj "clojure.lang.Volatile" _ || r matches .jobj "java.util.concurrent.atomic.AtomicInteger" _)
+  | _ => false
+
+/-- A plain heap access, or a class's statics once it is initialized (JLS 12.4.2 step 4: no
+lock taken then). -/
+def W.isLocal (w : W) (e : Eff) : Bool :=
+  isLocalHeap e ||
+  (match e with
+   | .classStatics cls => (w.classes.lookup cls).any (·.2.isNone)
+   | _ => false)
+
+/-- Thread `t`'s program `p` run on through its plain heap accesses, each answer recorded in its
+frame (the continuation followed, not the frame replayed). -/
+def W.runLocalK (t : Nat) : Nat → W → Prog Value → W
+  | 0, w, _ => w
+  | n + 1, w, .eff e k =>
+    if w.isLocal e then
+      match w.heapStep t e with
+      | [(w', v)] => W.runLocalK t n (w'.answer t v) (k v)
+      | _ => w
+    else w
+  | _, w, _ => w
+
+/-- With `atomicHeap`, thread `t` runs on through its plain heap accesses and the statics of
+initialized classes (outside a transaction), to its next other effect. -/
+def W.runLocal (call : Value → List Value → M Value) (t : Nat) (fuel : Nat) (w : W) : W :=
+  let th := w.th t
+  if th.wait.isSome || th.alts.isSome || th.tx.isSome then w else
+  match th.frames with
+  | [] => w
+  | f :: _ => (W.runLocalK t fuel w (f.prog call)).settle call t
+
+/-- The steps thread `t` can take (`W.step0`), each run on through its plain heap accesses when
+the world is `atomicHeap`. -/
+def W.step (call : Value → List Value → M Value) (w : W) (t : Nat) : List W :=
+  (w.step0 call t).map fun w' => if w'.atomicHeap then w'.runLocal call t 1000000 else w'
+
 /-- Every step any thread can take. -/
 def W.next (call : Value → List Value → M Value) (w : W) : List W :=
   (List.range w.threads.length).flatMap (w.step call)
@@ -1558,8 +1643,9 @@ def W.final (call : Value → List Value → M Value) (w : W) : Prop := w.next c
 
 /-- A world whose only thread runs `(f args)`. -/
 def W.start (f : Value) (args : List Value) (fixCommute : Bool := false) (maxAttempts : Nat := 3)
-    (fixAlts : Bool := false) : W :=
-  { threads := [{ frames := [{ fn := f, args }] }], fixCommute, maxAttempts, fixAlts }
+    (fixAlts : Bool := false) (atomicHeap : Bool := false) (timeouts : Nat := 0) : W :=
+  { threads := [{ frames := [{ fn := f, args }] }], fixCommute, maxAttempts, fixAlts, atomicHeap,
+    timeouts }
 
 /-- How the main thread ended: its value, its error, or `waiting` (it never finished: a
 deadlock). -/
@@ -1571,7 +1657,7 @@ theorem mem_next {call : Value → List Value → M Value} {w w₁ : W} {t : Nat
   have ht : t < w.threads.length := by
     by_cases hlt : t < w.threads.length
     · exact hlt
-    · unfold W.step at h
+    · unfold W.step W.step0 at h
       rw [if_pos (by omega)] at h
       simp at h
   simp only [W.next, List.mem_flatMap, List.mem_range]

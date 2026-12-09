@@ -170,6 +170,17 @@ selected defs have no external calls in `coverage-set.json`.
 `gen.py --defs ...` selects the top-level defs to translate; the rest of `clojure.set` is left out
 rather than translated with a guessed runtime.
 
+Control forms, `examples/ctl.clj` (`tests/cases_ctl.edn`, 7 cases): keyword lookup `(:k m)`,
+`case` (each checked test compared with `=`; a colliding hash bucket, whose `condp` ends in the
+default, stands last), `try`/`catch`/`finally` and `throw` (`Clj.tryV` over programs, so a
+`finally` runs on an effect's path too), `ex-info`, `ex-data`, `ex-message`, `ex-cause`. A thrown
+exception is a value with its class; the runtime's own errors are thrown as Java's classes
+(`ArithmeticException`, `ArityException`, ...), the model's limits are never caught, and a
+`catch` narrower than `RuntimeException` of an error whose Java class the runtime does not track
+says so. A future's exception comes out of `deref` as an `ExecutionException` with it as the
+cause, as `FutureTask.get` does. All 7 agree with real Clojure; an uncaught exception prints as
+its class on both sides.
+
 ## What is not translated yet
 
 The back end refuses these with a line-numbered error; they are not silently approximated:
@@ -179,17 +190,18 @@ The back end refuses these with a line-numbered error; they are not silently app
 - recursion between generated fns: a direct call cycle is rejected; `loop`/`recur` is the
   translated form of iteration;
 - metadata (`with-meta`/`meta`), so `clojure.set/project` and `rename` are not selected;
-- `try`/`catch`/`finally`, `throw`, `case`, `deftype`/`reify`/records as code;
+- `deftype`/`reify`/records as code (`defrecord` needs its protocol evaluated first, which the
+  driver now does for every top-level form after analyzing it);
 - vars/namespaces as mutable state, dynamic binding, `set!`, `def` redefinition;
-- protocols and multimethods as dispatch; refs and agents (atoms, futures and promises are
-  effects, above; refs come from `../stm`, channels from `../core.async`, next);
+- protocols and multimethods as dispatch; agents (atoms, futures, promises, refs and channels
+  are effects, above);
 - atoms' validators and watches, `future-cancel`, `deref` with a timeout, the executor's limit;
-- interop, `eval`, reflection, I/O, time, randomness;
+- interop (instance methods, `new`, fields), `eval`, reflection, I/O, time, randomness;
 - ratios, BigInt, BigDecimal, chars, UTF-16 string operations, regex.
 
 `map` and `filter` are eager in the runtime. Values agree when the result is fully realized;
 realization order, chunking and side effects are not modeled yet. The differential harness
-compares values only; error class/text alignment is next.
+compares values and, for an uncaught exception, its class.
 
 ## The reader
 

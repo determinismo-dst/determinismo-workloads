@@ -172,6 +172,19 @@ def toExcept {α : Type} : Prog α → Except Err α
   | .error e => .error e
   | .eff _ _ => .error (.unsupported "an effect outside the world")
 
+/-- An error handled: `h e` in its place where it gives one. -/
+def handle : Prog Value → (Err → Option (Prog Value)) → Prog Value
+  | .ok a, _ => .ok a
+  | .error e, h => (h e).getD (.error e)
+  | .eff e k, h => .eff e (fun v => handle (k v) h)
+
+/-- `p`, then `fin` whether `p` finished or failed; then `p`'s value or error, unless `fin`
+failed (`try`/`finally`). -/
+def andThen : Prog Value → Prog Value → Prog Value
+  | .ok a, fin => Prog.bind fin (fun _ => .ok a)
+  | .error e, fin => Prog.bind fin (fun _ => .error e)
+  | .eff e k, fin => .eff e (fun v => andThen (k v) fin)
+
 end Prog
 
 /-- The monad of translated code. -/
@@ -482,15 +495,17 @@ def maxV (a b : Value) : Run Value := do
   let y ← asLongAt "maxV" b
   pure (.long (max x y))
 
+/-- Java's `%` and `/` truncate (Lean's `%` and `/` on `Int` are Euclidean): `Int.tmod`,
+`Int.tdiv`. -/
 def intRem (a b : Value) : Run Value := do
   let x ← match a with | .long n => pure n | v => .error (.type s!"intRem arg {repr v}")
   let y ← match b with | .long n => pure n | v => .error (.type s!"intRem arg {repr v}")
-  if y == 0 then .error .divZero else pure (.long (x % y))
+  if y == 0 then .error .divZero else pure (.long (Int.tmod x y))
 
 def intDiv (a b : Value) : Run Value := do
   let x ← match a with | .long n => pure n | v => .error (.type s!"intDiv arg {repr v}")
   let y ← match b with | .long n => pure n | v => .error (.type s!"intDiv arg {repr v}")
-  if y == 0 then .error .divZero else pure (.long (i32 (x / y)))
+  if y == 0 then .error .divZero else pure (.long (i32 (Int.tdiv x y)))
 
 def strConcat (a b : Value) : Run Value :=
   match a, b with
@@ -1178,10 +1193,34 @@ def reduce2V (call : Value → List Value → M Value) (f coll : Value) : M Valu
   | [] => .error (.arity "reduce" 2)
   | x :: rest => reduceV call f x (.lst rest)
 
+/-- A long wrapped to 64 bits, as Java's `long` arithmetic does. -/
+def wrap64 (n : Int) : Int :=
+  let m := n % 18446744073709551616
+  if m ≥ 9223372036854775808 then m - 18446744073709551616 else m
+
+/-- `quot` of longs: `Numbers.quotient` (Numbers.java 194-199; LongOps 553-555), Java's
+truncating `/`; `Long.MIN_VALUE` by -1 wraps. -/
+def quotV (a b : Value) : Run Value :=
+  match a, b with
+  | .long x, .long y => if y == 0 then .error .divZero else .ok (.long (wrap64 (Int.tdiv x y)))
+  | _, _ => .error (.unsupported "quot of numbers other than longs")
+
+/-- `rem` of longs: `Numbers.remainder` (201-206; 557-559), Java's `%`. -/
+def remV (a b : Value) : Run Value :=
+  match a, b with
+  | .long x, .long y => if y == 0 then .error .divZero else .ok (.long (Int.tmod x y))
+  | _, _ => .error (.unsupported "rem of numbers other than longs")
+
 def mapV (call : Value → List Value → M Value) (f coll : Value) : M Value := do
   let xs ← seqList coll
   let ys ← xs.mapM (fun x => call f [x])
   pure (.lst ys)
+
+/-- `mapv`: `map` into a vector (eager here, as `map` is). -/
+def mapvV (call : Value → List Value → M Value) (f coll : Value) : M Value := do
+  let xs ← seqList coll
+  let ys ← xs.mapM (fun x => call f [x])
+  pure (.vec ys)
 
 def filterV (call : Value → List Value → M Value) (f coll : Value) : M Value := do
   let xs ← seqList coll
@@ -1461,6 +1500,201 @@ def ensureV (r : Value) : M Value := do
   let _ ← perform (.txEnsure r)
   perform (.refDeref r)
 
+/-! ## `str` -/
+
+def escapeStr (s : String) : String :=
+  s.foldl (fun acc c => acc ++ match c with
+    | '"' => "\\\""
+    | '\\' => "\\\\"
+    | '\n' => "\\n"
+    | '\t' => "\\t"
+    | '\r' => "\\r"
+    | c => c.toString) ""
+
+mutual
+/-- The printed form (`pr-str`) of values the kernel can print: no doubles, functions or Java
+objects. -/
+def Value.prStr : Value → Option String
+  | .nil => some "nil"
+  | .bool b => some (if b then "true" else "false")
+  | .long n => some (toString n)
+  | .double _ => none
+  | .str s => some ("\"" ++ escapeStr s ++ "\"")
+  | .kw k => some (":" ++ k)
+  | .sym s => some s
+  | .vec xs => (Value.prList xs).map (fun s => "[" ++ s ++ "]")
+  | .lst xs => (Value.prList xs).map (fun s => "(" ++ s ++ ")")
+  | .setv xs => (Value.prList xs).map (fun s => "#{" ++ s ++ "}")
+  | .mapv kvs => (Value.prPairs kvs).map (fun s => "{" ++ s ++ "}")
+  | .closure _ _ => none
+  | .jobj _ _ => none
+  | .jarray _ => none
+def Value.prList : List Value → Option String
+  | [] => some ""
+  | [x] => Value.prStr x
+  | x :: xs => do
+    let a ← Value.prStr x
+    let b ← Value.prList xs
+    pure (a ++ " " ++ b)
+def Value.prPairs : List (Value × Value) → Option String
+  | [] => some ""
+  | [(k, v)] => do
+    let a ← Value.prStr k
+    let b ← Value.prStr v
+    pure (a ++ " " ++ b)
+  | (k, v) :: kvs => do
+    let a ← Value.prStr k
+    let b ← Value.prStr v
+    let c ← Value.prPairs kvs
+    pure (a ++ " " ++ b ++ ", " ++ c)
+end
+
+/-- `x.toString()` as `str` uses it (core.clj 546-560): `nil` is empty, a string itself,
+collections their printed form. -/
+def strOne : Value → Run String
+  | .nil => .ok ""
+  | .str s => .ok s
+  | v => match v.prStr with
+    | some s => .ok s
+    | none => .error (.unsupported "str of a double, a function or a Java object")
+
+/-- `(str x ...)`. -/
+def strV (args : List Value) : Run Value := do
+  let parts ← args.mapM strOne
+  pure (.str (String.join parts))
+
+/-! ## Exceptions
+
+A thrown exception is a value: `Value.jobj` with the exception's class and its `message`,
+`data` (`ExceptionInfo`) and `cause`. The runtime's own errors are thrown as the classes Java
+throws them as; `Err.type` covers several (ClassCastException, IllegalArgumentException, ...),
+so a `catch` of a class narrower than `RuntimeException` cannot tell whether it catches one and
+says so (`unsupported`). The model's limits (`fuel`, `unsupported`, `external`) are never
+caught. -/
+
+/-- Each modeled exception class and its superclass. -/
+def exceptionParents : List (String × String) :=
+  [("java.lang.Exception", "java.lang.Throwable"),
+   ("java.lang.Error", "java.lang.Throwable"),
+   ("java.lang.AssertionError", "java.lang.Error"),
+   ("java.lang.RuntimeException", "java.lang.Exception"),
+   ("java.io.IOException", "java.lang.Exception"),
+   ("java.lang.InterruptedException", "java.lang.Exception"),
+   ("java.util.concurrent.ExecutionException", "java.lang.Exception"),
+   ("java.util.concurrent.TimeoutException", "java.lang.Exception"),
+   ("clojure.lang.ExceptionInfo", "java.lang.RuntimeException"),
+   ("java.lang.IllegalArgumentException", "java.lang.RuntimeException"),
+   ("java.lang.NumberFormatException", "java.lang.IllegalArgumentException"),
+   ("clojure.lang.ArityException", "java.lang.IllegalArgumentException"),
+   ("java.lang.IllegalStateException", "java.lang.RuntimeException"),
+   ("java.lang.ArithmeticException", "java.lang.RuntimeException"),
+   ("java.lang.ClassCastException", "java.lang.RuntimeException"),
+   ("java.lang.NullPointerException", "java.lang.RuntimeException"),
+   ("java.lang.UnsupportedOperationException", "java.lang.RuntimeException"),
+   ("java.lang.IndexOutOfBoundsException", "java.lang.RuntimeException"),
+   ("java.lang.ArrayIndexOutOfBoundsException", "java.lang.IndexOutOfBoundsException"),
+   ("java.lang.StringIndexOutOfBoundsException", "java.lang.IndexOutOfBoundsException"),
+   ("java.util.NoSuchElementException", "java.lang.RuntimeException"),
+   ("java.util.ConcurrentModificationException", "java.lang.RuntimeException")]
+
+/-- Class `c` is `d` or below it (at most 16 steps up). -/
+def isSubclass (c d : String) : Bool :=
+  go 16 c
+where
+  go : Nat → String → Bool
+    | 0, _ => false
+    | n + 1, x => x == d || match exceptionParents.lookup x with
+      | some p => go n p
+      | none => false
+
+def isThrowableClass (c : String) : Bool := isSubclass c "java.lang.Throwable"
+
+def exceptionV (cls : String) (msg : Value) : Value :=
+  .jobj cls [("message", msg), ("data", .nil), ("cause", .nil)]
+
+/-- The exception an error is thrown as: `some (cls, value, typed)`; `typed` is false for
+`Err.type`, whose Java class is not known here. `none`: a limit of the model, never caught. -/
+def Err.exception : Err → Option (String × Value × Bool)
+  | .thrown (.jobj c fs) => some (c, .jobj c fs, true)
+  | .thrown v => some ("java.lang.RuntimeException", v, true)
+  | .arity f n => some ("clojure.lang.ArityException",
+      exceptionV "clojure.lang.ArityException" (.str s!"Wrong number of args ({n}) passed to: {f}"), true)
+  | .divZero => some ("java.lang.ArithmeticException",
+      exceptionV "java.lang.ArithmeticException" (.str "Divide by zero"), true)
+  | .overflow _ => some ("java.lang.ArithmeticException",
+      exceptionV "java.lang.ArithmeticException" (.str "integer overflow"), true)
+  | .bounds _ => some ("java.lang.IndexOutOfBoundsException",
+      exceptionV "java.lang.IndexOutOfBoundsException" .nil, true)
+  | .type s => some ("java.lang.RuntimeException", exceptionV "java.lang.RuntimeException" (.str s), false)
+  | _ => none
+
+/-- An error as the JVM side prints a thrown exception: `ERROR` and its class; the model's
+limits and untyped errors by their own description. -/
+def Err.shown (e : Err) : String :=
+  match e.exception with
+  | some (c, _, true) => s!"ERROR {c}"
+  | _ => s!"ERROR {e.brief}"
+
+/-- Whether `(catch cls e ...)` catches `err`: the exception, or no, or that it cannot tell. -/
+def catchMatch (cls : String) (err : Err) : Option (Except Err Value) :=
+  match err.exception with
+  | none => none
+  | some (c, v, typed) =>
+    if isSubclass c cls then some (.ok v)
+    else if !typed && isSubclass cls "java.lang.RuntimeException" then
+      some (.error (.unsupported s!"catch {cls} of an untyped runtime error: {err.brief}"))
+    else none
+
+/-- `(try body (catch cls e handler)* (finally fin)?)`: the first catch whose class matches, then
+the finally. -/
+def tryV (body : M Value) (catches : List (String × (Value → M Value))) (fin : Option (M Value)) :
+    M Value :=
+  let handled := Prog.handle body (firstCatch catches)
+  match fin with
+  | some f => Prog.andThen handled f
+  | none => handled
+where
+  firstCatch : List (String × (Value → M Value)) → Err → Option (M Value)
+    | [], _ => none
+    | (c, h) :: rest, e =>
+      match catchMatch c e with
+      | some (.ok x) => some (h x)
+      | some (.error err) => some (.error err)
+      | none => firstCatch rest e
+
+/-- `(throw x)`: `x` must be a `Throwable`. -/
+def throwV (x : Value) : M Value :=
+  match x with
+  | .jobj c _ => if isThrowableClass c then .error (.thrown x)
+    else .error (.type s!"class {c} cannot be cast to class java.lang.Throwable")
+  | _ => .error (.type "cannot be cast to class java.lang.Throwable")
+
+/-- `ex-info` (core.clj 4810-4820): an `ExceptionInfo`; `data` must be a map. -/
+def exInfoV (args : List Value) : Run Value :=
+  let mk (msg data cause : Value) : Run Value :=
+    match data with
+    | .mapv _ => .ok (.jobj "clojure.lang.ExceptionInfo" [("message", msg), ("data", data), ("cause", cause)])
+    | .nil => .error (.thrown (exceptionV "java.lang.IllegalArgumentException"
+        (.str "Additional data must be non-nil.")))
+    | _ => .error (.type "ex-info: data is not a map")
+  match args with
+  | [msg, data] => mk msg data .nil
+  | [msg, data, cause] => mk msg data cause
+  | _ => .error (.arity "clojure.core/ex-info" args.length)
+
+def exField (f : String) (onlyInfo : Bool) (x : Value) : Run Value :=
+  match x with
+  | .jobj c fs =>
+    if (onlyInfo && c == "clojure.lang.ExceptionInfo") || (!onlyInfo && isThrowableClass c) then
+      .ok ((fs.lookup f).getD .nil)
+    else .ok .nil
+  | _ => .ok .nil
+
+/-- `ex-data`, `ex-message`, `ex-cause` (core.clj 4822-4852). -/
+def exDataV (x : Value) : Run Value := exField "data" true x
+def exMessageV (x : Value) : Run Value := exField "message" false x
+def exCauseV (x : Value) : Run Value := exField "cause" false x
+
 /-! ## core.async (1.9.865): channels as effects -/
 
 def chanRef (n : Nat) : Value := .jobj "clojure.core.async.impl.channels.ManyToManyChannel" [("id", .long n)]
@@ -1469,7 +1703,7 @@ def bufferV (kind : String) (n : Value) : Run Value :=
   match n with
   | .long k =>
     if kind == "clojure.core.async.impl.buffers.FixedBuffer" && k ≤ 0 then
-      .error (.thrown (.str "Assert failed: fixed buffers must have size > 0"))
+      .error (.thrown (exceptionV "java.lang.AssertionError" (.str "Assert failed: fixed buffers must have size > 0")))
     else .ok (.jobj kind [("n", .long k)])
   | _ => .error (.type s!"{kind}: size is not a long")
 
@@ -1492,7 +1726,7 @@ def promiseChanV (args : List Value) : M Value :=
 /-- `>!!` (async.clj 185-196); `nil` is refused (channels.clj 76-77). -/
 def putBlockingV (c v : Value) : M Value :=
   match v with
-  | .nil => liftRun (.error (.thrown (.str "Can't put nil on channel")))
+  | .nil => liftRun (.error (.thrown (exceptionV "java.lang.IllegalArgumentException" (.str "Can't put nil on channel"))))
   | _ => perform (.chanPut c v true)
 
 def takeBlockingV (c : Value) : M Value := perform (.chanTake c true)
@@ -1500,7 +1734,7 @@ def takeBlockingV (c : Value) : M Value := perform (.chanTake c true)
 /-- `offer!` (async.clj 471-476): a put that never waits; `true` or `nil`. -/
 def offerV (c v : Value) : M Value :=
   match v with
-  | .nil => liftRun (.error (.thrown (.str "Can't put nil on channel")))
+  | .nil => liftRun (.error (.thrown (exceptionV "java.lang.IllegalArgumentException" (.str "Can't put nil on channel"))))
   | _ => perform (.chanPut c v false)
 
 /-- `poll!` (async.clj 478-483). -/
@@ -1522,7 +1756,7 @@ def parkTakeV (c : Value) : M Value := perform (.parkTake c)
 
 def parkPutV (c v : Value) : M Value :=
   match v with
-  | .nil => liftRun (.error (.thrown (.str "Can't put nil on channel")))
+  | .nil => liftRun (.error (.thrown (exceptionV "java.lang.IllegalArgumentException" (.str "Can't put nil on channel"))))
   | _ => perform (.parkPut c v)
 
 def parkAltsV (ports : Value) (opts : List Value) : M Value := perform (.parkAlts ports opts)

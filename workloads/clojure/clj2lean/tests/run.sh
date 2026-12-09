@@ -23,9 +23,14 @@ python3 gen.py \
   --out lean --cases tests/cases_set.edn --name Set \
   --defs clojure.set/union,clojure.set/intersection,clojure.set/difference,clojure.set/select,clojure.set/rename-keys,clojure.set/index,clojure.set/map-invert,clojure.set/join,clojure.set/subset?,clojure.set/superset?,set-slice/union-count,set-slice/union-has,set-slice/union-empty-count,set-slice/union-one-count,set-slice/difference-count,set-slice/intersection-count,set-slice/index-count,set-slice/index-contains,set-slice/rename-get,set-slice/invert-get,set-slice/join-count,set-slice/join-has,set-slice/join-keymap-count,set-slice/join-keymap-has,set-slice/subset?,set-slice/superset?,set-slice/select-positive-count
 
-# Slice 3: threads, atoms, futures and promises; every interleaving (Clj/Sched.lean).
+# Slice 3: threads, atoms, futures, promises, refs, channels, go blocks; every interleaving
+# (Clj/Sched.lean).
 tool/run.sh examples/conc.clj "$tmp/conc.json"
 python3 gen.py --ir "$tmp/conc.json" --out lean --cases tests/cases_conc.edn --name Conc --conc
+
+# Slice 4: control forms: keyword lookup, case, try/catch/finally, throw, ex-info.
+tool/run.sh examples/ctl.clj "$tmp/ctl.json"
+python3 gen.py --ir "$tmp/ctl.json" --out lean --cases tests/cases_ctl.edn --name Ctl --conc
 
 (cd lean && lake build)
 
@@ -34,6 +39,8 @@ python3 tests/diff.py --lean lean/.lake/build/bin/total-model \
 python3 tests/diff.py --lean lean/.lake/build/bin/set-model \
   --client examples/set_slice.clj --cases tests/cases_set.edn
 python3 tests/conc_diff.py --trials 2000
+python3 tests/conc_diff.py --lean lean/.lake/build/bin/ctl-model --client examples/ctl.clj \
+  --cases tests/cases_ctl.edn --trials 1
 python3 tests/reader_diff.py
 python3 tests/reader_io_diff.py
 python3 tests/reader_state_diff.py

@@ -22,7 +22,7 @@ def showEnd (w : W) : String :=
   match w.mainResult with
   | .ok v => render v
   | .error (.unsupported "waiting") => "DEADLOCK"
-  | .error e => s!"ERROR {e.brief}"
+  | .error e => e.shown
 
 /-- `conc-model [fix] [attempts N]`: every world each case can reach; `fix` runs the STM with S1's fix and core.async with A1's, `attempts` bounds a transaction's attempts (3). -/
 def main (argv : List String) : IO Unit := do

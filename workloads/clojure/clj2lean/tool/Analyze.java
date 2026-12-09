@@ -230,16 +230,41 @@ public final class Analyze {
             return "{\"op\":\"meta\",\"expr\":" + expr(((Compiler.MetaExpr) o).expr) + "}";
         }
         if (o instanceof Compiler.TryExpr) {
-            return unsupported(o, "try");
+            // (try body (catch Class e handler)* (finally f)?)
+            Compiler.TryExpr t = (Compiler.TryExpr) o;
+            List<String> cs = new ArrayList<>();
+            for (Object x : items(t.catchExprs)) {
+                Compiler.TryExpr.CatchClause cc = (Compiler.TryExpr.CatchClause) x;
+                cs.add("{\"class\":" + q(className(cc.c)) + ",\"local\":" + localId(cc.lb)
+                        + ",\"sym\":" + q(cc.lb.sym.name) + ",\"body\":" + expr(cc.handler) + "}");
+            }
+            return "{\"op\":\"try\",\"body\":" + expr(t.tryExpr) + ",\"catches\":" + arr(cs)
+                    + ",\"finally\":" + (t.finallyExpr == null ? "null" : expr(t.finallyExpr)) + "}";
         }
         if (o instanceof Compiler.ThrowExpr) {
-            return unsupported(o, "throw");
+            return "{\"op\":\"throw\",\"expr\":" + expr(((Compiler.ThrowExpr) o).excExpr) + "}";
         }
         if (o instanceof Compiler.CaseExpr) {
-            return unsupported(o, "case");
+            // case*: each test's then; the compiler checks the test unless the hash bucket is in
+            // skipCheck (colliding tests, whose then is a condp over them ending in the default)
+            Compiler.CaseExpr ce = (Compiler.CaseExpr) o;
+            List<String> cl = new ArrayList<>();
+            for (Map.Entry<Integer, Compiler.Expr> en : ce.tests.entrySet()) {
+                int k = en.getKey();
+                boolean check = ce.skipCheck == null || !ce.skipCheck.contains(k);
+                cl.add("{\"test\":" + expr(en.getValue()) + ",\"then\":" + expr(ce.thens.get(k))
+                        + ",\"check\":" + check + "}");
+            }
+            return "{\"op\":\"case\",\"line\":" + ce.line + ",\"expr\":" + expr(ce.expr)
+                    + ",\"testType\":" + q(ce.testType.getName()) + ",\"clauses\":" + arr(cl)
+                    + ",\"default\":" + expr(ce.defaultExpr) + "}";
         }
         if (o instanceof Compiler.KeywordInvokeExpr) {
-            return unsupported(o, "keyword-invoke");
+            Compiler.KeywordInvokeExpr k = (Compiler.KeywordInvokeExpr) o;
+            Keyword kw = k.kw.k;
+            String s = kw.getNamespace() == null ? kw.getName() : kw.getNamespace() + "/" + kw.getName();
+            return "{\"op\":\"kw-invoke\",\"line\":" + k.line + ",\"kw\":" + q(s)
+                    + ",\"target\":" + expr(k.target) + "}";
         }
         if (o instanceof Compiler.ObjExpr) {
             return unsupported(o, "obj/deftype/reify");

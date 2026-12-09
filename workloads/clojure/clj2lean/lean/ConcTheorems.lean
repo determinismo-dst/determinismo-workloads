@@ -33,7 +33,8 @@ world's schedules are untimed, so one can starve a transaction that `blockAndBai
 waited 100 ms for, again and again; on the JVM it takes that many retries. -/
 def gaveUp (w : W) : Bool :=
   match w.mainResult with
-  | .error (.thrown (.str "Transaction failed after reaching retry limit")) => true
+  | .error (.thrown x) =>
+    SEq.beq x (exceptionV "java.lang.RuntimeException" (.str "Transaction failed after reaching retry limit"))
   | _ => false
 
 /-- `(atomic-incs)`: two threads each `(swap! a inc)`. In every schedule, it returns 2. -/

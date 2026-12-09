@@ -363,12 +363,6 @@ instance : SEq AltSt :=
       obtain ⟨h1, h2, h3, h4, h5⟩ := h
       subst h1 h2 h3 h4 h5; rfl)
 
-/-- `p`, then `fin` whether `p` finished or failed; then `p`'s value or error (`try`/`finally`). -/
-def Prog.andThen : Prog Value → Prog Value → Prog Value
-  | .ok a, fin => Prog.bind fin (fun _ => .ok a)
-  | .error e, fin => Prog.bind fin (fun _ => .error e)
-  | .eff e k, fin => .eff e (fun v => Prog.andThen (k v) fin)
-
 /-- `thread-call`'s body (async.clj 523-527): `(try (when-some [ret (f)] (>!! c ret)) (finally
 (close! c)))`. -/
 def threadBody (call : Value → List Value → M Value) (f c : Value) : Prog Value :=
@@ -547,7 +541,7 @@ def W.retry (w : W) (t : Nat) (x : Tx) : W :=
     w.setTh t { th with frames := th.frames.drop (th.frames.length - x.depth),
                         tx := some { depth := x.depth, body := x.body, startPoint := x.startPoint,
                                      attempt := n } }
-  else w.fail t (.thrown (.str "Transaction failed after reaching retry limit"))
+  else w.fail t (.thrown (exceptionV "java.lang.RuntimeException" (.str "Transaction failed after reaching retry limit")))
 
 /-- An exception out of the body or the commit: the `finally`, and the exception goes on. -/
 def W.abort (w : W) (t : Nat) (x : Tx) (e : Err) : W :=
@@ -987,7 +981,13 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
         if w.done u then
           match (w.th u).result with
           | .ok v => [w.reply call t v]
-          | .error e => [w.fail t e]
+          | .error e =>
+            -- `FutureTask.get`: the thread's exception as the cause of an ExecutionException
+            match e.exception with
+            | some (_, x, _) =>
+              [w.fail t (.thrown (.jobj "java.util.concurrent.ExecutionException"
+                [("message", .str "exception in the future"), ("data", .nil), ("cause", x)]))]
+            | none => [w.fail t e]
         else []
       else fail "deref: no such future"
     | none =>
@@ -1019,7 +1019,7 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
       let n := w.chans.length
       let c0 : ChanS := { kind, cap }
       [({ w with chans := w.chans ++ [c0] } : W).reply call t (chanRef n)]
-    | none => [w.fail t (.thrown (.str "Assert failed: fixed buffers must have size > 0"))]
+    | none => [w.fail t (.thrown (exceptionV "java.lang.AssertionError" (.str "Assert failed: fixed buffers must have size > 0")))]
   | .chanPut c v blockable =>
     match chanIndex c with
     | some ci =>
@@ -1050,9 +1050,9 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
   | .alts ports opts =>
     -- `do-alts` 306-322: a flag, the put ops checked, an order (`:priority` keeps the given one)
     let ops := match ports with | .vec xs | .lst xs => xs | _ => []
-    if ops.isEmpty then [w.fail t (.thrown (.str "Assert failed: alts must have at least one channel operation"))]
+    if ops.isEmpty then [w.fail t (.thrown (exceptionV "java.lang.AssertionError" (.str "Assert failed: alts must have at least one channel operation")))]
     else if ops.any (fun o => match o with | .vec [_, .nil] => true | _ => false) then
-      [w.fail t (.thrown (.str "Assert failed: can't put nil on channel"))]
+      [w.fail t (.thrown (exceptionV "java.lang.AssertionError" (.str "Assert failed: can't put nil on channel")))]
     else
       let h := w.hds.length
       let w1 : W := { w with hds := w.hds ++ [{ alt := true }] }
@@ -1084,9 +1084,9 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
     | none => fail ">!: not a channel"
   | .parkAlts ports opts =>
     let ops := match ports with | .vec xs | .lst xs => xs | _ => []
-    if ops.isEmpty then [w.fail t (.thrown (.str "Assert failed: alts must have at least one channel operation"))]
+    if ops.isEmpty then [w.fail t (.thrown (exceptionV "java.lang.AssertionError" (.str "Assert failed: alts must have at least one channel operation")))]
     else if ops.any (fun o => match o with | .vec [_, .nil] => true | _ => false) then
-      [w.fail t (.thrown (.str "Assert failed: can't put nil on channel"))]
+      [w.fail t (.thrown (exceptionV "java.lang.AssertionError" (.str "Assert failed: can't put nil on channel")))]
     else
       let h := w.hds.length
       let w1 : W := { w with hds := w.hds ++ [{ alt := true, cont := some (w.th t).frames }] }
@@ -1182,7 +1182,7 @@ def W.step (call : Value → List Value → M Value) (w : W) (t : Nat) : List W 
             else []
           | none => [w.fail t (.type "deref: not a ref")]
         | .txSet _ _ | .txEnsure _ | .txCommuteInit _ | .txCommuteRecord _ _ _ _ =>
-          [w.fail t (.thrown (.str "No transaction running"))]
+          [w.fail t (.thrown (exceptionV "java.lang.IllegalStateException" (.str "No transaction running")))]
         | _ => w.plainStep call t e
 
 /-- Every step any thread can take. -/

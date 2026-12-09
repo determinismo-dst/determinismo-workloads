@@ -79,6 +79,9 @@ CORE_VALUES = {
 
 # Direct call -> (Lean function, arity) for plain kernel functions.
 CORE_CALLS = {
+    "clojure.core/ex-data": ("Clj.exDataV", 1),
+    "clojure.core/ex-message": ("Clj.exMessageV", 1),
+    "clojure.core/ex-cause": ("Clj.exCauseV", 1),
     "clojure.core/+": ("Clj.add", 2),
     "clojure.core/-": ("Clj.minus", 2),
     "clojure.core/*": ("Clj.multiply", 2),
@@ -127,6 +130,12 @@ CORE_EFF = {
     "clojure.core/ref-set": ("Clj.refSetV", 2),
 }
 
+# Run kernels called with all their arguments as one list.
+RUN_LIST = {
+    "clojure.core/ex-info": "Clj.exInfoV",
+    "clojure.core/str": "Clj.strV",
+}
+
 # core.async (1.9.865) calls that ask for effects, or build buffers.
 ASYNC_FIXED = {
     "clojure.core.async/>!!": ("Clj.putBlockingV", 2),
@@ -163,6 +172,7 @@ STATIC_EFF = {
 CORE_HOF = {
     "clojure.core/reduce": {3: "Clj.reduceV", 2: "Clj.reduce2V"},
     "clojure.core/map": {2: "Clj.mapV"},
+    "clojure.core/mapv": {2: "Clj.mapvV"},
     "clojure.core/filter": {2: "Clj.filterV"},
     "clojure.core/every?": {2: "Clj.everyV"},
     "clojure.core/reduce-kv": {3: "Clj.reduceKvV"},
@@ -174,6 +184,8 @@ STATIC_CALLS = {
     ("clojure.lang.Numbers", "minus"): ("Clj.minus", 2),
     ("clojure.lang.Numbers", "multiply"): ("Clj.multiply", 2),
     ("clojure.lang.Numbers", "inc"): ("Clj.inc", 1),
+    ("clojure.lang.Numbers", "quotient"): ("Clj.quotV", 2),
+    ("clojure.lang.Numbers", "remainder"): ("Clj.remV", 2),
     ("clojure.lang.Numbers", "dec"): ("Clj.dec", 1),
     ("clojure.lang.Numbers", "lt"): ("Clj.lt", 2),
     ("clojure.lang.Numbers", "gt"): ("Clj.gt", 2),
@@ -343,6 +355,13 @@ class Gen:
             return out
         if op == "meta":
             return set()
+        if op == "try":
+            out = self.free(e["body"], bound)
+            for c in e.get("catches", []):
+                out |= self.free(c["body"], bound | {c["local"]})
+            if e.get("finally") is not None:
+                out |= self.free(e["finally"], bound)
+            return out
         out = set()
         for k, v in e.items():
             if k in ("line", "column", "sym", "name", "tag", "file", "op"):
@@ -467,9 +486,75 @@ class Gen:
             return f"pure (Value.closure {fid} [{', '.join(vals)}])"
         if op == "meta":
             return self.emit_expr(e["expr"], env, fid)
+        if op == "kw-invoke":
+            t = self.emit_expr(e["target"], env, fid)
+            return do_block([f"let t ← ({t})", f"liftRun (Clj.getV t (.kw {lq(e['kw'])}))"])
+        if op == "case":
+            return self.emit_case(e, env, fid)
+        if op == "try":
+            return self.emit_try(e, env, fid)
+        if op == "throw":
+            x = self.emit_expr(e["expr"], env, fid)
+            return do_block([f"let x ← ({x})", "Clj.throwV x"])
         if op == "unsupported":
             raise Unsupported(f"line {e.get('line')}: unsupported form {e.get('what')} ({e.get('class')})")
         raise Unsupported(f"line {e.get('line')}: no rule for {op}")
+
+    def emit_case(self, e, env, fid):
+        """`case*`: each checked test compared with `=` (Util.equiv) in turn; a bucket the
+        compiler does not check (colliding hashes) holds a `condp` over its tests that ends in
+        the default, so it can stand last, in the default's place, if there is one."""
+        checked = [c for c in e["clauses"] if c.get("check", True)]
+        unchecked = [c for c in e["clauses"] if not c.get("check", True)]
+        if len(unchecked) > 1:
+            raise Unsupported(f"line {e.get('line')}: case with {len(unchecked)} colliding hash buckets")
+        last = self.emit_expr(unchecked[0]["then"] if unchecked else e["default"], env, fid)
+        x = self.emit_expr(e["expr"], env, fid)
+        rest = last
+        for c in reversed(checked):
+            t = self.emit_expr(c["test"], env, fid)
+            a = self.emit_expr(c["then"], env, fid)
+            lines = ["(do", f"  let ct ← ({t})", "  if Clj.equiv cx ct then"]
+            lines.extend(indent_block(a, 4))
+            lines.append("  else")
+            lines.extend(indent_block(rest, 4))
+            lines.append(")")
+            rest = "\n".join(lines)
+        return do_block([f"let cx ← ({x})", rest])
+
+    def emit_try(self, e, env, fid):
+        """`(try body (catch C e handler)* (finally f)?)`: Clj.tryV."""
+        body = self.emit_expr(e["body"], env, fid)
+        lines = ["Clj.tryV", "  ("]
+        lines.extend(indent_block(body, 4))
+        lines.append("  )")
+        catches = []
+        for c in e.get("catches", []):
+            inner = dict(env)
+            x = f"x{c['local']}"
+            inner[c["local"]] = x
+            h = self.emit_expr(c["body"], inner, fid)
+            cl = [f"    ({lq(c['class'])}, fun {x} => ("]
+            cl.extend(indent_block(h, 6))
+            cl.append("    ))")
+            catches.append(cl)
+        if not catches:
+            lines.append("  []")
+        else:
+            lines.append("  [")
+            for i, cl in enumerate(catches):
+                if i + 1 < len(catches):
+                    cl[-1] += ","
+                lines.extend(cl)
+            lines.append("  ]")
+        if e.get("finally") is None:
+            lines.append("  none")
+        else:
+            f = self.emit_expr(e["finally"], env, fid)
+            lines.append("  (some (")
+            lines.extend(indent_block(f, 4))
+            lines.append("  ))")
+        return "\n".join(lines)
 
     def emit_var(self, e, fid):
         name = e["name"]
@@ -581,6 +666,9 @@ class Gen:
                     raise Unsupported(f"line {line}: {name} with {len(args)} args, expected {arity}")
                 binds, names = self.bind_args(args, env, fid)
                 return do_block(binds + [f"liftRun ({fn} {' '.join(names)})"])
+            if name in RUN_LIST:
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"liftRun ({RUN_LIST[name]} [{', '.join(names)}])"])
             if name in ASYNC_FIXED:
                 fn, arity = ASYNC_FIXED[name]
                 if len(args) != arity:
@@ -600,7 +688,7 @@ class Gen:
             if name in ("clojure.core.async/<!", "clojure.core.async/>!", "clojure.core.async/alts!"):
                 op = name.split("/")[1]
                 if fid not in self.go_fns:
-                    return f'liftRun (.error (.thrown (.str "Assert failed: {op} used not in (go ...) block")))'
+                    return f'liftRun (.error (.thrown (Clj.exceptionV "java.lang.AssertionError" (.str "Assert failed: {op} used not in (go ...) block"))))'
                 binds, names = self.bind_args(args, env, fid)
                 if op == "<!":
                     if len(args) != 1:
@@ -1008,7 +1096,7 @@ def emit_main_conc(cases, name=""):
     lines.append("  match w.mainResult with")
     lines.append("  | .ok v => render v")
     lines.append('  | .error (.unsupported "waiting") => "DEADLOCK"')
-    lines.append('  | .error e => s!"ERROR {e.brief}"')
+    lines.append("  | .error e => e.shown")
     lines.append("")
     lines.append("/-- `conc-model [fix] [attempts N]`: every world each case can reach; `fix` runs the STM with S1's fix and core.async with A1's, `attempts` bounds a transaction's attempts (3). -/")
     lines.append("def main (argv : List String) : IO Unit := do")

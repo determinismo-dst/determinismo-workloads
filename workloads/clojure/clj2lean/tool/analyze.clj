@@ -71,7 +71,10 @@
           (let [json (clojure.lang.Analyze/jsonAt form file line column)]
             (swap! entries conj
                    (str "{\"op\":\"form\",\"line\":" line ",\"column\":" column
-                        ",\"expr\":" json "}"))))))
+                        ",\"expr\":" json "}"))
+            ;; Then evaluated, as loading the file would: a later form's macros (defrecord
+            ;; over a defprotocol, a defmacro's use) need it.
+            (eval form)))))
     (let [doc (str "{\"file\":" (json-string file)
                    ",\"forms\":[" (str/join "," @entries) "]}\n")]
       (if (= out "-")

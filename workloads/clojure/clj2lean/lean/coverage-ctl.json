@@ -1,0 +1,79 @@
+{
+ "files": [
+  "examples/ctl.clj"
+ ],
+ "defs": [
+  {
+   "def": "ctl/kw-get",
+   "file": "examples/ctl.clj",
+   "line": 5,
+   "fn": 100,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/classify",
+   "file": "examples/ctl.clj",
+   "line": 7,
+   "fn": 101,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/classify-all",
+   "file": "examples/ctl.clj",
+   "line": 16,
+   "fn": 102,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/safe-div",
+   "file": "examples/ctl.clj",
+   "line": 18,
+   "fn": 103,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/divs",
+   "file": "examples/ctl.clj",
+   "line": 22,
+   "fn": 104,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/info-data",
+   "file": "examples/ctl.clj",
+   "line": 24,
+   "fn": 105,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/first-catch-wins",
+   "file": "examples/ctl.clj",
+   "line": 28,
+   "fn": 106,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/finally-runs",
+   "file": "examples/ctl.clj",
+   "line": 34,
+   "fn": 107,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/uncaught",
+   "file": "examples/ctl.clj",
+   "line": 42,
+   "fn": 109,
+   "translated": true,
+   "externals": []
+  }
+ ]
+}

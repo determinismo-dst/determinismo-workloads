@@ -118,7 +118,19 @@ searched for counterexamples and proved.
 3. **Elle's stack.**
    1. `jepsen.history` (jepsen-io/history, `1a00dec`): the history type, its task executor
       (`history.task`, a DAG of futures and locks) and its parallel folds (`history.fold`), in
-      the world.
+      the world. It loads on the pinned Clojure from GitHub sources (tools.logging, potemkin,
+      riddley, slingshot, dom-top, tesser, interval-metrics, bifurcan-clj, bifurcan compiled with
+      `javac`), and its four namespaces analyze with few unsupported forms. What it needs, in
+      order: (a) one world for both translators, so that Clojure calls translated Java
+      (bifurcan-clj's `(.put ^IMap m k v)` with the method's erased signature from the analyzer)
+      and Java calls Clojure fns (`IFn` through `virt`); (b) deftypes implementing Java and
+      Clojure interfaces whose methods the runtime and the JDK call (`IFn`, `ILookup`,
+      `Counted`, `Indexed`, `IDeref`; the task executor's `StateQueue` is a `BlockingQueue` a
+      `ThreadPoolExecutor` takes from); (c) `ThreadPoolExecutor` as world threads over such a
+      queue, `ReentrantLock`, `SoftReference` (as a strong one: no collection is modeled);
+      (d) multimethods (`defmethod print-method` is evaluated at load); (e) the task executor's
+      promises (a task runs once its dependencies have; an exception propagates to dependents;
+      cancel) as theorems for every schedule.
    2. dom-top (aphyr/dom-top, release 1.0.11; `real-pmap` and `with-retry` done, above):
       `bounded-pmap` (the agent pool's `ExecutorService`), `loopr`, `fcatch`, `ex-promise`,
       `timeout`; `real-pmap`'s promises for any `f` and collection, not just the cases.

@@ -12,7 +12,10 @@ def cases : List (String × List Value) := [
   ("conc/commute-view", []),
   ("conc/pingpong", []),
   ("conc/closed-drain", []),
-  ("conc/alts-closed-put", [])
+  ("conc/alts-closed-put", []),
+  ("conc/go-pingpong", []),
+  ("conc/go-value", []),
+  ("conc/go-alts-twice", [])
 ]
 
 def showEnd (w : W) : String :=

@@ -124,6 +124,34 @@ theorem alts_closed_put_fixed :
       mainIs (.vec [b false, b false, b true, l 42]) w)
     (by decide +kernel)
 
+/-- `(go-pingpong)`: a go block `>!`s 1 then 2 on an unbuffered channel; the caller takes twice:
+`[1 2]` in every schedule. -/
+theorem go_pingpong_one_two :
+    ∀ w, Reach call (startOf "conc/go-pingpong") w → w.final call →
+      mainIs (.vec [l 1, l 2]) w = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/go-pingpong") 1000) _ (by decide +kernel)
+
+/-- `(go-value)`: a go block parks on `<!` for 20 from a thread and gives 21 on its channel. -/
+theorem go_value_21 :
+    ∀ w, Reach call (startOf "conc/go-value") w → w.final call → mainIs (l 21) w = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/go-value") 1000) _ (by decide +kernel)
+
+/-- `(go-alts-twice)` on core.async 1.9.865 (A1 in a go block): some schedule runs the code
+after `alts!` twice, once with 42 from `a` and once with `false` from the closed `b`. -/
+theorem go_alts_runs_twice :
+    ∃ w, Reach call (startOf "conc/go-alts-twice") w ∧ w.final call ∧
+      mainIs (.vec [l 42, b false]) w = true :=
+  W.endsWith_sound call _
+    (W.findEnd call (startOf "conc/go-alts-twice") (mainIs (.vec [l 42, b false])) 10000) _
+    (by decide +kernel)
+
+/-- ... and with A1's fix it runs once: `[42]` or `[false]` in every schedule. -/
+theorem go_alts_once_fixed :
+    ∀ w, Reach call (startOf "conc/go-alts-twice" (fixAlts := true)) w → w.final call →
+      (mainIs (.vec [l 42]) w || mainIs (.vec [b false]) w) = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/go-alts-twice" (fixAlts := true)) 10000)
+    (fun w => mainIs (.vec [l 42]) w || mainIs (.vec [b false]) w) (by decide +kernel)
+
 end ConcTheorems
 
 #print axioms ConcTheorems.atomic_incs_two
@@ -137,3 +165,7 @@ end ConcTheorems
 #print axioms ConcTheorems.closed_drain
 #print axioms ConcTheorems.alts_closed_put_loses
 #print axioms ConcTheorems.alts_closed_put_fixed
+#print axioms ConcTheorems.go_pingpong_one_two
+#print axioms ConcTheorems.go_value_21
+#print axioms ConcTheorems.go_alts_runs_twice
+#print axioms ConcTheorems.go_alts_once_fixed

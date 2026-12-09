@@ -35,6 +35,18 @@
     (mapcat (fn [f] (flatten-do f line column)) (rest form))
     [{:form form :line line :column column}]))
 
+(defn model-go!
+  "core.async's `go` builds an ioc state machine. The world models a go block from its source
+  instead (clj2lean/lean/Clj/Sched.lean): here `go` expands to `(thread-call (fn [] body)
+  :clj2lean/go)`, which the translator turns into a go block whose `<!`, `>!` and `alts!` park."
+  []
+  (when-let [v (and (find-ns 'clojure.core.async) (find-var 'clojure.core.async/go))]
+    (when-not (::modeled (meta v))
+      (alter-var-root v (constantly
+                          (fn [_form _env & body]
+                            `(clojure.core.async/thread-call (fn [] ~@body) :clj2lean/go))))
+      (alter-meta! v assoc ::modeled true))))
+
 (defn -main [& args]
   (let [[file out] args
         _ (when-not (and file out)
@@ -49,6 +61,7 @@
         (do
           ;; Set *ns* and load requires, exactly as loading the file would.
           (eval form)
+          (model-go!)
           (swap! entries conj
                  (str "{\"op\":\"ns\",\"name\":" (json-string (str (second form)))
                       ",\"line\":" line ",\"column\":" column "}")))

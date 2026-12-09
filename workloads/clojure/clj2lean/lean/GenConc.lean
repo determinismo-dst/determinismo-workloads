@@ -410,6 +410,180 @@ def fn_117 (call : Value → List Value → M Value) (env : List Value) (args : 
   | 0 => fn_117_m0 call env args
   | _ => .error (.external s!"unsupported arity: conc/alts-closed-put {args.length}")
 
+def fn_120_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let c0 := env.getD 0 Value.nil
+  do
+    let _ ← (do
+      let a0 ← (pure c0)
+      let a1 ← (pure (Value.long 1))
+      Clj.parkPutV a0 a1)
+    do
+      let a0 ← (pure c0)
+      let a1 ← (pure (Value.long 2))
+      Clj.parkPutV a0 a1
+
+def fn_120 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 0 => fn_120_m0 call env args
+  | _ => .error (.external s!"unsupported arity: conc$go_pingpong$fn {args.length}")
+
+def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  do
+    let x0 ← (do
+      Clj.chanV [])
+    do
+      let _ ← (do
+        let a0 ← (pure (Value.closure 120 [x0]))
+        let a1 ← (pure (Value.kw "clj2lean/go"))
+        Clj.threadCallV [a0, a1])
+      do
+        let a0 ← (do
+          let a0 ← (pure x0)
+          Clj.takeBlockingV a0)
+        let a1 ← (do
+          let a0 ← (pure x0)
+          Clj.takeBlockingV a0)
+        pure (Value.vec [a0, a1])
+
+def fn_119 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 0 => fn_119_m0 call env args
+  | _ => .error (.external s!"unsupported arity: conc/go-pingpong {args.length}")
+
+def fn_122_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let c0 := env.getD 0 Value.nil
+  do
+    let a0 ← (pure c0)
+    let a1 ← (pure (Value.long 20))
+    Clj.putBlockingV a0 a1
+
+def fn_122 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 0 => fn_122_m0 call env args
+  | _ => .error (.external s!"unsupported arity: conc$go_value$fn {args.length}")
+
+def fn_123_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let c0 := env.getD 0 Value.nil
+  do
+    let a0 ← (pure (Value.long 1))
+    let a1 ← (do
+      let a0 ← (pure c0)
+      Clj.parkTakeV a0)
+    liftRun (Clj.add a0 a1)
+
+def fn_123 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 0 => fn_123_m0 call env args
+  | _ => .error (.external s!"unsupported arity: conc$go_value$fn {args.length}")
+
+def fn_121_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  do
+    let x0 ← (do
+      Clj.chanV [])
+    do
+      let _ ← (do
+        let a0 ← (pure (Value.closure 122 [x0]))
+        let a1 ← (pure (Value.kw "mixed"))
+        Clj.threadCallV [a0, a1])
+      do
+        let a0 ← (do
+          let a0 ← (pure (Value.closure 123 [x0]))
+          let a1 ← (pure (Value.kw "clj2lean/go"))
+          Clj.threadCallV [a0, a1])
+        Clj.takeBlockingV a0
+
+def fn_121 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 0 => fn_121_m0 call env args
+  | _ => .error (.external s!"unsupported arity: conc/go-value {args.length}")
+
+def fn_125_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let c0 := env.getD 0 Value.nil
+  do
+    let a0 ← (pure c0)
+    let a1 ← (pure (Value.long 42))
+    Clj.putBlockingV a0 a1
+
+def fn_125 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 0 => fn_125_m0 call env args
+  | _ => .error (.external s!"unsupported arity: conc$go_alts_twice$fn {args.length}")
+
+def fn_126_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let c0 := env.getD 0 Value.nil
+  let c1 := env.getD 1 Value.nil
+  let c2 := env.getD 2 Value.nil
+  do
+    let x5 ← (do
+      let a0 ← (do
+        let a0 ← (pure c0)
+        let a1 ← (do
+          let a0 ← (pure c1)
+          let a1 ← (pure (Value.kw "x"))
+          pure (Value.vec [a0, a1]))
+        pure (Value.vec [a0, a1]))
+      let a1 ← (pure (Value.kw "priority"))
+      let a2 ← (pure (Value.bool true))
+      Clj.parkAltsV a0 [a1, a2])
+    let x6 ← (do
+      let a0 ← (pure x5)
+      let a1 ← (pure (Value.long 0))
+      let a2 ← (pure Value.nil)
+      liftRun (Clj.nthOrV a0 a1 a2))
+    let x7 ← (do
+      let a0 ← (pure x5)
+      let a1 ← (pure (Value.long 1))
+      let a2 ← (pure Value.nil)
+      liftRun (Clj.nthOrV a0 a1 a2))
+    do
+      let a0 ← (pure c2)
+      let a1 ← (pure (Value.closure 15 []))
+      let a2 ← (pure x6)
+      Clj.swapV call a0 a1 [a2] 1000
+
+def fn_126 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 0 => fn_126_m0 call env args
+  | _ => .error (.external s!"unsupported arity: conc$go_alts_twice$fn {args.length}")
+
+def fn_124_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  do
+    let x0 ← (do
+      let a0 ← (pure (Value.long 1))
+      Clj.chanV [a0])
+    let x1 ← (do
+      Clj.chanV [])
+    let x2 ← (do
+      let a0 ← (pure (Value.vec []))
+      Clj.atomV a0)
+    do
+      let _ ← (do
+        let a0 ← (pure x1)
+        Clj.closeChanV a0)
+      do
+        let x3 ← (do
+          let a0 ← (pure (Value.closure 125 [x0]))
+          Clj.futureCallV a0)
+        let x4 ← (do
+          let a0 ← (pure (Value.closure 126 [x0, x1, x2]))
+          let a1 ← (pure (Value.kw "clj2lean/go"))
+          Clj.threadCallV [a0, a1])
+        do
+          let _ ← (do
+            let a0 ← (pure x3)
+            Clj.derefV a0)
+          let _ ← (do
+            let a0 ← (pure x4)
+            Clj.takeBlockingV a0)
+          do
+            let a0 ← (pure x2)
+            Clj.derefV a0
+
+def fn_124 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 0 => fn_124_m0 call env args
+  | _ => .error (.external s!"unsupported arity: conc/go-alts-twice {args.length}")
+
 def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : List Value) (args : List Value) : Option (M Value) :=
   match id with
   | 101 => some (fn_101 call env args)
@@ -431,6 +605,14 @@ def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : L
   | 116 => some (fn_116 call env args)
   | 118 => some (fn_118 call env args)
   | 117 => some (fn_117 call env args)
+  | 120 => some (fn_120 call env args)
+  | 119 => some (fn_119 call env args)
+  | 122 => some (fn_122 call env args)
+  | 123 => some (fn_123 call env args)
+  | 121 => some (fn_121 call env args)
+  | 125 => some (fn_125 call env args)
+  | 126 => some (fn_126 call env args)
+  | 124 => some (fn_124 call env args)
   | _ => none
 
 def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
@@ -450,7 +632,7 @@ def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
         | some r => r
         | none => .error (.type "apply on a non-function")
 
-def defNames : List (String × Nat) := [("conc/alts-closed-put", 117), ("conc/atomic-incs", 100), ("conc/closed-drain", 116), ("conc/commute-view", 110), ("conc/handoff", 104), ("conc/pingpong", 114), ("conc/racy-incs", 102), ("conc/transfer-total", 106)]
+def defNames : List (String × Nat) := [("conc/alts-closed-put", 117), ("conc/atomic-incs", 100), ("conc/closed-drain", 116), ("conc/commute-view", 110), ("conc/go-alts-twice", 124), ("conc/go-pingpong", 119), ("conc/go-value", 121), ("conc/handoff", 104), ("conc/pingpong", 114), ("conc/racy-incs", 102), ("conc/transfer-total", 106)]
 
 def lookup (name : String) : Option Nat :=
   (defNames.find? (fun (n, _) => n == name)).map (fun (_, id) => id)

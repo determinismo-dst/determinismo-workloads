@@ -43,8 +43,16 @@ functions are unchanged (`Run`, lifted), so their theorems stand. The effects so
 `future-call` (so `future`), `promise`, `deliver`, the STM's `ref`, `dosync`
 (`LockingTransaction.runInTransaction`), `alter`, `commute`, `ensure`, `ref-set`, and core.async's
 `chan` (with fixed, dropping, sliding and promise buffers), `promise-chan`, `>!!`, `<!!`,
-`offer!`, `poll!`, `close!`, `alts!!` and `thread-call` (so `thread`). Not yet: transducers on
-channels, `go` blocks, `put!`/`take!` with callbacks, `timeout`.
+`offer!`, `poll!`, `close!`, `alts!!`, `thread-call` (so `thread`), and `go` with `<!`, `>!`,
+`alts!`. Not yet: transducers on channels, `put!`/`take!` with callbacks, `timeout`, `mult`,
+`pub`, `pipeline`.
+
+`go` builds an ioc state machine; the translator does not translate it. `tool/analyze.clj`
+expands `go` to `(thread-call (fn [] body) :clj2lean/go)` while analyzing, and a go block is a
+thread whose `<!`, `>!` and `alts!` (directly in its body, as `go` requires) park: the op's
+handler keeps the block's frames, and its callback resumes them on a new thread, as
+`run-state-machine-wrapped` does on a dispatch thread. The pool's size is not modeled. The JVM
+side runs the real `go`.
 
 `Clj/Sched.lean` is the world that answers them: threads, atoms (a value and a version, the
 version standing for the object `AtomicReference` compares), futures (a thread each), promises,
@@ -85,7 +93,11 @@ found by `W.findEnd` into a theorem that some schedule ends that way.
   `(alts!! [a [b :x]] :priority true)`: some schedule gives the put `true`, the `alts!!`
   `[false b]`, and 42 in no channel (A1 in [../REPROS.md](../REPROS.md), here through translated
   code); `alts_closed_put_fixed`: with A1's fix, every schedule has 42 taken by the `alts!!` or
-  left in `a`.
+  left in `a`;
+- `go_pingpong_one_two`, `go_value_21`: a go block's puts and takes park and resume;
+- `go_alts_runs_twice`: the same race with `alts!` in a go block runs the code after it twice,
+  once with 42 and once with `false` (A1's third consequence); `go_alts_once_fixed`: once with
+  the fix.
 
 Schedules are untimed, so one can starve a transaction that Java's `blockAndBail` would wait
 100 ms for, time after time, until it reaches the retry limit (3 attempts here, 10,000 in Java;
@@ -94,8 +106,8 @@ JVM. `conc-model fix` runs with S1's and A1's fixes.
 
 On the JVM (`tests/conc_diff.py`, 2,000 runs per case) every result is one of the model's. The
 races show up only in some runs: `[0 1]` from `commute-view` came up in a run of 20,000, and the
-lost update in CI runs. A1's window is a few instructions wide and plain runs do not hit it;
-`core.async/tests/alts_race.clj` widens it with empty channels between the two ports.
+lost update in CI runs, and A1's `[false false true nil]` in a run of 5,000 here;
+`core.async/tests/alts_race.clj` widens A1's window with empty channels between the two ports.
 
 ### The front end is Clojure's compiler
 

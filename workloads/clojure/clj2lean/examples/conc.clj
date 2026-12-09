@@ -76,3 +76,32 @@
           [v port] (a/alts!! [a [b :x]] :priority true)
           put-ok @f]
       [v (= port a) put-ok (a/poll! a)])))
+
+;; go blocks: `<!`, `>!` and `alts!` park the block; the op's callback resumes it.
+
+;; A go block puts 1 then 2 on an unbuffered channel; the caller takes twice: always [1 2].
+(defn go-pingpong []
+  (let [c (a/chan)]
+    (a/go (a/>! c 1) (a/>! c 2))
+    [(a/<!! c) (a/<!! c)]))
+
+;; A go block's value comes on the channel go returns.
+(defn go-value []
+  (let [c (a/chan)]
+    (a/thread (a/>!! c 20))
+    (a/<!! (a/go (+ 1 (a/<! c))))))
+
+;; A1 in a go block: as alts-closed-put, with (alts! ...) in a go block that records what it got.
+;; Gives what the block recorded by the time its first value comes out. [42] or [false] once;
+;; with A1 the code after alts! can run twice, once with each answer.
+(defn go-alts-twice []
+  (let [a (a/chan 1)
+        b (a/chan)
+        runs (atom [])]
+    (a/close! b)
+    (let [f (future (a/>!! a 42))
+          g (a/go (let [[v _] (a/alts! [a [b :x]] :priority true)]
+                    (swap! runs conj v)))]
+      @f
+      (a/<!! g)
+      @runs)))

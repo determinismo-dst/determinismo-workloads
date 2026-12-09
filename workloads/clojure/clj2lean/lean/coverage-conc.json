@@ -66,6 +66,30 @@
    "fn": 117,
    "translated": true,
    "externals": []
+  },
+  {
+   "def": "conc/go-pingpong",
+   "file": "examples/conc.clj",
+   "line": 83,
+   "fn": 119,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "conc/go-value",
+   "file": "examples/conc.clj",
+   "line": 89,
+   "fn": 121,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "conc/go-alts-twice",
+   "file": "examples/conc.clj",
+   "line": 97,
+   "fn": 124,
+   "translated": true,
+   "externals": []
   }
  ]
 }

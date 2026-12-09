@@ -225,6 +225,7 @@ class Gen:
         self.captures = {}     # generated id -> [local id]
         self.recur_stack = []  # [{"name", "fuel", "params"}]
         self.next_loop_id = 0
+        self.go_fns = set()    # generated ids of go blocks' fns (tool/analyze.clj `model-go!`)
 
     # ------------------------------------------------------------ collection
 
@@ -248,12 +249,33 @@ class Gen:
                     raise Unsupported(f"duplicate def {name}")
                 fid = self.collect_fn(init, name)
                 self.def_names[name] = fid
+                self.mark_go(init)
                 self.def_meta.append({
                     "def": name,
                     "file": ir.get("file"),
                     "line": e.get("line"),
                     "fn": fid,
                 })
+
+    def mark_go(self, e):
+        """The fns `go` expanded to: `(thread-call (fn [] body) :clj2lean/go)`."""
+        if isinstance(e, list):
+            for x in e:
+                self.mark_go(x)
+            return
+        if not is_dict(e):
+            return
+        if e.get("op") == "invoke":
+            f = e.get("f")
+            args = e.get("args") or []
+            if (is_dict(f) and f.get("op") == "var" and f.get("name") == "clojure.core.async/thread-call"
+                    and len(args) == 2 and is_dict(args[1]) and args[1].get("op") == "const"
+                    and args[1].get("v") == "clj2lean/go" and is_dict(args[0])
+                    and args[0].get("op") == "fn" and id(args[0]) in self.fn_ids):
+                self.go_fns.add(self.fn_ids[id(args[0])])
+        for k, v in e.items():
+            if k not in ("line", "column", "sym", "name", "tag", "file", "op"):
+                self.mark_go(v)
 
     def collect_fn(self, fn, def_name):
         key = id(fn)
@@ -575,6 +597,20 @@ class Gen:
                 return do_block(binds + [f"liftRun (Clj.bufferV {lq(ASYNC_BUFFERS[name])} {names[0]})"])
             if name == "clojure.core.async/promise-buffer":
                 return 'pure (Value.jobj "clojure.core.async.impl.buffers.PromiseBuffer" [])'
+            if name in ("clojure.core.async/<!", "clojure.core.async/>!", "clojure.core.async/alts!"):
+                op = name.split("/")[1]
+                if fid not in self.go_fns:
+                    return f'liftRun (.error (.thrown (.str "Assert failed: {op} used not in (go ...) block")))'
+                binds, names = self.bind_args(args, env, fid)
+                if op == "<!":
+                    if len(args) != 1:
+                        raise Unsupported(f"line {line}: <! with {len(args)} args")
+                    return do_block(binds + [f"Clj.parkTakeV {names[0]}"])
+                if op == ">!":
+                    if len(args) != 2:
+                        raise Unsupported(f"line {line}: >! with {len(args)} args")
+                    return do_block(binds + [f"Clj.parkPutV {names[0]} {names[1]}"])
+                return do_block(binds + [f"Clj.parkAltsV {names[0]} [{', '.join(names[1:])}]"])
             if name == "clojure.core.async/alts!!":
                 if len(args) < 1:
                     raise Unsupported(f"line {line}: alts!! with no args")

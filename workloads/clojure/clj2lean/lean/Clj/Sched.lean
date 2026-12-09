@@ -326,21 +326,24 @@ instance : SEq ChanS :=
       subst h1 h2 h3 h4 h5 h6; rfl)
 
 /-- A handler: a blocking op's `fn-handler` (always active, async.clj 73-86) or an alts flag
-(`alt-flag`, 275-290: committing it makes it inactive). `result` stands for the promise the
-waiting thread derefs: the callback's value (`[v port]` for alts). -/
+(`alt-flag`, 275-290: committing it makes it inactive). Its callback either delivers the promise
+a waiting thread derefs (`result`: the value, `[v port]` for alts) or, for a go block's op,
+resumes the block (`cont`: its frames when it asked, run again on a new thread with the value,
+as `run-state-machine-wrapped` runs on a dispatch thread). -/
 structure Hd where
   alt : Bool
   blockable : Bool := true
   active : Bool := true
   result : Option Value := none
+  cont : Option (List Frame) := none
 
 instance : SEq Hd :=
-  SEq.ofInj (fun h : Hd => (h.alt, h.blockable, h.active, h.result))
+  SEq.ofInj (fun h : Hd => (h.alt, h.blockable, h.active, h.result, h.cont))
     (by
       intro a b h; cases a; cases b
       simp only [Prod.mk.injEq] at h
-      obtain ⟨h1, h2, h3, h4⟩ := h
-      subst h1 h2 h3 h4; rfl)
+      obtain ⟨h1, h2, h3, h4, h5⟩ := h
+      subst h1 h2 h3 h4 h5; rfl)
 
 /-- An `alts!!` under way (`do-alts`, async.clj 306-343): its flag, the ops still to try in the
 order picked, and the `:default` option. -/
@@ -349,14 +352,16 @@ structure AltSt where
   ops : List Value
   hasDefault : Bool := false
   dflt : Value := .nil
+  /-- `alts!` in a go block: with no op done at once, the block parks -/
+  park : Bool := false
 
 instance : SEq AltSt :=
-  SEq.ofInj (fun a : AltSt => (a.flag, a.ops, a.hasDefault, a.dflt))
+  SEq.ofInj (fun a : AltSt => (a.flag, a.ops, a.hasDefault, a.dflt, a.park))
     (by
       intro a b h; cases a; cases b
       simp only [Prod.mk.injEq] at h
-      obtain ⟨h1, h2, h3, h4⟩ := h
-      subst h1 h2 h3 h4; rfl)
+      obtain ⟨h1, h2, h3, h4, h5⟩ := h
+      subst h1 h2 h3 h4 h5; rfl)
 
 /-- `p`, then `fin` whether `p` finished or failed; then `p`'s value or error (`try`/`finally`). -/
 def Prog.andThen : Prog Value → Prog Value → Prog Value
@@ -737,10 +742,20 @@ def W.active (w : W) (h : Nat) : Bool := (w.hd h).active
 def W.commitH (w : W) (h : Nat) : W :=
   if (w.hd h).alt then w.setHd h { w.hd h with active := false } else w
 
-/-- The callback run with `v` (`dispatch/run`): the promise delivered, `[v port]` for alts. -/
+/-- Frames with the innermost call answered `v`. -/
+def answerFrames (fs : List Frame) (v : Value) : List Frame :=
+  match fs with
+  | f :: rest => { f with answers := v :: f.answers } :: rest
+  | [] => []
+
+/-- The callback run with `v` (`dispatch/run`), `[v port]` for alts: the promise delivered, or
+the go block resumed on a new thread. -/
 def W.deliverH (w : W) (h : Nat) (port v : Value) : W :=
   let x := w.hd h
-  w.setHd h { x with result := some (if x.alt then .vec [v, port] else v) }
+  let r := if x.alt then Value.vec [v, port] else v
+  match x.cont with
+  | some fs => { w with threads := w.threads ++ [{ frames := answerFrames fs r }] }
+  | none => w.setHd h { x with result := some r }
 
 def ChanS.hasBuf (c : ChanS) : Bool := c.kind != 0
 
@@ -1049,6 +1064,40 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
         | none => (false, .nil)
       let orders := if priority then [ops] else perms ops
       orders.map fun o => w1.setAlts t (some { flag := h, ops := o, hasDefault, dflt })
+  | .parkTake c =>
+    match chanIndex c with
+    | some ci =>
+      let h := w.hds.length
+      let w1 : W := { w with hds := w.hds ++ [{ alt := false, cont := some (w.th t).frames }] }
+      match w1.takeOp ci h c with
+      | (w2, some r) => [({ w2 with hds := w2.hds.take h } : W).reply call t r]
+      | (w2, none) => [w2.setTh t { frames := [] }]
+    | none => fail "<!: not a channel"
+  | .parkPut c v =>
+    match chanIndex c with
+    | some ci =>
+      let h := w.hds.length
+      let w1 : W := { w with hds := w.hds ++ [{ alt := false, cont := some (w.th t).frames }] }
+      match w1.putOp ci h c v with
+      | (w2, some r) => [({ w2 with hds := w2.hds.take h } : W).reply call t r]
+      | (w2, none) => [w2.setTh t { frames := [] }]
+    | none => fail ">!: not a channel"
+  | .parkAlts ports opts =>
+    let ops := match ports with | .vec xs | .lst xs => xs | _ => []
+    if ops.isEmpty then [w.fail t (.thrown (.str "Assert failed: alts must have at least one channel operation"))]
+    else if ops.any (fun o => match o with | .vec [_, .nil] => true | _ => false) then
+      [w.fail t (.thrown (.str "Assert failed: can't put nil on channel"))]
+    else
+      let h := w.hds.length
+      let w1 : W := { w with hds := w.hds ++ [{ alt := true, cont := some (w.th t).frames }] }
+      let priority := match optLookup "priority" opts with
+        | some .nil | some (.bool false) | none => false
+        | _ => true
+      let (hasDefault, dflt) := match optLookup "default" opts with
+        | some v => (true, v)
+        | none => (false, .nil)
+      let orders := if priority then [ops] else perms ops
+      orders.map fun o => w1.setAlts t (some { flag := h, ops := o, hasDefault, dflt, park := true })
   | .threadCall f =>
     -- a channel of one, and a new thread running `thread-call`'s body
     let n := w.chans.length
@@ -1086,6 +1135,7 @@ def W.step (call : Value → List Value → M Value) (w : W) (t : Nat) : List W 
     | [] =>
       if st.hasDefault && w.active st.flag then
         [((w.commitH st.flag).setAlts t none).reply call t (.vec [st.dflt, .kw "default"])]
+      else if st.park then [w.setTh t { frames := [] }]
       else [(w.setAlts t none).setWait t (some st.flag)]
   | none, none =>
   match th.tx with
@@ -1209,7 +1259,8 @@ def W.key (w : W) : Nat :=
     | .running => 1 | .committing => 2 | .retry => 3 | .killed => 4 | .committed => 5)) h
   let h := w.chans.foldl (fun h c => mixKey h (c.items.length + 7 * c.puts.length +
     49 * c.takes.length + (if c.closed then 343 else 0))) h
-  w.hds.foldl (fun h x => mixKey h ((if x.active then 1 else 2) + (if x.result.isSome then 4 else 0))) h
+  w.hds.foldl (fun h x => mixKey h ((if x.active then 1 else 2) + (if x.result.isSome then 4 else 0) +
+    (if x.cont.isSome then 8 else 0))) h
 
 inductive WSet where
   | leaf

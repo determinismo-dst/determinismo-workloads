@@ -133,6 +133,12 @@ inductive Eff where
   /-- `thread-call` (async.clj 509-529): a new thread runs `(f)`; the answer is a channel of one
   that gets its value and closes -/
   | threadCall (f : Value)
+  /-- `<!` in a go block (ioc_macros.clj `take!`): a take whose callback resumes the block -/
+  | parkTake (c : Value)
+  /-- `>!` in a go block (`put!`) -/
+  | parkPut (c : Value) (v : Value)
+  /-- `alts!` in a go block (`ioc-alts!`) -/
+  | parkAlts (ports : Value) (opts : List Value)
 
 inductive Prog (α : Type) where
   | ok (a : α)
@@ -1510,6 +1516,16 @@ def threadCallV (args : List Value) : M Value :=
   match args with
   | [f] | [f, _] => perform (.threadCall f)
   | _ => liftRun (.error (.arity "clojure.core.async/thread-call" args.length))
+
+/-- `<!`, `>!`, `alts!` in a go block: the block parks; the op's callback resumes it. -/
+def parkTakeV (c : Value) : M Value := perform (.parkTake c)
+
+def parkPutV (c v : Value) : M Value :=
+  match v with
+  | .nil => liftRun (.error (.thrown (.str "Can't put nil on channel")))
+  | _ => perform (.parkPut c v)
+
+def parkAltsV (ports : Value) (opts : List Value) : M Value := perform (.parkAlts ports opts)
 
 /-! ## The kernel's function ids
 

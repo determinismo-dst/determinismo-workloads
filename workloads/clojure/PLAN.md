@@ -1,77 +1,116 @@
 # Clojure: the plan
 
-Lean models of Clojure's runtime and libraries, written from their source and checked against
-real Clojure, that a Clojure project is translated against, so that properties of the project can
-be searched for counterexamples and proved.
+Lean models of Clojure's runtime and libraries, from their source and checked against real
+Clojure, that a Clojure project is translated against, so that properties of the project can be
+searched for counterexamples and proved.
 
 ## How the work is done
 
-1. **Models are written by hand, from the source.** Each model follows the code it models,
-   citing file and line at a pinned commit (`src/clj/clojure/core/async/impl/channels.clj`,
-   `src/jvm/clojure/lang/Atom.java`), at the level of detail a proof can use. They are not
-   mechanical translations of Clojure's Java or Clojure source, and they are not written from
-   the documentation alone: a model written from the docs repeats the reader's assumptions, one
-   written from the code finds where the code departs from the docs.
-2. **Each area has a spec and a replica.** The spec is what Clojure promises: the docstrings and
-   reference pages, cited. The replica is how the code does it. A Lean proof that the replica
-   refines the spec is the main result; where the proof fails, the failing case is a
-   counterexample, run on real Clojure as a test. A search over the replica comes first, to find
-   such cases cheaply before the proof.
-3. **Every model is checked against real Clojure.** The same operations run on the model and on
-   the pinned Clojure (and library) release, compared output for output, in CI.
-4. **A project's own code is translated; what it calls is modeled.** `clj2lean` uses the real
-   Clojure compiler as its front end (macroexpansion, analysis, resolved calls) and lowers the
-   result to Lean over the models. Whatever the models do not cover is an explicit external that
-   stops the run, listed per project; nothing is guessed.
-5. **Translation of Clojure's own code comes later, piece by piece.** Only where a proof that the
-   actual code matches the replica is worth its cost, as for clang-repl's `Value`
-   (`Diff.Sim.refines`): intricate code where a bug would matter.
-6. **Concurrency is part of the model.** Threads interleave at the model's atomic steps (a
-   channel's lock, a compare-and-set, a volatile write) under a scheduler the searches enumerate
-   and the proofs quantify over. Interleavings are sequentially consistent at first, stated as an
-   assumption; the Java memory model comes in where a result depends on it.
-7. **Promised consistency models are checked with Elle.** Where Clojure promises one (refs and
-   the STM: snapshot isolation, serializable reads with `ensure`; an atom: linearizable), the
-   histories of the replica's interleavings and of JVM runs are judged by the Lean replica of
-   Elle in `workloads/elle/lean` (list-append and rw-register, Adya's anomalies), refs holding
-   vectors written with `alter conj`. A channel promises no transactional model: each operation
-   is atomic, so JVM histories of channel operations are checked for linearizability against
-   the channel replica.
-8. **A finding is one root cause.** Reproduced on a released version, with a control that does
-   not fail, and the tracker searched. Variants of one cause are one finding.
+1. **Code with source is translated; the boundary below it is modeled by hand.** Clojure code
+   (a project, a library, `core.clj` itself) is translated by `clj2lean`, which uses the real
+   Clojure compiler as its front end. Java code with source (Clojure's own runtime classes,
+   bifurcan, persistent-sorted-set) is translated by `java2lean`, which uses `javac`'s
+   attributed tree as its front end. What has no source to translate, or whose source rests on
+   the JVM's own primitives (`Unsafe`, `VarHandle`, intrinsics), is modeled by hand from the
+   code, citing file and line at a pinned commit: the JDK surface a library uses, the
+   concurrency primitives, the scheduler. A hand model written from the docs repeats the reader's
+   assumptions; one written from the code finds where the code departs from them.
+2. **Each area has a spec and an implementation.** The spec is what the code promises: the
+   docstrings and reference pages, cited. The implementation is the translated code or the hand
+   replica. A Lean proof that the implementation refines the spec is the main result; where the
+   proof fails, the failing case is a counterexample, run on the real JVM as a test. A search
+   comes first, to find such cases cheaply before the proof.
+3. **Every model and translation is checked against the JVM.** The same operations run on the
+   Lean side and on the pinned release, compared output for output, in CI. A theorem about the
+   Lean side says something about the JVM only as far as these comparisons and the refinement
+   proofs between levels carry it.
+4. **Levels are related by refinement.** A hand replica and the translated code of the same
+   thing (the STM replica and the world's STM; a hand model of a Java class and its `java2lean`
+   translation; our Elle replica and the real Elle) are related by a proof that one refines the
+   other, so a theorem at one level holds at the other. Until that proof exists, they are
+   related by tests only, and the README says so.
+5. **Concurrency is part of the model.** Threads interleave at atomic steps (a lock, a
+   compare-and-set, a channel operation, a volatile write) in the world (`Clj/Sched.lean`), whose
+   reachable states the kernel enumerates and the proofs quantify over. Steps are sequentially
+   consistent, stated as an assumption: justified for `java.util.concurrent` operations by their
+   contracts; a race on a plain field is not representable until the Java memory model comes in.
+   Schedules are untimed, so the world allows more than the JVM (a starved transaction): a
+   theorem for every schedule carries to the JVM, a schedule that exists is raced on the JVM.
+6. **Promised consistency models are checked with Elle.** Where a library promises one, the
+   histories of the model's interleavings and of JVM runs are judged by the Lean replica of
+   Elle in `workloads/elle/lean`.
+7. **A finding is one root cause.** Reproduced on a released version, with a control that does
+   not fail, and the tracker searched. Variants of one cause are one finding (`REPROS.md`).
+8. **Sources are pinned.** Each library is taken at a pinned commit from its repository (Maven
+   Central and Clojars are not reachable from the sandbox; GitHub is) and run from source, its
+   Java compiled with `javac`; CI checks the same commits. Generated Lean is committed and
+   regenerated byte for byte in CI.
+
+## Done
+
+- **core.async 1.9.865**: the replica (`core.async/`), its search and kernel-checked
+  counterexamples; A1 (an `alts!!` loses a put's value after a closed put), reproduced on the
+  JVM, fixed and verified.
+- **Refs and the STM, Clojure 1.12.3**: the replica (`stm/`), Elle (snapshot isolation without
+  `commute`, serializable with `ensure`); S1 (`commute` reads past the snapshot), in every
+  release from 1.0, proved fixed and refuted on release (`SnapshotReads`).
+- **The world** (`clj2lean/lean/Clj/Sched.lean`): translated code with atoms, futures, promises,
+  refs and the STM, channels, `alts!!`, `thread` and `go` blocks; the world is data, its
+  reachable set checked closed by the kernel. 15 theorems over translated code for every
+  schedule, S1 and A1 among them.
+- **The translator**: keyword lookup, `case`, `try`/`catch`/`finally`, `throw`, `ex-info`;
+  protocols, records, deftypes, `extend-protocol`, `reify`; rest parameters; recursion through
+  vars; lazy seqs; a method that cannot be translated fails where it runs.
+- **`core.clj` from its source**: the seq functions (`map`, `filter`, `take`, `concat`,
+  `iterate`, `range`, ...) translated with `--closure`, lazily; 556 of its 561 fn defs analyze
+  with no unsupported node.
 
 ## Order
 
-1. **core.async**, pinned to a release when its replica starts:
-   - `ManyToManyChannel`: put, take, close; the fixed, dropping and sliding buffers; the queues of
-     pending puts and takes and their cleanup; the limit of 1024 pending operations;
-   - `alts!`: one flag shared by the handlers, so one operation commits; the port order;
-   - go blocks as lightweight threads that park at channel operations, on the dispatch pool;
-     `thread`, `timeout`;
-   - spec: values leave a channel in the order they entered it; none is lost or delivered twice;
-     after `close!`, buffered values are still taken, then `nil`; `alts!` completes exactly one
-     operation; pending puts past the limit throw.
-2. **Reference state**: refs and the STM (first, for Elle: `stm/`), atoms (compare-and-set,
-   validators, watches), Vars (roots, thread bindings, binding conveyance to futures and go
-   blocks), then agents.
-3. **Values**: the persistent collections, seqs and laziness, equality and hashing. The runtime
-   in `clj2lean/lean/Clj/Rt.lean` is the start; it is reviewed against the source.
-4. **The translator**: rest parameters, `try`/`catch`, protocols, records, and calls into the
-   models above, driven by real projects.
+1. **The Java layer.**
+   1. *A heap in the world*: objects as references to cells with identity and mutable fields.
+      It gives `identical?`, a lazy seq realized once (its value cached, as `LazySeq` does),
+      transients, chunk buffers, volatiles, and Java objects. Persistent Clojure values stay
+      values.
+   2. *`java2lean`*, brought back from the `clojure-reader` branch (its `javac`-based front end,
+      `JavaIr`, and `gen.py`) and grown: classes, interfaces and inheritance, generics (erased),
+      virtual dispatch over the heap, fields, arrays, inner and anonymous classes, lambdas and
+      method references, exceptions, static initializers, `switch`. Compared with the JVM per
+      class, as `clj2lean` is.
+   3. *The JDK boundary*: `String`, the boxed numbers, `Math`, `Arrays`, `Objects`, `Iterator`,
+      `Optional`, `java.util.function` by hand; `java.util.concurrent` atomics, locks and
+      volatiles as world effects; other JDK classes from OpenJDK's source when a library needs
+      them.
+   4. *Clojure's own Java* where it pays: `RT` and `Numbers` pieces under `core.clj`, chunked
+      seqs, and `LockingTransaction` translated and proved to refine the hand STM replica.
+2. **bifurcan** (lacuna/bifurcan, `fd02488`, 14k lines of Java): translated from source and
+   compared with the JVM; theorems that its maps, sets, lists and `DirectedGraph` agree with a
+   functional spec, and that linear (mutable) and forked (persistent) modes behave as
+   documented.
+3. **Elle's stack.**
+   1. `jepsen.history` (jepsen-io/history, `1a00dec`): the history type, its task executor
+      (`history.task`, a DAG of futures and locks) and its parallel folds (`history.fold`), in
+      the world.
+   2. dom-top (aphyr/dom-top, `781c867`): `real-pmap`, `bounded-pmap`, `with-retry`, `loopr`,
+      exception propagation across threads.
+   3. Elle (jepsen-io/elle, `e43aa2f`) over translated bifurcan and history, related to the Lean
+      Elle replica in `workloads/elle/lean` by refinement: the replica is what the real checker
+      does, or the difference is a finding.
+   4. tesser (aphyr/tesser, `8279f53`): fold fusion and combiner laws; jepsen.generator
+      (jepsen-io/generator, `10ffb7e`): what `limit`, `mix`, `phases` guarantee.
+4. **Concurrency libraries**: Manifold (deferreds and streams), Missionary, core.cache and
+   core.memoize: their promises as Props in the world, searched, proved or refuted, the
+   counterexamples raced on the JVM.
+
+Along the way, as the libraries above need them: chunked seqs, multimethods, `set!`, `letfn`,
+`locking`, binding conveyance, the rest of `core.clj`.
 
 ## Gates
 
 - CI green on every push (`.github/workflows/clojure-lean.yml`): the models build, every theorem
-  is checked by the kernel, and every comparison with real Clojure agrees.
+  is checked by the kernel, every comparison with the JVM agrees, and generated Lean regenerates
+  byte for byte.
 - Each theorem's `#print axioms` shows at most `propext`, `Classical.choice` and `Quot.sound`:
   no `sorry`, no `native_decide`.
 - A count of theorems is not a result. A theorem about a fixed input pins the model to the JVM's
-  answer; the results are the general ones.
-
-## What was kept from the earlier branch
-
-The earlier `clojure-reader` branch translated Clojure's own compiler and Java classes. This
-branch keeps its user-code translator (`clj2lean`: the front end and `gen.py`) with its two
-slices, the hand-written runtime, the reader models and the comparisons with real Clojure.
-The translated compiler, the bytecode emitter and the Java translator stay in that branch's
-history.
+  answer; the results are the general ones: for every schedule, for every input, refinement.

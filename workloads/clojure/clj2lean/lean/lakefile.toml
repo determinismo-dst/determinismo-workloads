@@ -78,3 +78,6 @@ name = "JGenBifurcan"
 [[lean_exe]]
 name = "bifurcan-model"
 root = "JMainBifurcan"
+
+[[lean_lib]]
+name = "BifurcanTheorems"

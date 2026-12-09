@@ -1322,7 +1322,7 @@ def m_108 (call : Value → List Value → M Value) (env : List Value) (args : L
                 Jdk.concatJ call "java.lang.String" a "int" b
               )
               let a2 ← Java.jget 29
-              let o ← Java.lift (perform (.heapNew "Control$MyEx" [("Control$MyEx.code", Java.defaultOf "int")] []))
+              let o ← Java.lift (perform (.heapNew "Control$MyEx" [("code@Control$MyEx", Java.defaultOf "int")] []))
               let _ ← Java.lift (call (Value.closure 115 []) (o :: [a1, a2]))
               pure o
             )
@@ -1391,7 +1391,7 @@ def m_109 (call : Value → List Value → M Value) (env : List Value) (args : L
                   )
                   let a1 ← (do
                     let r ← Java.jget 32
-                    Java.getFieldNN r "Control$MyEx.code"
+                    Java.getFieldNN r "code@Control$MyEx"
                   )
                   Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(int)" [a1])
                 )
@@ -1642,7 +1642,7 @@ def m_110 (call : Value → List Value → M Value) (env : List Value) (args : L
               let a23 ← (do
                 let a24 ← (do
                   let s ← Java.lift (statics call "Control$Color")
-                  Java.getField s "Control$Color.RED"
+                  Java.getField s "RED@Control$Color"
                 )
                 Java.lift (call (Value.closure 107 []) [a24])
               )
@@ -1651,7 +1651,7 @@ def m_110 (call : Value → List Value → M Value) (env : List Value) (args : L
             let a21 ← (do
               let a22 ← (do
                 let s ← Java.lift (statics call "Control$Color")
-                Java.getField s "Control$Color.GREEN"
+                Java.getField s "GREEN@Control$Color"
               )
               Java.lift (call (Value.closure 107 []) [a22])
             )
@@ -1660,7 +1660,7 @@ def m_110 (call : Value → List Value → M Value) (env : List Value) (args : L
           let a19 ← (do
             let a20 ← (do
               let s ← Java.lift (statics call "Control$Color")
-              Java.getField s "Control$Color.BLUE"
+              Java.getField s "BLUE@Control$Color"
             )
             Java.lift (call (Value.closure 107 []) [a20])
           )
@@ -1680,7 +1680,7 @@ def m_110 (call : Value → List Value → M Value) (env : List Value) (args : L
               let a29 ← (do
                 let recv ← (do
                   let s ← Java.lift (statics call "Control$Color")
-                  Java.getField s "Control$Color.BLUE"
+                  Java.getField s "BLUE@Control$Color"
                 )
                 Java.lift (Java.virt call recv "Control$Color" "next()" [])
               )
@@ -1900,9 +1900,9 @@ def m_113 (call : Value → List Value → M Value) (env : List Value) (args : L
   Java.runBody []
     (do
       let s ← Java.lift (statics call "Control$Color")
-      let k0 ← Java.getField s "Control$Color.RED"
-      let k1 ← Java.getField s "Control$Color.GREEN"
-      let k2 ← Java.getField s "Control$Color.BLUE"
+      let k0 ← Java.getField s "RED@Control$Color"
+      let k1 ← Java.getField s "GREEN@Control$Color"
+      let k2 ← Java.getField s "BLUE@Control$Color"
       let a ← Java.arrayOf "Control$Color" [k0, k1, k2]
       Java.jret a
     )
@@ -1912,9 +1912,9 @@ def m_114 (call : Value → List Value → M Value) (env : List Value) (args : L
   Java.runBody [((0 : Nat), args.getD 0 Value.nil)]
     (do
       let s ← Java.lift (statics call "Control$Color")
-      let k0 ← Java.getField s "Control$Color.RED"
-      let k1 ← Java.getField s "Control$Color.GREEN"
-      let k2 ← Java.getField s "Control$Color.BLUE"
+      let k0 ← Java.getField s "RED@Control$Color"
+      let k1 ← Java.getField s "GREEN@Control$Color"
+      let k2 ← Java.getField s "BLUE@Control$Color"
       let nm ← Java.jget 0
       Java.nonNull nm
       if SEq.beq nm (Value.str "RED") then Java.jret k0 else pure ()
@@ -1941,7 +1941,7 @@ def m_115 (call : Value → List Value → M Value) (env : List Value) (args : L
         let _ ← (do
           let r ← pure this
           let v ← Java.jget 23
-          Java.setFieldNN r "Control$MyEx.code" v
+          Java.setFieldNN r "code@Control$MyEx" v
           pure v
         )
         pure ()
@@ -1964,7 +1964,7 @@ def m_116 (call : Value → List Value → M Value) (env : List Value) (args : L
         let _ ← (do
           let r ← pure this
           let v ← Java.jget 41
-          Java.setFieldNN r "Inner.n" v
+          Java.setFieldNN r "n@Inner" v
           pure v
         )
         pure ()
@@ -1982,11 +1982,11 @@ def m_117 (call : Value → List Value → M Value) (env : List Value) (args : L
       )
       (do
         let v ← (do
-          let o ← Java.lift (perform (.heapNew "Inner$1" [("Inner$1.i", Java.defaultOf "long")] []))
+          let o ← Java.lift (perform (.heapNew "Inner$1" [("i@Inner$1", Java.defaultOf "long")] []))
           let encl ← pure this
-          Java.setField o "Inner$1.this$0" encl
+          Java.setField o "this$0@Inner$1" encl
           let cv1 ← Java.jget 42
-          Java.setField o "Inner$1.cap$42" cv1
+          Java.setField o "cap$42@Inner$1" cv1
           let _ ← Java.lift (call (Value.closure 122 []) (o :: []))
           pure o
         )
@@ -2036,7 +2036,7 @@ def m_120 (call : Value → List Value → M Value) (env : List Value) (args : L
           let a ← Java.jget 47
           let b ← (do
             let r ← pure this
-            Java.getFieldNN r "Inner.n"
+            Java.getFieldNN r "n@Inner"
           )
           Java.liftR (Java.intOp "long" "*" a b)
         )
@@ -2057,7 +2057,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         let v ← (do
           let a1 ← pure (Value.long 3)
-          let o ← Java.lift (perform (.heapNew "Inner" [("Inner.n", Java.defaultOf "long")] []))
+          let o ← Java.lift (perform (.heapNew "Inner" [("n@Inner", Java.defaultOf "long")] []))
           let _ ← Java.lift (call (Value.closure 116 []) (o :: [a1]))
           pure o
         )
@@ -2065,10 +2065,10 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
       )
       (do
         let v ← (do
-          let o ← Java.lift (perform (.heapNew "Inner$Counter" [("Inner$Counter.k", Java.defaultOf "long")] []))
+          let o ← Java.lift (perform (.heapNew "Inner$Counter" [("k@Inner$Counter", Java.defaultOf "long")] []))
           let encl ← Java.jget 49
           Java.nonNull encl
-          Java.setField o "Inner$Counter.this$0" encl
+          Java.setField o "this$0@Inner$Counter" encl
           let _ ← Java.lift (call (Value.closure 127 []) (o :: []))
           pure o
         )
@@ -2206,7 +2206,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
               let recv ← Java.jget 57
               let a20 ← (do
                 let a21 ← pure (Value.long 9)
-                let o ← Java.lift (perform (.heapNew "Inner" [("Inner.n", Java.defaultOf "long")] []))
+                let o ← Java.lift (perform (.heapNew "Inner" [("n@Inner", Java.defaultOf "long")] []))
                 let _ ← Java.lift (call (Value.closure 116 []) (o :: [a21]))
                 pure o
               )
@@ -2292,9 +2292,9 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
               let recv ← (do
                 let o ← Java.lift (perform (.heapNew "Inner$1Local" [] []))
                 let cv33 ← Java.jget 49
-                Java.setField o "Inner$1Local.cap$49" cv33
+                Java.setField o "cap$49@Inner$1Local" cv33
                 let cv34 ← Java.jget 52
-                Java.setField o "Inner$1Local.cap$52" cv34
+                Java.setField o "cap$52@Inner$1Local" cv34
                 let _ ← Java.lift (call (Value.closure 125 []) (o :: []))
                 pure o
               )
@@ -2368,7 +2368,7 @@ def m_122 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         (do
           let v ← pure (Value.long 0)
-          Java.setField this "Inner$1.i" v
+          Java.setField this "i@Inner$1" v
         )
       )
     )
@@ -2382,14 +2382,14 @@ def m_123 (call : Value → List Value → M Value) (env : List Value) (args : L
         let v ← (do
           let a ← (do
             let r ← pure this
-            Java.getFieldNN r "Inner$1.i"
+            Java.getFieldNN r "i@Inner$1"
           )
           let b ← (do
             let r ← (do
               let o ← pure this
-              Java.getField o "Inner$1.this$0"
+              Java.getField o "this$0@Inner$1"
             )
-            Java.getFieldNN r "Inner.n"
+            Java.getFieldNN r "n@Inner"
           )
           Java.liftR (Java.intOp "long" "<" a b)
         )
@@ -2404,13 +2404,13 @@ def m_124 (call : Value → List Value → M Value) (env : List Value) (args : L
     (do
       (do
         let v ← (do
-          let a ← Java.getField this "Inner$1.cap$42"
+          let a ← Java.getField this "cap$42@Inner$1"
           let b ← (do
             let r ← pure this
-            let old ← Java.getFieldNN r "Inner$1.i"
+            let old ← Java.getFieldNN r "i@Inner$1"
             let v0 ← Java.liftR (Java.intOp "long" "+" old (Value.long 1))
             let v := Java.convert "long" v0
-            Java.setFieldNN r "Inner$1.i" v
+            Java.setFieldNN r "i@Inner$1" v
             pure old
           )
           Java.liftR (Java.intOp "long" "+" a b)
@@ -2442,12 +2442,12 @@ def m_126 (call : Value → List Value → M Value) (env : List Value) (args : L
         let v ← (do
           let a ← (do
             let a ← Java.jget 65
-            let b ← Java.getField this "Inner$1Local.cap$52"
+            let b ← Java.getField this "cap$52@Inner$1Local"
             Java.liftR (Java.intOp "long" "+" a b)
           )
           let b ← (do
-            let r ← Java.getField this "Inner$1Local.cap$49"
-            Java.getFieldNN r "Inner.n"
+            let r ← Java.getField this "cap$49@Inner$1Local"
+            Java.getFieldNN r "n@Inner"
           )
           Java.liftR (Java.intOp "long" "+" a b)
         )
@@ -2469,7 +2469,7 @@ def m_127 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         (do
           let v ← pure (Value.long 0)
-          Java.setField this "Inner$Counter.k" v
+          Java.setField this "k@Inner$Counter" v
         )
       )
     )
@@ -2482,17 +2482,17 @@ def m_128 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         let _ ← (do
           let r ← pure this
-          let old ← Java.getFieldNN r "Inner$Counter.k"
+          let old ← Java.getFieldNN r "k@Inner$Counter"
           let rv ← (do
             let r ← (do
               let o ← pure this
-              Java.getField o "Inner$Counter.this$0"
+              Java.getField o "this$0@Inner$Counter"
             )
-            Java.getFieldNN r "Inner.n"
+            Java.getFieldNN r "n@Inner"
           )
           let v0 ← Java.liftR (Java.intOp "long" "+" old rv)
           let v := Java.convert "long" v0
-          Java.setFieldNN r "Inner$Counter.k" v
+          Java.setFieldNN r "k@Inner$Counter" v
           pure v
         )
         pure ()
@@ -2500,7 +2500,7 @@ def m_128 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         let v ← (do
           let r ← pure this
-          Java.getFieldNN r "Inner$Counter.k"
+          Java.getFieldNN r "k@Inner$Counter"
         )
         Java.jret v
       )
@@ -2527,7 +2527,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         let v ← (do
           let a1 ← pure (Value.long 3)
-          let o ← Java.lift (perform (.heapNew "Objects1$Square" [("Objects1$Base.w", Java.defaultOf "long")] []))
+          let o ← Java.lift (perform (.heapNew "Objects1$Square" [("w@Objects1$Base", Java.defaultOf "long")] []))
           let _ ← Java.lift (call (Value.closure 141 []) (o :: [a1]))
           pure o
         )
@@ -2536,7 +2536,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         let v ← (do
           let a2 ← pure (Value.long 4)
-          let o ← Java.lift (perform (.heapNew "Objects1$Rect" [("Objects1$Rect.h", Java.defaultOf "long"), ("Objects1$Rect.hits", Java.defaultOf "int"), ("Objects1$Base.w", Java.defaultOf "long")] []))
+          let o ← Java.lift (perform (.heapNew "Objects1$Rect" [("h@Objects1$Rect", Java.defaultOf "long"), ("hits@Objects1$Rect", Java.defaultOf "int"), ("w@Objects1$Base", Java.defaultOf "long")] []))
           let _ ← Java.lift (call (Value.closure 136 []) (o :: [a2]))
           pure o
         )
@@ -2549,7 +2549,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
           let a5 ← (do
             let a6 ← pure (Value.long 2)
             let a7 ← pure (Value.long 5)
-            let o ← Java.lift (perform (.heapNew "Objects1$Rect" [("Objects1$Rect.h", Java.defaultOf "long"), ("Objects1$Rect.hits", Java.defaultOf "int"), ("Objects1$Base.w", Java.defaultOf "long")] []))
+            let o ← Java.lift (perform (.heapNew "Objects1$Rect" [("h@Objects1$Rect", Java.defaultOf "long"), ("hits@Objects1$Rect", Java.defaultOf "int"), ("w@Objects1$Base", Java.defaultOf "long")] []))
             let _ ← Java.lift (call (Value.closure 135 []) (o :: [a6, a7]))
             pure o
           )
@@ -2592,7 +2592,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
         let _ ← (do
           let recv ← (do
             let s ← Java.lift (statics call "Objects1")
-            Java.getField s "Objects1.log"
+            Java.getField s "log@Objects1"
           )
           let a8 ← pure (Value.str "|")
           Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(java.lang.String)" [a8])
@@ -2608,7 +2608,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
                   let recv ← (do
                     let recv ← (do
                       let s ← Java.lift (statics call "Objects1")
-                      Java.getField s "Objects1.log"
+                      Java.getField s "log@Objects1"
                     )
                     let a14 ← Java.jget 77
                     Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(java.lang.Object)" [a14])
@@ -2637,7 +2637,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
           )
           let a9 ← (do
             let r ← Java.jget 78
-            Java.getFieldNN r "Objects1$Rect.hits"
+            Java.getFieldNN r "hits@Objects1$Rect"
           )
           Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(int)" [a9])
         )
@@ -2648,7 +2648,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
           let recv ← (do
             let recv ← (do
               let s ← Java.lift (statics call "Objects1")
-              Java.getField s "Objects1.log"
+              Java.getField s "log@Objects1"
             )
             let a16 ← pure (Value.str " total=")
             Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(java.lang.String)" [a16])
@@ -2665,7 +2665,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
               let recv ← (do
                 let recv ← (do
                   let s ← Java.lift (statics call "Objects1")
-                  Java.getField s "Objects1.log"
+                  Java.getField s "log@Objects1"
                 )
                 let a20 ← pure (Value.str " ")
                 Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(java.lang.String)" [a20])
@@ -2698,7 +2698,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
             if Java.truthy c then
               (do
                 let r ← Java.jget 82
-                Java.getFieldNN r "Objects1$Rect.h"
+                Java.getFieldNN r "h@Objects1$Rect"
               )
             else
               pure (Value.long (-1))
@@ -2720,11 +2720,11 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
             let _ ← (do
               let recv ← (do
                 let s ← Java.lift (statics call "Objects1")
-                Java.getField s "Objects1.log"
+                Java.getField s "log@Objects1"
               )
               let a22 ← (do
                 let r ← Java.jget 83
-                Java.getFieldNN r "Objects1$Rect.h"
+                Java.getFieldNN r "h@Objects1$Rect"
               )
               Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(long)" [a22])
             )
@@ -2737,7 +2737,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
                 let _ ← (do
                   let recv ← (do
                     let s ← Java.lift (statics call "Objects1")
-                    Java.getField s "Objects1.log"
+                    Java.getField s "log@Objects1"
                   )
                   let a21 ← pure (Value.str " cce")
                   Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(java.lang.String)" [a21])
@@ -2752,20 +2752,20 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
             let recv ← (do
               let recv ← (do
                 let s ← Java.lift (statics call "Objects1")
-                Java.getField s "Objects1.log"
+                Java.getField s "log@Objects1"
               )
               let a25 ← pure (Value.str " ")
               Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(java.lang.String)" [a25])
             )
             let a24 ← (do
               let s ← Java.lift (statics call "Objects1$Init")
-              Java.getField s "Objects1$Init.c"
+              Java.getField s "c@Objects1$Init"
             )
             Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(int)" [a24])
           )
           let a23 ← (do
             let s ← Java.lift (statics call "Objects1$Init")
-            Java.getField s "Objects1$Init.b"
+            Java.getField s "b@Objects1$Init"
           )
           Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(int)" [a23])
         )
@@ -2784,7 +2784,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
               let recv ← (do
                 let recv ← (do
                   let s ← Java.lift (statics call "Objects1")
-                  Java.getField s "Objects1.log"
+                  Java.getField s "log@Objects1"
                 )
                 let a31 ← pure (Value.str " ")
                 Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(java.lang.String)" [a31])
@@ -2818,7 +2818,7 @@ def m_130 (call : Value → List Value → M Value) (env : List Value) (args : L
         let v ← (do
           let recv ← (do
             let s ← Java.lift (statics call "Objects1")
-            Java.getField s "Objects1.log"
+            Java.getField s "log@Objects1"
           )
           Java.lift (Java.virt call recv "java.lang.StringBuilder" "toString()" [])
         )
@@ -2842,7 +2842,7 @@ def m_131 (call : Value → List Value → M Value) (env : List Value) (args : L
         let _ ← (do
           let r ← pure this
           let v ← Java.jget 72
-          Java.setFieldNN r "Objects1$Base.w" v
+          Java.setFieldNN r "w@Objects1$Base" v
           pure v
         )
         pure ()
@@ -2853,7 +2853,7 @@ def m_131 (call : Value → List Value → M Value) (env : List Value) (args : L
             let recv ← (do
               let recv ← (do
                 let s ← Java.lift (statics call "Objects1")
-                Java.getField s "Objects1.log"
+                Java.getField s "log@Objects1"
               )
               let a3 ← pure (Value.str "Base(")
               Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(java.lang.String)" [a3])
@@ -2930,14 +2930,14 @@ def m_135 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         (do
           let v ← pure (Value.long 0)
-          Java.setField this "Objects1$Rect.hits" v
+          Java.setField this "hits@Objects1$Rect" v
         )
       )
       (do
         let _ ← (do
           let r ← pure this
           let v ← Java.jget 75
-          Java.setFieldNN r "Objects1$Rect.h" v
+          Java.setFieldNN r "h@Objects1$Rect" v
           pure v
         )
         pure ()
@@ -2961,7 +2961,7 @@ def m_136 (call : Value → List Value → M Value) (env : List Value) (args : L
         let _ ← (do
           let recv ← (do
             let s ← Java.lift (statics call "Objects1")
-            Java.getField s "Objects1.log"
+            Java.getField s "log@Objects1"
           )
           let a3 ← pure (Value.str "Rect1")
           Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(java.lang.String)" [a3])
@@ -2978,10 +2978,10 @@ def m_137 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         let _ ← (do
           let r ← pure this
-          let old ← Java.getFieldNN r "Objects1$Rect.hits"
+          let old ← Java.getFieldNN r "hits@Objects1$Rect"
           let v0 ← Java.liftR (Java.intOp "int" "+" old (Value.long 1))
           let v := Java.convert "int" v0
-          Java.setFieldNN r "Objects1$Rect.hits" v
+          Java.setFieldNN r "hits@Objects1$Rect" v
           pure old
         )
         pure ()
@@ -2990,11 +2990,11 @@ def m_137 (call : Value → List Value → M Value) (env : List Value) (args : L
         let v ← (do
           let a ← (do
             let r ← pure this
-            Java.getFieldNN r "Objects1$Base.w"
+            Java.getFieldNN r "w@Objects1$Base"
           )
           let b ← (do
             let r ← pure this
-            Java.getFieldNN r "Objects1$Rect.h"
+            Java.getFieldNN r "h@Objects1$Rect"
           )
           Java.liftR (Java.intOp "long" "*" a b)
         )
@@ -3078,7 +3078,7 @@ def m_141 (call : Value → List Value → M Value) (env : List Value) (args : L
         let _ ← (do
           let recv ← (do
             let s ← Java.lift (statics call "Objects1")
-            Java.getField s "Objects1.log"
+            Java.getField s "log@Objects1"
           )
           let a2 ← pure (Value.str "Square")
           Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(java.lang.String)" [a2])
@@ -3096,11 +3096,11 @@ def m_142 (call : Value → List Value → M Value) (env : List Value) (args : L
         let v ← (do
           let a ← (do
             let r ← pure this
-            Java.getFieldNN r "Objects1$Base.w"
+            Java.getFieldNN r "w@Objects1$Base"
           )
           let b ← (do
             let r ← pure this
-            Java.getFieldNN r "Objects1$Base.w"
+            Java.getFieldNN r "w@Objects1$Base"
           )
           Java.liftR (Java.intOp "long" "*" a b)
         )
@@ -3400,35 +3400,35 @@ def m_147 (call : Value → List Value → M Value) (env : List Value) (args : L
   let s := args.getD 0 Value.nil
   Java.runBody []
     (do
-      Java.setField s "Control$Color.RED" (Java.defaultOf "Control$Color")
-      Java.setField s "Control$Color.GREEN" (Java.defaultOf "Control$Color")
-      Java.setField s "Control$Color.BLUE" (Java.defaultOf "Control$Color")
+      Java.setField s "RED@Control$Color" (Java.defaultOf "Control$Color")
+      Java.setField s "GREEN@Control$Color" (Java.defaultOf "Control$Color")
+      Java.setField s "BLUE@Control$Color" (Java.defaultOf "Control$Color")
       (do
         let v ← (do
           let _ ← Java.lift (statics call "Control$Color")
-          let o ← Java.lift (perform (.heapNew "Control$Color" [("java.lang.Enum.name", Value.str "RED"), ("java.lang.Enum.ordinal", Value.long 0)] []))
+          let o ← Java.lift (perform (.heapNew "Control$Color" [("name@java.lang.Enum", Value.str "RED"), ("ordinal@java.lang.Enum", Value.long 0)] []))
           let _ ← Java.lift (call (Value.closure 111 []) (o :: []))
           pure o
         )
-        Java.setField s "Control$Color.RED" v
+        Java.setField s "RED@Control$Color" v
       )
       (do
         let v ← (do
           let _ ← Java.lift (statics call "Control$Color")
-          let o ← Java.lift (perform (.heapNew "Control$Color" [("java.lang.Enum.name", Value.str "GREEN"), ("java.lang.Enum.ordinal", Value.long 1)] []))
+          let o ← Java.lift (perform (.heapNew "Control$Color" [("name@java.lang.Enum", Value.str "GREEN"), ("ordinal@java.lang.Enum", Value.long 1)] []))
           let _ ← Java.lift (call (Value.closure 111 []) (o :: []))
           pure o
         )
-        Java.setField s "Control$Color.GREEN" v
+        Java.setField s "GREEN@Control$Color" v
       )
       (do
         let v ← (do
           let _ ← Java.lift (statics call "Control$Color")
-          let o ← Java.lift (perform (.heapNew "Control$Color" [("java.lang.Enum.name", Value.str "BLUE"), ("java.lang.Enum.ordinal", Value.long 2)] []))
+          let o ← Java.lift (perform (.heapNew "Control$Color" [("name@java.lang.Enum", Value.str "BLUE"), ("ordinal@java.lang.Enum", Value.long 2)] []))
           let _ ← Java.lift (call (Value.closure 111 []) (o :: []))
           pure o
         )
-        Java.setField s "Control$Color.BLUE" v
+        Java.setField s "BLUE@Control$Color" v
       )
     )
 
@@ -3462,7 +3462,7 @@ def m_151 (call : Value → List Value → M Value) (env : List Value) (args : L
     (do
       let v ← (do
         let r ← Java.jget 58
-        Java.getFieldNN r "Inner.n"
+        Java.getFieldNN r "n@Inner"
       )
       Java.jret v
     )
@@ -3471,7 +3471,7 @@ def m_151 (call : Value → List Value → M Value) (env : List Value) (args : L
 def m_152 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let this := env.getD 0 Value.nil
   Java.runExpr [] (do
-    let o ← Java.lift (perform (.heapNew "Inner" [("Inner.n", Java.defaultOf "long")] []))
+    let o ← Java.lift (perform (.heapNew "Inner" [("n@Inner", Java.defaultOf "long")] []))
     let _ ← Java.lift (call (Value.closure 116 []) (o :: [args.getD 0 Value.nil]))
     pure o
   )
@@ -3582,12 +3582,12 @@ def m_158 (call : Value → List Value → M Value) (env : List Value) (args : L
   let s := args.getD 0 Value.nil
   Java.runBody []
     (do
-      Java.setField s "Objects1.log" (Java.defaultOf "java.lang.StringBuilder")
+      Java.setField s "log@Objects1" (Java.defaultOf "java.lang.StringBuilder")
       (do
         let v ← (do
           Java.lift (Jdk.new call "java.lang.StringBuilder" "<init>()" [])
         )
-        Java.setField s "Objects1.log" v
+        Java.setField s "log@Objects1" v
       )
     )
 
@@ -3596,12 +3596,12 @@ def m_159 (call : Value → List Value → M Value) (env : List Value) (args : L
   let s := args.getD 0 Value.nil
   Java.runBody []
     (do
-      Java.setField s "Objects1$Init.a" (Java.defaultOf "int")
-      Java.setField s "Objects1$Init.b" (Java.defaultOf "int")
-      Java.setField s "Objects1$Init.c" (Java.defaultOf "int")
+      Java.setField s "a@Objects1$Init" (Java.defaultOf "int")
+      Java.setField s "b@Objects1$Init" (Java.defaultOf "int")
+      Java.setField s "c@Objects1$Init" (Java.defaultOf "int")
       (do
         let v ← pure (Value.long 1)
-        Java.setField s "Objects1$Init.a" v
+        Java.setField s "a@Objects1$Init" v
       )
       (do
         (do
@@ -3610,12 +3610,12 @@ def m_159 (call : Value → List Value → M Value) (env : List Value) (args : L
             let v ← (do
               let a ← (do
                 let s ← Java.lift (statics call "Objects1$Init")
-                Java.getField s "Objects1$Init.a"
+                Java.getField s "a@Objects1$Init"
               )
               let b ← pure (Value.long 10)
               Java.liftR (Java.intOp "int" "+" a b)
             )
-            Java.setField s "Objects1$Init.b" v
+            Java.setField s "b@Objects1$Init" v
             pure v
           )
           pure ()
@@ -3624,7 +3624,7 @@ def m_159 (call : Value → List Value → M Value) (env : List Value) (args : L
           let _ ← (do
             let recv ← (do
               let s ← Java.lift (statics call "Objects1")
-              Java.getField s "Objects1.log"
+              Java.getField s "log@Objects1"
             )
             let a1 ← pure (Value.str "Init")
             Java.lift (Java.virt call recv "java.lang.StringBuilder" "append(java.lang.String)" [a1])
@@ -3636,80 +3636,200 @@ def m_159 (call : Value → List Value → M Value) (env : List Value) (args : L
         let v ← (do
           let a ← (do
             let s ← Java.lift (statics call "Objects1$Init")
-            Java.getField s "Objects1$Init.b"
+            Java.getField s "b@Objects1$Init"
           )
           let b ← pure (Value.long 2)
           Java.liftR (Java.intOp "int" "*" a b)
         )
-        Java.setField s "Objects1$Init.c" v
+        Java.setField s "c@Objects1$Init" v
       )
     )
 
 def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : List Value) (args : List Value) : Option (M Value) :=
-  match id with
-  | 99 => some (dispatch call args)
-  | 98 => some (Jdk.applyFn call env args)
-  | 100 => some (m_100 call env args)
-  | 101 => some (m_101 call env args)
-  | 102 => some (m_102 call env args)
-  | 103 => some (m_103 call env args)
-  | 104 => some (m_104 call env args)
-  | 105 => some (m_105 call env args)
-  | 106 => some (m_106 call env args)
-  | 107 => some (m_107 call env args)
-  | 108 => some (m_108 call env args)
-  | 109 => some (m_109 call env args)
-  | 110 => some (m_110 call env args)
-  | 111 => some (m_111 call env args)
-  | 112 => some (m_112 call env args)
-  | 113 => some (m_113 call env args)
-  | 114 => some (m_114 call env args)
-  | 115 => some (m_115 call env args)
-  | 116 => some (m_116 call env args)
-  | 117 => some (m_117 call env args)
-  | 118 => some (m_118 call env args)
-  | 119 => some (m_119 call env args)
-  | 120 => some (m_120 call env args)
-  | 121 => some (m_121 call env args)
-  | 122 => some (m_122 call env args)
-  | 123 => some (m_123 call env args)
-  | 124 => some (m_124 call env args)
-  | 125 => some (m_125 call env args)
-  | 126 => some (m_126 call env args)
-  | 127 => some (m_127 call env args)
-  | 128 => some (m_128 call env args)
-  | 129 => some (m_129 call env args)
-  | 130 => some (m_130 call env args)
-  | 131 => some (m_131 call env args)
-  | 132 => some (m_132 call env args)
-  | 133 => some (m_133 call env args)
-  | 134 => some (m_134 call env args)
-  | 135 => some (m_135 call env args)
-  | 136 => some (m_136 call env args)
-  | 137 => some (m_137 call env args)
-  | 138 => some (m_138 call env args)
-  | 139 => some (m_139 call env args)
-  | 140 => some (m_140 call env args)
-  | 141 => some (m_141 call env args)
-  | 142 => some (m_142 call env args)
-  | 143 => some (m_143 call env args)
-  | 144 => some (m_144 call env args)
-  | 145 => some (m_145 call env args)
-  | 146 => some (m_146 call env args)
-  | 147 => some (m_147 call env args)
-  | 148 => some (m_148 call env args)
-  | 149 => some (m_149 call env args)
-  | 150 => some (m_150 call env args)
-  | 151 => some (m_151 call env args)
-  | 152 => some (m_152 call env args)
-  | 153 => some (m_153 call env args)
-  | 154 => some (m_154 call env args)
-  | 155 => some (m_155 call env args)
-  | 156 => some (m_156 call env args)
-  | 157 => some (m_157 call env args)
-  | 158 => some (m_158 call env args)
-  | 159 => some (m_159 call env args)
-  | _ => none
+  if id < 129 then
+    if id < 113 then
+      if id < 105 then
+        if id < 101 then
+          if id < 99 then
+            if id == 98 then some (Jdk.applyFn call env args) else none
+          else
+            if id < 100 then
+              if id == 99 then some (dispatch call args) else none
+            else
+              if id == 100 then some (m_100 call env args) else none
+        else
+          if id < 103 then
+            if id < 102 then
+              if id == 101 then some (m_101 call env args) else none
+            else
+              if id == 102 then some (m_102 call env args) else none
+          else
+            if id < 104 then
+              if id == 103 then some (m_103 call env args) else none
+            else
+              if id == 104 then some (m_104 call env args) else none
+      else
+        if id < 109 then
+          if id < 107 then
+            if id < 106 then
+              if id == 105 then some (m_105 call env args) else none
+            else
+              if id == 106 then some (m_106 call env args) else none
+          else
+            if id < 108 then
+              if id == 107 then some (m_107 call env args) else none
+            else
+              if id == 108 then some (m_108 call env args) else none
+        else
+          if id < 111 then
+            if id < 110 then
+              if id == 109 then some (m_109 call env args) else none
+            else
+              if id == 110 then some (m_110 call env args) else none
+          else
+            if id < 112 then
+              if id == 111 then some (m_111 call env args) else none
+            else
+              if id == 112 then some (m_112 call env args) else none
+    else
+      if id < 121 then
+        if id < 117 then
+          if id < 115 then
+            if id < 114 then
+              if id == 113 then some (m_113 call env args) else none
+            else
+              if id == 114 then some (m_114 call env args) else none
+          else
+            if id < 116 then
+              if id == 115 then some (m_115 call env args) else none
+            else
+              if id == 116 then some (m_116 call env args) else none
+        else
+          if id < 119 then
+            if id < 118 then
+              if id == 117 then some (m_117 call env args) else none
+            else
+              if id == 118 then some (m_118 call env args) else none
+          else
+            if id < 120 then
+              if id == 119 then some (m_119 call env args) else none
+            else
+              if id == 120 then some (m_120 call env args) else none
+      else
+        if id < 125 then
+          if id < 123 then
+            if id < 122 then
+              if id == 121 then some (m_121 call env args) else none
+            else
+              if id == 122 then some (m_122 call env args) else none
+          else
+            if id < 124 then
+              if id == 123 then some (m_123 call env args) else none
+            else
+              if id == 124 then some (m_124 call env args) else none
+        else
+          if id < 127 then
+            if id < 126 then
+              if id == 125 then some (m_125 call env args) else none
+            else
+              if id == 126 then some (m_126 call env args) else none
+          else
+            if id < 128 then
+              if id == 127 then some (m_127 call env args) else none
+            else
+              if id == 128 then some (m_128 call env args) else none
+  else
+    if id < 144 then
+      if id < 136 then
+        if id < 132 then
+          if id < 130 then
+            if id == 129 then some (m_129 call env args) else none
+          else
+            if id < 131 then
+              if id == 130 then some (m_130 call env args) else none
+            else
+              if id == 131 then some (m_131 call env args) else none
+        else
+          if id < 134 then
+            if id < 133 then
+              if id == 132 then some (m_132 call env args) else none
+            else
+              if id == 133 then some (m_133 call env args) else none
+          else
+            if id < 135 then
+              if id == 134 then some (m_134 call env args) else none
+            else
+              if id == 135 then some (m_135 call env args) else none
+      else
+        if id < 140 then
+          if id < 138 then
+            if id < 137 then
+              if id == 136 then some (m_136 call env args) else none
+            else
+              if id == 137 then some (m_137 call env args) else none
+          else
+            if id < 139 then
+              if id == 138 then some (m_138 call env args) else none
+            else
+              if id == 139 then some (m_139 call env args) else none
+        else
+          if id < 142 then
+            if id < 141 then
+              if id == 140 then some (m_140 call env args) else none
+            else
+              if id == 141 then some (m_141 call env args) else none
+          else
+            if id < 143 then
+              if id == 142 then some (m_142 call env args) else none
+            else
+              if id == 143 then some (m_143 call env args) else none
+    else
+      if id < 152 then
+        if id < 148 then
+          if id < 146 then
+            if id < 145 then
+              if id == 144 then some (m_144 call env args) else none
+            else
+              if id == 145 then some (m_145 call env args) else none
+          else
+            if id < 147 then
+              if id == 146 then some (m_146 call env args) else none
+            else
+              if id == 147 then some (m_147 call env args) else none
+        else
+          if id < 150 then
+            if id < 149 then
+              if id == 148 then some (m_148 call env args) else none
+            else
+              if id == 149 then some (m_149 call env args) else none
+          else
+            if id < 151 then
+              if id == 150 then some (m_150 call env args) else none
+            else
+              if id == 151 then some (m_151 call env args) else none
+      else
+        if id < 156 then
+          if id < 154 then
+            if id < 153 then
+              if id == 152 then some (m_152 call env args) else none
+            else
+              if id == 153 then some (m_153 call env args) else none
+          else
+            if id < 155 then
+              if id == 154 then some (m_154 call env args) else none
+            else
+              if id == 155 then some (m_155 call env args) else none
+        else
+          if id < 158 then
+            if id < 157 then
+              if id == 156 then some (m_156 call env args) else none
+            else
+              if id == 157 then some (m_157 call env args) else none
+          else
+            if id < 159 then
+              if id == 158 then some (m_158 call env args) else none
+            else
+              if id == 159 then some (m_159 call env args) else none
 
 def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
   match fuel with
@@ -3717,12 +3837,16 @@ def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
   | n + 1 =>
     match f with
     | .closure id env =>
-        match Clj.applyCore (call n) id (env ++ args) with
-        | some r => r
-        | none =>
-            match applyGenerated (call n) id env args with
-            | some r => r
-            | none => .error (.external s!"no generated function with id {id}")
+        -- (the runtime's own functions have ids below 98; testing that first keeps the kernel
+        -- from unfolding `applyCore` on every call)
+        if id < 98 then
+          match Clj.applyCore (call n) id (env ++ args) with
+          | some r => r
+          | none => .error (.external s!"no runtime function with id {id}")
+        else
+          match applyGenerated (call n) id env args with
+          | some r => r
+          | none => .error (.external s!"no generated function with id {id}")
     | f => match Clj.applyValue f args with
         | some r => liftRun r
         | none => .error (.type "apply on a non-function")

@@ -140,6 +140,11 @@ def objectMethod (call : Call) (recv : Value) (sig : String) (args : List Value)
 
 /-! ## Strings and `StringBuilder` -/
 
+/-- `xs` occurs in `ys`. -/
+def isInfixChars (xs : List Char) : List Char → Bool
+  | [] => xs.isEmpty
+  | y :: ys => xs.isPrefixOf (y :: ys) || isInfixChars xs ys
+
 def stringMethod (recv : Value) (sig : String) (args : List Value) : Option (M Value) :=
   match recv with
   | .str s =>
@@ -163,7 +168,7 @@ def stringMethod (recv : Value) (sig : String) (args : List Value) : Option (M V
     | "concat(java.lang.String)", [.str t] => some (pure (.str (s ++ t)))
     | "startsWith(java.lang.String)", [.str t] => some (pure (.bool (s.startsWith t)))
     | "endsWith(java.lang.String)", [.str t] => some (pure (.bool (s.endsWith t)))
-    | "contains(java.lang.CharSequence)", [.str t] => some (pure (.bool ((s.splitOn t).length > 1 || t.isEmpty)))
+    | "contains(java.lang.CharSequence)", [.str t] => some (pure (.bool (isInfixChars t.toList s.toList)))
     | "toString()", [] => some (pure (.str s))
     | _, _ => none
   | _ => none
@@ -368,6 +373,21 @@ def nextV (call : Call) (it : Value) : M Value := virt call it "java.util.Iterat
 
 def iterFuel : Nat := 100000000
 
+/-- Over an iterator's remaining elements, a state threaded through `f` until it says stop
+(`false`) or the elements run out (at most `fuel` of them: the kernel reduces this, unlike a
+`while`). -/
+def iterFold {σ : Type} (call : Call) (it : Value) (f : σ → Value → M (Bool × σ)) : Nat → σ → M σ
+  | 0, s => pure s
+  | n + 1, s => do
+    if !(← hasNextV call it) then pure s
+    else
+      let (go, s') ← f s (← nextV call it)
+      if go then iterFold call it f n s' else pure s'
+
+/-- Each remaining element, until `f` says stop. -/
+def iterEach (call : Call) (it : Value) (f : Value → M Bool) : M Unit := do
+  let _ ← iterFold call it (fun (_ : Unit) x => do pure (← f x, ())) iterFuel ()
+
 /-- An iterator the runtime makes: `hasNext()` and `next()`. -/
 def runtimeIter (call : Call) (recv : Value) (cls sig : String) : M Value := do
   let get (f : String) : M Value := performH (.heapGet recv f)
@@ -384,17 +404,12 @@ def runtimeIter (call : Call) (recv : Value) (cls sig : String) : M Value := do
       let it ← get "it"
       let p ← get "p"
       let ps := match ← get "ps" with | .str s => s | _ => "test(java.lang.Object)"
-      let mut fuel := iterFuel
-      let mut found := false
-      while fuel > 0 do
-        fuel := fuel - 1
-        if !(← hasNextV call it) then break
-        let x ← nextV call it
+      let found ← iterFold call it (fun (_ : Bool) x => do
         if truthy (← virt call p "java.util.function.Predicate" ps [x]) then
           set "ahead" x
           set "ready" (.bool true)
-          found := true
-          break
+          pure (false, true)
+        else pure (true, false)) iterFuel false
       pure (.bool found)
   | "java2lean.FilterIter", "next()" => do
     let ok ← virt call recv "java.util.Iterator" "hasNext()" []
@@ -403,17 +418,15 @@ def runtimeIter (call : Call) (recv : Value) (cls sig : String) : M Value := do
       get "ahead"
   | "java2lean.FlatIter", "hasNext()" => do
     let it ← get "it"
-    let mut fuel := iterFuel
-    let mut res := false
-    while fuel > 0 do
-      fuel := fuel - 1
-      let cur ← get "cur"
-      if !(isNil cur) && (← hasNextV call cur) then res := true; break
-      if !(← hasNextV call it) then break
-      let x ← nextV call it
-      let s ← virt call (← get "f") "java.util.function.Function" "apply(java.lang.Object)" [x]
-      set "cur" (streamIt s)
-    pure (.bool res)
+    let cur ← get "cur"
+    if !(isNil cur) && (← hasNextV call cur) then pure (.bool true)
+    else do
+      -- the next element's stream with an element, if any
+      let found ← iterFold call it (fun (_ : Bool) x => do
+        let s ← virt call (← get "f") "java.util.function.Function" "apply(java.lang.Object)" [x]
+        set "cur" (streamIt s)
+        if ← hasNextV call (streamIt s) then pure (false, true) else pure (true, false)) iterFuel false
+      pure (.bool found)
   | "java2lean.FlatIter", "next()" => do
     let ok ← virt call recv "java.util.Iterator" "hasNext()" []
     if !truthy ok then throwNew "java.util.NoSuchElementException" .nil else nextV call (← get "cur")
@@ -454,22 +467,12 @@ def streamMethod (call : Call) (recv : Value) (sig : String) (args : List Value)
     pure (streamOf (← mkIter "java2lean.FilterIter"
       [("it", it), ("p", p), ("ps", .str ps), ("ahead", .nil), ("ready", .bool false)]))
   -- each element, until `f` says stop (returns false)
-  let each (f : Value → M Bool) : M Unit := do
-    let mut fuel := iterFuel
-    while fuel > 0 do
-      fuel := fuel - 1
-      if !(← hasNextV call it) then break
-      if !(← f (← nextV call it)) then break
+  let each (f : Value → M Bool) : M Unit := iterEach call it f
   let reduce1 (os : String) (opOwner opSig : String) (op : Value) : M Value := do
-    let mut acc : Option Value := none
-    let mut fuel := iterFuel
-    while fuel > 0 do
-      fuel := fuel - 1
-      if !(← hasNextV call it) then break
-      let x ← nextV call it
+    let acc ← iterFold call it (fun (acc : Option Value) x => do
       match acc with
-      | none => acc := some x
-      | some a => acc := some (← virt call op opOwner opSig [a, x])
+      | none => pure (true, some x)
+      | some a => pure (true, some (← virt call op opOwner opSig [a, x]))) iterFuel none
     pure (optionalOf os acc)
   match sig, args with
   | "map(java.util.function.Function)", [f] => mapped fnI fnSig f
@@ -483,22 +486,14 @@ def streamMethod (call : Call) (recv : Value) (sig : String) (args : List Value)
     pure (streamOf (← mkIter "java2lean.FlatIter" [("it", it), ("f", f), ("cur", .nil)]))
   | "iterator()", [] => pure it
   | "allMatch(java.util.function.Predicate)", [p] => do
-    let mut r := true
-    let mut fuel := iterFuel
-    while fuel > 0 do
-      fuel := fuel - 1
-      if !(← hasNextV call it) then break
-      if !truthy (← virt call p "java.util.function.Predicate" "test(java.lang.Object)" [← nextV call it]) then
-        r := false; break
+    let r ← iterFold call it (fun (_ : Bool) x => do
+      if truthy (← virt call p "java.util.function.Predicate" "test(java.lang.Object)" [x]) then pure (true, true)
+      else pure (false, false)) iterFuel true
     pure (.bool r)
   | "anyMatch(java.util.function.Predicate)", [p] => do
-    let mut r := false
-    let mut fuel := iterFuel
-    while fuel > 0 do
-      fuel := fuel - 1
-      if !(← hasNextV call it) then break
-      if truthy (← virt call p "java.util.function.Predicate" "test(java.lang.Object)" [← nextV call it]) then
-        r := true; break
+    let r ← iterFold call it (fun (_ : Bool) x => do
+      if truthy (← virt call p "java.util.function.Predicate" "test(java.lang.Object)" [x]) then pure (false, true)
+      else pure (true, false)) iterFuel false
     pure (.bool r)
   | "forEach(java.util.function.Consumer)", [c] => do
     each fun x => do let _ ← virt call c "java.util.function.Consumer" "accept(java.lang.Object)" [x]; pure true
@@ -513,14 +508,9 @@ def streamMethod (call : Call) (recv : Value) (sig : String) (args : List Value)
     reduce1 "java.util.Optional" "java.util.function.BinaryOperator" "apply(java.lang.Object,java.lang.Object)" op
   | "reduce(java.util.function.LongBinaryOperator)", [op] =>
     reduce1 "java.util.OptionalLong" "java.util.function.LongBinaryOperator" "applyAsLong(long,long)" op
-  | "reduce(int,java.util.function.IntBinaryOperator)", [z, op] => do
-    let mut acc := z
-    let mut fuel := iterFuel
-    while fuel > 0 do
-      fuel := fuel - 1
-      if !(← hasNextV call it) then break
-      acc ← virt call op "java.util.function.IntBinaryOperator" "applyAsInt(int,int)" [acc, ← nextV call it]
-    pure acc
+  | "reduce(int,java.util.function.IntBinaryOperator)", [z, op] =>
+    iterFold call it (fun acc x => do
+      pure (true, ← virt call op "java.util.function.IntBinaryOperator" "applyAsInt(int,int)" [acc, x])) iterFuel z
   | "collect(java.util.stream.Collector)", [c] => do
     -- ReferencePipeline.collect, sequential: supplier, accumulator per element, then the
     -- finisher unless the collector says IDENTITY_FINISH
@@ -538,13 +528,7 @@ def streamMethod (call : Call) (recv : Value) (sig : String) (args : List Value)
       let fin ← virt call c co "finisher()" []
       virt call fin fnI fnSig [box]
   | "count()", [] => do
-    let mut n : Int := 0
-    let mut fuel := iterFuel
-    while fuel > 0 do
-      fuel := fuel - 1
-      if !(← hasNextV call it) then break
-      let _ ← nextV call it
-      n := n + 1
+    let n ← iterFold call it (fun (n : Int) _ => pure (true, n + 1)) iterFuel 0
     pure (.long n)
   | _, _ => unsupported s!"Stream.{sig}"
 where
@@ -717,7 +701,7 @@ def isThrowable (c : String) : Bool :=
 `Throwable` constructor). -/
 def messageOf (recv : Value) : M Value :=
   match heapAddr recv with
-  | some _ => performH (.heapGet recv "java.lang.Throwable.message")
+  | some _ => performH (.heapGet recv "message@java.lang.Throwable")
   | none =>
     match recv with
     | .jobj _ fs => pure ((fs.lookup "message").getD .nil)
@@ -763,15 +747,15 @@ def superInit (call : Call) (this : Value) (cls sig : String) (args : List Value
     if isThrowable c then do
       match args with
       | [] => pure .nil
-      | [.str m] => do let _ ← performH (.heapSet this "java.lang.Throwable.message" (.str m)); pure .nil
+      | [.str m] => do let _ ← performH (.heapSet this "message@java.lang.Throwable" (.str m)); pure .nil
       | [.nil] => pure .nil
       | [cause] => do
-        let _ ← performH (.heapSet this "java.lang.Throwable.message" (.str (← toStr call cause)))
-        let _ ← performH (.heapSet this "java.lang.Throwable.cause" cause)
+        let _ ← performH (.heapSet this "message@java.lang.Throwable" (.str (← toStr call cause)))
+        let _ ← performH (.heapSet this "cause@java.lang.Throwable" cause)
         pure .nil
       | [m, cause] => do
-        let _ ← performH (.heapSet this "java.lang.Throwable.message" m)
-        let _ ← performH (.heapSet this "java.lang.Throwable.cause" cause)
+        let _ ← performH (.heapSet this "message@java.lang.Throwable" m)
+        let _ ← performH (.heapSet this "cause@java.lang.Throwable" cause)
         pure .nil
       | _ => unsupported s!"super {c}{sig}"
     else unsupported s!"super {c}{sig}"
@@ -813,7 +797,7 @@ def invoke (call : Call) (recv : Value) (owner sig : String) (args : List Value)
     messageOf recv
   else if (isThrowable cls || (heapAddr recv).isSome) && sig == "getCause()" then
     match heapAddr recv with
-    | some _ => performH (.heapGet recv "java.lang.Throwable.cause")
+    | some _ => performH (.heapGet recv "cause@java.lang.Throwable")
     | none => match recv with
       | .jobj _ fs => pure ((fs.lookup "cause").getD .nil)
       | _ => pure .nil
@@ -866,12 +850,12 @@ def invoke (call : Call) (recv : Value) (owner sig : String) (args : List Value)
     | _, _ => unsupported s!"AtomicLong.{sig}"
   else if owner == "java.lang.Enum" || sig == "ordinal()" || sig == "name()" then
     match sig, args with
-    | "ordinal()", [] => performH (.heapGet recv "java.lang.Enum.ordinal")
-    | "name()", [] => performH (.heapGet recv "java.lang.Enum.name")
-    | "toString()", [] => performH (.heapGet recv "java.lang.Enum.name")
+    | "ordinal()", [] => performH (.heapGet recv "ordinal@java.lang.Enum")
+    | "name()", [] => performH (.heapGet recv "name@java.lang.Enum")
+    | "toString()", [] => performH (.heapGet recv "name@java.lang.Enum")
     | "compareTo(java.lang.Enum)", [o] => do
-      let a ← performH (.heapGet recv "java.lang.Enum.ordinal")
-      let b ← performH (.heapGet o "java.lang.Enum.ordinal")
+      let a ← performH (.heapGet recv "ordinal@java.lang.Enum")
+      let b ← performH (.heapGet o "ordinal@java.lang.Enum")
       pure (lng (asInt a - asInt b))
     | "getDeclaringClass()", [] => pure (.jobj "java.lang.Class" [("name", .str cls)])
     | _, _ =>
@@ -880,7 +864,7 @@ def invoke (call : Call) (recv : Value) (owner sig : String) (args : List Value)
       | none => unsupported s!"Enum.{sig}"
   else if sig == "toString()" && (heapAddr recv).isSome then do
     -- an enum constant's name, else `Object.toString`
-    match ← performH (.heapGet recv "java.lang.Enum.name") with
+    match ← performH (.heapGet recv "name@java.lang.Enum") with
     | .str n => pure (.str n)
     | _ =>
       match objectMethod call recv sig args with
@@ -891,20 +875,14 @@ def invoke (call : Call) (recv : Value) (owner sig : String) (args : List Value)
   -- default methods of JDK interfaces, run on translated objects and lambdas
   | _, "forEach(java.util.function.Consumer)", [f] => do
     let it ← virt call recv "java.lang.Iterable" "iterator()" []
-    let mut fuel := 100000000
-    while fuel > 0 do
-      fuel := fuel - 1
-      if !truthy (← virt call it "java.util.Iterator" "hasNext()" []) then break
-      let x ← virt call it "java.util.Iterator" "next()" []
+    iterEach call it fun x => do
       let _ ← virt call f "java.util.function.Consumer" "accept(java.lang.Object)" [x]
+      pure true
     pure .nil
   | _, "forEachRemaining(java.util.function.Consumer)", [f] => do
-    let mut fuel := 100000000
-    while fuel > 0 do
-      fuel := fuel - 1
-      if !truthy (← virt call recv "java.util.Iterator" "hasNext()" []) then break
-      let x ← virt call recv "java.util.Iterator" "next()" []
+    iterEach call recv fun x => do
       let _ ← virt call f "java.util.function.Consumer" "accept(java.lang.Object)" [x]
+      pure true
     pure .nil
   | "java.util.PrimitiveIterator$OfInt", "next()", [] => virt call recv owner "nextInt()" []
   | "java.util.Iterator", "remove()", [] => throwNew "java.lang.UnsupportedOperationException" (.str "remove")

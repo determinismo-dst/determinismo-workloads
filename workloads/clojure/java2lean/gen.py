@@ -75,6 +75,23 @@ def walk_locals(x, declared, used):
         walk_locals(v, declared, used)
 
 
+def tree_lines(items, var, leaf, miss):
+    if not items:
+        return [miss]
+    if len(items) == 1:
+        return [leaf(items[0])]
+    mid = len(items) // 2
+    return ([f"if {var} < {items[mid][0]} then"] + ["  " + l for l in tree_lines(items[:mid], var, leaf, miss)] +
+            ["else"] + ["  " + l for l in tree_lines(items[mid:], var, leaf, miss)])
+
+
+def tree(items, var, leaf, miss):
+    """A balanced decision tree on `var` (a `Nat`) over `items` sorted by distinct keys, as the
+    body of a definition (lines after the first indented by two): each lookup takes log2(n)
+    comparisons (the kernel evaluates these; a `match` on n literals is a chain of n tests)."""
+    return "\n  ".join(tree_lines(items, var, leaf, miss))
+
+
 class Unsupported(Exception):
     pass
 
@@ -209,7 +226,8 @@ class JGen:
         return out
 
     def fkey(self, owner, name):
-        return f"{owner}.{name}"
+        # the name first: keys of one object then differ early (cheap to compare in the kernel)
+        return f"{name}@{owner}"
 
     def has_statics(self, cls):
         c = self.classes.get(cls)
@@ -293,7 +311,7 @@ class JGen:
             if c is None or c.get("outer") is None or not c.get("inner"):
                 # a member of a JDK supertype: the object itself
                 return code
-            code = do([f"let o ← {code}", f"Java.getField o {lq(x + '.this$0')}"])
+            code = do([f"let o ← {code}", f"Java.getField o {lq('this$0@' + x)}"])
             x = c["outer"]
             hops += 1
             if hops > 20:
@@ -429,8 +447,8 @@ class JGen:
             stmts.append(f"let _ ← Java.lift (statics call {lq(cls)})")
         fields = [f"({lq(k)}, Java.defaultOf {lq(t)})" for k, t in self.instance_fields(cls)]
         if enum is not None:
-            fields += [f"(\"java.lang.Enum.name\", Value.str {lq(enum[0])})",
-                       f"(\"java.lang.Enum.ordinal\", Value.long {enum[1]})"]
+            fields += [f"(\"name@java.lang.Enum\", Value.str {lq(enum[0])})",
+                       f"(\"ordinal@java.lang.Enum\", Value.long {enum[1]})"]
         stmts.append(f"let o ← Java.lift (perform (.heapNew {lq(cls)} [{', '.join(fields)}] []))")
         if c.get("inner"):
             if e.get("outer") is not None:
@@ -440,11 +458,11 @@ class JGen:
                 stmts.append("let encl := Value.nil")
             else:
                 stmts.append(f"let encl ← {self.this_for(c['outer'], ctx)}")
-            stmts.append(f"Java.setField o {lq(cls + '.this$0')} encl")
+            stmts.append(f"Java.setField o {lq('this$0@' + cls)} encl")
         for cid in self.captures.get(cls, []):
             v = ctx.fresh("cv")
             stmts.append(f"let {v} ← {self.expr({'op': 'local', 'id': cid}, ctx)}")
-            stmts.append(f"Java.setField o {lq(cls + '.cap$' + str(cid))} {v}")
+            stmts.append(f"Java.setField o {lq('cap$' + str(cid) + '@' + cls)} {v}")
         mid = self.ids.get((cls, e.get("sig") or ""))
         if mid is None:
             raise Unsupported(f"constructor {cls}.{e.get('sig')} without a body")
@@ -848,7 +866,7 @@ class JGen:
         mid = self.ids[(c["name"], m["sig"])]
         doc = f"`{c['name']}.{m['sig']}`"
         caps = self.captures.get(c["name"], [])
-        captured = {cid: f"{c['name']}.cap${cid}" for cid in caps}
+        captured = {cid: f"cap${cid}@{c['name']}" for cid in caps}
         ctx = Ctx(c["name"], m["static"], captured)
         try:
             body = list(m["body"])
@@ -1027,12 +1045,8 @@ def dispatch (call : Value → List Value → M Value) (args : List Value) : M V
             out.append("")
         ids = sorted(i for i, _ in all_fns)
         out.append("def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : List Value) (args : List Value) : Option (M Value) :=")
-        out.append("  match id with")
-        out.append(f"  | {VIRT_ID} => some (dispatch call args)")
-        out.append("  | 98 => some (Jdk.applyFn call env args)")
-        for i in ids:
-            out.append(f"  | {i} => some (m_{i} call env args)")
-        out.append("  | _ => none")
+        fns = [(98, "Jdk.applyFn call env args"), (VIRT_ID, "dispatch call args")] + [(i, f"m_{i} call env args") for i in ids]
+        out.append("  " + tree(fns, "id", lambda it: f"if id == {it[0]} then some ({it[1]}) else none", "none"))
         out.append("")
         out.append("""def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
   match fuel with
@@ -1040,12 +1054,16 @@ def dispatch (call : Value → List Value → M Value) (args : List Value) : M V
   | n + 1 =>
     match f with
     | .closure id env =>
-        match Clj.applyCore (call n) id (env ++ args) with
-        | some r => r
-        | none =>
-            match applyGenerated (call n) id env args with
-            | some r => r
-            | none => .error (.external s!"no generated function with id {id}")
+        -- (the runtime's own functions have ids below 98; testing that first keeps the kernel
+        -- from unfolding `applyCore` on every call)
+        if id < 98 then
+          match Clj.applyCore (call n) id (env ++ args) with
+          | some r => r
+          | none => .error (.external s!"no runtime function with id {id}")
+        else
+          match applyGenerated (call n) id env args with
+          | some r => r
+          | none => .error (.external s!"no generated function with id {id}")
     | f => match Clj.applyValue f args with
         | some r => liftRun r
         | none => .error (.type "apply on a non-function")

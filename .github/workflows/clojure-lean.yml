@@ -3,8 +3,8 @@
 # clojure: the Lean models and their theorems built with the pinned Lean (each theorem's axioms
 # printed and checked), then the translated slices and the reader models compared with real
 # Clojure at the pinned commit (built from source, with its spec dependencies), java2lean's Java
-# corpus translated and compared with the JVM, and the regenerated translations checked against
-# the committed ones. Fails on any build error, any disagreement, or a
+# corpus and bifurcan (at a pinned commit) translated and compared with the JVM, bifurcan's
+# kernel-checked theorems, and the regenerated translations checked against the committed ones. Fails on any build error, any disagreement, or a
 # stale translation.
 # core-async: the core.async replica and its kernel-checked counterexamples, the search against its
 # recorded results, and the counterexamples raced on the real core.async (counts in the summary;
@@ -95,6 +95,12 @@ jobs:
           git -C /tmp/bifurcan checkout -q fd024881ad9ba6019ad3c468a52d4a3c2ff22115
           BIFURCAN_SRC=/tmp/bifurcan ../java2lean/tests/run.sh bifurcan 2>&1 | tee /tmp/bifurcan.txt
           grep -E "agree|disagree" /tmp/bifurcan.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+      - name: bifurcan's theorems (kernel-checked runs of its translated code)
+        run: |
+          cd lean && lake build BifurcanTheorems
+          lake env lean BifurcanAxioms.lean | tee /tmp/bifurcan-axioms.txt
+          test "$(grep -c 'depends on axioms' /tmp/bifurcan-axioms.txt)" -eq 7
+          if grep -E "sorryAx|ofReduceBool|ofReduceNat" /tmp/bifurcan-axioms.txt; then exit 1; fi
       - name: The committed translations are the regenerated ones
         run: git diff --exit-code -- .
 

@@ -508,11 +508,9 @@ where
 
 /-- A method's name and its number of parameters, from its signature `name(T1,T2)`. -/
 def sigShape (sig : String) : String × Nat :=
-  match sig.splitOn "(" with
-  | [n, ps] =>
-    let ps := (ps.dropEnd 1).toString
-    (n, if ps.isEmpty then 0 else (ps.splitOn ",").length)
-  | _ => (sig, 0)
+  let cs := sig.toList
+  let inner := ((cs.dropWhile (· != '(')).drop 1).takeWhile (· != ')')
+  (String.ofList (cs.takeWhile (· != '(')), if inner.isEmpty then 0 else (inner.filter (· == ',')).length + 1)
 
 /-- A call of `sig` is a call of a lambda's method `sam`: the same name and arity (a lambda
 implements one abstract method). -/
@@ -550,7 +548,7 @@ def caseMatch (sel lbl : Value) : JM Bool := do
     match sel with
     | .nil => jthrow npe
     | _ => do
-      let m ← getField sel "java.lang.Enum.name"
+      let m ← getField sel "name@java.lang.Enum"
       pure (SEq.beq m (.str n))
   | _ =>
     match sel with
@@ -633,25 +631,15 @@ def virt (call : Call) (recv : Value) (owner sig : String) (args : List Value) :
 /-! ## One thread, run directly
 
 A single-threaded program run to its end: each effect answered as the world answers it
-(`W.plainStep`, the same heap and class statics), the program continued from its continuation
-rather than replayed (a world's frames replay their answers, which a long run cannot afford). -/
+(`W.heapStep`, the same heap and class statics `W.plainStep` uses), the program continued from
+its continuation rather than replayed (a world's frames replay their answers, which a long run
+cannot afford). -/
 
-/-- An effect answered by the world: the world after it, and the answer or the error. -/
-def soloStep (call : Call) (w : W) (e : Eff) : Option (W × Except Err Value) :=
-  -- (the world is not kept alive past the probe, so its heap is updated in place)
-  let ths := w.threads
-  let probe : W := { w with threads := [{ frames := [{ fn := .jobj "java2lean.Solo" [], args := [] }] }] }
-  match probe.plainStep call 0 e with
-  | [w'] =>
-    match (w'.th 0).frames with
-    | f :: _ =>
-      match f.answers with
-      | v :: _ => some ({ w' with threads := ths }, .ok v)
-      | [] => none
-    | [] =>
-      match (w'.th 0).result with
-      | .error err => some ({ w' with threads := ths }, .error err)
-      | .ok _ => none
+/-- An effect answered by the world's heap (`W.heapStep`, thread 0): the world after it and the
+answer (a failure's exception comes back as `thrownMark`, which `performH` throws). -/
+def soloStep (w : W) (e : Eff) : Option (W × Value) :=
+  match w.heapStep 0 e with
+  | [r] => some r
   | _ => none
 
 def runSolo (call : Call) (w : W) : Prog Value → Nat → W × Except Err Value
@@ -659,9 +647,8 @@ def runSolo (call : Call) (w : W) : Prog Value → Nat → W × Except Err Value
   | .ok v, _ => (w, .ok v)
   | .error e, _ => (w, .error e)
   | .eff e k, n + 1 =>
-    match soloStep call w e with
-    | some (w', .ok v) => runSolo call w' (k v) n
-    | some (w', .error err) => (w', .error err)
+    match soloStep w e with
+    | some (w', v) => runSolo call w' (k v) n
     | none => (w, .error (.unsupported "an effect a single thread cannot take"))
 
 end Clj.Java

@@ -64,31 +64,44 @@ searched for counterexamples and proved.
 - **`core.clj` from its source**: the seq functions (`map`, `filter`, `take`, `concat`,
   `iterate`, `range`, ...) translated with `--closure`, lazily; 556 of its 561 fn defs analyze
   with no unsupported node.
+- **The heap** in the world (`W.heap`, a tree by address): objects with identity, mutable
+  fields, arrays, monitors, class statics with JLS 12.4.2 initialization; a failed access (null,
+  bounds, monitor) is an exception the program can catch.
+- **`java2lean`**: a front end on `javac`'s attributed tree (`java2lean/tool/JavaFront.java`)
+  and a back end to Lean (`java2lean/gen.py`): classes, interfaces with default methods,
+  inheritance and bridges, virtual dispatch, constructors and instance initializers, static
+  initializers on first use, inner, anonymous and local classes, lambdas and method
+  references, enums, switches (statements and expressions), labeled loops,
+  `try`/`catch`/`finally`, `synchronized`. The runtime: Java's arithmetic and conversions,
+  `Double.toString` exactly (`Clj/Java.lean`); the JDK a library calls, by hand from its
+  Javadoc (`Clj/Jdk.lean`: `Object`, `String`, `StringBuilder`, boxed numbers, `Math`,
+  `System.arraycopy`, `Objects`, `Optional`, exceptions, `Enum`, the functional interfaces'
+  defaults, `Comparator`'s factories, sequential streams). A corpus (`java2lean/tests/src`)
+  agrees with the JVM.
+- **bifurcan, translated whole**: all of its classes and methods translate
+  (`JGenBifurcan.lean`); its Map, List, Set, IntMap, SortedMap, LinearMap, LinearList and
+  LinearSet, persistent and linear, agree with the JVM on fixed cases and on hundreds of random
+  operations each (`java2lean/tests/bifurcan`). Kernel-checked runs of its code over ranges of
+  inputs (`BifurcanTheorems.lean`): a put is found, a remove removes, a linear map forked equals
+  the persistent one, colliding hashes stay apart, slices have their length. These are bounded:
+  they pin the translation to the JVM's answers; the general theorems are below.
 
 ## Order
 
-1. **The Java layer.**
-   1. *A heap in the world*: objects as references to cells with identity and mutable fields.
-      It gives `identical?`, a lazy seq realized once (its value cached, as `LazySeq` does),
-      transients, chunk buffers, volatiles, and Java objects. Persistent Clojure values stay
-      values.
-   2. *`java2lean`*, a Java translator written here, new (nothing taken from the earlier
-      `clojure-reader` branch's attempt): a front end on `javac`'s own parser and attribution
-      (`JavacTask`, resolved types, symbols and overloads) lowering to JSON, and a back end to
-      Lean over the heap: classes, interfaces and inheritance, generics (erased), virtual
-      dispatch, fields, arrays, inner and anonymous classes, lambdas and method references,
-      exceptions, static initializers, `switch`. Compared with the JVM per class, as `clj2lean`
-      is.
-   3. *The JDK boundary*: `String`, the boxed numbers, `Math`, `Arrays`, `Objects`, `Iterator`,
-      `Optional`, `java.util.function` by hand; `java.util.concurrent` atomics, locks and
-      volatiles as world effects; other JDK classes from OpenJDK's source when a library needs
-      them.
-   4. *Clojure's own Java* where it pays: `RT` and `Numbers` pieces under `core.clj`, chunked
+1. **The Java layer** (the heap, `java2lean` and the JDK boundary are done, above).
+   1. *The JDK boundary, continued*: `java.util.concurrent` atomics, locks and volatiles as
+      world effects; `java.util` collections from OpenJDK's source when a library needs them;
+      `Integer` and `Long` told apart where it shows (`hashCode`, `equals`).
+   2. *Clojure's own Java* where it pays: `RT` and `Numbers` pieces under `core.clj`, chunked
       seqs, and `LockingTransaction` translated and proved to refine the hand STM replica.
-2. **bifurcan** (lacuna/bifurcan, `fd02488`, 14k lines of Java): translated from source and
-   compared with the JVM; theorems that its maps, sets, lists and `DirectedGraph` agree with a
-   functional spec, and that linear (mutable) and forked (persistent) modes behave as
-   documented.
+   3. *One world for both translators*: Clojure code calling translated Java (bifurcan-clj's
+      wrappers, history's Java), one dispatcher for both id spaces.
+2. **bifurcan** (lacuna/bifurcan, `fd02488`; translated and compared, above). The general
+   theorems: a functional replica of its Map (CHAMP) and List (RRB) written from the code,
+   proved for every input to be a finite map and a sequence (put, get, remove, union,
+   difference, slice, concat), related to the translation by refinement (until then, by the
+   random suites); linear and forked modes as documented; `DirectedGraph`. A kernel run of the
+   translation costs about 20 s and 2 GB per input, which bounds the fixed-input checks.
 3. **Elle's stack.**
    1. `jepsen.history` (jepsen-io/history, `1a00dec`): the history type, its task executor
       (`history.task`, a DAG of futures and locks) and its parallel folds (`history.fold`), in

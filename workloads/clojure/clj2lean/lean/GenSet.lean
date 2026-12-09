@@ -16,11 +16,12 @@ def fn_100_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (liftRun (Clj.externalV "unmodeled var: clojure.core/into"))
       let a1 ← (do
         let a0 ← (pure x3)
-        liftRun (Clj.firstV a0))
+        Clj.firstM call a0)
       let a2 ← (do
         let a0 ← (pure x3)
-        liftRun (Clj.restV a0))
-      Clj.reduceV call a0 a1 a2
+        Clj.moreM call a0)
+      let a2r ← Clj.realize call a2
+      Clj.reduceV call a0 a1 a2r
 
 def fn_100_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x4 := args.getD 0 Value.nil
@@ -29,23 +30,29 @@ def fn_100_m1 (call : Value → List Value → M Value) (env : List Value) (args
     let t ← (do
     let a0 ← (do
       let a0 ← (pure x4)
-      liftRun (Clj.countV a0))
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.countV a0r))
     let a1 ← (do
       let a0 ← (pure x5)
-      liftRun (Clj.countV a0))
-    liftRun (Clj.lt a0 a1))
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.countV a0r))
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.lt a0r a1r))
     if truthy t then
       do
         let a0 ← (pure (Value.closure 15 []))
         let a1 ← (pure x5)
         let a2 ← (pure x4)
-        Clj.reduceV call a0 a1 a2
+        let a2r ← Clj.realize call a2
+        Clj.reduceV call a0 a1 a2r
     else
       do
         let a0 ← (pure (Value.closure 15 []))
         let a1 ← (pure x4)
         let a2 ← (pure x5)
-        Clj.reduceV call a0 a1 a2
+        let a2r ← Clj.realize call a2
+        Clj.reduceV call a0 a1 a2r
   )
 
 def fn_100_m2 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
@@ -68,7 +75,8 @@ def fn_102_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let a0 ← (do
       let a0 ← (pure x4)
-      liftRun (Clj.countV a0))
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.countV a0r))
     liftRun (Clj.minus (Value.long 0) a0)
 
 def fn_102 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -84,14 +92,18 @@ def fn_103_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let t ← (do
     let a0 ← (pure c6)
     let a1 ← (pure x8)
-    liftRun (Clj.containsV a0 a1))
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.containsV a0r a1r))
     if truthy t then
       pure x7
     else
       do
         let a0 ← (pure x7)
         let a1 ← (pure x8)
-        liftRun (Clj.disjV a0 a1)
+        let a0r ← Clj.realize call a0
+        let a1r ← Clj.realize call a1
+        liftRun (Clj.disjV a0r a1r)
   )
 
 def fn_103 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -109,11 +121,12 @@ def fn_101_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure (Value.closure 101 []))
       let a1 ← (do
         let a0 ← (pure x3)
-        liftRun (Clj.firstV a0))
+        Clj.firstM call a0)
       let a2 ← (do
         let a0 ← (pure x3)
-        liftRun (Clj.restV a0))
-      Clj.reduceV call a0 a1 a2
+        Clj.moreM call a0)
+      let a2r ← Clj.realize call a2
+      Clj.reduceV call a0 a1 a2r
 
 def fn_101_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x5 := args.getD 0 Value.nil
@@ -126,11 +139,15 @@ def fn_101_m1 (call : Value → List Value → M Value) (env : List Value) (args
           let t ← (do
           let a0 ← (do
             let a0 ← (pure x6)
-            liftRun (Clj.countV a0))
+            let a0r ← Clj.realize call a0
+            liftRun (Clj.countV a0r))
           let a1 ← (do
             let a0 ← (pure x5)
-            liftRun (Clj.countV a0))
-          liftRun (Clj.lt a0 a1))
+            let a0r ← Clj.realize call a0
+            liftRun (Clj.countV a0r))
+          let a0r ← Clj.realize call a0
+          let a1r ← Clj.realize call a1
+          liftRun (Clj.lt a0r a1r))
           if truthy t then
             do
               let a0 ← (pure x6)
@@ -141,7 +158,8 @@ def fn_101_m1 (call : Value → List Value → M Value) (env : List Value) (args
               let a0 ← (pure (Value.closure 103 [x6]))
               let a1 ← (pure x5)
               let a2 ← (pure x5)
-              Clj.reduceV call a0 a1 a2
+              let a2r ← Clj.realize call a2
+              Clj.reduceV call a0 a1 a2r
         )
   fn_101_m1_loop 1000000 x5 x6
 
@@ -164,12 +182,16 @@ def fn_105_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let t ← (do
     let a0 ← (pure c4)
     let a1 ← (pure x6)
-    liftRun (Clj.containsV a0 a1))
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.containsV a0r a1r))
     if truthy t then
       do
         let a0 ← (pure x5)
         let a1 ← (pure x6)
-        liftRun (Clj.disjV a0 a1)
+        let a0r ← Clj.realize call a0
+        let a1r ← Clj.realize call a1
+        liftRun (Clj.disjV a0r a1r)
     else
       pure x5
   )
@@ -189,8 +211,11 @@ def fn_104_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a2 ← (do
       let a0 ← (pure x2)
       let a1 ← (pure x1)
-      liftRun (Clj.conjV a0 a1))
-    Clj.reduceV call a0 a1 a2
+      let a0r ← Clj.realize call a0
+      let a1r ← Clj.realize call a1
+      liftRun (Clj.conjV a0r a1r))
+    let a2r ← Clj.realize call a2
+    Clj.reduceV call a0 a1 a2r
 
 def fn_104_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
@@ -199,23 +224,29 @@ def fn_104_m1 (call : Value → List Value → M Value) (env : List Value) (args
     let t ← (do
     let a0 ← (do
       let a0 ← (pure x3)
-      liftRun (Clj.countV a0))
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.countV a0r))
     let a1 ← (do
       let a0 ← (pure x4)
-      liftRun (Clj.countV a0))
-    liftRun (Clj.lt a0 a1))
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.countV a0r))
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.lt a0r a1r))
     if truthy t then
       do
         let a0 ← (pure (Value.closure 105 [x4]))
         let a1 ← (pure x3)
         let a2 ← (pure x3)
-        Clj.reduceV call a0 a1 a2
+        let a2r ← Clj.realize call a2
+        Clj.reduceV call a0 a1 a2r
     else
       do
         let a0 ← (pure (Value.closure 26 []))
         let a1 ← (pure x3)
         let a2 ← (pure x4)
-        Clj.reduceV call a0 a1 a2
+        let a2r ← Clj.realize call a2
+        Clj.reduceV call a0 a1 a2r
   )
 
 def fn_104_m2 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
@@ -244,7 +275,9 @@ def fn_107_m0 (call : Value → List Value → M Value) (env : List Value) (args
       do
         let a0 ← (pure x2)
         let a1 ← (pure x3)
-        liftRun (Clj.disjV a0 a1)
+        let a0r ← Clj.realize call a0
+        let a1r ← Clj.realize call a1
+        liftRun (Clj.disjV a0r a1r)
   )
 
 def fn_107 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -259,7 +292,8 @@ def fn_106_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a0 ← (pure (Value.closure 107 [x0]))
     let a1 ← (pure x1)
     let a2 ← (pure x1)
-    Clj.reduceV call a0 a1 a2
+    let a2r ← Clj.realize call a2
+    Clj.reduceV call a0 a1 a2r
 
 def fn_106 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -286,7 +320,9 @@ def fn_109_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let t ← (do
       let a0 ← (pure c0)
       let a1 ← (pure x5)
-      liftRun (Clj.containsV a0 a1))
+      let a0r ← Clj.realize call a0
+      let a1r ← Clj.realize call a1
+      liftRun (Clj.containsV a0r a1r))
       if truthy t then
         do
           let a0 ← (pure x2)
@@ -294,8 +330,13 @@ def fn_109_m0 (call : Value → List Value → M Value) (env : List Value) (args
           let a2 ← (do
             let a0 ← (pure c0)
             let a1 ← (pure x5)
-            liftRun (Clj.getV a0 a1))
-          liftRun (Clj.assocV a0 a1 a2)
+            let a0r ← Clj.realize call a0
+            let a1r ← Clj.realize call a1
+            liftRun (Clj.getV a0r a1r))
+          let a0r ← Clj.realize call a0
+          let a1r ← Clj.realize call a1
+          let a2r ← Clj.realize call a2
+          liftRun (Clj.assocV a0r a1r a2r)
       else
         pure x2
     )
@@ -315,10 +356,13 @@ def fn_108_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x0)
       let a2 ← (do
         let a0 ← (pure x1)
-        liftRun (Clj.keysV a0))
-      Clj.applyV call a0 [a1] a2)
+        let a0r ← Clj.realize call a0
+        liftRun (Clj.keysV a0r))
+      let a2r ← Clj.realize call a2
+      Clj.applyV call a0 [a1] a2r)
     let a2 ← (pure x1)
-    Clj.reduceV call a0 a1 a2
+    let a2r ← Clj.realize call a2
+    Clj.reduceV call a0 a1 a2r
 
 def fn_108 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -333,7 +377,9 @@ def fn_111_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x4 ← (do
       let a0 ← (pure x3)
       let a1 ← (pure c1)
-      liftRun (Clj.selectKeysV a0 a1))
+      let a0r ← Clj.realize call a0
+      let a1r ← Clj.realize call a1
+      liftRun (Clj.selectKeysV a0r a1r))
     do
       let a0 ← (pure x2)
       let a1 ← (pure x4)
@@ -344,8 +390,13 @@ def fn_111_m0 (call : Value → List Value → M Value) (env : List Value) (args
           let a2 ← (pure (Value.setv []))
           liftRun (Clj.getOrV a0 a1 a2))
         let a1 ← (pure x3)
-        liftRun (Clj.conjV a0 a1))
-      liftRun (Clj.assocV a0 a1 a2)
+        let a0r ← Clj.realize call a0
+        let a1r ← Clj.realize call a1
+        liftRun (Clj.conjV a0r a1r))
+      let a0r ← Clj.realize call a0
+      let a1r ← Clj.realize call a1
+      let a2r ← Clj.realize call a2
+      liftRun (Clj.assocV a0r a1r a2r)
 
 def fn_111 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -359,7 +410,8 @@ def fn_110_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a0 ← (pure (Value.closure 111 [x1]))
     let a1 ← (pure (Value.mapv []))
     let a2 ← (pure x0)
-    Clj.reduceV call a0 a1 a2
+    let a2r ← Clj.realize call a2
+    Clj.reduceV call a0 a1 a2r
 
 def fn_110 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -374,7 +426,10 @@ def fn_113_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a0 ← (pure x1)
     let a1 ← (pure x3)
     let a2 ← (pure x2)
-    liftRun (Clj.assocV a0 a1 a2)
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    let a2r ← Clj.realize call a2
+    liftRun (Clj.assocV a0r a1r a2r)
 
 def fn_113 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -388,10 +443,13 @@ def fn_112_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure (Value.closure 113 []))
       let a1 ← (do
         let a0 ← (pure (Value.mapv []))
-        liftRun (Clj.transientV a0))
+        let a0r ← Clj.realize call a0
+        liftRun (Clj.transientV a0r))
       let a2 ← (pure x0)
-      Clj.reduceKvV call a0 a1 a2)
-    liftRun (Clj.persistentV a0)
+      let a2r ← Clj.realize call a2
+      Clj.reduceKvV call a0 a1 a2r)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.persistentV a0r)
 
 def fn_112 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -407,8 +465,12 @@ def fn_116_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a1 ← (do
       let a0 ← (pure x12)
       let a1 ← (pure c9)
-      liftRun (Clj.merge2V a0 a1))
-    liftRun (Clj.conjV a0 a1)
+      let a0r ← Clj.realize call a0
+      let a1r ← Clj.realize call a1
+      liftRun (Clj.merge2V a0r a1r))
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.conjV a0r a1r)
 
 def fn_116 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -428,8 +490,11 @@ def fn_115_m0 (call : Value → List Value → M Value) (env : List Value) (args
           let a0 ← (pure x9)
           let a1 ← (do
             let a0 ← (pure c6)
-            liftRun (Clj.keysV a0))
-          liftRun (Clj.selectKeysV a0 a1))
+            let a0r ← Clj.realize call a0
+            liftRun (Clj.keysV a0r))
+          let a0r ← Clj.realize call a0
+          let a1r ← Clj.realize call a1
+          liftRun (Clj.selectKeysV a0r a1r))
         let a1 ← (pure c6)
         fn_108 call [] [a0, a1])
       call f [a0])
@@ -440,7 +505,8 @@ def fn_115_m0 (call : Value → List Value → M Value) (env : List Value) (args
           let a0 ← (pure (Value.closure 116 [x9]))
           let a1 ← (pure x8)
           let a2 ← (pure x10)
-          Clj.reduceV call a0 a1 a2
+          let a2r ← Clj.realize call a2
+          Clj.reduceV call a0 a1 a2r
       else
         pure x8
     )
@@ -459,8 +525,12 @@ def fn_118_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a1 ← (do
       let a0 ← (pure x25)
       let a1 ← (pure c22)
-      liftRun (Clj.merge2V a0 a1))
-    liftRun (Clj.conjV a0 a1)
+      let a0r ← Clj.realize call a0
+      let a1r ← Clj.realize call a1
+      liftRun (Clj.merge2V a0r a1r))
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.conjV a0r a1r)
 
 def fn_118 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -478,7 +548,9 @@ def fn_117_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (do
         let a0 ← (pure x22)
         let a1 ← (pure c16)
-        liftRun (Clj.selectKeysV a0 a1))
+        let a0r ← Clj.realize call a0
+        let a1r ← Clj.realize call a1
+        liftRun (Clj.selectKeysV a0r a1r))
       call f [a0])
     (do
       let t ← (pure x23)
@@ -487,7 +559,8 @@ def fn_117_m0 (call : Value → List Value → M Value) (env : List Value) (args
           let a0 ← (pure (Value.closure 118 [x22]))
           let a1 ← (pure x21)
           let a2 ← (pure x23)
-          Clj.reduceV call a0 a1 a2
+          let a2r ← Clj.realize call a2
+          Clj.reduceV call a0 a1 a2r
       else
         pure x21
     )
@@ -506,11 +579,15 @@ def fn_114_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let t ← (do
       let a0 ← (do
         let a0 ← (pure x0)
-        liftRun (Clj.countV a0))
+        let a0r ← Clj.realize call a0
+        liftRun (Clj.countV a0r))
       let a1 ← (do
         let a0 ← (pure x1)
-        liftRun (Clj.countV a0))
-      liftRun (Clj.lte a0 a1))
+        let a0r ← Clj.realize call a0
+        liftRun (Clj.countV a0r))
+      let a0r ← Clj.realize call a0
+      let a1r ← Clj.realize call a1
+      liftRun (Clj.lte a0r a1r))
       if truthy t then
         do
           let a0 ← (pure x0)
@@ -545,13 +622,15 @@ def fn_114_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x4)
       let a1 ← (do
         let a0 ← (pure x6)
-        liftRun (Clj.valsV a0))
+        let a0r ← Clj.realize call a0
+        liftRun (Clj.valsV a0r))
       fn_110 call [] [a0, a1])
     do
       let a0 ← (pure (Value.closure 115 [x6, x7]))
       let a1 ← (pure (Value.setv []))
       let a2 ← (pure x5)
-      Clj.reduceV call a0 a1 a2
+      let a2r ← Clj.realize call a2
+      Clj.reduceV call a0 a1 a2r
 
 def fn_114_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x13 := args.getD 0 Value.nil
@@ -560,13 +639,13 @@ def fn_114_m1 (call : Value → List Value → M Value) (env : List Value) (args
     let t ← (do
     let x15 ← (do
       let a0 ← (pure x13)
-      liftRun (Clj.seqV a0))
+      Clj.seqM call a0)
     (do
       let t ← (pure x15)
       if truthy t then
         do
           let a0 ← (pure x14)
-          liftRun (Clj.seqV a0)
+          Clj.seqM call a0
       else
         pure x15
     ))
@@ -577,26 +656,34 @@ def fn_114_m1 (call : Value → List Value → M Value) (env : List Value) (args
             let a0 ← (do
               let a0 ← (do
                 let a0 ← (pure x13)
-                liftRun (Clj.firstV a0))
-              liftRun (Clj.keysV a0))
-            liftRun (Clj.setV a0))
+                Clj.firstM call a0)
+              let a0r ← Clj.realize call a0
+              liftRun (Clj.keysV a0r))
+            let a0r ← Clj.realize call a0
+            liftRun (Clj.setV a0r))
           let a1 ← (do
             let a0 ← (do
               let a0 ← (do
                 let a0 ← (pure x14)
-                liftRun (Clj.firstV a0))
-              liftRun (Clj.keysV a0))
-            liftRun (Clj.setV a0))
+                Clj.firstM call a0)
+              let a0r ← Clj.realize call a0
+              liftRun (Clj.keysV a0r))
+            let a0r ← Clj.realize call a0
+            liftRun (Clj.setV a0r))
           fn_101 call [] [a0, a1])
         let x17 ← ((do
           let t ← (do
           let a0 ← (do
             let a0 ← (pure x13)
-            liftRun (Clj.countV a0))
+            let a0r ← Clj.realize call a0
+            liftRun (Clj.countV a0r))
           let a1 ← (do
             let a0 ← (pure x14)
-            liftRun (Clj.countV a0))
-          liftRun (Clj.lte a0 a1))
+            let a0r ← Clj.realize call a0
+            liftRun (Clj.countV a0r))
+          let a0r ← Clj.realize call a0
+          let a1r ← Clj.realize call a1
+          liftRun (Clj.lte a0r a1r))
           if truthy t then
             do
               let a0 ← (pure x13)
@@ -626,7 +713,8 @@ def fn_114_m1 (call : Value → List Value → M Value) (env : List Value) (args
           let a0 ← (pure (Value.closure 117 [x16, x20]))
           let a1 ← (pure (Value.setv []))
           let a2 ← (pure x19)
-          Clj.reduceV call a0 a1 a2
+          let a2r ← Clj.realize call a2
+          Clj.reduceV call a0 a1 a2r
     else
       pure (Value.setv [])
   )
@@ -643,7 +731,9 @@ def fn_120_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let a0 ← (pure c1)
     let a1 ← (pure x3)
-    liftRun (Clj.containsV a0 a1)
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.containsV a0r a1r)
 
 def fn_120 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -657,18 +747,23 @@ def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x2 ← (do
       let a0 ← (do
         let a0 ← (pure x0)
-        liftRun (Clj.countV a0))
+        let a0r ← Clj.realize call a0
+        liftRun (Clj.countV a0r))
       let a1 ← (do
         let a0 ← (pure x1)
-        liftRun (Clj.countV a0))
-      liftRun (Clj.lte a0 a1))
+        let a0r ← Clj.realize call a0
+        liftRun (Clj.countV a0r))
+      let a0r ← Clj.realize call a0
+      let a1r ← Clj.realize call a1
+      liftRun (Clj.lte a0r a1r))
     (do
       let t ← (pure x2)
       if truthy t then
         do
           let a0 ← (pure (Value.closure 120 [x1]))
           let a1 ← (pure x0)
-          Clj.everyV call a0 a1
+          let a1r ← Clj.realize call a1
+          Clj.everyV call a0 a1r
       else
         pure x2
     )
@@ -684,7 +779,9 @@ def fn_122_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let a0 ← (pure c0)
     let a1 ← (pure x3)
-    liftRun (Clj.containsV a0 a1)
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.containsV a0r a1r)
 
 def fn_122 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -698,18 +795,23 @@ def fn_121_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x2 ← (do
       let a0 ← (do
         let a0 ← (pure x0)
-        liftRun (Clj.countV a0))
+        let a0r ← Clj.realize call a0
+        liftRun (Clj.countV a0r))
       let a1 ← (do
         let a0 ← (pure x1)
-        liftRun (Clj.countV a0))
-      liftRun (Clj.gte a0 a1))
+        let a0r ← Clj.realize call a0
+        liftRun (Clj.countV a0r))
+      let a0r ← Clj.realize call a0
+      let a1r ← Clj.realize call a1
+      liftRun (Clj.gte a0r a1r))
     (do
       let t ← (pure x2)
       if truthy t then
         do
           let a0 ← (pure (Value.closure 122 [x0]))
           let a1 ← (pure x1)
-          Clj.everyV call a0 a1
+          let a1r ← Clj.realize call a1
+          Clj.everyV call a0 a1r
       else
         pure x2
     )
@@ -727,7 +829,8 @@ def fn_123_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x0)
       let a1 ← (pure x1)
       fn_100 call [] [a0, a1])
-    liftRun (Clj.countV a0)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.countV a0r)
 
 def fn_123 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -744,7 +847,9 @@ def fn_124_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x1)
       fn_100 call [] [a0, a1])
     let a1 ← (pure x2)
-    liftRun (Clj.containsV a0 a1)
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.containsV a0r a1r)
 
 def fn_124 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -755,7 +860,8 @@ def fn_125_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let a0 ← (do
       fn_100 call [] [])
-    liftRun (Clj.countV a0)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.countV a0r)
 
 def fn_125 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -768,7 +874,8 @@ def fn_126_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a0 ← (do
       let a0 ← (pure x0)
       fn_100 call [] [a0])
-    liftRun (Clj.countV a0)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.countV a0r)
 
 def fn_126 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -783,7 +890,8 @@ def fn_127_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x0)
       let a1 ← (pure x1)
       fn_104 call [] [a0, a1])
-    liftRun (Clj.countV a0)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.countV a0r)
 
 def fn_127 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -821,7 +929,9 @@ def fn_131_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let a0 ← (pure x1)
     let a1 ← (pure (Value.long 0))
-    liftRun (Clj.gt a0 a1)
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.gt a0r a1r)
 
 def fn_131 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -835,7 +945,8 @@ def fn_130_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure (Value.closure 131 []))
       let a1 ← (pure x0)
       fn_106 call [] [a0, a1])
-    liftRun (Clj.countV a0)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.countV a0r)
 
 def fn_130 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -850,7 +961,8 @@ def fn_132_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x0)
       let a1 ← (pure x1)
       fn_101 call [] [a0, a1])
-    liftRun (Clj.countV a0)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.countV a0r)
 
 def fn_132 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -865,7 +977,8 @@ def fn_133_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x0)
       let a1 ← (pure x1)
       fn_110 call [] [a0, a1])
-    liftRun (Clj.countV a0)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.countV a0r)
 
 def fn_133 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -882,7 +995,9 @@ def fn_134_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x1)
       fn_110 call [] [a0, a1])
     let a1 ← (pure x2)
-    liftRun (Clj.containsV a0 a1)
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.containsV a0r a1r)
 
 def fn_134 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -897,7 +1012,8 @@ def fn_135_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x0)
       let a1 ← (pure x1)
       fn_114 call [] [a0, a1])
-    liftRun (Clj.countV a0)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.countV a0r)
 
 def fn_135 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -914,7 +1030,9 @@ def fn_136_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x1)
       fn_114 call [] [a0, a1])
     let a1 ← (pure x2)
-    liftRun (Clj.containsV a0 a1)
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.containsV a0r a1r)
 
 def fn_136 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -933,7 +1051,9 @@ def fn_137_m0 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Value.mapv [(k0, v0)]))
       fn_108 call [] [a0, a1])
     let a1 ← (pure x1)
-    liftRun (Clj.getV a0 a1)
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.getV a0r a1r)
 
 def fn_137 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -948,7 +1068,9 @@ def fn_138_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x0)
       fn_112 call [] [a0])
     let a1 ← (pure x1)
-    liftRun (Clj.getV a0 a1)
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.getV a0r a1r)
 
 def fn_138 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -965,7 +1087,8 @@ def fn_139_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x1)
       let a2 ← (pure x2)
       fn_114 call [] [a0, a1, a2])
-    liftRun (Clj.countV a0)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.countV a0r)
 
 def fn_139 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -984,7 +1107,9 @@ def fn_140_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a2 ← (pure x2)
       fn_114 call [] [a0, a1, a2])
     let a1 ← (pure x3)
-    liftRun (Clj.containsV a0 a1)
+    let a0r ← Clj.realize call a0
+    let a1r ← Clj.realize call a1
+    liftRun (Clj.containsV a0r a1r)
 
 def fn_140 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -1001,7 +1126,8 @@ def fn_141_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x1)
       let a2 ← (pure x2)
       fn_104 call [] [a0, a1, a2])
-    liftRun (Clj.countV a0)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.countV a0r)
 
 def fn_141 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -1060,7 +1186,7 @@ def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
   | n + 1 =>
     match f with
     | .closure id env =>
-        match Clj.applyCore (call n) id args with
+        match Clj.applyCore (call n) id (env ++ args) with
         | some r => r
         | none =>
             match applyGenerated (call n) id env args with

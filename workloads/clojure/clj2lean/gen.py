@@ -91,16 +91,9 @@ CORE_CALLS = {
     "clojure.core/>": ("Clj.gt", 2),
     "clojure.core/<=": ("Clj.lte", 2),
     "clojure.core/>=": ("Clj.gte", 2),
-    "clojure.core/=": ("Clj.equivV", 2),
     "clojure.core/count": ("Clj.countV", 1),
-    "clojure.core/first": ("Clj.firstV", 1),
-    "clojure.core/rest": ("Clj.restV", 1),
-    "clojure.core/next": ("Clj.nextV", 1),
-    "clojure.core/second": ("Clj.secondV", 1),
     "clojure.core/conj": ("Clj.conjV", 2),
     "clojure.core/nth": ("Clj.nthV", 2),
-    "clojure.core/seq": ("Clj.seqV", 1),
-    "clojure.core/cons": ("Clj.consV", 2),
     "clojure.core/contains?": ("Clj.containsV", 2),
     "clojure.core/disj": ("Clj.disjV", 2),
     "clojure.core/set": ("Clj.setV", 1),
@@ -137,6 +130,28 @@ EXCEPTION_CLASSES = {
     "java.lang.UnsupportedOperationException", "java.lang.Error", "java.lang.AssertionError",
     "java.lang.Throwable", "java.lang.NullPointerException", "java.lang.ClassCastException",
     "java.lang.IndexOutOfBoundsException",
+}
+
+# Lazy-aware: M functions over the dispatcher (`Clj.seqM call x`); lazy seqs are not realized.
+CORE_M = {
+    "clojure.core/seq": ("Clj.seqM call", 1),
+    "clojure.core/first": ("Clj.firstM call", 1),
+    "clojure.core/rest": ("Clj.moreM call", 1),
+    "clojure.core/next": ("Clj.nextM call", 1),
+    "clojure.core/second": ("Clj.secondM call", 1),
+    "clojure.core/cons": ("Clj.consM", 2),
+    "clojure.core/=": ("Clj.equivM call", 2),
+}
+STATIC_M = {
+    ("clojure.lang.RT", "seq"): ("Clj.seqM call", 1),
+    ("clojure.lang.RT", "first"): ("Clj.firstM call", 1),
+    ("clojure.lang.RT", "more"): ("Clj.moreM call", 1),
+    ("clojure.lang.RT", "next"): ("Clj.nextM call", 1),
+    ("clojure.lang.RT", "second"): ("Clj.secondM call", 1),
+    ("clojure.lang.RT", "cons"): ("Clj.consM", 2),
+    ("clojure.lang.Util", "equiv"): ("Clj.equivM call", 2),
+    ("clojure.lang.Iterate", "create"): ("(fun f x => pure (Clj.iterateSeq f x))", 2),
+    ("clojure.lang.Repeat", "create"): ("(fun x => pure (Clj.repeatSeq x))", 1),
 }
 
 # Run kernels called with all their arguments as one list.
@@ -204,7 +219,6 @@ STATIC_CALLS = {
     ("clojure.lang.Numbers", "lte"): ("Clj.lte", 2),
     ("clojure.lang.Numbers", "gte"): ("Clj.gte", 2),
     ("clojure.lang.Numbers", "equiv"): ("Clj.equivV", 2),
-    ("clojure.lang.Util", "equiv"): ("Clj.equivV", 2),
     ("clojure.lang.RT", "count"): ("Clj.countV", 1),
     ("clojure.lang.RT", "inc"): ("Clj.inc", 1),
     ("clojure.lang.RT", "dec"): ("Clj.dec", 1),
@@ -815,12 +829,22 @@ class Gen:
                 raise Unsupported(f"line {e.get('line')}: {cls}/{meth} arity {len(args)} != {arity}")
             binds, names = self.bind_args(args, env, fid)
             return do_block(binds + [f"{fn} {' '.join(names)}"])
+        if key in STATIC_M:
+            fn, arity = STATIC_M[key]
+            if len(args) != arity:
+                raise Unsupported(f"line {e.get('line')}: {cls}/{meth} arity {len(args)} != {arity}")
+            binds, names = self.bind_args(args, env, fid)
+            return do_block(binds + [f"{fn} {' '.join(names)}"])
+        if key in (("clojure.lang.LongRange", "create"), ("clojure.lang.Range", "create")):
+            binds, names = self.bind_args(args, env, fid)
+            return do_block(binds + [f"liftRun (Clj.rangeV [{', '.join(names)}])"])
         if key in STATIC_CALLS:
             fn, arity = STATIC_CALLS[key]
             if len(args) != arity:
                 raise Unsupported(f"line {e.get('line')}: {cls}/{meth} arity {len(args)} != {arity}")
             binds, names = self.bind_args(args, env, fid)
-            return do_block(binds + [f"liftRun ({fn} {' '.join(names)})"])
+            rb, names = realized(names)
+            return do_block(binds + rb + [f"liftRun ({fn} {' '.join(names)})"])
         self.external(fid, f"static {cls}/{meth}", e.get("line"))
         binds = [f"let _ ← ({self.emit_expr(a, env, fid)})" for a in args]
         return do_block(binds + [f'liftRun (Clj.externalV "unmodeled static call: {cls}/{meth}")'])
@@ -834,6 +858,15 @@ class Gen:
             if name in self.dispatch:
                 binds, names = self.bind_args(args, env, fid)
                 return do_block(binds + [f"call (Value.closure {self.dispatch[name]} []) [{', '.join(names)}]"])
+            if name in self.def_names:
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [self.emit_def_call(self.def_names[name], names, fid)])
+            if name in CORE_M:
+                fn, arity = CORE_M[name]
+                if len(args) != arity:
+                    raise Unsupported(f"line {line}: {name} with {len(args)} args, expected {arity}")
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"{fn} {' '.join(names)}"])
             if name == "clojure.core/conj" and len(args) != 2:
                 # (conj) is [], (conj c) is c, (conj c x & xs) adds each in turn (core.clj 75-88)
                 binds, names = self.bind_args(args, env, fid)
@@ -844,29 +877,35 @@ class Gen:
                 return do_block(binds + [f"liftRun ([{', '.join(names[1:])}].foldlM Clj.conjV {names[0]})"])
             if name == "clojure.core/get" and len(args) == 3:
                 binds, names = self.bind_args(args, env, fid)
-                return do_block(binds + [f"liftRun (Clj.getOrV {names[0]} {names[1]} {names[2]})"])
+                rb, names = realized(names)
+                return do_block(binds + rb + [f"liftRun (Clj.getOrV {names[0]} {names[1]} {names[2]})"])
             if name == "clojure.core/apply":
                 if len(args) < 2:
                     raise Unsupported(f"line {line}: apply with {len(args)} args")
                 binds, names = self.bind_args(args, env, fid)
                 fixed = ", ".join(names[1:-1])
-                return do_block(binds + [f"Clj.applyV call {names[0]} [{fixed}] {names[-1]}"])
+                rb, last = realized(names[-1:])
+                return do_block(binds + rb + [f"Clj.applyV call {names[0]} [{fixed}] {last[0]}"])
             if name in CORE_HOF:
                 shapes = CORE_HOF[name]
                 if len(args) not in shapes:
                     raise Unsupported(f"line {line}: {name} with {len(args)} args")
                 fn = shapes[len(args)]
                 binds, names = self.bind_args(args, env, fid)
-                return do_block(binds + [f"{fn} call {' '.join(names)}"])
+                # the collection (last) realized: these kernels are eager
+                rb, last = realized(names[-1:])
+                return do_block(binds + rb + [f"{fn} call {' '.join(names[:-1] + last)}"])
             if name in CORE_CALLS:
                 fn, arity = CORE_CALLS[name]
                 if len(args) != arity:
                     raise Unsupported(f"line {line}: {name} with {len(args)} args, expected {arity}")
                 binds, names = self.bind_args(args, env, fid)
-                return do_block(binds + [f"liftRun ({fn} {' '.join(names)})"])
+                rb, names = realized(names)
+                return do_block(binds + rb + [f"liftRun ({fn} {' '.join(names)})"])
             if name in RUN_LIST:
                 binds, names = self.bind_args(args, env, fid)
-                return do_block(binds + [f"liftRun ({RUN_LIST[name]} [{', '.join(names)}])"])
+                rb, names = realized(names)
+                return do_block(binds + rb + [f"liftRun ({RUN_LIST[name]} [{', '.join(names)}])"])
             if name in ASYNC_FIXED:
                 fn, arity = ASYNC_FIXED[name]
                 if len(args) != arity:
@@ -943,6 +982,8 @@ class Gen:
         """`(C. args)`: a deftype or defrecord of this file, or an exception class."""
         cls, args = e["class"], e.get("args", [])
         binds, names = self.bind_args(args, env, fid)
+        if cls == "clojure.lang.LazySeq" and len(names) == 1:
+            return do_block(binds + [f"pure (Clj.lazySeq {names[0]})"])
         if cls in self.types:
             t = self.types[cls]
             fields = [f["sym"] for f in t.get("fields", [])]
@@ -1138,7 +1179,7 @@ class Gen:
   | n + 1 =>
     match f with
     | .closure id env =>
-        match Clj.applyCore (call n) id args with
+        match Clj.applyCore (call n) id (env ++ args) with
         | some r => r
         | none =>
             match applyGenerated (call n) id env args with
@@ -1180,6 +1221,16 @@ class Gen:
 def indent_block(s, n):
     pad = " " * n
     return [pad + line for line in s.splitlines()]
+
+
+def realized(names):
+    """Binds for `names` realized (a lazy seq's spine as a list), for a kernel that takes a whole
+    collection."""
+    binds, out = [], []
+    for n in names:
+        binds.append(f"let {n}r ← Clj.realize call {n}")
+        out.append(f"{n}r")
+    return binds, out
 
 
 def do_block(stmts):
@@ -1355,7 +1406,8 @@ def emit_main(cases, name=""):
     lines.append("  for (name, args) in cases do")
     lines.append(f"    match {ns}.lookup name with")
     lines.append("    | some id =>")
-    lines.append(f"        match ({ns}.call 1000000 (Value.closure id []) args).toExcept with")
+    lines.append(f"        let call := {ns}.call 1000000")
+    lines.append("        match (do let v ← call (Value.closure id []) args; Clj.realizeDeep call 100000 v).toExcept with")
     lines.append('        | .ok v => IO.println s!"{name} => {render v}"')
     lines.append('        | .error e => IO.println s!"{name} => ERROR {repr e}"')
     lines.append('    | none => IO.println s!"{name} => ERROR unknown function"')
@@ -1372,9 +1424,12 @@ def emit_main_conc(cases, name=""):
         lines.append(f"  ({lq(cname)}, [{', '.join(lean_value(a) for a in args)}]){comma}")
     lines.append("]")
     lines.append("")
-    lines.append("def showEnd (w : W) : String :=")
+    lines.append("def showEnd (call : Value → List Value → M Value) (w : W) : String :=")
     lines.append("  match w.mainResult with")
-    lines.append("  | .ok v => render v")
+    lines.append("  | .ok v =>")
+    lines.append("    match (Clj.realizeDeep call 100000 v).toExcept with")
+    lines.append("    | .ok v => render v")
+    lines.append("    | .error e => e.shown")
     lines.append('  | .error (.unsupported "waiting") => "DEADLOCK"')
     lines.append("  | .error e => e.shown")
     lines.append("")
@@ -1390,7 +1445,7 @@ def emit_main_conc(cases, name=""):
     lines.append("        match W.explore call 1000000 (WSet.leaf.insert w0) [w0] with")
     lines.append("        | some s =>")
     lines.append("          let ends := s.toList.filter (fun w => (w.next call).isEmpty)")
-    lines.append("          let strs := (ends.map showEnd).eraseDups.mergeSort (fun a b => decide (a < b) || a == b)")
+    lines.append("          let strs := (ends.map (showEnd call)).eraseDups.mergeSort (fun a b => decide (a < b) || a == b)")
     lines.append('          IO.println s!"{name} => {String.intercalate " | " strs}"')
     lines.append('          IO.eprintln s!"{name}: {s.size} worlds, {ends.length} ends"')
     lines.append('        | none => IO.println s!"{name} => CUT"')

@@ -2002,6 +2002,124 @@ def coreCommute : Nat := 50
 def coreEnsure : Nat := 51
 def coreRefSet : Nat := 52
 
+/-! ## Lazy seqs (LazySeq.java, Cons.java, RT.seq/first/next/more/cons)
+
+A `LazySeq` is `.jobj "clojure.lang.LazySeq" [("fn", f)]`: `f` is called when the seq is asked
+for and its result seq'd (`sval`, `seq`, LazySeq.java 37-66). A value has no identity, so the
+result is not cached: a lazy seq realized twice calls `f` twice (the same value for a pure `f`).
+A `Cons` is `.jobj "clojure.lang.Cons" [("first", x), ("more", s)]`, `s` possibly lazy. Seqs of
+other collections are realized lists (`.lst`), never chunked: `chunked-seq?` is false. -/
+
+def isLazy : Value → Bool
+  | .jobj "clojure.lang.LazySeq" _ => true
+  | .jobj "clojure.lang.Cons" _ => true
+  | _ => false
+
+def lazySeq (f : Value) : Value := .jobj "clojure.lang.LazySeq" [("fn", f)]
+def consCell (x s : Value) : Value := .jobj "clojure.lang.Cons" [("first", x), ("more", s)]
+
+/-- `RT.seq`: `nil`, a non-empty realized list, or a `Cons`; a lazy seq's fn called until it
+gives one of those. -/
+def seqStep (call : Value → List Value → M Value) : Nat → Value → M Value
+  | 0, _ => .error .fuel
+  | n + 1, .jobj "clojure.lang.LazySeq" fs => do
+    let r ← call ((fs.lookup "fn").getD .nil) []
+    seqStep call n r
+  | _, v@(.jobj "clojure.lang.Cons" _) => pure v
+  | _, v => liftRun (seqV v)
+
+def seqM (call : Value → List Value → M Value) (v : Value) : M Value := seqStep call 100000 v
+
+/-- `RT.first`. -/
+def firstM (call : Value → List Value → M Value) (v : Value) : M Value := do
+  match ← seqM call v with
+  | .lst (x :: _) => pure x
+  | .jobj "clojure.lang.Cons" fs => pure ((fs.lookup "first").getD .nil)
+  | _ => pure .nil
+
+/-- `RT.more` (`rest`): `()` when there is nothing after the first. -/
+def moreM (call : Value → List Value → M Value) (v : Value) : M Value := do
+  match ← seqM call v with
+  | .lst (_ :: xs) => pure (.lst xs)
+  | .jobj "clojure.lang.Cons" fs => pure ((fs.lookup "more").getD (.lst []))
+  | _ => pure (.lst [])
+
+/-- `RT.next`: the rest's seq. -/
+def nextM (call : Value → List Value → M Value) (v : Value) : M Value := do
+  seqM call (← moreM call v)
+
+/-- `RT.cons` (RT.java 680-687): a list of one onto `nil`, else a `Cons` onto the seq (an ISeq
+as it is: a lazy seq is not forced). -/
+def consM (x coll : Value) : M Value :=
+  match coll with
+  | .nil => pure (.lst [x])
+  | .lst _ | .jobj "clojure.lang.LazySeq" _ | .jobj "clojure.lang.Cons" _ => pure (consCell x coll)
+  | _ => do
+    let s ← liftRun (seqV coll)
+    pure (match s with | .nil => .lst [x] | _ => consCell x s)
+
+/-- `second`: the first of the next. -/
+def secondM (call : Value → List Value → M Value) (v : Value) : M Value := do
+  firstM call (← nextM call v)
+
+def realizeGo (call : Value → List Value → M Value) : Nat → Value → List Value → M (List Value)
+  | 0, _, _ => .error .fuel
+  | n + 1, v, acc => do
+    match ← seqM call v with
+    | .jobj "clojure.lang.Cons" fs =>
+      realizeGo call n ((fs.lookup "more").getD .nil) ((fs.lookup "first").getD .nil :: acc)
+    | .lst xs => pure (acc.reverse ++ xs)
+    | _ => pure acc.reverse
+
+/-- A lazy seq's spine realized, as a list (others as they are): what the kernels that take a
+whole collection see. -/
+def realize (call : Value → List Value → M Value) (v : Value) : M Value :=
+  if isLazy v then do
+    let xs ← realizeGo call 1000000 v []
+    pure (.lst xs)
+  else pure v
+
+/-- Realized all the way down, for `=` and printing. -/
+def realizeDeep (call : Value → List Value → M Value) : Nat → Value → M Value
+  | 0, _ => .error .fuel
+  | n + 1, v => do
+    match ← realize call v with
+    | .lst xs => pure (.lst (← xs.mapM (realizeDeep call n)))
+    | .vec xs => pure (.vec (← xs.mapM (realizeDeep call n)))
+    | .setv xs => pure (.setv (← xs.mapM (realizeDeep call n)))
+    | .mapv kvs => pure (.mapv (← kvs.mapM (fun (k, x) => do
+        pure (← realizeDeep call n k, ← realizeDeep call n x))))
+    | w => pure w
+
+/-- `=` (Util.equiv) over lazy seqs: both realized, then compared. -/
+def equivM (call : Value → List Value → M Value) (a b : Value) : M Value := do
+  let a ← realizeDeep call 100000 a
+  let b ← realizeDeep call 100000 b
+  pure (.bool (equiv a b))
+
+/-- `Iterate` (Iterate.java): `x`, then `(f x)` when asked, and so on. -/
+def iterateSeq (f x : Value) : Value := consCell x (lazySeq (.closure 53 [f, x]))
+
+/-- `Repeat` (Repeat.java) without a count: `x` forever. -/
+def repeatSeq (x : Value) : Value := consCell x (lazySeq (.closure 54 [x]))
+
+/-- `(range)`: `iterate inc' 0` (core.clj `range`). -/
+def rangeFrom (n : Int) : Value := consCell (.long n) (lazySeq (.closure 55 [.long n]))
+
+/-- `LongRange/create` and `Range/create` with an end (finite): the longs, realized. -/
+def rangeV (args : List Value) : Run Value :=
+  let mk (start stop step : Int) : Run Value :=
+    if step == 0 then .error (.unsupported "range with step 0")
+    else
+      let n := if step > 0 then (if stop > start then ((stop - start + step - 1) / step).toNat else 0)
+               else (if start > stop then ((start - stop + (-step) - 1) / (-step)).toNat else 0)
+      .ok (.lst ((List.range n).map (fun (i : Nat) => .long (start + step * (i : Int)))))
+  match args with
+  | [.long e] => mk 0 e 1
+  | [.long s, .long e] => mk s e 1
+  | [.long s, .long e, .long st] => mk s e st
+  | _ => .error (.unsupported "range of numbers other than longs")
+
 def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List Value) : Option (M Value) :=
   match id, args with
   | 0, [a, b] => some (liftRun (add a b))
@@ -2013,27 +2131,27 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   | 6, [a, b] => some (liftRun (gt a b))
   | 7, [a, b] => some (liftRun (lte a b))
   | 8, [a, b] => some (liftRun (gte a b))
-  | 9, [a, b] => some (liftRun (equivV a b))
-  | 10, [a] => some (liftRun (countV a))
-  | 11, [a] => some (liftRun (firstV a))
-  | 12, [a] => some (liftRun (restV a))
-  | 13, [a] => some (liftRun (nextV a))
-  | 14, [a] => some (liftRun (secondV a))
+  | 9, [a, b] => some (equivM call a b)
+  | 10, [a] => some (do liftRun (countV (← realize call a)))
+  | 11, [a] => some (firstM call a)
+  | 12, [a] => some (moreM call a)
+  | 13, [a] => some (nextM call a)
+  | 14, [a] => some (secondM call a)
   | 15, [a, b] => some (liftRun (conjV a b))
   | 16, [a, b] => some (liftRun (nthV a b))
-  | 17, [f, init, coll] => some (reduceV call f init coll)
-  | 17, [f, coll] => some (reduce2V call f coll)
-  | 18, [f, coll] => some (mapV call f coll)
-  | 19, [f, coll] => some (filterV call f coll)
-  | 20, [a] => some (liftRun (seqV a))
-  | 21, [a, b] => some (liftRun (consV a b))
-  | 22, [a] => some (liftRun (do
-      let xs ← seqList a
-      pure (.vec xs)))
-  | 23, [a] => some (liftRun (do
-      let xs ← seqList a
-      pure (.lst xs)))
-  | 24, [f, coll] => some (everyV call f coll)
+  | 17, [f, init, coll] => some (do reduceV call f init (← realize call coll))
+  | 17, [f, coll] => some (do reduce2V call f (← realize call coll))
+  | 18, [f, coll] => some (do mapV call f (← realize call coll))
+  | 19, [f, coll] => some (do filterV call f (← realize call coll))
+  | 20, [a] => some (seqM call a)
+  | 21, [a, b] => some (consM a b)
+  | 22, [a] => some (do
+      let xs ← liftRun (seqList (← realize call a))
+      pure (.vec xs))
+  | 23, [a] => some (do
+      let xs ← liftRun (seqList (← realize call a))
+      pure (.lst xs))
+  | 24, [f, coll] => some (do everyV call f (← realize call coll))
   | 25, [coll, k] => some (liftRun (containsV coll k))
   | 26, [coll, k] => some (liftRun (disjV coll k))
   | 27, [coll] => some (liftRun (setV coll))
@@ -2047,9 +2165,9 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   | 32, [coll] => some (liftRun (valsV coll))
   | 33, [a, b] => some (liftRun (merge2V a b))
   | 34, [m, ks] => some (liftRun (selectKeysV m ks))
-  | 35, [f, coll] => some (applyV call f [] coll)
-  | 35, [f, a, coll] => some (applyV call f [a] coll)
-  | 35, [f, a, b, coll] => some (applyV call f [a, b] coll)
+  | 35, [f, coll] => some (do applyV call f [] (← realize call coll))
+  | 35, [f, a, coll] => some (do applyV call f [a] (← realize call coll))
+  | 35, [f, a, b, coll] => some (do applyV call f [a, b] (← realize call coll))
   | 36, [f, init, coll] => some (reduceKvV call f init coll)
   | 37, [a] => some (liftRun (transientV a))
   | 38, [a] => some (liftRun (persistentV a))
@@ -2067,6 +2185,18 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   | 50, r :: f :: rest => some (commuteV call r f rest)
   | 51, [r] => some (ensureV r)
   | 52, [r, v] => some (refSetV r v)
+  -- the lazy seqs' own steps, their state in the closure's env (passed first)
+  | 53, [f, x] => some (do
+      let y ← call f [x]
+      pure (iterateSeq f y))
+  | 54, [x] => some (pure (repeatSeq x))
+  | 55, [.long n] => some (pure (rangeFrom (n + 1)))
+  | 56, [a] => some (seqM call a)
+  | 57, [a] => some (firstM call a)
+  | 58, [a] => some (moreM call a)
+  | 59, [a] => some (nextM call a)
+  | 60, [x, c] => some (consM x c)
+  | 61, [a, b] => some (equivM call a b)
   | _, _ => none
 
 end Clj

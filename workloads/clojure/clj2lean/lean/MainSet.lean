@@ -39,7 +39,8 @@ def main : IO Unit := do
   for (name, args) in cases do
     match GenSet.lookup name with
     | some id =>
-        match (GenSet.call 1000000 (Value.closure id []) args).toExcept with
+        let call := GenSet.call 1000000
+        match (do let v ← call (Value.closure id []) args; Clj.realizeDeep call 100000 v).toExcept with
         | .ok v => IO.println s!"{name} => {render v}"
         | .error e => IO.println s!"{name} => ERROR {repr e}"
     | none => IO.println s!"{name} => ERROR unknown function"

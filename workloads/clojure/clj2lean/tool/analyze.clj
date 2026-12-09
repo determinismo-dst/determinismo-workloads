@@ -68,13 +68,20 @@
 
         :else
         (doseq [{:keys [form line column]} (flatten-do form line column)]
-          (let [json (clojure.lang.Analyze/jsonAt form file line column)]
+          (let [json (try (clojure.lang.Analyze/jsonAt form file line column)
+                          (catch Throwable t
+                            (str "{\"op\":\"unsupported\",\"what\":"
+                                 (json-string (str "analysis failed: " (.getName (class t)) ": "
+                                                   (.getMessage t)))
+                                 ",\"line\":" line "}")))]
             (swap! entries conj
                    (str "{\"op\":\"form\",\"line\":" line ",\"column\":" column
                         ",\"expr\":" json "}"))
             ;; Then evaluated, as loading the file would: a later form's macros (defrecord
-            ;; over a defprotocol, a defmacro's use) need it.
-            (eval form)))))
+            ;; over a defprotocol, a defmacro's use) need it. Not clojure.core's own source:
+            ;; it is loaded already.
+            (when-not (= 'clojure.core (ns-name *ns*))
+              (eval form))))))
     (let [doc (str "{\"file\":" (json-string file)
                    ",\"forms\":[" (str/join "," @entries) "]}\n")]
       (if (= out "-")

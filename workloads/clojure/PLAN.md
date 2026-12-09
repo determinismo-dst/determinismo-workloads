@@ -72,11 +72,13 @@ searched for counterexamples and proved.
       It gives `identical?`, a lazy seq realized once (its value cached, as `LazySeq` does),
       transients, chunk buffers, volatiles, and Java objects. Persistent Clojure values stay
       values.
-   2. *`java2lean`*, brought back from the `clojure-reader` branch (its `javac`-based front end,
-      `JavaIr`, and `gen.py`) and grown: classes, interfaces and inheritance, generics (erased),
-      virtual dispatch over the heap, fields, arrays, inner and anonymous classes, lambdas and
-      method references, exceptions, static initializers, `switch`. Compared with the JVM per
-      class, as `clj2lean` is.
+   2. *`java2lean`*, a Java translator written here, new (nothing taken from the earlier
+      `clojure-reader` branch's attempt): a front end on `javac`'s own parser and attribution
+      (`JavacTask`, resolved types, symbols and overloads) lowering to JSON, and a back end to
+      Lean over the heap: classes, interfaces and inheritance, generics (erased), virtual
+      dispatch, fields, arrays, inner and anonymous classes, lambdas and method references,
+      exceptions, static initializers, `switch`. Compared with the JVM per class, as `clj2lean`
+      is.
    3. *The JDK boundary*: `String`, the boxed numbers, `Math`, `Arrays`, `Objects`, `Iterator`,
       `Optional`, `java.util.function` by hand; `java.util.concurrent` atomics, locks and
       volatiles as world effects; other JDK classes from OpenJDK's source when a library needs

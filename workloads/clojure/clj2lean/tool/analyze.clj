@@ -13,16 +13,17 @@
 (defn json-string [s]
   (pr-str s))
 
-(defn read-forms [file]
-  (with-open [rdr (LineNumberingPushbackReader. (io/reader file))]
-    (let [eof (Object.)]
-      (loop [acc []]
-        (let [line (.getLineNumber rdr)
-              col (inc (max 0 (.getColumnNumber rdr)))
-              form (read {:eof eof} rdr)]
-          (if (identical? form eof)
-            acc
-            (recur (conj acc {:form form :line line :column col}))))))))
+(defn read-form
+  "The next form of `rdr` with its position, or nil at the end. Read in the current *ns*, so that
+  syntax-quote resolves symbols as loading the file does: forms are read one at a time, each after
+  the previous one is evaluated."
+  [^LineNumberingPushbackReader rdr]
+  (let [eof (Object.)
+        line (.getLineNumber rdr)
+        col (inc (max 0 (.getColumnNumber rdr)))
+        form (binding [*read-eval* false] (read {:eof eof} rdr))]
+    (when-not (identical? form eof)
+      {:form form :line line :column col})))
 
 (defn ns-form? [form]
   (and (seq? form) (= 'ns (first form))))
@@ -53,35 +54,38 @@
             (binding [*out* *err*]
               (println "usage: analyze.clj FILE OUT"))
             (System/exit 2))
-        forms (binding [*read-eval* false] (read-forms file))
         entries (atom [])]
-    (doseq [{:keys [form line column]} forms]
-      (cond
-        (ns-form? form)
-        (do
-          ;; Set *ns* and load requires, exactly as loading the file would.
-          (eval form)
-          (model-go!)
-          (swap! entries conj
-                 (str "{\"op\":\"ns\",\"name\":" (json-string (str (second form)))
-                      ",\"line\":" line ",\"column\":" column "}")))
+    (binding [*ns* *ns*]
+      (with-open [rdr (LineNumberingPushbackReader. (io/reader file))]
+        (loop []
+          (when-let [{:keys [form line column]} (read-form rdr)]
+            (cond
+              (ns-form? form)
+              (do
+                ;; Set *ns* and load requires, exactly as loading the file would.
+                (eval form)
+                (model-go!)
+                (swap! entries conj
+                       (str "{\"op\":\"ns\",\"name\":" (json-string (str (second form)))
+                            ",\"line\":" line ",\"column\":" column "}")))
 
-        :else
-        (doseq [{:keys [form line column]} (flatten-do form line column)]
-          (let [json (try (clojure.lang.Analyze/jsonAt form file line column)
-                          (catch Throwable t
-                            (str "{\"op\":\"unsupported\",\"what\":"
-                                 (json-string (str "analysis failed: " (.getName (class t)) ": "
-                                                   (.getMessage t)))
-                                 ",\"line\":" line "}")))]
-            (swap! entries conj
-                   (str "{\"op\":\"form\",\"line\":" line ",\"column\":" column
-                        ",\"expr\":" json "}"))
-            ;; Then evaluated, as loading the file would: a later form's macros (defrecord
-            ;; over a defprotocol, a defmacro's use) need it. Not clojure.core's own source:
-            ;; it is loaded already.
-            (when-not (= 'clojure.core (ns-name *ns*))
-              (eval form))))))
+              :else
+              (doseq [{:keys [form line column]} (flatten-do form line column)]
+                (let [json (try (clojure.lang.Analyze/jsonAt form file line column)
+                                (catch Throwable t
+                                  (str "{\"op\":\"unsupported\",\"what\":"
+                                       (json-string (str "analysis failed: " (.getName (class t)) ": "
+                                                         (.getMessage t)))
+                                       ",\"line\":" line "}")))]
+                  (swap! entries conj
+                         (str "{\"op\":\"form\",\"line\":" line ",\"column\":" column
+                              ",\"expr\":" json "}"))
+                  ;; Then evaluated, as loading the file would: a later form's macros (defrecord
+                  ;; over a defprotocol, a defmacro's use) need it. Not clojure.core's own source:
+                  ;; it is loaded already.
+                  (when-not (= 'clojure.core (ns-name *ns*))
+                    (eval form)))))
+            (recur)))))
     (let [doc (str "{\"file\":" (json-string file)
                    ",\"forms\":[" (str/join "," @entries) "]}\n")]
       (if (= out "-")

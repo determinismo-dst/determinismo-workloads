@@ -806,7 +806,7 @@ def fn_146_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let x13 ← (do
       let a0 ← (pure c10)
-      Clj.derefV a0)
+      Clj.derefM call a0)
     do
       let _ ← (do
         let t ← (pure c10)
@@ -1207,7 +1207,7 @@ def fn_166_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let x9 ← (do
       let a0 ← (pure c6)
-      Clj.derefV a0)
+      Clj.derefM call a0)
     let x10 ← (do
       let t ← (pure c6)
       let a0 ← (do
@@ -1777,7 +1777,7 @@ def fn_151_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let x12 ← (do
       let a0 ← (pure c9)
-      Clj.derefV a0)
+      Clj.derefM call a0)
     (do
       let t ← (do
       let x13 ← (pure x12)
@@ -2379,7 +2379,7 @@ def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args
         Clj.firstM call a0)
       let a1 ← (do
         let a0 ← (pure x0)
-        Clj.derefV a0)
+        Clj.derefM call a0)
       pure (Value.vec [a0, a1])
 
 def fn_119 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -2540,7 +2540,7 @@ def fn_122_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_141 call [] [a0])
       do
         let a0 ← (pure x0)
-        Clj.derefV a0
+        Clj.derefM call a0
 
 def fn_122 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -2604,14 +2604,14 @@ def fn_125_m0 (call : Value → List Value → M Value) (env : List Value) (args
           let a0 ← (pure (Value.long 10))
           let a1 ← (do
             let a0 ← (pure x0)
-            Clj.derefV a0)
+            Clj.derefM call a0)
           let a0r ← Clj.realize call a0
           let a1r ← Clj.realize call a1
           liftRun (Clj.multiply a0r a1r))
         fn_173 call [] [a0, a1])
       do
         let a0 ← (pure x0)
-        Clj.derefV a0
+        Clj.derefM call a0
 
 def fn_125 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with

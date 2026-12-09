@@ -605,32 +605,7 @@
    "line": 269,
    "fn": 194,
    "translated": true,
-   "externals": [
-    {
-     "what": "call tesser.utils/shorts?",
-     "line": 275
-    },
-    {
-     "what": "call tesser.utils/ints?",
-     "line": 276
-    },
-    {
-     "what": "call tesser.utils/longs?",
-     "line": 277
-    },
-    {
-     "what": "call tesser.utils/floats?",
-     "line": 278
-    },
-    {
-     "what": "call tesser.utils/doubles?",
-     "line": 279
-    },
-    {
-     "what": "call tesser.utils/objects?",
-     "line": 280
-    }
-   ]
+   "externals": []
   },
   {
    "def": "clojure.core/bytes?",
@@ -774,10 +749,50 @@
    "externals": []
   },
   {
+   "def": "tesser.utils/doubles?",
+   "file": "src/tesser/utils.clj",
+   "line": 212,
+   "fn": 217,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/floats?",
+   "file": "src/tesser/utils.clj",
+   "line": 211,
+   "fn": 218,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/ints?",
+   "file": "src/tesser/utils.clj",
+   "line": 209,
+   "fn": 219,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/longs?",
+   "file": "src/tesser/utils.clj",
+   "line": 210,
+   "fn": 220,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/objects?",
+   "file": "src/tesser/utils.clj",
+   "line": 213,
+   "fn": 221,
+   "translated": true,
+   "externals": []
+  },
+  {
    "def": "tesser.utils/reducible-slice-bytes",
    "file": "src/tesser/utils.clj",
    "line": 241,
-   "fn": 217,
+   "fn": 222,
    "translated": true,
    "externals": []
   },
@@ -785,7 +800,7 @@
    "def": "tesser.utils/reducible-slice-doubles",
    "file": "src/tesser/utils.clj",
    "line": 261,
-   "fn": 219,
+   "fn": 224,
    "translated": true,
    "externals": []
   },
@@ -793,7 +808,7 @@
    "def": "tesser.utils/reducible-slice-floats",
    "file": "src/tesser/utils.clj",
    "line": 257,
-   "fn": 221,
+   "fn": 226,
    "translated": true,
    "externals": []
   },
@@ -801,7 +816,7 @@
    "def": "tesser.utils/reducible-slice-ints",
    "file": "src/tesser/utils.clj",
    "line": 249,
-   "fn": 223,
+   "fn": 228,
    "translated": true,
    "externals": []
   },
@@ -809,7 +824,7 @@
    "def": "tesser.utils/reducible-slice-longs",
    "file": "src/tesser/utils.clj",
    "line": 253,
-   "fn": 225,
+   "fn": 230,
    "translated": true,
    "externals": []
   },
@@ -817,7 +832,7 @@
    "def": "tesser.utils/reducible-slice-objects",
    "file": "src/tesser/utils.clj",
    "line": 265,
-   "fn": 227,
+   "fn": 232,
    "translated": true,
    "externals": []
   },
@@ -825,7 +840,15 @@
    "def": "tesser.utils/reducible-slice-shorts",
    "file": "src/tesser/utils.clj",
    "line": 245,
-   "fn": 229,
+   "fn": 234,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/shorts?",
+   "file": "src/tesser/utils.clj",
+   "line": 208,
+   "fn": 236,
    "translated": true,
    "externals": []
   },
@@ -833,7 +856,7 @@
    "def": "clojure.core/chunk-next",
    "file": "examples/clojure_core.clj",
    "line": 710,
-   "fn": 231,
+   "fn": 237,
    "translated": true,
    "externals": []
   },
@@ -841,7 +864,7 @@
    "def": "clojure.core/dorun",
    "file": "examples/clojure_core.clj",
    "line": 3120,
-   "fn": 232,
+   "fn": 238,
    "translated": true,
    "externals": []
   },
@@ -849,7 +872,15 @@
    "def": "clojure.core/ensure-reduced",
    "file": "examples/clojure_core.clj",
    "line": 2871,
-   "fn": 233,
+   "fn": 239,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/instance?",
+   "file": "examples/clojure_core.clj",
+   "line": 141,
+   "fn": 240,
    "translated": true,
    "externals": []
   },
@@ -857,7 +888,7 @@
    "def": "clojure.core/not",
    "file": "examples/clojure_core.clj",
    "line": 527,
-   "fn": 234,
+   "fn": 241,
    "translated": true,
    "externals": []
   },
@@ -865,7 +896,7 @@
    "def": "clojure.core/spread",
    "file": "examples/clojure_core.clj",
    "line": 642,
-   "fn": 235,
+   "fn": 242,
    "translated": true,
    "externals": []
   },
@@ -873,7 +904,7 @@
    "def": "clojure.core/volatile!",
    "file": "examples/clojure_core.clj",
    "line": 2547,
-   "fn": 236,
+   "fn": 243,
    "translated": true,
    "externals": []
   }

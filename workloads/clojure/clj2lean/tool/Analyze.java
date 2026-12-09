@@ -284,6 +284,11 @@ public final class Analyze {
             Compiler.InstanceOfExpr i = (Compiler.InstanceOfExpr) o;
             return "{\"op\":\"instance?\",\"class\":" + q(className(i.c)) + ",\"expr\":" + expr(i.expr) + "}";
         }
+        if (o instanceof Compiler.AssignExpr) {
+            // (set! target val): a deftype's mutable field, an instance or static field, a var
+            Compiler.AssignExpr a = (Compiler.AssignExpr) o;
+            return "{\"op\":\"set!\",\"target\":" + expr(a.target) + ",\"val\":" + expr(a.val) + "}";
+        }
         if (o instanceof Compiler.NewInstanceExpr) {
             return newInstance((Compiler.NewInstanceExpr) o);
         }
@@ -360,7 +365,12 @@ public final class Analyze {
             IPersistentVector fs = (IPersistentVector) RT.nth(form, 3);
             for (Object x : items(fs)) {
                 Compiler.LocalBinding lb = (Compiler.LocalBinding) ni.fields.valAt(x);
-                fields.add("{\"id\":" + localId(lb) + ",\"sym\":" + q(((Symbol) x).name) + "}");
+                IPersistentMap fm = ((Symbol) x).meta();
+                boolean mutable = fm != null
+                        && (RT.booleanCast(fm.valAt(Keyword.intern(null, "unsynchronized-mutable")))
+                            || RT.booleanCast(fm.valAt(Keyword.intern(null, "volatile-mutable"))));
+                fields.add("{\"id\":" + localId(lb) + ",\"sym\":" + q(((Symbol) x).name)
+                        + (mutable ? ",\"mutable\":true" : "") + "}");
             }
             ISeq opts = form;
             for (int i = 0; i < 4 && opts != null; i++) opts = opts.next();
@@ -481,6 +491,14 @@ public final class Analyze {
             List<String> es = new ArrayList<>();
             for (Object x : items(v)) es.add(constant(x));
             return "{\"op\":\"const\",\"type\":\"set\",\"args\":[" + String.join(",", es) + "]}";
+        }
+        if (v instanceof Namespace)
+            return "{\"op\":\"const\",\"type\":\"namespace\",\"v\":" + q(((Namespace) v).name.name) + "}";
+        if (v instanceof ISeq) {
+            // a seq as a constant (a quoted list read as a ChunkedSeq, a Cons): a list
+            List<String> es = new ArrayList<>();
+            for (Object x : items(v)) es.add(constant(x));
+            return "{\"op\":\"const\",\"type\":\"list\",\"args\":[" + String.join(",", es) + "]}";
         }
         if (v instanceof IPersistentMap) {
             List<String> es = new ArrayList<>();

@@ -301,7 +301,7 @@ def fn_107_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_108 call [x0] [])
       do
         let a0 ← (pure x0)
-        Clj.derefV a0
+        Clj.derefM call a0
 
 def fn_107 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with

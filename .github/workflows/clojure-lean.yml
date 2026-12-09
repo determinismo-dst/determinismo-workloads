@@ -68,6 +68,7 @@ jobs:
           path: ~/.m2/repository
           # core.async's tests/pom.xml in the key: the classpath step resolves it too
           key: m2-clojure-${{ env.CLOJURE_REV }}-${{ hashFiles('workloads/clojure/core.async/tests/pom.xml') }}
+          restore-keys: m2-clojure-${{ env.CLOJURE_REV }}
       - name: Clojure at the pinned commit
         run: |
           git clone -q https://github.com/clojure/clojure /tmp/clojure
@@ -111,13 +112,15 @@ jobs:
           echo "CLOJURE_CP=$CLOJURE_CP:/tmp/bifurcan-classes:/tmp/bifurcan-clj/src" >> "$GITHUB_ENV"
           echo "BIFURCAN_SRC=/tmp/bifurcan" >> "$GITHUB_ENV"
           echo "BCLJ_SRC=/tmp/bifurcan-clj" >> "$GITHUB_ENV"
-      - name: jepsen.history (jepsen-io/history at 1a00dec) and potemkin 0.4.9, from source
+      - name: jepsen.history (jepsen-io/history at 1a00dec), potemkin 0.4.9 and tools.logging 1.3.1, from source
         run: |
           git clone -q https://github.com/clj-commons/potemkin /tmp/potemkin
           git -C /tmp/potemkin checkout -q 2982e73cec57921468f770413a287a39d33d925f
+          git clone -q https://github.com/clojure/tools.logging /tmp/tools.logging
+          git -C /tmp/tools.logging checkout -q 41a24edd613e57f05e2b4732ee379644b355414b
           git clone -q https://github.com/jepsen-io/history /tmp/history
           git -C /tmp/history checkout -q 1a00decd141e7c3490146ee2d8950e5101fb8c60
-          echo "CLOJURE_CP=$CLOJURE_CP:/tmp/potemkin/src:/tmp/history/src" >> "$GITHUB_ENV"
+          echo "CLOJURE_CP=$CLOJURE_CP:/tmp/potemkin/src:/tmp/tools.logging/src/main/clojure:/tmp/history/src" >> "$GITHUB_ENV"
           echo "HISTORY_SRC=/tmp/history" >> "$GITHUB_ENV"
       - name: Translate, build, compare with real Clojure
         run: |

@@ -104,7 +104,15 @@ CLOJURE_CP="$tmp/history-fix/src:$CLOJURE_CP" tool/run.sh "$tmp/history-fix/src/
 python3 gen.py --ir "$tmp/core.json" "$tmp/tesser-utils.json" "$tmp/hcore-fix.json" "$tmp/hcore-x.json" \
   --out lean --cases tests/cases_hcore.edn --name HCoreFixed --conc --closure --defs "$hcore_defs"
 
-(cd lean && lake build && lake build bclj-model)
+# Slice 11: jepsen.history.task (the same checkout; tools.logging on CLOJURE_CP): tasks, deftypes
+# with mutable fields, and the executor's state over translated bifurcan (linked as slice 9's).
+tool/run.sh "$HISTORY_SRC/src/jepsen/history/task.clj" "$tmp/htask.json"
+tool/run.sh examples/htask.clj "$tmp/htask-x.json"
+python3 gen.py --ir "$tmp/core.json" "$tmp/domtop.json" "$tmp/htask.json" "$tmp/htask-x.json" \
+  --out lean --cases tests/cases_htask.edn --name HTask --conc --closure --java lean/link-bifurcan.json \
+  --defs htask/submit-one,htask/run-one,htask/with-deps,htask/chain,htask/throws,htask/catch-passes,htask/cancel,htask/equality,htask/claim,htask/bfs
+
+(cd lean && lake build && lake build bclj-model htask-model)
 
 python3 tests/diff.py --lean lean/.lake/build/bin/total-model \
   --client examples/total.clj --cases tests/cases.edn
@@ -131,6 +139,8 @@ python3 tests/conc_diff.py --lean lean/.lake/build/bin/hcore-model --client exam
 CLOJURE_CP="$tmp/history-fix/src:$CLOJURE_CP" python3 tests/conc_diff.py \
   --lean lean/.lake/build/bin/hcore-fixed-model --client examples/hcore.clj \
   --cases tests/cases_hcore.edn --trials 1
+python3 tests/conc_diff.py --lean lean/.lake/build/bin/htask-model --client examples/htask.clj \
+  --cases tests/cases_htask.edn --trials 1
 python3 tests/reader_diff.py
 python3 tests/reader_io_diff.py
 python3 tests/reader_state_diff.py

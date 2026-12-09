@@ -254,6 +254,16 @@ define is the JVM's `AbstractMethodError`. That is H1 in `../REPROS.md`: `SoftVe
 `IReduce` but no `IReduceInit` reduce. The slice is translated twice, as released and with
 `tests/history_fix.patch`; all 25 agree with real Clojure on each.
 
+jepsen.history.task, `examples/htask.clj` (`tests/cases_htask.edn`, 10 cases): tasks and the
+task executor's state, linked to translated bifurcan as the bifurcan-clj slice is. `Task` and
+`Catch` are deftypes with mutable fields: such a field is read from the instance where it is used
+and `set!` writes it; `deref`, `realized?` and `hash` ask a deftype's `IDeref`, `IPending` and
+`hashCode`. The state is a record (`assoc` on its fields); bifurcan's `DirectedGraph` and `Set`
+hash and compare tasks through their `hashCode` and `equals`, Java calling Clojure. Fields the
+compiler names the JVM's way (`next_task_id`) are the record's own; fns a macro's expansion defines
+inside a top-level form (potemkin's `definterface+`) are found by `--closure`. Tasks are run by
+hand here; all 10 agree with real Clojure.
+
 ## What is not translated yet
 
 The back end refuses these with a line-numbered error; they are not silently approximated:
@@ -261,7 +271,7 @@ The back end refuses these with a line-numbered error; they are not silently app
 - metadata (`with-meta`/`meta`), so `clojure.set/project` and `rename` are not selected;
 - `extend` at run time (only top-level `extend`, `extend-type` and `extend-protocol` are
   collected), defrecord's map methods beyond `get`/keyword lookup/`=` (`assoc`, `dissoc`,
-  `count`, `seq` on records), a deftype's mutable fields (`set!`), multimethods;
+  `count`, `seq` on records), `set!` of anything but a deftype's mutable field, multimethods;
 - vars/namespaces as mutable state, dynamic binding, `set!`, `def` redefinition;
 - agents (atoms, futures, promises, refs and channels are effects, above);
 - atoms' validators and watches, `future-cancel`, `deref` with a timeout, the executor's limit;

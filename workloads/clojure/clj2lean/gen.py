@@ -118,7 +118,6 @@ CORE_CALLS = {
 # Calls that ask the world for an effect (Clj.Eff): the Lean function already returns a program.
 CORE_EFF = {
     "clojure.core/atom": ("Clj.atomV", 1),
-    "clojure.core/deref": ("Clj.derefV", 1),
     "clojure.core/reset!": ("Clj.resetV", 2),
     "clojure.core/compare-and-set!": ("Clj.casV", 3),
     "clojure.core/future-call": ("Clj.futureCallV", 1),
@@ -170,7 +169,7 @@ JAVA_METHODS = {
     ("java.util.concurrent.CountDownLatch", "await", 0): "Clj.latchAwaitV",
     ("java.util.concurrent.CountDownLatch", "countDown", 0): "Clj.latchCountDownV",
     ("java.util.concurrent.CountDownLatch", "getCount", 0): "(fun r => Clj.getF r \"count\")",
-    ("clojure.lang.IPending", "isRealized", 0): "Clj.realizedV",
+    ("clojure.lang.IPending", "isRealized", 0): "(Clj.realizedM call)",
     ("java.lang.Iterable", "iterator", 0): "(Clj.iterV call)",
     ("java.util.Iterator", "hasNext", 0): "(Clj.iterHasNextV call)",
     ("java.util.Iterator", "next", 0): "(Clj.iterNextV call)",
@@ -196,6 +195,7 @@ CORE_M = {
     "clojure.core/get": ("Clj.getM call", 2),
     "clojure.core/peek": ("Clj.peekM call", 1),
     "clojure.core/conj": ("Clj.conjM call", 2),
+    "clojure.core/deref": ("Clj.derefM call", 1),
     "clojure.core/seq": ("Clj.seqM call", 1),
     "clojure.core/first": ("Clj.firstM call", 1),
     "clojure.core/rest": ("Clj.moreM call", 1),
@@ -219,6 +219,7 @@ STATIC_M = {
     ("clojure.lang.LazilyPersistentVector", "create"): ("Clj.vecM call", 1),
     ("clojure.lang.RT", "toArray"): ("Clj.toArrayM call", 1),
     ("clojure.lang.RT", "count"): ("Clj.countM call", 1),
+    ("clojure.lang.Util", "hasheq"): ("Clj.hashM call", 1),
     ("clojure.lang.RT", "peek"): ("Clj.peekM call", 1),
     ("clojure.lang.RT", "conj"): ("Clj.conjM call", 2),
     ("clojure.lang.RT", "aget"): ("Clj.agetM", 2),
@@ -309,6 +310,7 @@ STATIC_CALLS = {
     ("clojure.lang.Numbers", "inc"): ("Clj.inc", 1),
     ("clojure.lang.Numbers", "unchecked_inc"): ("Clj.uncheckedIncV", 1),
     ("clojure.lang.Numbers", "unchecked_int_add"): ("Clj.uncheckedIntAddV", 2),
+    ("clojure.lang.Numbers", "unchecked_int_inc"): ("(fun x => Clj.uncheckedIntAddV x (Value.long 1))", 1),
     ("clojure.lang.RT", "box"): ("Clj.boundFnV", 1),
     ("clojure.lang.RT", "isReduced"): ("Clj.isReducedV", 1),
     ("java.lang.System", "nanoTime"): ("Clj.nanoTimeV", 0),
@@ -517,6 +519,10 @@ class Gen:
             methods = []
             for m in ms:
                 body = m["body"]
+                mutable = {fl["id"]: fl["sym"] for fl in t.get("fields", []) if fl.get("mutable")}
+                if mutable and m.get("this") is not None:
+                    # a mutable field is read from and written to the instance where it is used
+                    body = mutable_fields(body, mutable, m["this"])
                 if t.get("fields") and m.get("this") is not None:
                     # a record's hash caches are not kept: they read as unset (-1)
                     body = {"op": "let", "inits": [
@@ -525,7 +531,7 @@ class Gen:
                                   if fl["sym"] in ("__hash", "__hasheq") else
                                   {"op": "field", "field": fl["sym"],
                                    "target": {"op": "local", "id": m["this"], "sym": "this"}})}
-                        for fl in t["fields"]], "body": body}
+                        for fl in t["fields"] if not fl.get("mutable")], "body": body}
                 req = ([m["this"]] if m.get("this") is not None else []) + m["params"]
                 methods.append({"req": req, "rest": None, "body": body})
             out[key] = {"op": "fn", "line": None, "name": f"{t['class']}.{key[1]}", "methods": methods}
@@ -604,6 +610,10 @@ class Gen:
         for ir in self.irs:
             for form in ir.get("forms", []):
                 e = unwrap_meta(form.get("expr")) if form.get("op") == "form" else None
+                if is_dict(e) and e.get("op") != "def":
+                    # fns a macro's expansion defines inside a top-level form (definterface+)
+                    for d in self.nested_defs(e):
+                        avail.setdefault(f"{d['ns']}/{d['name']}", (ir, d))
                 if is_dict(e) and e.get("op") == "def":
                     init = unwrap_meta(e.get("init"))
                     if is_dict(init) and init.get("op") not in (None, "const") or (
@@ -954,7 +964,7 @@ class Gen:
             return self.emit_reify(e, env, fid)
         if op == "field":
             t = self.emit_expr(e["target"], env, fid)
-            return do_block([f"let t ← ({t})", f"Clj.fieldM t {lq(e['field'])}"])
+            return do_block([f"let t ← ({t})", f"Clj.fieldM t {lq(self.field_name(e['field']))}"])
         if op == "method":
             key = (e.get("class"), e["method"], len(e.get("args", [])))
             if key in JAVA_METHODS:
@@ -975,7 +985,7 @@ class Gen:
             if not e.get("args") and not (e.get("sig") and self.method_not_field(e)):
                 # (.f x) on a deftype or record field
                 t = self.emit_expr(e["target"], env, fid)
-                return do_block([f"let t ← ({t})", f"Clj.fieldM t {lq(e['method'])}"])
+                return do_block([f"let t ← ({t})", f"Clj.fieldM t {lq(self.field_name(e['method']))}"])
             if e.get("sig"):
                 t = self.emit_expr(e["target"], env, fid)
                 return do_block([f"let t ← ({t})",
@@ -985,6 +995,14 @@ class Gen:
             return f'liftRun (Clj.externalV {lq("unmodeled instance method ." + e["method"])})'
         if op == "import":
             return "pure Value.nil"
+        if op == "set!":
+            tgt = e["target"]
+            if is_dict(tgt) and tgt.get("op") == "field":
+                t = self.emit_expr(tgt["target"], env, fid)
+                v = self.emit_expr(e["val"], env, fid)
+                return do_block([f"let t ← ({t})", f"let v ← ({v})",
+                                 f"let _ ← Clj.setF t {lq(tgt['field'])} v", "pure v"])
+            raise Unsupported(f"line {e.get('line')}: set! of {tgt.get('op') if is_dict(tgt) else tgt}")
         if op == "the-var":
             # `(var x)`: the var as a value (vars as mutable cells are not modeled)
             return f"pure (Value.jobj \"clojure.lang.Var\" [(\"name\", Value.str {lq(e['name'])})])"
@@ -1235,6 +1253,11 @@ class Gen:
                 if len(names) == 1:
                     return do_block(binds + [f"pure {names[0]}"])
                 return do_block(binds + [f"liftRun ([{', '.join(names[1:])}].foldlM Clj.conjV {names[0]})"])
+            if name == "clojure.core/assoc" and len(args) > 3 and len(args) % 2 == 1:
+                # (assoc m k v k' v' ...): each pair in turn (core.clj 192-200)
+                binds, names = self.bind_args(args, env, fid)
+                pairs = ", ".join(f"({k}, {v})" for k, v in zip(names[1::2], names[2::2]))
+                return do_block(binds + [f"liftRun ([{pairs}].foldlM (fun m (k, v) => Clj.assocV m k v) {names[0]})"])
             if name == "clojure.core/get" and len(args) == 3:
                 binds, names = self.bind_args(args, env, fid)
                 return do_block(binds + [f"Clj.getOrM call {names[0]} {names[1]} {names[2]}"])
@@ -1340,6 +1363,18 @@ class Gen:
         abinds, names = self.bind_args(args, env, fid)
         return do_block(binds + abinds + [f"call f [{', '.join(names)}]"])
 
+    def field_name(self, f):
+        """A field as the types of these files name it: the compiler gives the JVM's (munged)
+        name, `next_task_id` for `next-task-id`."""
+        if not hasattr(self, "_munged"):
+            self._munged = {}
+            for t in self.types.values():
+                for fl in t.get("fields", []):
+                    self._munged.setdefault(munge(fl["sym"]), fl["sym"])
+        if any(f == fl["sym"] for t in self.types.values() for fl in t.get("fields", [])):
+            return f
+        return self._munged.get(f, f)
+
     def method_not_field(self, e):
         """A no-arg `(.m x)` the compiler resolved to a method (not a deftype's or record's
         field): a method of a class that is not one of this file's types."""
@@ -1413,6 +1448,8 @@ class Gen:
 
     def emit_const(self, e, env, fid):
         t = e.get("type")
+        if t == "namespace":
+            return f"pure (Value.jobj \"clojure.lang.Namespace\" [(\"name\", Value.sym {lq(e['v'])})])"
         if t == "class":
             return f"pure (Value.jobj \"java.lang.Class\" [(\"name\", Value.str {lq(e['v'])})])"
         if t == "nil":
@@ -1810,6 +1847,31 @@ def source_path(f):
 def indent_block(s, n):
     pad = " " * n
     return [pad + line for line in s.splitlines()]
+
+
+MUNGE = {"-": "_", ":": "_COLON_", "+": "_PLUS_", ">": "_GT_", "<": "_LT_", "=": "_EQ_",
+         "~": "_TILDE_", "!": "_BANG_", "@": "_CIRCA_", "#": "_SHARP_", "'": "_SINGLEQUOTE_",
+         '"': "_DOUBLEQUOTE_", "%": "_PERCENT_", "^": "_CARET_", "&": "_AMPERSAND_",
+         "*": "_STAR_", "|": "_BAR_", "{": "_LBRACE_", "}": "_RBRACE_", "[": "_LBRACK_",
+         "]": "_RBRACK_", "/": "_SLASH_", "\\": "_BSLASH_", "?": "_QMARK_"}
+
+
+def munge(name):
+    """Compiler.munge: a Clojure name as the JVM's."""
+    return "".join(MUNGE.get(c, c) for c in name)
+
+
+def mutable_fields(e, mutable, this_id):
+    """`e` with each mutable field's local (`mutable`: id -> name) read from `this` (`(.f this)`)
+    where it is used; `(set! f v)` then writes the instance."""
+    if isinstance(e, list):
+        return [mutable_fields(x, mutable, this_id) for x in e]
+    if not is_dict(e):
+        return e
+    if e.get("op") == "local" and e.get("id") in mutable:
+        return {"op": "field", "field": mutable[e["id"]],
+                "target": {"op": "local", "id": this_id, "sym": "this"}}
+    return {k: mutable_fields(v, mutable, this_id) for k, v in e.items()}
 
 
 def realized(names, coll=False):

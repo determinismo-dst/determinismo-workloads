@@ -129,3 +129,10 @@ name = "GenHCoreFixed"
 [[lean_exe]]
 name = "hcore-fixed-model"
 root = "MainHCoreFixed"
+
+[[lean_lib]]
+name = "GenHTask"
+
+[[lean_exe]]
+name = "htask-model"
+root = "MainHTask"

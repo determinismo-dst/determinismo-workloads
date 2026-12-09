@@ -1497,7 +1497,26 @@ def assocV (coll k v : Value) : Run Value :=
           | some i => pure (withMapPairs coll (xs.set i (k, v)))
           | none => pure (withMapPairs coll (xs ++ [(k, v)]))
       | none => .error (.type "PersistentArrayMap assoc")
+  | .jobj c fs =>
+      -- a record (defrecord's assoc): its own field by keyword, else the extmap
+      if isRecordFields fs then
+        match k with
+        | .kw name =>
+          if name != "__meta" && name != "__extmap" && fs.any (·.1 == name) then
+            pure (.jobj c (fs.map fun (f, x) => if f == name then (f, v) else (f, x)))
+          else extAssoc c fs
+        | _ => extAssoc c fs
+      else .error (.type "assoc")
   | _ => .error (.type "assoc")
+where
+  extAssoc (c : String) (fs : List (String × Value)) : Run Value :=
+    let ext := match fs.lookup "__extmap" with
+      | some (.mapv xs) => xs
+      | _ => []
+    let ext' := match ext.findIdx? (fun (k', _) => equiv k k') with
+      | some i => ext.set i (k, v)
+      | none => ext ++ [(k, v)]
+    pure (.jobj c (fs.map fun (f, x) => if f == "__extmap" then (f, .mapv ext') else (f, x)))
 
 def dissocV (coll k : Value) : Run Value :=
   match coll with
@@ -2303,6 +2322,8 @@ def javaIterGo (call : Value → List Value → M Value) (it : Value) : Nat → 
 /-- A heap object the runtime itself did not make (a translated Java object). -/
 def isJavaObject : Value → Bool
   | .jobj c [("@", _)] => !(c == "clojure.lang.LazySeq" || c == "clojure.lang.Volatile" || c.startsWith "clj2lean.")
+  -- a translated lambda (an `Iterable` that `() -> iterator` made, say)
+  | .jobj "java.lang.invoke.Lambda" [("iface", _), ("sam", _), ("fn", _)] => true
   | _ => false
 
 /-- `RT.seq` of a Java `Iterable` (IteratorSeq.create): its elements, nil if there are none. -/
@@ -2310,6 +2331,20 @@ def javaIterSeq (call : Value → List Value → M Value) (x : Value) : M Value 
   let it ← jvirt call x "java.lang.Iterable" "iterator()" []
   let xs ← javaIterGo call it 1000000 []
   pure (if xs.isEmpty then .nil else .lst xs)
+
+/-- A primitive or Object array on the heap (`object-array`, `long-array`, a translated
+`new long[n]`): its class among these (equality, which the kernel reduces). -/
+def isArrayRef : Value → Bool
+  | .jobj c [("@", _)] =>
+    c == "java.lang.Object[]" || c == "long[]" || c == "int[]" || c == "double[]" ||
+    c == "boolean[]" || c == "byte[]" || c == "char[]" || c == "short[]" || c == "float[]"
+  | _ => false
+
+/-- An array's elements, in order. -/
+def arrayElemsM (r : Value) : M (List Value) := do
+  match ← performH (.arrLen r) with
+  | .long n => (List.range n.toNat).mapM (fun (i : Nat) => performH (.arrGet r (Int.ofNat i)))
+  | _ => pure []
 
 /-! ## Deftype instances
 
@@ -2402,6 +2437,9 @@ def seqStep (call : Value → List Value → M Value) : Nat → Value → M Valu
           let xs ← javaIterGo call it 1000000 []
           pure (if xs.isEmpty then .nil else .lst xs)
         | none => if isJavaObject v then javaIterSeq call v else liftRun (seqV v)
+    else if isArrayRef v then do
+      let xs ← arrayElemsM v
+      pure (if xs.isEmpty then .nil else .lst xs)
     else if isJavaObject v then javaIterSeq call v else liftRun (seqV v)
 
 def seqM (call : Value → List Value → M Value) (v : Value) : M Value := seqStep call 100000 v
@@ -2467,6 +2505,7 @@ def realizeColl (call : Value → List Value → M Value) (v : Value) : M Value 
       match ← seqM call v with
       | .nil => pure (.lst [])
       | s => realize call s
+  else if isArrayRef v then do pure (.lst (← arrayElemsM v))
   else if isJavaObject v then do
     match ← javaIterSeq call v with
     | .nil => pure (.lst [])
@@ -2485,6 +2524,9 @@ def vecM (call : Value → List Value → M Value) (x : Value) : M Value := do
 /-- `Iterable.iterator()` of a collection: a heap object over its elements (realized). -/
 def iterV (call : Value → List Value → M Value) (coll : Value) : M Value := do
   if isJavaObject coll then jvirt call coll "java.lang.Iterable" "iterator()" [] else
+  match ← typeCallM call coll "java.lang.Iterable" "iterator" [] with
+  | some it => pure it
+  | none =>
   let xs := match ← realize call coll with
     | .vec xs | .lst xs | .setv xs | .jarray xs => xs
     | .mapv kvs => kvs.map fun (k, v) => .vec [k, v]
@@ -2524,6 +2566,31 @@ def nthM (call : Value → List Value → M Value) (coll i : Value) : M Value :=
     | .long n => if n < 0 then liftRun (.error (.bounds "nth")) else nthWalk call n.toNat coll
     | _ => liftRun (.error (.type "nth index"))
   else liftRun (nthV coll i)
+
+/-- `deref` (clojure.core/deref): an IDeref deftype's `deref()`, else the runtime's (an atom, a
+future, a promise, a ref, a volatile, a reduced value). -/
+def derefM (call : Value → List Value → M Value) (x : Value) : M Value := do
+  match ← typeCallM call x "clojure.lang.IDeref" "deref" [] with
+  | some r => pure r
+  | none => derefV x
+
+/-- `hash` (Util.hasheq): an IHashEq deftype's `hasheq()`, another deftype's `hashCode()` if
+it defines one, else the runtime's. -/
+def hashM (call : Value → List Value → M Value) (x : Value) : M Value := do
+  match ← typeCallM call x "clojure.lang.IHashEq" "hasheq" [] with
+  | some r => pure r
+  | none =>
+    if maybeType x then do
+      match ← typeMethodM call x "hashCode" 0 with
+      | some f => call f [x]
+      | none => pure (hashV x)
+    else pure (hashV x)
+
+/-- `realized?` (`IPending.isRealized`): a deftype's, else the runtime's. -/
+def realizedM (call : Value → List Value → M Value) (x : Value) : M Value := do
+  match ← typeCallM call x "clojure.lang.IPending" "isRealized" [] with
+  | some r => pure r
+  | none => realizedV x
 
 /-- `(nth coll i not-found)` (RT.nth): an Indexed's `nth(i, notFound)`, else the default past the
 end. -/
@@ -2957,7 +3024,7 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   | 38, [a] => some (liftRun (persistentV a))
   | 39, [a, k, v] => some (liftRun (assocV a k v))
   | 40, [v] => some (atomV v)
-  | 41, [x] => some (derefV x)
+  | 41, [x] => some (derefM call x)
   | 42, a :: f :: rest => some (swapV call a f rest 1000)
   | 43, [a, v] => some (resetV a v)
   | 44, [a, old, new] => some (casV a old new)

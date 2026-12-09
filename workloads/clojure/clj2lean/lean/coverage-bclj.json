@@ -160,12 +160,7 @@
    "line": 259,
    "fn": 119,
    "translated": true,
-   "externals": [
-    {
-     "what": "call bifurcan-clj.core/->FunctionalN",
-     "line": 270
-    }
-   ]
+   "externals": []
   },
   {
    "def": "bifurcan-clj.set/add",
@@ -385,10 +380,18 @@
    "externals": []
   },
   {
+   "def": "bifurcan-clj.core/->FunctionalN",
+   "file": "src/bifurcan_clj/core.clj",
+   "line": 151,
+   "fn": 154,
+   "translated": true,
+   "externals": []
+  },
+  {
    "def": "bifurcan-clj.core/functional",
    "file": "src/bifurcan_clj/core.clj",
    "line": 156,
-   "fn": 154,
+   "fn": 155,
    "translated": true,
    "externals": []
   },
@@ -396,7 +399,7 @@
    "def": "clojure.core.protocols/iterator-reduce!",
    "file": "examples/clojure_core_protocols.clj",
    "line": 34,
-   "fn": 155,
+   "fn": 156,
    "translated": true,
    "externals": []
   },
@@ -404,7 +407,7 @@
    "def": "clojure.core.protocols/naive-seq-reduce",
    "file": "examples/clojure_core_protocols.clj",
    "line": 54,
-   "fn": 156,
+   "fn": 157,
    "translated": true,
    "externals": []
   },
@@ -412,7 +415,7 @@
    "def": "clojure.core/filter-key",
    "file": "examples/clojure_core.clj",
    "line": 4169,
-   "fn": 157,
+   "fn": 158,
    "translated": true,
    "externals": []
   },
@@ -420,7 +423,7 @@
    "def": "clojure.core/identity",
    "file": "examples/clojure_core.clj",
    "line": 1472,
-   "fn": 158,
+   "fn": 159,
    "translated": true,
    "externals": []
   },
@@ -428,7 +431,7 @@
    "def": "clojure.core/inc'",
    "file": "examples/clojure_core.clj",
    "line": 918,
-   "fn": 159,
+   "fn": 160,
    "translated": true,
    "externals": []
   },
@@ -436,7 +439,7 @@
    "def": "clojure.core/instance?",
    "file": "examples/clojure_core.clj",
    "line": 141,
-   "fn": 160,
+   "fn": 161,
    "translated": true,
    "externals": []
   },
@@ -444,7 +447,7 @@
    "def": "clojure.core/int?",
    "file": "examples/clojure_core.clj",
    "line": 1417,
-   "fn": 161,
+   "fn": 162,
    "translated": true,
    "externals": []
   },
@@ -452,7 +455,7 @@
    "def": "clojure.core/iterate",
    "file": "examples/clojure_core.clj",
    "line": 3041,
-   "fn": 162,
+   "fn": 163,
    "translated": true,
    "externals": []
   },
@@ -460,7 +463,7 @@
    "def": "clojure.core/namespace",
    "file": "examples/clojure_core.clj",
    "line": 1613,
-   "fn": 163,
+   "fn": 164,
    "translated": true,
    "externals": []
   },
@@ -468,7 +471,7 @@
    "def": "clojure.core/ns-map",
    "file": "examples/clojure_core.clj",
    "line": 4224,
-   "fn": 164,
+   "fn": 165,
    "translated": true,
    "externals": []
   },
@@ -476,7 +479,7 @@
    "def": "clojure.core/partial",
    "file": "examples/clojure_core.clj",
    "line": 2636,
-   "fn": 165,
+   "fn": 166,
    "translated": true,
    "externals": []
   },
@@ -484,7 +487,7 @@
    "def": "clojure.core/qualified-symbol?",
    "file": "examples/clojure_core.clj",
    "line": 1648,
-   "fn": 170,
+   "fn": 171,
    "translated": true,
    "externals": []
   },
@@ -492,7 +495,7 @@
    "def": "clojure.core/resolve",
    "file": "examples/clojure_core.clj",
    "line": 4425,
-   "fn": 171,
+   "fn": 172,
    "translated": true,
    "externals": [
     {
@@ -509,7 +512,7 @@
    "def": "clojure.core/serialized-require",
    "file": "examples/clojure_core.clj",
    "line": 6351,
-   "fn": 172,
+   "fn": 173,
    "translated": true,
    "externals": [
     {
@@ -522,7 +525,7 @@
    "def": "clojure.core/sorted-map",
    "file": "examples/clojure_core.clj",
    "line": 401,
-   "fn": 173,
+   "fn": 174,
    "translated": true,
    "externals": [
     {
@@ -535,7 +538,7 @@
    "def": "clojure.core/symbol?",
    "file": "examples/clojure_core.clj",
    "line": 565,
-   "fn": 174,
+   "fn": 175,
    "translated": true,
    "externals": []
   },
@@ -543,7 +546,7 @@
    "def": "clojure.core/the-ns",
    "file": "examples/clojure_core.clj",
    "line": 4206,
-   "fn": 175,
+   "fn": 176,
    "translated": true,
    "externals": []
   },
@@ -551,7 +554,7 @@
    "def": "clojure.core/concat",
    "file": "examples/clojure_core.clj",
    "line": 721,
-   "fn": 176,
+   "fn": 177,
    "translated": true,
    "externals": []
   },
@@ -559,7 +562,7 @@
    "def": "clojure.core/find-ns",
    "file": "examples/clojure_core.clj",
    "line": 4179,
-   "fn": 182,
+   "fn": 183,
    "translated": true,
    "externals": [
     {
@@ -572,7 +575,7 @@
    "def": "clojure.core/ns-resolve",
    "file": "examples/clojure_core.clj",
    "line": 4412,
-   "fn": 183,
+   "fn": 184,
    "translated": true,
    "externals": [
     {
@@ -585,7 +588,7 @@
    "def": "clojure.core/require",
    "file": "examples/clojure_core.clj",
    "line": 6281,
-   "fn": 184,
+   "fn": 185,
    "translated": true,
    "externals": []
   },
@@ -593,7 +596,7 @@
    "def": "clojure.core/chunk-cons",
    "file": "examples/clojure_core.clj",
    "line": 713,
-   "fn": 185,
+   "fn": 186,
    "translated": true,
    "externals": [
     {
@@ -606,7 +609,7 @@
    "def": "clojure.core/chunk-rest",
    "file": "examples/clojure_core.clj",
    "line": 707,
-   "fn": 186,
+   "fn": 187,
    "translated": true,
    "externals": []
   },
@@ -614,7 +617,7 @@
    "def": "clojure.core/load-libs",
    "file": "examples/clojure_core.clj",
    "line": 6243,
-   "fn": 187,
+   "fn": 188,
    "translated": true,
    "externals": [
     {
@@ -627,7 +630,7 @@
    "def": "clojure.core/complement",
    "file": "examples/clojure_core.clj",
    "line": 1450,
-   "fn": 188,
+   "fn": 189,
    "translated": true,
    "externals": []
   },
@@ -635,7 +638,7 @@
    "def": "clojure.core/interleave",
    "file": "examples/clojure_core.clj",
    "line": 4362,
-   "fn": 190,
+   "fn": 191,
    "translated": true,
    "externals": []
   },
@@ -643,7 +646,7 @@
    "def": "clojure.core/interpose",
    "file": "examples/clojure_core.clj",
    "line": 5474,
-   "fn": 194,
+   "fn": 195,
    "translated": true,
    "externals": []
   },
@@ -651,7 +654,7 @@
    "def": "clojure.core/keyword?",
    "file": "examples/clojure_core.clj",
    "line": 571,
-   "fn": 197,
+   "fn": 198,
    "translated": true,
    "externals": []
   },
@@ -659,7 +662,7 @@
    "def": "clojure.core/libspec?",
    "file": "examples/clojure_core.clj",
    "line": 6138,
-   "fn": 198,
+   "fn": 199,
    "translated": true,
    "externals": []
   },
@@ -667,7 +670,7 @@
    "def": "clojure.core/load-lib",
    "file": "examples/clojure_core.clj",
    "line": 6196,
-   "fn": 199,
+   "fn": 200,
    "translated": true,
    "externals": [
     {
@@ -680,7 +683,7 @@
    "def": "clojure.core/not",
    "file": "examples/clojure_core.clj",
    "line": 527,
-   "fn": 202,
+   "fn": 203,
    "translated": true,
    "externals": []
   },
@@ -688,7 +691,7 @@
    "def": "clojure.core/prependss",
    "file": "examples/clojure_core.clj",
    "line": 6147,
-   "fn": 203,
+   "fn": 204,
    "translated": true,
    "externals": []
   },
@@ -696,7 +699,7 @@
    "def": "clojure.core/remove",
    "file": "examples/clojure_core.clj",
    "line": 2848,
-   "fn": 204,
+   "fn": 205,
    "translated": true,
    "externals": []
   },
@@ -704,7 +707,7 @@
    "def": "clojure.core/repeat",
    "file": "examples/clojure_core.clj",
    "line": 3027,
-   "fn": 205,
+   "fn": 206,
    "translated": true,
    "externals": [
     {
@@ -717,7 +720,7 @@
    "def": "clojure.core/throw-if",
    "file": "examples/clojure_core.clj",
    "line": 6122,
-   "fn": 206,
+   "fn": 207,
    "translated": true,
    "externals": [
     {
@@ -734,7 +737,7 @@
    "def": "clojure.core/alias",
    "file": "examples/clojure_core.clj",
    "line": 4317,
-   "fn": 208,
+   "fn": 209,
    "translated": true,
    "externals": [
     {
@@ -747,7 +750,7 @@
    "def": "clojure.core/create-ns",
    "file": "examples/clojure_core.clj",
    "line": 4185,
-   "fn": 209,
+   "fn": 210,
    "translated": true,
    "externals": [
     {
@@ -760,7 +763,7 @@
    "def": "clojure.core/drop",
    "file": "examples/clojure_core.clj",
    "line": 2931,
-   "fn": 210,
+   "fn": 211,
    "translated": true,
    "externals": [
     {
@@ -773,7 +776,7 @@
    "def": "clojure.core/drop-while",
    "file": "examples/clojure_core.clj",
    "line": 2980,
-   "fn": 215,
+   "fn": 216,
    "translated": true,
    "externals": []
   },
@@ -781,7 +784,7 @@
    "def": "clojure.core/filter",
    "file": "examples/clojure_core.clj",
    "line": 2815,
-   "fn": 220,
+   "fn": 221,
    "translated": true,
    "externals": []
   },
@@ -789,7 +792,7 @@
    "def": "clojure.core/format",
    "file": "examples/clojure_core.clj",
    "line": 6006,
-   "fn": 224,
+   "fn": 225,
    "translated": true,
    "externals": [
     {
@@ -802,7 +805,7 @@
    "def": "clojure.core/hash-map",
    "file": "examples/clojure_core.clj",
    "line": 382,
-   "fn": 225,
+   "fn": 226,
    "translated": true,
    "externals": [
     {
@@ -815,7 +818,7 @@
    "def": "clojure.core/into-array",
    "file": "examples/clojure_core.clj",
    "line": 3495,
-   "fn": 226,
+   "fn": 227,
    "translated": true,
    "externals": [
     {
@@ -832,7 +835,7 @@
    "def": "clojure.core/load-all",
    "file": "examples/clojure_core.clj",
    "line": 6184,
-   "fn": 227,
+   "fn": 228,
    "translated": true,
    "externals": []
   },
@@ -840,7 +843,7 @@
    "def": "clojure.core/load-one",
    "file": "examples/clojure_core.clj",
    "line": 6171,
-   "fn": 231,
+   "fn": 232,
    "translated": true,
    "externals": []
   },
@@ -848,7 +851,7 @@
    "def": "clojure.core/mapcat",
    "file": "examples/clojure_core.clj",
    "line": 2805,
-   "fn": 233,
+   "fn": 234,
    "translated": true,
    "externals": []
   },
@@ -856,7 +859,7 @@
    "def": "clojure.core/name",
    "file": "examples/clojure_core.clj",
    "line": 1605,
-   "fn": 234,
+   "fn": 235,
    "translated": true,
    "externals": []
   },
@@ -864,7 +867,7 @@
    "def": "clojure.core/not=",
    "file": "examples/clojure_core.clj",
    "line": 822,
-   "fn": 235,
+   "fn": 236,
    "translated": true,
    "externals": []
   },
@@ -872,7 +875,7 @@
    "def": "clojure.core/ns-name",
    "file": "examples/clojure_core.clj",
    "line": 4217,
-   "fn": 236,
+   "fn": 237,
    "translated": true,
    "externals": []
   },
@@ -880,7 +883,7 @@
    "def": "clojure.core/pop-thread-bindings",
    "file": "examples/clojure_core.clj",
    "line": 1949,
-   "fn": 237,
+   "fn": 238,
    "translated": true,
    "externals": [
     {
@@ -893,7 +896,7 @@
    "def": "clojure.core/print-str",
    "file": "examples/clojure_core.clj",
    "line": 5016,
-   "fn": 238,
+   "fn": 239,
    "translated": true,
    "externals": [
     {
@@ -906,7 +909,7 @@
    "def": "clojure.core/printf",
    "file": "examples/clojure_core.clj",
    "line": 6014,
-   "fn": 239,
+   "fn": 240,
    "translated": true,
    "externals": []
   },
@@ -914,7 +917,7 @@
    "def": "clojure.core/push-thread-bindings",
    "file": "examples/clojure_core.clj",
    "line": 1931,
-   "fn": 240,
+   "fn": 241,
    "translated": true,
    "externals": [
     {
@@ -927,7 +930,7 @@
    "def": "clojure.core/refer",
    "file": "examples/clojure_core.clj",
    "line": 4270,
-   "fn": 241,
+   "fn": 242,
    "translated": true,
    "externals": [
     {
@@ -952,7 +955,7 @@
    "def": "clojure.core/remove-ns",
    "file": "examples/clojure_core.clj",
    "line": 4193,
-   "fn": 242,
+   "fn": 243,
    "translated": true,
    "externals": [
     {
@@ -965,7 +968,7 @@
    "def": "clojure.core/vector?",
    "file": "examples/clojure_core.clj",
    "line": 176,
-   "fn": 243,
+   "fn": 244,
    "translated": true,
    "externals": []
   },
@@ -973,7 +976,7 @@
    "def": "clojure.core/volatile!",
    "file": "examples/clojure_core.clj",
    "line": 2547,
-   "fn": 244,
+   "fn": 245,
    "translated": true,
    "externals": []
   },
@@ -981,7 +984,7 @@
    "def": "clojure.core/vreset!",
    "file": "examples/clojure_core.clj",
    "line": 2554,
-   "fn": 245,
+   "fn": 246,
    "translated": true,
    "externals": []
   },
@@ -989,7 +992,7 @@
    "def": "clojure.core/cat",
    "file": "examples/clojure_core.clj",
    "line": 8090,
-   "fn": 246,
+   "fn": 247,
    "translated": true,
    "externals": []
   },
@@ -997,7 +1000,7 @@
    "def": "clojure.core/chunk",
    "file": "examples/clojure_core.clj",
    "line": 701,
-   "fn": 248,
+   "fn": 249,
    "translated": true,
    "externals": []
   },
@@ -1005,7 +1008,7 @@
    "def": "clojure.core/chunk-append",
    "file": "examples/clojure_core.clj",
    "line": 698,
-   "fn": 249,
+   "fn": 250,
    "translated": true,
    "externals": []
   },
@@ -1013,7 +1016,7 @@
    "def": "clojure.core/chunk-buffer",
    "file": "examples/clojure_core.clj",
    "line": 695,
-   "fn": 250,
+   "fn": 251,
    "translated": true,
    "externals": [
     {
@@ -1026,7 +1029,7 @@
    "def": "clojure.core/comp",
    "file": "examples/clojure_core.clj",
    "line": 2579,
-   "fn": 251,
+   "fn": 252,
    "translated": true,
    "externals": []
   },
@@ -1034,7 +1037,7 @@
    "def": "clojure.core/load",
    "file": "examples/clojure_core.clj",
    "line": 6387,
-   "fn": 253,
+   "fn": 254,
    "translated": true,
    "externals": [
     {
@@ -1051,7 +1054,7 @@
    "def": "clojure.core/map",
    "file": "examples/clojure_core.clj",
    "line": 2749,
-   "fn": 256,
+   "fn": 257,
    "translated": true,
    "externals": []
   },
@@ -1059,7 +1062,7 @@
    "def": "clojure.core/print",
    "file": "examples/clojure_core.clj",
    "line": 3777,
-   "fn": 265,
+   "fn": 266,
    "translated": true,
    "externals": []
   },
@@ -1067,7 +1070,7 @@
    "def": "clojure.core/reduce0",
    "file": "examples/clojure_core.clj",
    "line": 933,
-   "fn": 266,
+   "fn": 267,
    "translated": true,
    "externals": []
   },
@@ -1075,7 +1078,7 @@
    "def": "clojure.core/root-resource",
    "file": "examples/clojure_core.clj",
    "line": 6154,
-   "fn": 267,
+   "fn": 268,
    "translated": true,
    "externals": [
     {
@@ -1088,7 +1091,7 @@
    "def": "clojure.core/sorted-set",
    "file": "examples/clojure_core.clj",
    "line": 420,
-   "fn": 268,
+   "fn": 269,
    "translated": true,
    "externals": [
     {
@@ -1101,7 +1104,7 @@
    "def": "clojure.core/string?",
    "file": "examples/clojure_core.clj",
    "line": 162,
-   "fn": 269,
+   "fn": 270,
    "translated": true,
    "externals": []
   },
@@ -1109,7 +1112,7 @@
    "def": "clojure.core/check-cyclic-dependency",
    "file": "examples/clojure_core.clj",
    "line": 6266,
-   "fn": 270,
+   "fn": 271,
    "translated": true,
    "externals": [
     {
@@ -1126,7 +1129,7 @@
    "def": "clojure.core/flush",
    "file": "examples/clojure_core.clj",
    "line": 3758,
-   "fn": 272,
+   "fn": 273,
    "translated": true,
    "externals": [
     {
@@ -1139,7 +1142,7 @@
    "def": "clojure.core/list*",
    "file": "examples/clojure_core.clj",
    "line": 651,
-   "fn": 273,
+   "fn": 274,
    "translated": true,
    "externals": []
   },
@@ -1147,7 +1150,7 @@
    "def": "clojure.core/pr",
    "file": "examples/clojure_core.clj",
    "line": 3730,
-   "fn": 274,
+   "fn": 275,
    "translated": true,
    "externals": [
     {
@@ -1168,7 +1171,7 @@
    "def": "clojure.core/preserving-reduced",
    "file": "examples/clojure_core.clj",
    "line": 8083,
-   "fn": 275,
+   "fn": 276,
    "translated": true,
    "externals": []
   },
@@ -1176,7 +1179,7 @@
    "def": "clojure.core/root-directory",
    "file": "examples/clojure_core.clj",
    "line": 6163,
-   "fn": 277,
+   "fn": 278,
    "translated": true,
    "externals": []
   },
@@ -1184,7 +1187,7 @@
    "def": "clojure.core/pr-on",
    "file": "examples/clojure_core.clj",
    "line": 3721,
-   "fn": 278,
+   "fn": 279,
    "translated": true,
    "externals": [
     {
@@ -1205,7 +1208,7 @@
    "def": "clojure.core/reduced",
    "file": "examples/clojure_core.clj",
    "line": 2858,
-   "fn": 279,
+   "fn": 280,
    "translated": true,
    "externals": [
     {
@@ -1218,7 +1221,7 @@
    "def": "clojure.core/some",
    "file": "examples/clojure_core.clj",
    "line": 2714,
-   "fn": 280,
+   "fn": 281,
    "translated": true,
    "externals": []
   },
@@ -1226,7 +1229,7 @@
    "def": "clojure.core/spread",
    "file": "examples/clojure_core.clj",
    "line": 642,
-   "fn": 281,
+   "fn": 282,
    "translated": true,
    "externals": []
   },
@@ -1234,7 +1237,7 @@
    "def": "clojure.core/subs",
    "file": "examples/clojure_core.clj",
    "line": 5252,
-   "fn": 282,
+   "fn": 283,
    "translated": true,
    "externals": []
   }

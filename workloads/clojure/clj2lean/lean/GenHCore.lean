@@ -339,7 +339,7 @@ def fn_109_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x0)
       let a1 ← (do
         let a0 ← (pure x0)
-        call (Value.closure 320 []) [a0])
+        call (Value.closure 327 []) [a0])
       (fun a b => liftRun (Clj.identicalRun a b)) a0 a1
 
 def fn_109 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -386,7 +386,7 @@ def fn_110_m0 (call : Value → List Value → M Value) (env : List Value) (args
         Clj.nthM call a0 a1)
       do
         let a0 ← (pure x0)
-        Clj.derefV a0
+        Clj.derefM call a0
 
 def fn_110 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -466,7 +466,7 @@ def fn_145_m0 (call : Value → List Value → M Value) (env : List Value) (args
           let a0 ← (pure x3)
           let a1 ← (pure x4)
           let a2 ← (pure x2)
-          call (Value.closure 317 []) [a0, a1, a2]
+          call (Value.closure 324 []) [a0, a1, a2]
     ))
     do
       let f ← (pure x4)
@@ -865,7 +865,7 @@ def fn_118_m0 (call : Value → List Value → M Value) (env : List Value) (args
           let a0 ← (pure (Value.long 40000))
           fn_141 call [] [a0])
         fn_147 call [] [a0])
-      call (Value.closure 320 []) [a0])
+      call (Value.closure 327 []) [a0])
     let a1r ← Clj.realizeColl call a1
     Clj.mapvV call a0 a1r
 
@@ -1259,7 +1259,7 @@ def fn_164 (call : Value → List Value → M Value) (env : List Value) (args : 
   | _ => if args.length ≥ 3 then fn_164_m0 call env args
     else .error (.arity "clojure.core$comp$fn" args.length)
 
-def fn_235_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_242_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   (do
     let t ← (do
@@ -1294,7 +1294,7 @@ def fn_235_m0 (call : Value → List Value → M Value) (env : List Value) (args
                   let a0 ← (do
                     let a0 ← (pure x0)
                     Clj.nextM call a0)
-                  call (Value.closure 235 []) [a0])
+                  call (Value.closure 242 []) [a0])
                 Clj.consM a0 a1
             else
               pure Value.nil
@@ -1302,9 +1302,9 @@ def fn_235_m0 (call : Value → List Value → M Value) (env : List Value) (args
       )
   )
 
-def fn_235 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_242 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_235_m0 call env args
+  | 1 => fn_242_m0 call env args
   | _ => .error (.arity "clojure.core/spread" args.length)
 
 def fn_201_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
@@ -1323,7 +1323,7 @@ def fn_201_m0 (call : Value → List Value → M Value) (env : List Value) (args
           let a0 ← (pure x3)
           let a1 ← (do
             let a0 ← (pure x4)
-            fn_235 call [] [a0])
+            fn_242 call [] [a0])
           Clj.consM a0 a1)
         Clj.consM a0 a1)
       Clj.consM a0 a1)
@@ -1380,15 +1380,15 @@ def fn_201 (call : Value → List Value → M Value) (env : List Value) (args : 
   | _ => if args.length ≥ 4 then fn_201_m0 call env args
     else .error (.arity "clojure.core/list*" args.length)
 
-def fn_231_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_237_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   do
     let t ← (pure x0)
     Clj.jvirt call t "clojure.lang.IChunkedSeq" "chunkedNext()" []
 
-def fn_231 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_237 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_231_m0 call env args
+  | 1 => fn_237_m0 call env args
   | _ => .error (.arity "clojure.core/chunk-next" args.length)
 
 def fn_212_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
@@ -1422,7 +1422,7 @@ def fn_212_m0 (call : Value → List Value → M Value) (env : List Value) (args
                       Clj.jvirt call t "clojure.lang.IChunk" "reduce(clojure.lang.IFn,java.lang.Object)" [a0, a1])
                     let a2 ← (do
                       let a0 ← (pure x3)
-                      fn_231 call [] [a0])
+                      fn_237 call [] [a0])
                     fn_212_m0_loop nfuel a0 a1 a2
                 else
                   do
@@ -2116,7 +2116,7 @@ def fn_146_m0 (call : Value → List Value → M Value) (env : List Value) (args
     if truthy t then
       do
         let a0 ← (pure x0)
-        Clj.derefV a0
+        Clj.derefM call a0
     else
       pure x0
   )
@@ -2341,10 +2341,10 @@ def fn_158 (call : Value → List Value → M Value) (env : List Value) (args : 
   | 2 => fn_158_m0 call env args
   | _ => .error (.arity "tesser.utils/chunk-vec" args.length)
 
-def fn_232_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_238_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
-  let rec fn_232_m0_loop (fuel : Nat) (x0 : Value) (x1 : Value) : M Value :=
+  let rec fn_238_m0_loop (fuel : Nat) (x0 : Value) (x1 : Value) : M Value :=
     match fuel with
     | 0 => .error .fuel
     | nfuel + 1 =>
@@ -2372,15 +2372,15 @@ def fn_232_m0 (call : Value → List Value → M Value) (env : List Value) (args
               let a1 ← (do
                 let a0 ← (pure x1)
                 Clj.nextM call a0)
-              fn_232_m0_loop nfuel a0 a1
+              fn_238_m0_loop nfuel a0 a1
           else
             pure Value.nil
         )
-  fn_232_m0_loop 1000000 x0 x1
+  fn_238_m0_loop 1000000 x0 x1
 
-def fn_232_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_238_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
-  let rec fn_232_m1_loop (fuel : Nat) (x3 : Value) : M Value :=
+  let rec fn_238_m1_loop (fuel : Nat) (x3 : Value) : M Value :=
     match fuel with
     | 0 => .error .fuel
     | nfuel + 1 =>
@@ -2397,16 +2397,16 @@ def fn_232_m1 (call : Value → List Value → M Value) (env : List Value) (args
                   let a0 ← (do
                     let a0 ← (pure x5)
                     Clj.nextM call a0)
-                  fn_232_m1_loop nfuel a0
+                  fn_238_m1_loop nfuel a0
             else
               pure Value.nil
           )
-  fn_232_m1_loop 1000000 x3
+  fn_238_m1_loop 1000000 x3
 
-def fn_232 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_238 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_232_m0 call env args
-  | 1 => fn_232_m1 call env args
+  | 2 => fn_238_m0 call env args
+  | 1 => fn_238_m1 call env args
   | _ => .error (.arity "clojure.core/dorun" args.length)
 
 def fn_200_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
@@ -2416,7 +2416,7 @@ def fn_200_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let _ ← (do
       let a0 ← (pure x0)
       let a1 ← (pure x1)
-      fn_232 call [] [a0, a1])
+      fn_238 call [] [a0, a1])
     pure x1
 
 def fn_200_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
@@ -2424,7 +2424,7 @@ def fn_200_m1 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let _ ← (do
       let a0 ← (pure x2)
-      fn_232 call [] [a0])
+      fn_238 call [] [a0])
     pure x2
 
 def fn_200 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -2577,7 +2577,7 @@ def fn_214 (call : Value → List Value → M Value) (env : List Value) (args : 
   | 0 => fn_214_m0 call env args
   | _ => .error (.arity "clojure.core$take$fn" args.length)
 
-def fn_233_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_239_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   (do
     let t ← (do
@@ -2592,12 +2592,12 @@ def fn_233_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_142 call [] [a0]
   )
 
-def fn_233 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_239 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_233_m0 call env args
+  | 1 => fn_239_m0 call env args
   | _ => .error (.arity "clojure.core/ensure-reduced" args.length)
 
-def fn_234_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_241_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   (do
     let t ← (pure x0)
@@ -2607,9 +2607,9 @@ def fn_234_m0 (call : Value → List Value → M Value) (env : List Value) (args
       pure (Value.bool true)
   )
 
-def fn_234 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_241 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_234_m0 call env args
+  | 1 => fn_241_m0 call env args
   | _ => .error (.arity "clojure.core/not" args.length)
 
 def fn_216_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
@@ -2620,7 +2620,7 @@ def fn_216_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let x9 ← (do
       let a0 ← (pure c6)
-      Clj.derefV a0)
+      Clj.derefM call a0)
     let x10 ← (do
       let t ← (pure c6)
       let a0 ← (do
@@ -2650,11 +2650,11 @@ def fn_216_m0 (call : Value → List Value → M Value) (env : List Value) (args
         let a0 ← (pure x10)
         let a0r ← Clj.realize call a0
         liftRun (Clj.isPosV a0r))
-      fn_234 call [] [a0])
+      fn_241 call [] [a0])
       if truthy t then
         do
           let a0 ← (pure x11)
-          fn_233 call [] [a0]
+          fn_239 call [] [a0]
       else
         pure x11
     )
@@ -2682,15 +2682,15 @@ def fn_216 (call : Value → List Value → M Value) (env : List Value) (args : 
   | 0 => fn_216_m2 call env args
   | _ => .error (.arity "clojure.core$take$fn$fn" args.length)
 
-def fn_236_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_243_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   do
     let a0 ← (pure x0)
     Clj.newObj "clojure.lang.Volatile" [("val", a0)]
 
-def fn_236 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_243 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_236_m0 call env args
+  | 1 => fn_243_m0 call env args
   | _ => .error (.arity "clojure.core/volatile!" args.length)
 
 def fn_215_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
@@ -2699,7 +2699,7 @@ def fn_215_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let x6 ← (do
       let a0 ← (pure c4)
-      fn_236 call [] [a0])
+      fn_243 call [] [a0])
     pure (Value.closure 216 [x5, x6])
 
 def fn_215 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -3570,6 +3570,98 @@ def fn_204 (call : Value → List Value → M Value) (env : List Value) (args : 
   | _ => if args.length ≥ 4 then fn_204_m0 call env args
     else .error (.arity "clojure.core/partial" args.length)
 
+def fn_240_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x0 := args.getD 0 Value.nil
+  let x1 := args.getD 1 Value.nil
+  let x2 := Value.closure 240 env
+  do
+    let t ← (pure x0)
+    let a0 ← (pure x1)
+    Clj.jvirt call t "java.lang.Class" "isInstance(java.lang.Object)" [a0]
+
+def fn_240 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 2 => fn_240_m0 call env args
+  | _ => .error (.arity "clojure.core/instance?" args.length)
+
+def fn_217_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x1 := args.getD 0 Value.nil
+  let c0 := env.getD 0 Value.nil
+  do
+    let a0 ← (pure c0)
+    let a1 ← (pure x1)
+    fn_240 call [] [a0, a1]
+
+def fn_217 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 1 => fn_217_m0 call env args
+  | _ => .error (.arity "tesser.utils/doubles?" args.length)
+
+def fn_218_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x1 := args.getD 0 Value.nil
+  let c0 := env.getD 0 Value.nil
+  do
+    let a0 ← (pure c0)
+    let a1 ← (pure x1)
+    fn_240 call [] [a0, a1]
+
+def fn_218 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 1 => fn_218_m0 call env args
+  | _ => .error (.arity "tesser.utils/floats?" args.length)
+
+def fn_219_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x1 := args.getD 0 Value.nil
+  let c0 := env.getD 0 Value.nil
+  do
+    let a0 ← (pure c0)
+    let a1 ← (pure x1)
+    fn_240 call [] [a0, a1]
+
+def fn_219 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 1 => fn_219_m0 call env args
+  | _ => .error (.arity "tesser.utils/ints?" args.length)
+
+def fn_220_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x1 := args.getD 0 Value.nil
+  let c0 := env.getD 0 Value.nil
+  do
+    let a0 ← (pure c0)
+    let a1 ← (pure x1)
+    fn_240 call [] [a0, a1]
+
+def fn_220 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 1 => fn_220_m0 call env args
+  | _ => .error (.arity "tesser.utils/longs?" args.length)
+
+def fn_221_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x1 := args.getD 0 Value.nil
+  let c0 := env.getD 0 Value.nil
+  do
+    let a0 ← (pure c0)
+    let a1 ← (pure x1)
+    fn_240 call [] [a0, a1]
+
+def fn_221 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 1 => fn_221_m0 call env args
+  | _ => .error (.arity "tesser.utils/objects?" args.length)
+
+def fn_236_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x1 := args.getD 0 Value.nil
+  let c0 := env.getD 0 Value.nil
+  do
+    let a0 ← (pure c0)
+    let a1 ← (pure x1)
+    fn_240 call [] [a0, a1]
+
+def fn_236 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 1 => fn_236_m0 call env args
+  | _ => .error (.arity "tesser.utils/shorts?" args.length)
+
 def fn_194_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
@@ -3579,37 +3671,49 @@ def fn_194_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x1)
       fn_195 call [] [a0])
       if truthy t then
-        pure (Value.closure 217 [])
+        pure (Value.closure 222 [])
       else
         (do
-          let t ← (liftRun (Clj.externalV "unmodeled call: tesser.utils/shorts?"))
+          let t ← (do
+          let a0 ← (pure x1)
+          fn_236 call [] [a0])
           if truthy t then
-            pure (Value.closure 229 [])
+            pure (Value.closure 234 [])
           else
             (do
-              let t ← (liftRun (Clj.externalV "unmodeled call: tesser.utils/ints?"))
+              let t ← (do
+              let a0 ← (pure x1)
+              fn_219 call [] [a0])
               if truthy t then
-                pure (Value.closure 223 [])
+                pure (Value.closure 228 [])
               else
                 (do
-                  let t ← (liftRun (Clj.externalV "unmodeled call: tesser.utils/longs?"))
+                  let t ← (do
+                  let a0 ← (pure x1)
+                  fn_220 call [] [a0])
                   if truthy t then
-                    pure (Value.closure 225 [])
+                    pure (Value.closure 230 [])
                   else
                     (do
-                      let t ← (liftRun (Clj.externalV "unmodeled call: tesser.utils/floats?"))
+                      let t ← (do
+                      let a0 ← (pure x1)
+                      fn_218 call [] [a0])
                       if truthy t then
-                        pure (Value.closure 221 [])
+                        pure (Value.closure 226 [])
                       else
                         (do
-                          let t ← (liftRun (Clj.externalV "unmodeled call: tesser.utils/doubles?"))
+                          let t ← (do
+                          let a0 ← (pure x1)
+                          fn_217 call [] [a0])
                           if truthy t then
-                            pure (Value.closure 219 [])
+                            pure (Value.closure 224 [])
                           else
                             (do
-                              let t ← (liftRun (Clj.externalV "unmodeled call: tesser.utils/objects?"))
+                              let t ← (do
+                              let a0 ← (pure x1)
+                              fn_221 call [] [a0])
                               if truthy t then
-                                pure (Value.closure 227 [])
+                                pure (Value.closure 232 [])
                               else
                                 pure Value.nil
                             )
@@ -3639,459 +3743,120 @@ def fn_194 (call : Value → List Value → M Value) (env : List Value) (args : 
   | 2 => fn_194_m0 call env args
   | _ => .error (.arity "tesser.utils/chunk-array" args.length)
 
-def fn_218_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x3 := args.getD 0 Value.nil
-  let x4 := args.getD 1 Value.nil
-  let x5 := args.getD 2 Value.nil
-  let c0 := env.getD 0 Value.nil
-  let c1 := env.getD 1 Value.nil
-  let c2 := env.getD 2 Value.nil
-  do
-    let x6 ← (do
-      let a0 ← (pure c1)
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.longCastV a0r))
-    let x7 ← (do
-      let a0 ← (pure c2)
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.longCastV a0r))
-    let x8 ← (do
-      let a0 ← (do
-        let a0 ← (do
-          let a0 ← (pure c0)
-          Clj.countM call a0)
-        let a1 ← (do
-          let a0 ← (pure x7)
-          let a1 ← (pure x6)
-          let a0r ← Clj.realize call a0
-          let a1r ← Clj.realize call a1
-          liftRun (Clj.add a0r a1r))
-        let a0r ← Clj.realize call a0
-        let a1r ← Clj.realize call a1
-        liftRun (Clj.minV a0r a1r))
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.dec a0r))
-    do
-      let x9 ← (pure x7)
-      let x10 ← (pure x5)
-      let rec loop_218_3 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
-        match fuel with
-        | 0 => .error .fuel
-        | nfuel + 1 =>
-            do
-              let x11 ← (do
-                let f ← (pure x4)
-                let a0 ← (pure x10)
-                let a1 ← (do
-                  let a0 ← (pure c0)
-                  let a1 ← (do
-                    let a0 ← (pure x9)
-                    let a0r ← Clj.realize call a0
-                    liftRun (Clj.intCastV a0r))
-                  Clj.agetM a0 a1)
-                call f [a0, a1])
-              (do
-                let t ← (do
-                let x12 ← (do
-                  let a0 ← (pure x9)
-                  let a1 ← (pure x8)
-                  Clj.equivM call a0 a1)
-                (do
-                  let t ← (pure x12)
-                  if truthy t then
-                    pure x12
-                  else
-                    do
-                      let a0 ← (pure x11)
-                      let a0r ← Clj.realize call a0
-                      liftRun (Clj.isReducedV a0r)
-                ))
-                if truthy t then
-                  pure x11
-                else
-                  do
-                    let a0 ← (do
-                      let a0 ← (pure x9)
-                      let a0r ← Clj.realize call a0
-                      liftRun (Clj.inc a0r))
-                    let a1 ← (pure x11)
-                    loop_218_3 nfuel a0 a1
-              )
-      loop_218_3 1000000 x9 x10
-
-def fn_218_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x13 := args.getD 0 Value.nil
-  let x14 := args.getD 1 Value.nil
-  let c0 := env.getD 0 Value.nil
-  let c1 := env.getD 1 Value.nil
-  let c2 := env.getD 2 Value.nil
-  do
-    let a0 ← (pure x13)
-    let a1 ← (pure x14)
-    let a2 ← (do
-      let f ← (pure x14)
-      call f [])
-    call (Value.closure 317 []) [a0, a1, a2]
-
-def fn_218 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  match args.length with
-  | 3 => fn_218_m0 call env args
-  | 2 => fn_218_m1 call env args
-  | _ => .error (.arity "tesser.utils$reducible_slice_bytes$reify.coll_reduce" args.length)
-
-def fn_217_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x0 := args.getD 0 Value.nil
-  let x1 := args.getD 1 Value.nil
-  let x2 := args.getD 2 Value.nil
-  do
-    let m0 ← (pure (Value.closure 218 [x0, x1, x2]))
-    pure (Value.jobj "tesser.utils$reducible_slice_bytes$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
-
-def fn_217 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  match args.length with
-  | 3 => fn_217_m0 call env args
-  | _ => .error (.arity "tesser.utils/reducible-slice-bytes" args.length)
-
-def fn_220_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x3 := args.getD 0 Value.nil
-  let x4 := args.getD 1 Value.nil
-  let x5 := args.getD 2 Value.nil
-  let c0 := env.getD 0 Value.nil
-  let c1 := env.getD 1 Value.nil
-  let c2 := env.getD 2 Value.nil
-  do
-    let x6 ← (do
-      let a0 ← (pure c1)
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.longCastV a0r))
-    let x7 ← (do
-      let a0 ← (pure c2)
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.longCastV a0r))
-    let x8 ← (do
-      let a0 ← (do
-        let a0 ← (do
-          let a0 ← (pure c0)
-          Clj.countM call a0)
-        let a1 ← (do
-          let a0 ← (pure x7)
-          let a1 ← (pure x6)
-          let a0r ← Clj.realize call a0
-          let a1r ← Clj.realize call a1
-          liftRun (Clj.add a0r a1r))
-        let a0r ← Clj.realize call a0
-        let a1r ← Clj.realize call a1
-        liftRun (Clj.minV a0r a1r))
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.dec a0r))
-    do
-      let x9 ← (pure x7)
-      let x10 ← (pure x5)
-      let rec loop_220_4 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
-        match fuel with
-        | 0 => .error .fuel
-        | nfuel + 1 =>
-            do
-              let x11 ← (do
-                let f ← (pure x4)
-                let a0 ← (pure x10)
-                let a1 ← (do
-                  let a0 ← (pure c0)
-                  let a1 ← (do
-                    let a0 ← (pure x9)
-                    let a0r ← Clj.realize call a0
-                    liftRun (Clj.intCastV a0r))
-                  Clj.agetM a0 a1)
-                call f [a0, a1])
-              (do
-                let t ← (do
-                let x12 ← (do
-                  let a0 ← (pure x9)
-                  let a1 ← (pure x8)
-                  Clj.equivM call a0 a1)
-                (do
-                  let t ← (pure x12)
-                  if truthy t then
-                    pure x12
-                  else
-                    do
-                      let a0 ← (pure x11)
-                      let a0r ← Clj.realize call a0
-                      liftRun (Clj.isReducedV a0r)
-                ))
-                if truthy t then
-                  pure x11
-                else
-                  do
-                    let a0 ← (do
-                      let a0 ← (pure x9)
-                      let a0r ← Clj.realize call a0
-                      liftRun (Clj.inc a0r))
-                    let a1 ← (pure x11)
-                    loop_220_4 nfuel a0 a1
-              )
-      loop_220_4 1000000 x9 x10
-
-def fn_220_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x13 := args.getD 0 Value.nil
-  let x14 := args.getD 1 Value.nil
-  let c0 := env.getD 0 Value.nil
-  let c1 := env.getD 1 Value.nil
-  let c2 := env.getD 2 Value.nil
-  do
-    let a0 ← (pure x13)
-    let a1 ← (pure x14)
-    let a2 ← (do
-      let f ← (pure x14)
-      call f [])
-    call (Value.closure 317 []) [a0, a1, a2]
-
-def fn_220 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  match args.length with
-  | 3 => fn_220_m0 call env args
-  | 2 => fn_220_m1 call env args
-  | _ => .error (.arity "tesser.utils$reducible_slice_doubles$reify.coll_reduce" args.length)
-
-def fn_219_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x0 := args.getD 0 Value.nil
-  let x1 := args.getD 1 Value.nil
-  let x2 := args.getD 2 Value.nil
-  do
-    let m0 ← (pure (Value.closure 220 [x0, x1, x2]))
-    pure (Value.jobj "tesser.utils$reducible_slice_doubles$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
-
-def fn_219 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  match args.length with
-  | 3 => fn_219_m0 call env args
-  | _ => .error (.arity "tesser.utils/reducible-slice-doubles" args.length)
-
-def fn_222_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x3 := args.getD 0 Value.nil
-  let x4 := args.getD 1 Value.nil
-  let x5 := args.getD 2 Value.nil
-  let c0 := env.getD 0 Value.nil
-  let c1 := env.getD 1 Value.nil
-  let c2 := env.getD 2 Value.nil
-  do
-    let x6 ← (do
-      let a0 ← (pure c1)
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.longCastV a0r))
-    let x7 ← (do
-      let a0 ← (pure c2)
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.longCastV a0r))
-    let x8 ← (do
-      let a0 ← (do
-        let a0 ← (do
-          let a0 ← (pure c0)
-          Clj.countM call a0)
-        let a1 ← (do
-          let a0 ← (pure x7)
-          let a1 ← (pure x6)
-          let a0r ← Clj.realize call a0
-          let a1r ← Clj.realize call a1
-          liftRun (Clj.add a0r a1r))
-        let a0r ← Clj.realize call a0
-        let a1r ← Clj.realize call a1
-        liftRun (Clj.minV a0r a1r))
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.dec a0r))
-    do
-      let x9 ← (pure x7)
-      let x10 ← (pure x5)
-      let rec loop_222_5 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
-        match fuel with
-        | 0 => .error .fuel
-        | nfuel + 1 =>
-            do
-              let x11 ← (do
-                let f ← (pure x4)
-                let a0 ← (pure x10)
-                let a1 ← (do
-                  let a0 ← (pure c0)
-                  let a1 ← (do
-                    let a0 ← (pure x9)
-                    let a0r ← Clj.realize call a0
-                    liftRun (Clj.intCastV a0r))
-                  Clj.agetM a0 a1)
-                call f [a0, a1])
-              (do
-                let t ← (do
-                let x12 ← (do
-                  let a0 ← (pure x9)
-                  let a1 ← (pure x8)
-                  Clj.equivM call a0 a1)
-                (do
-                  let t ← (pure x12)
-                  if truthy t then
-                    pure x12
-                  else
-                    do
-                      let a0 ← (pure x11)
-                      let a0r ← Clj.realize call a0
-                      liftRun (Clj.isReducedV a0r)
-                ))
-                if truthy t then
-                  pure x11
-                else
-                  do
-                    let a0 ← (do
-                      let a0 ← (pure x9)
-                      let a0r ← Clj.realize call a0
-                      liftRun (Clj.inc a0r))
-                    let a1 ← (pure x11)
-                    loop_222_5 nfuel a0 a1
-              )
-      loop_222_5 1000000 x9 x10
-
-def fn_222_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x13 := args.getD 0 Value.nil
-  let x14 := args.getD 1 Value.nil
-  let c0 := env.getD 0 Value.nil
-  let c1 := env.getD 1 Value.nil
-  let c2 := env.getD 2 Value.nil
-  do
-    let a0 ← (pure x13)
-    let a1 ← (pure x14)
-    let a2 ← (do
-      let f ← (pure x14)
-      call f [])
-    call (Value.closure 317 []) [a0, a1, a2]
-
-def fn_222 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  match args.length with
-  | 3 => fn_222_m0 call env args
-  | 2 => fn_222_m1 call env args
-  | _ => .error (.arity "tesser.utils$reducible_slice_floats$reify.coll_reduce" args.length)
-
-def fn_221_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x0 := args.getD 0 Value.nil
-  let x1 := args.getD 1 Value.nil
-  let x2 := args.getD 2 Value.nil
-  do
-    let m0 ← (pure (Value.closure 222 [x0, x1, x2]))
-    pure (Value.jobj "tesser.utils$reducible_slice_floats$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
-
-def fn_221 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  match args.length with
-  | 3 => fn_221_m0 call env args
-  | _ => .error (.arity "tesser.utils/reducible-slice-floats" args.length)
-
-def fn_224_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x3 := args.getD 0 Value.nil
-  let x4 := args.getD 1 Value.nil
-  let x5 := args.getD 2 Value.nil
-  let c0 := env.getD 0 Value.nil
-  let c1 := env.getD 1 Value.nil
-  let c2 := env.getD 2 Value.nil
-  do
-    let x6 ← (do
-      let a0 ← (pure c1)
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.longCastV a0r))
-    let x7 ← (do
-      let a0 ← (pure c2)
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.longCastV a0r))
-    let x8 ← (do
-      let a0 ← (do
-        let a0 ← (do
-          let a0 ← (pure c0)
-          Clj.countM call a0)
-        let a1 ← (do
-          let a0 ← (pure x7)
-          let a1 ← (pure x6)
-          let a0r ← Clj.realize call a0
-          let a1r ← Clj.realize call a1
-          liftRun (Clj.add a0r a1r))
-        let a0r ← Clj.realize call a0
-        let a1r ← Clj.realize call a1
-        liftRun (Clj.minV a0r a1r))
-      let a0r ← Clj.realize call a0
-      liftRun (Clj.dec a0r))
-    do
-      let x9 ← (pure x7)
-      let x10 ← (pure x5)
-      let rec loop_224_6 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
-        match fuel with
-        | 0 => .error .fuel
-        | nfuel + 1 =>
-            do
-              let x11 ← (do
-                let f ← (pure x4)
-                let a0 ← (pure x10)
-                let a1 ← (do
-                  let a0 ← (pure c0)
-                  let a1 ← (do
-                    let a0 ← (pure x9)
-                    let a0r ← Clj.realize call a0
-                    liftRun (Clj.intCastV a0r))
-                  Clj.agetM a0 a1)
-                call f [a0, a1])
-              (do
-                let t ← (do
-                let x12 ← (do
-                  let a0 ← (pure x9)
-                  let a1 ← (pure x8)
-                  Clj.equivM call a0 a1)
-                (do
-                  let t ← (pure x12)
-                  if truthy t then
-                    pure x12
-                  else
-                    do
-                      let a0 ← (pure x11)
-                      let a0r ← Clj.realize call a0
-                      liftRun (Clj.isReducedV a0r)
-                ))
-                if truthy t then
-                  pure x11
-                else
-                  do
-                    let a0 ← (do
-                      let a0 ← (pure x9)
-                      let a0r ← Clj.realize call a0
-                      liftRun (Clj.inc a0r))
-                    let a1 ← (pure x11)
-                    loop_224_6 nfuel a0 a1
-              )
-      loop_224_6 1000000 x9 x10
-
-def fn_224_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x13 := args.getD 0 Value.nil
-  let x14 := args.getD 1 Value.nil
-  let c0 := env.getD 0 Value.nil
-  let c1 := env.getD 1 Value.nil
-  let c2 := env.getD 2 Value.nil
-  do
-    let a0 ← (pure x13)
-    let a1 ← (pure x14)
-    let a2 ← (do
-      let f ← (pure x14)
-      call f [])
-    call (Value.closure 317 []) [a0, a1, a2]
-
-def fn_224 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  match args.length with
-  | 3 => fn_224_m0 call env args
-  | 2 => fn_224_m1 call env args
-  | _ => .error (.arity "tesser.utils$reducible_slice_ints$reify.coll_reduce" args.length)
-
 def fn_223_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x0 := args.getD 0 Value.nil
-  let x1 := args.getD 1 Value.nil
-  let x2 := args.getD 2 Value.nil
+  let x3 := args.getD 0 Value.nil
+  let x4 := args.getD 1 Value.nil
+  let x5 := args.getD 2 Value.nil
+  let c0 := env.getD 0 Value.nil
+  let c1 := env.getD 1 Value.nil
+  let c2 := env.getD 2 Value.nil
   do
-    let m0 ← (pure (Value.closure 224 [x0, x1, x2]))
-    pure (Value.jobj "tesser.utils$reducible_slice_ints$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
+    let x6 ← (do
+      let a0 ← (pure c1)
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.longCastV a0r))
+    let x7 ← (do
+      let a0 ← (pure c2)
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.longCastV a0r))
+    let x8 ← (do
+      let a0 ← (do
+        let a0 ← (do
+          let a0 ← (pure c0)
+          Clj.countM call a0)
+        let a1 ← (do
+          let a0 ← (pure x7)
+          let a1 ← (pure x6)
+          let a0r ← Clj.realize call a0
+          let a1r ← Clj.realize call a1
+          liftRun (Clj.add a0r a1r))
+        let a0r ← Clj.realize call a0
+        let a1r ← Clj.realize call a1
+        liftRun (Clj.minV a0r a1r))
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.dec a0r))
+    do
+      let x9 ← (pure x7)
+      let x10 ← (pure x5)
+      let rec loop_223_3 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
+        match fuel with
+        | 0 => .error .fuel
+        | nfuel + 1 =>
+            do
+              let x11 ← (do
+                let f ← (pure x4)
+                let a0 ← (pure x10)
+                let a1 ← (do
+                  let a0 ← (pure c0)
+                  let a1 ← (do
+                    let a0 ← (pure x9)
+                    let a0r ← Clj.realize call a0
+                    liftRun (Clj.intCastV a0r))
+                  Clj.agetM a0 a1)
+                call f [a0, a1])
+              (do
+                let t ← (do
+                let x12 ← (do
+                  let a0 ← (pure x9)
+                  let a1 ← (pure x8)
+                  Clj.equivM call a0 a1)
+                (do
+                  let t ← (pure x12)
+                  if truthy t then
+                    pure x12
+                  else
+                    do
+                      let a0 ← (pure x11)
+                      let a0r ← Clj.realize call a0
+                      liftRun (Clj.isReducedV a0r)
+                ))
+                if truthy t then
+                  pure x11
+                else
+                  do
+                    let a0 ← (do
+                      let a0 ← (pure x9)
+                      let a0r ← Clj.realize call a0
+                      liftRun (Clj.inc a0r))
+                    let a1 ← (pure x11)
+                    loop_223_3 nfuel a0 a1
+              )
+      loop_223_3 1000000 x9 x10
+
+def fn_223_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x13 := args.getD 0 Value.nil
+  let x14 := args.getD 1 Value.nil
+  let c0 := env.getD 0 Value.nil
+  let c1 := env.getD 1 Value.nil
+  let c2 := env.getD 2 Value.nil
+  do
+    let a0 ← (pure x13)
+    let a1 ← (pure x14)
+    let a2 ← (do
+      let f ← (pure x14)
+      call f [])
+    call (Value.closure 324 []) [a0, a1, a2]
 
 def fn_223 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 3 => fn_223_m0 call env args
-  | _ => .error (.arity "tesser.utils/reducible-slice-ints" args.length)
+  | 2 => fn_223_m1 call env args
+  | _ => .error (.arity "tesser.utils$reducible_slice_bytes$reify.coll_reduce" args.length)
 
-def fn_226_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_222_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x0 := args.getD 0 Value.nil
+  let x1 := args.getD 1 Value.nil
+  let x2 := args.getD 2 Value.nil
+  do
+    let m0 ← (pure (Value.closure 223 [x0, x1, x2]))
+    pure (Value.jobj "tesser.utils$reducible_slice_bytes$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
+
+def fn_222 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 3 => fn_222_m0 call env args
+  | _ => .error (.arity "tesser.utils/reducible-slice-bytes" args.length)
+
+def fn_225_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
   let x4 := args.getD 1 Value.nil
   let x5 := args.getD 2 Value.nil
@@ -4126,7 +3891,7 @@ def fn_226_m0 (call : Value → List Value → M Value) (env : List Value) (args
     do
       let x9 ← (pure x7)
       let x10 ← (pure x5)
-      let rec loop_226_7 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
+      let rec loop_225_4 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
         match fuel with
         | 0 => .error .fuel
         | nfuel + 1 =>
@@ -4167,11 +3932,11 @@ def fn_226_m0 (call : Value → List Value → M Value) (env : List Value) (args
                       let a0r ← Clj.realize call a0
                       liftRun (Clj.inc a0r))
                     let a1 ← (pure x11)
-                    loop_226_7 nfuel a0 a1
+                    loop_225_4 nfuel a0 a1
               )
-      loop_226_7 1000000 x9 x10
+      loop_225_4 1000000 x9 x10
 
-def fn_226_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_225_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x13 := args.getD 0 Value.nil
   let x14 := args.getD 1 Value.nil
   let c0 := env.getD 0 Value.nil
@@ -4183,28 +3948,28 @@ def fn_226_m1 (call : Value → List Value → M Value) (env : List Value) (args
     let a2 ← (do
       let f ← (pure x14)
       call f [])
-    call (Value.closure 317 []) [a0, a1, a2]
-
-def fn_226 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  match args.length with
-  | 3 => fn_226_m0 call env args
-  | 2 => fn_226_m1 call env args
-  | _ => .error (.arity "tesser.utils$reducible_slice_longs$reify.coll_reduce" args.length)
-
-def fn_225_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x0 := args.getD 0 Value.nil
-  let x1 := args.getD 1 Value.nil
-  let x2 := args.getD 2 Value.nil
-  do
-    let m0 ← (pure (Value.closure 226 [x0, x1, x2]))
-    pure (Value.jobj "tesser.utils$reducible_slice_longs$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
+    call (Value.closure 324 []) [a0, a1, a2]
 
 def fn_225 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 3 => fn_225_m0 call env args
-  | _ => .error (.arity "tesser.utils/reducible-slice-longs" args.length)
+  | 2 => fn_225_m1 call env args
+  | _ => .error (.arity "tesser.utils$reducible_slice_doubles$reify.coll_reduce" args.length)
 
-def fn_228_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_224_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x0 := args.getD 0 Value.nil
+  let x1 := args.getD 1 Value.nil
+  let x2 := args.getD 2 Value.nil
+  do
+    let m0 ← (pure (Value.closure 225 [x0, x1, x2]))
+    pure (Value.jobj "tesser.utils$reducible_slice_doubles$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
+
+def fn_224 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 3 => fn_224_m0 call env args
+  | _ => .error (.arity "tesser.utils/reducible-slice-doubles" args.length)
+
+def fn_227_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
   let x4 := args.getD 1 Value.nil
   let x5 := args.getD 2 Value.nil
@@ -4239,7 +4004,7 @@ def fn_228_m0 (call : Value → List Value → M Value) (env : List Value) (args
     do
       let x9 ← (pure x7)
       let x10 ← (pure x5)
-      let rec loop_228_8 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
+      let rec loop_227_5 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
         match fuel with
         | 0 => .error .fuel
         | nfuel + 1 =>
@@ -4280,11 +4045,11 @@ def fn_228_m0 (call : Value → List Value → M Value) (env : List Value) (args
                       let a0r ← Clj.realize call a0
                       liftRun (Clj.inc a0r))
                     let a1 ← (pure x11)
-                    loop_228_8 nfuel a0 a1
+                    loop_227_5 nfuel a0 a1
               )
-      loop_228_8 1000000 x9 x10
+      loop_227_5 1000000 x9 x10
 
-def fn_228_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_227_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x13 := args.getD 0 Value.nil
   let x14 := args.getD 1 Value.nil
   let c0 := env.getD 0 Value.nil
@@ -4296,28 +4061,28 @@ def fn_228_m1 (call : Value → List Value → M Value) (env : List Value) (args
     let a2 ← (do
       let f ← (pure x14)
       call f [])
-    call (Value.closure 317 []) [a0, a1, a2]
-
-def fn_228 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  match args.length with
-  | 3 => fn_228_m0 call env args
-  | 2 => fn_228_m1 call env args
-  | _ => .error (.arity "tesser.utils$reducible_slice_objects$reify.coll_reduce" args.length)
-
-def fn_227_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x0 := args.getD 0 Value.nil
-  let x1 := args.getD 1 Value.nil
-  let x2 := args.getD 2 Value.nil
-  do
-    let m0 ← (pure (Value.closure 228 [x0, x1, x2]))
-    pure (Value.jobj "tesser.utils$reducible_slice_objects$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
+    call (Value.closure 324 []) [a0, a1, a2]
 
 def fn_227 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 3 => fn_227_m0 call env args
-  | _ => .error (.arity "tesser.utils/reducible-slice-objects" args.length)
+  | 2 => fn_227_m1 call env args
+  | _ => .error (.arity "tesser.utils$reducible_slice_floats$reify.coll_reduce" args.length)
 
-def fn_230_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_226_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x0 := args.getD 0 Value.nil
+  let x1 := args.getD 1 Value.nil
+  let x2 := args.getD 2 Value.nil
+  do
+    let m0 ← (pure (Value.closure 227 [x0, x1, x2]))
+    pure (Value.jobj "tesser.utils$reducible_slice_floats$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
+
+def fn_226 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 3 => fn_226_m0 call env args
+  | _ => .error (.arity "tesser.utils/reducible-slice-floats" args.length)
+
+def fn_229_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
   let x4 := args.getD 1 Value.nil
   let x5 := args.getD 2 Value.nil
@@ -4352,7 +4117,7 @@ def fn_230_m0 (call : Value → List Value → M Value) (env : List Value) (args
     do
       let x9 ← (pure x7)
       let x10 ← (pure x5)
-      let rec loop_230_9 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
+      let rec loop_229_6 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
         match fuel with
         | 0 => .error .fuel
         | nfuel + 1 =>
@@ -4393,11 +4158,11 @@ def fn_230_m0 (call : Value → List Value → M Value) (env : List Value) (args
                       let a0r ← Clj.realize call a0
                       liftRun (Clj.inc a0r))
                     let a1 ← (pure x11)
-                    loop_230_9 nfuel a0 a1
+                    loop_229_6 nfuel a0 a1
               )
-      loop_230_9 1000000 x9 x10
+      loop_229_6 1000000 x9 x10
 
-def fn_230_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_229_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x13 := args.getD 0 Value.nil
   let x14 := args.getD 1 Value.nil
   let c0 := env.getD 0 Value.nil
@@ -4409,28 +4174,367 @@ def fn_230_m1 (call : Value → List Value → M Value) (env : List Value) (args
     let a2 ← (do
       let f ← (pure x14)
       call f [])
-    call (Value.closure 317 []) [a0, a1, a2]
-
-def fn_230 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  match args.length with
-  | 3 => fn_230_m0 call env args
-  | 2 => fn_230_m1 call env args
-  | _ => .error (.arity "tesser.utils$reducible_slice_shorts$reify.coll_reduce" args.length)
-
-def fn_229_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x0 := args.getD 0 Value.nil
-  let x1 := args.getD 1 Value.nil
-  let x2 := args.getD 2 Value.nil
-  do
-    let m0 ← (pure (Value.closure 230 [x0, x1, x2]))
-    pure (Value.jobj "tesser.utils$reducible_slice_shorts$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
+    call (Value.closure 324 []) [a0, a1, a2]
 
 def fn_229 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 3 => fn_229_m0 call env args
+  | 2 => fn_229_m1 call env args
+  | _ => .error (.arity "tesser.utils$reducible_slice_ints$reify.coll_reduce" args.length)
+
+def fn_228_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x0 := args.getD 0 Value.nil
+  let x1 := args.getD 1 Value.nil
+  let x2 := args.getD 2 Value.nil
+  do
+    let m0 ← (pure (Value.closure 229 [x0, x1, x2]))
+    pure (Value.jobj "tesser.utils$reducible_slice_ints$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
+
+def fn_228 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 3 => fn_228_m0 call env args
+  | _ => .error (.arity "tesser.utils/reducible-slice-ints" args.length)
+
+def fn_231_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x3 := args.getD 0 Value.nil
+  let x4 := args.getD 1 Value.nil
+  let x5 := args.getD 2 Value.nil
+  let c0 := env.getD 0 Value.nil
+  let c1 := env.getD 1 Value.nil
+  let c2 := env.getD 2 Value.nil
+  do
+    let x6 ← (do
+      let a0 ← (pure c1)
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.longCastV a0r))
+    let x7 ← (do
+      let a0 ← (pure c2)
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.longCastV a0r))
+    let x8 ← (do
+      let a0 ← (do
+        let a0 ← (do
+          let a0 ← (pure c0)
+          Clj.countM call a0)
+        let a1 ← (do
+          let a0 ← (pure x7)
+          let a1 ← (pure x6)
+          let a0r ← Clj.realize call a0
+          let a1r ← Clj.realize call a1
+          liftRun (Clj.add a0r a1r))
+        let a0r ← Clj.realize call a0
+        let a1r ← Clj.realize call a1
+        liftRun (Clj.minV a0r a1r))
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.dec a0r))
+    do
+      let x9 ← (pure x7)
+      let x10 ← (pure x5)
+      let rec loop_231_7 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
+        match fuel with
+        | 0 => .error .fuel
+        | nfuel + 1 =>
+            do
+              let x11 ← (do
+                let f ← (pure x4)
+                let a0 ← (pure x10)
+                let a1 ← (do
+                  let a0 ← (pure c0)
+                  let a1 ← (do
+                    let a0 ← (pure x9)
+                    let a0r ← Clj.realize call a0
+                    liftRun (Clj.intCastV a0r))
+                  Clj.agetM a0 a1)
+                call f [a0, a1])
+              (do
+                let t ← (do
+                let x12 ← (do
+                  let a0 ← (pure x9)
+                  let a1 ← (pure x8)
+                  Clj.equivM call a0 a1)
+                (do
+                  let t ← (pure x12)
+                  if truthy t then
+                    pure x12
+                  else
+                    do
+                      let a0 ← (pure x11)
+                      let a0r ← Clj.realize call a0
+                      liftRun (Clj.isReducedV a0r)
+                ))
+                if truthy t then
+                  pure x11
+                else
+                  do
+                    let a0 ← (do
+                      let a0 ← (pure x9)
+                      let a0r ← Clj.realize call a0
+                      liftRun (Clj.inc a0r))
+                    let a1 ← (pure x11)
+                    loop_231_7 nfuel a0 a1
+              )
+      loop_231_7 1000000 x9 x10
+
+def fn_231_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x13 := args.getD 0 Value.nil
+  let x14 := args.getD 1 Value.nil
+  let c0 := env.getD 0 Value.nil
+  let c1 := env.getD 1 Value.nil
+  let c2 := env.getD 2 Value.nil
+  do
+    let a0 ← (pure x13)
+    let a1 ← (pure x14)
+    let a2 ← (do
+      let f ← (pure x14)
+      call f [])
+    call (Value.closure 324 []) [a0, a1, a2]
+
+def fn_231 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 3 => fn_231_m0 call env args
+  | 2 => fn_231_m1 call env args
+  | _ => .error (.arity "tesser.utils$reducible_slice_longs$reify.coll_reduce" args.length)
+
+def fn_230_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x0 := args.getD 0 Value.nil
+  let x1 := args.getD 1 Value.nil
+  let x2 := args.getD 2 Value.nil
+  do
+    let m0 ← (pure (Value.closure 231 [x0, x1, x2]))
+    pure (Value.jobj "tesser.utils$reducible_slice_longs$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
+
+def fn_230 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 3 => fn_230_m0 call env args
+  | _ => .error (.arity "tesser.utils/reducible-slice-longs" args.length)
+
+def fn_233_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x3 := args.getD 0 Value.nil
+  let x4 := args.getD 1 Value.nil
+  let x5 := args.getD 2 Value.nil
+  let c0 := env.getD 0 Value.nil
+  let c1 := env.getD 1 Value.nil
+  let c2 := env.getD 2 Value.nil
+  do
+    let x6 ← (do
+      let a0 ← (pure c1)
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.longCastV a0r))
+    let x7 ← (do
+      let a0 ← (pure c2)
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.longCastV a0r))
+    let x8 ← (do
+      let a0 ← (do
+        let a0 ← (do
+          let a0 ← (pure c0)
+          Clj.countM call a0)
+        let a1 ← (do
+          let a0 ← (pure x7)
+          let a1 ← (pure x6)
+          let a0r ← Clj.realize call a0
+          let a1r ← Clj.realize call a1
+          liftRun (Clj.add a0r a1r))
+        let a0r ← Clj.realize call a0
+        let a1r ← Clj.realize call a1
+        liftRun (Clj.minV a0r a1r))
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.dec a0r))
+    do
+      let x9 ← (pure x7)
+      let x10 ← (pure x5)
+      let rec loop_233_8 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
+        match fuel with
+        | 0 => .error .fuel
+        | nfuel + 1 =>
+            do
+              let x11 ← (do
+                let f ← (pure x4)
+                let a0 ← (pure x10)
+                let a1 ← (do
+                  let a0 ← (pure c0)
+                  let a1 ← (do
+                    let a0 ← (pure x9)
+                    let a0r ← Clj.realize call a0
+                    liftRun (Clj.intCastV a0r))
+                  Clj.agetM a0 a1)
+                call f [a0, a1])
+              (do
+                let t ← (do
+                let x12 ← (do
+                  let a0 ← (pure x9)
+                  let a1 ← (pure x8)
+                  Clj.equivM call a0 a1)
+                (do
+                  let t ← (pure x12)
+                  if truthy t then
+                    pure x12
+                  else
+                    do
+                      let a0 ← (pure x11)
+                      let a0r ← Clj.realize call a0
+                      liftRun (Clj.isReducedV a0r)
+                ))
+                if truthy t then
+                  pure x11
+                else
+                  do
+                    let a0 ← (do
+                      let a0 ← (pure x9)
+                      let a0r ← Clj.realize call a0
+                      liftRun (Clj.inc a0r))
+                    let a1 ← (pure x11)
+                    loop_233_8 nfuel a0 a1
+              )
+      loop_233_8 1000000 x9 x10
+
+def fn_233_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x13 := args.getD 0 Value.nil
+  let x14 := args.getD 1 Value.nil
+  let c0 := env.getD 0 Value.nil
+  let c1 := env.getD 1 Value.nil
+  let c2 := env.getD 2 Value.nil
+  do
+    let a0 ← (pure x13)
+    let a1 ← (pure x14)
+    let a2 ← (do
+      let f ← (pure x14)
+      call f [])
+    call (Value.closure 324 []) [a0, a1, a2]
+
+def fn_233 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 3 => fn_233_m0 call env args
+  | 2 => fn_233_m1 call env args
+  | _ => .error (.arity "tesser.utils$reducible_slice_objects$reify.coll_reduce" args.length)
+
+def fn_232_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x0 := args.getD 0 Value.nil
+  let x1 := args.getD 1 Value.nil
+  let x2 := args.getD 2 Value.nil
+  do
+    let m0 ← (pure (Value.closure 233 [x0, x1, x2]))
+    pure (Value.jobj "tesser.utils$reducible_slice_objects$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
+
+def fn_232 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 3 => fn_232_m0 call env args
+  | _ => .error (.arity "tesser.utils/reducible-slice-objects" args.length)
+
+def fn_235_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x3 := args.getD 0 Value.nil
+  let x4 := args.getD 1 Value.nil
+  let x5 := args.getD 2 Value.nil
+  let c0 := env.getD 0 Value.nil
+  let c1 := env.getD 1 Value.nil
+  let c2 := env.getD 2 Value.nil
+  do
+    let x6 ← (do
+      let a0 ← (pure c1)
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.longCastV a0r))
+    let x7 ← (do
+      let a0 ← (pure c2)
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.longCastV a0r))
+    let x8 ← (do
+      let a0 ← (do
+        let a0 ← (do
+          let a0 ← (pure c0)
+          Clj.countM call a0)
+        let a1 ← (do
+          let a0 ← (pure x7)
+          let a1 ← (pure x6)
+          let a0r ← Clj.realize call a0
+          let a1r ← Clj.realize call a1
+          liftRun (Clj.add a0r a1r))
+        let a0r ← Clj.realize call a0
+        let a1r ← Clj.realize call a1
+        liftRun (Clj.minV a0r a1r))
+      let a0r ← Clj.realize call a0
+      liftRun (Clj.dec a0r))
+    do
+      let x9 ← (pure x7)
+      let x10 ← (pure x5)
+      let rec loop_235_9 (fuel : Nat) (x9 : Value) (x10 : Value) : M Value :=
+        match fuel with
+        | 0 => .error .fuel
+        | nfuel + 1 =>
+            do
+              let x11 ← (do
+                let f ← (pure x4)
+                let a0 ← (pure x10)
+                let a1 ← (do
+                  let a0 ← (pure c0)
+                  let a1 ← (do
+                    let a0 ← (pure x9)
+                    let a0r ← Clj.realize call a0
+                    liftRun (Clj.intCastV a0r))
+                  Clj.agetM a0 a1)
+                call f [a0, a1])
+              (do
+                let t ← (do
+                let x12 ← (do
+                  let a0 ← (pure x9)
+                  let a1 ← (pure x8)
+                  Clj.equivM call a0 a1)
+                (do
+                  let t ← (pure x12)
+                  if truthy t then
+                    pure x12
+                  else
+                    do
+                      let a0 ← (pure x11)
+                      let a0r ← Clj.realize call a0
+                      liftRun (Clj.isReducedV a0r)
+                ))
+                if truthy t then
+                  pure x11
+                else
+                  do
+                    let a0 ← (do
+                      let a0 ← (pure x9)
+                      let a0r ← Clj.realize call a0
+                      liftRun (Clj.inc a0r))
+                    let a1 ← (pure x11)
+                    loop_235_9 nfuel a0 a1
+              )
+      loop_235_9 1000000 x9 x10
+
+def fn_235_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x13 := args.getD 0 Value.nil
+  let x14 := args.getD 1 Value.nil
+  let c0 := env.getD 0 Value.nil
+  let c1 := env.getD 1 Value.nil
+  let c2 := env.getD 2 Value.nil
+  do
+    let a0 ← (pure x13)
+    let a1 ← (pure x14)
+    let a2 ← (do
+      let f ← (pure x14)
+      call f [])
+    call (Value.closure 324 []) [a0, a1, a2]
+
+def fn_235 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 3 => fn_235_m0 call env args
+  | 2 => fn_235_m1 call env args
+  | _ => .error (.arity "tesser.utils$reducible_slice_shorts$reify.coll_reduce" args.length)
+
+def fn_234_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x0 := args.getD 0 Value.nil
+  let x1 := args.getD 1 Value.nil
+  let x2 := args.getD 2 Value.nil
+  do
+    let m0 ← (pure (Value.closure 235 [x0, x1, x2]))
+    pure (Value.jobj "tesser.utils$reducible_slice_shorts$reify" [("__reify", Value.mapv [(Value.str "clojure.core.protocols.CollReduce/coll_reduce", m0)])])
+
+def fn_234 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 3 => fn_234_m0 call env args
   | _ => .error (.arity "tesser.utils/reducible-slice-shorts" args.length)
 
-def fn_237_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_244_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x6 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -4438,12 +4542,12 @@ def fn_237_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.fieldM t "chunks")
     pure x0
 
-def fn_237 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_244 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_237_m0 call env args
+  | 1 => fn_244_m0 call env args
   | _ => .error (.arity "jepsen.history.core.Chunked.chunks" args.length)
 
-def fn_238_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_245_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x245 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -4460,12 +4564,12 @@ def fn_238_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.fieldM t "chunks")
     pure x3
 
-def fn_238 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_245 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_238_m0 call env args
+  | 1 => fn_245_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.chunks" args.length)
 
-def fn_239_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_246_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x259 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -4479,12 +4583,12 @@ def fn_239_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.fieldM t "refs")
     pure x259
 
-def fn_239 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_246 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_239_m0 call env args
+  | 1 => fn_246_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.chunks" args.length)
 
-def fn_240_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_247_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x2 := args.getD 0 Value.nil
   let x3 := args.getD 1 Value.nil
   let x4 := args.getD 2 Value.nil
@@ -4504,12 +4608,12 @@ def fn_240_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a3 ← (pure x1)
       fn_145 call [] [a0, a1, a2, a3]
 
-def fn_240 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_247 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_240_m0 call env args
+  | 3 => fn_247_m0 call env args
   | _ => .error (.arity "clojure.core.Eduction.reduce" args.length)
 
-def fn_241_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_248_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x5 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -4525,12 +4629,12 @@ def fn_241_m0 (call : Value → List Value → M Value) (env : List Value) (args
         liftRun (Clj.externalV "unmodeled static call: clojure.lang.RT/iter"))
       liftRun (Clj.externalV "unmodeled static call: clojure.lang.TransformerIterator/create")
 
-def fn_241 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_248 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_241_m0 call env args
+  | 1 => fn_248_m0 call env args
   | _ => .error (.arity "clojure.core.Eduction.iterator" args.length)
 
-def fn_243_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_250_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x4 := args.getD 0 Value.nil
   let x5 := args.getD 1 Value.nil
   let c2 := env.getD 0 Value.nil
@@ -4540,12 +4644,12 @@ def fn_243_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a2 ← (pure x5)
     Clj.reduceM call a0 a1 a2
 
-def fn_243 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_250 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_243_m0 call env args
+  | 2 => fn_250_m0 call env args
   | _ => .error (.arity "jepsen.history.core.Chunked$fn" args.length)
 
-def fn_242_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_249_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x1 := args.getD 0 Value.nil
   let x2 := args.getD 1 Value.nil
   let x3 := args.getD 2 Value.nil
@@ -4554,17 +4658,17 @@ def fn_242_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let t ← (pure x1)
       Clj.fieldM t "chunks")
     do
-      let a0 ← (pure (Value.closure 243 [x2]))
+      let a0 ← (pure (Value.closure 250 [x2]))
       let a1 ← (pure x3)
       let a2 ← (pure x0)
       Clj.reduceM call a0 a1 a2
 
-def fn_242 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_249 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_242_m0 call env args
+  | 3 => fn_249_m0 call env args
   | _ => .error (.arity "jepsen.history.core.Chunked.reduce" args.length)
 
-def fn_244_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_251_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x6 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -4572,12 +4676,12 @@ def fn_244_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.fieldM t "chunks")
     pure x0
 
-def fn_244 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_251 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_244_m0 call env args
+  | 1 => fn_251_m0 call env args
   | _ => .error (.arity "jepsen.history.core.Chunked.chunks" args.length)
 
-def fn_245_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_252_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x298 := args.getD 0 Value.nil
   let x299 := args.getD 1 Value.nil
   let x300 := args.getD 2 Value.nil
@@ -4600,12 +4704,12 @@ def fn_245_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x300)
       Clj.jvirt call t "clojure.lang.IPersistentVector" "assocN(int,java.lang.Object)" [a0, a1]
 
-def fn_245 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_252 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_245_m0 call env args
+  | 3 => fn_252_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.assoc" args.length)
 
-def fn_246_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_253_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x113 := args.getD 0 Value.nil
   let x114 := args.getD 1 Value.nil
   do
@@ -4629,12 +4733,12 @@ def fn_246_m0 (call : Value → List Value → M Value) (env : List Value) (args
         Clj.jvirt call t "clojure.lang.Counted" "count()" [])
       liftRun (Clj.cmpChain Clj.lt [a0, a1, a2])
 
-def fn_246 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_253 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_246_m0 call env args
+  | 2 => fn_253_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.containsKey" args.length)
 
-def fn_247_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_254_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x57 := args.getD 0 Value.nil
   let x58 := args.getD 1 Value.nil
   do
@@ -4655,12 +4759,12 @@ def fn_247_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x58)
       Clj.jvirt call t "clojure.lang.Indexed" "nth(int)" [a0]
 
-def fn_247 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_254 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_247_m0 call env args
+  | 2 => fn_254_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.entryAt" args.length)
 
-def fn_248_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_255_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x158 := args.getD 0 Value.nil
   let x159 := args.getD 1 Value.nil
   do
@@ -5703,12 +5807,12 @@ def fn_248_m0 (call : Value → List Value → M Value) (env : List Value) (args
               )
           )
 
-def fn_248 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_255 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_248_m0 call env args
+  | 2 => fn_255_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.applyTo" args.length)
 
-def fn_249_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x6 := args.getD 0 Value.nil
   let x7 := args.getD 1 Value.nil
   let x8 := args.getD 2 Value.nil
@@ -5742,7 +5846,7 @@ def fn_249_m0 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x20 := args.getD 0 Value.nil
   let x21 := args.getD 1 Value.nil
   let x22 := args.getD 2 Value.nil
@@ -5765,7 +5869,7 @@ def fn_249_m1 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x22)
       Clj.jvirt call t "clojure.lang.Indexed" "nth(int,java.lang.Object)" [a0, a1]
 
-def fn_249_m2 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m2 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x26 := args.getD 0 Value.nil
   let x27 := args.getD 1 Value.nil
   let x28 := args.getD 2 Value.nil
@@ -5794,7 +5898,7 @@ def fn_249_m2 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m3 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m3 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x35 := args.getD 0 Value.nil
   let x36 := args.getD 1 Value.nil
   let x37 := args.getD 2 Value.nil
@@ -5835,7 +5939,7 @@ def fn_249_m3 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m4 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m4 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x59 := args.getD 0 Value.nil
   let x60 := args.getD 1 Value.nil
   do
@@ -5857,7 +5961,7 @@ def fn_249_m4 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure Value.nil)
       Clj.jvirt call t "clojure.lang.Indexed" "nth(int,java.lang.Object)" [a0, a1]
 
-def fn_249_m5 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m5 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x61 := args.getD 0 Value.nil
   let x62 := args.getD 1 Value.nil
   let x63 := args.getD 2 Value.nil
@@ -5894,7 +5998,7 @@ def fn_249_m5 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m6 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m6 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x78 := args.getD 0 Value.nil
   let x79 := args.getD 1 Value.nil
   let x80 := args.getD 2 Value.nil
@@ -5921,7 +6025,7 @@ def fn_249_m6 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m7 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m7 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x85 := args.getD 0 Value.nil
   let x86 := args.getD 1 Value.nil
   let x87 := args.getD 2 Value.nil
@@ -5949,7 +6053,7 @@ def fn_249_m7 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m8 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m8 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x96 := args.getD 0 Value.nil
   let x97 := args.getD 1 Value.nil
   let x98 := args.getD 2 Value.nil
@@ -5984,7 +6088,7 @@ def fn_249_m8 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m9 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m9 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x115 := args.getD 0 Value.nil
   let x116 := args.getD 1 Value.nil
   let x117 := args.getD 2 Value.nil
@@ -6024,7 +6128,7 @@ def fn_249_m9 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m10 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m10 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x137 := args.getD 0 Value.nil
   let x138 := args.getD 1 Value.nil
   let x139 := args.getD 2 Value.nil
@@ -6057,7 +6161,7 @@ def fn_249_m10 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m11 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m11 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x162 := args.getD 0 Value.nil
   let x163 := args.getD 1 Value.nil
   let x164 := args.getD 2 Value.nil
@@ -6096,7 +6200,7 @@ def fn_249_m11 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m12 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m12 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x184 := args.getD 0 Value.nil
   let x185 := args.getD 1 Value.nil
   let x186 := args.getD 2 Value.nil
@@ -6121,7 +6225,7 @@ def fn_249_m12 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m13 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m13 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x190 := args.getD 0 Value.nil
   let x191 := args.getD 1 Value.nil
   let x192 := args.getD 2 Value.nil
@@ -6152,7 +6256,7 @@ def fn_249_m13 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m14 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m14 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x202 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -6173,7 +6277,7 @@ def fn_249_m14 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m15 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m15 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x203 := args.getD 0 Value.nil
   let x204 := args.getD 1 Value.nil
   let x205 := args.getD 2 Value.nil
@@ -6203,7 +6307,7 @@ def fn_249_m15 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m16 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m16 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x213 := args.getD 0 Value.nil
   let x214 := args.getD 1 Value.nil
   let x215 := args.getD 2 Value.nil
@@ -6227,7 +6331,7 @@ def fn_249_m16 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m17 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m17 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x227 := args.getD 0 Value.nil
   let x228 := args.getD 1 Value.nil
   let x229 := args.getD 2 Value.nil
@@ -6265,7 +6369,7 @@ def fn_249_m17 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m18 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m18 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x246 := args.getD 0 Value.nil
   let x247 := args.getD 1 Value.nil
   let x248 := args.getD 2 Value.nil
@@ -6301,7 +6405,7 @@ def fn_249_m18 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m19 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m19 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x268 := args.getD 0 Value.nil
   let x269 := args.getD 1 Value.nil
   let x270 := args.getD 2 Value.nil
@@ -6327,7 +6431,7 @@ def fn_249_m19 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249_m20 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_256_m20 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x274 := args.getD 0 Value.nil
   let x275 := args.getD 1 Value.nil
   let x276 := args.getD 2 Value.nil
@@ -6359,32 +6463,32 @@ def fn_249_m20 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_249 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_256 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 14 => fn_249_m0 call env args
-  | 3 => fn_249_m1 call env args
-  | 9 => fn_249_m2 call env args
-  | 21 => fn_249_m3 call env args
-  | 2 => fn_249_m4 call env args
-  | 17 => fn_249_m5 call env args
-  | 7 => fn_249_m6 call env args
-  | 8 => fn_249_m7 call env args
-  | 15 => fn_249_m8 call env args
-  | 20 => fn_249_m9 call env args
-  | 13 => fn_249_m10 call env args
-  | 19 => fn_249_m11 call env args
-  | 5 => fn_249_m12 call env args
-  | 11 => fn_249_m13 call env args
-  | 1 => fn_249_m14 call env args
-  | 10 => fn_249_m15 call env args
-  | 4 => fn_249_m16 call env args
-  | 18 => fn_249_m17 call env args
-  | 16 => fn_249_m18 call env args
-  | 6 => fn_249_m19 call env args
-  | 12 => fn_249_m20 call env args
+  | 14 => fn_256_m0 call env args
+  | 3 => fn_256_m1 call env args
+  | 9 => fn_256_m2 call env args
+  | 21 => fn_256_m3 call env args
+  | 2 => fn_256_m4 call env args
+  | 17 => fn_256_m5 call env args
+  | 7 => fn_256_m6 call env args
+  | 8 => fn_256_m7 call env args
+  | 15 => fn_256_m8 call env args
+  | 20 => fn_256_m9 call env args
+  | 13 => fn_256_m10 call env args
+  | 19 => fn_256_m11 call env args
+  | 5 => fn_256_m12 call env args
+  | 11 => fn_256_m13 call env args
+  | 1 => fn_256_m14 call env args
+  | 10 => fn_256_m15 call env args
+  | 4 => fn_256_m16 call env args
+  | 18 => fn_256_m17 call env args
+  | 16 => fn_256_m18 call env args
+  | 6 => fn_256_m19 call env args
+  | 12 => fn_256_m20 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.invoke" args.length)
 
-def fn_250_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_257_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x266 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -6405,12 +6509,12 @@ def fn_250_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_147 call [] [a0])
       Clj.jvirt call t "clojure.lang.IHashEq" "hasheq()" []
 
-def fn_250 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_257 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_250_m0 call env args
+  | 1 => fn_257_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.hasheq" args.length)
 
-def fn_251_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_258_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x218 := args.getD 0 Value.nil
   let x219 := args.getD 1 Value.nil
   let x220 := args.getD 2 Value.nil
@@ -6433,7 +6537,7 @@ def fn_251_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x220)
       Clj.jvirt call t "clojure.lang.Indexed" "nth(int,java.lang.Object)" [a0, a1]
 
-def fn_251_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_258_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x301 := args.getD 0 Value.nil
   let x302 := args.getD 1 Value.nil
   do
@@ -6455,13 +6559,13 @@ def fn_251_m1 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure Value.nil)
       Clj.jvirt call t "clojure.lang.Indexed" "nth(int,java.lang.Object)" [a0, a1]
 
-def fn_251 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_258 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_251_m0 call env args
-  | 2 => fn_251_m1 call env args
+  | 3 => fn_258_m0 call env args
+  | 2 => fn_258_m1 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.valAt" args.length)
 
-def fn_252_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_259_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x150 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -6478,12 +6582,12 @@ def fn_252_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.fieldM t "chunks")
     pure x1
 
-def fn_252 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_259 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_252_m0 call env args
+  | 1 => fn_259_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.count" args.length)
 
-def fn_253_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_260_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x181 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -6500,12 +6604,12 @@ def fn_253_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.fieldM t "chunks")
     pure (Value.vec [])
 
-def fn_253 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_260 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_253_m0 call env args
+  | 1 => fn_260_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.empty" args.length)
 
-def fn_254_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_261_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x153 := args.getD 0 Value.nil
   let x154 := args.getD 1 Value.nil
   do
@@ -6539,12 +6643,12 @@ def fn_254_m0 (call : Value → List Value → M Value) (env : List Value) (args
           pure x155
       )
 
-def fn_254 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_261 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_254_m0 call env args
+  | 2 => fn_261_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.equiv" args.length)
 
-def fn_255_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_262_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x4 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -6580,12 +6684,12 @@ def fn_255_m0 (call : Value → List Value → M Value) (env : List Value) (args
           pure Value.nil
       )
 
-def fn_255 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_262 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_255_m0 call env args
+  | 1 => fn_262_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.peek" args.length)
 
-def fn_256_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_263_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x262 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -6606,12 +6710,12 @@ def fn_256_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_147 call [] [a0])
       fn_139 call [] [a0]
 
-def fn_256 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_263 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_256_m0 call env args
+  | 1 => fn_263_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.pop" args.length)
 
-def fn_257_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_264_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x23 := args.getD 0 Value.nil
   let x24 := args.getD 1 Value.nil
   let x25 := args.getD 2 Value.nil
@@ -6636,12 +6740,12 @@ def fn_257_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x25)
       Clj.jvirt call t "clojure.lang.IPersistentVector" "assocN(int,java.lang.Object)" [a0, a1]
 
-def fn_257 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_264 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_257_m0 call env args
+  | 3 => fn_264_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.assocN" args.length)
 
-def fn_258_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_265_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x94 := args.getD 0 Value.nil
   let x95 := args.getD 1 Value.nil
   do
@@ -6664,12 +6768,12 @@ def fn_258_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x95)
       Clj.jvirt call t "clojure.lang.IPersistentCollection" "cons(java.lang.Object)" [a0]
 
-def fn_258 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_265 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_258_m0 call env args
+  | 2 => fn_265_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.cons" args.length)
 
-def fn_259_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_266_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x189 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -6688,12 +6792,12 @@ def fn_259_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let t ← (pure x189)
       Clj.jvirt call t "clojure.lang.Counted" "count()" []
 
-def fn_259 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_266 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_259_m0 call env args
+  | 1 => fn_266_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.length" args.length)
 
-def fn_260_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_267_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x111 := args.getD 0 Value.nil
   let x112 := args.getD 1 Value.nil
   do
@@ -6717,16 +6821,16 @@ def fn_260_m0 (call : Value → List Value → M Value) (env : List Value) (args
         call f [])
       Clj.jvirt call t "clojure.lang.IReduceInit" "reduce(clojure.lang.IFn,java.lang.Object)" [a0, a1]
 
-def fn_260 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_267 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_260_m0 call env args
+  | 2 => fn_267_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.reduce" args.length)
 
-def fn_262_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_269_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x290 := args.getD 0 Value.nil
   let x291 := args.getD 1 Value.nil
   let c287 := env.getD 0 Value.nil
-  let x292 := Value.closure 262 env
+  let x292 := Value.closure 269 env
   do
     let x293 ← (do
       let f ← (pure c287)
@@ -6746,12 +6850,12 @@ def fn_262_m0 (call : Value → List Value → M Value) (env : List Value) (args
         pure x293
     )
 
-def fn_262 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_269 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_262_m0 call env args
+  | 2 => fn_269_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector$wrapper" args.length)
 
-def fn_261_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_268_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x286 := args.getD 0 Value.nil
   let x287 := args.getD 1 Value.nil
   let x288 := args.getD 2 Value.nil
@@ -6769,11 +6873,11 @@ def fn_261_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let t ← (pure x286)
       Clj.fieldM t "chunks")
     do
-      let x289 ← (pure (Value.closure 262 [x287]))
+      let x289 ← (pure (Value.closure 269 [x287]))
       do
         let x294 ← (pure x288)
         let x295 ← (pure (Value.long 0))
-        let rec loop_261_10 (fuel : Nat) (x294 : Value) (x295 : Value) : M Value :=
+        let rec loop_268_10 (fuel : Nat) (x294 : Value) (x295 : Value) : M Value :=
           match fuel with
           | 0 => .error .fuel
           | nfuel + 1 =>
@@ -6815,17 +6919,17 @@ def fn_261_m0 (call : Value → List Value → M Value) (env : List Value) (args
                             let a0 ← (pure x295)
                             let a0r ← Clj.realize call a0
                             liftRun (Clj.inc a0r))
-                          loop_261_10 nfuel a0 a1
+                          loop_268_10 nfuel a0 a1
                     )
               )
-        loop_261_10 1000000 x294 x295
+        loop_268_10 1000000 x294 x295
 
-def fn_261 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_268 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_261_m0 call env args
+  | 3 => fn_268_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.reduce" args.length)
 
-def fn_263_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_270_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x221 := args.getD 0 Value.nil
   let x222 := args.getD 1 Value.nil
   let x223 := args.getD 2 Value.nil
@@ -6871,7 +6975,7 @@ def fn_263_m0 (call : Value → List Value → M Value) (env : List Value) (args
         let a2 ← (pure x223)
         Clj.nthOrM call a0 a1 a2
 
-def fn_263_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_270_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x263 := args.getD 0 Value.nil
   let x264 := args.getD 1 Value.nil
   do
@@ -6922,13 +7026,13 @@ def fn_263_m1 (call : Value → List Value → M Value) (env : List Value) (args
           Clj.throwV x
     )
 
-def fn_263 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_270 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_263_m0 call env args
-  | 2 => fn_263_m1 call env args
+  | 3 => fn_270_m0 call env args
+  | 2 => fn_270_m1 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.nth" args.length)
 
-def fn_264_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_271_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x217 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -6949,12 +7053,12 @@ def fn_264_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_147 call [] [a0])
       fn_143 call [] [a0]
 
-def fn_264 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_271 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_264_m0 call env args
+  | 1 => fn_271_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.rseq" args.length)
 
-def fn_265_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_272_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x156 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -6984,12 +7088,12 @@ def fn_265_m0 (call : Value → List Value → M Value) (env : List Value) (args
           pure Value.nil
       )
 
-def fn_265 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_272 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_265_m0 call env args
+  | 1 => fn_272_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.seq" args.length)
 
-def fn_266_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_273_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x182 := args.getD 0 Value.nil
   let x183 := args.getD 1 Value.nil
   do
@@ -7013,12 +7117,12 @@ def fn_266_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x183)
       Clj.jvirt call t "java.lang.Iterable" "forEach(java.util.function.Consumer)" [a0]
 
-def fn_266 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_273 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_266_m0 call env args
+  | 2 => fn_273_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.forEach" args.length)
 
-def fn_267_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_274_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x201 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -7040,12 +7144,12 @@ def fn_267_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_138 call [] [a0, a1])
       (Clj.iterV call) t
 
-def fn_267 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_274 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_267_m0 call env args
+  | 1 => fn_274_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.iterator" args.length)
 
-def fn_268_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_275_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x151 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -7067,12 +7171,12 @@ def fn_268_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_138 call [] [a0, a1])
       Clj.jvirt call t "java.lang.Iterable" "spliterator()" []
 
-def fn_268 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_275 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_268_m0 call env args
+  | 1 => fn_275_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.spliterator" args.length)
 
-def fn_269_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_276_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x135 := args.getD 0 Value.nil
   let x136 := args.getD 1 Value.nil
   do
@@ -7093,12 +7197,12 @@ def fn_269_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x136)
       Clj.jvirt call t "clojure.lang.IPersistentCollection" "equiv(java.lang.Object)" [a0]
 
-def fn_269 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_276 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_269_m0 call env args
+  | 2 => fn_276_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.equals" args.length)
 
-def fn_270_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_277_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x267 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -7119,12 +7223,12 @@ def fn_270_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_147 call [] [a0])
       Clj.jvirt call t "java.lang.Object" "hashCode()" []
 
-def fn_270 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_277 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_270_m0 call env args
+  | 1 => fn_277_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.hashCode" args.length)
 
-def fn_271_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_278_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x152 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -7145,12 +7249,12 @@ def fn_271_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_147 call [] [a0])
       Clj.jvirt call t "java.lang.Object" "toString()" []
 
-def fn_271 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_278 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_271_m0 call env args
+  | 1 => fn_278_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.toString" args.length)
 
-def fn_272_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_279_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x93 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -7169,12 +7273,12 @@ def fn_272_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let t ← (pure x93)
       Clj.jvirt call t "clojure.lang.IFn" "invoke()" []
 
-def fn_272 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_279 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_272_m0 call env args
+  | 1 => fn_279_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.run" args.length)
 
-def fn_273_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_280_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x56 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -7193,12 +7297,12 @@ def fn_273_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let t ← (pure x56)
       Clj.jvirt call t "clojure.lang.IFn" "invoke()" []
 
-def fn_273 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_280 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_273_m0 call env args
+  | 1 => fn_280_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.call" args.length)
 
-def fn_274_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_281_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x245 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -7215,12 +7319,12 @@ def fn_274_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.fieldM t "chunks")
     pure x3
 
-def fn_274 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_281 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_274_m0 call env args
+  | 1 => fn_281_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftChunkedVector.chunks" args.length)
 
-def fn_275_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_282_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x300 := args.getD 0 Value.nil
   let x301 := args.getD 1 Value.nil
   let x302 := args.getD 2 Value.nil
@@ -7240,12 +7344,12 @@ def fn_275_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x302)
       Clj.jvirt call t "clojure.lang.IPersistentVector" "assocN(int,java.lang.Object)" [a0, a1]
 
-def fn_275 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_282 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_275_m0 call env args
+  | 3 => fn_282_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.assoc" args.length)
 
-def fn_276_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_283_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x112 := args.getD 0 Value.nil
   let x113 := args.getD 1 Value.nil
   do
@@ -7266,12 +7370,12 @@ def fn_276_m0 (call : Value → List Value → M Value) (env : List Value) (args
         Clj.jvirt call t "clojure.lang.Counted" "count()" [])
       liftRun (Clj.cmpChain Clj.lt [a0, a1, a2])
 
-def fn_276 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_283 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_276_m0 call env args
+  | 2 => fn_283_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.containsKey" args.length)
 
-def fn_277_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_284_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x56 := args.getD 0 Value.nil
   let x57 := args.getD 1 Value.nil
   do
@@ -7289,12 +7393,12 @@ def fn_277_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x57)
       Clj.jvirt call t "clojure.lang.Indexed" "nth(int)" [a0]
 
-def fn_277 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_284 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_277_m0 call env args
+  | 2 => fn_284_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.entryAt" args.length)
 
-def fn_278_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_285_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x168 := args.getD 0 Value.nil
   let x169 := args.getD 1 Value.nil
   do
@@ -8334,12 +8438,12 @@ def fn_278_m0 (call : Value → List Value → M Value) (env : List Value) (args
               )
           )
 
-def fn_278 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_285 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_278_m0 call env args
+  | 2 => fn_285_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.applyTo" args.length)
 
-def fn_279_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x5 := args.getD 0 Value.nil
   let x6 := args.getD 1 Value.nil
   let x7 := args.getD 2 Value.nil
@@ -8370,7 +8474,7 @@ def fn_279_m0 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x19 := args.getD 0 Value.nil
   let x20 := args.getD 1 Value.nil
   let x21 := args.getD 2 Value.nil
@@ -8390,7 +8494,7 @@ def fn_279_m1 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x21)
       Clj.jvirt call t "clojure.lang.Indexed" "nth(int,java.lang.Object)" [a0, a1]
 
-def fn_279_m2 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m2 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x25 := args.getD 0 Value.nil
   let x26 := args.getD 1 Value.nil
   let x27 := args.getD 2 Value.nil
@@ -8416,7 +8520,7 @@ def fn_279_m2 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m3 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m3 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x34 := args.getD 0 Value.nil
   let x35 := args.getD 1 Value.nil
   let x36 := args.getD 2 Value.nil
@@ -8454,7 +8558,7 @@ def fn_279_m3 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m4 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m4 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x58 := args.getD 0 Value.nil
   let x59 := args.getD 1 Value.nil
   do
@@ -8473,7 +8577,7 @@ def fn_279_m4 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure Value.nil)
       Clj.jvirt call t "clojure.lang.Indexed" "nth(int,java.lang.Object)" [a0, a1]
 
-def fn_279_m5 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m5 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x60 := args.getD 0 Value.nil
   let x61 := args.getD 1 Value.nil
   let x62 := args.getD 2 Value.nil
@@ -8507,7 +8611,7 @@ def fn_279_m5 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m6 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m6 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x77 := args.getD 0 Value.nil
   let x78 := args.getD 1 Value.nil
   let x79 := args.getD 2 Value.nil
@@ -8531,7 +8635,7 @@ def fn_279_m6 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m7 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m7 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x84 := args.getD 0 Value.nil
   let x85 := args.getD 1 Value.nil
   let x86 := args.getD 2 Value.nil
@@ -8556,7 +8660,7 @@ def fn_279_m7 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m8 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m8 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x95 := args.getD 0 Value.nil
   let x96 := args.getD 1 Value.nil
   let x97 := args.getD 2 Value.nil
@@ -8588,7 +8692,7 @@ def fn_279_m8 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m9 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m9 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x114 := args.getD 0 Value.nil
   let x115 := args.getD 1 Value.nil
   let x116 := args.getD 2 Value.nil
@@ -8625,7 +8729,7 @@ def fn_279_m9 (call : Value → List Value → M Value) (env : List Value) (args
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m10 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m10 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x136 := args.getD 0 Value.nil
   let x137 := args.getD 1 Value.nil
   let x138 := args.getD 2 Value.nil
@@ -8655,7 +8759,7 @@ def fn_279_m10 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m11 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m11 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x172 := args.getD 0 Value.nil
   let x173 := args.getD 1 Value.nil
   let x174 := args.getD 2 Value.nil
@@ -8691,7 +8795,7 @@ def fn_279_m11 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m12 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m12 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x192 := args.getD 0 Value.nil
   let x193 := args.getD 1 Value.nil
   let x194 := args.getD 2 Value.nil
@@ -8713,7 +8817,7 @@ def fn_279_m12 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m13 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m13 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x198 := args.getD 0 Value.nil
   let x199 := args.getD 1 Value.nil
   let x200 := args.getD 2 Value.nil
@@ -8741,7 +8845,7 @@ def fn_279_m13 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m14 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m14 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x209 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -8759,7 +8863,7 @@ def fn_279_m14 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m15 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m15 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x210 := args.getD 0 Value.nil
   let x211 := args.getD 1 Value.nil
   let x212 := args.getD 2 Value.nil
@@ -8786,7 +8890,7 @@ def fn_279_m15 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m16 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m16 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x220 := args.getD 0 Value.nil
   let x221 := args.getD 1 Value.nil
   let x222 := args.getD 2 Value.nil
@@ -8807,7 +8911,7 @@ def fn_279_m16 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m17 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m17 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x241 := args.getD 0 Value.nil
   let x242 := args.getD 1 Value.nil
   let x243 := args.getD 2 Value.nil
@@ -8842,7 +8946,7 @@ def fn_279_m17 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m18 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m18 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x260 := args.getD 0 Value.nil
   let x261 := args.getD 1 Value.nil
   let x262 := args.getD 2 Value.nil
@@ -8875,7 +8979,7 @@ def fn_279_m18 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m19 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m19 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x282 := args.getD 0 Value.nil
   let x283 := args.getD 1 Value.nil
   let x284 := args.getD 2 Value.nil
@@ -8898,7 +9002,7 @@ def fn_279_m19 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279_m20 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_286_m20 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x288 := args.getD 0 Value.nil
   let x289 := args.getD 1 Value.nil
   let x290 := args.getD 2 Value.nil
@@ -8927,32 +9031,32 @@ def fn_279_m20 (call : Value → List Value → M Value) (env : List Value) (arg
         pure (Clj.exceptionV "java.lang.RuntimeException" a0))
       Clj.throwV x
 
-def fn_279 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_286 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 14 => fn_279_m0 call env args
-  | 3 => fn_279_m1 call env args
-  | 9 => fn_279_m2 call env args
-  | 21 => fn_279_m3 call env args
-  | 2 => fn_279_m4 call env args
-  | 17 => fn_279_m5 call env args
-  | 7 => fn_279_m6 call env args
-  | 8 => fn_279_m7 call env args
-  | 15 => fn_279_m8 call env args
-  | 20 => fn_279_m9 call env args
-  | 13 => fn_279_m10 call env args
-  | 19 => fn_279_m11 call env args
-  | 5 => fn_279_m12 call env args
-  | 11 => fn_279_m13 call env args
-  | 1 => fn_279_m14 call env args
-  | 10 => fn_279_m15 call env args
-  | 4 => fn_279_m16 call env args
-  | 18 => fn_279_m17 call env args
-  | 16 => fn_279_m18 call env args
-  | 6 => fn_279_m19 call env args
-  | 12 => fn_279_m20 call env args
+  | 14 => fn_286_m0 call env args
+  | 3 => fn_286_m1 call env args
+  | 9 => fn_286_m2 call env args
+  | 21 => fn_286_m3 call env args
+  | 2 => fn_286_m4 call env args
+  | 17 => fn_286_m5 call env args
+  | 7 => fn_286_m6 call env args
+  | 8 => fn_286_m7 call env args
+  | 15 => fn_286_m8 call env args
+  | 20 => fn_286_m9 call env args
+  | 13 => fn_286_m10 call env args
+  | 19 => fn_286_m11 call env args
+  | 5 => fn_286_m12 call env args
+  | 11 => fn_286_m13 call env args
+  | 1 => fn_286_m14 call env args
+  | 10 => fn_286_m15 call env args
+  | 4 => fn_286_m16 call env args
+  | 18 => fn_286_m17 call env args
+  | 16 => fn_286_m18 call env args
+  | 6 => fn_286_m19 call env args
+  | 12 => fn_286_m20 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.invoke" args.length)
 
-def fn_280_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_287_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x280 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -8970,12 +9074,12 @@ def fn_280_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_147 call [] [a0])
       Clj.jvirt call t "clojure.lang.IHashEq" "hasheq()" []
 
-def fn_280 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_287 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_280_m0 call env args
+  | 1 => fn_287_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.hasheq" args.length)
 
-def fn_281_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_288_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x225 := args.getD 0 Value.nil
   let x226 := args.getD 1 Value.nil
   let x227 := args.getD 2 Value.nil
@@ -8995,7 +9099,7 @@ def fn_281_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x227)
       Clj.jvirt call t "clojure.lang.Indexed" "nth(int,java.lang.Object)" [a0, a1]
 
-def fn_281_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_288_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x303 := args.getD 0 Value.nil
   let x304 := args.getD 1 Value.nil
   do
@@ -9014,13 +9118,13 @@ def fn_281_m1 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure Value.nil)
       Clj.jvirt call t "clojure.lang.Indexed" "nth(int,java.lang.Object)" [a0, a1]
 
-def fn_281 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_288 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_281_m0 call env args
-  | 2 => fn_281_m1 call env args
+  | 3 => fn_288_m0 call env args
+  | 2 => fn_288_m1 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.valAt" args.length)
 
-def fn_282_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_289_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x149 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9036,12 +9140,12 @@ def fn_282_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x2)
       Clj.alengthM a0
 
-def fn_282 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_289 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_282_m0 call env args
+  | 1 => fn_289_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.count" args.length)
 
-def fn_283_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_290_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x191 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9055,12 +9159,12 @@ def fn_283_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.fieldM t "refs")
     pure (Value.vec [])
 
-def fn_283 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_290 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_283_m0 call env args
+  | 1 => fn_290_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.empty" args.length)
 
-def fn_284_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_291_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x161 := args.getD 0 Value.nil
   let x162 := args.getD 1 Value.nil
   do
@@ -9091,12 +9195,12 @@ def fn_284_m0 (call : Value → List Value → M Value) (env : List Value) (args
           pure x163
       )
 
-def fn_284 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_291 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_284_m0 call env args
+  | 2 => fn_291_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.equiv" args.length)
 
-def fn_285_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_292_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9129,12 +9233,12 @@ def fn_285_m0 (call : Value → List Value → M Value) (env : List Value) (args
           pure Value.nil
       )
 
-def fn_285 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_292 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_285_m0 call env args
+  | 1 => fn_292_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.peek" args.length)
 
-def fn_286_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_293_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x276 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9152,12 +9256,12 @@ def fn_286_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_147 call [] [a0])
       fn_139 call [] [a0]
 
-def fn_286 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_293 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_286_m0 call env args
+  | 1 => fn_293_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.pop" args.length)
 
-def fn_287_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_294_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x22 := args.getD 0 Value.nil
   let x23 := args.getD 1 Value.nil
   let x24 := args.getD 2 Value.nil
@@ -9179,12 +9283,12 @@ def fn_287_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x24)
       Clj.jvirt call t "clojure.lang.IPersistentVector" "assocN(int,java.lang.Object)" [a0, a1]
 
-def fn_287 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_294 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_287_m0 call env args
+  | 3 => fn_294_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.assocN" args.length)
 
-def fn_288_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_295_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x93 := args.getD 0 Value.nil
   let x94 := args.getD 1 Value.nil
   do
@@ -9204,12 +9308,12 @@ def fn_288_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x94)
       Clj.jvirt call t "clojure.lang.IPersistentCollection" "cons(java.lang.Object)" [a0]
 
-def fn_288 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_295 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_288_m0 call env args
+  | 2 => fn_295_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.cons" args.length)
 
-def fn_289_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_296_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x197 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9225,12 +9329,12 @@ def fn_289_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let t ← (pure x197)
       Clj.jvirt call t "clojure.lang.Counted" "count()" []
 
-def fn_289 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_296 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_289_m0 call env args
+  | 1 => fn_296_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.length" args.length)
 
-def fn_290_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_297_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x110 := args.getD 0 Value.nil
   let x111 := args.getD 1 Value.nil
   do
@@ -9251,12 +9355,12 @@ def fn_290_m0 (call : Value → List Value → M Value) (env : List Value) (args
         call f [])
       Clj.jvirt call t "clojure.lang.IReduceInit" "reduce(clojure.lang.IFn,java.lang.Object)" [a0, a1]
 
-def fn_290 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_297 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_290_m0 call env args
+  | 2 => fn_297_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.reduce" args.length)
 
-def fn_292_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_299_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c1 := env.getD 0 Value.nil
   let c2 := env.getD 1 Value.nil
   let c229 := env.getD 2 Value.nil
@@ -9320,12 +9424,12 @@ def fn_292_m0 (call : Value → List Value → M Value) (env : List Value) (args
             Clj.monitorExitV x
         ))
 
-def fn_292 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_299 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 0 => fn_292_m0 call env args
+  | 0 => fn_299_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector$fn" args.length)
 
-def fn_291_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_298_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x228 := args.getD 0 Value.nil
   let x229 := args.getD 1 Value.nil
   let x230 := args.getD 2 Value.nil
@@ -9367,7 +9471,7 @@ def fn_291_m0 (call : Value → List Value → M Value) (env : List Value) (args
               let x234 ← (do
                 let x235 ← (pure x231)
                 do
-                  fn_292 call [x1, x2, x229, x235] [])
+                  fn_299 call [x1, x2, x229, x235] [])
               (do
                 let t ← (pure x234)
                 if truthy t then
@@ -9377,7 +9481,7 @@ def fn_291_m0 (call : Value → List Value → M Value) (env : List Value) (args
               )
         )
 
-def fn_291_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_298_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x277 := args.getD 0 Value.nil
   let x278 := args.getD 1 Value.nil
   do
@@ -9425,13 +9529,13 @@ def fn_291_m1 (call : Value → List Value → M Value) (env : List Value) (args
           Clj.throwV x
     )
 
-def fn_291 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_298 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_291_m0 call env args
-  | 2 => fn_291_m1 call env args
+  | 3 => fn_298_m0 call env args
+  | 2 => fn_298_m1 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.nth" args.length)
 
-def fn_293_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_300_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x224 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9449,12 +9553,12 @@ def fn_293_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_147 call [] [a0])
       fn_143 call [] [a0]
 
-def fn_293 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_300 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_293_m0 call env args
+  | 1 => fn_300_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.rseq" args.length)
 
-def fn_296_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_303_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c164 := env.getD 0 Value.nil
   let c166 := env.getD 1 Value.nil
   let c167 := env.getD 2 Value.nil
@@ -9472,16 +9576,16 @@ def fn_296_m0 (call : Value → List Value → M Value) (env : List Value) (args
       call f [a0])
     Clj.consM a0 a1
 
-def fn_296 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_303 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 0 => fn_296_m0 call env args
+  | 0 => fn_303_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector$seq_from$fn" args.length)
 
-def fn_295_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_302_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x166 := args.getD 0 Value.nil
   let c2 := env.getD 0 Value.nil
   let c164 := env.getD 1 Value.nil
-  let x167 := Value.closure 295 env
+  let x167 := Value.closure 302 env
   (do
     let t ← (do
     let a0 ← (pure x166)
@@ -9493,18 +9597,18 @@ def fn_295_m0 (call : Value → List Value → M Value) (env : List Value) (args
     liftRun (Clj.lt a0r a1r))
     if truthy t then
       do
-        let a0 ← (pure (Value.closure 296 [c164, x166, x167]))
+        let a0 ← (pure (Value.closure 303 [c164, x166, x167]))
         Clj.lazySeq a0
     else
       pure Value.nil
   )
 
-def fn_295 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_302 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_295_m0 call env args
+  | 1 => fn_302_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector$seq_from" args.length)
 
-def fn_294_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_301_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x164 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9518,7 +9622,7 @@ def fn_294_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.fieldM t "refs")
     do
       let x20000002 ← (Clj.newObj "clj2lean.LetFn" [])
-      let x165 ← (pure (Value.closure 295 [x2, x164]))
+      let x165 ← (pure (Value.closure 302 [x2, x164]))
       let x20000003 ← (do
         let _ ← Clj.setF x20000002 "165" x165
         pure Value.nil)
@@ -9527,12 +9631,12 @@ def fn_294_m0 (call : Value → List Value → M Value) (env : List Value) (args
         let a0 ← (pure (Value.long 0))
         call f [a0]
 
-def fn_294 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_301 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_294_m0 call env args
+  | 1 => fn_301_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.seq" args.length)
 
-def fn_297_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_304_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x134 := args.getD 0 Value.nil
   let x135 := args.getD 1 Value.nil
   do
@@ -9550,12 +9654,12 @@ def fn_297_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a1 ← (pure x135)
       (fun a b => liftRun (Clj.identicalRun a b)) a0 a1
 
-def fn_297 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_304 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_297_m0 call env args
+  | 2 => fn_304_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.equals" args.length)
 
-def fn_298_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_305_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x281 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9573,12 +9677,12 @@ def fn_298_m0 (call : Value → List Value → M Value) (env : List Value) (args
         fn_147 call [] [a0])
       Clj.jvirt call t "java.lang.Object" "hashCode()" []
 
-def fn_298 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_305 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_298_m0 call env args
+  | 1 => fn_305_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.hashCode" args.length)
 
-def fn_299_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_306_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x150 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9614,7 +9718,7 @@ def fn_299_m0 (call : Value → List Value → M Value) (env : List Value) (args
           let x153 ← (pure Value.nil)
           let x154 ← (pure (Value.long 0))
           let x155 ← (pure (Value.long 0))
-          let rec loop_299_11 (fuel : Nat) (x152 : Value) (x153 : Value) (x154 : Value) (x155 : Value) : M Value :=
+          let rec loop_306_11 (fuel : Nat) (x152 : Value) (x153 : Value) (x154 : Value) (x155 : Value) : M Value :=
             match fuel with
             | 0 => .error .fuel
             | nfuel + 1 =>
@@ -9652,7 +9756,7 @@ def fn_299_m0 (call : Value → List Value → M Value) (env : List Value) (args
                             let a0 ← (pure x155)
                             let a0r ← Clj.realize call a0
                             liftRun (Clj.uncheckedIncV a0r))
-                          loop_299_11 nfuel a0 a1 a2 a3
+                          loop_306_11 nfuel a0 a1 a2 a3
                   else
                     do
                       let x157 ← (do
@@ -9687,7 +9791,7 @@ def fn_299_m0 (call : Value → List Value → M Value) (env : List Value) (args
                                       let a0 ← (pure (Value.long 0))
                                       let a0r ← Clj.realize call a0
                                       liftRun (Clj.intCastV a0r))
-                                    loop_299_11 nfuel a0 a1 a2 a3
+                                    loop_306_11 nfuel a0 a1 a2 a3
                               else
                                 do
                                   let x160 ← (do
@@ -9713,24 +9817,24 @@ def fn_299_m0 (call : Value → List Value → M Value) (env : List Value) (args
                                       let a1 ← (pure Value.nil)
                                       let a2 ← (pure (Value.long 0))
                                       let a3 ← (pure (Value.long 0))
-                                      loop_299_11 nfuel a0 a1 a2 a3
+                                      loop_306_11 nfuel a0 a1 a2 a3
                             )
                         else
                           pure Value.nil
                       )
                 )
-          loop_299_11 1000000 x152 x153 x154 x155)
+          loop_306_11 1000000 x152 x153 x154 x155)
         do
           let t ← (pure x151)
           let a0 ← (pure (Value.str "])"))
           Clj.jvirt call t "java.lang.StringBuilder" "append(java.lang.String)" [a0]
 
-def fn_299 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_306 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_299_m0 call env args
+  | 1 => fn_306_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.toString" args.length)
 
-def fn_300_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_307_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x92 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9746,12 +9850,12 @@ def fn_300_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let t ← (pure x92)
       Clj.jvirt call t "clojure.lang.IFn" "invoke()" []
 
-def fn_300 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_307 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_300_m0 call env args
+  | 1 => fn_307_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.run" args.length)
 
-def fn_301_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_308_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x55 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9767,12 +9871,12 @@ def fn_301_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let t ← (pure x55)
       Clj.jvirt call t "clojure.lang.IFn" "invoke()" []
 
-def fn_301 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_308 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_301_m0 call env args
+  | 1 => fn_308_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.call" args.length)
 
-def fn_302_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_309_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x259 := args.getD 0 Value.nil
   do
     let x0 ← (do
@@ -9786,108 +9890,126 @@ def fn_302_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.fieldM t "refs")
     pure x259
 
-def fn_302 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_309 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_302_m0 call env args
+  | 1 => fn_309_m0 call env args
   | _ => .error (.arity "jepsen.history.core.SoftVector.chunks" args.length)
 
-def fn_303_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_310_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x10 := args.getD 0 Value.nil
   do
-    let x0 ← (do
+    do
       let t ← (pure x10)
-      Clj.fieldM t "a")
-    let x1 ← (do
-      let t ← (pure x10)
-      Clj.fieldM t "b")
-    pure x0
+      Clj.fieldM t "a"
 
-def fn_303 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_310 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_303_m0 call env args
+  | 1 => fn_310_m0 call env args
   | _ => .error (.arity "tesser.utils.UnsafePair.a" args.length)
 
-def fn_304_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_311_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x9 := args.getD 0 Value.nil
   do
-    let x0 ← (do
+    do
       let t ← (pure x9)
-      Clj.fieldM t "a")
-    let x1 ← (do
-      let t ← (pure x9)
-      Clj.fieldM t "b")
-    pure x1
+      Clj.fieldM t "b"
 
-def fn_304 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_311 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_304_m0 call env args
+  | 1 => fn_311_m0 call env args
   | _ => .error (.arity "tesser.utils.UnsafePair.b" args.length)
 
-def fn_305_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_312_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x7 := args.getD 0 Value.nil
   let x8 := args.getD 1 Value.nil
-  liftRun (Clj.externalV "unsupported: line None: unsupported form AssignExpr (clojure.lang.Compiler$AssignExpr)")
+  do
+    do
+      let _ ← (do
+        let t ← (pure x7)
+        let v ← (pure x8)
+        let _ ← Clj.setF t "a" v
+        pure v)
+      pure x7
 
-def fn_305 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_312 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_305_m0 call env args
+  | 2 => fn_312_m0 call env args
   | _ => .error (.arity "tesser.utils.UnsafePair.set_a_BANG_" args.length)
 
-def fn_306_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_313_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x5 := args.getD 0 Value.nil
   let x6 := args.getD 1 Value.nil
-  liftRun (Clj.externalV "unsupported: line None: unsupported form AssignExpr (clojure.lang.Compiler$AssignExpr)")
+  do
+    do
+      let _ ← (do
+        let t ← (pure x5)
+        let v ← (pure x6)
+        let _ ← Clj.setF t "b" v
+        pure v)
+      pure x5
 
-def fn_306 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_313 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_306_m0 call env args
+  | 2 => fn_313_m0 call env args
   | _ => .error (.arity "tesser.utils.UnsafePair.set_b_BANG_" args.length)
 
-def fn_307_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_314_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x2 := args.getD 0 Value.nil
   let x3 := args.getD 1 Value.nil
   let x4 := args.getD 2 Value.nil
-  liftRun (Clj.externalV "unsupported: line None: unsupported form AssignExpr (clojure.lang.Compiler$AssignExpr)")
+  do
+    do
+      let _ ← (do
+        let t ← (pure x2)
+        let v ← (pure x3)
+        let _ ← Clj.setF t "a" v
+        pure v)
+      let _ ← (do
+        let t ← (pure x2)
+        let v ← (pure x4)
+        let _ ← Clj.setF t "b" v
+        pure v)
+      pure x2
 
-def fn_307 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_314 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_307_m0 call env args
+  | 3 => fn_314_m0 call env args
   | _ => .error (.arity "tesser.utils.UnsafePair.set_both_BANG_" args.length)
 
-def fn_308_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_315_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   do
     let t ← (pure x0)
     Clj.jvirt call t "java.util.Date" "getTime()" []
 
-def fn_308 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_315 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_308_m0 call env args
+  | 1 => fn_315_m0 call env args
   | _ => .error (.arity "clojure.core$fn" args.length)
 
-def fn_309_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_316_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   do
     let t ← (pure x0)
     Clj.jvirt call t "java.time.Instant" "toEpochMilli()" []
 
-def fn_309 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_316 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_309_m0 call env args
+  | 1 => fn_316_m0 call env args
   | _ => .error (.arity "clojure.core$fn" args.length)
 
-def fn_310_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_317_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   let x2 := args.getD 2 Value.nil
   pure x2
 
-def fn_310 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_317 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_310_m0 call env args
+  | 3 => fn_317_m0 call env args
   | _ => .error (.arity "clojure.core$fn" args.length)
 
-def fn_312_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_319_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x6 := args.getD 0 Value.nil
   let x7 := args.getD 1 Value.nil
   let c4 := env.getD 0 Value.nil
@@ -9902,27 +10024,27 @@ def fn_312_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.jvirt call t "java.util.Map$Entry" "getValue()" [])
     call f [a0, a1, a2]
 
-def fn_312 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_319 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_312_m0 call env args
+  | 2 => fn_319_m0 call env args
   | _ => .error (.arity "clojure.core$fn$fn" args.length)
 
-def fn_311_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_318_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
   let x4 := args.getD 1 Value.nil
   let x5 := args.getD 2 Value.nil
   do
-    let a0 ← (pure (Value.closure 312 [x4]))
+    let a0 ← (pure (Value.closure 319 [x4]))
     let a1 ← (pure x5)
     let a2 ← (pure x3)
     Clj.reduceM call a0 a1 a2
 
-def fn_311 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_318 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_311_m0 call env args
+  | 3 => fn_318_m0 call env args
   | _ => .error (.arity "clojure.core$fn" args.length)
 
-def fn_313_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_320_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x8 := args.getD 0 Value.nil
   let x9 := args.getD 1 Value.nil
   let x10 := args.getD 2 Value.nil
@@ -9932,21 +10054,21 @@ def fn_313_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a1 ← (pure x10)
     Clj.jvirt call t "clojure.lang.IKVReduce" "kvreduce(clojure.lang.IFn,java.lang.Object)" [a0, a1]
 
-def fn_313 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_320 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_313_m0 call env args
+  | 3 => fn_320_m0 call env args
   | _ => .error (.arity "clojure.core$fn" args.length)
 
-def fn_314_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_321_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   pure (Value.vec [])
 
-def fn_314 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_321 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_314_m0 call env args
+  | 1 => fn_321_m0 call env args
   | _ => .error (.arity "jepsen.history.core$fn" args.length)
 
-def fn_315_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_322_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x1 := args.getD 0 Value.nil
   do
     let t ← (pure (Value.closure 158 []))
@@ -9954,12 +10076,12 @@ def fn_315_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a1 ← (pure x1)
     Clj.jvirt call t "clojure.lang.IFn$LOO" "invokePrim(long,java.lang.Object)" [a0, a1]
 
-def fn_315 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_322 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_315_m0 call env args
+  | 1 => fn_322_m0 call env args
   | _ => .error (.arity "jepsen.history.core$fn" args.length)
 
-def fn_316_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_323_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x2 := args.getD 0 Value.nil
   do
     let t ← (pure (Value.closure 160 []))
@@ -9967,26 +10089,26 @@ def fn_316_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a1 ← (pure x2)
     Clj.jvirt call t "clojure.lang.IFn$LOO" "invokePrim(long,java.lang.Object)" [a0, a1]
 
-def fn_316 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_323 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_316_m0 call env args
+  | 1 => fn_323_m0 call env args
   | _ => .error (.arity "jepsen.history.core$fn" args.length)
 
 /-- `clojure.core.protocols/coll-reduce`: protocol `clojure.core.protocols/CollReduce`'s method, dispatched on its first argument. -/
-def fn_317 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_324 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   Clj.protoDispatchWith chainT call "clojure.core.protocols/CollReduce" "clojure.core.protocols.CollReduce" "coll_reduce" [] args
 
 /-- `clojure.core.protocols/kv-reduce`: protocol `clojure.core.protocols/IKVReduce`'s method, dispatched on its first argument. -/
-def fn_318 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  Clj.protoDispatchWith chainT call "clojure.core.protocols/IKVReduce" "clojure.core.protocols.IKVReduce" "kv_reduce" [("nil", Value.closure 310 []), ("java.lang.Object", Value.closure 311 []), ("clojure.lang.IKVReduce", Value.closure 313 [])] args
+def fn_325 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  Clj.protoDispatchWith chainT call "clojure.core.protocols/IKVReduce" "clojure.core.protocols.IKVReduce" "kv_reduce" [("nil", Value.closure 317 []), ("java.lang.Object", Value.closure 318 []), ("clojure.lang.IKVReduce", Value.closure 320 [])] args
 
 /-- `clojure.core/inst-ms*`: protocol `clojure.core/Inst`'s method, dispatched on its first argument. -/
-def fn_319 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  Clj.protoDispatchWith chainT call "clojure.core/Inst" "clojure.core.Inst" "inst_ms_STAR_" [("java.util.Date", Value.closure 308 []), ("java.time.Instant", Value.closure 309 [])] args
+def fn_326 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  Clj.protoDispatchWith chainT call "clojure.core/Inst" "clojure.core.Inst" "inst_ms_STAR_" [("java.util.Date", Value.closure 315 []), ("java.time.Instant", Value.closure 316 [])] args
 
 /-- `jepsen.history.core/chunks`: protocol `jepsen.history.core/Chunkable`'s method, dispatched on its first argument. -/
-def fn_320 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  Clj.protoDispatchWith chainT call "jepsen.history.core/Chunkable" "jepsen.history.core.Chunkable" "chunks" [("jepsen.history.core.Chunked", Value.closure 237 []), ("jepsen.history.core.SoftChunkedVector", Value.closure 238 []), ("jepsen.history.core.SoftVector", Value.closure 239 []), ("nil", Value.closure 314 []), ("clojure.lang.IPersistentVector", Value.closure 315 []), ("clojure.lang.Seqable", Value.closure 316 [])] args
+def fn_327 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  Clj.protoDispatchWith chainT call "jepsen.history.core/Chunkable" "jepsen.history.core.Chunkable" "chunks" [("jepsen.history.core.Chunked", Value.closure 244 []), ("jepsen.history.core.SoftChunkedVector", Value.closure 245 []), ("jepsen.history.core.SoftVector", Value.closure 246 []), ("nil", Value.closure 321 []), ("clojure.lang.IPersistentVector", Value.closure 322 []), ("clojure.lang.Seqable", Value.closure 323 [])] args
 
 def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : List Value) (args : List Value) : Option (M Value) :=
   match id with
@@ -10043,9 +10165,9 @@ def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : L
   | 132 => some (fn_132 call env args)
   | 135 => some (fn_135 call env args)
   | 164 => some (fn_164 call env args)
-  | 235 => some (fn_235 call env args)
+  | 242 => some (fn_242 call env args)
   | 201 => some (fn_201 call env args)
-  | 231 => some (fn_231 call env args)
+  | 237 => some (fn_237 call env args)
   | 212 => some (fn_212 call env args)
   | 163 => some (fn_163 call env args)
   | 177 => some (fn_177 call env args)
@@ -10077,15 +10199,15 @@ def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : L
   | 192 => some (fn_192 call env args)
   | 159 => some (fn_159 call env args)
   | 158 => some (fn_158 call env args)
-  | 232 => some (fn_232 call env args)
+  | 238 => some (fn_238 call env args)
   | 200 => some (fn_200 call env args)
   | 203 => some (fn_203 call env args)
   | 202 => some (fn_202 call env args)
   | 214 => some (fn_214 call env args)
-  | 233 => some (fn_233 call env args)
-  | 234 => some (fn_234 call env args)
+  | 239 => some (fn_239 call env args)
+  | 241 => some (fn_241 call env args)
   | 216 => some (fn_216 call env args)
-  | 236 => some (fn_236 call env args)
+  | 243 => some (fn_243 call env args)
   | 215 => some (fn_215 call env args)
   | 213 => some (fn_213 call env args)
   | 186 => some (fn_186 call env args)
@@ -10112,35 +10234,35 @@ def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : L
   | 207 => some (fn_207 call env args)
   | 208 => some (fn_208 call env args)
   | 204 => some (fn_204 call env args)
-  | 194 => some (fn_194 call env args)
-  | 218 => some (fn_218 call env args)
-  | 217 => some (fn_217 call env args)
-  | 220 => some (fn_220 call env args)
-  | 219 => some (fn_219 call env args)
-  | 222 => some (fn_222 call env args)
-  | 221 => some (fn_221 call env args)
-  | 224 => some (fn_224 call env args)
-  | 223 => some (fn_223 call env args)
-  | 226 => some (fn_226 call env args)
-  | 225 => some (fn_225 call env args)
-  | 228 => some (fn_228 call env args)
-  | 227 => some (fn_227 call env args)
-  | 230 => some (fn_230 call env args)
-  | 229 => some (fn_229 call env args)
-  | 237 => some (fn_237 call env args)
-  | 238 => some (fn_238 call env args)
-  | 239 => some (fn_239 call env args)
   | 240 => some (fn_240 call env args)
-  | 241 => some (fn_241 call env args)
-  | 243 => some (fn_243 call env args)
-  | 242 => some (fn_242 call env args)
+  | 217 => some (fn_217 call env args)
+  | 218 => some (fn_218 call env args)
+  | 219 => some (fn_219 call env args)
+  | 220 => some (fn_220 call env args)
+  | 221 => some (fn_221 call env args)
+  | 236 => some (fn_236 call env args)
+  | 194 => some (fn_194 call env args)
+  | 223 => some (fn_223 call env args)
+  | 222 => some (fn_222 call env args)
+  | 225 => some (fn_225 call env args)
+  | 224 => some (fn_224 call env args)
+  | 227 => some (fn_227 call env args)
+  | 226 => some (fn_226 call env args)
+  | 229 => some (fn_229 call env args)
+  | 228 => some (fn_228 call env args)
+  | 231 => some (fn_231 call env args)
+  | 230 => some (fn_230 call env args)
+  | 233 => some (fn_233 call env args)
+  | 232 => some (fn_232 call env args)
+  | 235 => some (fn_235 call env args)
+  | 234 => some (fn_234 call env args)
   | 244 => some (fn_244 call env args)
   | 245 => some (fn_245 call env args)
   | 246 => some (fn_246 call env args)
   | 247 => some (fn_247 call env args)
   | 248 => some (fn_248 call env args)
-  | 249 => some (fn_249 call env args)
   | 250 => some (fn_250 call env args)
+  | 249 => some (fn_249 call env args)
   | 251 => some (fn_251 call env args)
   | 252 => some (fn_252 call env args)
   | 253 => some (fn_253 call env args)
@@ -10151,15 +10273,15 @@ def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : L
   | 258 => some (fn_258 call env args)
   | 259 => some (fn_259 call env args)
   | 260 => some (fn_260 call env args)
-  | 262 => some (fn_262 call env args)
   | 261 => some (fn_261 call env args)
+  | 262 => some (fn_262 call env args)
   | 263 => some (fn_263 call env args)
   | 264 => some (fn_264 call env args)
   | 265 => some (fn_265 call env args)
   | 266 => some (fn_266 call env args)
   | 267 => some (fn_267 call env args)
-  | 268 => some (fn_268 call env args)
   | 269 => some (fn_269 call env args)
+  | 268 => some (fn_268 call env args)
   | 270 => some (fn_270 call env args)
   | 271 => some (fn_271 call env args)
   | 272 => some (fn_272 call env args)
@@ -10181,19 +10303,19 @@ def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : L
   | 288 => some (fn_288 call env args)
   | 289 => some (fn_289 call env args)
   | 290 => some (fn_290 call env args)
-  | 292 => some (fn_292 call env args)
   | 291 => some (fn_291 call env args)
+  | 292 => some (fn_292 call env args)
   | 293 => some (fn_293 call env args)
-  | 296 => some (fn_296 call env args)
-  | 295 => some (fn_295 call env args)
   | 294 => some (fn_294 call env args)
+  | 295 => some (fn_295 call env args)
+  | 296 => some (fn_296 call env args)
   | 297 => some (fn_297 call env args)
-  | 298 => some (fn_298 call env args)
   | 299 => some (fn_299 call env args)
+  | 298 => some (fn_298 call env args)
   | 300 => some (fn_300 call env args)
-  | 301 => some (fn_301 call env args)
-  | 302 => some (fn_302 call env args)
   | 303 => some (fn_303 call env args)
+  | 302 => some (fn_302 call env args)
+  | 301 => some (fn_301 call env args)
   | 304 => some (fn_304 call env args)
   | 305 => some (fn_305 call env args)
   | 306 => some (fn_306 call env args)
@@ -10201,128 +10323,135 @@ def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : L
   | 308 => some (fn_308 call env args)
   | 309 => some (fn_309 call env args)
   | 310 => some (fn_310 call env args)
-  | 312 => some (fn_312 call env args)
   | 311 => some (fn_311 call env args)
+  | 312 => some (fn_312 call env args)
   | 313 => some (fn_313 call env args)
   | 314 => some (fn_314 call env args)
   | 315 => some (fn_315 call env args)
   | 316 => some (fn_316 call env args)
   | 317 => some (fn_317 call env args)
-  | 318 => some (fn_318 call env args)
   | 319 => some (fn_319 call env args)
+  | 318 => some (fn_318 call env args)
   | 320 => some (fn_320 call env args)
+  | 321 => some (fn_321 call env args)
+  | 322 => some (fn_322 call env args)
+  | 323 => some (fn_323 call env args)
+  | 324 => some (fn_324 call env args)
+  | 325 => some (fn_325 call env args)
+  | 326 => some (fn_326 call env args)
+  | 327 => some (fn_327 call env args)
   | _ => none
 
 /-- A deftype's method by class, name and arity (after `this`). -/
 def cljMethod (cls name : String) (arity : Nat) : Option Nat :=
   match cls, name, arity with
-  | "clojure.core.Eduction", "iterator", 0 => some 241
-  | "clojure.core.Eduction", "reduce", 2 => some 240
-  | "jepsen.history.core.Chunked", "chunks", 0 => some 244
-  | "jepsen.history.core.Chunked", "reduce", 2 => some 242
-  | "jepsen.history.core.SoftChunkedVector", "applyTo", 1 => some 248
-  | "jepsen.history.core.SoftChunkedVector", "assoc", 2 => some 245
-  | "jepsen.history.core.SoftChunkedVector", "assocN", 2 => some 257
-  | "jepsen.history.core.SoftChunkedVector", "call", 0 => some 273
-  | "jepsen.history.core.SoftChunkedVector", "chunks", 0 => some 274
-  | "jepsen.history.core.SoftChunkedVector", "cons", 1 => some 258
-  | "jepsen.history.core.SoftChunkedVector", "containsKey", 1 => some 246
-  | "jepsen.history.core.SoftChunkedVector", "count", 0 => some 252
-  | "jepsen.history.core.SoftChunkedVector", "empty", 0 => some 253
-  | "jepsen.history.core.SoftChunkedVector", "entryAt", 1 => some 247
-  | "jepsen.history.core.SoftChunkedVector", "equals", 1 => some 269
-  | "jepsen.history.core.SoftChunkedVector", "equiv", 1 => some 254
-  | "jepsen.history.core.SoftChunkedVector", "forEach", 1 => some 266
-  | "jepsen.history.core.SoftChunkedVector", "hashCode", 0 => some 270
-  | "jepsen.history.core.SoftChunkedVector", "hasheq", 0 => some 250
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 0 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 1 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 2 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 3 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 4 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 5 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 6 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 7 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 8 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 9 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 10 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 11 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 12 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 13 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 14 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 15 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 16 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 17 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 18 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 19 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "invoke", 20 => some 249
-  | "jepsen.history.core.SoftChunkedVector", "iterator", 0 => some 267
-  | "jepsen.history.core.SoftChunkedVector", "length", 0 => some 259
-  | "jepsen.history.core.SoftChunkedVector", "nth", 1 => some 263
-  | "jepsen.history.core.SoftChunkedVector", "nth", 2 => some 263
-  | "jepsen.history.core.SoftChunkedVector", "peek", 0 => some 255
-  | "jepsen.history.core.SoftChunkedVector", "pop", 0 => some 256
-  | "jepsen.history.core.SoftChunkedVector", "reduce", 1 => some 260
-  | "jepsen.history.core.SoftChunkedVector", "reduce", 2 => some 261
-  | "jepsen.history.core.SoftChunkedVector", "rseq", 0 => some 264
-  | "jepsen.history.core.SoftChunkedVector", "run", 0 => some 272
-  | "jepsen.history.core.SoftChunkedVector", "seq", 0 => some 265
-  | "jepsen.history.core.SoftChunkedVector", "spliterator", 0 => some 268
-  | "jepsen.history.core.SoftChunkedVector", "toString", 0 => some 271
-  | "jepsen.history.core.SoftChunkedVector", "valAt", 1 => some 251
-  | "jepsen.history.core.SoftChunkedVector", "valAt", 2 => some 251
-  | "jepsen.history.core.SoftVector", "applyTo", 1 => some 278
-  | "jepsen.history.core.SoftVector", "assoc", 2 => some 275
-  | "jepsen.history.core.SoftVector", "assocN", 2 => some 287
-  | "jepsen.history.core.SoftVector", "call", 0 => some 301
-  | "jepsen.history.core.SoftVector", "chunks", 0 => some 302
-  | "jepsen.history.core.SoftVector", "cons", 1 => some 288
-  | "jepsen.history.core.SoftVector", "containsKey", 1 => some 276
-  | "jepsen.history.core.SoftVector", "count", 0 => some 282
-  | "jepsen.history.core.SoftVector", "empty", 0 => some 283
-  | "jepsen.history.core.SoftVector", "entryAt", 1 => some 277
-  | "jepsen.history.core.SoftVector", "equals", 1 => some 297
-  | "jepsen.history.core.SoftVector", "equiv", 1 => some 284
-  | "jepsen.history.core.SoftVector", "hashCode", 0 => some 298
-  | "jepsen.history.core.SoftVector", "hasheq", 0 => some 280
-  | "jepsen.history.core.SoftVector", "invoke", 0 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 1 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 2 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 3 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 4 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 5 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 6 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 7 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 8 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 9 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 10 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 11 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 12 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 13 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 14 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 15 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 16 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 17 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 18 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 19 => some 279
-  | "jepsen.history.core.SoftVector", "invoke", 20 => some 279
-  | "jepsen.history.core.SoftVector", "length", 0 => some 289
-  | "jepsen.history.core.SoftVector", "nth", 1 => some 291
-  | "jepsen.history.core.SoftVector", "nth", 2 => some 291
-  | "jepsen.history.core.SoftVector", "peek", 0 => some 285
-  | "jepsen.history.core.SoftVector", "pop", 0 => some 286
-  | "jepsen.history.core.SoftVector", "reduce", 1 => some 290
-  | "jepsen.history.core.SoftVector", "rseq", 0 => some 293
-  | "jepsen.history.core.SoftVector", "run", 0 => some 300
-  | "jepsen.history.core.SoftVector", "seq", 0 => some 294
-  | "jepsen.history.core.SoftVector", "toString", 0 => some 299
-  | "jepsen.history.core.SoftVector", "valAt", 1 => some 281
-  | "jepsen.history.core.SoftVector", "valAt", 2 => some 281
-  | "tesser.utils.UnsafePair", "a", 0 => some 303
-  | "tesser.utils.UnsafePair", "b", 0 => some 304
-  | "tesser.utils.UnsafePair", "set_a_BANG_", 1 => some 305
-  | "tesser.utils.UnsafePair", "set_b_BANG_", 1 => some 306
-  | "tesser.utils.UnsafePair", "set_both_BANG_", 2 => some 307
+  | "clojure.core.Eduction", "iterator", 0 => some 248
+  | "clojure.core.Eduction", "reduce", 2 => some 247
+  | "jepsen.history.core.Chunked", "chunks", 0 => some 251
+  | "jepsen.history.core.Chunked", "reduce", 2 => some 249
+  | "jepsen.history.core.SoftChunkedVector", "applyTo", 1 => some 255
+  | "jepsen.history.core.SoftChunkedVector", "assoc", 2 => some 252
+  | "jepsen.history.core.SoftChunkedVector", "assocN", 2 => some 264
+  | "jepsen.history.core.SoftChunkedVector", "call", 0 => some 280
+  | "jepsen.history.core.SoftChunkedVector", "chunks", 0 => some 281
+  | "jepsen.history.core.SoftChunkedVector", "cons", 1 => some 265
+  | "jepsen.history.core.SoftChunkedVector", "containsKey", 1 => some 253
+  | "jepsen.history.core.SoftChunkedVector", "count", 0 => some 259
+  | "jepsen.history.core.SoftChunkedVector", "empty", 0 => some 260
+  | "jepsen.history.core.SoftChunkedVector", "entryAt", 1 => some 254
+  | "jepsen.history.core.SoftChunkedVector", "equals", 1 => some 276
+  | "jepsen.history.core.SoftChunkedVector", "equiv", 1 => some 261
+  | "jepsen.history.core.SoftChunkedVector", "forEach", 1 => some 273
+  | "jepsen.history.core.SoftChunkedVector", "hashCode", 0 => some 277
+  | "jepsen.history.core.SoftChunkedVector", "hasheq", 0 => some 257
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 0 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 1 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 2 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 3 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 4 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 5 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 6 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 7 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 8 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 9 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 10 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 11 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 12 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 13 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 14 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 15 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 16 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 17 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 18 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 19 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "invoke", 20 => some 256
+  | "jepsen.history.core.SoftChunkedVector", "iterator", 0 => some 274
+  | "jepsen.history.core.SoftChunkedVector", "length", 0 => some 266
+  | "jepsen.history.core.SoftChunkedVector", "nth", 1 => some 270
+  | "jepsen.history.core.SoftChunkedVector", "nth", 2 => some 270
+  | "jepsen.history.core.SoftChunkedVector", "peek", 0 => some 262
+  | "jepsen.history.core.SoftChunkedVector", "pop", 0 => some 263
+  | "jepsen.history.core.SoftChunkedVector", "reduce", 1 => some 267
+  | "jepsen.history.core.SoftChunkedVector", "reduce", 2 => some 268
+  | "jepsen.history.core.SoftChunkedVector", "rseq", 0 => some 271
+  | "jepsen.history.core.SoftChunkedVector", "run", 0 => some 279
+  | "jepsen.history.core.SoftChunkedVector", "seq", 0 => some 272
+  | "jepsen.history.core.SoftChunkedVector", "spliterator", 0 => some 275
+  | "jepsen.history.core.SoftChunkedVector", "toString", 0 => some 278
+  | "jepsen.history.core.SoftChunkedVector", "valAt", 1 => some 258
+  | "jepsen.history.core.SoftChunkedVector", "valAt", 2 => some 258
+  | "jepsen.history.core.SoftVector", "applyTo", 1 => some 285
+  | "jepsen.history.core.SoftVector", "assoc", 2 => some 282
+  | "jepsen.history.core.SoftVector", "assocN", 2 => some 294
+  | "jepsen.history.core.SoftVector", "call", 0 => some 308
+  | "jepsen.history.core.SoftVector", "chunks", 0 => some 309
+  | "jepsen.history.core.SoftVector", "cons", 1 => some 295
+  | "jepsen.history.core.SoftVector", "containsKey", 1 => some 283
+  | "jepsen.history.core.SoftVector", "count", 0 => some 289
+  | "jepsen.history.core.SoftVector", "empty", 0 => some 290
+  | "jepsen.history.core.SoftVector", "entryAt", 1 => some 284
+  | "jepsen.history.core.SoftVector", "equals", 1 => some 304
+  | "jepsen.history.core.SoftVector", "equiv", 1 => some 291
+  | "jepsen.history.core.SoftVector", "hashCode", 0 => some 305
+  | "jepsen.history.core.SoftVector", "hasheq", 0 => some 287
+  | "jepsen.history.core.SoftVector", "invoke", 0 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 1 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 2 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 3 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 4 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 5 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 6 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 7 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 8 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 9 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 10 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 11 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 12 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 13 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 14 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 15 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 16 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 17 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 18 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 19 => some 286
+  | "jepsen.history.core.SoftVector", "invoke", 20 => some 286
+  | "jepsen.history.core.SoftVector", "length", 0 => some 296
+  | "jepsen.history.core.SoftVector", "nth", 1 => some 298
+  | "jepsen.history.core.SoftVector", "nth", 2 => some 298
+  | "jepsen.history.core.SoftVector", "peek", 0 => some 292
+  | "jepsen.history.core.SoftVector", "pop", 0 => some 293
+  | "jepsen.history.core.SoftVector", "reduce", 1 => some 297
+  | "jepsen.history.core.SoftVector", "rseq", 0 => some 300
+  | "jepsen.history.core.SoftVector", "run", 0 => some 307
+  | "jepsen.history.core.SoftVector", "seq", 0 => some 301
+  | "jepsen.history.core.SoftVector", "toString", 0 => some 306
+  | "jepsen.history.core.SoftVector", "valAt", 1 => some 288
+  | "jepsen.history.core.SoftVector", "valAt", 2 => some 288
+  | "tesser.utils.UnsafePair", "a", 0 => some 310
+  | "tesser.utils.UnsafePair", "b", 0 => some 311
+  | "tesser.utils.UnsafePair", "set_a_BANG_", 1 => some 312
+  | "tesser.utils.UnsafePair", "set_b_BANG_", 1 => some 313
+  | "tesser.utils.UnsafePair", "set_both_BANG_", 2 => some 314
   | _, _, _ => none
 
 /-- Id 96: a deftype's instance's method by name and arity, `nil` if it has none. -/
@@ -10410,7 +10539,7 @@ def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
         | some r => r
         | none => .error (.type "apply on a non-function")
 
-def defNames : List (String × Nat) := [("clojure.core.protocols/coll-reduce", 317), ("clojure.core.protocols/kv-reduce", 318), ("clojure.core/bytes?", 195), ("clojure.core/cat", 161), ("clojure.core/chunk", 196), ("clojure.core/chunk-append", 197), ("clojure.core/chunk-buffer", 198), ("clojure.core/chunk-cons", 199), ("clojure.core/chunk-first", 128), ("clojure.core/chunk-next", 231), ("clojure.core/chunk-rest", 129), ("clojure.core/chunked-seq?", 130), ("clojure.core/coll?", 131), ("clojure.core/comp", 163), ("clojure.core/completing", 132), ("clojure.core/concat", 165), ("clojure.core/counted?", 134), ("clojure.core/doall", 200), ("clojure.core/dorun", 232), ("clojure.core/ensure-reduced", 233), ("clojure.core/hash-map", 171), ("clojure.core/identity", 135), ("clojure.core/inc'", 172), ("clojure.core/inst-ms*", 319), ("clojure.core/int?", 173), ("clojure.core/into", 136), ("clojure.core/iterate", 174), ("clojure.core/list*", 201), ("clojure.core/map", 175), ("clojure.core/map?", 184), ("clojure.core/mapcat", 138), ("clojure.core/not", 234), ("clojure.core/nthrest", 202), ("clojure.core/partial", 204), ("clojure.core/partition-all", 185), ("clojure.core/pop", 139), ("clojure.core/pop-thread-bindings", 189), ("clojure.core/pr", 190), ("clojure.core/pr-on", 209), ("clojure.core/pr-str", 140), ("clojure.core/preserving-reduced", 210), ("clojure.core/push-thread-bindings", 191), ("clojure.core/range", 141), ("clojure.core/reduce0", 212), ("clojure.core/reduced", 142), ("clojure.core/rseq", 143), ("clojure.core/sequential?", 144), ("clojure.core/spread", 235), ("clojure.core/subvec", 192), ("clojure.core/take", 213), ("clojure.core/transduce", 145), ("clojure.core/unreduced", 146), ("clojure.core/vec", 147), ("clojure.core/vector?", 148), ("clojure.core/volatile!", 236), ("hcore/chunk-id", 126), ("hcore/chunked-reduce", 117), ("hcore/chunks-vec", 118), ("hcore/scv", 149), ("hcore/scv-count", 121), ("hcore/scv-eq", 125), ("hcore/scv-into", 124), ("hcore/scv-nth", 119), ("hcore/scv-reduce", 122), ("hcore/scv-seq", 123), ("hcore/sv", 151), ("hcore/sv-chunks", 109), ("hcore/sv-conj", 115), ("hcore/sv-count", 100), ("hcore/sv-eq", 107), ("hcore/sv-eq-left", 116), ("hcore/sv-get", 104), ("hcore/sv-into", 114), ("hcore/sv-invoke", 105), ("hcore/sv-loads-once", 110), ("hcore/sv-nth", 101), ("hcore/sv-nth-default", 102), ("hcore/sv-peek", 108), ("hcore/sv-reduce", 112), ("hcore/sv-reduce-init", 113), ("hcore/sv-seq", 103), ("hcore/sv-vector?", 106), ("jepsen.history.core/chunked", 153), ("jepsen.history.core/chunked-vector-chunk-id", 154), ("jepsen.history.core/chunks", 320), ("jepsen.history.core/default-chunk-size", 156), ("jepsen.history.core/soft-chunked-vector", 193), ("jepsen.history.core/soft-vector", 157), ("tesser.utils/chunk-array", 194), ("tesser.utils/chunk-vec", 158), ("tesser.utils/reducible-chunk", 160), ("tesser.utils/reducible-slice-bytes", 217), ("tesser.utils/reducible-slice-doubles", 219), ("tesser.utils/reducible-slice-floats", 221), ("tesser.utils/reducible-slice-ints", 223), ("tesser.utils/reducible-slice-longs", 225), ("tesser.utils/reducible-slice-objects", 227), ("tesser.utils/reducible-slice-shorts", 229)]
+def defNames : List (String × Nat) := [("clojure.core.protocols/coll-reduce", 324), ("clojure.core.protocols/kv-reduce", 325), ("clojure.core/bytes?", 195), ("clojure.core/cat", 161), ("clojure.core/chunk", 196), ("clojure.core/chunk-append", 197), ("clojure.core/chunk-buffer", 198), ("clojure.core/chunk-cons", 199), ("clojure.core/chunk-first", 128), ("clojure.core/chunk-next", 237), ("clojure.core/chunk-rest", 129), ("clojure.core/chunked-seq?", 130), ("clojure.core/coll?", 131), ("clojure.core/comp", 163), ("clojure.core/completing", 132), ("clojure.core/concat", 165), ("clojure.core/counted?", 134), ("clojure.core/doall", 200), ("clojure.core/dorun", 238), ("clojure.core/ensure-reduced", 239), ("clojure.core/hash-map", 171), ("clojure.core/identity", 135), ("clojure.core/inc'", 172), ("clojure.core/inst-ms*", 326), ("clojure.core/instance?", 240), ("clojure.core/int?", 173), ("clojure.core/into", 136), ("clojure.core/iterate", 174), ("clojure.core/list*", 201), ("clojure.core/map", 175), ("clojure.core/map?", 184), ("clojure.core/mapcat", 138), ("clojure.core/not", 241), ("clojure.core/nthrest", 202), ("clojure.core/partial", 204), ("clojure.core/partition-all", 185), ("clojure.core/pop", 139), ("clojure.core/pop-thread-bindings", 189), ("clojure.core/pr", 190), ("clojure.core/pr-on", 209), ("clojure.core/pr-str", 140), ("clojure.core/preserving-reduced", 210), ("clojure.core/push-thread-bindings", 191), ("clojure.core/range", 141), ("clojure.core/reduce0", 212), ("clojure.core/reduced", 142), ("clojure.core/rseq", 143), ("clojure.core/sequential?", 144), ("clojure.core/spread", 242), ("clojure.core/subvec", 192), ("clojure.core/take", 213), ("clojure.core/transduce", 145), ("clojure.core/unreduced", 146), ("clojure.core/vec", 147), ("clojure.core/vector?", 148), ("clojure.core/volatile!", 243), ("hcore/chunk-id", 126), ("hcore/chunked-reduce", 117), ("hcore/chunks-vec", 118), ("hcore/scv", 149), ("hcore/scv-count", 121), ("hcore/scv-eq", 125), ("hcore/scv-into", 124), ("hcore/scv-nth", 119), ("hcore/scv-reduce", 122), ("hcore/scv-seq", 123), ("hcore/sv", 151), ("hcore/sv-chunks", 109), ("hcore/sv-conj", 115), ("hcore/sv-count", 100), ("hcore/sv-eq", 107), ("hcore/sv-eq-left", 116), ("hcore/sv-get", 104), ("hcore/sv-into", 114), ("hcore/sv-invoke", 105), ("hcore/sv-loads-once", 110), ("hcore/sv-nth", 101), ("hcore/sv-nth-default", 102), ("hcore/sv-peek", 108), ("hcore/sv-reduce", 112), ("hcore/sv-reduce-init", 113), ("hcore/sv-seq", 103), ("hcore/sv-vector?", 106), ("jepsen.history.core/chunked", 153), ("jepsen.history.core/chunked-vector-chunk-id", 154), ("jepsen.history.core/chunks", 327), ("jepsen.history.core/default-chunk-size", 156), ("jepsen.history.core/soft-chunked-vector", 193), ("jepsen.history.core/soft-vector", 157), ("tesser.utils/chunk-array", 194), ("tesser.utils/chunk-vec", 158), ("tesser.utils/doubles?", 217), ("tesser.utils/floats?", 218), ("tesser.utils/ints?", 219), ("tesser.utils/longs?", 220), ("tesser.utils/objects?", 221), ("tesser.utils/reducible-chunk", 160), ("tesser.utils/reducible-slice-bytes", 222), ("tesser.utils/reducible-slice-doubles", 224), ("tesser.utils/reducible-slice-floats", 226), ("tesser.utils/reducible-slice-ints", 228), ("tesser.utils/reducible-slice-longs", 230), ("tesser.utils/reducible-slice-objects", 232), ("tesser.utils/reducible-slice-shorts", 234), ("tesser.utils/shorts?", 236)]
 
 def lookup (name : String) : Option Nat :=
   (defNames.find? (fun (n, _) => n == name)).map (fun (_, id) => id)

@@ -371,8 +371,6 @@ def fn_117_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x2 ← (do
       let t ← (pure x5)
       Clj.fieldM t "__extmap")
-    let x3 ← (pure (Value.long (-1)))
-    let x4 ← (pure (Value.long (-1)))
     pure (Value.long 1)
 
 def fn_117 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -395,8 +393,6 @@ def fn_118_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x3 ← (do
       let t ← (pure x6)
       Clj.fieldM t "__extmap")
-    let x4 ← (pure (Value.long (-1)))
-    let x5 ← (pure (Value.long (-1)))
     do
       let a0 ← (do
         let a0 ← (pure x0)
@@ -428,8 +424,6 @@ def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x3 ← (do
       let t ← (pure x8)
       Clj.fieldM t "__extmap")
-    let x4 ← (pure (Value.long (-1)))
-    let x5 ← (pure (Value.long (-1)))
     do
       let a0 ← (pure x0)
       let a1 ← (pure x1)
@@ -458,8 +452,6 @@ def fn_120_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x3 ← (do
       let t ← (pure x6)
       Clj.fieldM t "__extmap")
-    let x4 ← (pure (Value.long (-1)))
-    let x5 ← (pure (Value.long (-1)))
     do
       let a0 ← (do
         let a0 ← (pure x0)

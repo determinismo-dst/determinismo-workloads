@@ -1570,7 +1570,7 @@ def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args
                 do
                   let x20 ← (do
                     let a0 ← (pure x8)
-                    Clj.derefV a0)
+                    Clj.derefM call a0)
                   let x21 ← ((do
                     let t ← (do
                     let a0 ← (pure x20)
@@ -1579,7 +1579,7 @@ def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args
                     if truthy t then
                       do
                         let a0 ← (pure x20)
-                        Clj.derefV a0
+                        Clj.derefM call a0
                     else
                       pure x20
                   ))
@@ -2331,13 +2331,9 @@ def fn_168 (call : Value → List Value → M Value) (env : List Value) (args : 
 def fn_169_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x10 := args.getD 0 Value.nil
   do
-    let x0 ← (do
+    do
       let t ← (pure x10)
-      Clj.fieldM t "a")
-    let x1 ← (do
-      let t ← (pure x10)
-      Clj.fieldM t "b")
-    pure x0
+      Clj.fieldM t "a"
 
 def fn_169 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -2347,13 +2343,9 @@ def fn_169 (call : Value → List Value → M Value) (env : List Value) (args : 
 def fn_170_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x9 := args.getD 0 Value.nil
   do
-    let x0 ← (do
+    do
       let t ← (pure x9)
-      Clj.fieldM t "a")
-    let x1 ← (do
-      let t ← (pure x9)
-      Clj.fieldM t "b")
-    pure x1
+      Clj.fieldM t "b"
 
 def fn_170 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -2363,7 +2355,14 @@ def fn_170 (call : Value → List Value → M Value) (env : List Value) (args : 
 def fn_171_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x7 := args.getD 0 Value.nil
   let x8 := args.getD 1 Value.nil
-  liftRun (Clj.externalV "unsupported: line None: unsupported form AssignExpr (clojure.lang.Compiler$AssignExpr)")
+  do
+    do
+      let _ ← (do
+        let t ← (pure x7)
+        let v ← (pure x8)
+        let _ ← Clj.setF t "a" v
+        pure v)
+      pure x7
 
 def fn_171 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -2373,7 +2372,14 @@ def fn_171 (call : Value → List Value → M Value) (env : List Value) (args : 
 def fn_172_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x5 := args.getD 0 Value.nil
   let x6 := args.getD 1 Value.nil
-  liftRun (Clj.externalV "unsupported: line None: unsupported form AssignExpr (clojure.lang.Compiler$AssignExpr)")
+  do
+    do
+      let _ ← (do
+        let t ← (pure x5)
+        let v ← (pure x6)
+        let _ ← Clj.setF t "b" v
+        pure v)
+      pure x5
 
 def fn_172 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -2384,7 +2390,19 @@ def fn_173_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x2 := args.getD 0 Value.nil
   let x3 := args.getD 1 Value.nil
   let x4 := args.getD 2 Value.nil
-  liftRun (Clj.externalV "unsupported: line None: unsupported form AssignExpr (clojure.lang.Compiler$AssignExpr)")
+  do
+    do
+      let _ ← (do
+        let t ← (pure x2)
+        let v ← (pure x3)
+        let _ ← Clj.setF t "a" v
+        pure v)
+      let _ ← (do
+        let t ← (pure x2)
+        let v ← (pure x4)
+        let _ ← Clj.setF t "b" v
+        pure v)
+      pure x2
 
 def fn_173 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with

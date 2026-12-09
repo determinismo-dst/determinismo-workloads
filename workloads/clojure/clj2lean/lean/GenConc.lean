@@ -57,10 +57,10 @@ def fn_100_m0 (call : Value → List Value → M Value) (env : List Value) (args
         Clj.swapV call a0 a1 [] 1000)
       let _ ← (do
         let a0 ← (pure x1)
-        Clj.derefV a0)
+        Clj.derefM call a0)
       do
         let a0 ← (pure x0)
-        Clj.derefV a0
+        Clj.derefM call a0
 
 def fn_100 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -74,7 +74,7 @@ def fn_103_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a1 ← (do
       let a0 ← (do
         let a0 ← (pure c0)
-        Clj.derefV a0)
+        Clj.derefM call a0)
       let a0r ← Clj.realize call a0
       liftRun (Clj.inc a0r))
     Clj.resetV a0 a1
@@ -98,16 +98,16 @@ def fn_102_m0 (call : Value → List Value → M Value) (env : List Value) (args
         let a1 ← (do
           let a0 ← (do
             let a0 ← (pure x0)
-            Clj.derefV a0)
+            Clj.derefM call a0)
           let a0r ← Clj.realize call a0
           liftRun (Clj.inc a0r))
         Clj.resetV a0 a1)
       let _ ← (do
         let a0 ← (pure x1)
-        Clj.derefV a0)
+        Clj.derefM call a0)
       do
         let a0 ← (pure x0)
-        Clj.derefV a0
+        Clj.derefM call a0
 
 def fn_102 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -135,7 +135,7 @@ def fn_104_m0 (call : Value → List Value → M Value) (env : List Value) (args
       Clj.futureCallV a0)
     do
       let a0 ← (pure x0)
-      Clj.derefV a0
+      Clj.derefM call a0
 
 def fn_104 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -180,10 +180,10 @@ def fn_109_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let a0 ← (do
       let a0 ← (pure c0)
-      Clj.derefV a0)
+      Clj.derefM call a0)
     let a1 ← (do
       let a0 ← (pure c1)
-      Clj.derefV a0)
+      Clj.derefM call a0)
     let a0r ← Clj.realize call a0
     let a1r ← Clj.realize call a1
     liftRun (Clj.add a0r a1r)
@@ -210,7 +210,7 @@ def fn_106_m0 (call : Value → List Value → M Value) (env : List Value) (args
     do
       let _ ← (do
         let a0 ← (pure x2)
-        Clj.derefV a0)
+        Clj.derefM call a0)
       pure x3
 
 def fn_106 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -254,7 +254,7 @@ def fn_113_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let x4 ← (do
       let a0 ← (pure c0)
-      Clj.derefV a0)
+      Clj.derefM call a0)
     let x5 ← (do
       let a0 ← (pure c1)
       let a1 ← (pure (Value.closure 3 []))
@@ -289,7 +289,7 @@ def fn_110_m0 (call : Value → List Value → M Value) (env : List Value) (args
     do
       let _ ← (do
         let a0 ← (pure x2)
-        Clj.derefV a0)
+        Clj.derefM call a0)
       pure x3
 
 def fn_110 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -421,7 +421,7 @@ def fn_117_m0 (call : Value → List Value → M Value) (env : List Value) (args
           Clj.nthOrM call a0 a1 a2)
         let x6 ← (do
           let a0 ← (pure x2)
-          Clj.derefV a0)
+          Clj.derefM call a0)
         do
           let a0 ← (pure x4)
           let a1 ← (do
@@ -602,13 +602,13 @@ def fn_124_m0 (call : Value → List Value → M Value) (env : List Value) (args
         do
           let _ ← (do
             let a0 ← (pure x3)
-            Clj.derefV a0)
+            Clj.derefM call a0)
           let _ ← (do
             let a0 ← (pure x4)
             Clj.takeBlockingV a0)
           do
             let a0 ← (pure x2)
-            Clj.derefV a0
+            Clj.derefM call a0
 
 def fn_124 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -660,10 +660,10 @@ def fn_127_m0 (call : Value → List Value → M Value) (env : List Value) (args
         Clj.firstM call a0)
       let _ ← (do
         let a0 ← (pure x2)
-        Clj.derefV a0)
+        Clj.derefM call a0)
       do
         let a0 ← (pure x0)
-        Clj.derefV a0
+        Clj.derefM call a0
 
 def fn_127 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with

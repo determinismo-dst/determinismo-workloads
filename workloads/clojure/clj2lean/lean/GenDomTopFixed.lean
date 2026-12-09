@@ -203,7 +203,7 @@ def fn_145_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x0 := args.getD 0 Value.nil
   do
     let t ← (pure x0)
-    Clj.realizedV t
+    (Clj.realizedM call) t
 
 def fn_145 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -220,13 +220,13 @@ def fn_140_m0 (call : Value → List Value → M Value) (env : List Value) (args
     if truthy t then
       do
         let a0 ← (pure x31)
-        Clj.derefV a0
+        Clj.derefM call a0
     else
       (do
         let t ← (do
         let a0 ← (do
           let a0 ← (pure c2)
-          Clj.derefV a0)
+          Clj.derefM call a0)
         Clj.seqM call a0)
         if truthy t then
           pure (Value.kw "dom-top.core/crashed")
@@ -1262,7 +1262,7 @@ def fn_151_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let x9 ← (do
       let a0 ← (pure c6)
-      Clj.derefV a0)
+      Clj.derefM call a0)
     let x10 ← (do
       let t ← (pure c6)
       let a0 ← (do
@@ -1561,7 +1561,7 @@ def fn_135_m0 (call : Value → List Value → M Value) (env : List Value) (args
         let t ← (do
         let a0 ← (do
           let a0 ← (pure x2)
-          Clj.derefV a0)
+          Clj.derefM call a0)
         Clj.seqM call a0)
         if truthy t then
           do
@@ -1670,7 +1670,7 @@ def fn_135_m0 (call : Value → List Value → M Value) (env : List Value) (args
           fn_141 call [] [a0, a1])
         let a1 ← (do
           let a0 ← (pure x2)
-          Clj.derefV a0)
+          Clj.derefM call a0)
         pure (Value.vec [a0, a1])
 
 def fn_135 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -1810,7 +1810,7 @@ def fn_104_m0 (call : Value → List Value → M Value) (env : List Value) (args
     else
       do
         let a0 ← (pure c0)
-        Clj.derefV a0
+        Clj.derefM call a0
   )
 
 def fn_104 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -1878,7 +1878,7 @@ def fn_106_m0 (call : Value → List Value → M Value) (env : List Value) (args
               let a0 ← (pure c1)
               let a1 ← (do
                 let a0 ← (pure c0)
-                Clj.derefV a0)
+                Clj.derefM call a0)
               pure (Value.vec [a0, a1])
         )
     )
@@ -1954,7 +1954,7 @@ def fn_108_m0 (call : Value → List Value → M Value) (env : List Value) (args
       do
         let _ ← (do
           let a0 ← (pure c1)
-          Clj.derefV a0)
+          Clj.derefM call a0)
         do
           let x ← (do
             let a0 ← (pure (Value.str "first"))
@@ -1974,7 +1974,7 @@ def fn_108_m0 (call : Value → List Value → M Value) (env : List Value) (args
           Clj.deliverV a0 a1)
         do
           let a0 ← (pure c0)
-          Clj.derefV a0
+          Clj.derefM call a0
   )
 
 def fn_108 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -2532,7 +2532,7 @@ def fn_175_m0 (call : Value → List Value → M Value) (env : List Value) (args
       do
         let x21 ← (do
           let a0 ← (pure x1)
-          Clj.derefV a0)
+          Clj.derefM call a0)
         (do
           let t ← (do
           let a0 ← (pure (Value.kw "dom-top.core/throw"))
@@ -2542,7 +2542,7 @@ def fn_175_m0 (call : Value → List Value → M Value) (env : List Value) (args
             do
               let x ← (do
                 let a0 ← (pure x2)
-                Clj.derefV a0)
+                Clj.derefM call a0)
               Clj.throwV x
           else
             pure x21
@@ -2719,7 +2719,7 @@ def fn_180_m0 (call : Value → List Value → M Value) (env : List Value) (args
         liftRun (Clj.isPosV a0r))
       let x5 ← (do
         let a0 ← (pure x1)
-        Clj.derefV a0)
+        Clj.derefM call a0)
       let x6 ← (do
         let a0 ← (pure (Value.kw "dom-top.core/throw"))
         let a1 ← (pure x5)
@@ -2757,7 +2757,7 @@ def fn_180_m0 (call : Value → List Value → M Value) (env : List Value) (args
                 if truthy t then
                   do
                     let a0 ← (pure x2)
-                    Clj.derefV a0
+                    Clj.derefM call a0
                 else
                   (do
                     let t ← (pure (Value.bool true))

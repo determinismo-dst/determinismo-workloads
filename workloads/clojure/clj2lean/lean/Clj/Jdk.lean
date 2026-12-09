@@ -75,6 +75,24 @@ def doubleBits (f : Float) : Int :=
 
 def doubleHash (f : Float) : Int := longHash (doubleBits f)
 
+/-- `Util.hashCombine(seed, hash)` (Java ints): `seed ^ (hash + 0x9e3779b9 + (seed << 6) + (seed >> 2))`. -/
+def hashCombine (seed hash : Int) : Int :=
+  let sh := wrap32 (seed * 64)
+  let sr := seed / 4  -- `>>` on an int: floor division (Int's `/` rounds toward -∞ for a positive divisor)
+  let rhs := wrap32 (hash + 0x9e3779b9 + sh + sr)
+  ofU32 (toU32 seed ^^^ toU32 rhs)
+
+/-- `Keyword.hashCode()` (Keyword.java 84): its symbol's `hashCode` (Symbol.java 86:
+`hashCombine(name.hashCode(), Util.hash(ns))`) plus `0x9e3779b9`. A keyword's text is `ns/name` or
+`name`, split at the first `/` as `Symbol.intern` does. -/
+def keywordHash (k : String) : Int :=
+  let (ns, nm) := match k.splitOn "/" with
+    | [n] => (none, n)
+    | n :: rest => if n.isEmpty then (none, k) else (some n, "/".intercalate rest)
+    | [] => (none, k)
+  let nsHash : Int := match ns with | some n => strHash n | none => 0
+  wrap32 (hashCombine (strHash nm) nsHash + 0x9e3779b9)
+
 /-- `Boolean.hashCode`. -/
 def boolHash (b : Bool) : Int := if b then 1231 else 1237
 
@@ -124,6 +142,7 @@ def objectMethod (call : Call) (recv : Value) (sig : String) (args : List Value)
       | .long n => longHash n
       | .double f => doubleHash f
       | .bool b => boolHash b
+      | .kw k => keywordHash k
       | v => identityHash v)))
   | "toString()", [] =>
     some (match recv with

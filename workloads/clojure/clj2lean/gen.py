@@ -173,8 +173,8 @@ JAVA_METHODS = {
     ("java.util.concurrent.CountDownLatch", "getCount", 0): "(fun r => Clj.getF r \"count\")",
     ("clojure.lang.IPending", "isRealized", 0): "Clj.realizedV",
     ("java.lang.Iterable", "iterator", 0): "(Clj.iterV call)",
-    ("java.util.Iterator", "hasNext", 0): "Clj.iterHasNextV",
-    ("java.util.Iterator", "next", 0): "Clj.iterNextV",
+    ("java.util.Iterator", "hasNext", 0): "(Clj.iterHasNextV call)",
+    ("java.util.Iterator", "next", 0): "(Clj.iterNextV call)",
     ("java.lang.Runtime", "availableProcessors", 0): "Clj.availableProcessorsV",
     ("java.util.concurrent.Future", "cancel", 1): "Clj.futureCancelV",
 }
@@ -212,6 +212,7 @@ STATIC_M = {
     ("clojure.lang.Iterate", "create"): ("Clj.iterateSeq", 2),
     ("clojure.lang.Repeat", "create"): ("Clj.repeatSeq", 1),
     ("clojure.lang.LazilyPersistentVector", "create"): ("Clj.vecM call", 1),
+    ("clojure.lang.RT", "toArray"): ("Clj.toArrayM call", 1),
 }
 
 # Run kernels called with all their arguments as one list.
@@ -257,6 +258,7 @@ STATIC_EFF = {
 
 # Higher-order kernel calls: the dispatcher (`call`) is the first Lean argument.
 CORE_HOF = {
+    "clojure.core/sort": {1: "Clj.sort1M", 2: "Clj.sort2M"},
     "clojure.core/reduce": {3: "Clj.reduceV", 2: "Clj.reduce2V"},
     # on collections that are not folders, reducers' reduce is coll-reduce: reduce
     "clojure.core.reducers/reduce": {3: "Clj.reduceV", 2: "Clj.reduce2V"},
@@ -361,10 +363,17 @@ def lower_letfn(ir):
     return ir
 
 
+# Vars modeled as other vars: clojure.datafy/datafy is the protocol's datafy plus metadata
+# (`::obj`, `::class`), and metadata is not modeled.
+MODELED_ALIASES = {
+    "clojure.datafy/datafy": "clojure.core.protocols/datafy",
+}
+
+
 def resolve_aliases(irs):
     """A def whose value is another var (`(def reduce1 reduce0)`): its uses name the other var.
     Rewrites the IRs in place."""
-    aliases = {}
+    aliases = dict(MODELED_ALIASES)
     for ir in irs:
         for form in ir.get("forms", []):
             e = unwrap_meta(form.get("expr")) if is_dict(form) and form.get("op") == "form" else None
@@ -393,6 +402,8 @@ def resolve_aliases(irs):
 class Gen:
     def __init__(self, irs, cases, only=None, name=""):
         irs = resolve_aliases([lower_letfn(ir) for ir in irs])
+        self.jlink = None       # a java2lean link table (--java), if linked
+        self.value_defs = set() # defs whose value is not a fn: thunks
         self.irs = irs
         self.cases = cases
         self.only = only      # None = all defs; otherwise a set of "ns/name"
@@ -498,6 +509,22 @@ class Gen:
                 if iface in ons and (iface, mname) in by_on_method:
                     fid = self.collect_fn(fn, None)
                     self.impls.setdefault(by_on_method[(iface, mname)], []).append((cls, fid))
+        # every deftype method by (class, name): Java calls them through `foreign`
+        self.iface_methods = {}
+        if self.jlink is not None:
+            for cls, t in sorted(self.types.items()):
+                if self.is_record(cls):
+                    continue
+                for (iface, mname), fn in sorted(self.method_fns(t).items(), key=lambda kv: (str(kv[0][0]), kv[0][1])):
+                    # by arity (the args after `this`): an interface method's name can recur
+                    # with other arities (Function.apply, BiFunction.apply)
+                    fid = None
+                    for m in fn.get("methods", []):
+                        n = len(m.get("req", [])) - 1
+                        if (cls, mname, n) not in self.iface_methods:
+                            if fid is None:
+                                fid = self.collect_fn(fn, None)
+                            self.iface_methods[(cls, mname, n)] = fid
         for cls, pvar, fns in self.extends:
             for kw, fn in fns.items():
                 mvar = pvar.rsplit("/", 1)[0] + "/" + kw
@@ -546,7 +573,8 @@ class Gen:
                 e = unwrap_meta(form.get("expr")) if form.get("op") == "form" else None
                 if is_dict(e) and e.get("op") == "def":
                     init = unwrap_meta(e.get("init"))
-                    if is_dict(init) and init.get("op") == "fn":
+                    if is_dict(init) and init.get("op") not in (None, "const") or (
+                            is_dict(init) and init.get("op") == "const" and init.get("type") != "nil"):
                         avail[f"{e['ns']}/{e['name']}"] = (ir, e)
         def refs(e, out):
             if isinstance(e, list):
@@ -571,6 +599,13 @@ class Gen:
             for f in list(self.fns):
                 if f.get("fn") is not None:
                     refs(f["fn"], want)
+            # what protocol implementations (extend) and deftype methods use
+            for _cls, _pvar, fns in self.extends:
+                for fn in fns.values():
+                    refs(fn, want)
+            for _cls, t in self.types.items():
+                for fn in self.method_fns(t).values():
+                    refs(fn, want)
             new = [n for n in sorted(want) if n in avail and n not in self.def_names
                    and n not in self.protocol_vars and (not self.hand_modeled(n) or n in fallback)]
             if not new:
@@ -614,7 +649,15 @@ class Gen:
                 if init is None or (is_dict(init) and init.get("op") == "const"
                                     and init.get("type") == "nil"):
                     return  # (declare f): the def that follows gives it its fn
-                if not is_dict(init) or init.get("op") != "fn":
+                if is_dict(init) and init.get("op") != "fn" and (force or self.only is not None):
+                    # a value (`(def empty Map/EMPTY)`): its init, evaluated where the var is used
+                    # (a thunk: Clojure evaluates it once when loading; for a static field or a
+                    # constant the value is the same)
+                    init = {"op": "fn", "line": e.get("line"), "name": f"{e['ns']}$value_{e['name']}",
+                            "methods": [{"req": [], "rest": None, "self": None,
+                                         "body": {"op": "body", "exprs": [init]}}]}
+                    self.value_defs.add(name)
+                elif not is_dict(init) or init.get("op") != "fn":
                     raise Unsupported(f"def {name} is not a fn")
                 if name in self.def_names:
                     raise Unsupported(f"duplicate def {name}")
@@ -807,6 +850,11 @@ class Gen:
             return f"pure {env[e['id']]}"
         if op == "var":
             return self.emit_var(e, fid)
+        if op == "static-field" and self.jlink is not None and e.get("class") in self.jlink["classes"]:
+            cls, name = e["class"], e.get("field") or e.get("name")
+            owner = self.jstatic_owner(cls, name)
+            jm = self.jlink["module"]
+            return do_block([f"let s ← {jm}.statics call {lq(owner)}", f"Clj.getF s {lq(name + '@' + owner)}"])
         if op == "static-field" and (e.get("class"), e.get("field") or e.get("name")) in STATIC_FIELDS:
             return f"pure ({STATIC_FIELDS[(e.get('class'), e.get('field') or e.get('name'))]})"
         if op == "letfn-cell":
@@ -883,6 +931,13 @@ class Gen:
             if e["method"] == "getMessage" and not e.get("args"):
                 t = self.emit_expr(e["target"], env, fid)
                 return do_block([f"let t ← ({t})", "liftRun (Clj.exMessageV t)"])
+            if self.jlink is not None and e.get("sig"):
+                # a resolved Java method: a virtual call, the Java translation's dispatcher
+                # (a translated object, a value the JDK models, or back to Clojure's objects)
+                t = self.emit_expr(e["target"], env, fid)
+                binds, names = self.bind_args(e.get("args", []), env, fid)
+                return do_block([f"let t ← ({t})"] + binds +
+                                [f"Clj.jvirt call t {lq(e['class'])} {lq(e['sig'])} [{', '.join(names)}]"])
             if not e.get("args"):
                 # (.f x) on a deftype or record field
                 t = self.emit_expr(e["target"], env, fid)
@@ -894,6 +949,10 @@ class Gen:
             return "pure Value.nil"
         if op == "instance?":
             x = self.emit_expr(e["expr"], env, fid)
+            if self.jlink is not None:
+                jm = self.jlink["module"]
+                return do_block([f"let x ← ({x})",
+                                 f"pure (Value.bool (Clj.instanceOf {lq(e['class'])} x || (!(x matches .nil) && {jm}.isSub (Java.classOf x) {lq(e['class'])})))"])
             return do_block([f"let x ← ({x})", f"pure (Value.bool (Clj.instanceOf {lq(e['class'])} x))"])
         if op == "kw-invoke":
             t = self.emit_expr(e["target"], env, fid)
@@ -977,6 +1036,8 @@ class Gen:
         name = e["name"]
         if name in self.dispatch:
             return f"pure (Value.closure {self.dispatch[name]} [])"
+        if name in self.value_defs:
+            return f"call (Value.closure {self.def_names[name]} []) []"
         if name in self.def_names:
             return f"pure (Value.closure {self.def_names[name]} [])"
         if name in CORE_VALUES:
@@ -1032,9 +1093,27 @@ class Gen:
         binds, names = self.bind_args(e.get("args", []), env, fid)
         return do_block(binds + [f"{ctx['name']} {ctx['fuel']} {' '.join(names)}"])
 
+    def jstatic_owner(self, cls, name):
+        """The class declaring static field `name` seen through `cls`: it, or a supertype."""
+        todo, seen = [cls], set()
+        while todo:
+            c = todo.pop(0)
+            if c in seen or c not in self.jlink["classes"]:
+                continue
+            seen.add(c)
+            if name in self.jlink["classes"][c]["statics"]:
+                return c
+            todo.extend(self.jlink["classes"][c]["supers"])
+        return cls
+
     def emit_static(self, e, env, fid):
         cls, meth, args = e.get("class"), e.get("method"), e.get("args", [])
         key = (cls, meth)
+        if self.jlink is not None and e.get("sig") and f"{cls}|{e['sig']}" in self.jlink["ids"]:
+            # a static method of the Java translation
+            binds, names = self.bind_args(args, env, fid)
+            mid = self.jlink["ids"][f"{cls}|{e['sig']}"]
+            return do_block(binds + [f"call (Value.closure {mid} []) [{', '.join(names)}]"])
         if key == ("clojure.lang.RT", "get") and len(args) == 3:
             binds, names = self.bind_args(args, env, fid)
             return do_block(binds + [f"liftRun (Clj.getOrV {names[0]} {names[1]} {names[2]})"])
@@ -1086,6 +1165,10 @@ class Gen:
             if name in self.dispatch:
                 binds, names = self.bind_args(args, env, fid)
                 return do_block(binds + [f"call (Value.closure {self.dispatch[name]} []) [{', '.join(names)}]"])
+            if name in self.value_defs:
+                binds, names = self.bind_args(args, env, fid)
+                return do_block([f"let fv ← call (Value.closure {self.def_names[name]} []) []"] + binds +
+                                [f"call fv [{', '.join(names)}]"])
             if name in self.def_names:
                 binds, names = self.bind_args(args, env, fid)
                 return do_block(binds + [self.emit_def_call(self.def_names[name], names, fid)])
@@ -1207,6 +1290,14 @@ class Gen:
         return [f["sym"] for f in self.types[cls].get("fields", []) if not f["sym"].startswith("__")]
 
     def emit_new(self, e, env, fid):
+        if self.jlink is not None and e.get("params") is not None:
+            key = f"{e['class']}|<new>({','.join(e['params'])})"
+            if key in self.jlink["ids"]:
+                binds, names = self.bind_args(e.get("args", []), env, fid)
+                return do_block(binds + [f"call (Value.closure {self.jlink['ids'][key]} []) [{', '.join(names)}]"])
+        return self.emit_new_clj(e, env, fid)
+
+    def emit_new_clj(self, e, env, fid):
         """`(C. args)`: a deftype or defrecord of this file, or an exception class."""
         cls, args = e["class"], e.get("args", [])
         binds, names = self.bind_args(args, env, fid)
@@ -1351,7 +1442,9 @@ class Gen:
         return "\n".join([
             f"/-- `{name}`: protocol `{info['protocol']}`'s method, dispatched on its first argument. -/",
             f"def fn_{item['id']} (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=",
-            f"  Clj.protoDispatch call {lq(info['protocol'])} {lq(info['on'])} {lq(info['method'])} [{impls}] args"])
+            (f"  Clj.protoDispatchWith chainJ call {lq(info['protocol'])} {lq(info['on'])} {lq(info['method'])} [{impls}] args"
+             if self.jlink is not None else
+             f"  Clj.protoDispatch call {lq(info['protocol'])} {lq(info['on'])} {lq(info['method'])} [{impls}] args")])
 
     def emit_fn(self, item):
         if item.get("dispatch"):
@@ -1414,6 +1507,34 @@ class Gen:
         return "\n".join(lines)
 
     def emit_call(self):
+        if self.jlink is not None:
+            jm = self.jlink["module"]
+            jbase = min(self.jlink["ids"].values()) if self.jlink["ids"] else 10 ** 9
+            return f"""def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
+  match fuel with
+  | 0 => .error .fuel
+  | n + 1 =>
+    match f with
+    | .closure id env =>
+        -- the runtime's (below 97), Java's calls on Clojure's objects (97), the Java
+        -- translation's (98, 99 and from {jbase}), this one's
+        if id < 97 then
+          match Clj.applyCore (call n) id (env ++ args) with
+          | some r => r
+          | none => .error (.external s!"no runtime function with id {{id}}")
+        else if id == 97 then foreign (call n) args
+        else if id == 98 || id == 99 || id ≥ {jbase} then
+          match {jm}.applyGenerated (call n) id env args with
+          | some r => r
+          | none => .error (.external s!"no Java function with id {{id}}")
+        else
+          match applyGenerated (call n) id env args with
+          | some r => r
+          | none => .error (.external s!"no generated function with id {{id}}")
+    | f =>
+        match Clj.applyValue f args with
+        | some r => r
+        | none => .error (.type "apply on a non-function")"""
         return """def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
   match fuel with
   | 0 => .error .fuel
@@ -1431,8 +1552,73 @@ class Gen:
         | some r => r
         | none => .error (.type "apply on a non-function")"""
 
+    def emit_foreign(self):
+        """Java's calls on Clojure's objects (`foreign`, id 97): a fn as `IFn`, `Runnable`,
+        `Callable` or `Comparator` (AFunction.compare), a reify's or a deftype's method by name,
+        else the JDK's."""
+        lines = ["/-- A deftype's method by class, name and arity (after `this`). -/",
+                 "def cljMethod (cls name : String) (arity : Nat) : Option Nat :=",
+                 "  match cls, name, arity with"]
+        for (cls, mname, n), fid in sorted(self.iface_methods.items()):
+            lines.append(f"  | {lq(cls)}, {lq(mname)}, {n} => some {fid}")
+        lines.append("  | _, _, _ => none")
+        lines.append("")
+        lines.append("""/-- Java's call of `owner.sig` on a value the Java translation did not make. -/
+def foreign (call : Value → List Value → M Value) (args : List Value) : M Value :=
+  match args with
+  | recv :: .str owner :: .str sig :: rest =>
+    let name := (Java.sigShape sig).1
+    match recv with
+    | .closure _ _ =>
+      if name == "compare" then do
+        -- AFunction.compare: a boolean answer is "less than"; else a number's int value
+        match ← call recv rest with
+        | .bool true => pure (.long (-1))
+        | .bool false =>
+          match rest with
+          | [a, b] => do
+            match ← call recv [b, a] with
+            | .bool true => pure (.long 1)
+            | _ => pure (.long 0)
+          | _ => pure (.long 0)
+        | v => pure (Java.convert "int" v)
+      else match Clj.cljInterop call recv name rest with
+        | some r => r
+        | none => Jdk.invoke call recv owner sig rest
+    | .jobj c fs =>
+      match fs.lookup "__reify" with
+      | some (.mapv ms) =>
+        match ms.find? (fun (k, _) => match k with
+            | .str k' => k' == owner ++ "/" ++ name || k'.endsWith ("/" ++ name)
+            | _ => false) with
+        | some (_, f) => call f (recv :: rest)
+        | none => Jdk.invoke call recv owner sig rest
+      | _ =>
+        match cljMethod c name rest.length with
+        | some i => call (Value.closure i []) (recv :: rest)
+        | none =>
+          match Clj.cljInterop call recv name rest with
+          | some r => r
+          | none => Jdk.invoke call recv owner sig rest
+    | _ =>
+      match Clj.cljInterop call recv name rest with
+      | some r => r
+      | none => Jdk.invoke call recv owner sig rest
+  | _ => .error (.unsupported "foreign call")""")
+        return "\n".join(lines)
+
     def emit_leigen(self, order):
         lines = ["import Clj", "", "set_option linter.unusedVariables false", "", f"namespace {self.ns}", "", "open Clj", ""]
+        if self.jlink is not None:
+            lines[0:1] = ["import Clj", f"import {self.jlink['module']}"]
+            lines.append(f"""/-- A value's classes, most specific first, for protocol dispatch: a translated Java
+object's supertypes (its class, then its superclasses and interfaces, breadth first), else the
+runtime's. -/
+def chainJ (x : Value) : List String :=
+  if Clj.isJavaObject x then
+    ({self.jlink['module']}.allSupers (Java.classOf x)).filter (· != "java.lang.Object") ++ ["java.lang.Object"]
+  else Clj.classChain x
+""")
         self.emit_pos = {fid: i for i, fid in enumerate(order)}
         for fid in order:
             item = next(f for f in self.fns if f["id"] == fid)
@@ -1440,6 +1626,9 @@ class Gen:
             lines.append("")
         lines.append(self.emit_apply_generated(order))
         lines.append("")
+        if self.jlink is not None:
+            lines.append(self.emit_foreign())
+            lines.append("")
         lines.append(self.emit_call())
         lines.append("")
         names = ", ".join(f"({lq(n)}, {i})" for n, i in sorted({**self.def_names, **self.dispatch}.items()))
@@ -1449,7 +1638,7 @@ class Gen:
         lines.append("  (defNames.find? (fun (n, _) => n == name)).map (fun (_, id) => id)")
         lines.append("")
         lines.append(f"end {self.ns}")
-        return "\n".join(lines) + "\n"
+        return safe_comments("\n".join(lines)) + "\n"
 
     def coverage(self, order):
         entries = []
@@ -1458,6 +1647,24 @@ class Gen:
             entries.append({**d, "file": source_path(d.get("file")), "translated": True,
                             "externals": ext})
         return {"files": [source_path(ir.get("file")) for ir in self.irs], "defs": entries}
+
+
+def safe_comments(text):
+    """Doc comments with no `/-` inside (Lean nests comments: `/-` in a name like `->entry`
+    would open one)."""
+    out, inside = [], False
+    for line in text.split("\n"):
+        if not inside and line.startswith("/--"):
+            body = line[3:].replace("/-", "/ -")
+            line = "/--" + body
+            inside = not line.rstrip().endswith("-/")
+        elif inside:
+            end = line.rstrip().endswith("-/")
+            core = line[:-2].replace("/-", "/ -") + line[-2:] if end else line.replace("/-", "/ -")
+            line = core
+            inside = not end
+        out.append(line)
+    return "\n".join(out)
 
 
 def source_path(f):
@@ -1478,7 +1685,7 @@ def realized(names):
     collection."""
     binds, out = [], []
     for n in names:
-        binds.append(f"let {n}r ← Clj.realize call {n}")
+        binds.append(f"let {n}r ← Clj.realizeColl call {n}")
         out.append(f"{n}r")
     return binds, out
 
@@ -1666,6 +1873,33 @@ def emit_main(cases, name=""):
     return "\n".join(lines) + "\n"
 
 
+def emit_main_solo(cases, name=""):
+    """The cases run on one thread, its effects (the heap: translated Java objects, lazy seqs)
+    answered as the world answers them (`Java.runSolo`)."""
+    ns = "Gen" + name
+    lines = [f"import {ns}", "import Clj.Render", "", "open Clj", ""]
+    lines.append("def cases : List (String × List Value) := [")
+    for i, (cname, args) in enumerate(cases):
+        comma = "," if i + 1 < len(cases) else ""
+        lines.append(f"  ({lq(cname)}, [{', '.join(lean_value(a) for a in args)}]){comma}")
+    lines.append("]")
+    lines.append("")
+    lines.append("def main : IO Unit := do")
+    lines.append("  for (name, args) in cases do")
+    lines.append(f"    match {ns}.lookup name with")
+    lines.append("    | some id =>")
+    lines.append(f"        let call := {ns}.call 1000000")
+    lines.append("        let prog := do let v ← call (Value.closure id []) args; Clj.realizeDeep call 100000 v")
+    lines.append("        match (Java.runSolo call ({ threads := [] } : W) prog 100000000).2 with")
+    lines.append('        | .ok v => IO.println s!"{name} => {render v}"')
+    lines.append("        | .error e =>")
+    lines.append("          match e.exception with")
+    lines.append('          | some (cls, _, true) => IO.println s!"{name} => ERROR {cls}"')
+    lines.append('          | _ => IO.println s!"{name} => ERROR {repr e}"')
+    lines.append('    | none => IO.println s!"{name} => ERROR unknown function"')
+    return "\n".join(lines) + "\n"
+
+
 def emit_main_conc(cases, name=""):
     """The cases run in the world (Clj/Sched.lean): how each world every interleaving reaches ends."""
     ns = "Gen" + name
@@ -1715,6 +1949,11 @@ def main():
                          "the runtime does not model by hand, transitively")
     ap.add_argument("--conc", action="store_true",
                     help="cases run in the world, every interleaving (Clj/Sched.lean)")
+    ap.add_argument("--solo", action="store_true",
+                    help="cases run on one thread, the heap answered as the world does")
+    ap.add_argument("--java", default=None,
+                    help="a java2lean translation's link table (its --link-out): Clojure's calls of "
+                         "its classes go to it, and its calls on Clojure's objects come back")
     args = ap.parse_args()
 
     irs = []
@@ -1725,6 +1964,9 @@ def main():
     only = set(args.defs.split(",")) if args.defs else None
     g = Gen(irs, cases, only, args.name)
     g.closure = args.closure
+    if args.java:
+        with open(args.java) as f:
+            g.jlink = json.load(f)
     try:
         g.collect()
         order = g.order()
@@ -1732,7 +1974,8 @@ def main():
         with open(os.path.join(args.out, f"Gen{args.name}.lean"), "w") as f:
             f.write(g.emit_leigen(order))
         with open(os.path.join(args.out, f"Main{args.name}.lean"), "w") as f:
-            f.write(emit_main_conc(cases, args.name) if args.conc else emit_main(cases, args.name))
+            f.write(emit_main_conc(cases, args.name) if args.conc else
+                    emit_main_solo(cases, args.name) if args.solo else emit_main(cases, args.name))
         cov = f"coverage{('-' + args.name.lower()) if args.name else ''}.json"
         with open(os.path.join(args.out, cov), "w") as f:
             json.dump(g.coverage(order), f, indent=1)

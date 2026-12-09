@@ -234,14 +234,20 @@ chunked, so `(map f v)` over a vector realizes one element at a time where the J
 and an overflow when it is above. Lean unfolds the dispatcher, the class chain and the
 implementation; the overflow cases use `checked_in_range`.
 
+Clojure over translated Java, `examples/bclj.clj` (`tests/cases_bclj.edn`, 8 cases):
+bifurcan-clj's map, list and set wrappers (aphyr/bifurcan-clj, `fd9185f`) and `clojure.datafy`
+from their source, running on bifurcan as `java2lean` translates it (`lean/JGenBifurcan.lean`).
+`gen.py --java lean/link-bifurcan.json` links the two: java2lean writes the table (classes,
+supertypes, statics, method ids from `--id-base 1000000`), a `.method` call with the analyzer's
+erased signature becomes a virtual call on the translated object, static calls, fields and `new`
+go to their ids, protocols extended to Java interfaces dispatch over the object's supertypes,
+and the Java side calls Clojure fns, `reify`s and deftypes back through its foreign calls. All 8
+agree with real Clojure on the same bifurcan commit.
+
 ## What is not translated yet
 
 The back end refuses these with a line-numbered error; they are not silently approximated:
 
-- object identity: values have none, so `identical?` is not modeled (this is why
-  `clojure.set/union` and `intersection` with 3+ sets, which go through `bubble-max-key`, are
-  external); `max-key`, `remove`, `cons`, `into` and much of core are not in the runtime yet
-  (next: translate `core.clj` itself);
 - metadata (`with-meta`/`meta`), so `clojure.set/project` and `rename` are not selected;
 - `extend` at run time (only top-level `extend`, `extend-type` and `extend-protocol` are
   collected), defrecord's map methods beyond `get`/keyword lookup/`=` (`assoc`, `dissoc`,
@@ -249,7 +255,8 @@ The back end refuses these with a line-numbered error; they are not silently app
 - vars/namespaces as mutable state, dynamic binding, `set!`, `def` redefinition;
 - agents (atoms, futures, promises, refs and channels are effects, above);
 - atoms' validators and watches, `future-cancel`, `deref` with a timeout, the executor's limit;
-- interop (instance methods, `new`, fields), `eval`, reflection, I/O, time, randomness;
+- interop with Java that is neither translated (`--java`) nor modeled in `Clj/Jdk.lean`, `eval`,
+  reflection, I/O, time, randomness;
 - ratios, BigInt, BigDecimal, chars, UTF-16 string operations, regex.
 
 `map` and `filter` are eager in the runtime. Values agree when the result is fully realized;

@@ -1,0 +1,2720 @@
+{
+ "classes": {
+  "BList": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "BMap": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "BRandList": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "BRandMap": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "BRandSet": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "BRandSorted": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "BSets": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "BTiny": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "Rng": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.DirectedAcyclicGraph": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.IGraph"
+   ]
+  },
+  "io.lacuna.bifurcan.DirectedAcyclicGraph$CycleException": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.IllegalArgumentException"
+   ]
+  },
+  "io.lacuna.bifurcan.DirectedGraph": {
+   "kind": "class",
+   "statics": [
+    "DEFAULT",
+    "EMPTY_SET"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.IGraph"
+   ]
+  },
+  "io.lacuna.bifurcan.FloatMap": {
+   "kind": "class",
+   "statics": [
+    "HASH"
+   ],
+   "statics_init": true,
+   "supers": [
+    "io.lacuna.bifurcan.ISortedMap$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.Graph": {
+   "kind": "class",
+   "statics": [
+    "DEFAULT"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.IGraph"
+   ]
+  },
+  "io.lacuna.bifurcan.Graph$VertexSet": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.Graphs": {
+   "kind": "class",
+   "statics": [
+    "MERGE_LAST_WRITE_WINS"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.Graphs$ArticulationPointState": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.Graphs$DirectedEdge": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.IEdge"
+   ]
+  },
+  "io.lacuna.bifurcan.Graphs$ShortestPathState": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.Graphs$TarjanState": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.Graphs$UndirectedEdge": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.IEdge"
+   ]
+  },
+  "io.lacuna.bifurcan.ICollection": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.lang.Iterable"
+   ]
+  },
+  "io.lacuna.bifurcan.IEdge": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.IEntry": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.IEntry$WithHash": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.IEntry",
+    "java.lang.Comparable"
+   ]
+  },
+  "io.lacuna.bifurcan.IGraph": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.ICollection"
+   ]
+  },
+  "io.lacuna.bifurcan.IList": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.ICollection",
+    "java.lang.Iterable"
+   ]
+  },
+  "io.lacuna.bifurcan.IList$Mixin": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.IList"
+   ]
+  },
+  "io.lacuna.bifurcan.IMap": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.ICollection",
+    "java.util.function.Function"
+   ]
+  },
+  "io.lacuna.bifurcan.IMap$Mixin": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.IMap"
+   ]
+  },
+  "io.lacuna.bifurcan.ISet": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.ICollection",
+    "java.util.function.Predicate"
+   ]
+  },
+  "io.lacuna.bifurcan.ISet$Mixin": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.ISet"
+   ]
+  },
+  "io.lacuna.bifurcan.ISortedMap": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.IMap"
+   ]
+  },
+  "io.lacuna.bifurcan.ISortedMap$Mixin": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.IMap$Mixin",
+    "io.lacuna.bifurcan.ISortedMap"
+   ]
+  },
+  "io.lacuna.bifurcan.ISortedSet": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.ISet"
+   ]
+  },
+  "io.lacuna.bifurcan.ISortedSet$Bound": {
+   "kind": "enum",
+   "statics": [
+    "INCLUSIVE",
+    "EXCLUSIVE"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Enum"
+   ]
+  },
+  "io.lacuna.bifurcan.ISortedSet$Mixin": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.ISet$Mixin",
+    "io.lacuna.bifurcan.ISortedSet"
+   ]
+  },
+  "io.lacuna.bifurcan.IntMap": {
+   "kind": "class",
+   "statics": [
+    "HASH",
+    "DEFAULT_VALUE"
+   ],
+   "statics_init": true,
+   "supers": [
+    "io.lacuna.bifurcan.ISortedMap$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.IntSet": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.ISet$Mixin",
+    "io.lacuna.bifurcan.ISortedSet"
+   ]
+  },
+  "io.lacuna.bifurcan.LinearList": {
+   "kind": "class",
+   "statics": [
+    "DEFAULT_CAPACITY"
+   ],
+   "statics_init": true,
+   "supers": [
+    "io.lacuna.bifurcan.IList$Mixin",
+    "java.lang.Cloneable"
+   ]
+  },
+  "io.lacuna.bifurcan.LinearList$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.LinearMap": {
+   "kind": "class",
+   "statics": [
+    "MAX_CAPACITY",
+    "LOAD_FACTOR",
+    "NONE",
+    "FALLBACK"
+   ],
+   "statics_init": true,
+   "supers": [
+    "io.lacuna.bifurcan.IMap$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.LinearMap$Row": {
+   "kind": "class",
+   "statics": [
+    "HASH_MASK",
+    "KEY_INDEX_MASK",
+    "TOMBSTONE_MASK"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.LinearSet": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.ISet$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.List": {
+   "kind": "class",
+   "statics": [
+    "EMPTY",
+    "MAX_CHUNK_SIZE"
+   ],
+   "statics_init": true,
+   "supers": [
+    "io.lacuna.bifurcan.IList$Mixin",
+    "java.lang.Cloneable"
+   ]
+  },
+  "io.lacuna.bifurcan.List$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.Lists": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.Lists$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.IList$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.Lists$2": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.stream.Collector"
+   ]
+  },
+  "io.lacuna.bifurcan.Lists$3": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.stream.Collector"
+   ]
+  },
+  "io.lacuna.bifurcan.Lists$JavaList": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.List",
+    "java.util.RandomAccess"
+   ]
+  },
+  "io.lacuna.bifurcan.Lists$JavaList$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.ListIterator"
+   ]
+  },
+  "io.lacuna.bifurcan.Map": {
+   "kind": "class",
+   "statics": [
+    "EMPTY",
+    "DEFAULT_VALUE"
+   ],
+   "statics_init": true,
+   "supers": [
+    "io.lacuna.bifurcan.IMap$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.Maps": {
+   "kind": "class",
+   "statics": [
+    "DEFAULT_VALUE",
+    "MERGE_LAST_WRITE_WINS",
+    "DEFAULT_HASH_CODE",
+    "DEFAULT_EQUALS"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.Maps$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.ISortedMap$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.Maps$2": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.IMap$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.Maps$3": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Map"
+   ]
+  },
+  "io.lacuna.bifurcan.Maps$4": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Map$Entry"
+   ]
+  },
+  "io.lacuna.bifurcan.Maps$5": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.stream.Collector"
+   ]
+  },
+  "io.lacuna.bifurcan.Maps$6": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.stream.Collector"
+   ]
+  },
+  "io.lacuna.bifurcan.Maps$Entry": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.IEntry"
+   ]
+  },
+  "io.lacuna.bifurcan.Maps$HashEntry": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.Maps$Entry",
+    "io.lacuna.bifurcan.IEntry$WithHash"
+   ]
+  },
+  "io.lacuna.bifurcan.Rope": {
+   "kind": "class",
+   "statics": [
+    "EMPTY"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object",
+    "java.lang.Comparable"
+   ]
+  },
+  "io.lacuna.bifurcan.Rope$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.lang.CharSequence"
+   ]
+  },
+  "io.lacuna.bifurcan.Rope$2": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.Rope$3": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.Rope$4": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.Ropes": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.Set": {
+   "kind": "class",
+   "statics": [
+    "EMPTY"
+   ],
+   "statics_init": true,
+   "supers": [
+    "io.lacuna.bifurcan.ISet$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.Sets": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.Sets$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Set"
+   ]
+  },
+  "io.lacuna.bifurcan.Sets$2": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.ISortedSet$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.Sets$3": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.ISet$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.Sets$4": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.stream.Collector"
+   ]
+  },
+  "io.lacuna.bifurcan.Sets$5": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.stream.Collector"
+   ]
+  },
+  "io.lacuna.bifurcan.SortedMap": {
+   "kind": "class",
+   "statics": [
+    "EMPTY"
+   ],
+   "statics_init": true,
+   "supers": [
+    "io.lacuna.bifurcan.ISortedMap$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.SortedSet": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.ISortedSet$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.hash.PerlHash": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.IntMapNodes": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node": {
+   "kind": "class",
+   "statics": [
+    "POS_EMPTY",
+    "NEG_EMPTY"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.ListNodes": {
+   "kind": "class",
+   "statics": [
+    "SHIFT_INCREMENT",
+    "MAX_BRANCHES",
+    "BRANCH_MASK"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.ListNodes$Node": {
+   "kind": "class",
+   "statics": [
+    "EMPTY"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.MapNodes": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.nodes.MapNodes$INode"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.MapNodes$INode": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.MapNodes$Node": {
+   "kind": "class",
+   "statics": [
+    "EMPTY",
+    "SHIFT_INCREMENT"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object",
+    "io.lacuna.bifurcan.nodes.MapNodes$INode"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.MapNodes$Node$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.RopeNodes": {
+   "kind": "class",
+   "statics": [
+    "SHIFT_INCREMENT",
+    "MAX_BRANCHES",
+    "MAX_CHUNK_CODE_UNITS"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.RopeNodes$ChunkUpdater": {
+   "kind": "interface",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.SortedMapNodes": {
+   "kind": "class",
+   "statics": [
+    "EMPTY_NODE",
+    "DOUBLE_EMPTY_NODE"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Color": {
+   "kind": "enum",
+   "statics": [
+    "RED",
+    "BLACK",
+    "DOUBLE_BLACK"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Enum"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.Util": {
+   "kind": "class",
+   "statics": [
+    "DEFAULT_VALUE",
+    "NONE_NONE",
+    "NODE_NONE",
+    "ENTRY_NONE",
+    "NONE_NODE",
+    "NONE_ENTRY",
+    "ENTRY_NODE",
+    "NODE_ENTRY",
+    "ENTRY_ENTRY",
+    "NODE_NODE"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.Util$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  },
+  "io.lacuna.bifurcan.nodes.Util$2": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.ArrayVector": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.BitIntSet": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.BitVector": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Bits": {
+   "kind": "class",
+   "statics": [
+    "deBruijnIndex"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.CharSequences": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.CharSequences$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.lang.CharSequence"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.ConcatList": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "io.lacuna.bifurcan.IList$Mixin"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Encodings": {
+   "kind": "class",
+   "statics": [
+    "NEGATIVE_ZERO"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Functions": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Functions$MemoizedFunction": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.function.Function"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.IntIterators": {
+   "kind": "class",
+   "statics": [
+    "EMPTY"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.IntIterators$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.IntIterators$2": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.IntIterators$3": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.IntIterators$4": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.IntIterators$5": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.IntIterators$6": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Iterators": {
+   "kind": "class",
+   "statics": [
+    "NONE",
+    "EMPTY"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Iterators$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Iterators$2": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Iterators$3": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Iterators$4": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Iterators$5": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Iterators$6": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Iterators$7": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Iterators$Indexed": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.Iterators$IteratorStack": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.Iterator"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.UnicodeChunk": {
+   "kind": "class",
+   "statics": [
+    "UTF8",
+    "EMPTY",
+    "LENGTHS"
+   ],
+   "statics_init": true,
+   "supers": [
+    "java.lang.Object"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.UnicodeChunk$1": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.lang.CharSequence"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.UnicodeChunk$2": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.UnicodeChunk$3": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.UnicodeChunk$4": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  },
+  "io.lacuna.bifurcan.utils.UnicodeChunk$5": {
+   "kind": "class",
+   "statics": [],
+   "statics_init": false,
+   "supers": [
+    "java.lang.Object",
+    "java.util.PrimitiveIterator$OfInt"
+   ]
+  }
+ },
+ "ids": {
+  "BList|<init>()": 1000000,
+  "BList|<new>()": 1001397,
+  "BList|run()": 1000001,
+  "BMap|<init>()": 1000002,
+  "BMap|<new>()": 1001398,
+  "BMap|run()": 1000003,
+  "BRandList|<init>()": 1000004,
+  "BRandList|<new>()": 1001399,
+  "BRandList|digest(io.lacuna.bifurcan.IList)": 1000005,
+  "BRandList|go(Rng,io.lacuna.bifurcan.IList,int)": 1000006,
+  "BRandList|run()": 1000007,
+  "BRandMap|<init>()": 1000008,
+  "BRandMap|<new>()": 1001400,
+  "BRandMap|digest(io.lacuna.bifurcan.IMap)": 1000009,
+  "BRandMap|go(Rng,io.lacuna.bifurcan.IMap,int,int)": 1000010,
+  "BRandMap|run()": 1000011,
+  "BRandSet|<init>()": 1000012,
+  "BRandSet|<new>()": 1001401,
+  "BRandSet|digest(io.lacuna.bifurcan.ISet)": 1000013,
+  "BRandSet|run()": 1000014,
+  "BRandSorted|<init>()": 1000015,
+  "BRandSorted|<new>()": 1001402,
+  "BRandSorted|digest(io.lacuna.bifurcan.IMap)": 1000016,
+  "BRandSorted|run()": 1000017,
+  "BSets|<init>()": 1000018,
+  "BSets|<new>()": 1001403,
+  "BSets|run()": 1000019,
+  "BTiny|<init>()": 1000020,
+  "BTiny|<new>()": 1001404,
+  "BTiny|collisions()": 1000025,
+  "BTiny|linearIsPersistent(long)": 1000024,
+  "BTiny|listEnds()": 1000026,
+  "BTiny|putGet(long,long)": 1000022,
+  "BTiny|removeOne(long)": 1000023,
+  "BTiny|run()": 1000021,
+  "BTiny|sliceSize(long,long)": 1000027,
+  "Rng|<init>(long)": 1000028,
+  "Rng|<new>(long)": 1001405,
+  "Rng|below(int)": 1000030,
+  "Rng|next()": 1000029,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph$CycleException|<init>()": 1000068,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph$CycleException|<new>()": 1001409,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|<init>()": 1000032,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|<init>(io.lacuna.bifurcan.DirectedGraph)": 1000031,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|<init>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1000033,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|<new>()": 1001407,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|<new>(io.lacuna.bifurcan.DirectedGraph)": 1001406,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|<new>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1001408,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|add(io.lacuna.bifurcan.IEdge)": 1000039,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|add(java.lang.Object)": 1000053,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|bottom()": 1000037,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|clone()": 1000066,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|createsCycle(java.lang.Object,java.lang.Object)": 1000067,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|directedGraph()": 1000038,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|edge(java.lang.Object,java.lang.Object)": 1000045,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|edge(java.lang.Object,java.lang.Object,java.lang.Object)": 1000046,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|edges()": 1000044,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|equals(java.lang.Object)": 1000064,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|forked()": 1000055,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|from(io.lacuna.bifurcan.DirectedGraph)": 1000034,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|hashCode()": 1000063,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|in(java.lang.Object)": 1000047,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|isDirected()": 1000058,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|isLinear()": 1000057,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|linear()": 1000056,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|link(java.lang.Object,java.lang.Object)": 1000042,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|link(java.lang.Object,java.lang.Object,java.lang.Object)": 1000041,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|link(java.lang.Object,java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000049,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|mapEdges(java.util.function.Function)": 1000059,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|merge(io.lacuna.bifurcan.IGraph,java.util.function.BinaryOperator)": 1000051,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|out(java.lang.Object)": 1000048,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|remove(io.lacuna.bifurcan.IEdge)": 1000040,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|remove(java.lang.Object)": 1000054,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|select(io.lacuna.bifurcan.ISet)": 1000052,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|toString()": 1000065,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|top()": 1000036,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|transpose()": 1000060,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|unlink(java.lang.Object,java.lang.Object)": 1000050,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|vertexEquality()": 1000062,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|vertexHash()": 1000061,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|vertices()": 1000043,
+  "io.lacuna.bifurcan.DirectedAcyclicGraph|verticesWithNoEdges(java.util.function.Function)": 1000035,
+  "io.lacuna.bifurcan.DirectedGraph|<init>()": 1000069,
+  "io.lacuna.bifurcan.DirectedGraph|<init>(boolean,io.lacuna.bifurcan.Map,io.lacuna.bifurcan.Map)": 1000071,
+  "io.lacuna.bifurcan.DirectedGraph|<init>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1000070,
+  "io.lacuna.bifurcan.DirectedGraph|<new>()": 1001410,
+  "io.lacuna.bifurcan.DirectedGraph|<new>(boolean,io.lacuna.bifurcan.Map,io.lacuna.bifurcan.Map)": 1001412,
+  "io.lacuna.bifurcan.DirectedGraph|<new>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1001411,
+  "io.lacuna.bifurcan.DirectedGraph|add(java.lang.Object)": 1000083,
+  "io.lacuna.bifurcan.DirectedGraph|clone()": 1000098,
+  "io.lacuna.bifurcan.DirectedGraph|edge(java.lang.Object,java.lang.Object)": 1000074,
+  "io.lacuna.bifurcan.DirectedGraph|edge(java.lang.Object,java.lang.Object,java.lang.Object)": 1000075,
+  "io.lacuna.bifurcan.DirectedGraph|edges()": 1000073,
+  "io.lacuna.bifurcan.DirectedGraph|equals(java.lang.Object)": 1000097,
+  "io.lacuna.bifurcan.DirectedGraph|forked()": 1000089,
+  "io.lacuna.bifurcan.DirectedGraph|hashCode()": 1000096,
+  "io.lacuna.bifurcan.DirectedGraph|in(java.lang.Object)": 1000076,
+  "io.lacuna.bifurcan.DirectedGraph|isDirected()": 1000092,
+  "io.lacuna.bifurcan.DirectedGraph|isLinear()": 1000091,
+  "io.lacuna.bifurcan.DirectedGraph|linear()": 1000090,
+  "io.lacuna.bifurcan.DirectedGraph|link(java.lang.Object,java.lang.Object)": 1000081,
+  "io.lacuna.bifurcan.DirectedGraph|link(java.lang.Object,java.lang.Object,java.lang.Object)": 1000080,
+  "io.lacuna.bifurcan.DirectedGraph|link(java.lang.Object,java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000079,
+  "io.lacuna.bifurcan.DirectedGraph|mapEdges(java.util.function.Function)": 1000078,
+  "io.lacuna.bifurcan.DirectedGraph|merge(io.lacuna.bifurcan.IGraph,java.util.function.BinaryOperator)": 1000085,
+  "io.lacuna.bifurcan.DirectedGraph|out(java.lang.Object)": 1000077,
+  "io.lacuna.bifurcan.DirectedGraph|remove(java.lang.Object)": 1000084,
+  "io.lacuna.bifurcan.DirectedGraph|replace(java.lang.Object,java.lang.Object)": 1000087,
+  "io.lacuna.bifurcan.DirectedGraph|replace(java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000088,
+  "io.lacuna.bifurcan.DirectedGraph|select(io.lacuna.bifurcan.ISet)": 1000086,
+  "io.lacuna.bifurcan.DirectedGraph|toString()": 1000099,
+  "io.lacuna.bifurcan.DirectedGraph|transpose()": 1000093,
+  "io.lacuna.bifurcan.DirectedGraph|unlink(java.lang.Object,java.lang.Object)": 1000082,
+  "io.lacuna.bifurcan.DirectedGraph|vertexEquality()": 1000095,
+  "io.lacuna.bifurcan.DirectedGraph|vertexHash()": 1000094,
+  "io.lacuna.bifurcan.DirectedGraph|vertices()": 1000072,
+  "io.lacuna.bifurcan.FloatMap|<init>()": 1000104,
+  "io.lacuna.bifurcan.FloatMap|<init>(io.lacuna.bifurcan.IntMap)": 1000105,
+  "io.lacuna.bifurcan.FloatMap|<new>()": 1001413,
+  "io.lacuna.bifurcan.FloatMap|<new>(io.lacuna.bifurcan.IntMap)": 1001414,
+  "io.lacuna.bifurcan.FloatMap|ceilIndex(double)": 1000117,
+  "io.lacuna.bifurcan.FloatMap|ceilIndex(java.lang.Double)": 1000118,
+  "io.lacuna.bifurcan.FloatMap|clone()": 1000148,
+  "io.lacuna.bifurcan.FloatMap|comparator()": 1000106,
+  "io.lacuna.bifurcan.FloatMap|contains(double)": 1000109,
+  "io.lacuna.bifurcan.FloatMap|convertEntry(io.lacuna.bifurcan.IEntry)": 1000151,
+  "io.lacuna.bifurcan.FloatMap|difference(io.lacuna.bifurcan.IMap)": 1000126,
+  "io.lacuna.bifurcan.FloatMap|difference(io.lacuna.bifurcan.ISet)": 1000123,
+  "io.lacuna.bifurcan.FloatMap|entries()": 1000110,
+  "io.lacuna.bifurcan.FloatMap|equals(io.lacuna.bifurcan.IMap,java.util.function.BiPredicate)": 1000149,
+  "io.lacuna.bifurcan.FloatMap|equals(java.lang.Object)": 1000150,
+  "io.lacuna.bifurcan.FloatMap|floorIndex(double)": 1000115,
+  "io.lacuna.bifurcan.FloatMap|forked()": 1000146,
+  "io.lacuna.bifurcan.FloatMap|from(io.lacuna.bifurcan.IList)": 1000103,
+  "io.lacuna.bifurcan.FloatMap|from(io.lacuna.bifurcan.IMap)": 1000100,
+  "io.lacuna.bifurcan.FloatMap|from(java.util.Collection)": 1000102,
+  "io.lacuna.bifurcan.FloatMap|from(java.util.Map)": 1000101,
+  "io.lacuna.bifurcan.FloatMap|get(double)": 1000138,
+  "io.lacuna.bifurcan.FloatMap|get(double,java.lang.Object)": 1000139,
+  "io.lacuna.bifurcan.FloatMap|get(java.lang.Double,java.lang.Object)": 1000140,
+  "io.lacuna.bifurcan.FloatMap|inclusiveFloorIndex(java.lang.Double)": 1000116,
+  "io.lacuna.bifurcan.FloatMap|indexOf(double)": 1000111,
+  "io.lacuna.bifurcan.FloatMap|indexOf(java.lang.Double)": 1000112,
+  "io.lacuna.bifurcan.FloatMap|intersection(io.lacuna.bifurcan.IMap)": 1000127,
+  "io.lacuna.bifurcan.FloatMap|intersection(io.lacuna.bifurcan.ISet)": 1000124,
+  "io.lacuna.bifurcan.FloatMap|isLinear()": 1000145,
+  "io.lacuna.bifurcan.FloatMap|keyEquality()": 1000108,
+  "io.lacuna.bifurcan.FloatMap|keyHash()": 1000107,
+  "io.lacuna.bifurcan.FloatMap|linear()": 1000147,
+  "io.lacuna.bifurcan.FloatMap|mapValues(java.util.function.BiFunction)": 1000137,
+  "io.lacuna.bifurcan.FloatMap|merge(io.lacuna.bifurcan.IMap,java.util.function.BinaryOperator)": 1000122,
+  "io.lacuna.bifurcan.FloatMap|nth(long)": 1000113,
+  "io.lacuna.bifurcan.FloatMap|put(double,java.lang.Object)": 1000128,
+  "io.lacuna.bifurcan.FloatMap|put(double,java.lang.Object,java.lang.Object)": 1000129,
+  "io.lacuna.bifurcan.FloatMap|put(double,java.lang.Object,java.util.function.BinaryOperator)": 1000130,
+  "io.lacuna.bifurcan.FloatMap|put(double,java.lang.Object,java.util.function.BinaryOperator,java.lang.Object)": 1000131,
+  "io.lacuna.bifurcan.FloatMap|put(java.lang.Double,java.lang.Object)": 1000132,
+  "io.lacuna.bifurcan.FloatMap|put(java.lang.Double,java.lang.Object,java.util.function.BinaryOperator)": 1000133,
+  "io.lacuna.bifurcan.FloatMap|remove(double)": 1000134,
+  "io.lacuna.bifurcan.FloatMap|remove(double,java.lang.Object)": 1000135,
+  "io.lacuna.bifurcan.FloatMap|remove(java.lang.Double)": 1000136,
+  "io.lacuna.bifurcan.FloatMap|size()": 1000114,
+  "io.lacuna.bifurcan.FloatMap|slice(double,double)": 1000120,
+  "io.lacuna.bifurcan.FloatMap|slice(double,io.lacuna.bifurcan.ISortedSet$Bound,double,io.lacuna.bifurcan.ISortedSet$Bound)": 1000119,
+  "io.lacuna.bifurcan.FloatMap|slice(java.lang.Double,java.lang.Double)": 1000121,
+  "io.lacuna.bifurcan.FloatMap|split(int)": 1000144,
+  "io.lacuna.bifurcan.FloatMap|union(io.lacuna.bifurcan.IMap)": 1000125,
+  "io.lacuna.bifurcan.FloatMap|update(double,java.util.function.UnaryOperator)": 1000142,
+  "io.lacuna.bifurcan.FloatMap|update(double,java.util.function.UnaryOperator,java.lang.Object)": 1000143,
+  "io.lacuna.bifurcan.FloatMap|update(java.lang.Double,java.util.function.UnaryOperator)": 1000141,
+  "io.lacuna.bifurcan.Graph$VertexSet|<init>(java.lang.Object,java.lang.Object)": 1000179,
+  "io.lacuna.bifurcan.Graph$VertexSet|<new>(java.lang.Object,java.lang.Object)": 1001418,
+  "io.lacuna.bifurcan.Graph$VertexSet|equals(java.util.function.BiPredicate,io.lacuna.bifurcan.Graph$VertexSet)": 1000181,
+  "io.lacuna.bifurcan.Graph$VertexSet|hashCode(java.util.function.ToLongFunction)": 1000180,
+  "io.lacuna.bifurcan.Graphs$ArticulationPointState|<init>(java.lang.Object,int)": 1000196,
+  "io.lacuna.bifurcan.Graphs$ArticulationPointState|<new>(java.lang.Object,int)": 1001420,
+  "io.lacuna.bifurcan.Graphs$DirectedEdge|<init>(java.lang.Object,java.lang.Object,java.lang.Object)": 1000197,
+  "io.lacuna.bifurcan.Graphs$DirectedEdge|<new>(java.lang.Object,java.lang.Object,java.lang.Object)": 1001421,
+  "io.lacuna.bifurcan.Graphs$DirectedEdge|create(io.lacuna.bifurcan.IGraph,java.lang.Object,java.lang.Object)": 1000198,
+  "io.lacuna.bifurcan.Graphs$DirectedEdge|equals(java.lang.Object)": 1000204,
+  "io.lacuna.bifurcan.Graphs$DirectedEdge|from()": 1000199,
+  "io.lacuna.bifurcan.Graphs$DirectedEdge|hashCode()": 1000203,
+  "io.lacuna.bifurcan.Graphs$DirectedEdge|isDirected()": 1000202,
+  "io.lacuna.bifurcan.Graphs$DirectedEdge|to()": 1000200,
+  "io.lacuna.bifurcan.Graphs$DirectedEdge|value()": 1000201,
+  "io.lacuna.bifurcan.Graphs$ShortestPathState|<init>(java.lang.Object)": 1000205,
+  "io.lacuna.bifurcan.Graphs$ShortestPathState|<init>(java.lang.Object,io.lacuna.bifurcan.Graphs$ShortestPathState,double)": 1000206,
+  "io.lacuna.bifurcan.Graphs$ShortestPathState|<new>(java.lang.Object)": 1001422,
+  "io.lacuna.bifurcan.Graphs$ShortestPathState|<new>(java.lang.Object,io.lacuna.bifurcan.Graphs$ShortestPathState,double)": 1001423,
+  "io.lacuna.bifurcan.Graphs$ShortestPathState|path()": 1000207,
+  "io.lacuna.bifurcan.Graphs$TarjanState|<init>(int)": 1000208,
+  "io.lacuna.bifurcan.Graphs$TarjanState|<new>(int)": 1001424,
+  "io.lacuna.bifurcan.Graphs$UndirectedEdge|<init>(java.lang.Object,java.lang.Object,java.lang.Object)": 1000209,
+  "io.lacuna.bifurcan.Graphs$UndirectedEdge|<new>(java.lang.Object,java.lang.Object,java.lang.Object)": 1001425,
+  "io.lacuna.bifurcan.Graphs$UndirectedEdge|create(io.lacuna.bifurcan.IGraph,java.lang.Object,java.lang.Object)": 1000210,
+  "io.lacuna.bifurcan.Graphs$UndirectedEdge|equals(java.lang.Object)": 1000216,
+  "io.lacuna.bifurcan.Graphs$UndirectedEdge|from()": 1000211,
+  "io.lacuna.bifurcan.Graphs$UndirectedEdge|hashCode()": 1000215,
+  "io.lacuna.bifurcan.Graphs$UndirectedEdge|isDirected()": 1000214,
+  "io.lacuna.bifurcan.Graphs$UndirectedEdge|to()": 1000212,
+  "io.lacuna.bifurcan.Graphs$UndirectedEdge|value()": 1000213,
+  "io.lacuna.bifurcan.Graphs|<init>()": 1000182,
+  "io.lacuna.bifurcan.Graphs|<new>()": 1001419,
+  "io.lacuna.bifurcan.Graphs|articulationPoints(io.lacuna.bifurcan.IGraph)": 1000190,
+  "io.lacuna.bifurcan.Graphs|bfsVertices(java.lang.Iterable,java.util.function.Function)": 1000195,
+  "io.lacuna.bifurcan.Graphs|bfsVertices(java.lang.Object,java.util.function.Function)": 1000194,
+  "io.lacuna.bifurcan.Graphs|biconnectedComponents(io.lacuna.bifurcan.IGraph)": 1000189,
+  "io.lacuna.bifurcan.Graphs|connectedComponents(io.lacuna.bifurcan.IGraph)": 1000188,
+  "io.lacuna.bifurcan.Graphs|cycles(io.lacuna.bifurcan.IGraph)": 1000193,
+  "io.lacuna.bifurcan.Graphs|equals(io.lacuna.bifurcan.IGraph,io.lacuna.bifurcan.IGraph)": 1000183,
+  "io.lacuna.bifurcan.Graphs|hash(io.lacuna.bifurcan.IGraph)": 1000184,
+  "io.lacuna.bifurcan.Graphs|merge(io.lacuna.bifurcan.IGraph,io.lacuna.bifurcan.IGraph,java.util.function.BinaryOperator)": 1000185,
+  "io.lacuna.bifurcan.Graphs|shortestPath(io.lacuna.bifurcan.IGraph,java.lang.Iterable,java.util.function.Predicate,java.util.function.ToDoubleFunction)": 1000187,
+  "io.lacuna.bifurcan.Graphs|shortestPath(io.lacuna.bifurcan.IGraph,java.lang.Object,java.util.function.Predicate,java.util.function.ToDoubleFunction)": 1000186,
+  "io.lacuna.bifurcan.Graphs|stronglyConnectedComponents(io.lacuna.bifurcan.IGraph,boolean)": 1000191,
+  "io.lacuna.bifurcan.Graphs|stronglyConnectedSubgraphs(io.lacuna.bifurcan.IGraph,boolean)": 1000192,
+  "io.lacuna.bifurcan.Graph|<init>()": 1000152,
+  "io.lacuna.bifurcan.Graph|<init>(boolean,io.lacuna.bifurcan.Map,io.lacuna.bifurcan.Map)": 1000154,
+  "io.lacuna.bifurcan.Graph|<init>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1000153,
+  "io.lacuna.bifurcan.Graph|<new>()": 1001415,
+  "io.lacuna.bifurcan.Graph|<new>(boolean,io.lacuna.bifurcan.Map,io.lacuna.bifurcan.Map)": 1001417,
+  "io.lacuna.bifurcan.Graph|<new>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1001416,
+  "io.lacuna.bifurcan.Graph|add(java.lang.Object)": 1000164,
+  "io.lacuna.bifurcan.Graph|clone()": 1000176,
+  "io.lacuna.bifurcan.Graph|edge(java.lang.Object,java.lang.Object)": 1000157,
+  "io.lacuna.bifurcan.Graph|edge(java.lang.Object,java.lang.Object,java.lang.Object)": 1000158,
+  "io.lacuna.bifurcan.Graph|edges()": 1000156,
+  "io.lacuna.bifurcan.Graph|equals(java.lang.Object)": 1000177,
+  "io.lacuna.bifurcan.Graph|forked()": 1000173,
+  "io.lacuna.bifurcan.Graph|hashCode()": 1000175,
+  "io.lacuna.bifurcan.Graph|in(java.lang.Object)": 1000159,
+  "io.lacuna.bifurcan.Graph|isDirected()": 1000168,
+  "io.lacuna.bifurcan.Graph|isLinear()": 1000167,
+  "io.lacuna.bifurcan.Graph|linear()": 1000174,
+  "io.lacuna.bifurcan.Graph|link(java.lang.Object,java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000162,
+  "io.lacuna.bifurcan.Graph|mapEdges(java.util.function.Function)": 1000166,
+  "io.lacuna.bifurcan.Graph|merge(io.lacuna.bifurcan.IGraph,java.util.function.BinaryOperator)": 1000172,
+  "io.lacuna.bifurcan.Graph|out(java.lang.Object)": 1000160,
+  "io.lacuna.bifurcan.Graph|remove(java.lang.Object)": 1000165,
+  "io.lacuna.bifurcan.Graph|select(io.lacuna.bifurcan.ISet)": 1000161,
+  "io.lacuna.bifurcan.Graph|toString()": 1000178,
+  "io.lacuna.bifurcan.Graph|transpose()": 1000169,
+  "io.lacuna.bifurcan.Graph|unlink(java.lang.Object,java.lang.Object)": 1000163,
+  "io.lacuna.bifurcan.Graph|vertexEquality()": 1000171,
+  "io.lacuna.bifurcan.Graph|vertexHash()": 1000170,
+  "io.lacuna.bifurcan.Graph|vertices()": 1000155,
+  "io.lacuna.bifurcan.ICollection|iterator()": 1000218,
+  "io.lacuna.bifurcan.ICollection|nth(long,java.lang.Object)": 1000217,
+  "io.lacuna.bifurcan.IEntry$WithHash|compareTo(io.lacuna.bifurcan.IEntry$WithHash)": 1000222,
+  "io.lacuna.bifurcan.IEntry|equals(io.lacuna.bifurcan.IEntry,java.util.function.BiPredicate,java.util.function.BiPredicate)": 1000221,
+  "io.lacuna.bifurcan.IEntry|of(java.lang.Object,java.lang.Object)": 1000219,
+  "io.lacuna.bifurcan.IEntry|of(long,java.lang.Object,java.lang.Object)": 1000220,
+  "io.lacuna.bifurcan.IGraph|add(io.lacuna.bifurcan.IEdge)": 1000230,
+  "io.lacuna.bifurcan.IGraph|indexOf(java.lang.Object)": 1000223,
+  "io.lacuna.bifurcan.IGraph|iterator(long)": 1000225,
+  "io.lacuna.bifurcan.IGraph|link(java.lang.Object,java.lang.Object)": 1000233,
+  "io.lacuna.bifurcan.IGraph|link(java.lang.Object,java.lang.Object,java.lang.Object)": 1000232,
+  "io.lacuna.bifurcan.IGraph|merge(io.lacuna.bifurcan.IGraph)": 1000235,
+  "io.lacuna.bifurcan.IGraph|merge(io.lacuna.bifurcan.IGraph,java.util.function.BinaryOperator)": 1000234,
+  "io.lacuna.bifurcan.IGraph|nth(long)": 1000224,
+  "io.lacuna.bifurcan.IGraph|remove(io.lacuna.bifurcan.IEdge)": 1000231,
+  "io.lacuna.bifurcan.IGraph|replace(java.lang.Object,java.lang.Object)": 1000227,
+  "io.lacuna.bifurcan.IGraph|replace(java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000228,
+  "io.lacuna.bifurcan.IGraph|size()": 1000226,
+  "io.lacuna.bifurcan.IGraph|split(int)": 1000229,
+  "io.lacuna.bifurcan.IList$Mixin|<init>()": 1000251,
+  "io.lacuna.bifurcan.IList$Mixin|clone()": 1000255,
+  "io.lacuna.bifurcan.IList$Mixin|equals(java.lang.Object)": 1000253,
+  "io.lacuna.bifurcan.IList$Mixin|hashCode()": 1000252,
+  "io.lacuna.bifurcan.IList$Mixin|toString()": 1000254,
+  "io.lacuna.bifurcan.IList|concat(io.lacuna.bifurcan.IList)": 1000246,
+  "io.lacuna.bifurcan.IList|equals(java.lang.Object,java.util.function.BiPredicate)": 1000250,
+  "io.lacuna.bifurcan.IList|first()": 1000247,
+  "io.lacuna.bifurcan.IList|forked()": 1000249,
+  "io.lacuna.bifurcan.IList|isLinear()": 1000237,
+  "io.lacuna.bifurcan.IList|iterator(long)": 1000240,
+  "io.lacuna.bifurcan.IList|last()": 1000248,
+  "io.lacuna.bifurcan.IList|slice(long,long)": 1000245,
+  "io.lacuna.bifurcan.IList|split(int)": 1000244,
+  "io.lacuna.bifurcan.IList|spliterator()": 1000239,
+  "io.lacuna.bifurcan.IList|stream()": 1000238,
+  "io.lacuna.bifurcan.IList|toArray()": 1000241,
+  "io.lacuna.bifurcan.IList|toArray(java.util.function.IntFunction)": 1000242,
+  "io.lacuna.bifurcan.IList|toList()": 1000243,
+  "io.lacuna.bifurcan.IList|update(long,java.util.function.Function)": 1000236,
+  "io.lacuna.bifurcan.IMap$Mixin|<init>()": 1000286,
+  "io.lacuna.bifurcan.IMap$Mixin|clone()": 1000290,
+  "io.lacuna.bifurcan.IMap$Mixin|equals(java.lang.Object)": 1000288,
+  "io.lacuna.bifurcan.IMap$Mixin|hashCode()": 1000287,
+  "io.lacuna.bifurcan.IMap$Mixin|toString()": 1000289,
+  "io.lacuna.bifurcan.IMap|apply(java.lang.Object)": 1000285,
+  "io.lacuna.bifurcan.IMap|contains(java.lang.Object)": 1000259,
+  "io.lacuna.bifurcan.IMap|containsAll(io.lacuna.bifurcan.IMap)": 1000265,
+  "io.lacuna.bifurcan.IMap|containsAll(io.lacuna.bifurcan.ISet)": 1000264,
+  "io.lacuna.bifurcan.IMap|containsAny(io.lacuna.bifurcan.IMap)": 1000267,
+  "io.lacuna.bifurcan.IMap|containsAny(io.lacuna.bifurcan.ISet)": 1000266,
+  "io.lacuna.bifurcan.IMap|difference(io.lacuna.bifurcan.IMap)": 1000277,
+  "io.lacuna.bifurcan.IMap|difference(io.lacuna.bifurcan.ISet)": 1000274,
+  "io.lacuna.bifurcan.IMap|entries()": 1000260,
+  "io.lacuna.bifurcan.IMap|equals(io.lacuna.bifurcan.IMap,java.util.function.BiPredicate)": 1000284,
+  "io.lacuna.bifurcan.IMap|forked()": 1000281,
+  "io.lacuna.bifurcan.IMap|get(java.lang.Object)": 1000257,
+  "io.lacuna.bifurcan.IMap|get(java.lang.Object,java.lang.Object)": 1000256,
+  "io.lacuna.bifurcan.IMap|getOrCreate(java.lang.Object,java.util.function.Supplier)": 1000258,
+  "io.lacuna.bifurcan.IMap|intersection(io.lacuna.bifurcan.IMap)": 1000278,
+  "io.lacuna.bifurcan.IMap|intersection(io.lacuna.bifurcan.ISet)": 1000275,
+  "io.lacuna.bifurcan.IMap|isLinear()": 1000268,
+  "io.lacuna.bifurcan.IMap|iterator(long)": 1000270,
+  "io.lacuna.bifurcan.IMap|keys()": 1000261,
+  "io.lacuna.bifurcan.IMap|mapValues(java.util.function.BiFunction)": 1000263,
+  "io.lacuna.bifurcan.IMap|merge(io.lacuna.bifurcan.IMap,java.util.function.BinaryOperator)": 1000273,
+  "io.lacuna.bifurcan.IMap|put(java.lang.Object,java.lang.Object)": 1000280,
+  "io.lacuna.bifurcan.IMap|sliceIndices(long,long)": 1000282,
+  "io.lacuna.bifurcan.IMap|split(int)": 1000283,
+  "io.lacuna.bifurcan.IMap|spliterator()": 1000272,
+  "io.lacuna.bifurcan.IMap|stream()": 1000271,
+  "io.lacuna.bifurcan.IMap|toMap()": 1000269,
+  "io.lacuna.bifurcan.IMap|union(io.lacuna.bifurcan.IMap)": 1000276,
+  "io.lacuna.bifurcan.IMap|update(java.lang.Object,java.util.function.UnaryOperator)": 1000279,
+  "io.lacuna.bifurcan.IMap|values()": 1000262,
+  "io.lacuna.bifurcan.ISet$Mixin|<init>()": 1000312,
+  "io.lacuna.bifurcan.ISet$Mixin|clone()": 1000316,
+  "io.lacuna.bifurcan.ISet$Mixin|equals(java.lang.Object)": 1000314,
+  "io.lacuna.bifurcan.ISet$Mixin|hashCode()": 1000313,
+  "io.lacuna.bifurcan.ISet$Mixin|toString()": 1000315,
+  "io.lacuna.bifurcan.ISet|contains(java.lang.Object)": 1000291,
+  "io.lacuna.bifurcan.ISet|containsAll(io.lacuna.bifurcan.IMap)": 1000295,
+  "io.lacuna.bifurcan.ISet|containsAll(io.lacuna.bifurcan.ISet)": 1000294,
+  "io.lacuna.bifurcan.ISet|containsAny(io.lacuna.bifurcan.IMap)": 1000297,
+  "io.lacuna.bifurcan.ISet|containsAny(io.lacuna.bifurcan.ISet)": 1000296,
+  "io.lacuna.bifurcan.ISet|difference(io.lacuna.bifurcan.ISet)": 1000302,
+  "io.lacuna.bifurcan.ISet|elements()": 1000292,
+  "io.lacuna.bifurcan.ISet|forked()": 1000308,
+  "io.lacuna.bifurcan.ISet|intersection(io.lacuna.bifurcan.ISet)": 1000303,
+  "io.lacuna.bifurcan.ISet|isLinear()": 1000307,
+  "io.lacuna.bifurcan.ISet|iterator(long)": 1000298,
+  "io.lacuna.bifurcan.ISet|sliceIndices(long,long)": 1000309,
+  "io.lacuna.bifurcan.ISet|split(int)": 1000310,
+  "io.lacuna.bifurcan.ISet|spliterator()": 1000299,
+  "io.lacuna.bifurcan.ISet|stream()": 1000300,
+  "io.lacuna.bifurcan.ISet|test(java.lang.Object)": 1000311,
+  "io.lacuna.bifurcan.ISet|toArray()": 1000305,
+  "io.lacuna.bifurcan.ISet|toArray(java.util.function.IntFunction)": 1000306,
+  "io.lacuna.bifurcan.ISet|toSet()": 1000304,
+  "io.lacuna.bifurcan.ISet|union(io.lacuna.bifurcan.ISet)": 1000301,
+  "io.lacuna.bifurcan.ISet|zip(java.util.function.Function)": 1000293,
+  "io.lacuna.bifurcan.ISortedMap$Mixin|<init>()": 1000342,
+  "io.lacuna.bifurcan.ISortedMap$Mixin|clone()": 1000343,
+  "io.lacuna.bifurcan.ISortedMap|ceil(java.lang.Object)": 1000330,
+  "io.lacuna.bifurcan.ISortedMap|ceil(java.lang.Object,io.lacuna.bifurcan.ISortedSet$Bound)": 1000331,
+  "io.lacuna.bifurcan.ISortedMap|ceilIndex(java.lang.Object)": 1000319,
+  "io.lacuna.bifurcan.ISortedMap|ceilIndex(java.lang.Object,io.lacuna.bifurcan.ISortedSet$Bound)": 1000320,
+  "io.lacuna.bifurcan.ISortedMap|difference(io.lacuna.bifurcan.IMap)": 1000336,
+  "io.lacuna.bifurcan.ISortedMap|difference(io.lacuna.bifurcan.ISet)": 1000333,
+  "io.lacuna.bifurcan.ISortedMap|first()": 1000340,
+  "io.lacuna.bifurcan.ISortedMap|floor(java.lang.Object)": 1000328,
+  "io.lacuna.bifurcan.ISortedMap|floor(java.lang.Object,io.lacuna.bifurcan.ISortedSet$Bound)": 1000329,
+  "io.lacuna.bifurcan.ISortedMap|floorIndex(java.lang.Object)": 1000317,
+  "io.lacuna.bifurcan.ISortedMap|floorIndex(java.lang.Object,io.lacuna.bifurcan.ISortedSet$Bound)": 1000318,
+  "io.lacuna.bifurcan.ISortedMap|forked()": 1000339,
+  "io.lacuna.bifurcan.ISortedMap|indexOf(java.lang.Object)": 1000327,
+  "io.lacuna.bifurcan.ISortedMap|intersection(io.lacuna.bifurcan.ISet)": 1000334,
+  "io.lacuna.bifurcan.ISortedMap|keyEquality()": 1000325,
+  "io.lacuna.bifurcan.ISortedMap|keyHash()": 1000324,
+  "io.lacuna.bifurcan.ISortedMap|keys()": 1000326,
+  "io.lacuna.bifurcan.ISortedMap|last()": 1000341,
+  "io.lacuna.bifurcan.ISortedMap|merge(io.lacuna.bifurcan.IMap,java.util.function.BinaryOperator)": 1000332,
+  "io.lacuna.bifurcan.ISortedMap|put(java.lang.Object,java.lang.Object)": 1000338,
+  "io.lacuna.bifurcan.ISortedMap|slice(java.lang.Object,io.lacuna.bifurcan.ISortedSet$Bound,java.lang.Object,io.lacuna.bifurcan.ISortedSet$Bound)": 1000322,
+  "io.lacuna.bifurcan.ISortedMap|slice(java.lang.Object,java.lang.Object)": 1000321,
+  "io.lacuna.bifurcan.ISortedMap|sliceIndices(long,long)": 1000323,
+  "io.lacuna.bifurcan.ISortedMap|union(io.lacuna.bifurcan.IMap)": 1000335,
+  "io.lacuna.bifurcan.ISortedMap|update(java.lang.Object,java.util.function.UnaryOperator)": 1000337,
+  "io.lacuna.bifurcan.ISortedSet$Bound|<init>()": 1000361,
+  "io.lacuna.bifurcan.ISortedSet$Bound|valueOf(java.lang.String)": 1000363,
+  "io.lacuna.bifurcan.ISortedSet$Bound|values()": 1000362,
+  "io.lacuna.bifurcan.ISortedSet$Mixin|<init>()": 1000364,
+  "io.lacuna.bifurcan.ISortedSet$Mixin|clone()": 1000365,
+  "io.lacuna.bifurcan.ISortedSet|ceil(java.lang.Object)": 1000352,
+  "io.lacuna.bifurcan.ISortedSet|ceilIndex(java.lang.Object)": 1000348,
+  "io.lacuna.bifurcan.ISortedSet|ceilIndex(java.lang.Object,io.lacuna.bifurcan.ISortedSet$Bound)": 1000347,
+  "io.lacuna.bifurcan.ISortedSet|difference(io.lacuna.bifurcan.ISet)": 1000356,
+  "io.lacuna.bifurcan.ISortedSet|first()": 1000359,
+  "io.lacuna.bifurcan.ISortedSet|floor(java.lang.Object)": 1000351,
+  "io.lacuna.bifurcan.ISortedSet|floorIndex(java.lang.Object)": 1000349,
+  "io.lacuna.bifurcan.ISortedSet|floorIndex(java.lang.Object,io.lacuna.bifurcan.ISortedSet$Bound)": 1000346,
+  "io.lacuna.bifurcan.ISortedSet|forked()": 1000358,
+  "io.lacuna.bifurcan.ISortedSet|indexOf(java.lang.Object)": 1000350,
+  "io.lacuna.bifurcan.ISortedSet|intersection(io.lacuna.bifurcan.ISet)": 1000357,
+  "io.lacuna.bifurcan.ISortedSet|last()": 1000360,
+  "io.lacuna.bifurcan.ISortedSet|sliceIndices(long,long)": 1000353,
+  "io.lacuna.bifurcan.ISortedSet|union(io.lacuna.bifurcan.ISet)": 1000355,
+  "io.lacuna.bifurcan.ISortedSet|valueEquality()": 1000345,
+  "io.lacuna.bifurcan.ISortedSet|valueHash()": 1000344,
+  "io.lacuna.bifurcan.ISortedSet|zip(java.util.function.Function)": 1000354,
+  "io.lacuna.bifurcan.IntMap|<init>()": 1000370,
+  "io.lacuna.bifurcan.IntMap|<init>(io.lacuna.bifurcan.nodes.IntMapNodes$Node,io.lacuna.bifurcan.nodes.IntMapNodes$Node,boolean)": 1000371,
+  "io.lacuna.bifurcan.IntMap|<new>()": 1001426,
+  "io.lacuna.bifurcan.IntMap|<new>(io.lacuna.bifurcan.nodes.IntMapNodes$Node,io.lacuna.bifurcan.nodes.IntMapNodes$Node,boolean)": 1001427,
+  "io.lacuna.bifurcan.IntMap|ceilIndex(java.lang.Long)": 1000408,
+  "io.lacuna.bifurcan.IntMap|ceilIndex(long)": 1000407,
+  "io.lacuna.bifurcan.IntMap|clone()": 1000416,
+  "io.lacuna.bifurcan.IntMap|comparator()": 1000372,
+  "io.lacuna.bifurcan.IntMap|contains(java.lang.Long)": 1000400,
+  "io.lacuna.bifurcan.IntMap|contains(long)": 1000399,
+  "io.lacuna.bifurcan.IntMap|difference(io.lacuna.bifurcan.IMap)": 1000381,
+  "io.lacuna.bifurcan.IntMap|difference(io.lacuna.bifurcan.ISet)": 1000378,
+  "io.lacuna.bifurcan.IntMap|equals(io.lacuna.bifurcan.IMap,java.util.function.BiPredicate)": 1000414,
+  "io.lacuna.bifurcan.IntMap|equals(java.lang.Object)": 1000415,
+  "io.lacuna.bifurcan.IntMap|floorIndex(long)": 1000405,
+  "io.lacuna.bifurcan.IntMap|forked()": 1000411,
+  "io.lacuna.bifurcan.IntMap|from(io.lacuna.bifurcan.IList)": 1000369,
+  "io.lacuna.bifurcan.IntMap|from(io.lacuna.bifurcan.IMap)": 1000366,
+  "io.lacuna.bifurcan.IntMap|from(java.util.Collection)": 1000368,
+  "io.lacuna.bifurcan.IntMap|from(java.util.Map)": 1000367,
+  "io.lacuna.bifurcan.IntMap|get(java.lang.Long,java.lang.Object)": 1000395,
+  "io.lacuna.bifurcan.IntMap|get(long)": 1000393,
+  "io.lacuna.bifurcan.IntMap|get(long,java.lang.Object)": 1000394,
+  "io.lacuna.bifurcan.IntMap|inclusiveFloorIndex(java.lang.Long)": 1000406,
+  "io.lacuna.bifurcan.IntMap|indexOf(java.lang.Long)": 1000401,
+  "io.lacuna.bifurcan.IntMap|indexOf(long)": 1000402,
+  "io.lacuna.bifurcan.IntMap|intersection(io.lacuna.bifurcan.IMap)": 1000382,
+  "io.lacuna.bifurcan.IntMap|intersection(io.lacuna.bifurcan.ISet)": 1000379,
+  "io.lacuna.bifurcan.IntMap|isLinear()": 1000410,
+  "io.lacuna.bifurcan.IntMap|iterator()": 1000404,
+  "io.lacuna.bifurcan.IntMap|keyEquality()": 1000374,
+  "io.lacuna.bifurcan.IntMap|keyHash()": 1000373,
+  "io.lacuna.bifurcan.IntMap|linear()": 1000412,
+  "io.lacuna.bifurcan.IntMap|mapValues(java.util.function.BiFunction)": 1000392,
+  "io.lacuna.bifurcan.IntMap|merge(io.lacuna.bifurcan.IMap,java.util.function.BinaryOperator)": 1000377,
+  "io.lacuna.bifurcan.IntMap|nth(long)": 1000403,
+  "io.lacuna.bifurcan.IntMap|put(java.lang.Long,java.lang.Object)": 1000387,
+  "io.lacuna.bifurcan.IntMap|put(java.lang.Long,java.lang.Object,java.util.function.BinaryOperator)": 1000388,
+  "io.lacuna.bifurcan.IntMap|put(long,java.lang.Object)": 1000383,
+  "io.lacuna.bifurcan.IntMap|put(long,java.lang.Object,java.lang.Object)": 1000384,
+  "io.lacuna.bifurcan.IntMap|put(long,java.lang.Object,java.util.function.BinaryOperator)": 1000385,
+  "io.lacuna.bifurcan.IntMap|put(long,java.lang.Object,java.util.function.BinaryOperator,java.lang.Object)": 1000386,
+  "io.lacuna.bifurcan.IntMap|remove(java.lang.Long)": 1000391,
+  "io.lacuna.bifurcan.IntMap|remove(long)": 1000389,
+  "io.lacuna.bifurcan.IntMap|remove(long,java.lang.Object)": 1000390,
+  "io.lacuna.bifurcan.IntMap|size()": 1000409,
+  "io.lacuna.bifurcan.IntMap|slice(long,io.lacuna.bifurcan.ISortedSet$Bound,long,io.lacuna.bifurcan.ISortedSet$Bound)": 1000376,
+  "io.lacuna.bifurcan.IntMap|slice(long,long)": 1000375,
+  "io.lacuna.bifurcan.IntMap|split(int)": 1000413,
+  "io.lacuna.bifurcan.IntMap|union(io.lacuna.bifurcan.IMap)": 1000380,
+  "io.lacuna.bifurcan.IntMap|update(java.lang.Long,java.util.function.UnaryOperator)": 1000396,
+  "io.lacuna.bifurcan.IntMap|update(long,java.util.function.UnaryOperator)": 1000397,
+  "io.lacuna.bifurcan.IntMap|update(long,java.util.function.UnaryOperator,java.lang.Object)": 1000398,
+  "io.lacuna.bifurcan.IntSet|<init>()": 1000417,
+  "io.lacuna.bifurcan.IntSet|<init>(io.lacuna.bifurcan.IntMap)": 1000418,
+  "io.lacuna.bifurcan.IntSet|<new>()": 1001428,
+  "io.lacuna.bifurcan.IntSet|<new>(io.lacuna.bifurcan.IntMap)": 1001429,
+  "io.lacuna.bifurcan.IntSet|add(java.lang.Long)": 1000421,
+  "io.lacuna.bifurcan.IntSet|ceilIndex(java.lang.Long)": 1000420,
+  "io.lacuna.bifurcan.IntSet|comparator()": 1000426,
+  "io.lacuna.bifurcan.IntSet|contains(java.lang.Long)": 1000429,
+  "io.lacuna.bifurcan.IntSet|difference(io.lacuna.bifurcan.ISet)": 1000424,
+  "io.lacuna.bifurcan.IntSet|elements()": 1000433,
+  "io.lacuna.bifurcan.IntSet|forked()": 1000435,
+  "io.lacuna.bifurcan.IntSet|inclusiveFloorIndex(java.lang.Long)": 1000419,
+  "io.lacuna.bifurcan.IntSet|indexOf(java.lang.Long)": 1000430,
+  "io.lacuna.bifurcan.IntSet|intersection(io.lacuna.bifurcan.ISet)": 1000425,
+  "io.lacuna.bifurcan.IntSet|isLinear()": 1000434,
+  "io.lacuna.bifurcan.IntSet|linear()": 1000436,
+  "io.lacuna.bifurcan.IntSet|nth(long)": 1000432,
+  "io.lacuna.bifurcan.IntSet|remove(java.lang.Long)": 1000422,
+  "io.lacuna.bifurcan.IntSet|size()": 1000431,
+  "io.lacuna.bifurcan.IntSet|union(io.lacuna.bifurcan.ISet)": 1000423,
+  "io.lacuna.bifurcan.IntSet|valueEquality()": 1000428,
+  "io.lacuna.bifurcan.IntSet|valueHash()": 1000427,
+  "io.lacuna.bifurcan.LinearList$1|<init>()": 1000462,
+  "io.lacuna.bifurcan.LinearList$1|hasNext()": 1000463,
+  "io.lacuna.bifurcan.LinearList$1|next()": 1000464,
+  "io.lacuna.bifurcan.LinearList|<init>()": 1000442,
+  "io.lacuna.bifurcan.LinearList|<init>(int)": 1000443,
+  "io.lacuna.bifurcan.LinearList|<init>(int,java.lang.Object[])": 1000444,
+  "io.lacuna.bifurcan.LinearList|<new>()": 1001430,
+  "io.lacuna.bifurcan.LinearList|<new>(int)": 1001431,
+  "io.lacuna.bifurcan.LinearList|<new>(int,java.lang.Object[])": 1001432,
+  "io.lacuna.bifurcan.LinearList|addFirst(java.lang.Object)": 1000448,
+  "io.lacuna.bifurcan.LinearList|addLast(java.lang.Object)": 1000447,
+  "io.lacuna.bifurcan.LinearList|clear()": 1000451,
+  "io.lacuna.bifurcan.LinearList|clone()": 1000461,
+  "io.lacuna.bifurcan.LinearList|forked()": 1000459,
+  "io.lacuna.bifurcan.LinearList|from(io.lacuna.bifurcan.IList)": 1000441,
+  "io.lacuna.bifurcan.LinearList|from(java.lang.Iterable)": 1000439,
+  "io.lacuna.bifurcan.LinearList|from(java.util.Collection)": 1000438,
+  "io.lacuna.bifurcan.LinearList|from(java.util.Iterator)": 1000440,
+  "io.lacuna.bifurcan.LinearList|isLinear()": 1000446,
+  "io.lacuna.bifurcan.LinearList|iterator()": 1000457,
+  "io.lacuna.bifurcan.LinearList|linear()": 1000460,
+  "io.lacuna.bifurcan.LinearList|linearConcat(io.lacuna.bifurcan.IList)": 1000453,
+  "io.lacuna.bifurcan.LinearList|nth(long)": 1000454,
+  "io.lacuna.bifurcan.LinearList|of(java.lang.Object[])": 1000437,
+  "io.lacuna.bifurcan.LinearList|popFirst()": 1000455,
+  "io.lacuna.bifurcan.LinearList|popLast()": 1000456,
+  "io.lacuna.bifurcan.LinearList|removeFirst()": 1000449,
+  "io.lacuna.bifurcan.LinearList|removeLast()": 1000450,
+  "io.lacuna.bifurcan.LinearList|resize(int)": 1000445,
+  "io.lacuna.bifurcan.LinearList|set(long,java.lang.Object)": 1000452,
+  "io.lacuna.bifurcan.LinearList|size()": 1000458,
+  "io.lacuna.bifurcan.LinearMap$Row|<init>()": 1000522,
+  "io.lacuna.bifurcan.LinearMap$Row|<new>()": 1001438,
+  "io.lacuna.bifurcan.LinearMap$Row|addTombstone(long)": 1000528,
+  "io.lacuna.bifurcan.LinearMap$Row|construct(int,int)": 1000523,
+  "io.lacuna.bifurcan.LinearMap$Row|hash(long)": 1000524,
+  "io.lacuna.bifurcan.LinearMap$Row|keyIndex(long)": 1000526,
+  "io.lacuna.bifurcan.LinearMap$Row|populated(long)": 1000525,
+  "io.lacuna.bifurcan.LinearMap$Row|removeTombstone(long)": 1000529,
+  "io.lacuna.bifurcan.LinearMap$Row|tombstone(long)": 1000527,
+  "io.lacuna.bifurcan.LinearMap|<init>()": 1000469,
+  "io.lacuna.bifurcan.LinearMap|<init>(int)": 1000470,
+  "io.lacuna.bifurcan.LinearMap|<init>(int,int,java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1000473,
+  "io.lacuna.bifurcan.LinearMap|<init>(int,java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1000472,
+  "io.lacuna.bifurcan.LinearMap|<init>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1000471,
+  "io.lacuna.bifurcan.LinearMap|<new>()": 1001433,
+  "io.lacuna.bifurcan.LinearMap|<new>(int)": 1001434,
+  "io.lacuna.bifurcan.LinearMap|<new>(int,int,java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1001437,
+  "io.lacuna.bifurcan.LinearMap|<new>(int,java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1001436,
+  "io.lacuna.bifurcan.LinearMap|<new>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1001435,
+  "io.lacuna.bifurcan.LinearMap|clear()": 1000479,
+  "io.lacuna.bifurcan.LinearMap|clone()": 1000491,
+  "io.lacuna.bifurcan.LinearMap|combine(io.lacuna.bifurcan.LinearMap,io.lacuna.bifurcan.LinearMap,java.util.function.IntPredicate)": 1000509,
+  "io.lacuna.bifurcan.LinearMap|containsAll(io.lacuna.bifurcan.IMap)": 1000501,
+  "io.lacuna.bifurcan.LinearMap|containsAll(io.lacuna.bifurcan.ISet)": 1000500,
+  "io.lacuna.bifurcan.LinearMap|containsAny(io.lacuna.bifurcan.IMap)": 1000503,
+  "io.lacuna.bifurcan.LinearMap|containsAny(io.lacuna.bifurcan.ISet)": 1000502,
+  "io.lacuna.bifurcan.LinearMap|difference(io.lacuna.bifurcan.IMap)": 1000496,
+  "io.lacuna.bifurcan.LinearMap|difference(io.lacuna.bifurcan.ISet)": 1000497,
+  "io.lacuna.bifurcan.LinearMap|difference(io.lacuna.bifurcan.LinearMap)": 1000505,
+  "io.lacuna.bifurcan.LinearMap|equals(java.lang.Object)": 1000490,
+  "io.lacuna.bifurcan.LinearMap|estimatedIndex(int)": 1000518,
+  "io.lacuna.bifurcan.LinearMap|forked()": 1000488,
+  "io.lacuna.bifurcan.LinearMap|from(io.lacuna.bifurcan.IMap)": 1000466,
+  "io.lacuna.bifurcan.LinearMap|from(java.util.Collection)": 1000468,
+  "io.lacuna.bifurcan.LinearMap|from(java.util.Iterator)": 1000467,
+  "io.lacuna.bifurcan.LinearMap|from(java.util.Map)": 1000465,
+  "io.lacuna.bifurcan.LinearMap|get(java.lang.Object,java.lang.Object)": 1000481,
+  "io.lacuna.bifurcan.LinearMap|hashCode()": 1000492,
+  "io.lacuna.bifurcan.LinearMap|indexOf(java.lang.Object)": 1000484,
+  "io.lacuna.bifurcan.LinearMap|intersection(io.lacuna.bifurcan.IMap)": 1000498,
+  "io.lacuna.bifurcan.LinearMap|intersection(io.lacuna.bifurcan.ISet)": 1000499,
+  "io.lacuna.bifurcan.LinearMap|intersection(io.lacuna.bifurcan.LinearMap)": 1000506,
+  "io.lacuna.bifurcan.LinearMap|intersects(io.lacuna.bifurcan.LinearMap)": 1000508,
+  "io.lacuna.bifurcan.LinearMap|isLinear()": 1000487,
+  "io.lacuna.bifurcan.LinearMap|isSubset(io.lacuna.bifurcan.LinearMap)": 1000507,
+  "io.lacuna.bifurcan.LinearMap|keyEquality()": 1000475,
+  "io.lacuna.bifurcan.LinearMap|keyHash()": 1000474,
+  "io.lacuna.bifurcan.LinearMap|keyHash(java.lang.Object)": 1000521,
+  "io.lacuna.bifurcan.LinearMap|keys()": 1000483,
+  "io.lacuna.bifurcan.LinearMap|linear()": 1000489,
+  "io.lacuna.bifurcan.LinearMap|mapValues(java.util.function.BiFunction)": 1000480,
+  "io.lacuna.bifurcan.LinearMap|merge(io.lacuna.bifurcan.IMap,java.util.function.BinaryOperator)": 1000495,
+  "io.lacuna.bifurcan.LinearMap|merge(io.lacuna.bifurcan.LinearMap,java.util.function.BinaryOperator)": 1000504,
+  "io.lacuna.bifurcan.LinearMap|nextIndex(int)": 1000519,
+  "io.lacuna.bifurcan.LinearMap|nth(long)": 1000485,
+  "io.lacuna.bifurcan.LinearMap|probeDistance(int,int)": 1000520,
+  "io.lacuna.bifurcan.LinearMap|put(int,java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000517,
+  "io.lacuna.bifurcan.LinearMap|put(java.lang.Object,java.lang.Object)": 1000476,
+  "io.lacuna.bifurcan.LinearMap|put(java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000477,
+  "io.lacuna.bifurcan.LinearMap|putCheckEquality(int,java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000516,
+  "io.lacuna.bifurcan.LinearMap|putEntry(int,java.lang.Object,java.lang.Object)": 1000514,
+  "io.lacuna.bifurcan.LinearMap|putTable(int,int)": 1000515,
+  "io.lacuna.bifurcan.LinearMap|putTable(int,int,int)": 1000513,
+  "io.lacuna.bifurcan.LinearMap|remove(java.lang.Object)": 1000478,
+  "io.lacuna.bifurcan.LinearMap|resize(int)": 1000511,
+  "io.lacuna.bifurcan.LinearMap|resize(int,int)": 1000510,
+  "io.lacuna.bifurcan.LinearMap|size()": 1000486,
+  "io.lacuna.bifurcan.LinearMap|split(int)": 1000493,
+  "io.lacuna.bifurcan.LinearMap|tableIndex(int,java.lang.Object)": 1000512,
+  "io.lacuna.bifurcan.LinearMap|union(io.lacuna.bifurcan.IMap)": 1000494,
+  "io.lacuna.bifurcan.LinearMap|update(java.lang.Object,java.util.function.UnaryOperator)": 1000482,
+  "io.lacuna.bifurcan.LinearSet|<init>()": 1000536,
+  "io.lacuna.bifurcan.LinearSet|<init>(int)": 1000537,
+  "io.lacuna.bifurcan.LinearSet|<init>(int,java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1000538,
+  "io.lacuna.bifurcan.LinearSet|<init>(io.lacuna.bifurcan.LinearMap)": 1000540,
+  "io.lacuna.bifurcan.LinearSet|<init>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1000539,
+  "io.lacuna.bifurcan.LinearSet|<new>()": 1001439,
+  "io.lacuna.bifurcan.LinearSet|<new>(int)": 1001440,
+  "io.lacuna.bifurcan.LinearSet|<new>(int,java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1001441,
+  "io.lacuna.bifurcan.LinearSet|<new>(io.lacuna.bifurcan.LinearMap)": 1001443,
+  "io.lacuna.bifurcan.LinearSet|<new>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1001442,
+  "io.lacuna.bifurcan.LinearSet|add(java.lang.Object)": 1000544,
+  "io.lacuna.bifurcan.LinearSet|clear()": 1000546,
+  "io.lacuna.bifurcan.LinearSet|clone()": 1000560,
+  "io.lacuna.bifurcan.LinearSet|contains(java.lang.Object)": 1000547,
+  "io.lacuna.bifurcan.LinearSet|difference(io.lacuna.bifurcan.ISet)": 1000554,
+  "io.lacuna.bifurcan.LinearSet|forked()": 1000556,
+  "io.lacuna.bifurcan.LinearSet|from(io.lacuna.bifurcan.IList)": 1000530,
+  "io.lacuna.bifurcan.LinearSet|from(io.lacuna.bifurcan.ISet)": 1000534,
+  "io.lacuna.bifurcan.LinearSet|from(java.lang.Iterable)": 1000533,
+  "io.lacuna.bifurcan.LinearSet|from(java.util.Collection)": 1000531,
+  "io.lacuna.bifurcan.LinearSet|from(java.util.Iterator)": 1000532,
+  "io.lacuna.bifurcan.LinearSet|hashCode()": 1000559,
+  "io.lacuna.bifurcan.LinearSet|indexOf(java.lang.Object)": 1000549,
+  "io.lacuna.bifurcan.LinearSet|intersection(io.lacuna.bifurcan.ISet)": 1000555,
+  "io.lacuna.bifurcan.LinearSet|isLinear()": 1000541,
+  "io.lacuna.bifurcan.LinearSet|iterator()": 1000551,
+  "io.lacuna.bifurcan.LinearSet|linear()": 1000557,
+  "io.lacuna.bifurcan.LinearSet|nth(long)": 1000550,
+  "io.lacuna.bifurcan.LinearSet|of(java.lang.Object[])": 1000535,
+  "io.lacuna.bifurcan.LinearSet|remove(java.lang.Object)": 1000545,
+  "io.lacuna.bifurcan.LinearSet|size()": 1000548,
+  "io.lacuna.bifurcan.LinearSet|split(int)": 1000558,
+  "io.lacuna.bifurcan.LinearSet|union(io.lacuna.bifurcan.ISet)": 1000553,
+  "io.lacuna.bifurcan.LinearSet|valueEquality()": 1000543,
+  "io.lacuna.bifurcan.LinearSet|valueHash()": 1000542,
+  "io.lacuna.bifurcan.LinearSet|zip(java.util.function.Function)": 1000552,
+  "io.lacuna.bifurcan.List$1|<init>()": 1000590,
+  "io.lacuna.bifurcan.List$1|hasNext()": 1000591,
+  "io.lacuna.bifurcan.List$1|next()": 1000592,
+  "io.lacuna.bifurcan.Lists$1|<init>()": 1000616,
+  "io.lacuna.bifurcan.Lists$1|addFirst(java.lang.Object)": 1000621,
+  "io.lacuna.bifurcan.Lists$1|addLast(java.lang.Object)": 1000622,
+  "io.lacuna.bifurcan.Lists$1|iterator(long)": 1000624,
+  "io.lacuna.bifurcan.Lists$1|linear()": 1000623,
+  "io.lacuna.bifurcan.Lists$1|nth(long)": 1000617,
+  "io.lacuna.bifurcan.Lists$1|removeFirst()": 1000619,
+  "io.lacuna.bifurcan.Lists$1|removeLast()": 1000620,
+  "io.lacuna.bifurcan.Lists$1|set(long,java.lang.Object)": 1000618,
+  "io.lacuna.bifurcan.Lists$1|size()": 1000625,
+  "io.lacuna.bifurcan.Lists$2|<init>()": 1000626,
+  "io.lacuna.bifurcan.Lists$2|accumulator()": 1000628,
+  "io.lacuna.bifurcan.Lists$2|characteristics()": 1000631,
+  "io.lacuna.bifurcan.Lists$2|combiner()": 1000629,
+  "io.lacuna.bifurcan.Lists$2|finisher()": 1000630,
+  "io.lacuna.bifurcan.Lists$2|supplier()": 1000627,
+  "io.lacuna.bifurcan.Lists$3|<init>()": 1000632,
+  "io.lacuna.bifurcan.Lists$3|accumulator()": 1000634,
+  "io.lacuna.bifurcan.Lists$3|characteristics()": 1000637,
+  "io.lacuna.bifurcan.Lists$3|combiner()": 1000635,
+  "io.lacuna.bifurcan.Lists$3|finisher()": 1000636,
+  "io.lacuna.bifurcan.Lists$3|supplier()": 1000633,
+  "io.lacuna.bifurcan.Lists$JavaList$1|<init>()": 1000665,
+  "io.lacuna.bifurcan.Lists$JavaList$1|add(java.lang.Object)": 1000674,
+  "io.lacuna.bifurcan.Lists$JavaList$1|hasNext()": 1000666,
+  "io.lacuna.bifurcan.Lists$JavaList$1|hasPrevious()": 1000668,
+  "io.lacuna.bifurcan.Lists$JavaList$1|next()": 1000667,
+  "io.lacuna.bifurcan.Lists$JavaList$1|nextIndex()": 1000670,
+  "io.lacuna.bifurcan.Lists$JavaList$1|previous()": 1000669,
+  "io.lacuna.bifurcan.Lists$JavaList$1|previousIndex()": 1000671,
+  "io.lacuna.bifurcan.Lists$JavaList$1|remove()": 1000672,
+  "io.lacuna.bifurcan.Lists$JavaList$1|set(java.lang.Object)": 1000673,
+  "io.lacuna.bifurcan.Lists$JavaList|<init>(io.lacuna.bifurcan.IList)": 1000638,
+  "io.lacuna.bifurcan.Lists$JavaList|<new>(io.lacuna.bifurcan.IList)": 1001447,
+  "io.lacuna.bifurcan.Lists$JavaList|add(int,java.lang.Object)": 1000655,
+  "io.lacuna.bifurcan.Lists$JavaList|add(java.lang.Object)": 1000645,
+  "io.lacuna.bifurcan.Lists$JavaList|addAll(int,java.util.Collection)": 1000649,
+  "io.lacuna.bifurcan.Lists$JavaList|addAll(java.util.Collection)": 1000648,
+  "io.lacuna.bifurcan.Lists$JavaList|clear()": 1000652,
+  "io.lacuna.bifurcan.Lists$JavaList|contains(java.lang.Object)": 1000641,
+  "io.lacuna.bifurcan.Lists$JavaList|containsAll(java.util.Collection)": 1000647,
+  "io.lacuna.bifurcan.Lists$JavaList|equals(java.lang.Object)": 1000663,
+  "io.lacuna.bifurcan.Lists$JavaList|get(int)": 1000653,
+  "io.lacuna.bifurcan.Lists$JavaList|hashCode()": 1000662,
+  "io.lacuna.bifurcan.Lists$JavaList|indexOf(java.lang.Object)": 1000657,
+  "io.lacuna.bifurcan.Lists$JavaList|isEmpty()": 1000640,
+  "io.lacuna.bifurcan.Lists$JavaList|iterator()": 1000642,
+  "io.lacuna.bifurcan.Lists$JavaList|lastIndexOf(java.lang.Object)": 1000658,
+  "io.lacuna.bifurcan.Lists$JavaList|listIterator()": 1000659,
+  "io.lacuna.bifurcan.Lists$JavaList|listIterator(int)": 1000660,
+  "io.lacuna.bifurcan.Lists$JavaList|remove(int)": 1000656,
+  "io.lacuna.bifurcan.Lists$JavaList|remove(java.lang.Object)": 1000646,
+  "io.lacuna.bifurcan.Lists$JavaList|removeAll(java.util.Collection)": 1000650,
+  "io.lacuna.bifurcan.Lists$JavaList|retainAll(java.util.Collection)": 1000651,
+  "io.lacuna.bifurcan.Lists$JavaList|set(int,java.lang.Object)": 1000654,
+  "io.lacuna.bifurcan.Lists$JavaList|size()": 1000639,
+  "io.lacuna.bifurcan.Lists$JavaList|subList(int,int)": 1000661,
+  "io.lacuna.bifurcan.Lists$JavaList|toArray()": 1000643,
+  "io.lacuna.bifurcan.Lists$JavaList|toArray(java.lang.Object[])": 1000644,
+  "io.lacuna.bifurcan.Lists$JavaList|toString()": 1000664,
+  "io.lacuna.bifurcan.Lists|<init>()": 1000593,
+  "io.lacuna.bifurcan.Lists|<new>()": 1001446,
+  "io.lacuna.bifurcan.Lists|collector()": 1000609,
+  "io.lacuna.bifurcan.Lists|concat(io.lacuna.bifurcan.IList,io.lacuna.bifurcan.IList)": 1000611,
+  "io.lacuna.bifurcan.Lists|concat(io.lacuna.bifurcan.IList[])": 1000615,
+  "io.lacuna.bifurcan.Lists|equals(io.lacuna.bifurcan.IList,io.lacuna.bifurcan.IList)": 1000595,
+  "io.lacuna.bifurcan.Lists|equals(io.lacuna.bifurcan.IList,io.lacuna.bifurcan.IList,java.util.function.BiPredicate)": 1000596,
+  "io.lacuna.bifurcan.Lists|from(java.lang.Object[])": 1000603,
+  "io.lacuna.bifurcan.Lists|from(java.util.List)": 1000604,
+  "io.lacuna.bifurcan.Lists|from(long,java.util.function.LongFunction)": 1000605,
+  "io.lacuna.bifurcan.Lists|from(long,java.util.function.LongFunction,java.util.function.LongFunction)": 1000606,
+  "io.lacuna.bifurcan.Lists|hash(io.lacuna.bifurcan.IList)": 1000597,
+  "io.lacuna.bifurcan.Lists|hash(io.lacuna.bifurcan.IList,java.util.function.ToLongFunction,java.util.function.LongBinaryOperator)": 1000598,
+  "io.lacuna.bifurcan.Lists|iterator(io.lacuna.bifurcan.IList,long)": 1000610,
+  "io.lacuna.bifurcan.Lists|lazyMap(io.lacuna.bifurcan.IList,java.util.function.Function)": 1000594,
+  "io.lacuna.bifurcan.Lists|linearCollector()": 1000607,
+  "io.lacuna.bifurcan.Lists|linearCollector(int)": 1000608,
+  "io.lacuna.bifurcan.Lists|reverse(io.lacuna.bifurcan.IList)": 1000612,
+  "io.lacuna.bifurcan.Lists|slice(io.lacuna.bifurcan.IList,long,long)": 1000602,
+  "io.lacuna.bifurcan.Lists|sort(io.lacuna.bifurcan.IList)": 1000614,
+  "io.lacuna.bifurcan.Lists|sort(io.lacuna.bifurcan.IList,java.util.Comparator)": 1000613,
+  "io.lacuna.bifurcan.Lists|toList(io.lacuna.bifurcan.IList)": 1000601,
+  "io.lacuna.bifurcan.Lists|toString(io.lacuna.bifurcan.IList)": 1000599,
+  "io.lacuna.bifurcan.Lists|toString(io.lacuna.bifurcan.IList,java.util.function.Function)": 1000600,
+  "io.lacuna.bifurcan.List|<init>()": 1000565,
+  "io.lacuna.bifurcan.List|<init>(boolean,io.lacuna.bifurcan.nodes.ListNodes$Node,int,java.lang.Object[],int,java.lang.Object[])": 1000566,
+  "io.lacuna.bifurcan.List|<new>()": 1001444,
+  "io.lacuna.bifurcan.List|<new>(boolean,io.lacuna.bifurcan.nodes.ListNodes$Node,int,java.lang.Object[],int,java.lang.Object[])": 1001445,
+  "io.lacuna.bifurcan.List|addFirst(java.lang.Object)": 1000572,
+  "io.lacuna.bifurcan.List|addLast(java.lang.Object)": 1000571,
+  "io.lacuna.bifurcan.List|clone()": 1000581,
+  "io.lacuna.bifurcan.List|concat(io.lacuna.bifurcan.IList)": 1000578,
+  "io.lacuna.bifurcan.List|empty()": 1000567,
+  "io.lacuna.bifurcan.List|forked()": 1000579,
+  "io.lacuna.bifurcan.List|from(io.lacuna.bifurcan.IList)": 1000562,
+  "io.lacuna.bifurcan.List|from(java.lang.Iterable)": 1000563,
+  "io.lacuna.bifurcan.List|from(java.util.Iterator)": 1000564,
+  "io.lacuna.bifurcan.List|isLinear()": 1000570,
+  "io.lacuna.bifurcan.List|iterator()": 1000576,
+  "io.lacuna.bifurcan.List|linear()": 1000580,
+  "io.lacuna.bifurcan.List|nth(long)": 1000568,
+  "io.lacuna.bifurcan.List|of(java.lang.Object[])": 1000561,
+  "io.lacuna.bifurcan.List|overwrite(int,java.lang.Object)": 1000585,
+  "io.lacuna.bifurcan.List|pIdx(int)": 1000584,
+  "io.lacuna.bifurcan.List|popFirst()": 1000588,
+  "io.lacuna.bifurcan.List|popLast()": 1000589,
+  "io.lacuna.bifurcan.List|prefixArray()": 1000583,
+  "io.lacuna.bifurcan.List|pushFirst(java.lang.Object)": 1000586,
+  "io.lacuna.bifurcan.List|pushLast(java.lang.Object)": 1000587,
+  "io.lacuna.bifurcan.List|removeFirst()": 1000574,
+  "io.lacuna.bifurcan.List|removeLast()": 1000573,
+  "io.lacuna.bifurcan.List|set(long,java.lang.Object)": 1000575,
+  "io.lacuna.bifurcan.List|size()": 1000569,
+  "io.lacuna.bifurcan.List|slice(long,long)": 1000577,
+  "io.lacuna.bifurcan.List|suffixArray()": 1000582,
+  "io.lacuna.bifurcan.Maps$1|<init>()": 1000736,
+  "io.lacuna.bifurcan.Maps$1|ceilIndex(java.lang.Object)": 1000740,
+  "io.lacuna.bifurcan.Maps$1|comparator()": 1000738,
+  "io.lacuna.bifurcan.Maps$1|inclusiveFloorIndex(java.lang.Object)": 1000739,
+  "io.lacuna.bifurcan.Maps$1|iterator()": 1000746,
+  "io.lacuna.bifurcan.Maps$1|keys()": 1000737,
+  "io.lacuna.bifurcan.Maps$1|linear()": 1000745,
+  "io.lacuna.bifurcan.Maps$1|nth(long)": 1000742,
+  "io.lacuna.bifurcan.Maps$1|put(java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000743,
+  "io.lacuna.bifurcan.Maps$1|remove(java.lang.Object)": 1000744,
+  "io.lacuna.bifurcan.Maps$1|size()": 1000741,
+  "io.lacuna.bifurcan.Maps$2|<init>()": 1000747,
+  "io.lacuna.bifurcan.Maps$2|contains(java.lang.Object)": 1000748,
+  "io.lacuna.bifurcan.Maps$2|indexOf(java.lang.Object)": 1000750,
+  "io.lacuna.bifurcan.Maps$2|iterator()": 1000749,
+  "io.lacuna.bifurcan.Maps$2|keyEquality()": 1000755,
+  "io.lacuna.bifurcan.Maps$2|keyHash()": 1000754,
+  "io.lacuna.bifurcan.Maps$2|keys()": 1000752,
+  "io.lacuna.bifurcan.Maps$2|linear()": 1000758,
+  "io.lacuna.bifurcan.Maps$2|nth(long)": 1000751,
+  "io.lacuna.bifurcan.Maps$2|put(java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000756,
+  "io.lacuna.bifurcan.Maps$2|remove(java.lang.Object)": 1000757,
+  "io.lacuna.bifurcan.Maps$2|size()": 1000753,
+  "io.lacuna.bifurcan.Maps$3|<init>()": 1000759,
+  "io.lacuna.bifurcan.Maps$3|clear()": 1000768,
+  "io.lacuna.bifurcan.Maps$3|containsKey(java.lang.Object)": 1000762,
+  "io.lacuna.bifurcan.Maps$3|containsValue(java.lang.Object)": 1000763,
+  "io.lacuna.bifurcan.Maps$3|entrySet()": 1000771,
+  "io.lacuna.bifurcan.Maps$3|equals(java.lang.Object)": 1000773,
+  "io.lacuna.bifurcan.Maps$3|get(java.lang.Object)": 1000764,
+  "io.lacuna.bifurcan.Maps$3|hashCode()": 1000774,
+  "io.lacuna.bifurcan.Maps$3|isEmpty()": 1000761,
+  "io.lacuna.bifurcan.Maps$3|keySet()": 1000769,
+  "io.lacuna.bifurcan.Maps$3|put(java.lang.Object,java.lang.Object)": 1000765,
+  "io.lacuna.bifurcan.Maps$3|putAll(java.util.Map)": 1000767,
+  "io.lacuna.bifurcan.Maps$3|remove(java.lang.Object)": 1000766,
+  "io.lacuna.bifurcan.Maps$3|size()": 1000760,
+  "io.lacuna.bifurcan.Maps$3|toString()": 1000772,
+  "io.lacuna.bifurcan.Maps$3|values()": 1000770,
+  "io.lacuna.bifurcan.Maps$4|<init>()": 1000775,
+  "io.lacuna.bifurcan.Maps$4|getKey()": 1000776,
+  "io.lacuna.bifurcan.Maps$4|getValue()": 1000777,
+  "io.lacuna.bifurcan.Maps$4|setValue(java.lang.Object)": 1000778,
+  "io.lacuna.bifurcan.Maps$5|<init>()": 1000779,
+  "io.lacuna.bifurcan.Maps$5|accumulator()": 1000781,
+  "io.lacuna.bifurcan.Maps$5|characteristics()": 1000784,
+  "io.lacuna.bifurcan.Maps$5|combiner()": 1000782,
+  "io.lacuna.bifurcan.Maps$5|finisher()": 1000783,
+  "io.lacuna.bifurcan.Maps$5|supplier()": 1000780,
+  "io.lacuna.bifurcan.Maps$6|<init>()": 1000785,
+  "io.lacuna.bifurcan.Maps$6|accumulator()": 1000787,
+  "io.lacuna.bifurcan.Maps$6|characteristics()": 1000790,
+  "io.lacuna.bifurcan.Maps$6|combiner()": 1000788,
+  "io.lacuna.bifurcan.Maps$6|finisher()": 1000789,
+  "io.lacuna.bifurcan.Maps$6|supplier()": 1000786,
+  "io.lacuna.bifurcan.Maps$Entry|<init>(java.lang.Object,java.lang.Object)": 1000791,
+  "io.lacuna.bifurcan.Maps$Entry|<new>(java.lang.Object,java.lang.Object)": 1001452,
+  "io.lacuna.bifurcan.Maps$Entry|equals(java.lang.Object)": 1000796,
+  "io.lacuna.bifurcan.Maps$Entry|hashCode()": 1000795,
+  "io.lacuna.bifurcan.Maps$Entry|key()": 1000792,
+  "io.lacuna.bifurcan.Maps$Entry|toString()": 1000794,
+  "io.lacuna.bifurcan.Maps$Entry|value()": 1000793,
+  "io.lacuna.bifurcan.Maps$HashEntry|<init>(long,java.lang.Object,java.lang.Object)": 1000797,
+  "io.lacuna.bifurcan.Maps$HashEntry|<new>(long,java.lang.Object,java.lang.Object)": 1001453,
+  "io.lacuna.bifurcan.Maps$HashEntry|equals(java.lang.Object)": 1000800,
+  "io.lacuna.bifurcan.Maps$HashEntry|hashCode()": 1000799,
+  "io.lacuna.bifurcan.Maps$HashEntry|keyHash()": 1000798,
+  "io.lacuna.bifurcan.Maps|<init>()": 1000713,
+  "io.lacuna.bifurcan.Maps|<new>()": 1001451,
+  "io.lacuna.bifurcan.Maps|collector(java.util.function.Function,java.util.function.Function)": 1000734,
+  "io.lacuna.bifurcan.Maps|collector(java.util.function.Function,java.util.function.Function,java.util.function.BinaryOperator)": 1000735,
+  "io.lacuna.bifurcan.Maps|difference(io.lacuna.bifurcan.IMap,io.lacuna.bifurcan.ISet)": 1000726,
+  "io.lacuna.bifurcan.Maps|equals(io.lacuna.bifurcan.IMap,io.lacuna.bifurcan.IMap)": 1000718,
+  "io.lacuna.bifurcan.Maps|equals(io.lacuna.bifurcan.IMap,io.lacuna.bifurcan.IMap,java.util.function.BiPredicate)": 1000719,
+  "io.lacuna.bifurcan.Maps|equivEquality(io.lacuna.bifurcan.IMap,io.lacuna.bifurcan.IMap)": 1000728,
+  "io.lacuna.bifurcan.Maps|equivEquality(io.lacuna.bifurcan.IMap,io.lacuna.bifurcan.ISet)": 1000729,
+  "io.lacuna.bifurcan.Maps|from(io.lacuna.bifurcan.ISet,java.util.function.Function)": 1000722,
+  "io.lacuna.bifurcan.Maps|from(io.lacuna.bifurcan.ISet,java.util.function.Function,java.util.function.Supplier)": 1000723,
+  "io.lacuna.bifurcan.Maps|from(io.lacuna.bifurcan.ISortedSet,java.util.function.Function)": 1000720,
+  "io.lacuna.bifurcan.Maps|from(io.lacuna.bifurcan.ISortedSet,java.util.function.Function,java.util.function.Supplier)": 1000721,
+  "io.lacuna.bifurcan.Maps|hash(io.lacuna.bifurcan.IMap)": 1000716,
+  "io.lacuna.bifurcan.Maps|hash(io.lacuna.bifurcan.IMap,java.util.function.ToLongFunction,java.util.function.LongBinaryOperator)": 1000717,
+  "io.lacuna.bifurcan.Maps|intersection(io.lacuna.bifurcan.IMap,io.lacuna.bifurcan.IMap,io.lacuna.bifurcan.ISet)": 1000727,
+  "io.lacuna.bifurcan.Maps|linearCollector(java.util.function.Function,java.util.function.Function)": 1000732,
+  "io.lacuna.bifurcan.Maps|linearCollector(java.util.function.Function,java.util.function.Function,int)": 1000731,
+  "io.lacuna.bifurcan.Maps|linearCollector(java.util.function.Function,java.util.function.Function,java.util.function.BinaryOperator,int)": 1000733,
+  "io.lacuna.bifurcan.Maps|merge(io.lacuna.bifurcan.IMap,io.lacuna.bifurcan.IMap,java.util.function.BinaryOperator)": 1000730,
+  "io.lacuna.bifurcan.Maps|toEntry(io.lacuna.bifurcan.IEntry)": 1000725,
+  "io.lacuna.bifurcan.Maps|toMap(io.lacuna.bifurcan.IMap)": 1000724,
+  "io.lacuna.bifurcan.Maps|toString(io.lacuna.bifurcan.IMap)": 1000714,
+  "io.lacuna.bifurcan.Maps|toString(io.lacuna.bifurcan.IMap,java.util.function.Function,java.util.function.Function)": 1000715,
+  "io.lacuna.bifurcan.Map|<init>()": 1000680,
+  "io.lacuna.bifurcan.Map|<init>(io.lacuna.bifurcan.nodes.MapNodes$Node,java.util.function.ToLongFunction,java.util.function.BiPredicate,boolean)": 1000681,
+  "io.lacuna.bifurcan.Map|<init>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1000679,
+  "io.lacuna.bifurcan.Map|<new>()": 1001449,
+  "io.lacuna.bifurcan.Map|<new>(io.lacuna.bifurcan.nodes.MapNodes$Node,java.util.function.ToLongFunction,java.util.function.BiPredicate,boolean)": 1001450,
+  "io.lacuna.bifurcan.Map|<new>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1001448,
+  "io.lacuna.bifurcan.Map|clone()": 1000711,
+  "io.lacuna.bifurcan.Map|contains(java.lang.Object)": 1000693,
+  "io.lacuna.bifurcan.Map|difference(io.lacuna.bifurcan.IMap)": 1000704,
+  "io.lacuna.bifurcan.Map|difference(io.lacuna.bifurcan.ISet)": 1000702,
+  "io.lacuna.bifurcan.Map|empty()": 1000682,
+  "io.lacuna.bifurcan.Map|equals(io.lacuna.bifurcan.IMap,java.util.function.BiPredicate)": 1000709,
+  "io.lacuna.bifurcan.Map|equals(java.lang.Object)": 1000710,
+  "io.lacuna.bifurcan.Map|forked()": 1000696,
+  "io.lacuna.bifurcan.Map|from(io.lacuna.bifurcan.IList)": 1000678,
+  "io.lacuna.bifurcan.Map|from(io.lacuna.bifurcan.IMap)": 1000675,
+  "io.lacuna.bifurcan.Map|from(java.util.Iterator)": 1000677,
+  "io.lacuna.bifurcan.Map|from(java.util.Map)": 1000676,
+  "io.lacuna.bifurcan.Map|get(java.lang.Object,java.lang.Object)": 1000686,
+  "io.lacuna.bifurcan.Map|indexOf(java.lang.Object)": 1000694,
+  "io.lacuna.bifurcan.Map|intersection(io.lacuna.bifurcan.IMap)": 1000705,
+  "io.lacuna.bifurcan.Map|intersection(io.lacuna.bifurcan.ISet)": 1000703,
+  "io.lacuna.bifurcan.Map|isLinear()": 1000707,
+  "io.lacuna.bifurcan.Map|iterator()": 1000708,
+  "io.lacuna.bifurcan.Map|keyEquality()": 1000685,
+  "io.lacuna.bifurcan.Map|keyHash()": 1000684,
+  "io.lacuna.bifurcan.Map|keyHash(java.lang.Object)": 1000712,
+  "io.lacuna.bifurcan.Map|keys()": 1000683,
+  "io.lacuna.bifurcan.Map|linear()": 1000697,
+  "io.lacuna.bifurcan.Map|mapValues(java.util.function.BiFunction)": 1000698,
+  "io.lacuna.bifurcan.Map|merge(io.lacuna.bifurcan.IMap,java.util.function.BinaryOperator)": 1000701,
+  "io.lacuna.bifurcan.Map|nth(long)": 1000695,
+  "io.lacuna.bifurcan.Map|put(java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000687,
+  "io.lacuna.bifurcan.Map|put(java.lang.Object,java.lang.Object,java.util.function.BinaryOperator,java.lang.Object)": 1000688,
+  "io.lacuna.bifurcan.Map|remove(java.lang.Object)": 1000691,
+  "io.lacuna.bifurcan.Map|remove(java.lang.Object,java.lang.Object)": 1000692,
+  "io.lacuna.bifurcan.Map|size()": 1000706,
+  "io.lacuna.bifurcan.Map|split(int)": 1000699,
+  "io.lacuna.bifurcan.Map|union(io.lacuna.bifurcan.IMap)": 1000700,
+  "io.lacuna.bifurcan.Map|update(java.lang.Object,java.util.function.UnaryOperator)": 1000689,
+  "io.lacuna.bifurcan.Map|update(java.lang.Object,java.util.function.UnaryOperator,java.lang.Object)": 1000690,
+  "io.lacuna.bifurcan.Rope$1|<init>()": 1000827,
+  "io.lacuna.bifurcan.Rope$1|charAt(int)": 1000829,
+  "io.lacuna.bifurcan.Rope$1|chars()": 1000831,
+  "io.lacuna.bifurcan.Rope$1|codePoints()": 1000832,
+  "io.lacuna.bifurcan.Rope$1|length()": 1000828,
+  "io.lacuna.bifurcan.Rope$1|subSequence(int,int)": 1000830,
+  "io.lacuna.bifurcan.Rope$1|toString()": 1000833,
+  "io.lacuna.bifurcan.Rope$2|<init>()": 1000834,
+  "io.lacuna.bifurcan.Rope$2|hasNext()": 1000835,
+  "io.lacuna.bifurcan.Rope$2|next()": 1000836,
+  "io.lacuna.bifurcan.Rope$3|<init>()": 1000837,
+  "io.lacuna.bifurcan.Rope$3|hasNext()": 1000838,
+  "io.lacuna.bifurcan.Rope$3|next()": 1000839,
+  "io.lacuna.bifurcan.Rope$4|<init>()": 1000840,
+  "io.lacuna.bifurcan.Rope$4|hasNext()": 1000841,
+  "io.lacuna.bifurcan.Rope$4|next()": 1000842,
+  "io.lacuna.bifurcan.Ropes|<init>()": 1000843,
+  "io.lacuna.bifurcan.Ropes|<new>()": 1001455,
+  "io.lacuna.bifurcan.Ropes|compare(java.util.Iterator,java.util.Iterator)": 1000844,
+  "io.lacuna.bifurcan.Ropes|equals(io.lacuna.bifurcan.Rope,io.lacuna.bifurcan.Rope)": 1000846,
+  "io.lacuna.bifurcan.Ropes|hash(io.lacuna.bifurcan.Rope)": 1000845,
+  "io.lacuna.bifurcan.Rope|<init>(io.lacuna.bifurcan.nodes.RopeNodes$Node,boolean)": 1000802,
+  "io.lacuna.bifurcan.Rope|<new>(io.lacuna.bifurcan.nodes.RopeNodes$Node,boolean)": 1001454,
+  "io.lacuna.bifurcan.Rope|bytes()": 1000814,
+  "io.lacuna.bifurcan.Rope|chars()": 1000816,
+  "io.lacuna.bifurcan.Rope|chunks()": 1000825,
+  "io.lacuna.bifurcan.Rope|chunks(java.lang.CharSequence)": 1000826,
+  "io.lacuna.bifurcan.Rope|codePoints()": 1000818,
+  "io.lacuna.bifurcan.Rope|compareTo(io.lacuna.bifurcan.Rope)": 1000823,
+  "io.lacuna.bifurcan.Rope|concat(io.lacuna.bifurcan.Rope)": 1000803,
+  "io.lacuna.bifurcan.Rope|equals(java.lang.Object)": 1000822,
+  "io.lacuna.bifurcan.Rope|forked()": 1000812,
+  "io.lacuna.bifurcan.Rope|from(java.lang.CharSequence)": 1000801,
+  "io.lacuna.bifurcan.Rope|hashCode()": 1000821,
+  "io.lacuna.bifurcan.Rope|insert(int,io.lacuna.bifurcan.Rope)": 1000808,
+  "io.lacuna.bifurcan.Rope|insert(int,java.lang.CharSequence)": 1000809,
+  "io.lacuna.bifurcan.Rope|insert(int,java.util.Iterator,int)": 1000807,
+  "io.lacuna.bifurcan.Rope|isLinear()": 1000811,
+  "io.lacuna.bifurcan.Rope|linear()": 1000813,
+  "io.lacuna.bifurcan.Rope|nth(int)": 1000804,
+  "io.lacuna.bifurcan.Rope|remove(int,int)": 1000806,
+  "io.lacuna.bifurcan.Rope|reverseChars()": 1000815,
+  "io.lacuna.bifurcan.Rope|reverseChunks()": 1000824,
+  "io.lacuna.bifurcan.Rope|reverseCodePoints()": 1000817,
+  "io.lacuna.bifurcan.Rope|size()": 1000805,
+  "io.lacuna.bifurcan.Rope|slice(int,int)": 1000810,
+  "io.lacuna.bifurcan.Rope|toCharSequence()": 1000820,
+  "io.lacuna.bifurcan.Rope|toString()": 1000819,
+  "io.lacuna.bifurcan.Sets$1|<init>()": 1000892,
+  "io.lacuna.bifurcan.Sets$1|add(java.lang.Object)": 1000899,
+  "io.lacuna.bifurcan.Sets$1|addAll(java.util.Collection)": 1000902,
+  "io.lacuna.bifurcan.Sets$1|clear()": 1000905,
+  "io.lacuna.bifurcan.Sets$1|contains(java.lang.Object)": 1000895,
+  "io.lacuna.bifurcan.Sets$1|containsAll(java.util.Collection)": 1000901,
+  "io.lacuna.bifurcan.Sets$1|isEmpty()": 1000894,
+  "io.lacuna.bifurcan.Sets$1|iterator()": 1000896,
+  "io.lacuna.bifurcan.Sets$1|remove(java.lang.Object)": 1000900,
+  "io.lacuna.bifurcan.Sets$1|removeAll(java.util.Collection)": 1000904,
+  "io.lacuna.bifurcan.Sets$1|retainAll(java.util.Collection)": 1000903,
+  "io.lacuna.bifurcan.Sets$1|size()": 1000893,
+  "io.lacuna.bifurcan.Sets$1|toArray()": 1000897,
+  "io.lacuna.bifurcan.Sets$1|toArray(java.lang.Object[])": 1000898,
+  "io.lacuna.bifurcan.Sets$2|<init>()": 1000906,
+  "io.lacuna.bifurcan.Sets$2|add(java.lang.Object)": 1000913,
+  "io.lacuna.bifurcan.Sets$2|comparator()": 1000907,
+  "io.lacuna.bifurcan.Sets$2|elements()": 1000911,
+  "io.lacuna.bifurcan.Sets$2|inclusiveFloorIndex(java.lang.Object)": 1000908,
+  "io.lacuna.bifurcan.Sets$2|iterator(long)": 1000912,
+  "io.lacuna.bifurcan.Sets$2|linear()": 1000915,
+  "io.lacuna.bifurcan.Sets$2|nth(long)": 1000910,
+  "io.lacuna.bifurcan.Sets$2|remove(java.lang.Object)": 1000914,
+  "io.lacuna.bifurcan.Sets$2|size()": 1000909,
+  "io.lacuna.bifurcan.Sets$3|<init>()": 1000916,
+  "io.lacuna.bifurcan.Sets$3|add(java.lang.Object)": 1000925,
+  "io.lacuna.bifurcan.Sets$3|contains(java.lang.Object)": 1000917,
+  "io.lacuna.bifurcan.Sets$3|elements()": 1000919,
+  "io.lacuna.bifurcan.Sets$3|indexOf(java.lang.Object)": 1000920,
+  "io.lacuna.bifurcan.Sets$3|iterator()": 1000922,
+  "io.lacuna.bifurcan.Sets$3|linear()": 1000927,
+  "io.lacuna.bifurcan.Sets$3|nth(long)": 1000921,
+  "io.lacuna.bifurcan.Sets$3|remove(java.lang.Object)": 1000926,
+  "io.lacuna.bifurcan.Sets$3|size()": 1000918,
+  "io.lacuna.bifurcan.Sets$3|valueEquality()": 1000924,
+  "io.lacuna.bifurcan.Sets$3|valueHash()": 1000923,
+  "io.lacuna.bifurcan.Sets$4|<init>()": 1000928,
+  "io.lacuna.bifurcan.Sets$4|accumulator()": 1000930,
+  "io.lacuna.bifurcan.Sets$4|characteristics()": 1000933,
+  "io.lacuna.bifurcan.Sets$4|combiner()": 1000931,
+  "io.lacuna.bifurcan.Sets$4|finisher()": 1000932,
+  "io.lacuna.bifurcan.Sets$4|supplier()": 1000929,
+  "io.lacuna.bifurcan.Sets$5|<init>()": 1000934,
+  "io.lacuna.bifurcan.Sets$5|accumulator()": 1000936,
+  "io.lacuna.bifurcan.Sets$5|characteristics()": 1000939,
+  "io.lacuna.bifurcan.Sets$5|combiner()": 1000937,
+  "io.lacuna.bifurcan.Sets$5|finisher()": 1000938,
+  "io.lacuna.bifurcan.Sets$5|supplier()": 1000935,
+  "io.lacuna.bifurcan.Sets|<init>()": 1000876,
+  "io.lacuna.bifurcan.Sets|<new>()": 1001459,
+  "io.lacuna.bifurcan.Sets|collector()": 1000891,
+  "io.lacuna.bifurcan.Sets|difference(io.lacuna.bifurcan.ISet,io.lacuna.bifurcan.ISet)": 1000880,
+  "io.lacuna.bifurcan.Sets|equals(io.lacuna.bifurcan.ISet,io.lacuna.bifurcan.ISet)": 1000879,
+  "io.lacuna.bifurcan.Sets|from(io.lacuna.bifurcan.IList,java.util.Comparator,java.util.function.Function)": 1000884,
+  "io.lacuna.bifurcan.Sets|from(io.lacuna.bifurcan.IList,java.util.function.Function)": 1000885,
+  "io.lacuna.bifurcan.Sets|from(io.lacuna.bifurcan.IList,java.util.function.Function,java.util.function.Supplier)": 1000886,
+  "io.lacuna.bifurcan.Sets|hash(io.lacuna.bifurcan.ISet)": 1000877,
+  "io.lacuna.bifurcan.Sets|hash(io.lacuna.bifurcan.ISet,java.util.function.ToLongFunction,java.util.function.LongBinaryOperator)": 1000878,
+  "io.lacuna.bifurcan.Sets|intersection(io.lacuna.bifurcan.ISet,io.lacuna.bifurcan.ISet,io.lacuna.bifurcan.ISet)": 1000882,
+  "io.lacuna.bifurcan.Sets|linearCollector()": 1000889,
+  "io.lacuna.bifurcan.Sets|linearCollector(int)": 1000890,
+  "io.lacuna.bifurcan.Sets|toSet(io.lacuna.bifurcan.IList,java.util.function.Predicate)": 1000883,
+  "io.lacuna.bifurcan.Sets|toString(io.lacuna.bifurcan.ISet)": 1000887,
+  "io.lacuna.bifurcan.Sets|toString(io.lacuna.bifurcan.ISet,java.util.function.Function)": 1000888,
+  "io.lacuna.bifurcan.Sets|union(io.lacuna.bifurcan.ISet,io.lacuna.bifurcan.ISet)": 1000881,
+  "io.lacuna.bifurcan.Set|<init>()": 1000851,
+  "io.lacuna.bifurcan.Set|<init>(io.lacuna.bifurcan.Map)": 1000853,
+  "io.lacuna.bifurcan.Set|<init>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1000852,
+  "io.lacuna.bifurcan.Set|<new>()": 1001456,
+  "io.lacuna.bifurcan.Set|<new>(io.lacuna.bifurcan.Map)": 1001458,
+  "io.lacuna.bifurcan.Set|<new>(java.util.function.ToLongFunction,java.util.function.BiPredicate)": 1001457,
+  "io.lacuna.bifurcan.Set|add(java.lang.Object)": 1000862,
+  "io.lacuna.bifurcan.Set|add(java.lang.Object,java.lang.Object)": 1000863,
+  "io.lacuna.bifurcan.Set|clone()": 1000875,
+  "io.lacuna.bifurcan.Set|contains(java.lang.Object)": 1000858,
+  "io.lacuna.bifurcan.Set|difference(io.lacuna.bifurcan.ISet)": 1000870,
+  "io.lacuna.bifurcan.Set|empty()": 1000854,
+  "io.lacuna.bifurcan.Set|equals(java.lang.Object)": 1000874,
+  "io.lacuna.bifurcan.Set|forked()": 1000872,
+  "io.lacuna.bifurcan.Set|from(io.lacuna.bifurcan.ISet)": 1000847,
+  "io.lacuna.bifurcan.Set|from(java.lang.Iterable)": 1000849,
+  "io.lacuna.bifurcan.Set|from(java.util.Iterator)": 1000848,
+  "io.lacuna.bifurcan.Set|indexOf(java.lang.Object)": 1000860,
+  "io.lacuna.bifurcan.Set|intersection(io.lacuna.bifurcan.ISet)": 1000871,
+  "io.lacuna.bifurcan.Set|isLinear()": 1000855,
+  "io.lacuna.bifurcan.Set|iterator()": 1000867,
+  "io.lacuna.bifurcan.Set|linear()": 1000873,
+  "io.lacuna.bifurcan.Set|nth(long)": 1000861,
+  "io.lacuna.bifurcan.Set|of(java.lang.Object[])": 1000850,
+  "io.lacuna.bifurcan.Set|remove(java.lang.Object)": 1000864,
+  "io.lacuna.bifurcan.Set|remove(java.lang.Object,java.lang.Object)": 1000865,
+  "io.lacuna.bifurcan.Set|size()": 1000859,
+  "io.lacuna.bifurcan.Set|split(int)": 1000866,
+  "io.lacuna.bifurcan.Set|union(io.lacuna.bifurcan.ISet)": 1000869,
+  "io.lacuna.bifurcan.Set|valueEquality()": 1000857,
+  "io.lacuna.bifurcan.Set|valueHash()": 1000856,
+  "io.lacuna.bifurcan.Set|zip(java.util.function.Function)": 1000868,
+  "io.lacuna.bifurcan.SortedMap|<init>()": 1000940,
+  "io.lacuna.bifurcan.SortedMap|<init>(io.lacuna.bifurcan.nodes.SortedMapNodes$Node,boolean,java.util.Comparator)": 1000943,
+  "io.lacuna.bifurcan.SortedMap|<init>(java.util.Comparator)": 1000941,
+  "io.lacuna.bifurcan.SortedMap|<new>()": 1001460,
+  "io.lacuna.bifurcan.SortedMap|<new>(io.lacuna.bifurcan.nodes.SortedMapNodes$Node,boolean,java.util.Comparator)": 1001462,
+  "io.lacuna.bifurcan.SortedMap|<new>(java.util.Comparator)": 1001461,
+  "io.lacuna.bifurcan.SortedMap|ceilIndex(java.lang.Object)": 1000947,
+  "io.lacuna.bifurcan.SortedMap|clone()": 1000960,
+  "io.lacuna.bifurcan.SortedMap|comparator()": 1000945,
+  "io.lacuna.bifurcan.SortedMap|contains(java.lang.Object)": 1000954,
+  "io.lacuna.bifurcan.SortedMap|empty()": 1000944,
+  "io.lacuna.bifurcan.SortedMap|forked()": 1000962,
+  "io.lacuna.bifurcan.SortedMap|from(java.util.Map)": 1000942,
+  "io.lacuna.bifurcan.SortedMap|get(java.lang.Object,java.lang.Object)": 1000953,
+  "io.lacuna.bifurcan.SortedMap|inclusiveFloorIndex(java.lang.Object)": 1000946,
+  "io.lacuna.bifurcan.SortedMap|indexOf(java.lang.Object)": 1000955,
+  "io.lacuna.bifurcan.SortedMap|isLinear()": 1000961,
+  "io.lacuna.bifurcan.SortedMap|iterator()": 1000957,
+  "io.lacuna.bifurcan.SortedMap|keyEquality()": 1000965,
+  "io.lacuna.bifurcan.SortedMap|keyHash()": 1000964,
+  "io.lacuna.bifurcan.SortedMap|linear()": 1000963,
+  "io.lacuna.bifurcan.SortedMap|mapValues(java.util.function.BiFunction)": 1000956,
+  "io.lacuna.bifurcan.SortedMap|nth(long)": 1000958,
+  "io.lacuna.bifurcan.SortedMap|put(java.lang.Object,java.lang.Object)": 1000949,
+  "io.lacuna.bifurcan.SortedMap|put(java.lang.Object,java.lang.Object,java.util.function.BinaryOperator)": 1000951,
+  "io.lacuna.bifurcan.SortedMap|remove(java.lang.Object)": 1000952,
+  "io.lacuna.bifurcan.SortedMap|size()": 1000959,
+  "io.lacuna.bifurcan.SortedMap|split(int)": 1000950,
+  "io.lacuna.bifurcan.SortedMap|update(java.lang.Object,java.util.function.UnaryOperator)": 1000948,
+  "io.lacuna.bifurcan.SortedSet|<init>()": 1000966,
+  "io.lacuna.bifurcan.SortedSet|<init>(io.lacuna.bifurcan.SortedMap)": 1000968,
+  "io.lacuna.bifurcan.SortedSet|<init>(java.util.Comparator)": 1000967,
+  "io.lacuna.bifurcan.SortedSet|<new>()": 1001463,
+  "io.lacuna.bifurcan.SortedSet|<new>(io.lacuna.bifurcan.SortedMap)": 1001465,
+  "io.lacuna.bifurcan.SortedSet|<new>(java.util.Comparator)": 1001464,
+  "io.lacuna.bifurcan.SortedSet|add(java.lang.Object)": 1000972,
+  "io.lacuna.bifurcan.SortedSet|ceilIndex(java.lang.Object)": 1000971,
+  "io.lacuna.bifurcan.SortedSet|comparator()": 1000969,
+  "io.lacuna.bifurcan.SortedSet|contains(java.lang.Object)": 1000977,
+  "io.lacuna.bifurcan.SortedSet|elements()": 1000981,
+  "io.lacuna.bifurcan.SortedSet|forked()": 1000983,
+  "io.lacuna.bifurcan.SortedSet|inclusiveFloorIndex(java.lang.Object)": 1000970,
+  "io.lacuna.bifurcan.SortedSet|indexOf(java.lang.Object)": 1000978,
+  "io.lacuna.bifurcan.SortedSet|isLinear()": 1000982,
+  "io.lacuna.bifurcan.SortedSet|linear()": 1000984,
+  "io.lacuna.bifurcan.SortedSet|nth(long)": 1000980,
+  "io.lacuna.bifurcan.SortedSet|remove(java.lang.Object)": 1000973,
+  "io.lacuna.bifurcan.SortedSet|size()": 1000979,
+  "io.lacuna.bifurcan.SortedSet|valueEquality()": 1000976,
+  "io.lacuna.bifurcan.SortedSet|valueHash()": 1000975,
+  "io.lacuna.bifurcan.SortedSet|zip(java.util.function.Function)": 1000974,
+  "io.lacuna.bifurcan.hash.PerlHash|<init>()": 1000985,
+  "io.lacuna.bifurcan.hash.PerlHash|<new>()": 1001466,
+  "io.lacuna.bifurcan.hash.PerlHash|finalize(int)": 1000991,
+  "io.lacuna.bifurcan.hash.PerlHash|hash(int,java.nio.ByteBuffer)": 1000987,
+  "io.lacuna.bifurcan.hash.PerlHash|hash(int,java.nio.ByteBuffer,int,int)": 1000989,
+  "io.lacuna.bifurcan.hash.PerlHash|hash(int,java.util.Iterator)": 1000990,
+  "io.lacuna.bifurcan.hash.PerlHash|hash(int,java.util.PrimitiveIterator$OfInt)": 1000988,
+  "io.lacuna.bifurcan.hash.PerlHash|hash(java.nio.ByteBuffer)": 1000986,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node$1|<init>()": 1001036,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node$1|hasNext()": 1001038,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node$1|next()": 1001039,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node$1|nextValue()": 1001037,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|<init>(java.lang.Object,long,int)": 1001002,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|<init>(java.lang.Object,long,int,boolean)": 1001001,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|<new>(java.lang.Object,long,int)": 1001469,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|<new>(java.lang.Object,long,int,boolean)": 1001468,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|ceilIndex(long,long)": 1001008,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|checkInvariant()": 1001003,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|clone(java.lang.Object)": 1001028,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|collapse()": 1001030,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|entryIndex(int)": 1001022,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|equals(io.lacuna.bifurcan.nodes.IntMapNodes$Node,java.util.function.BiPredicate)": 1001017,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|floorIndex(long,long)": 1001007,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|get(long,java.lang.Object)": 1001004,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|grow()": 1001029,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|indexOf(long)": 1001006,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|isEntry(int)": 1001020,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|isNode(int)": 1001021,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|iterator()": 1001014,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|key(int)": 1001019,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|mapVals(java.lang.Object,java.util.function.BiFunction)": 1001009,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|mask(long)": 1001018,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|masks()": 1001012,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|max()": 1001025,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|min()": 1001024,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|node(int)": 1001027,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|nodeIndex(int)": 1001023,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|nth(long)": 1001005,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|overlap(long,long)": 1001026,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|put(java.lang.Object,long,java.lang.Object,java.util.function.BinaryOperator)": 1001010,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|putEntry(int,long,java.lang.Object)": 1001031,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|putNode(int,io.lacuna.bifurcan.nodes.IntMapNodes$Node)": 1001034,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|remove(java.lang.Object,long)": 1001011,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|removeEntry(int)": 1001032,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|removeNode(int)": 1001035,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|reverseMasks()": 1001013,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|setNode(int,io.lacuna.bifurcan.nodes.IntMapNodes$Node)": 1001033,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|size()": 1001016,
+  "io.lacuna.bifurcan.nodes.IntMapNodes$Node|slice(java.lang.Object,long,long)": 1001015,
+  "io.lacuna.bifurcan.nodes.IntMapNodes|<init>()": 1000992,
+  "io.lacuna.bifurcan.nodes.IntMapNodes|<new>()": 1001467,
+  "io.lacuna.bifurcan.nodes.IntMapNodes|difference(java.lang.Object,io.lacuna.bifurcan.nodes.IntMapNodes$Node,io.lacuna.bifurcan.nodes.IntMapNodes$Node)": 1000997,
+  "io.lacuna.bifurcan.nodes.IntMapNodes|intersection(java.lang.Object,io.lacuna.bifurcan.nodes.IntMapNodes$Node,io.lacuna.bifurcan.nodes.IntMapNodes$Node)": 1000998,
+  "io.lacuna.bifurcan.nodes.IntMapNodes|merge(java.lang.Object,io.lacuna.bifurcan.nodes.IntMapNodes$Node,io.lacuna.bifurcan.nodes.IntMapNodes$Node,java.util.function.BinaryOperator)": 1000996,
+  "io.lacuna.bifurcan.nodes.IntMapNodes|offset(long,long)": 1000993,
+  "io.lacuna.bifurcan.nodes.IntMapNodes|overlap(long,long,long,long)": 1000994,
+  "io.lacuna.bifurcan.nodes.IntMapNodes|split(java.lang.Object,io.lacuna.bifurcan.nodes.IntMapNodes$Node,long)": 1000995,
+  "io.lacuna.bifurcan.nodes.IntMapNodes|transferEntry(int,io.lacuna.bifurcan.nodes.IntMapNodes$Node,io.lacuna.bifurcan.nodes.IntMapNodes$Node)": 1001000,
+  "io.lacuna.bifurcan.nodes.IntMapNodes|transferNode(int,io.lacuna.bifurcan.nodes.IntMapNodes$Node,io.lacuna.bifurcan.nodes.IntMapNodes$Node)": 1000999,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|<init>(int)": 1001045,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|<init>(java.lang.Object,int)": 1001044,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|<new>(int)": 1001472,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|<new>(java.lang.Object,int)": 1001471,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|checkInvariant()": 1001049,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|clone(java.lang.Object)": 1001068,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|concat(io.lacuna.bifurcan.nodes.ListNodes$Node,java.lang.Object)": 1001058,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|first()": 1001050,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|from(java.lang.Object,int,io.lacuna.bifurcan.nodes.ListNodes$Node)": 1001046,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|from(java.lang.Object,int,io.lacuna.bifurcan.nodes.ListNodes$Node,io.lacuna.bifurcan.nodes.ListNodes$Node)": 1001047,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|from(java.lang.Object,java.lang.Object[])": 1001048,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|grow()": 1001066,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|indexOf(long)": 1001054,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|last()": 1001051,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|nth(long,boolean)": 1001052,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|offset(int)": 1001055,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|popFirst(java.lang.Object)": 1001064,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|popLast(java.lang.Object)": 1001065,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|pushFirst(io.lacuna.bifurcan.nodes.ListNodes$Node,java.lang.Object)": 1001063,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|pushFirst(java.lang.Object[],java.lang.Object)": 1001061,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|pushLast(io.lacuna.bifurcan.nodes.ListNodes$Node,java.lang.Object)": 1001062,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|pushLast(java.lang.Object[],java.lang.Object)": 1001060,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|relaxedNth(long,boolean)": 1001053,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|set(java.lang.Object,long,java.lang.Object)": 1001056,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|size()": 1001057,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|slice(long,long,java.lang.Object)": 1001059,
+  "io.lacuna.bifurcan.nodes.ListNodes$Node|updateStrict()": 1001067,
+  "io.lacuna.bifurcan.nodes.ListNodes|<init>()": 1001040,
+  "io.lacuna.bifurcan.nodes.ListNodes|<new>()": 1001470,
+  "io.lacuna.bifurcan.nodes.ListNodes|pushLast(io.lacuna.bifurcan.nodes.ListNodes$Node,java.lang.Object,java.lang.Object)": 1001043,
+  "io.lacuna.bifurcan.nodes.ListNodes|set(java.lang.Object[],int,java.lang.Object)": 1001042,
+  "io.lacuna.bifurcan.nodes.ListNodes|slice(java.lang.Object,java.lang.Object,long,long)": 1001041,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|<init>(int,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object)": 1001082,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|<init>(int,java.lang.Object[])": 1001083,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|<new>(int,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object)": 1001474,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|<new>(int,java.lang.Object[])": 1001475,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|checkInvariant()": 1001095,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|contains(int,java.lang.Object,java.util.function.BiPredicate)": 1001084,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|entries()": 1001092,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|equals(io.lacuna.bifurcan.nodes.MapNodes$INode,java.util.function.BiPredicate,java.util.function.BiPredicate)": 1001094,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|get(int,java.lang.Object,java.util.function.BiPredicate,java.lang.Object)": 1001085,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|hash(int)": 1001086,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|indexOf(int,int,java.lang.Object,java.util.function.BiPredicate)": 1001088,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|indexOf(java.lang.Object,java.util.function.BiPredicate)": 1001096,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|mapVals(java.lang.Object,java.util.function.BiFunction)": 1001091,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|nth(long)": 1001087,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|put(int,java.lang.Object,int,java.lang.Object,java.lang.Object,java.util.function.BiPredicate,java.util.function.BinaryOperator)": 1001089,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|remove(int,java.lang.Object,int,java.lang.Object,java.util.function.BiPredicate)": 1001090,
+  "io.lacuna.bifurcan.nodes.MapNodes$Collision|size()": 1001093,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node$1|<init>()": 1001125,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node$1|hasNext()": 1001127,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node$1|next()": 1001128,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node$1|nextNode()": 1001126,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|<init>()": 1001097,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|<init>(java.lang.Object)": 1001098,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|<new>()": 1001476,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|<new>(java.lang.Object)": 1001477,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|checkInvariant(int)": 1001110,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|clone(java.lang.Object)": 1001111,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|collapse(int)": 1001113,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|entries()": 1001107,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|entryIndex(int)": 1001120,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|equals(io.lacuna.bifurcan.nodes.MapNodes$INode,java.util.function.BiPredicate,java.util.function.BiPredicate)": 1001109,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|grow()": 1001114,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|hash(int)": 1001101,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|indexOf(int,int,java.lang.Object,java.util.function.BiPredicate)": 1001099,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|isEntry(int)": 1001123,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|isNode(int)": 1001124,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|iterator()": 1001106,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|mapVals(java.lang.Object,java.util.function.BiFunction)": 1001105,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|mergeEntry(int,int,int,java.lang.Object,java.lang.Object,java.util.function.BiPredicate,java.util.function.BinaryOperator)": 1001102,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|node(int)": 1001122,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|nodeIndex(int)": 1001121,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|nodes()": 1001112,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|nth(long)": 1001100,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|put(int,java.lang.Object,int,java.lang.Object,java.lang.Object,java.util.function.BiPredicate,java.util.function.BinaryOperator)": 1001103,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|putEntry(int,int,java.lang.Object,java.lang.Object)": 1001115,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|putNode(int,io.lacuna.bifurcan.nodes.MapNodes$INode)": 1001118,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|remove(int,java.lang.Object,int,java.lang.Object,java.util.function.BiPredicate)": 1001104,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|removeEntry(int)": 1001116,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|removeNode(int,long)": 1001119,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|setNode(int,io.lacuna.bifurcan.nodes.MapNodes$INode,long)": 1001117,
+  "io.lacuna.bifurcan.nodes.MapNodes$Node|size()": 1001108,
+  "io.lacuna.bifurcan.nodes.MapNodes|<init>()": 1001069,
+  "io.lacuna.bifurcan.nodes.MapNodes|<new>()": 1001473,
+  "io.lacuna.bifurcan.nodes.MapNodes|contains(io.lacuna.bifurcan.nodes.MapNodes$Node,int,int,java.lang.Object,java.util.function.BiPredicate)": 1001071,
+  "io.lacuna.bifurcan.nodes.MapNodes|diffNodes(int,java.lang.Object,io.lacuna.bifurcan.nodes.MapNodes$INode,io.lacuna.bifurcan.nodes.MapNodes$INode,java.util.function.BiPredicate)": 1001075,
+  "io.lacuna.bifurcan.nodes.MapNodes|difference(int,java.lang.Object,io.lacuna.bifurcan.nodes.MapNodes$Node,io.lacuna.bifurcan.nodes.MapNodes$Node,java.util.function.BiPredicate)": 1001076,
+  "io.lacuna.bifurcan.nodes.MapNodes|get(io.lacuna.bifurcan.nodes.MapNodes$Node,int,int,java.lang.Object,java.util.function.BiPredicate,java.lang.Object)": 1001072,
+  "io.lacuna.bifurcan.nodes.MapNodes|hashMask(int,int)": 1001070,
+  "io.lacuna.bifurcan.nodes.MapNodes|intersectNodes(int,java.lang.Object,io.lacuna.bifurcan.nodes.MapNodes$INode,io.lacuna.bifurcan.nodes.MapNodes$INode,java.util.function.BiPredicate)": 1001077,
+  "io.lacuna.bifurcan.nodes.MapNodes|intersection(int,java.lang.Object,io.lacuna.bifurcan.nodes.MapNodes$Node,io.lacuna.bifurcan.nodes.MapNodes$Node,java.util.function.BiPredicate)": 1001078,
+  "io.lacuna.bifurcan.nodes.MapNodes|merge(int,java.lang.Object,io.lacuna.bifurcan.nodes.MapNodes$Node,io.lacuna.bifurcan.nodes.MapNodes$Node,java.util.function.BiPredicate,java.util.function.BinaryOperator)": 1001074,
+  "io.lacuna.bifurcan.nodes.MapNodes|mergeNodes(int,java.lang.Object,io.lacuna.bifurcan.nodes.MapNodes$INode,io.lacuna.bifurcan.nodes.MapNodes$INode,java.util.function.BiPredicate,java.util.function.BinaryOperator)": 1001073,
+  "io.lacuna.bifurcan.nodes.MapNodes|split(java.lang.Object,io.lacuna.bifurcan.nodes.MapNodes$Node,int)": 1001079,
+  "io.lacuna.bifurcan.nodes.MapNodes|transferEntry(int,io.lacuna.bifurcan.nodes.MapNodes$Node,io.lacuna.bifurcan.nodes.MapNodes$Node)": 1001081,
+  "io.lacuna.bifurcan.nodes.MapNodes|transferNode(int,io.lacuna.bifurcan.nodes.MapNodes$Node,io.lacuna.bifurcan.nodes.MapNodes$Node)": 1001080,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|<init>(java.lang.Object)": 1001135,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|<init>(java.lang.Object,int)": 1001134,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|<new>(java.lang.Object)": 1001480,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|<new>(java.lang.Object,int)": 1001479,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|checkInvariant()": 1001139,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|chunkFor(int)": 1001142,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|clone(java.lang.Object)": 1001154,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|concat(io.lacuna.bifurcan.nodes.RopeNodes$Node,java.lang.Object)": 1001148,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|from(java.lang.Object,byte[])": 1001138,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|from(java.lang.Object,int,io.lacuna.bifurcan.nodes.RopeNodes$Node)": 1001136,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|from(java.lang.Object,int,io.lacuna.bifurcan.nodes.RopeNodes$Node,io.lacuna.bifurcan.nodes.RopeNodes$Node)": 1001137,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|grow(int)": 1001153,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|indexFor(int,int[])": 1001140,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|nthPoint(int)": 1001143,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|nthUnit(int)": 1001144,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|numCodePoints()": 1001146,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|numCodeUnits()": 1001145,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|offsetFor(int,int[])": 1001141,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|pushFirst(io.lacuna.bifurcan.nodes.RopeNodes$Node,java.lang.Object)": 1001152,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|pushLast(byte[],java.lang.Object)": 1001150,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|pushLast(io.lacuna.bifurcan.nodes.RopeNodes$Node,java.lang.Object)": 1001151,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|slice(int,int,java.lang.Object)": 1001149,
+  "io.lacuna.bifurcan.nodes.RopeNodes$Node|update(int,int,java.lang.Object,io.lacuna.bifurcan.nodes.RopeNodes$ChunkUpdater)": 1001147,
+  "io.lacuna.bifurcan.nodes.RopeNodes|<init>()": 1001129,
+  "io.lacuna.bifurcan.nodes.RopeNodes|<new>()": 1001478,
+  "io.lacuna.bifurcan.nodes.RopeNodes|numCodePoints(java.lang.Object)": 1001132,
+  "io.lacuna.bifurcan.nodes.RopeNodes|numCodeUnits(java.lang.Object)": 1001131,
+  "io.lacuna.bifurcan.nodes.RopeNodes|pushLast(io.lacuna.bifurcan.nodes.RopeNodes$Node,java.lang.Object,java.lang.Object)": 1001133,
+  "io.lacuna.bifurcan.nodes.RopeNodes|slice(java.lang.Object,int,int,java.lang.Object)": 1001130,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$1|<init>()": 1001165,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$1|hasNext()": 1001167,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$1|next()": 1001168,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$1|nextValue()": 1001166,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Color|<init>()": 1001169,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Color|valueOf(java.lang.String)": 1001171,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Color|values()": 1001170,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|<init>(io.lacuna.bifurcan.nodes.SortedMapNodes$Color,io.lacuna.bifurcan.nodes.SortedMapNodes$Node,java.lang.Object,java.lang.Object,io.lacuna.bifurcan.nodes.SortedMapNodes$Node)": 1001172,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|<new>(io.lacuna.bifurcan.nodes.SortedMapNodes$Color,io.lacuna.bifurcan.nodes.SortedMapNodes$Node,java.lang.Object,java.lang.Object,io.lacuna.bifurcan.nodes.SortedMapNodes$Node)": 1001482,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|_put(java.lang.Object,java.lang.Object,java.util.function.BinaryOperator,java.util.Comparator)": 1001179,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|_remove(java.lang.Object,java.util.Comparator)": 1001177,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|balance()": 1001181,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|balanceBlack()": 1001183,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|balanceDoubleBlack()": 1001184,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|blacken()": 1001174,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|ceilIndex(java.lang.Object,java.util.Comparator,long)": 1001187,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|checkInvariant()": 1001190,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|floorIndex(java.lang.Object,java.util.Comparator,long)": 1001186,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|mapValues(java.util.function.BiFunction)": 1001189,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|put(java.lang.Object,java.lang.Object,java.util.function.BinaryOperator,java.util.Comparator)": 1001178,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|redden()": 1001173,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|remove(java.lang.Object,java.util.Comparator)": 1001176,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|removeMin()": 1001185,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|rotate()": 1001182,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|slice(java.lang.Object,java.lang.Object,java.util.Comparator)": 1001188,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|split(int,io.lacuna.bifurcan.IList)": 1001180,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes$Node|unblacken()": 1001175,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes|<init>()": 1001155,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes|<new>()": 1001481,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes|black(io.lacuna.bifurcan.nodes.SortedMapNodes$Node,java.lang.Object,java.lang.Object,io.lacuna.bifurcan.nodes.SortedMapNodes$Node)": 1001158,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes|find(io.lacuna.bifurcan.nodes.SortedMapNodes$Node,java.lang.Object,java.util.Comparator)": 1001161,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes|indexOf(io.lacuna.bifurcan.nodes.SortedMapNodes$Node,java.lang.Object,java.util.Comparator)": 1001162,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes|iterator(io.lacuna.bifurcan.nodes.SortedMapNodes$Node)": 1001164,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes|min(io.lacuna.bifurcan.nodes.SortedMapNodes$Node)": 1001156,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes|node(io.lacuna.bifurcan.nodes.SortedMapNodes$Color,io.lacuna.bifurcan.nodes.SortedMapNodes$Node,java.lang.Object,java.lang.Object,io.lacuna.bifurcan.nodes.SortedMapNodes$Node)": 1001159,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes|nth(io.lacuna.bifurcan.nodes.SortedMapNodes$Node,int)": 1001163,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes|red(io.lacuna.bifurcan.nodes.SortedMapNodes$Node,java.lang.Object,java.lang.Object,io.lacuna.bifurcan.nodes.SortedMapNodes$Node)": 1001157,
+  "io.lacuna.bifurcan.nodes.SortedMapNodes|slice(io.lacuna.bifurcan.nodes.SortedMapNodes$Node,java.lang.Object,java.lang.Object,java.util.Comparator)": 1001160,
+  "io.lacuna.bifurcan.nodes.Util$1|<init>()": 1001198,
+  "io.lacuna.bifurcan.nodes.Util$1|hasNext()": 1001200,
+  "io.lacuna.bifurcan.nodes.Util$1|nextInt()": 1001199,
+  "io.lacuna.bifurcan.nodes.Util$2|<init>()": 1001201,
+  "io.lacuna.bifurcan.nodes.Util$2|hasNext()": 1001203,
+  "io.lacuna.bifurcan.nodes.Util$2|nextInt()": 1001202,
+  "io.lacuna.bifurcan.nodes.Util|<init>()": 1001191,
+  "io.lacuna.bifurcan.nodes.Util|<new>()": 1001483,
+  "io.lacuna.bifurcan.nodes.Util|compressedIndex(int,int)": 1001193,
+  "io.lacuna.bifurcan.nodes.Util|endIndex(int)": 1001195,
+  "io.lacuna.bifurcan.nodes.Util|masks(int)": 1001196,
+  "io.lacuna.bifurcan.nodes.Util|mergeState(int,int,int,int,int)": 1001192,
+  "io.lacuna.bifurcan.nodes.Util|reverseMasks(int)": 1001197,
+  "io.lacuna.bifurcan.nodes.Util|startIndex(int)": 1001194,
+  "io.lacuna.bifurcan.utils.ArrayVector|<init>()": 1001204,
+  "io.lacuna.bifurcan.utils.ArrayVector|<new>()": 1001484,
+  "io.lacuna.bifurcan.utils.ArrayVector|append(java.lang.Object[],java.lang.Object)": 1001207,
+  "io.lacuna.bifurcan.utils.ArrayVector|append(java.lang.Object[],java.lang.Object,java.lang.Object)": 1001208,
+  "io.lacuna.bifurcan.utils.ArrayVector|insert(java.lang.Object[],int,java.lang.Object)": 1001205,
+  "io.lacuna.bifurcan.utils.ArrayVector|insert(java.lang.Object[],int,java.lang.Object,java.lang.Object)": 1001206,
+  "io.lacuna.bifurcan.utils.ArrayVector|remove(java.lang.Object[],int,int)": 1001211,
+  "io.lacuna.bifurcan.utils.ArrayVector|set(java.lang.Object[],int,java.lang.Object)": 1001209,
+  "io.lacuna.bifurcan.utils.ArrayVector|set(java.lang.Object[],int,java.lang.Object,java.lang.Object)": 1001210,
+  "io.lacuna.bifurcan.utils.BitIntSet|<init>()": 1001212,
+  "io.lacuna.bifurcan.utils.BitIntSet|<new>()": 1001485,
+  "io.lacuna.bifurcan.utils.BitIntSet|add(long[],int,int,long)": 1001216,
+  "io.lacuna.bifurcan.utils.BitIntSet|create()": 1001213,
+  "io.lacuna.bifurcan.utils.BitIntSet|get(long[],int,int)": 1001214,
+  "io.lacuna.bifurcan.utils.BitIntSet|indexOf(long[],int,int,long)": 1001215,
+  "io.lacuna.bifurcan.utils.BitIntSet|remove(long[],int,int,long)": 1001217,
+  "io.lacuna.bifurcan.utils.BitVector|<init>()": 1001218,
+  "io.lacuna.bifurcan.utils.BitVector|<new>()": 1001486,
+  "io.lacuna.bifurcan.utils.BitVector|branchingBit(long[],long[],int,int,int,int)": 1001223,
+  "io.lacuna.bifurcan.utils.BitVector|clone(long[])": 1001220,
+  "io.lacuna.bifurcan.utils.BitVector|copy(long[],int,long[],int,int)": 1001227,
+  "io.lacuna.bifurcan.utils.BitVector|create(int)": 1001219,
+  "io.lacuna.bifurcan.utils.BitVector|get(long[],int,int)": 1001224,
+  "io.lacuna.bifurcan.utils.BitVector|insert(long[],int,long,int,int)": 1001229,
+  "io.lacuna.bifurcan.utils.BitVector|interleave(int,long[])": 1001222,
+  "io.lacuna.bifurcan.utils.BitVector|interpose(long[],int,int,int)": 1001228,
+  "io.lacuna.bifurcan.utils.BitVector|overwrite(long[],int,boolean)": 1001226,
+  "io.lacuna.bifurcan.utils.BitVector|overwrite(long[],long,int,int)": 1001225,
+  "io.lacuna.bifurcan.utils.BitVector|remove(long[],int,int,int)": 1001230,
+  "io.lacuna.bifurcan.utils.BitVector|test(long[],int)": 1001221,
+  "io.lacuna.bifurcan.utils.Bits|<init>()": 1001231,
+  "io.lacuna.bifurcan.utils.Bits|<new>()": 1001487,
+  "io.lacuna.bifurcan.utils.Bits|bitOffset(long)": 1001232,
+  "io.lacuna.bifurcan.utils.Bits|branchingBit(long,long)": 1001243,
+  "io.lacuna.bifurcan.utils.Bits|highestBit(int)": 1001236,
+  "io.lacuna.bifurcan.utils.Bits|highestBit(long)": 1001235,
+  "io.lacuna.bifurcan.utils.Bits|isPowerOfTwo(long)": 1001244,
+  "io.lacuna.bifurcan.utils.Bits|log2Ceil(long)": 1001238,
+  "io.lacuna.bifurcan.utils.Bits|log2Floor(long)": 1001237,
+  "io.lacuna.bifurcan.utils.Bits|lowestBit(int)": 1001234,
+  "io.lacuna.bifurcan.utils.Bits|lowestBit(long)": 1001233,
+  "io.lacuna.bifurcan.utils.Bits|maskAbove(int)": 1001242,
+  "io.lacuna.bifurcan.utils.Bits|maskBelow(int)": 1001241,
+  "io.lacuna.bifurcan.utils.Bits|slice(long,int,int)": 1001245,
+  "io.lacuna.bifurcan.utils.Bits|test(int,int)": 1001239,
+  "io.lacuna.bifurcan.utils.Bits|test(long,int)": 1001240,
+  "io.lacuna.bifurcan.utils.CharSequences$1|<init>()": 1001248,
+  "io.lacuna.bifurcan.utils.CharSequences$1|charAt(int)": 1001250,
+  "io.lacuna.bifurcan.utils.CharSequences$1|length()": 1001249,
+  "io.lacuna.bifurcan.utils.CharSequences$1|subSequence(int,int)": 1001251,
+  "io.lacuna.bifurcan.utils.CharSequences$1|toString()": 1001252,
+  "io.lacuna.bifurcan.utils.CharSequences|<init>()": 1001246,
+  "io.lacuna.bifurcan.utils.CharSequences|<new>()": 1001488,
+  "io.lacuna.bifurcan.utils.CharSequences|subSequence(java.lang.CharSequence,int,int)": 1001247,
+  "io.lacuna.bifurcan.utils.ConcatList|<init>(io.lacuna.bifurcan.IList)": 1001254,
+  "io.lacuna.bifurcan.utils.ConcatList|<init>(io.lacuna.bifurcan.IList,io.lacuna.bifurcan.IList)": 1001253,
+  "io.lacuna.bifurcan.utils.ConcatList|<init>(io.lacuna.bifurcan.IntMap,long)": 1001255,
+  "io.lacuna.bifurcan.utils.ConcatList|<new>(io.lacuna.bifurcan.IList)": 1001490,
+  "io.lacuna.bifurcan.utils.ConcatList|<new>(io.lacuna.bifurcan.IList,io.lacuna.bifurcan.IList)": 1001489,
+  "io.lacuna.bifurcan.utils.ConcatList|<new>(io.lacuna.bifurcan.IntMap,long)": 1001491,
+  "io.lacuna.bifurcan.utils.ConcatList|addFirst(java.lang.Object)": 1001263,
+  "io.lacuna.bifurcan.utils.ConcatList|addLast(java.lang.Object)": 1001264,
+  "io.lacuna.bifurcan.utils.ConcatList|concat(io.lacuna.bifurcan.IList)": 1001261,
+  "io.lacuna.bifurcan.utils.ConcatList|concat(io.lacuna.bifurcan.utils.ConcatList)": 1001262,
+  "io.lacuna.bifurcan.utils.ConcatList|iterator()": 1001258,
+  "io.lacuna.bifurcan.utils.ConcatList|linear()": 1001267,
+  "io.lacuna.bifurcan.utils.ConcatList|nth(long)": 1001256,
+  "io.lacuna.bifurcan.utils.ConcatList|removeFirst()": 1001266,
+  "io.lacuna.bifurcan.utils.ConcatList|removeLast()": 1001265,
+  "io.lacuna.bifurcan.utils.ConcatList|set(long,java.lang.Object)": 1001257,
+  "io.lacuna.bifurcan.utils.ConcatList|size()": 1001259,
+  "io.lacuna.bifurcan.utils.ConcatList|slice(long,long)": 1001260,
+  "io.lacuna.bifurcan.utils.Encodings|<init>()": 1001268,
+  "io.lacuna.bifurcan.utils.Encodings|<new>()": 1001492,
+  "io.lacuna.bifurcan.utils.Encodings|doubleToLong(double)": 1001269,
+  "io.lacuna.bifurcan.utils.Encodings|longToDouble(long)": 1001270,
+  "io.lacuna.bifurcan.utils.Functions$MemoizedFunction|<init>(java.util.function.Function)": 1001273,
+  "io.lacuna.bifurcan.utils.Functions$MemoizedFunction|<new>(java.util.function.Function)": 1001494,
+  "io.lacuna.bifurcan.utils.Functions$MemoizedFunction|apply(java.lang.Object)": 1001274,
+  "io.lacuna.bifurcan.utils.Functions|<init>()": 1001271,
+  "io.lacuna.bifurcan.utils.Functions|<new>()": 1001493,
+  "io.lacuna.bifurcan.utils.Functions|memoize(java.util.function.Function)": 1001272,
+  "io.lacuna.bifurcan.utils.IntIterators$1|<init>()": 1001284,
+  "io.lacuna.bifurcan.utils.IntIterators$1|hasNext()": 1001285,
+  "io.lacuna.bifurcan.utils.IntIterators$1|nextInt()": 1001286,
+  "io.lacuna.bifurcan.utils.IntIterators$2|<init>()": 1001287,
+  "io.lacuna.bifurcan.utils.IntIterators$2|hasNext()": 1001289,
+  "io.lacuna.bifurcan.utils.IntIterators$2|nextInt()": 1001288,
+  "io.lacuna.bifurcan.utils.IntIterators$3|<init>()": 1001290,
+  "io.lacuna.bifurcan.utils.IntIterators$3|hasNext()": 1001292,
+  "io.lacuna.bifurcan.utils.IntIterators$3|nextInt()": 1001293,
+  "io.lacuna.bifurcan.utils.IntIterators$3|prime()": 1001291,
+  "io.lacuna.bifurcan.utils.IntIterators$4|<init>()": 1001294,
+  "io.lacuna.bifurcan.utils.IntIterators$4|hasNext()": 1001295,
+  "io.lacuna.bifurcan.utils.IntIterators$4|nextInt()": 1001296,
+  "io.lacuna.bifurcan.utils.IntIterators$5|<init>()": 1001297,
+  "io.lacuna.bifurcan.utils.IntIterators$5|hasNext()": 1001299,
+  "io.lacuna.bifurcan.utils.IntIterators$5|nextInt()": 1001300,
+  "io.lacuna.bifurcan.utils.IntIterators$5|prime()": 1001298,
+  "io.lacuna.bifurcan.utils.IntIterators$6|<init>()": 1001301,
+  "io.lacuna.bifurcan.utils.IntIterators$6|hasNext()": 1001302,
+  "io.lacuna.bifurcan.utils.IntIterators$6|nextInt()": 1001303,
+  "io.lacuna.bifurcan.utils.IntIterators|<init>()": 1001275,
+  "io.lacuna.bifurcan.utils.IntIterators|<new>()": 1001495,
+  "io.lacuna.bifurcan.utils.IntIterators|equals(java.util.PrimitiveIterator$OfInt,java.util.PrimitiveIterator$OfInt)": 1001276,
+  "io.lacuna.bifurcan.utils.IntIterators|filter(java.util.PrimitiveIterator$OfInt,java.util.function.IntPredicate)": 1001278,
+  "io.lacuna.bifurcan.utils.IntIterators|flatMap(java.util.Iterator,java.util.function.Function)": 1001280,
+  "io.lacuna.bifurcan.utils.IntIterators|from(java.util.BitSet)": 1001277,
+  "io.lacuna.bifurcan.utils.IntIterators|map(java.util.PrimitiveIterator$OfInt,java.util.function.IntUnaryOperator)": 1001279,
+  "io.lacuna.bifurcan.utils.IntIterators|range(long,java.util.function.LongToIntFunction)": 1001282,
+  "io.lacuna.bifurcan.utils.IntIterators|range(long,long,java.util.function.LongToIntFunction)": 1001281,
+  "io.lacuna.bifurcan.utils.IntIterators|toStream(java.util.PrimitiveIterator$OfInt,long)": 1001283,
+  "io.lacuna.bifurcan.utils.Iterators$1|<init>()": 1001321,
+  "io.lacuna.bifurcan.utils.Iterators$1|hasNext()": 1001322,
+  "io.lacuna.bifurcan.utils.Iterators$1|next()": 1001323,
+  "io.lacuna.bifurcan.utils.Iterators$2|<init>()": 1001324,
+  "io.lacuna.bifurcan.utils.Iterators$2|hasNext()": 1001325,
+  "io.lacuna.bifurcan.utils.Iterators$2|next()": 1001326,
+  "io.lacuna.bifurcan.utils.Iterators$3|<init>()": 1001327,
+  "io.lacuna.bifurcan.utils.Iterators$3|hasNext()": 1001328,
+  "io.lacuna.bifurcan.utils.Iterators$3|next()": 1001329,
+  "io.lacuna.bifurcan.utils.Iterators$4|<init>()": 1001330,
+  "io.lacuna.bifurcan.utils.Iterators$4|hasNext()": 1001331,
+  "io.lacuna.bifurcan.utils.Iterators$4|next()": 1001332,
+  "io.lacuna.bifurcan.utils.Iterators$5|<init>()": 1001333,
+  "io.lacuna.bifurcan.utils.Iterators$5|hasNext()": 1001335,
+  "io.lacuna.bifurcan.utils.Iterators$5|next()": 1001336,
+  "io.lacuna.bifurcan.utils.Iterators$5|prime()": 1001334,
+  "io.lacuna.bifurcan.utils.Iterators$6|<init>()": 1001337,
+  "io.lacuna.bifurcan.utils.Iterators$6|hasNext()": 1001339,
+  "io.lacuna.bifurcan.utils.Iterators$6|next()": 1001340,
+  "io.lacuna.bifurcan.utils.Iterators$6|prime()": 1001338,
+  "io.lacuna.bifurcan.utils.Iterators$7|<init>()": 1001341,
+  "io.lacuna.bifurcan.utils.Iterators$7|hasNext()": 1001342,
+  "io.lacuna.bifurcan.utils.Iterators$7|next()": 1001343,
+  "io.lacuna.bifurcan.utils.Iterators$Indexed|<init>(long,java.lang.Object)": 1001344,
+  "io.lacuna.bifurcan.utils.Iterators$Indexed|<new>(long,java.lang.Object)": 1001497,
+  "io.lacuna.bifurcan.utils.Iterators$Indexed|toString()": 1001345,
+  "io.lacuna.bifurcan.utils.Iterators$IteratorStack|<init>()": 1001346,
+  "io.lacuna.bifurcan.utils.Iterators$IteratorStack|<init>(java.util.Iterator[])": 1001347,
+  "io.lacuna.bifurcan.utils.Iterators$IteratorStack|<new>()": 1001498,
+  "io.lacuna.bifurcan.utils.Iterators$IteratorStack|<new>(java.util.Iterator[])": 1001499,
+  "io.lacuna.bifurcan.utils.Iterators$IteratorStack|addFirst(java.util.Iterator)": 1001351,
+  "io.lacuna.bifurcan.utils.Iterators$IteratorStack|addLast(java.util.Iterator)": 1001352,
+  "io.lacuna.bifurcan.utils.Iterators$IteratorStack|hasNext()": 1001349,
+  "io.lacuna.bifurcan.utils.Iterators$IteratorStack|next()": 1001350,
+  "io.lacuna.bifurcan.utils.Iterators$IteratorStack|primeIterator()": 1001348,
+  "io.lacuna.bifurcan.utils.Iterators|<init>()": 1001304,
+  "io.lacuna.bifurcan.utils.Iterators|<new>()": 1001496,
+  "io.lacuna.bifurcan.utils.Iterators|concat(java.util.Iterator[])": 1001315,
+  "io.lacuna.bifurcan.utils.Iterators|drop(java.util.Iterator,long)": 1001316,
+  "io.lacuna.bifurcan.utils.Iterators|equals(java.util.Iterator,java.util.Iterator,java.util.function.BiPredicate)": 1001306,
+  "io.lacuna.bifurcan.utils.Iterators|filter(java.util.Iterator,java.util.function.Predicate)": 1001310,
+  "io.lacuna.bifurcan.utils.Iterators|flatMap(java.util.Iterator,java.util.function.Function)": 1001312,
+  "io.lacuna.bifurcan.utils.Iterators|from(java.util.function.BooleanSupplier,java.util.function.Supplier)": 1001307,
+  "io.lacuna.bifurcan.utils.Iterators|indexed(java.util.Iterator)": 1001319,
+  "io.lacuna.bifurcan.utils.Iterators|indexed(java.util.Iterator,long)": 1001320,
+  "io.lacuna.bifurcan.utils.Iterators|map(java.util.Iterator,java.util.function.Function)": 1001311,
+  "io.lacuna.bifurcan.utils.Iterators|mergeSort(io.lacuna.bifurcan.IList,java.util.Comparator)": 1001305,
+  "io.lacuna.bifurcan.utils.Iterators|onExhaustion(java.util.Iterator,java.lang.Runnable)": 1001308,
+  "io.lacuna.bifurcan.utils.Iterators|range(long,java.util.function.LongFunction)": 1001314,
+  "io.lacuna.bifurcan.utils.Iterators|range(long,long,java.util.function.LongFunction)": 1001313,
+  "io.lacuna.bifurcan.utils.Iterators|singleton(java.lang.Object)": 1001309,
+  "io.lacuna.bifurcan.utils.Iterators|toStream(java.util.Iterator)": 1001317,
+  "io.lacuna.bifurcan.utils.Iterators|toStream(java.util.Iterator,long)": 1001318,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$1|<init>()": 1001380,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$1|charAt(int)": 1001382,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$1|length()": 1001381,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$1|subSequence(int,int)": 1001383,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$1|toString()": 1001384,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$2|<init>()": 1001385,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$2|hasNext()": 1001387,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$2|nextInt()": 1001386,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$3|<init>()": 1001388,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$3|hasNext()": 1001390,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$3|nextInt()": 1001389,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$4|<init>()": 1001391,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$4|hasNext()": 1001393,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$4|nextInt()": 1001392,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$5|<init>()": 1001394,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$5|hasNext()": 1001396,
+  "io.lacuna.bifurcan.utils.UnicodeChunk$5|nextInt()": 1001395,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|<init>()": 1001353,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|<new>()": 1001500,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|codePointIterator(byte[])": 1001365,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|codeUnitIterator(byte[])": 1001367,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|concat(byte[],byte[])": 1001358,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|decode(byte[],int)": 1001379,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|encodedLength(int)": 1001375,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|findNthPoint(byte[],int)": 1001373,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|findNthUnit(byte[],int)": 1001371,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|from(java.lang.CharSequence)": 1001354,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|from(java.lang.CharSequence,int,int)": 1001355,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|insert(byte[],byte[],int)": 1001359,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|isAscii(byte[])": 1001374,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|nthPoint(byte[],int)": 1001362,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|nthUnit(byte[],int)": 1001361,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|numCodePoints(byte[])": 1001363,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|numCodeUnits(byte[])": 1001364,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|offset(byte[],int)": 1001372,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|overwrite(byte[],int,int)": 1001376,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|overwriteMultibyte(byte[],int,int)": 1001377,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|prefixLength(byte)": 1001378,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|reverseCodePointIterator(byte[])": 1001366,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|reverseCodeUnitIterator(byte[])": 1001368,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|slice(byte[],int,int)": 1001360,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|toCharSequence(byte[])": 1001356,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|toString(byte[])": 1001357,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|writeCodePoints(int[],int,byte[])": 1001370,
+  "io.lacuna.bifurcan.utils.UnicodeChunk|writeCodeUnits(char[],int,byte[])": 1001369
+ },
+ "module": "JGenBifurcan"
+}

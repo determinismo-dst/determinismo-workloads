@@ -46,123 +46,26 @@
    "externals": []
   },
   {
-   "def": "dom-top.core/real-pmap",
-   "file": "src/dom_top/core.clj",
-   "line": 229,
+   "def": "clojure.core/completing",
+   "file": "examples/clojure_core.clj",
+   "line": 7225,
    "fn": 109,
    "translated": true,
    "externals": []
   },
   {
-   "def": "dom-top.core/real-pmap-helper",
-   "file": "src/dom_top/core.clj",
-   "line": 156,
-   "fn": 110,
-   "translated": true,
-   "externals": [
-    {
-     "what": "instance method .nth",
-     "line": 192
-    },
-    {
-     "what": "instance method .nth",
-     "line": 203
-    }
-   ]
-  },
-  {
-   "def": "clojure.core/chunk-first",
+   "def": "clojure.core/concat",
    "file": "examples/clojure_core.clj",
-   "line": 704,
-   "fn": 116,
+   "line": 721,
+   "fn": 111,
    "translated": true,
    "externals": []
   },
   {
-   "def": "clojure.core/chunk-rest",
+   "def": "clojure.core/identical?",
    "file": "examples/clojure_core.clj",
-   "line": 707,
+   "line": 778,
    "fn": 117,
-   "translated": true,
-   "externals": []
-  },
-  {
-   "def": "clojure.core/chunked-seq?",
-   "file": "examples/clojure_core.clj",
-   "line": 718,
-   "fn": 118,
-   "translated": true,
-   "externals": []
-  },
-  {
-   "def": "clojure.core/mapv",
-   "file": "examples/clojure_core.clj",
-   "line": 7282,
-   "fn": 119,
-   "translated": true,
-   "externals": []
-  },
-  {
-   "def": "clojure.core/range",
-   "file": "examples/clojure_core.clj",
-   "line": 3048,
-   "fn": 121,
-   "translated": true,
-   "externals": []
-  },
-  {
-   "def": "clojure.core/realized?",
-   "file": "examples/clojure_core.clj",
-   "line": 8004,
-   "fn": 122,
-   "translated": true,
-   "externals": []
-  },
-  {
-   "def": "clojure.core/repeatedly",
-   "file": "examples/clojure_core.clj",
-   "line": 4458,
-   "fn": 123,
-   "translated": true,
-   "externals": []
-  },
-  {
-   "def": "clojure.core/take",
-   "file": "examples/clojure_core.clj",
-   "line": 2883,
-   "fn": 125,
-   "translated": true,
-   "externals": []
-  },
-  {
-   "def": "clojure.core/vec",
-   "file": "examples/clojure_core.clj",
-   "line": 370,
-   "fn": 129,
-   "translated": true,
-   "externals": []
-  },
-  {
-   "def": "clojure.core/ensure-reduced",
-   "file": "examples/clojure_core.clj",
-   "line": 2871,
-   "fn": 130,
-   "translated": true,
-   "externals": []
-  },
-  {
-   "def": "clojure.core/inc'",
-   "file": "examples/clojure_core.clj",
-   "line": 918,
-   "fn": 131,
-   "translated": true,
-   "externals": []
-  },
-  {
-   "def": "clojure.core/int?",
-   "file": "examples/clojure_core.clj",
-   "line": 1417,
-   "fn": 132,
    "translated": true,
    "externals": []
   },
@@ -170,7 +73,7 @@
    "def": "clojure.core/into",
    "file": "examples/clojure_core.clj",
    "line": 7254,
-   "fn": 133,
+   "fn": 118,
    "translated": true,
    "externals": [
     {
@@ -184,10 +87,283 @@
    ]
   },
   {
+   "def": "clojure.core/not",
+   "file": "examples/clojure_core.clj",
+   "line": 527,
+   "fn": 120,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/not-empty",
+   "file": "examples/clojure_core.clj",
+   "line": 5805,
+   "fn": 121,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/pr-str",
+   "file": "examples/clojure_core.clj",
+   "line": 4998,
+   "fn": 122,
+   "translated": true,
+   "externals": [
+    {
+     "what": "new java.io.StringWriter",
+     "line": null
+    },
+    {
+     "what": "unsupported: line None: no rule for the-var",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/some",
+   "file": "examples/clojure_core.clj",
+   "line": 2714,
+   "fn": 123,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/transduce",
+   "file": "examples/clojure_core.clj",
+   "line": 7237,
+   "fn": 124,
+   "translated": true,
+   "externals": [
+    {
+     "what": "instance method .reduce",
+     "line": 7250
+    }
+   ]
+  },
+  {
+   "def": "dom-top.core/real-pmap",
+   "file": "src/dom_top/core.clj",
+   "line": 229,
+   "fn": 125,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunk-cons",
+   "file": "examples/clojure_core.clj",
+   "line": 713,
+   "fn": 126,
+   "translated": true,
+   "externals": [
+    {
+     "what": "new clojure.lang.ChunkedCons",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/chunk-first",
+   "file": "examples/clojure_core.clj",
+   "line": 704,
+   "fn": 127,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunk-rest",
+   "file": "examples/clojure_core.clj",
+   "line": 707,
+   "fn": 128,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunked-seq?",
+   "file": "examples/clojure_core.clj",
+   "line": 718,
+   "fn": 129,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/hash-map",
+   "file": "examples/clojure_core.clj",
+   "line": 382,
+   "fn": 130,
+   "translated": true,
+   "externals": [
+    {
+     "what": "static clojure.lang.PersistentHashMap/create",
+     "line": 390
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/identity",
+   "file": "examples/clojure_core.clj",
+   "line": 1472,
+   "fn": 131,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/pop-thread-bindings",
+   "file": "examples/clojure_core.clj",
+   "line": 1949,
+   "fn": 132,
+   "translated": true,
+   "externals": [
+    {
+     "what": "static clojure.lang.Var/popThreadBindings",
+     "line": 1955
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/pr",
+   "file": "examples/clojure_core.clj",
+   "line": 3730,
+   "fn": 133,
+   "translated": true,
+   "externals": [
+    {
+     "what": "instance method .append",
+     "line": 3742
+    },
+    {
+     "what": "var clojure.core/*out*",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/push-thread-bindings",
+   "file": "examples/clojure_core.clj",
+   "line": 1931,
+   "fn": 134,
+   "translated": true,
+   "externals": [
+    {
+     "what": "static clojure.lang.Var/pushThreadBindings",
+     "line": 1947
+    }
+   ]
+  },
+  {
+   "def": "dom-top.core/real-pmap-helper",
+   "file": "src/dom_top/core.clj",
+   "line": 156,
+   "fn": 135,
+   "translated": true,
+   "externals": [
+    {
+     "what": "instance method .nth",
+     "line": 192
+    },
+    {
+     "what": "instance method .nth",
+     "line": 203
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/mapv",
+   "file": "examples/clojure_core.clj",
+   "line": 7282,
+   "fn": 141,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/pr-on",
+   "file": "examples/clojure_core.clj",
+   "line": 3721,
+   "fn": 143,
+   "translated": true,
+   "externals": [
+    {
+     "what": "var clojure.core/*print-dup*",
+     "line": null
+    },
+    {
+     "what": "call clojure.core/print-dup",
+     "line": 3726
+    },
+    {
+     "what": "call clojure.core/print-method",
+     "line": 3727
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/range",
+   "file": "examples/clojure_core.clj",
+   "line": 3048,
+   "fn": 144,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/realized?",
+   "file": "examples/clojure_core.clj",
+   "line": 8004,
+   "fn": 145,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/repeatedly",
+   "file": "examples/clojure_core.clj",
+   "line": 4458,
+   "fn": 146,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/take",
+   "file": "examples/clojure_core.clj",
+   "line": 2883,
+   "fn": 148,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/vec",
+   "file": "examples/clojure_core.clj",
+   "line": 370,
+   "fn": 152,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/ensure-reduced",
+   "file": "examples/clojure_core.clj",
+   "line": 2871,
+   "fn": 153,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/inc'",
+   "file": "examples/clojure_core.clj",
+   "line": 918,
+   "fn": 154,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/int?",
+   "file": "examples/clojure_core.clj",
+   "line": 1417,
+   "fn": 155,
+   "translated": true,
+   "externals": []
+  },
+  {
    "def": "clojure.core/iterate",
    "file": "examples/clojure_core.clj",
    "line": 3041,
-   "fn": 135,
+   "fn": 156,
    "translated": true,
    "externals": []
   },
@@ -195,15 +371,7 @@
    "def": "clojure.core/map",
    "file": "examples/clojure_core.clj",
    "line": 2749,
-   "fn": 136,
-   "translated": true,
-   "externals": []
-  },
-  {
-   "def": "clojure.core/not",
-   "file": "examples/clojure_core.clj",
-   "line": 527,
-   "fn": 145,
+   "fn": 157,
    "translated": true,
    "externals": []
   },
@@ -211,7 +379,7 @@
    "def": "clojure.core/vector?",
    "file": "examples/clojure_core.clj",
    "line": 176,
-   "fn": 146,
+   "fn": 166,
    "translated": true,
    "externals": []
   },
@@ -219,7 +387,7 @@
    "def": "clojure.core/volatile!",
    "file": "examples/clojure_core.clj",
    "line": 2547,
-   "fn": 147,
+   "fn": 167,
    "translated": true,
    "externals": []
   },
@@ -227,7 +395,7 @@
    "def": "clojure.core/chunk",
    "file": "examples/clojure_core.clj",
    "line": 701,
-   "fn": 148,
+   "fn": 168,
    "translated": true,
    "externals": []
   },
@@ -235,7 +403,7 @@
    "def": "clojure.core/chunk-append",
    "file": "examples/clojure_core.clj",
    "line": 698,
-   "fn": 149,
+   "fn": 169,
    "translated": true,
    "externals": [
     {
@@ -248,7 +416,7 @@
    "def": "clojure.core/chunk-buffer",
    "file": "examples/clojure_core.clj",
    "line": 695,
-   "fn": 150,
+   "fn": 170,
    "translated": true,
    "externals": [
     {
@@ -258,49 +426,15 @@
    ]
   },
   {
-   "def": "clojure.core/chunk-cons",
-   "file": "examples/clojure_core.clj",
-   "line": 713,
-   "fn": 151,
-   "translated": true,
-   "externals": [
-    {
-     "what": "new clojure.lang.ChunkedCons",
-     "line": null
-    }
-   ]
-  },
-  {
-   "def": "clojure.core/identity",
-   "file": "examples/clojure_core.clj",
-   "line": 1472,
-   "fn": 152,
-   "translated": true,
-   "externals": []
-  },
-  {
    "def": "clojure.core/reduced",
    "file": "examples/clojure_core.clj",
    "line": 2858,
-   "fn": 153,
+   "fn": 171,
    "translated": true,
    "externals": [
     {
      "what": "new clojure.lang.Reduced",
      "line": null
-    }
-   ]
-  },
-  {
-   "def": "clojure.core/transduce",
-   "file": "examples/clojure_core.clj",
-   "line": 7237,
-   "fn": 154,
-   "translated": true,
-   "externals": [
-    {
-     "what": "instance method .reduce",
-     "line": 7250
     }
    ]
   }

@@ -148,10 +148,18 @@
    "externals": []
   },
   {
+   "def": "clojure.core/completing",
+   "file": "examples/clojure_core.clj",
+   "line": 7225,
+   "fn": 133,
+   "translated": true,
+   "externals": []
+  },
+  {
    "def": "clojure.core/concat",
    "file": "examples/clojure_core.clj",
    "line": 721,
-   "fn": 133,
+   "fn": 135,
    "translated": true,
    "externals": []
   },
@@ -159,7 +167,7 @@
    "def": "clojure.core/dorun",
    "file": "examples/clojure_core.clj",
    "line": 3120,
-   "fn": 139,
+   "fn": 141,
    "translated": true,
    "externals": []
   },
@@ -167,7 +175,7 @@
    "def": "clojure.core/drop",
    "file": "examples/clojure_core.clj",
    "line": 2931,
-   "fn": 140,
+   "fn": 142,
    "translated": true,
    "externals": [
     {
@@ -180,7 +188,7 @@
    "def": "clojure.core/drop-while",
    "file": "examples/clojure_core.clj",
    "line": 2980,
-   "fn": 145,
+   "fn": 147,
    "translated": true,
    "externals": []
   },
@@ -188,7 +196,7 @@
    "def": "clojure.core/even?",
    "file": "examples/clojure_core.clj",
    "line": 1403,
-   "fn": 150,
+   "fn": 152,
    "translated": true,
    "externals": []
   },
@@ -196,7 +204,7 @@
    "def": "clojure.core/identity",
    "file": "examples/clojure_core.clj",
    "line": 1472,
-   "fn": 151,
+   "fn": 153,
    "translated": true,
    "externals": []
   },
@@ -204,7 +212,7 @@
    "def": "clojure.core/iterate",
    "file": "examples/clojure_core.clj",
    "line": 3041,
-   "fn": 152,
+   "fn": 154,
    "translated": true,
    "externals": []
   },
@@ -212,7 +220,7 @@
    "def": "clojure.core/keep",
    "file": "examples/clojure_core.clj",
    "line": 7784,
-   "fn": 153,
+   "fn": 155,
    "translated": true,
    "externals": []
   },
@@ -220,7 +228,7 @@
    "def": "clojure.core/odd?",
    "file": "examples/clojure_core.clj",
    "line": 1411,
-   "fn": 157,
+   "fn": 159,
    "translated": true,
    "externals": []
   },
@@ -228,7 +236,7 @@
    "def": "clojure.core/range",
    "file": "examples/clojure_core.clj",
    "line": 3048,
-   "fn": 158,
+   "fn": 160,
    "translated": true,
    "externals": []
   },
@@ -236,7 +244,7 @@
    "def": "clojure.core/remove",
    "file": "examples/clojure_core.clj",
    "line": 2848,
-   "fn": 159,
+   "fn": 161,
    "translated": true,
    "externals": []
   },
@@ -244,7 +252,7 @@
    "def": "clojure.core/repeat",
    "file": "examples/clojure_core.clj",
    "line": 3027,
-   "fn": 160,
+   "fn": 162,
    "translated": true,
    "externals": [
     {
@@ -257,7 +265,7 @@
    "def": "clojure.core/take",
    "file": "examples/clojure_core.clj",
    "line": 2883,
-   "fn": 161,
+   "fn": 163,
    "translated": true,
    "externals": []
   },
@@ -265,15 +273,28 @@
    "def": "clojure.core/take-while",
    "file": "examples/clojure_core.clj",
    "line": 2910,
-   "fn": 165,
+   "fn": 167,
    "translated": true,
    "externals": []
+  },
+  {
+   "def": "clojure.core/transduce",
+   "file": "examples/clojure_core.clj",
+   "line": 7237,
+   "fn": 171,
+   "translated": true,
+   "externals": [
+    {
+     "what": "instance method .reduce",
+     "line": 7250
+    }
+   ]
   },
   {
    "def": "clojure.core/volatile!",
    "file": "examples/clojure_core.clj",
    "line": 2547,
-   "fn": 169,
+   "fn": 172,
    "translated": true,
    "externals": []
   },
@@ -281,7 +302,7 @@
    "def": "clojure.core/vreset!",
    "file": "examples/clojure_core.clj",
    "line": 2554,
-   "fn": 170,
+   "fn": 173,
    "translated": true,
    "externals": []
   },
@@ -289,7 +310,7 @@
    "def": "clojure.core/complement",
    "file": "examples/clojure_core.clj",
    "line": 1450,
-   "fn": 171,
+   "fn": 174,
    "translated": true,
    "externals": []
   },
@@ -297,7 +318,7 @@
    "def": "clojure.core/ensure-reduced",
    "file": "examples/clojure_core.clj",
    "line": 2871,
-   "fn": 173,
+   "fn": 176,
    "translated": true,
    "externals": []
   },
@@ -305,7 +326,7 @@
    "def": "clojure.core/inc'",
    "file": "examples/clojure_core.clj",
    "line": 918,
-   "fn": 174,
+   "fn": 177,
    "translated": true,
    "externals": []
   },
@@ -313,7 +334,7 @@
    "def": "clojure.core/int?",
    "file": "examples/clojure_core.clj",
    "line": 1417,
-   "fn": 175,
+   "fn": 178,
    "translated": true,
    "externals": []
   },
@@ -321,7 +342,7 @@
    "def": "clojure.core/integer?",
    "file": "examples/clojure_core.clj",
    "line": 1391,
-   "fn": 176,
+   "fn": 179,
    "translated": true,
    "externals": []
   },
@@ -329,7 +350,7 @@
    "def": "clojure.core/not",
    "file": "examples/clojure_core.clj",
    "line": 527,
-   "fn": 177,
+   "fn": 180,
    "translated": true,
    "externals": []
   },
@@ -337,7 +358,7 @@
    "def": "clojure.core/reduced",
    "file": "examples/clojure_core.clj",
    "line": 2858,
-   "fn": 178,
+   "fn": 181,
    "translated": true,
    "externals": [
     {

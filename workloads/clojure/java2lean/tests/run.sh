@@ -30,7 +30,11 @@ fi
 "$root/tool/run.sh" "$out/ir.json" "" $lib $tests
 names=$(python3 "$here/names.py" "$out/ir.json" $tests)
 java -cp "$out/classes" Runner $names > "$out/jvm.txt"
-python3 "$root/gen.py" --ir "$out/ir.json" --out "$lean" --name "$name" --main --runs $names
+# bifurcan's translation is also what Clojure code links with (clj2lean's --java): its ids apart
+# from Clojure's, and its link table committed beside it
+link=()
+if [ "$suite" = bifurcan ]; then link=(--id-base 1000000 --link-out "$lean/link-bifurcan.json"); fi
+python3 "$root/gen.py" --ir "$out/ir.json" --out "$lean" --name "$name" --main --runs $names "${link[@]}"
 if ! (cd "$lean" && lake build "$exe" > "$out/build.log" 2>&1); then
   grep -A12 "error" "$out/build.log" | head -80; exit 1
 fi

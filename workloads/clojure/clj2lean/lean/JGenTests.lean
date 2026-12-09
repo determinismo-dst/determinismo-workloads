@@ -30,6 +30,16 @@ def supersOf (c : String) : List String :=
   | "Strings" => ["java.lang.Object"]
   | _ => []
 
+/-- A class and its supertypes, breadth first (its superclass before its interfaces). -/
+def allSupers (c : String) : List String :=
+  go 256 [c] []
+where
+  go : Nat → List String → List String → List String
+    | 0, _, seen => seen
+    | _, [], seen => seen
+    | n + 1, x :: todo, seen =>
+      if seen.contains x then go n todo seen else go n (todo ++ supersOf x) (seen ++ [x])
+
 /-- `c` is `d` or below it: the translated classes, then the JDK's. -/
 def isSub (c d : String) : Bool := Java.isSubWith supersOf c d
 
@@ -92,9 +102,9 @@ def vtable (c : String) (sig : String) : Option Nat :=
 /-- A class's static initializer. -/
 def clinitOf (c : String) : Option Nat :=
   match c with
-  | "Control$Color" => some 147
-  | "Objects1" => some 158
-  | "Objects1$Init" => some 159
+  | "Control$Color" => some 158
+  | "Objects1" => some 169
+  | "Objects1$Init" => some 170
   | _ => none
 
 /-- A class's statics object, its initializer run the first time (JLS 12.4.2). -/
@@ -126,9 +136,17 @@ def dispatch (call : Value → List Value → M Value) (args : List Value) : M V
           | some i => call (Value.closure i []) (recv :: rest)
           | none =>
             if Java.sameMethod sig sam then call fn rest
-            else Jdk.invoke call recv owner sig rest
-        | none => Jdk.invoke call recv owner sig rest
+            else call (Value.closure 97 []) args
+        -- a value no translated class made: the code this translation is linked with (Clojure's
+        -- objects), else the JDK (`foreign`)
+        | none => call (Value.closure 97 []) args
   | _ => .error (.unsupported "virtual call")
+
+/-- A call on a value no translated class made, when nothing else is linked: the JDK's. -/
+def foreign (call : Value → List Value → M Value) (args : List Value) : M Value :=
+  match args with
+  | recv :: .str owner :: .str sig :: rest => Jdk.invoke call recv owner sig rest
+  | _ => .error (.unsupported "foreign call")
 
 /-- `Arith.<init>()` -/
 def m_100 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -2125,7 +2143,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         let v ← (do
           let c6 ← Java.jget 52
-          pure (Java.lambda "java.util.function.LongUnaryOperator" "applyAsLong(long)" (Value.closure 148 [Value.nil, c6]))
+          pure (Java.lambda "java.util.function.LongUnaryOperator" "applyAsLong(long)" (Value.closure 159 [Value.nil, c6]))
         )
         Java.jset 53 v
       )
@@ -2147,7 +2165,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
       )
       (do
         let v ← (do
-          pure (Java.lambda "java.util.function.LongBinaryOperator" "applyAsLong(long,long)" (Value.closure 149 [Value.nil, Value.nil]))
+          pure (Java.lambda "java.util.function.LongBinaryOperator" "applyAsLong(long,long)" (Value.closure 160 [Value.nil, Value.nil]))
         )
         Java.jset 55 v
       )
@@ -2172,7 +2190,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
         let v ← (do
           let q ← Java.jget 49
           Java.nonNull q
-          pure (Java.lambda "java.util.function.LongUnaryOperator" "applyAsLong(long)" (Value.closure 150 [Value.nil, q]))
+          pure (Java.lambda "java.util.function.LongUnaryOperator" "applyAsLong(long)" (Value.closure 161 [Value.nil, q]))
         )
         Java.jset 56 v
       )
@@ -2194,7 +2212,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
       )
       (do
         let v ← (do
-          pure (Java.lambda "java.util.function.Function" "apply(java.lang.Object)" (Value.closure 151 [Value.nil]))
+          pure (Java.lambda "java.util.function.Function" "apply(java.lang.Object)" (Value.closure 162 [Value.nil]))
         )
         Java.jset 57 v
       )
@@ -2221,7 +2239,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
       )
       (do
         let v ← (do
-          pure (Java.lambda "java.util.function.LongFunction" "apply(long)" (Value.closure 152 [Value.nil, Value.nil]))
+          pure (Java.lambda "java.util.function.LongFunction" "apply(long)" (Value.closure 163 [Value.nil, Value.nil]))
         )
         Java.jset 59 v
       )
@@ -2248,7 +2266,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         let v ← (do
           let c26 ← Java.jget 52
-          pure (Java.lambda "java.util.function.Supplier" "get()" (Value.closure 153 [Value.nil, c26]))
+          pure (Java.lambda "java.util.function.Supplier" "get()" (Value.closure 164 [Value.nil, c26]))
         )
         Java.jset 60 v
       )
@@ -2269,7 +2287,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
       )
       (do
         let v ← (do
-          pure (Java.lambda "java.util.function.Function" "apply(java.lang.Object)" (Value.closure 154 [Value.nil]))
+          pure (Java.lambda "java.util.function.Function" "apply(java.lang.Object)" (Value.closure 165 [Value.nil]))
         )
         Java.jset 61 v
       )
@@ -2277,7 +2295,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
         let v ← (do
           let recv ← Java.jget 61
           let a29 ← (do
-            pure (Java.lambda "java.util.function.Function" "apply(java.lang.Object)" (Value.closure 155 [Value.nil]))
+            pure (Java.lambda "java.util.function.Function" "apply(java.lang.Object)" (Value.closure 166 [Value.nil]))
           )
           Java.lift (Java.virt call recv "java.util.function.Function" "andThen(java.util.function.Function)" [a29])
         )
@@ -2310,7 +2328,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
       )
       (do
         let v ← (do
-          pure (Java.lambda "java.util.function.BiFunction" "apply(java.lang.Object,java.lang.Object)" (Value.closure 156 [Value.nil]))
+          pure (Java.lambda "java.util.function.BiFunction" "apply(java.lang.Object,java.lang.Object)" (Value.closure 167 [Value.nil]))
         )
         Java.jset 66 v
       )
@@ -2334,7 +2352,7 @@ def m_121 (call : Value → List Value → M Value) (env : List Value) (args : L
       (do
         let v ← (do
           let c39 ← Java.jget 48
-          pure (Java.lambda "java.lang.Runnable" "run()" (Value.closure 157 [Value.nil, c39]))
+          pure (Java.lambda "java.lang.Runnable" "run()" (Value.closure 168 [Value.nil, c39]))
         )
         Java.jset 71 v
       )
@@ -3395,8 +3413,109 @@ def m_146 (call : Value → List Value → M Value) (env : List Value) (args : L
       )
     )
 
-/-- `Control$Color`'s static initializer -/
+/-- `new Arith` with `<init>()`, as a function of its arguments -/
 def m_147 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  let this := Value.nil
+  Java.runExpr [] (do
+      let o ← Java.lift (perform (.heapNew "Arith" [] []))
+      let _ ← Java.lift (call (Value.closure 100 []) (o :: []))
+      pure o
+    )
+
+/-- `new Arrays1` with `<init>()`, as a function of its arguments -/
+def m_148 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  let this := Value.nil
+  Java.runExpr [] (do
+      let o ← Java.lift (perform (.heapNew "Arrays1" [] []))
+      let _ ← Java.lift (call (Value.closure 102 []) (o :: []))
+      pure o
+    )
+
+/-- `new Control` with `<init>()`, as a function of its arguments -/
+def m_149 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  let this := Value.nil
+  Java.runExpr [] (do
+      let o ← Java.lift (perform (.heapNew "Control" [] []))
+      let _ ← Java.lift (call (Value.closure 104 []) (o :: []))
+      pure o
+    )
+
+/-- `new Control$MyEx` with `<init>(java.lang.String,int)`, as a function of its arguments -/
+def m_150 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  let this := Value.nil
+  Java.runExpr [] (do
+      let o ← Java.lift (perform (.heapNew "Control$MyEx" [("code@Control$MyEx", Java.defaultOf "int")] []))
+      let _ ← Java.lift (call (Value.closure 115 []) (o :: [args.getD 0 Value.nil, args.getD 1 Value.nil]))
+      pure o
+    )
+
+/-- `new Inner` with `<init>(long)`, as a function of its arguments -/
+def m_151 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  let this := Value.nil
+  Java.runExpr [] (do
+      let o ← Java.lift (perform (.heapNew "Inner" [("n@Inner", Java.defaultOf "long")] []))
+      let _ ← Java.lift (call (Value.closure 116 []) (o :: [args.getD 0 Value.nil]))
+      pure o
+    )
+
+/-- `new Objects1` with `<init>()`, as a function of its arguments -/
+def m_152 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  let this := Value.nil
+  Java.runExpr [] (do
+      let _ ← Java.lift (statics call "Objects1")
+      let o ← Java.lift (perform (.heapNew "Objects1" [] []))
+      let _ ← Java.lift (call (Value.closure 129 []) (o :: []))
+      pure o
+    )
+
+/-- `new Objects1$Init` with `<init>()`, as a function of its arguments -/
+def m_153 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  let this := Value.nil
+  Java.runExpr [] (do
+      let _ ← Java.lift (statics call "Objects1$Init")
+      let o ← Java.lift (perform (.heapNew "Objects1$Init" [] []))
+      let _ ← Java.lift (call (Value.closure 134 []) (o :: []))
+      pure o
+    )
+
+/-- `new Objects1$Rect` with `<init>(long,long)`, as a function of its arguments -/
+def m_154 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  let this := Value.nil
+  Java.runExpr [] (do
+      let o ← Java.lift (perform (.heapNew "Objects1$Rect" [("h@Objects1$Rect", Java.defaultOf "long"), ("hits@Objects1$Rect", Java.defaultOf "int"), ("w@Objects1$Base", Java.defaultOf "long")] []))
+      let _ ← Java.lift (call (Value.closure 135 []) (o :: [args.getD 0 Value.nil, args.getD 1 Value.nil]))
+      pure o
+    )
+
+/-- `new Objects1$Rect` with `<init>(long)`, as a function of its arguments -/
+def m_155 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  let this := Value.nil
+  Java.runExpr [] (do
+      let o ← Java.lift (perform (.heapNew "Objects1$Rect" [("h@Objects1$Rect", Java.defaultOf "long"), ("hits@Objects1$Rect", Java.defaultOf "int"), ("w@Objects1$Base", Java.defaultOf "long")] []))
+      let _ ← Java.lift (call (Value.closure 136 []) (o :: [args.getD 0 Value.nil]))
+      pure o
+    )
+
+/-- `new Objects1$Square` with `<init>(long)`, as a function of its arguments -/
+def m_156 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  let this := Value.nil
+  Java.runExpr [] (do
+      let o ← Java.lift (perform (.heapNew "Objects1$Square" [("w@Objects1$Base", Java.defaultOf "long")] []))
+      let _ ← Java.lift (call (Value.closure 141 []) (o :: [args.getD 0 Value.nil]))
+      pure o
+    )
+
+/-- `new Strings` with `<init>()`, as a function of its arguments -/
+def m_157 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  let this := Value.nil
+  Java.runExpr [] (do
+      let o ← Java.lift (perform (.heapNew "Strings" [] []))
+      let _ ← Java.lift (call (Value.closure 145 []) (o :: []))
+      pure o
+    )
+
+/-- `Control$Color`'s static initializer -/
+def m_158 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let s := args.getD 0 Value.nil
   Java.runBody []
     (do
@@ -3433,7 +3552,7 @@ def m_147 (call : Value → List Value → M Value) (env : List Value) (args : L
     )
 
 /-- a lambda in `Inner` -/
-def m_148 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_159 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let this := env.getD 0 Value.nil
   Java.runBody [((52 : Nat), env.getD 1 Value.nil), ((54 : Nat), args.getD 0 Value.nil)]
     (do
@@ -3446,17 +3565,17 @@ def m_148 (call : Value → List Value → M Value) (env : List Value) (args : L
     )
 
 /-- a method reference in `Inner` -/
-def m_149 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_160 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let this := env.getD 0 Value.nil
   call (Value.closure 119 []) [args.getD 0 Value.nil, args.getD 1 Value.nil]
 
 /-- a method reference in `Inner` -/
-def m_150 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_161 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let this := env.getD 0 Value.nil
   Java.virt call (env.getD 1 Value.nil) "Inner" "times(long)" [args.getD 0 Value.nil]
 
 /-- a lambda in `Inner` -/
-def m_151 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_162 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let this := env.getD 0 Value.nil
   Java.runBody [((58 : Nat), args.getD 0 Value.nil)]
     (do
@@ -3468,7 +3587,7 @@ def m_151 (call : Value → List Value → M Value) (env : List Value) (args : L
     )
 
 /-- a method reference in `Inner` -/
-def m_152 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_163 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let this := env.getD 0 Value.nil
   Java.runExpr [] (do
     let o ← Java.lift (perform (.heapNew "Inner" [("n@Inner", Java.defaultOf "long")] []))
@@ -3477,7 +3596,7 @@ def m_152 (call : Value → List Value → M Value) (env : List Value) (args : L
   )
 
 /-- a lambda in `Inner` -/
-def m_153 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_164 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let this := env.getD 0 Value.nil
   Java.runBody [((52 : Nat), env.getD 1 Value.nil)]
     (do
@@ -3490,7 +3609,7 @@ def m_153 (call : Value → List Value → M Value) (env : List Value) (args : L
     )
 
 /-- a lambda in `Inner` -/
-def m_154 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_165 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let this := env.getD 0 Value.nil
   Java.runBody [((62 : Nat), args.getD 0 Value.nil)]
     (do
@@ -3503,7 +3622,7 @@ def m_154 (call : Value → List Value → M Value) (env : List Value) (args : L
     )
 
 /-- a lambda in `Inner` -/
-def m_155 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_166 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let this := env.getD 0 Value.nil
   Java.runBody [((64 : Nat), args.getD 0 Value.nil)]
     (do
@@ -3516,7 +3635,7 @@ def m_155 (call : Value → List Value → M Value) (env : List Value) (args : L
     )
 
 /-- a lambda in `Inner` -/
-def m_156 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_167 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let this := env.getD 0 Value.nil
   Java.runBody [((67 : Nat), args.getD 0 Value.nil), ((68 : Nat), args.getD 1 Value.nil)]
     (do
@@ -3565,7 +3684,7 @@ def m_156 (call : Value → List Value → M Value) (env : List Value) (args : L
     )
 
 /-- a lambda in `Inner` -/
-def m_157 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_168 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let this := env.getD 0 Value.nil
   Java.runBody [((48 : Nat), env.getD 1 Value.nil)]
     (do
@@ -3578,7 +3697,7 @@ def m_157 (call : Value → List Value → M Value) (env : List Value) (args : L
     )
 
 /-- `Objects1`'s static initializer -/
-def m_158 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_169 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let s := args.getD 0 Value.nil
   Java.runBody []
     (do
@@ -3592,7 +3711,7 @@ def m_158 (call : Value → List Value → M Value) (env : List Value) (args : L
     )
 
 /-- `Objects1$Init`'s static initializer -/
-def m_159 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def m_170 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   let s := args.getD 0 Value.nil
   Java.runBody []
     (do
@@ -3646,12 +3765,15 @@ def m_159 (call : Value → List Value → M Value) (env : List Value) (args : L
     )
 
 def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : List Value) (args : List Value) : Option (M Value) :=
-  if id < 129 then
-    if id < 113 then
-      if id < 105 then
+  if id < 134 then
+    if id < 115 then
+      if id < 106 then
         if id < 101 then
           if id < 99 then
-            if id == 98 then some (Jdk.applyFn call env args) else none
+            if id < 98 then
+              if id == 97 then some (foreign call args) else none
+            else
+              if id == 98 then some (Jdk.applyFn call env args) else none
           else
             if id < 100 then
               if id == 99 then some (dispatch call args) else none
@@ -3667,147 +3789,148 @@ def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : L
             if id < 104 then
               if id == 103 then some (m_103 call env args) else none
             else
-              if id == 104 then some (m_104 call env args) else none
+              if id < 105 then
+                if id == 104 then some (m_104 call env args) else none
+              else
+                if id == 105 then some (m_105 call env args) else none
       else
-        if id < 109 then
-          if id < 107 then
-            if id < 106 then
-              if id == 105 then some (m_105 call env args) else none
-            else
+        if id < 110 then
+          if id < 108 then
+            if id < 107 then
               if id == 106 then some (m_106 call env args) else none
-          else
-            if id < 108 then
+            else
               if id == 107 then some (m_107 call env args) else none
-            else
+          else
+            if id < 109 then
               if id == 108 then some (m_108 call env args) else none
-        else
-          if id < 111 then
-            if id < 110 then
+            else
               if id == 109 then some (m_109 call env args) else none
-            else
+        else
+          if id < 112 then
+            if id < 111 then
               if id == 110 then some (m_110 call env args) else none
-          else
-            if id < 112 then
+            else
               if id == 111 then some (m_111 call env args) else none
-            else
-              if id == 112 then some (m_112 call env args) else none
-    else
-      if id < 121 then
-        if id < 117 then
-          if id < 115 then
-            if id < 114 then
-              if id == 113 then some (m_113 call env args) else none
-            else
-              if id == 114 then some (m_114 call env args) else none
           else
+            if id < 113 then
+              if id == 112 then some (m_112 call env args) else none
+            else
+              if id < 114 then
+                if id == 113 then some (m_113 call env args) else none
+              else
+                if id == 114 then some (m_114 call env args) else none
+    else
+      if id < 124 then
+        if id < 119 then
+          if id < 117 then
             if id < 116 then
               if id == 115 then some (m_115 call env args) else none
             else
               if id == 116 then some (m_116 call env args) else none
-        else
-          if id < 119 then
+          else
             if id < 118 then
               if id == 117 then some (m_117 call env args) else none
             else
               if id == 118 then some (m_118 call env args) else none
-          else
+        else
+          if id < 121 then
             if id < 120 then
               if id == 119 then some (m_119 call env args) else none
             else
               if id == 120 then some (m_120 call env args) else none
-      else
-        if id < 125 then
-          if id < 123 then
+          else
             if id < 122 then
               if id == 121 then some (m_121 call env args) else none
             else
-              if id == 122 then some (m_122 call env args) else none
-          else
-            if id < 124 then
-              if id == 123 then some (m_123 call env args) else none
-            else
+              if id < 123 then
+                if id == 122 then some (m_122 call env args) else none
+              else
+                if id == 123 then some (m_123 call env args) else none
+      else
+        if id < 129 then
+          if id < 126 then
+            if id < 125 then
               if id == 124 then some (m_124 call env args) else none
-        else
-          if id < 127 then
-            if id < 126 then
+            else
               if id == 125 then some (m_125 call env args) else none
-            else
+          else
+            if id < 127 then
               if id == 126 then some (m_126 call env args) else none
-          else
-            if id < 128 then
-              if id == 127 then some (m_127 call env args) else none
             else
-              if id == 128 then some (m_128 call env args) else none
-  else
-    if id < 144 then
-      if id < 136 then
-        if id < 132 then
-          if id < 130 then
-            if id == 129 then some (m_129 call env args) else none
-          else
-            if id < 131 then
-              if id == 130 then some (m_130 call env args) else none
-            else
-              if id == 131 then some (m_131 call env args) else none
+              if id < 128 then
+                if id == 127 then some (m_127 call env args) else none
+              else
+                if id == 128 then some (m_128 call env args) else none
         else
-          if id < 134 then
-            if id < 133 then
-              if id == 132 then some (m_132 call env args) else none
+          if id < 131 then
+            if id < 130 then
+              if id == 129 then some (m_129 call env args) else none
             else
-              if id == 133 then some (m_133 call env args) else none
+              if id == 130 then some (m_130 call env args) else none
           else
+            if id < 132 then
+              if id == 131 then some (m_131 call env args) else none
+            else
+              if id < 133 then
+                if id == 132 then some (m_132 call env args) else none
+              else
+                if id == 133 then some (m_133 call env args) else none
+  else
+    if id < 152 then
+      if id < 143 then
+        if id < 138 then
+          if id < 136 then
             if id < 135 then
               if id == 134 then some (m_134 call env args) else none
             else
               if id == 135 then some (m_135 call env args) else none
-      else
-        if id < 140 then
-          if id < 138 then
+          else
             if id < 137 then
               if id == 136 then some (m_136 call env args) else none
             else
               if id == 137 then some (m_137 call env args) else none
-          else
+        else
+          if id < 140 then
             if id < 139 then
               if id == 138 then some (m_138 call env args) else none
             else
               if id == 139 then some (m_139 call env args) else none
-        else
-          if id < 142 then
+          else
             if id < 141 then
               if id == 140 then some (m_140 call env args) else none
             else
-              if id == 141 then some (m_141 call env args) else none
-          else
-            if id < 143 then
-              if id == 142 then some (m_142 call env args) else none
-            else
-              if id == 143 then some (m_143 call env args) else none
-    else
-      if id < 152 then
-        if id < 148 then
-          if id < 146 then
-            if id < 145 then
-              if id == 144 then some (m_144 call env args) else none
-            else
-              if id == 145 then some (m_145 call env args) else none
-          else
-            if id < 147 then
-              if id == 146 then some (m_146 call env args) else none
-            else
-              if id == 147 then some (m_147 call env args) else none
-        else
-          if id < 150 then
-            if id < 149 then
-              if id == 148 then some (m_148 call env args) else none
-            else
-              if id == 149 then some (m_149 call env args) else none
-          else
-            if id < 151 then
-              if id == 150 then some (m_150 call env args) else none
-            else
-              if id == 151 then some (m_151 call env args) else none
+              if id < 142 then
+                if id == 141 then some (m_141 call env args) else none
+              else
+                if id == 142 then some (m_142 call env args) else none
       else
+        if id < 147 then
+          if id < 145 then
+            if id < 144 then
+              if id == 143 then some (m_143 call env args) else none
+            else
+              if id == 144 then some (m_144 call env args) else none
+          else
+            if id < 146 then
+              if id == 145 then some (m_145 call env args) else none
+            else
+              if id == 146 then some (m_146 call env args) else none
+        else
+          if id < 149 then
+            if id < 148 then
+              if id == 147 then some (m_147 call env args) else none
+            else
+              if id == 148 then some (m_148 call env args) else none
+          else
+            if id < 150 then
+              if id == 149 then some (m_149 call env args) else none
+            else
+              if id < 151 then
+                if id == 150 then some (m_150 call env args) else none
+              else
+                if id == 151 then some (m_151 call env args) else none
+    else
+      if id < 161 then
         if id < 156 then
           if id < 154 then
             if id < 153 then
@@ -3829,7 +3952,39 @@ def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : L
             if id < 159 then
               if id == 158 then some (m_158 call env args) else none
             else
-              if id == 159 then some (m_159 call env args) else none
+              if id < 160 then
+                if id == 159 then some (m_159 call env args) else none
+              else
+                if id == 160 then some (m_160 call env args) else none
+      else
+        if id < 166 then
+          if id < 163 then
+            if id < 162 then
+              if id == 161 then some (m_161 call env args) else none
+            else
+              if id == 162 then some (m_162 call env args) else none
+          else
+            if id < 164 then
+              if id == 163 then some (m_163 call env args) else none
+            else
+              if id < 165 then
+                if id == 164 then some (m_164 call env args) else none
+              else
+                if id == 165 then some (m_165 call env args) else none
+        else
+          if id < 168 then
+            if id < 167 then
+              if id == 166 then some (m_166 call env args) else none
+            else
+              if id == 167 then some (m_167 call env args) else none
+          else
+            if id < 169 then
+              if id == 168 then some (m_168 call env args) else none
+            else
+              if id < 170 then
+                if id == 169 then some (m_169 call env args) else none
+              else
+                if id == 170 then some (m_170 call env args) else none
 
 def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
   match fuel with
@@ -3839,7 +3994,7 @@ def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
     | .closure id env =>
         -- (the runtime's own functions have ids below 98; testing that first keeps the kernel
         -- from unfolding `applyCore` on every call)
-        if id < 98 then
+        if id < 97 then
           match Clj.applyCore (call n) id (env ++ args) with
           | some r => r
           | none => .error (.external s!"no runtime function with id {id}")
@@ -3901,6 +4056,17 @@ def methodId (cls sig : String) : Option Nat :=
   | "Objects1$Tagged", "tag()" => some 144
   | "Strings", "<init>()" => some 145
   | "Strings", "run()" => some 146
+  | "Arith", "<new>()" => some 147
+  | "Arrays1", "<new>()" => some 148
+  | "Control", "<new>()" => some 149
+  | "Control$MyEx", "<new>(java.lang.String,int)" => some 150
+  | "Inner", "<new>(long)" => some 151
+  | "Objects1", "<new>()" => some 152
+  | "Objects1$Init", "<new>()" => some 153
+  | "Objects1$Rect", "<new>(long)" => some 155
+  | "Objects1$Rect", "<new>(long,long)" => some 154
+  | "Objects1$Square", "<new>(long)" => some 156
+  | "Strings", "<new>()" => some 157
   | _, _ => none
 
 end JGenTests

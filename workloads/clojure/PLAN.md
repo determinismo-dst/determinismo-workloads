@@ -98,6 +98,15 @@ searched for counterexamples and proved.
   schedule with a commuting combiner, both orders of the docstring's `str` example reachable
   (`TesserTheorems.lean`). Along the way: `locking` on heap objects and on objects off the heap,
   `letfn`, reduced values, iterators over collections, `future-cancel`, var aliases.
+- **One world for both translators**: `java2lean --id-base --link-out` writes a link table (its
+  classes, supertypes, statics and method ids; `clj2lean/lean/link-bifurcan.json`) and
+  `clj2lean --java` reads it. A Clojure `.method` call with the analyzer's erased signature
+  dispatches on the translated object's class; static calls, static fields and constructors of
+  translated classes go to their ids; a protocol extended to Java interfaces dispatches over the
+  object's supertypes; Java calls Clojure back (a fn as `IFn`, `Comparator` or a functional
+  interface, a `reify`, a deftype's methods); `seq`, `reduce`, `vec`, `sort` walk a translated
+  `Iterable`. bifurcan-clj (aphyr/bifurcan-clj, `fd9185f`: its map, list and set wrappers and
+  `datafy`) runs on the translated bifurcan and agrees with the JVM (`clj2lean/examples/bclj.clj`).
 
 ## Order
 
@@ -107,8 +116,7 @@ searched for counterexamples and proved.
       `Integer` and `Long` told apart where it shows (`hashCode`, `equals`).
    2. *Clojure's own Java* where it pays: `RT` and `Numbers` pieces under `core.clj`, chunked
       seqs, and `LockingTransaction` translated and proved to refine the hand STM replica.
-   3. *One world for both translators*: Clojure code calling translated Java (bifurcan-clj's
-      wrappers, history's Java), one dispatcher for both id spaces.
+   3. *One world for both translators* (done for bifurcan-clj, above): history's own Java next.
 2. **bifurcan** (lacuna/bifurcan, `fd02488`; translated and compared, above). The general
    theorems: a functional replica of its Map (CHAMP) and List (RRB) written from the code,
    proved for every input to be a finite map and a sequence (put, get, remove, union,
@@ -121,12 +129,10 @@ searched for counterexamples and proved.
       the world. It loads on the pinned Clojure from GitHub sources (tools.logging, potemkin,
       riddley, slingshot, dom-top, tesser, interval-metrics, bifurcan-clj, bifurcan compiled with
       `javac`), and its four namespaces analyze with few unsupported forms. What it needs, in
-      order: (a) one world for both translators, so that Clojure calls translated Java
-      (bifurcan-clj's `(.put ^IMap m k v)` with the method's erased signature from the analyzer)
-      and Java calls Clojure fns (`IFn` through `virt`); (b) deftypes implementing Java and
-      Clojure interfaces whose methods the runtime and the JDK call (`IFn`, `ILookup`,
-      `Counted`, `Indexed`, `IDeref`; the task executor's `StateQueue` is a `BlockingQueue` a
-      `ThreadPoolExecutor` takes from); (c) `ThreadPoolExecutor` as world threads over such a
+      order: (a) one world for both translators (done for bifurcan-clj, above); (b) deftypes
+      implementing Java and Clojure interfaces whose methods the runtime and the JDK call
+      (`IFn`, `ILookup`, `Counted`, `Indexed`, `IDeref`; the task executor's `StateQueue` is a
+      `BlockingQueue` a `ThreadPoolExecutor` takes from); (c) `ThreadPoolExecutor` as world threads over such a
       queue, `ReentrantLock`, `SoftReference` (as a strong one: no collection is modeled);
       (d) multimethods (`defmethod print-method` is evaluated at load); (e) the task executor's
       promises (a task runs once its dependencies have; an exception propagates to dependents;

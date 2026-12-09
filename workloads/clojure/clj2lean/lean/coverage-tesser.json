@@ -39,18 +39,39 @@
    "externals": []
   },
   {
-   "def": "clojure.core/even?",
+   "def": "clojure.core/completing",
    "file": "examples/clojure_core.clj",
-   "line": 1403,
+   "line": 7225,
    "fn": 104,
    "translated": true,
    "externals": []
   },
   {
+   "def": "clojure.core/even?",
+   "file": "examples/clojure_core.clj",
+   "line": 1403,
+   "fn": 106,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/transduce",
+   "file": "examples/clojure_core.clj",
+   "line": 7237,
+   "fn": 107,
+   "translated": true,
+   "externals": [
+    {
+     "what": "instance method .reduce",
+     "line": 7250
+    }
+   ]
+  },
+  {
    "def": "tesser.core/count",
    "file": "src/tesser/core.clj",
    "line": 950,
-   "fn": 105,
+   "fn": 108,
    "translated": true,
    "externals": []
   },
@@ -58,7 +79,7 @@
    "def": "tesser.core/filter",
    "file": "src/tesser/core.clj",
    "line": 448,
-   "fn": 108,
+   "fn": 111,
    "translated": true,
    "externals": []
   },
@@ -66,7 +87,7 @@
    "def": "tesser.core/fold",
    "file": "src/tesser/core.clj",
    "line": 622,
-   "fn": 111,
+   "fn": 114,
    "translated": true,
    "externals": []
   },
@@ -74,7 +95,7 @@
    "def": "tesser.core/map",
    "file": "src/tesser/core.clj",
    "line": 397,
-   "fn": 113,
+   "fn": 116,
    "translated": true,
    "externals": []
   },
@@ -82,7 +103,7 @@
    "def": "tesser.core/tesser",
    "file": "src/tesser/core.clj",
    "line": 275,
-   "fn": 116,
+   "fn": 119,
    "translated": true,
    "externals": []
   },
@@ -90,7 +111,7 @@
    "def": "clojure.core/constantly",
    "file": "examples/clojure_core.clj",
    "line": 1462,
-   "fn": 121,
+   "fn": 124,
    "translated": true,
    "externals": []
   },
@@ -98,7 +119,7 @@
    "def": "clojure.core/future-cancel",
    "file": "examples/clojure_core.clj",
    "line": 7424,
-   "fn": 123,
+   "fn": 126,
    "translated": true,
    "externals": []
   },
@@ -106,7 +127,7 @@
    "def": "clojure.core/identity",
    "file": "examples/clojure_core.clj",
    "line": 1472,
-   "fn": 124,
+   "fn": 127,
    "translated": true,
    "externals": []
   },
@@ -114,7 +135,7 @@
    "def": "clojure.core/integer?",
    "file": "examples/clojure_core.clj",
    "line": 1391,
-   "fn": 125,
+   "fn": 128,
    "translated": true,
    "externals": []
   },
@@ -122,7 +143,7 @@
    "def": "clojure.core/not",
    "file": "examples/clojure_core.clj",
    "line": 527,
-   "fn": 126,
+   "fn": 129,
    "translated": true,
    "externals": []
   },
@@ -130,7 +151,7 @@
    "def": "clojure.core/not=",
    "file": "examples/clojure_core.clj",
    "line": 822,
-   "fn": 127,
+   "fn": 130,
    "translated": true,
    "externals": []
   },
@@ -138,7 +159,7 @@
    "def": "clojure.core/pr-str",
    "file": "examples/clojure_core.clj",
    "line": 4998,
-   "fn": 128,
+   "fn": 131,
    "translated": true,
    "externals": [
     {
@@ -155,7 +176,7 @@
    "def": "clojure.core/range",
    "file": "examples/clojure_core.clj",
    "line": 3048,
-   "fn": 129,
+   "fn": 132,
    "translated": true,
    "externals": []
   },
@@ -163,7 +184,7 @@
    "def": "tesser.core/chunk-combiner",
    "file": "src/tesser/core.clj",
    "line": 265,
-   "fn": 130,
+   "fn": 133,
    "translated": true,
    "externals": [
     {
@@ -176,7 +197,7 @@
    "def": "tesser.core/chunk-reducer",
    "file": "src/tesser/core.clj",
    "line": 256,
-   "fn": 132,
+   "fn": 135,
    "translated": true,
    "externals": [
     {
@@ -189,7 +210,7 @@
    "def": "tesser.core/compile-fold",
    "file": "src/tesser/core.clj",
    "line": 240,
-   "fn": 134,
+   "fn": 137,
    "translated": true,
    "externals": []
   },
@@ -197,7 +218,7 @@
    "def": "tesser.utils/append",
    "file": "src/tesser/utils.clj",
    "line": 18,
-   "fn": 136,
+   "fn": 139,
    "translated": true,
    "externals": []
   },
@@ -205,7 +226,7 @@
    "def": "tesser.utils/maybe-unary",
    "file": "src/tesser/utils.clj",
    "line": 312,
-   "fn": 137,
+   "fn": 140,
    "translated": true,
    "externals": []
   },
@@ -213,7 +234,7 @@
    "def": "clojure.core/concat",
    "file": "examples/clojure_core.clj",
    "line": 721,
-   "fn": 139,
+   "fn": 142,
    "translated": true,
    "externals": []
   },
@@ -221,7 +242,7 @@
    "def": "clojure.core/hash-map",
    "file": "examples/clojure_core.clj",
    "line": 382,
-   "fn": 145,
+   "fn": 148,
    "translated": true,
    "externals": [
     {
@@ -234,7 +255,7 @@
    "def": "clojure.core/inc'",
    "file": "examples/clojure_core.clj",
    "line": 918,
-   "fn": 146,
+   "fn": 149,
    "translated": true,
    "externals": []
   },
@@ -242,7 +263,7 @@
    "def": "clojure.core/int?",
    "file": "examples/clojure_core.clj",
    "line": 1417,
-   "fn": 147,
+   "fn": 150,
    "translated": true,
    "externals": []
   },
@@ -250,7 +271,7 @@
    "def": "clojure.core/iterate",
    "file": "examples/clojure_core.clj",
    "line": 3041,
-   "fn": 148,
+   "fn": 151,
    "translated": true,
    "externals": []
   },
@@ -258,7 +279,7 @@
    "def": "clojure.core/pop-thread-bindings",
    "file": "examples/clojure_core.clj",
    "line": 1949,
-   "fn": 149,
+   "fn": 152,
    "translated": true,
    "externals": [
     {
@@ -271,7 +292,7 @@
    "def": "clojure.core/pr",
    "file": "examples/clojure_core.clj",
    "line": 3730,
-   "fn": 150,
+   "fn": 153,
    "translated": true,
    "externals": [
     {
@@ -288,7 +309,7 @@
    "def": "clojure.core/push-thread-bindings",
    "file": "examples/clojure_core.clj",
    "line": 1931,
-   "fn": 151,
+   "fn": 154,
    "translated": true,
    "externals": [
     {
@@ -301,7 +322,7 @@
    "def": "clojure.core/reverse",
    "file": "examples/clojure_core.clj",
    "line": 952,
-   "fn": 152,
+   "fn": 155,
    "translated": true,
    "externals": []
   },
@@ -309,20 +330,15 @@
    "def": "clojure.core/to-array",
    "file": "examples/clojure_core.clj",
    "line": 341,
-   "fn": 153,
+   "fn": 156,
    "translated": true,
-   "externals": [
-    {
-     "what": "static clojure.lang.RT/toArray",
-     "line": 347
-    }
-   ]
+   "externals": []
   },
   {
    "def": "clojure.core/vector?",
    "file": "examples/clojure_core.clj",
    "line": 176,
-   "fn": 154,
+   "fn": 157,
    "translated": true,
    "externals": []
   },
@@ -330,7 +346,7 @@
    "def": "tesser.core/assert-compiled-fold",
    "file": "src/tesser/core.clj",
    "line": 224,
-   "fn": 155,
+   "fn": 158,
    "translated": true,
    "externals": []
   },
@@ -338,7 +354,7 @@
    "def": "clojure.core/chunk-cons",
    "file": "examples/clojure_core.clj",
    "line": 713,
-   "fn": 156,
+   "fn": 159,
    "translated": true,
    "externals": [
     {
@@ -351,7 +367,7 @@
    "def": "clojure.core/chunk-first",
    "file": "examples/clojure_core.clj",
    "line": 704,
-   "fn": 157,
+   "fn": 160,
    "translated": true,
    "externals": []
   },
@@ -359,7 +375,7 @@
    "def": "clojure.core/chunk-rest",
    "file": "examples/clojure_core.clj",
    "line": 707,
-   "fn": 158,
+   "fn": 161,
    "translated": true,
    "externals": []
   },
@@ -367,7 +383,7 @@
    "def": "clojure.core/chunked-seq?",
    "file": "examples/clojure_core.clj",
    "line": 718,
-   "fn": 159,
+   "fn": 162,
    "translated": true,
    "externals": []
   },
@@ -375,7 +391,7 @@
    "def": "clojure.core/fn?",
    "file": "examples/clojure_core.clj",
    "line": 6525,
-   "fn": 160,
+   "fn": 163,
    "translated": true,
    "externals": []
   },
@@ -383,7 +399,7 @@
    "def": "clojure.core/pr-on",
    "file": "examples/clojure_core.clj",
    "line": 3721,
-   "fn": 161,
+   "fn": 164,
    "translated": true,
    "externals": [
     {
@@ -404,7 +420,7 @@
    "def": "clojure.core/reduce0",
    "file": "examples/clojure_core.clj",
    "line": 933,
-   "fn": 162,
+   "fn": 165,
    "translated": true,
    "externals": [
     {
@@ -417,7 +433,7 @@
    "def": "clojure.core/chunk-next",
    "file": "examples/clojure_core.clj",
    "line": 710,
-   "fn": 163,
+   "fn": 166,
    "translated": true,
    "externals": []
   }

@@ -109,14 +109,17 @@ class Ctx:
         return f"{base}{self.tmp}"
 
 
+FOREIGN_ID = 97
+
+
 class JGen:
-    def __init__(self, ir, name):
+    def __init__(self, ir, name, id_base=100):
         self.name = name
         self.ns = "JGen" + name
         self.classes = {c["name"]: c for c in ir["classes"]}
         self.ids = {}           # (class, sig) -> id, for methods and constructors with bodies
         self.fns = []           # [(id, lean text)] for lambdas and method references
-        self.next_id = 100
+        self.next_id = id_base
         self.next_local = 10000000
         self.unsupported = []
         for n in sorted(self.classes):
@@ -127,6 +130,16 @@ class JGen:
             if c["kind"] == "enum":
                 self.ids[(n, "values()")] = self.alloc()
                 self.ids[(n, "valueOf(java.lang.String)")] = self.alloc()
+        # `new C(args)` as a function of the args, for code outside the translation (Clojure's
+        # `(C. args)`): each constructor of a class that is not abstract, inner or anonymous
+        self.news = {}
+        for n in sorted(self.classes):
+            c = self.classes[n]
+            if c["abstract"] or c["kind"] in ("interface", "enum") or c.get("inner") or n.rsplit("$", 1)[-1][:1].isdigit():
+                continue
+            for m in c["methods"]:
+                if m["ctor"] and m["body"] is not None:
+                    self.news[(n, m["sig"])] = self.alloc()
         self.captures = self.all_captures()
 
     def alloc(self):
@@ -966,6 +979,16 @@ class JGen:
             out.append(f"  | {lq(n)} => [{', '.join(lq(x) for x in self.supers(n))}]")
         out.append("  | _ => []")
         out.append("")
+        out.append("""/-- A class and its supertypes, breadth first (its superclass before its interfaces). -/
+def allSupers (c : String) : List String :=
+  go 256 [c] []
+where
+  go : Nat → List String → List String → List String
+    | 0, _, seen => seen
+    | _, [], seen => seen
+    | n + 1, x :: todo, seen =>
+      if seen.contains x then go n todo seen else go n (todo ++ supersOf x) (seen ++ [x])
+""")
         out.append("/-- `c` is `d` or below it: the translated classes, then the JDK's. -/")
         out.append("def isSub (c d : String) : Bool := Java.isSubWith supersOf c d")
         out.append("")
@@ -1035,17 +1058,35 @@ def dispatch (call : Value → List Value → M Value) (args : List Value) : M V
           | some i => call (Value.closure i []) (recv :: rest)
           | none =>
             if Java.sameMethod sig sam then call fn rest
-            else Jdk.invoke call recv owner sig rest
-        | none => Jdk.invoke call recv owner sig rest
+            else call (Value.closure {FOREIGN_ID} []) args
+        -- a value no translated class made: the code this translation is linked with (Clojure's
+        -- objects), else the JDK (`foreign`)
+        | none => call (Value.closure {FOREIGN_ID} []) args
   | _ => .error (.unsupported "virtual call")
+
+/-- A call on a value no translated class made, when nothing else is linked: the JDK's. -/
+def foreign (call : Value → List Value → M Value) (args : List Value) : M Value :=
+  match args with
+  | recv :: .str owner :: .str sig :: rest => Jdk.invoke call recv owner sig rest
+  | _ => .error (.unsupported "foreign call")
 """)
+        for (cls, sig), nid in sorted(self.news.items(), key=lambda x: x[1]):
+            ps = [f"args.getD {i} Value.nil" for i in range(self.ctor_arity(cls, sig))]
+            body = self.new_of(cls, sig, ps)
+            all_text = "\n".join([
+                f"/-- `new {cls}` with `{sig}`, as a function of its arguments -/",
+                f"def m_{nid} (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=",
+                "  let this := Value.nil",
+                f"  Java.runExpr [] {body.replace(chr(10), chr(10) + '    ')}"])
+            self.fns.append((nid, all_text))
         all_fns = texts + self.fns
         for i, text in sorted(all_fns):
             out.append(text)
             out.append("")
         ids = sorted(i for i, _ in all_fns)
         out.append("def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : List Value) (args : List Value) : Option (M Value) :=")
-        fns = [(98, "Jdk.applyFn call env args"), (VIRT_ID, "dispatch call args")] + [(i, f"m_{i} call env args") for i in ids]
+        fns = ([(FOREIGN_ID, "foreign call args"), (98, "Jdk.applyFn call env args"), (VIRT_ID, "dispatch call args")] +
+               [(i, f"m_{i} call env args") for i in ids])
         out.append("  " + tree(fns, "id", lambda it: f"if id == {it[0]} then some ({it[1]}) else none", "none"))
         out.append("")
         out.append("""def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
@@ -1056,7 +1097,7 @@ def dispatch (call : Value → List Value → M Value) (args : List Value) : M V
     | .closure id env =>
         -- (the runtime's own functions have ids below 98; testing that first keeps the kernel
         -- from unfolding `applyCore` on every call)
-        if id < 98 then
+        if id < 97 then
           match Clj.applyCore (call n) id (env ++ args) with
           | some r => r
           | none => .error (.external s!"no runtime function with id {id}")
@@ -1073,10 +1114,33 @@ def dispatch (call : Value → List Value → M Value) (args : List Value) : M V
         out.append("  match cls, sig with")
         for (cls, sig), i in sorted(self.ids.items()):
             out.append(f"  | {lq(cls)}, {lq(sig)} => some {i}")
+        for (cls, sig), i in sorted(self.news.items()):
+            out.append(f"  | {lq(cls)}, {lq('<new>' + sig[len('<init>'):])} => some {i}")
         out.append("  | _, _ => none")
         out.append("")
         out.append(f"end {self.ns}")
         return "\n".join(out) + "\n"
+
+    def ctor_arity(self, cls, sig):
+        for m in self.classes[cls]["methods"]:
+            if m["ctor"] and m["sig"] == sig:
+                return len(m["params"])
+        return 0
+
+    def link_table(self):
+        """What a translation linked with this one needs (clj2lean's `--java`): each class's
+        supertypes and static fields, and the ids of static methods and constructors."""
+        classes = {}
+        for n, c in self.classes.items():
+            classes[n] = {"kind": c["kind"], "supers": self.supers(n),
+                          "statics": [f["name"] for f in c["fields"] if f["static"]],
+                          "statics_init": self.has_statics(n)}
+        ids = {}
+        for (cls, sig), i in self.ids.items():
+            ids[f"{cls}|{sig}"] = i
+        for (cls, sig), i in self.news.items():
+            ids[f"{cls}|<new>{sig[len('<init>'):]}"] = i
+        return {"module": self.ns, "classes": classes, "ids": ids}
 
     def emit_main(self, only=None):
         runs = [n for n in sorted(self.classes)
@@ -1116,13 +1180,19 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--main", action="store_true")
     ap.add_argument("--runs", nargs="*", default=None, help="the classes whose run() the main runs")
+    ap.add_argument("--id-base", type=int, default=100,
+                    help="the first id (a translation linked with another takes ids apart from it)")
+    ap.add_argument("--link-out", help="the table a linked translation reads (JSON)")
     args = ap.parse_args()
     with open(args.ir) as f:
         ir = json.load(f)
-    g = JGen(ir, args.name)
+    g = JGen(ir, args.name, args.id_base)
     text = g.emit()
     with open(os.path.join(args.out, f"JGen{args.name}.lean"), "w") as f:
         f.write(text)
+    if args.link_out:
+        with open(args.link_out, "w") as f:
+            json.dump(g.link_table(), f, indent=1, sort_keys=True)
     if args.main:
         with open(os.path.join(args.out, f"JMain{args.name}.lean"), "w") as f:
             f.write(g.emit_main(set(args.runs) if args.runs else None))

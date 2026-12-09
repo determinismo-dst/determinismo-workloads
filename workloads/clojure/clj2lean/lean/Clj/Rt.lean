@@ -1969,7 +1969,7 @@ def className (x : Value) : String := (classChain x).headD "java.lang.Object"
 /-- A protocol method called on `args` (`-cache-protocol-fn`, core_deftype.clj 567-585): `x`'s
 own method if it is a reify of the protocol's interface, else the first class in `x`'s chain
 with an implementation (inline in a deftype, or by `extend`); else the error Java throws. -/
-def protoDispatch (call : Value → List Value → M Value) (proto on meth : String)
+def protoDispatchWith (chain : Value → List String) (call : Value → List Value → M Value) (proto on meth : String)
     (impls : List (String × Value)) (args : List Value) : M Value :=
   match args with
   | [] => .error (.arity proto 0)
@@ -1977,12 +1977,16 @@ def protoDispatch (call : Value → List Value → M Value) (proto on meth : Str
     match reifyMethod x (on ++ "/" ++ meth) with
     | some f => call f args
     | none =>
-      match (classChain x).findSome? (fun c => impls.lookup c) with
+      match (chain x).findSome? (fun c => impls.lookup c) with
       | some f => call f args
       | none =>
         .error (.thrown (.jobj "java.lang.IllegalArgumentException"
           [("message", .str s!"No implementation of method: :{meth} of protocol: #'{proto} found for class: {if x matches .nil then "nil" else className x}"),
            ("data", .nil), ("cause", .nil)]))
+
+def protoDispatch (call : Value → List Value → M Value) (proto on meth : String)
+    (impls : List (String × Value)) (args : List Value) : M Value :=
+  protoDispatchWith classChain call proto on meth impls args
 
 /-- `(.f x)`, `(.-f x)` on a deftype or record: the field. -/
 def fieldV (x : Value) (f : String) : Run Value :=
@@ -2247,6 +2251,31 @@ def lazyUnwrap (call : Value → List Value → M Value) : Nat → Value → M V
   | 0, _ => .error .fuel
   | n + 1, ls => if isLazySeqRef ls then do lazyUnwrap call n (← lazySval call ls) else pure ls
 
+/-- A call of a Java method `owner.sig` on `recv`: through the linked Java translation's
+dispatcher (id 99; `java2lean`'s `Java.virt`). -/
+def jvirt (call : Value → List Value → M Value) (recv : Value) (owner sig : String) (args : List Value) : M Value :=
+  call (.closure 99 []) (recv :: .str owner :: .str sig :: args)
+
+/-- The rest of a Java iterator's elements. -/
+def javaIterGo (call : Value → List Value → M Value) (it : Value) : Nat → List Value → M (List Value)
+  | 0, _ => .error .fuel
+  | n + 1, acc => do
+    if truthy (← jvirt call it "java.util.Iterator" "hasNext()" []) then do
+      let x ← jvirt call it "java.util.Iterator" "next()" []
+      javaIterGo call it n (x :: acc)
+    else pure acc.reverse
+
+/-- A heap object the runtime itself did not make (a translated Java object). -/
+def isJavaObject : Value → Bool
+  | .jobj c [("@", _)] => !(c == "clojure.lang.LazySeq" || c == "clojure.lang.Volatile" || c.startsWith "clj2lean.")
+  | _ => false
+
+/-- `RT.seq` of a Java `Iterable` (IteratorSeq.create): its elements, nil if there are none. -/
+def javaIterSeq (call : Value → List Value → M Value) (x : Value) : M Value := do
+  let it ← jvirt call x "java.lang.Iterable" "iterator()" []
+  let xs ← javaIterGo call it 1000000 []
+  pure (if xs.isEmpty then .nil else .lst xs)
+
 /-- `RT.seq` of what is not a lazy seq: a `Cons` itself, else the collection's seq. -/
 def rtSeqNonLazy : Value → M Value
   | v@(.jobj "clojure.lang.Cons" _) => pure v
@@ -2274,7 +2303,7 @@ def seqStep (call : Value → List Value → M Value) : Nat → Value → M Valu
   | 0, _ => .error .fuel
   | _ + 1, r@(.jobj "clojure.lang.LazySeq" _) => lazyRealizeSeq call r
   | _, v@(.jobj "clojure.lang.Cons" _) => pure v
-  | _, v => liftRun (seqV v)
+  | _, v => if isJavaObject v then javaIterSeq call v else liftRun (seqV v)
 
 def seqM (call : Value → List Value → M Value) (v : Value) : M Value := seqStep call 100000 v
 
@@ -2327,10 +2356,19 @@ def realize (call : Value → List Value → M Value) (v : Value) : M Value :=
     pure (.lst xs)
   else pure v
 
+/-- A collection an eager kernel (`reduce`, `mapv`, `sort`) walks: a lazy seq realized, a
+translated Java `Iterable` as the list of its elements (`RT.seq` of it). -/
+def realizeColl (call : Value → List Value → M Value) (v : Value) : M Value :=
+  if isJavaObject v then do
+    match ← javaIterSeq call v with
+    | .nil => pure (.lst [])
+    | s => pure s
+  else realize call v
+
 /-- `vec` (`LazilyPersistentVector.create`): a vector of the collection's elements (a map's
 as `[k v]` entries), a lazy seq realized first. -/
 def vecM (call : Value → List Value → M Value) (x : Value) : M Value := do
-  match ← realize call x with
+  match ← realizeColl call x with
   | .vec xs | .lst xs | .setv xs | .jarray xs => pure (.vec xs)
   | .nil => pure (.vec [])
   | .mapv kvs => pure (.vec (kvs.map fun (k, v) => .vec [k, v]))
@@ -2338,18 +2376,21 @@ def vecM (call : Value → List Value → M Value) (x : Value) : M Value := do
 
 /-- `Iterable.iterator()` of a collection: a heap object over its elements (realized). -/
 def iterV (call : Value → List Value → M Value) (coll : Value) : M Value := do
+  if isJavaObject coll then jvirt call coll "java.lang.Iterable" "iterator()" [] else
   let xs := match ← realize call coll with
     | .vec xs | .lst xs | .setv xs | .jarray xs => xs
     | .mapv kvs => kvs.map fun (k, v) => .vec [k, v]
     | _ => []
   newObj "clj2lean.SeqIterator" [("items", .lst xs)]
 
-def iterHasNextV (it : Value) : M Value := do
+def iterHasNextV (call : Value → List Value → M Value) (it : Value) : M Value := do
+  if isJavaObject it then jvirt call it "java.util.Iterator" "hasNext()" [] else
   match ← getF it "items" with
   | .lst (_ :: _) => pure (.bool true)
   | _ => pure (.bool false)
 
-def iterNextV (it : Value) : M Value := do
+def iterNextV (call : Value → List Value → M Value) (it : Value) : M Value := do
+  if isJavaObject it then jvirt call it "java.util.Iterator" "next()" [] else
   match ← getF it "items" with
   | .lst (x :: xs) => do let _ ← setF it "items" (.lst xs); pure x
   | _ => .error (.thrown (exceptionV "java.util.NoSuchElementException" .nil))
@@ -2409,6 +2450,136 @@ def equivM (call : Value → List Value → M Value) (a b : Value) : M Value := 
   let a ← realizeDeep call 100000 a
   let b ← realizeDeep call 100000 b
   pure (.bool (equiv a b))
+
+/-- Java's call of a method Clojure's own values implement (a map entry's `getKey`, a fn's
+`invoke`, a collection's `count`, `nth`, `valAt`, `iterator`, `equals`): what that method does
+in clojure.lang, or none for a method the runtime does not model here. -/
+def cljInterop (call : Value → List Value → M Value) (recv : Value) (name : String) (args : List Value) :
+    Option (M Value) :=
+  match name, args with
+  | "getKey", [] | "key", [] =>
+    match mapEntryPair? recv with
+    | some (k, _) => some (pure k)
+    | none => match recv with
+      | .vec [k, _] => some (pure k)
+      | _ => none
+  | "getValue", [] | "val", [] =>
+    match mapEntryPair? recv with
+    | some (_, v) => some (pure v)
+    | none => match recv with
+      | .vec [_, v] => some (pure v)
+      | _ => none
+  | "invoke", _ | "invokePrim", _ | "call", [] | "run", [] =>
+    match recv with
+    | .closure _ _ | .kw _ | .mapv _ | .vec _ | .setv _ => some (call recv args)
+    | _ => none
+  | "applyTo", [xs] => some (do call recv (← seqList' xs))
+  | "count", [] | "size", [] => some (liftRun (countV recv))
+  | "nth", [i] => some (nthM call recv i)
+  | "valAt", [k] => some (liftRun (getV recv k))
+  | "iterator", [] => some (iterV call recv)
+  | "equals", [o] | "equiv", [o] => some (equivM call recv o)
+  | _, _ => none
+where
+  seqList' (xs : Value) : M (List Value) := do
+    match ← realize call xs with
+    | .vec ys | .lst ys | .setv ys | .jarray ys => pure ys
+    | .nil => pure []
+    | _ => .error (.unsupported "applyTo of this collection")
+
+/-- Java's `String.compareTo`: the first differing UTF-16 unit's difference, else the lengths'. -/
+def stringCompare (a b : String) : Int :=
+  go (utf16Units a) (utf16Units b)
+where
+  go : List Nat → List Nat → Int
+    | [], ys => -(ys.length : Int)
+    | xs, [] => xs.length
+    | x :: xs, y :: ys => if x == y then go xs ys else (x : Int) - y
+
+/-- `Util.compare` (Util.java) on the values the runtime has: nil first, numbers by value,
+strings, keywords and symbols (`Symbol.compareTo`: namespace, nil first, then name), booleans,
+vectors (`APersistentVector.compareTo`: by length, then element by element). -/
+def compareV : Value → Value → Run Int
+  | .nil, .nil => .ok 0
+  | .nil, _ => .ok (-1)
+  | _, .nil => .ok 1
+  | .long x, .long y => .ok (if x < y then -1 else if x == y then 0 else 1)
+  | .double x, .double y => .ok (if x < y then -1 else if x > y then 1 else 0)
+  | .long x, .double y => .ok (if Float.ofInt x < y then -1 else if Float.ofInt x > y then 1 else 0)
+  | .double x, .long y => .ok (if x < Float.ofInt y then -1 else if x > Float.ofInt y then 1 else 0)
+  | .str a, .str b => .ok (stringCompare a b)
+  | .kw a, .kw b | .sym a, .sym b =>
+    let split (k : String) : Option String × String :=
+      match k.splitOn "/" with
+      | n :: rest@(_ :: _) => if n.isEmpty then (none, k) else (some n, "/".intercalate rest)
+      | _ => (none, k)
+    match split a, split b with
+    | (na, xa), (nb, xb) =>
+      match na, nb with
+      | none, some _ => .ok (-1)
+      | some _, none => .ok 1
+      | some p, some q => if p == q then .ok (stringCompare xa xb) else .ok (stringCompare p q)
+      | none, none => .ok (stringCompare xa xb)
+  | .bool a, .bool b => .ok (if a == b then 0 else if b then -1 else 1)
+  | .vec xs, .vec ys =>
+    if xs.length != ys.length then .ok (if xs.length < ys.length then -1 else 1)
+    else go xs ys
+  | _, _ => .error (.thrown (exceptionV "java.lang.ClassCastException" (.str "compare")))
+where
+  go : List Value → List Value → Run Int
+    | x :: xs, y :: ys => do
+      let c ← compareV x y
+      if c != 0 then pure c else go xs ys
+    | _, _ => pure 0
+
+/-- A stable merge sort by a comparison in `M`. -/
+def mergeSortM (cmp : Value → Value → M Int) : Nat → List Value → M (List Value)
+  | 0, xs => pure xs
+  | fuel + 1, xs =>
+    if xs.length ≤ 1 then pure xs
+    else do
+      let n := xs.length / 2
+      let l ← mergeSortM cmp fuel (xs.take n)
+      let r ← mergeSortM cmp fuel (xs.drop n)
+      merge l r (l.length + r.length + 1)
+where
+  merge : List Value → List Value → Nat → M (List Value)
+    | [], ys, _ => pure ys
+    | xs, [], _ => pure xs
+    | _, _, 0 => .error .fuel
+    | x :: xs, y :: ys, k + 1 => do
+      if (← cmp y x) < 0 then do pure (y :: (← merge (x :: xs) ys k))
+      else do pure (x :: (← merge xs (y :: ys) k))
+
+/-- `(sort coll)`: by `compare`, stable; `()` when empty. -/
+def sort1M (call : Value → List Value → M Value) (coll : Value) : M Value := do
+  let xs ← liftRun (seqList (← realizeColl call coll))
+  let ys ← mergeSortM (fun a b => liftRun (compareV a b)) 64 xs
+  pure (.lst ys)
+
+/-- `(sort comp coll)`: by a fn as a `Comparator` (AFunction.compare: a boolean answer is "less
+than"). -/
+def sort2M (call : Value → List Value → M Value) (cmp coll : Value) : M Value := do
+  let xs ← liftRun (seqList (← realizeColl call coll))
+  let c (a b : Value) : M Int := do
+    match ← call cmp [a, b] with
+    | .bool true => pure (-1)
+    | .bool false => do
+      match ← call cmp [b, a] with
+      | .bool true => pure 1
+      | _ => pure 0
+    | .long n => pure n
+    | _ => .error (.type "comparator")
+  let ys ← mergeSortM c 64 xs
+  pure (.lst ys)
+
+/-- `RT.toArray`: the collection's elements as an array. -/
+def toArrayM (call : Value → List Value → M Value) (x : Value) : M Value := do
+  match ← realize call x with
+  | .vec ys | .lst ys | .setv ys | .jarray ys => pure (.jarray ys)
+  | .nil => pure (.jarray [])
+  | .mapv kvs => pure (.jarray (kvs.map fun (k, v) => .vec [k, v]))
+  | _ => .error (.unsupported "toArray of this collection")
 
 /-- `Iterate` (Iterate.java): `x`, then `(f x)` when asked, and so on. -/
 def iterateSeq (f x : Value) : M Value := do

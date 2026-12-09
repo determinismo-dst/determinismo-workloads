@@ -71,7 +71,24 @@ python3 gen.py --ir "$tmp/core.json" "$tmp/tesser-utils.json" "$tmp/tesser-core.
   --out lean --cases tests/cases_tesser.edn --name Tesser --conc --closure \
   --defs tesser/sum,tesser/strs,tesser/mapped,tesser/counted
 
-(cd lean && lake build)
+# Slice 9: bifurcan-clj (aphyr/bifurcan-clj at fd9185f, BCLJ_SRC the checkout; its src and
+# lacuna/bifurcan's classes at fd02488, the commit java2lean translates, on CLOJURE_CP): Clojure
+# calling the translated bifurcan in one world, linked through lean/link-bifurcan.json (java2lean's
+# bifurcan suite writes it). clojure.core.protocols and clojure.datafy are the pinned commit's.
+: "${BCLJ_SRC:?set BCLJ_SRC to a checkout of aphyr/bifurcan-clj at fd9185f}"
+tool/run.sh examples/clojure_core_protocols.clj "$tmp/clj-protocols.json"
+tool/run.sh examples/clojure_datafy.clj "$tmp/clj-datafy.json"
+for n in core map list set; do
+  tool/run.sh "$BCLJ_SRC/src/bifurcan_clj/$n.clj" "$tmp/bclj-$n.json"
+done
+tool/run.sh examples/bclj.clj "$tmp/bclj-x.json"
+python3 gen.py --ir "$tmp/core.json" "$tmp/clj-protocols.json" "$tmp/clj-datafy.json" \
+  "$tmp/bclj-core.json" "$tmp/bclj-map.json" "$tmp/bclj-list.json" "$tmp/bclj-set.json" \
+  "$tmp/bclj-x.json" --out lean --cases tests/cases_bclj.edn --name Bclj --solo --closure \
+  --java lean/link-bifurcan.json \
+  --defs bclj/map-put-get,bclj/map-from-size,bclj/map-remove,bclj/map-update,bclj/map-datafy,bclj/list-ops,bclj/list-seq,bclj/set-ops
+
+(cd lean && lake build && lake build bclj-model)
 
 python3 tests/diff.py --lean lean/.lake/build/bin/total-model \
   --client examples/total.clj --cases tests/cases.edn
@@ -91,6 +108,8 @@ CLOJURE_CP="$tmp/domtop-fix/src:$CLOJURE_CP" python3 tests/conc_diff.py \
   --cases tests/cases_domtop.edn --trials 300
 python3 tests/conc_diff.py --lean lean/.lake/build/bin/tesser-model --client examples/tesser.clj \
   --cases tests/cases_tesser.edn --trials 500
+python3 tests/diff.py --lean lean/.lake/build/bin/bclj-model \
+  --client examples/bclj.clj --cases tests/cases_bclj.edn
 python3 tests/reader_diff.py
 python3 tests/reader_io_diff.py
 python3 tests/reader_state_diff.py

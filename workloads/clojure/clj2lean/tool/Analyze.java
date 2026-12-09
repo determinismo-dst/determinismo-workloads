@@ -65,6 +65,17 @@ public final class Analyze {
         return sb.append('"').toString();
     }
 
+    /** A method's erased signature as java2lean names it: `name(T1,T2)`, arrays as `T[]`. */
+    private static String javaSig(java.lang.reflect.Method m) {
+        StringBuilder sb = new StringBuilder(m.getName()).append('(');
+        Class<?>[] ps = m.getParameterTypes();
+        for (int i = 0; i < ps.length; i++) {
+            if (i > 0) sb.append(',');
+            sb.append(ps[i].getTypeName());
+        }
+        return sb.append(')').toString();
+    }
+
     private static String className(Class<?> c) {
         return c == null ? null : c.getName();
     }
@@ -230,6 +241,7 @@ public final class Analyze {
             catch (Throwable t) { ret = null; }
             return "{\"op\":\"static\",\"line\":" + s.line + ",\"class\":" + q(className(s.c))
                     + ",\"method\":" + q(s.methodName) + ",\"args\":" + arr(xs)
+                    + ",\"sig\":" + (s.method == null ? "null" : q(javaSig(s.method)))
                     + ",\"ret\":" + (ret == null ? "null" : q(ret)) + "}";
         }
         if (o instanceof Compiler.InstanceMethodExpr) {
@@ -239,6 +251,7 @@ public final class Analyze {
             String owner = m.method != null ? className(m.method.getDeclaringClass()) : null;
             return "{\"op\":\"method\",\"line\":" + m.line + ",\"method\":" + q(m.methodName)
                     + ",\"class\":" + (owner == null ? "null" : q(owner))
+                    + ",\"sig\":" + (m.method == null ? "null" : q(javaSig(m.method)))
                     + ",\"target\":" + expr(m.target) + ",\"args\":" + arr(xs) + "}";
         }
         if (o instanceof Compiler.StaticFieldExpr) {
@@ -258,7 +271,7 @@ public final class Analyze {
             String params = "null";
             if (n.ctor != null) {
                 List<String> ps = new ArrayList<>();
-                for (Class<?> pc : n.ctor.getParameterTypes()) ps.add(q(pc.getName()));
+                for (Class<?> pc : n.ctor.getParameterTypes()) ps.add(q(pc.getTypeName()));
                 params = arr(ps);
             }
             return "{\"op\":\"new\",\"class\":" + q(className(n.c).replace("compile__stub.", "")) + ",\"args\":" + arr(xs)

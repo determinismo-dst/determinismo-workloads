@@ -108,3 +108,10 @@ root = "MainTesser"
 
 [[lean_lib]]
 name = "TesserTheorems"
+
+[[lean_lib]]
+name = "GenBclj"
+
+[[lean_exe]]
+name = "bclj-model"
+root = "MainBclj"

@@ -4,8 +4,9 @@
 # printed and checked), then the translated slices and the reader models compared with real
 # Clojure at the pinned commit (built from source, with its spec dependencies), java2lean's Java
 # corpus and bifurcan (at a pinned commit) translated and compared with the JVM, bifurcan's
-# kernel-checked theorems, and the regenerated translations checked against the committed ones. Fails on any build error, any disagreement, or a
-# stale translation.
+# kernel-checked theorems, bifurcan-clj (at a pinned commit) translated by clj2lean and calling the
+# translated bifurcan in one world, and the regenerated translations checked against the committed
+# ones. Fails on any build error, any disagreement, or a stale translation.
 # core-async: the core.async replica and its kernel-checked counterexamples, the search against its
 # recorded results, and the counterexamples raced on the real core.async (counts in the summary;
 # a race not hit is reported, not failed), the transducer paths' theorems on the JVM, then the races
@@ -95,6 +96,17 @@ jobs:
           javac -nowarn -d /tmp/interval-metrics-classes /tmp/interval-metrics/src/interval_metrics/ThreadLocalRandom.java
           echo "CLOJURE_CP=$CLOJURE_CP:/tmp/tesser/core/src:/tmp/interval-metrics/src:/tmp/interval-metrics-classes" >> "$GITHUB_ENV"
           echo "TESSER_SRC=/tmp/tesser" >> "$GITHUB_ENV"
+      - name: bifurcan (lacuna/bifurcan at fd02488, compiled) and bifurcan-clj (aphyr/bifurcan-clj at fd9185f), from source
+        run: |
+          git clone -q https://github.com/lacuna/bifurcan /tmp/bifurcan
+          git -C /tmp/bifurcan checkout -q fd024881ad9ba6019ad3c468a52d4a3c2ff22115
+          mkdir -p /tmp/bifurcan-classes
+          javac -nowarn -d /tmp/bifurcan-classes $(find /tmp/bifurcan/src -name '*.java')
+          git clone -q https://github.com/aphyr/bifurcan-clj /tmp/bifurcan-clj
+          git -C /tmp/bifurcan-clj checkout -q fd9185f1bbfbfc0549cf03447b5123ce02f1611d
+          echo "CLOJURE_CP=$CLOJURE_CP:/tmp/bifurcan-classes:/tmp/bifurcan-clj/src" >> "$GITHUB_ENV"
+          echo "BIFURCAN_SRC=/tmp/bifurcan" >> "$GITHUB_ENV"
+          echo "BCLJ_SRC=/tmp/bifurcan-clj" >> "$GITHUB_ENV"
       - name: Translate, build, compare with real Clojure
         run: |
           tool/build.sh
@@ -119,9 +131,7 @@ jobs:
           grep -E "agree|disagree" /tmp/java2lean.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
       - name: bifurcan (lacuna/bifurcan at fd02488), translated by java2lean and compared with the JVM
         run: |
-          git clone -q https://github.com/lacuna/bifurcan /tmp/bifurcan
-          git -C /tmp/bifurcan checkout -q fd024881ad9ba6019ad3c468a52d4a3c2ff22115
-          BIFURCAN_SRC=/tmp/bifurcan ../java2lean/tests/run.sh bifurcan 2>&1 | tee /tmp/bifurcan.txt
+          ../java2lean/tests/run.sh bifurcan 2>&1 | tee /tmp/bifurcan.txt
           grep -E "agree|disagree" /tmp/bifurcan.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
       - name: bifurcan's theorems (kernel-checked runs of its translated code)
         run: |

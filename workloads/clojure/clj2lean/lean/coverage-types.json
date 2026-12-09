@@ -1,0 +1,142 @@
+{
+ "files": [
+  "examples/types.clj"
+ ],
+ "defs": [
+  {
+   "def": "types/->Rect",
+   "file": "examples/types.clj",
+   "line": 9,
+   "fn": 100,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "types/map->Rect",
+   "file": "examples/types.clj",
+   "line": 9,
+   "fn": 101,
+   "translated": true,
+   "externals": [
+    {
+     "what": "call clojure.core/into",
+     "line": 9
+    }
+   ]
+  },
+  {
+   "def": "types/->Sq",
+   "file": "examples/types.clj",
+   "line": 14,
+   "fn": 102,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "types/areas",
+   "file": "examples/types.clj",
+   "line": 27,
+   "fn": 103,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "types/scaled",
+   "file": "examples/types.clj",
+   "line": 29,
+   "fn": 104,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "types/record-map",
+   "file": "examples/types.clj",
+   "line": 31,
+   "fn": 105,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "types/record-extra",
+   "file": "examples/types.clj",
+   "line": 35,
+   "fn": 106,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "types/anon",
+   "file": "examples/types.clj",
+   "line": 39,
+   "fn": 107,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "types/no-impl",
+   "file": "examples/types.clj",
+   "line": 44,
+   "fn": 110,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "types/field-access",
+   "file": "examples/types.clj",
+   "line": 46,
+   "fn": 111,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "types/->Leaf",
+   "file": "examples/types.clj",
+   "line": 51,
+   "fn": 112,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "types/map->Leaf",
+   "file": "examples/types.clj",
+   "line": 51,
+   "fn": 113,
+   "translated": true,
+   "externals": [
+    {
+     "what": "call clojure.core/into",
+     "line": 51
+    }
+   ]
+  },
+  {
+   "def": "types/->Node",
+   "file": "examples/types.clj",
+   "line": 53,
+   "fn": 114,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "types/map->Node",
+   "file": "examples/types.clj",
+   "line": 53,
+   "fn": 115,
+   "translated": true,
+   "externals": [
+    {
+     "what": "call clojure.core/into",
+     "line": 53
+    }
+   ]
+  },
+  {
+   "def": "types/tree-size",
+   "file": "examples/types.clj",
+   "line": 55,
+   "fn": 116,
+   "translated": true,
+   "externals": []
+  }
+ ]
+}

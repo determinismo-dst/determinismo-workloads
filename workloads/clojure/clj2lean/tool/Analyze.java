@@ -122,7 +122,8 @@ public final class Analyze {
                     + ",\"isDirect\":" + i.isDirect + "}";
         }
         if (o instanceof Compiler.VarExpr) {
-            return "{\"op\":\"var\",\"name\":" + q(varName(((Compiler.VarExpr) o).var)) + "}";
+            Var v = ((Compiler.VarExpr) o).var;
+            return "{\"op\":\"var\",\"name\":" + q(varName(v)) + protocolInfo(v) + "}";
         }
         if (o instanceof Compiler.TheVarExpr) {
             return "{\"op\":\"the-var\",\"name\":" + q(varName(((Compiler.TheVarExpr) o).var)) + "}";
@@ -215,16 +216,36 @@ public final class Analyze {
                     + ",\"ret\":" + (ret == null ? "null" : q(ret)) + "}";
         }
         if (o instanceof Compiler.InstanceMethodExpr) {
-            return unsupported(o, "instance method");
+            Compiler.InstanceMethodExpr m = (Compiler.InstanceMethodExpr) o;
+            List<String> xs = new ArrayList<>();
+            for (Object a : items(m.args)) xs.add(expr(a));
+            return "{\"op\":\"method\",\"line\":" + m.line + ",\"method\":" + q(m.methodName)
+                    + ",\"target\":" + expr(m.target) + ",\"args\":" + arr(xs) + "}";
         }
         if (o instanceof Compiler.StaticFieldExpr) {
-            return unsupported(o, "static field");
+            Compiler.StaticFieldExpr f = (Compiler.StaticFieldExpr) o;
+            return "{\"op\":\"static-field\",\"class\":" + q(className(f.c)) + ",\"field\":" + q(f.fieldName) + "}";
         }
         if (o instanceof Compiler.InstanceFieldExpr) {
-            return unsupported(o, "instance field");
+            Compiler.InstanceFieldExpr f = (Compiler.InstanceFieldExpr) o;
+            return "{\"op\":\"field\",\"line\":" + f.line + ",\"field\":" + q(f.fieldName)
+                    + ",\"target\":" + expr(f.target) + "}";
         }
         if (o instanceof Compiler.NewExpr) {
-            return unsupported(o, "new");
+            Compiler.NewExpr n = (Compiler.NewExpr) o;
+            List<String> xs = new ArrayList<>();
+            for (Object a : items(n.args)) xs.add(expr(a));
+            return "{\"op\":\"new\",\"class\":" + q(className(n.c).replace("compile__stub.", "")) + ",\"args\":" + arr(xs) + "}";
+        }
+        if (o instanceof Compiler.ImportExpr) {
+            return "{\"op\":\"import\",\"class\":" + q(((Compiler.ImportExpr) o).c) + "}";
+        }
+        if (o instanceof Compiler.InstanceOfExpr) {
+            Compiler.InstanceOfExpr i = (Compiler.InstanceOfExpr) o;
+            return "{\"op\":\"instance?\",\"class\":" + q(className(i.c)) + ",\"expr\":" + expr(i.expr) + "}";
+        }
+        if (o instanceof Compiler.NewInstanceExpr) {
+            return newInstance((Compiler.NewInstanceExpr) o);
         }
         if (o instanceof Compiler.MetaExpr) {
             return "{\"op\":\"meta\",\"expr\":" + expr(((Compiler.MetaExpr) o).expr) + "}";
@@ -275,6 +296,66 @@ public final class Analyze {
         return unsupported(o, cn);
     }
 
+    /** For a protocol method's var: the protocol, its interface and the method's Java name. */
+    private static String protocolInfo(Var v) {
+        Object p = RT.get(v.meta(), Keyword.intern(null, "protocol"));
+        if (!(p instanceof Var)) return "";
+        Object pm = ((Var) p).deref();
+        Object on = RT.get(pm, Keyword.intern(null, "on"));
+        return ",\"protocol\":" + q(varName((Var) p)) + ",\"on\":" + q(on == null ? null : on.toString())
+                + ",\"method\":" + q(Compiler.munge(v.sym.name));
+    }
+
+    /** deftype* / reify*: the class, its fields (deftype) in order, its interfaces, and each
+     *  method with this, its params, its body and the interfaces that declare it. */
+    private String newInstance(Compiler.NewInstanceExpr ni) {
+        ISeq form = RT.seq(ni.src);
+        boolean reify = Symbol.intern("reify*").equals(form.first());
+        List<String> fields = new ArrayList<>();
+        List<String> ifaces = new ArrayList<>();
+        Object ifaceSyms = null;
+        if (reify) {
+            ifaceSyms = RT.second(form);
+        } else {
+            IPersistentVector fs = (IPersistentVector) RT.nth(form, 3);
+            for (Object x : items(fs)) {
+                Compiler.LocalBinding lb = (Compiler.LocalBinding) ni.fields.valAt(x);
+                fields.add("{\"id\":" + localId(lb) + ",\"sym\":" + q(((Symbol) x).name) + "}");
+            }
+            ISeq opts = form;
+            for (int i = 0; i < 4 && opts != null; i++) opts = opts.next();
+            for (ISeq s = opts; s != null && s.next() != null; s = s.next().next()) {
+                if (Keyword.intern(null, "implements").equals(s.first())) ifaceSyms = RT.second(s);
+            }
+        }
+        for (Object x : items(ifaceSyms)) {
+            Object c = Compiler.resolve((Symbol) x);
+            ifaces.add(q(c instanceof Class ? ((Class<?>) c).getName() : x.toString()));
+        }
+        List<String> methods = new ArrayList<>();
+        for (Object x : items(ni.methods)) {
+            Compiler.NewInstanceMethod m = (Compiler.NewInstanceMethod) x;
+            String thisId = "null";
+            for (Object k : items(RT.keys(m.locals))) {
+                Compiler.LocalBinding lb = (Compiler.LocalBinding) k;
+                if (lb.idx == 0) thisId = String.valueOf(localId(lb));
+            }
+            List<String> ps = new ArrayList<>();
+            for (Object a : items(m.argLocals)) ps.add(String.valueOf(localId((Compiler.LocalBinding) a)));
+            Set<String> decl = new TreeSet<>();
+            for (java.lang.reflect.Method jm : ni.mmap.values())
+                if (jm.getName().equals(m.name) && jm.getParameterCount() == ps.size())
+                    decl.add(jm.getDeclaringClass().getName());
+            List<String> ds = new ArrayList<>();
+            for (String d : decl) ds.add(q(d));
+            methods.add("{\"name\":" + q(m.name) + ",\"this\":" + thisId + ",\"params\":[" + String.join(",", ps)
+                    + "],\"interfaces\":" + arr(ds) + ",\"body\":" + expr(m.body) + "}");
+        }
+        return "{\"op\":\"" + (reify ? "reify" : "deftype") + "\",\"class\":" + q(ni.name)
+                + ",\"fields\":" + arr(fields) + ",\"interfaces\":" + arr(ifaces)
+                + ",\"methods\":" + arr(methods) + "}";
+    }
+
     private String unsupported(Object o, String what) {
         Integer l = line(o);
         return "{\"op\":\"unsupported\",\"what\":" + q(what) + ",\"class\":"
@@ -313,6 +394,7 @@ public final class Analyze {
             return "{\"op\":\"const\",\"type\":\"keyword\",\"v\":" + q(s) + "}";
         }
         if (v instanceof String) return "{\"op\":\"const\",\"type\":\"string\",\"v\":" + q((String) v) + "}";
+        if (v instanceof Class) return "{\"op\":\"const\",\"type\":\"class\",\"v\":" + q(((Class<?>) v).getName()) + "}";
         if (v instanceof Boolean) return "{\"op\":\"const\",\"type\":\"bool\",\"v\":" + v + "}";
         if (v instanceof Character) return "{\"op\":\"const\",\"type\":\"char\",\"v\":" + q(v.toString()) + "}";
         if (v instanceof Long || v instanceof Integer || v instanceof Short || v instanceof Byte)

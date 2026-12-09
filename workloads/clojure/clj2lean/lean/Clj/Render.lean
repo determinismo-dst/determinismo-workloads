@@ -88,7 +88,15 @@ partial def render : Value → String
       match (fs.find? (fun (n, _) => n == "pattern")).map (fun (_, v) => v) with
       | some (Value.str s) => "#\"" ++ escapeString s ++ "\""
       | _ => "#<Pattern>"
-  | .jobj cls _ => "#<" ++ cls ++ ">"
+  | .jobj cls fs =>
+      if isRecordFields fs then
+        -- a record: #ns.R{:f v, ...}, its extmap's entries after its fields
+        let own := (fs.filter (fun (n, _) => !n.startsWith "__")).map (fun (n, v) => ":" ++ n ++ " " ++ render v)
+        let ext := match fs.lookup "__extmap" with
+          | some (.mapv xs) => xs.map (fun (k, v) => render k ++ " " ++ render v)
+          | _ => []
+        "#" ++ cls ++ "{" ++ String.intercalate ", " (own ++ ext) ++ "}"
+      else "#<" ++ cls ++ ">"
   | .jarray xs => "#array[" ++ String.intercalate " " (xs.map render) ++ "]"
 
 end Clj

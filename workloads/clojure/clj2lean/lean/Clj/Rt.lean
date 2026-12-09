@@ -1272,6 +1272,9 @@ def mapFind? (xs : List (Value × Value)) (k : Value) : Option Value :=
   | some (_, v) => some v
   | none => none
 
+/-- A record's fields: its own, then `__meta` and `__extmap`. -/
+def isRecordFields (fs : List (String × Value)) : Bool := fs.any (·.1 == "__extmap")
+
 def getV (coll k : Value) : Run Value :=
   match coll with
   | .nil => pure Value.nil
@@ -1302,6 +1305,22 @@ def getV (coll k : Value) : Run Value :=
       match k with
       | .long n => if n >= 0 && n < (xs.length : Int) then pure (xs.getD n.toNat Value.nil) else pure Value.nil
       | _ => pure Value.nil
+  | .jobj c fs =>
+      -- a record (`valAt`, defrecord's ILookup): a field by its keyword, else the extmap
+      if isRecordFields fs then
+        match k with
+        | .kw name =>
+          if !name.startsWith "__" && fs.any (·.1 == name) then pure ((fs.lookup name).getD .nil)
+          else match fs.lookup "__extmap" with
+            | some (.mapv xs) => pure ((mapFind? xs k).getD Value.nil)
+            | _ => pure Value.nil
+        | _ => match fs.lookup "__extmap" with
+          | some (.mapv xs) => pure ((mapFind? xs k).getD Value.nil)
+          | _ => pure Value.nil
+      else
+        -- RT.getFrom: anything else that is not a map, set, vector, string or array
+        let _ := c
+        pure Value.nil
   | _ => .error (.type "get")
 
 def getOrV (coll k default : Value) : Run Value :=
@@ -1694,6 +1713,116 @@ def exField (f : String) (onlyInfo : Bool) (x : Value) : Run Value :=
 def exDataV (x : Value) : Run Value := exField "data" true x
 def exMessageV (x : Value) : Run Value := exField "message" false x
 def exCauseV (x : Value) : Run Value := exField "cause" false x
+
+/-! ## Types and protocols
+
+A deftype's instance is `Value.jobj` of its class with its fields in order; a record's adds
+`__meta` and `__extmap` (its other keys), and the runtime's map functions treat it as a map. A
+reify's instance holds its methods' closures under `__reify`, keyed by interface and method. -/
+
+/-- The classes `find-protocol-impl` (core_deftype.clj 529-544) tries for `x`, in order: its
+class, superclasses, interfaces, `Object`; `nil` for nil. -/
+def classChain : Value → List String
+  | .nil => ["nil"]
+  | .bool _ => ["java.lang.Boolean", "java.io.Serializable", "java.lang.Comparable", "java.lang.Object"]
+  | .long _ => ["java.lang.Long", "java.lang.Number", "java.io.Serializable", "java.lang.Comparable", "java.lang.Object"]
+  | .double _ => ["java.lang.Double", "java.lang.Number", "java.io.Serializable", "java.lang.Comparable", "java.lang.Object"]
+  | .str _ => ["java.lang.String", "java.io.Serializable", "java.lang.Comparable", "java.lang.CharSequence", "java.lang.Object"]
+  | .kw _ => ["clojure.lang.Keyword", "clojure.lang.IFn", "java.lang.Comparable", "clojure.lang.Named", "java.io.Serializable", "clojure.lang.IHashEq", "java.lang.Object"]
+  | .sym _ => ["clojure.lang.Symbol", "clojure.lang.AFn", "clojure.lang.IObj", "java.lang.Comparable", "clojure.lang.Named", "clojure.lang.IHashEq", "clojure.lang.IFn", "java.lang.Object"]
+  | .vec _ => ["clojure.lang.PersistentVector", "clojure.lang.APersistentVector", "clojure.lang.AFn",
+      "clojure.lang.IObj", "clojure.lang.IEditableCollection", "clojure.lang.IReduce",
+      "clojure.lang.IKVReduce", "clojure.lang.IPersistentVector", "clojure.lang.Associative",
+      "clojure.lang.Sequential", "clojure.lang.IPersistentStack", "clojure.lang.Reversible",
+      "clojure.lang.Indexed", "clojure.lang.IPersistentCollection", "clojure.lang.ILookup",
+      "clojure.lang.Seqable", "clojure.lang.Counted", "clojure.lang.IFn", "java.util.List",
+      "java.util.Collection", "java.lang.Iterable", "java.util.RandomAccess", "java.lang.Comparable",
+      "java.io.Serializable", "clojure.lang.IHashEq", "java.lang.Object"]
+  | .lst _ => ["clojure.lang.PersistentList", "clojure.lang.ASeq", "clojure.lang.Obj",
+      "clojure.lang.IPersistentList", "clojure.lang.IReduce", "java.util.List", "clojure.lang.Counted",
+      "clojure.lang.ISeq", "clojure.lang.Sequential", "clojure.lang.IPersistentCollection",
+      "clojure.lang.Seqable", "java.util.Collection", "java.lang.Iterable", "java.io.Serializable",
+      "clojure.lang.IHashEq", "clojure.lang.IObj", "java.lang.Object"]
+  | .mapv _ => ["clojure.lang.PersistentArrayMap", "clojure.lang.APersistentMap", "clojure.lang.AFn",
+      "clojure.lang.IObj", "clojure.lang.IEditableCollection", "clojure.lang.IMapIterable",
+      "clojure.lang.IKVReduce", "clojure.lang.IPersistentMap", "clojure.lang.Associative",
+      "clojure.lang.IPersistentCollection", "clojure.lang.ILookup", "clojure.lang.Seqable",
+      "clojure.lang.Counted", "clojure.lang.IFn", "java.util.Map", "java.lang.Iterable",
+      "java.io.Serializable", "clojure.lang.IHashEq", "clojure.lang.MapEquivalence", "java.lang.Object"]
+  | .setv _ => ["clojure.lang.PersistentHashSet", "clojure.lang.APersistentSet", "clojure.lang.AFn",
+      "clojure.lang.IObj", "clojure.lang.IEditableCollection", "clojure.lang.IPersistentSet",
+      "clojure.lang.IPersistentCollection", "clojure.lang.Seqable", "clojure.lang.Counted",
+      "clojure.lang.IFn", "java.util.Set", "java.util.Collection", "java.lang.Iterable",
+      "java.io.Serializable", "clojure.lang.IHashEq", "java.lang.Object"]
+  | .closure _ _ => ["clojure.lang.AFunction", "clojure.lang.AFn", "clojure.lang.Fn", "clojure.lang.IObj",
+      "clojure.lang.IFn", "java.util.Comparator", "java.io.Serializable", "java.lang.Runnable",
+      "java.util.concurrent.Callable", "java.lang.Object"]
+  | .jobj c fs =>
+    if isRecordFields fs then
+      [c, "clojure.lang.IRecord", "clojure.lang.IHashEq", "clojure.lang.IObj", "clojure.lang.ILookup",
+       "clojure.lang.IKeywordLookup", "clojure.lang.IPersistentMap", "java.util.Map",
+       "java.io.Serializable", "clojure.lang.Associative", "clojure.lang.IPersistentCollection",
+       "clojure.lang.Seqable", "clojure.lang.Counted", "java.lang.Iterable", "clojure.lang.IMeta",
+       "java.lang.Object"]
+    else [c, "java.lang.Object"]
+  | .jarray _ => ["[Ljava.lang.Object;", "java.lang.Object"]
+
+/-- `(instance? C x)`: `C` in `x`'s class chain, or above an exception's class. -/
+def instanceOf (cls : String) (x : Value) : Bool :=
+  match x with
+  | .nil => false
+  | .jobj c _ => (classChain x).contains cls || isSubclass c cls
+  | _ => (classChain x).contains cls
+
+/-- A reify's own method `key` (`interface/method`). -/
+def reifyMethod (x : Value) (key : String) : Option Value :=
+  match x with
+  | .jobj _ fs =>
+    match fs.lookup "__reify" with
+    | some (.mapv ms) => (ms.find? (fun (k, _) => match k with | .str k' => k' == key | _ => false)).map (·.2)
+    | _ => none
+  | _ => none
+
+/-- The class name the JVM prints for `x`. -/
+def className (x : Value) : String := (classChain x).headD "java.lang.Object"
+
+/-- A protocol method called on `args` (`-cache-protocol-fn`, core_deftype.clj 567-585): `x`'s
+own method if it is a reify of the protocol's interface, else the first class in `x`'s chain
+with an implementation (inline in a deftype, or by `extend`); else the error Java throws. -/
+def protoDispatch (call : Value → List Value → M Value) (proto on meth : String)
+    (impls : List (String × Value)) (args : List Value) : M Value :=
+  match args with
+  | [] => .error (.arity proto 0)
+  | x :: _ =>
+    match reifyMethod x (on ++ "/" ++ meth) with
+    | some f => call f args
+    | none =>
+      match (classChain x).findSome? (fun c => impls.lookup c) with
+      | some f => call f args
+      | none =>
+        .error (.thrown (.jobj "java.lang.IllegalArgumentException"
+          [("message", .str s!"No implementation of method: :{meth} of protocol: #'{proto} found for class: {if x matches .nil then "nil" else className x}"),
+           ("data", .nil), ("cause", .nil)]))
+
+/-- `(.f x)`, `(.-f x)` on a deftype or record: the field. -/
+def fieldV (x : Value) (f : String) : Run Value :=
+  match x with
+  | .jobj _ fs =>
+    match fs.lookup f with
+    | some v => .ok v
+    | none => .error (.unsupported s!"field or method .{f}")
+  | _ => .error (.unsupported s!"field or method .{f} of a non-object")
+
+/-- `map->R`: `R/create` (defrecord's factory): its fields from the map, the rest in
+`__extmap` (nil when empty). -/
+def recordCreate (cls : String) (fields : List String) (m : Value) : Run Value :=
+  match m with
+  | .mapv kvs =>
+    let own := fields.map (fun f => (f, (mapFind? kvs (.kw f)).getD .nil))
+    let rest := kvs.filter (fun (k, _) => match k with | .kw n => !fields.contains n | _ => true)
+    .ok (.jobj cls (own ++ [("__meta", .nil), ("__extmap", if rest.isEmpty then .nil else .mapv rest)]))
+  | .nil => .ok (.jobj cls (fields.map (fun f => (f, .nil)) ++ [("__meta", .nil), ("__extmap", .nil)]))
+  | _ => .error (.type "map->record of a non-map")
 
 /-! ## core.async (1.9.865): channels as effects -/
 

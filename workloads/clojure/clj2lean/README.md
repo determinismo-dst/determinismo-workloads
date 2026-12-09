@@ -181,6 +181,27 @@ says so. A future's exception comes out of `deref` as an `ExecutionException` wi
 cause, as `FutureTask.get` does. All 7 agree with real Clojure; an uncaught exception prints as
 its class on both sides.
 
+Protocols and types, `examples/types.clj` (`tests/cases_types.edn`, 8 cases): `defprotocol`,
+`defrecord`, `deftype`, `extend-protocol` (on `Long` and `nil`), `reify` closing over a local,
+`->R`, `map->R`, `(.-f x)`, `(.f x)`, `instance?`, and recursion through a protocol over a tree.
+The analyzer lowers `deftype*`/`reify*` with their fields, interfaces and methods (each with the
+interfaces that declare it), protocol method vars with their protocol, and class constants; the
+driver evaluates each form so a record's expansion finds its protocol. A type's methods for a
+protocol become fns of `this` and the params, its fields bound from `this`; a reify's instance
+holds its methods' closures, so it keeps what they close over. Each protocol method is a
+generated dispatcher (`Clj.protoDispatch`): the reify's own method, else the first class in the
+value's chain (its class, supers, interfaces, `Object`; `nil`) with an inline or `extend`
+implementation, else the `IllegalArgumentException` Clojure throws. Calls go through `call`, so
+recursion through a protocol needs no ordering. A record is its fields, `__meta` and `__extmap`;
+`get`, keyword lookup and `=` treat it as defrecord's methods do, and it prints as `#ns.R{...}`;
+defrecord's generated map methods are not translated. All 8 agree with real Clojure.
+
+`TypesTheorems.lean` holds for every input, not on cases: `(area n)` is `n` for every long,
+`(area nil)` is 0, `(scale nil k)` is nil for every `k`, `(area s)` throws
+`IllegalArgumentException` for every string; `(scale n k)` on longs is the product when it fits
+and an overflow when it is above. Lean unfolds the dispatcher, the class chain and the
+implementation; the overflow cases use `checked_in_range`.
+
 ## What is not translated yet
 
 The back end refuses these with a line-numbered error; they are not silently approximated:
@@ -190,11 +211,11 @@ The back end refuses these with a line-numbered error; they are not silently app
 - recursion between generated fns: a direct call cycle is rejected; `loop`/`recur` is the
   translated form of iteration;
 - metadata (`with-meta`/`meta`), so `clojure.set/project` and `rename` are not selected;
-- `deftype`/`reify`/records as code (`defrecord` needs its protocol evaluated first, which the
-  driver now does for every top-level form after analyzing it);
+- `extend` at run time (only top-level `extend`, `extend-type` and `extend-protocol` are
+  collected), defrecord's map methods beyond `get`/keyword lookup/`=` (`assoc`, `dissoc`,
+  `count`, `seq` on records), a deftype implementing `IFn` or Java interfaces, multimethods;
 - vars/namespaces as mutable state, dynamic binding, `set!`, `def` redefinition;
-- protocols and multimethods as dispatch; agents (atoms, futures, promises, refs and channels
-  are effects, above);
+- agents (atoms, futures, promises, refs and channels are effects, above);
 - atoms' validators and watches, `future-cancel`, `deref` with a timeout, the executor's limit;
 - interop (instance methods, `new`, fields), `eval`, reflection, I/O, time, randomness;
 - ratios, BigInt, BigDecimal, chars, UTF-16 string operations, regex.

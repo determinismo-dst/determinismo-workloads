@@ -130,6 +130,15 @@ CORE_EFF = {
     "clojure.core/ref-set": ("Clj.refSetV", 2),
 }
 
+# Exception classes `new` builds (Clj.exceptionParents).
+EXCEPTION_CLASSES = {
+    "java.lang.Exception", "java.lang.RuntimeException", "java.lang.IllegalArgumentException",
+    "java.lang.IllegalStateException", "java.lang.ArithmeticException",
+    "java.lang.UnsupportedOperationException", "java.lang.Error", "java.lang.AssertionError",
+    "java.lang.Throwable", "java.lang.NullPointerException", "java.lang.ClassCastException",
+    "java.lang.IndexOutOfBoundsException",
+}
+
 # Run kernels called with all their arguments as one list.
 RUN_LIST = {
     "clojure.core/ex-info": "Clj.exInfoV",
@@ -238,10 +247,112 @@ class Gen:
         self.recur_stack = []  # [{"name", "fuel", "params"}]
         self.next_loop_id = 0
         self.go_fns = set()    # generated ids of go blocks' fns (tool/analyze.clj `model-go!`)
+        self.protocol_vars = {}  # "ns/m" -> {"protocol", "on", "method"} (protocol methods)
+        self.types = {}        # class -> deftype node (deftype, defrecord)
+        self.extends = []      # (class or "nil", protocol var, {method kw: fn node})
+        self.dispatch = {}     # protocol method var -> generated id of its dispatcher
 
     # ------------------------------------------------------------ collection
 
+    def collect_types(self):
+        """Every form, defs or not: protocol method vars, deftype/defrecord types, `extend`
+        calls (extend-type, extend-protocol); and each reify's methods as fns."""
+        def walk(e, top):
+            if isinstance(e, list):
+                for x in e:
+                    walk(x, top)
+                return
+            if not is_dict(e):
+                return
+            op = e.get("op")
+            if op == "var" and "protocol" in e:
+                self.protocol_vars[e["name"]] = {"protocol": e["protocol"], "on": e["on"],
+                                                 "method": e["method"]}
+            if op == "deftype":
+                self.types[e["class"]] = e
+            if op == "reify" and "fns" not in e:
+                e["fns"] = [{"key": f"{iface}/{name}", "fn": fn}
+                            for (iface, name), fn in self.method_fns(e).items()]
+            if op == "invoke" and top:
+                f = unwrap_meta(e.get("f"))
+                args = e.get("args") or []
+                if (is_dict(f) and f.get("op") == "var" and f.get("name") == "clojure.core/extend"
+                        and len(args) == 3):
+                    c, pv, m = (unwrap_meta(a) for a in args)
+                    if (is_dict(c) and c.get("op") == "const" and c.get("type") in ("class", "nil")
+                            and is_dict(pv) and pv.get("op") == "var"
+                            and is_dict(m) and m.get("op") == "const" and m.get("type") == "map-expr"):
+                        kvs = m.get("args", [])
+                        fns = {}
+                        for k, v in zip(kvs[0::2], kvs[1::2]):
+                            v = unwrap_meta(v)
+                            if (is_dict(k) and k.get("type") == "keyword" and is_dict(v)
+                                    and v.get("op") == "fn"):
+                                fns[k["v"]] = v
+                        cls = c["v"] if c.get("type") == "class" else "nil"
+                        self.extends.append((cls, pv["name"], fns))
+            for k, v in e.items():
+                if k in ("line", "column", "sym", "name", "tag", "file", "op"):
+                    continue
+                walk(v, top and op in ("body",))
+        for ir in self.irs:
+            for form in ir.get("forms", []):
+                if form.get("op") == "form":
+                    walk(form.get("expr"), True)
+
+    def method_fns(self, t):
+        """A type's methods as fns of this and the params, one fn per method name (its
+        arities its methods); a deftype's fields bound from this first."""
+        groups = {}
+        for m in t.get("methods", []):
+            for iface in m.get("interfaces", []) or [None]:
+                groups.setdefault((iface, m["name"]), []).append(m)
+        out = {}
+        for key, ms in groups.items():
+            methods = []
+            for m in ms:
+                body = m["body"]
+                if t.get("fields") and m.get("this") is not None:
+                    # a record's hash caches are not kept: they read as unset (-1)
+                    body = {"op": "let", "inits": [
+                        {"id": fl["id"], "sym": fl["sym"],
+                         "init": ({"op": "const", "type": "long", "v": -1}
+                                  if fl["sym"] in ("__hash", "__hasheq") else
+                                  {"op": "field", "field": fl["sym"],
+                                   "target": {"op": "local", "id": m["this"], "sym": "this"}})}
+                        for fl in t["fields"]], "body": body}
+                req = ([m["this"]] if m.get("this") is not None else []) + m["params"]
+                methods.append({"req": req, "rest": None, "body": body})
+            out[key] = {"op": "fn", "line": None, "name": f"{t['class']}.{key[1]}", "methods": methods}
+        return out
+
+    def collect_dispatch(self):
+        """Each protocol method's implementations, as fns, and its dispatcher."""
+        ons = {v["on"] for v in self.protocol_vars.values()}
+        self.impls = {}  # protocol method var -> [(class, fid)]
+        by_on_method = {(v["on"], v["method"]): name for name, v in self.protocol_vars.items()}
+        for cls, t in sorted(self.types.items()):
+            fns = self.method_fns(t)
+            for (iface, mname), fn in sorted(fns.items(), key=lambda kv: (str(kv[0][0]), kv[0][1])):
+                if iface in ons and (iface, mname) in by_on_method:
+                    fid = self.collect_fn(fn, None)
+                    self.impls.setdefault(by_on_method[(iface, mname)], []).append((cls, fid))
+        for cls, pvar, fns in self.extends:
+            for kw, fn in fns.items():
+                mvar = pvar.rsplit("/", 1)[0] + "/" + kw
+                if mvar in self.protocol_vars:
+                    fid = self.collect_fn(fn, None)
+                    self.impls.setdefault(mvar, []).append((cls, fid))
+        for name in sorted(self.protocol_vars):
+            fid = self.next_id
+            self.next_id += 1
+            self.dispatch[name] = fid
+            self.fns.append({"id": fid, "fn": None, "def": name, "dispatch": name})
+            self.externals[fid] = []
+            self.captures[fid] = []
+
     def collect(self):
+        self.collect_types()
         for ir in self.irs:
             for form in ir.get("forms", []):
                 if form.get("op") != "form":
@@ -249,11 +360,43 @@ class Gen:
                 e = unwrap_meta(form.get("expr"))
                 if not is_dict(e) or e.get("op") != "def":
                     # Top-level non-def forms (a `comment`, a test call) are not program code
-                    # for this slice; they are recorded as ignored, not translated.
+                    # for this slice; they are recorded as ignored, not translated. A macro's
+                    # expansion can define fns inside one, as defrecord does `->R` and `map->R`.
+                    for d in self.nested_defs(e):
+                        self.collect_def(ir, d)
                     continue
+                self.collect_def(ir, e)
+        self.collect_dispatch()
+
+    def nested_defs(self, e):
+        """Defs of fns inside a top-level form that is not itself a def (outside fns of defs)."""
+        out = []
+        def walk(x):
+            if isinstance(x, list):
+                for y in x:
+                    walk(y)
+                return
+            if not is_dict(x):
+                return
+            if x.get("op") == "def":
+                init = unwrap_meta(x.get("init"))
+                if is_dict(init) and init.get("op") == "fn":
+                    out.append(x)
+                return
+            if x.get("op") in ("deftype", "reify"):
+                return
+            for k, v in x.items():
+                if k not in ("line", "column", "sym", "name", "tag", "file", "op", "meta"):
+                    walk(v)
+        walk(e)
+        return out
+
+    def collect_def(self, ir, e):
+        if True:
+            if True:
                 name = f"{e['ns']}/{e['name']}"
                 if self.only is not None and name not in self.only:
-                    continue
+                    return
                 init = unwrap_meta(e.get("init"))
                 if not is_dict(init) or init.get("op") != "fn":
                     raise Unsupported(f"def {name} is not a fn")
@@ -355,6 +498,10 @@ class Gen:
             return out
         if op == "meta":
             return set()
+        if op == "reify":
+            return self.free(e.get("fns", []), bound)
+        if op == "deftype":
+            return set()
         if op == "try":
             out = self.free(e["body"], bound)
             for c in e.get("catches", []):
@@ -374,6 +521,8 @@ class Gen:
     def deps(self, fid):
         fn = next(f for f in self.fns if f["id"] == fid)["fn"]
         out = set()
+        if fn is None:
+            return out
 
         def go(e):
             if isinstance(e, list):
@@ -486,6 +635,27 @@ class Gen:
             return f"pure (Value.closure {fid} [{', '.join(vals)}])"
         if op == "meta":
             return self.emit_expr(e["expr"], env, fid)
+        if op == "new":
+            return self.emit_new(e, env, fid)
+        if op == "reify":
+            return self.emit_reify(e, env, fid)
+        if op == "field":
+            t = self.emit_expr(e["target"], env, fid)
+            return do_block([f"let t ← ({t})", f"liftRun (Clj.fieldV t {lq(e['field'])})"])
+        if op == "method":
+            if e["method"] == "getMessage" and not e.get("args"):
+                t = self.emit_expr(e["target"], env, fid)
+                return do_block([f"let t ← ({t})", "liftRun (Clj.exMessageV t)"])
+            if not e.get("args"):
+                # (.f x) on a deftype or record field
+                t = self.emit_expr(e["target"], env, fid)
+                return do_block([f"let t ← ({t})", f"liftRun (Clj.fieldV t {lq(e['method'])})"])
+            raise Unsupported(f"line {e.get('line')}: instance method .{e['method']}")
+        if op == "import":
+            return "pure Value.nil"
+        if op == "instance?":
+            x = self.emit_expr(e["expr"], env, fid)
+            return do_block([f"let x ← ({x})", f"pure (Value.bool (Clj.instanceOf {lq(e['class'])} x))"])
         if op == "kw-invoke":
             t = self.emit_expr(e["target"], env, fid)
             return do_block([f"let t ← ({t})", f"liftRun (Clj.getV t (.kw {lq(e['kw'])}))"])
@@ -558,6 +728,8 @@ class Gen:
 
     def emit_var(self, e, fid):
         name = e["name"]
+        if name in self.dispatch:
+            return f"pure (Value.closure {self.dispatch[name]} [])"
         if name in self.def_names:
             return f"pure (Value.closure {self.def_names[name]} [])"
         if name in CORE_VALUES:
@@ -622,6 +794,10 @@ class Gen:
         if key == ("clojure.lang.RT", "nth") and len(args) == 3:
             binds, names = self.bind_args(args, env, fid)
             return do_block(binds + [f"liftRun (Clj.nthOrV {names[0]} {names[1]} {names[2]})"])
+        if meth == "create" and cls in self.types and len(args) == 1 and self.is_record(cls):
+            # map->R: R/create (defrecord's static factory)
+            binds, names = self.bind_args(args, env, fid)
+            return do_block(binds + [f"liftRun (Clj.recordCreate {lq(cls)} [{', '.join(lq(f) for f in self.user_fields(cls))}] {names[0]})"])
         if key in STATIC_EFF:
             fn, arity = STATIC_EFF[key]
             if len(args) != arity:
@@ -644,6 +820,9 @@ class Gen:
         line = e.get("line")
         if is_dict(f) and f.get("op") == "var":
             name = f["name"]
+            if name in self.dispatch:
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"call (Value.closure {self.dispatch[name]} []) [{', '.join(names)}]"])
             if name == "clojure.core/get" and len(args) == 3:
                 binds, names = self.bind_args(args, env, fid)
                 return do_block(binds + [f"liftRun (Clj.getOrV {names[0]} {names[1]} {names[2]})"])
@@ -735,14 +914,63 @@ class Gen:
         abinds, names = self.bind_args(args, env, fid)
         return do_block(binds + abinds + [f"call f [{', '.join(names)}]"])
 
+    def is_record(self, cls):
+        return any(f["sym"] == "__extmap" for f in self.types[cls].get("fields", []))
+
+    def user_fields(self, cls):
+        return [f["sym"] for f in self.types[cls].get("fields", []) if not f["sym"].startswith("__")]
+
+    def emit_new(self, e, env, fid):
+        """`(C. args)`: a deftype or defrecord of this file, or an exception class."""
+        cls, args = e["class"], e.get("args", [])
+        binds, names = self.bind_args(args, env, fid)
+        if cls in self.types:
+            t = self.types[cls]
+            fields = [f["sym"] for f in t.get("fields", [])]
+            if self.is_record(cls):
+                user = self.user_fields(cls)
+                vals = dict(zip(user, names))
+                if len(names) >= len(user) + 2:
+                    vals["__meta"], vals["__extmap"] = names[len(user)], names[len(user) + 1]
+                elif len(names) != len(user):
+                    raise Unsupported(f"new {cls} with {len(names)} args")
+                kept = user + ["__meta", "__extmap"]
+                fs = ", ".join(f"({lq(f)}, {vals.get(f, 'Value.nil')})" for f in kept)
+            else:
+                if len(names) != len(fields):
+                    raise Unsupported(f"new {cls} with {len(names)} args")
+                fs = ", ".join(f"({lq(f)}, {n})" for f, n in zip(fields, names))
+            return do_block(binds + [f"pure (Value.jobj {lq(cls)} [{fs}])"])
+        if cls in EXCEPTION_CLASSES:
+            if len(names) == 0:
+                return do_block(binds + [f"pure (Clj.exceptionV {lq(cls)} Value.nil)"])
+            if len(names) == 1:
+                return do_block(binds + [f"pure (Clj.exceptionV {lq(cls)} {names[0]})"])
+            if len(names) == 2:
+                return do_block(binds + [f"pure (Value.jobj {lq(cls)} [(\"message\", {names[0]}), (\"data\", Value.nil), (\"cause\", {names[1]})])"])
+        raise Unsupported(f"new {cls} ({len(names)} args)")
+
+    def emit_reify(self, e, env, fid):
+        """A reify: an object holding its methods' closures (each closes over what it uses)."""
+        stmts, entries = [], []
+        for i, m in enumerate(e.get("fns", [])):
+            stmts.append(f"let m{i} ← ({self.emit_expr(m['fn'], env, fid)})")
+            entries.append(f"(Value.str {lq(m['key'])}, m{i})")
+        cls = re.sub(r"__\d+", "", e["class"])
+        stmts.append(f"pure (Value.jobj {lq(cls)} [(\"__reify\", Value.mapv [{', '.join(entries)}])])")
+        return do_block(stmts)
+
     def emit_const(self, e, env, fid):
         t = e.get("type")
+        if t == "class":
+            return f"pure (Value.jobj \"java.lang.Class\" [(\"name\", Value.str {lq(e['v'])})])"
         if t == "nil":
             return "pure Value.nil"
         if t == "bool":
             return f"pure (Value.bool {str(e['v']).lower()})"
         if t == "long":
-            return f"pure (Value.long {e['v']})"
+            v = e['v']
+            return f"pure (Value.long {v})" if v >= 0 else f"pure (Value.long ({v}))"
         if t == "double":
             return f"pure (Value.double {e['v']})"
         if t == "string":
@@ -801,7 +1029,18 @@ class Gen:
         return any(self.has_direct_recur(v, in_loop) for k, v in e.items()
                    if k not in ("line", "column", "sym", "name", "tag", "file", "op"))
 
+    def emit_dispatch(self, item):
+        name = item["dispatch"]
+        info = self.protocol_vars[name]
+        impls = ", ".join(f"({lq(c)}, Value.closure {f} [])" for c, f in self.impls.get(name, []))
+        return "\n".join([
+            f"/-- `{name}`: protocol `{info['protocol']}`'s method, dispatched on its first argument. -/",
+            f"def fn_{item['id']} (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=",
+            f"  Clj.protoDispatch call {lq(info['protocol'])} {lq(info['on'])} {lq(info['method'])} [{impls}] args"])
+
     def emit_fn(self, item):
+        if item.get("dispatch"):
+            return self.emit_dispatch(item)
         fid, fn, def_name = item["id"], item["fn"], item["def"]
         label = def_name or self.fn_label(fn, fid)
         cap = self.captures.get(fid, [])
@@ -880,7 +1119,7 @@ class Gen:
         lines.append("")
         lines.append(self.emit_call())
         lines.append("")
-        names = ", ".join(f"({lq(n)}, {i})" for n, i in sorted(self.def_names.items()))
+        names = ", ".join(f"({lq(n)}, {i})" for n, i in sorted({**self.def_names, **self.dispatch}.items()))
         lines.append(f"def defNames : List (String × Nat) := [{names}]")
         lines.append("")
         lines.append("def lookup (name : String) : Option Nat :=")

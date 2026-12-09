@@ -32,6 +32,10 @@ python3 gen.py --ir "$tmp/conc.json" --out lean --cases tests/cases_conc.edn --n
 tool/run.sh examples/ctl.clj "$tmp/ctl.json"
 python3 gen.py --ir "$tmp/ctl.json" --out lean --cases tests/cases_ctl.edn --name Ctl --conc
 
+# Slice 5: protocols, records, deftypes, extend-protocol, reify.
+tool/run.sh examples/types.clj "$tmp/types.json"
+python3 gen.py --ir "$tmp/types.json" --out lean --cases tests/cases_types.edn --name Types --conc
+
 (cd lean && lake build)
 
 python3 tests/diff.py --lean lean/.lake/build/bin/total-model \
@@ -41,6 +45,8 @@ python3 tests/diff.py --lean lean/.lake/build/bin/set-model \
 python3 tests/conc_diff.py --trials 2000
 python3 tests/conc_diff.py --lean lean/.lake/build/bin/ctl-model --client examples/ctl.clj \
   --cases tests/cases_ctl.edn --trials 1
+python3 tests/conc_diff.py --lean lean/.lake/build/bin/types-model --client examples/types.clj \
+  --cases tests/cases_types.edn --trials 1
 python3 tests/reader_diff.py
 python3 tests/reader_io_diff.py
 python3 tests/reader_state_diff.py

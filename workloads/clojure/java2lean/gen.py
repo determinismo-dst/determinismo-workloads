@@ -40,7 +40,7 @@ def indent(s, n):
 def do(stmts):
     """A `do` block from statements (each possibly multi-line)."""
     if not stmts:
-        return "pure ()"
+        return "(pure ())"
     out = ["(do"]
     for st in stmts:
         out.append(indent(st, 2))
@@ -311,6 +311,11 @@ class JGen:
         if op == "this":
             if ctx.static:
                 raise Unsupported("this in a static context")
+            return "pure this"
+        if op == "super":
+            # `super.f`: a field of this object (the owner in the field's key says which)
+            if ctx.static:
+                raise Unsupported("super in a static context")
             return "pure this"
         if op == "outerthis":
             return self.this_for(e["name"], ctx)
@@ -1055,9 +1060,10 @@ def dispatch (call : Value → List Value → M Value) (args : List Value) : M V
         out.append(f"end {self.ns}")
         return "\n".join(out) + "\n"
 
-    def emit_main(self):
+    def emit_main(self, only=None):
         runs = [n for n in sorted(self.classes)
-                if any(m["sig"] == "run()" and m["static"] for m in self.classes[n]["methods"])]
+                if any(m["sig"] == "run()" and m["static"] for m in self.classes[n]["methods"])
+                and (not only or n in only)]
         lines = [f"import {self.ns}", "", "open Clj", "",
                  "def classes : List String := [" + ", ".join(lq(n) for n in runs) + "]", "",
                  "/-- A result as Java's `String.valueOf` shows it. -/",
@@ -1091,6 +1097,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--main", action="store_true")
+    ap.add_argument("--runs", nargs="*", default=None, help="the classes whose run() the main runs")
     args = ap.parse_args()
     with open(args.ir) as f:
         ir = json.load(f)
@@ -1100,7 +1107,7 @@ def main():
         f.write(text)
     if args.main:
         with open(os.path.join(args.out, f"JMain{args.name}.lean"), "w") as f:
-            f.write(g.emit_main())
+            f.write(g.emit_main(set(args.runs) if args.runs else None))
     print(f"java2lean: {len(g.classes)} classes, {len(g.ids)} methods, {len(g.fns)} lambdas and "
           f"method references; {len(g.unsupported)} not translated", file=sys.stderr)
     for u in g.unsupported:

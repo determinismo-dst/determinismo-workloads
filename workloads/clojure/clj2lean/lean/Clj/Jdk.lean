@@ -345,6 +345,214 @@ def numberMethod (recv : Value) (sig : String) (args : List Value) : Option Valu
   | .bool x, "compareTo(java.lang.Object)", [.bool y] => some (.long (if x == y then 0 else if x then 1 else -1))
   | _, _, _ => none
 
+/-! ## Streams (sequential)
+
+A stream is `java2lean.Stream` over an iterator; intermediate operations wrap the iterator in an
+iterator the runtime makes (a heap object of class `java2lean.MapIter`, `FilterIter`,
+`FlatIter`, `RangeIter` or `ArrayIter`), so a stream stays lazy and short-circuits as the JDK's
+sequential streams do; terminal operations run it. -/
+
+def streamOf (it : Value) : Value := .jobj "java2lean.Stream" [("it", it)]
+
+def streamIt (s : Value) : Value :=
+  match s with
+  | .jobj "java2lean.Stream" [("it", it)] => it
+  | _ => .nil
+
+def mkIter (cls : String) (fs : List (String × Value)) : M Value := perform (.heapNew cls fs [])
+
+def hasNextV (call : Call) (it : Value) : M Bool := do
+  pure (truthy (← virt call it "java.util.Iterator" "hasNext()" []))
+
+def nextV (call : Call) (it : Value) : M Value := virt call it "java.util.Iterator" "next()" []
+
+def iterFuel : Nat := 100000000
+
+/-- An iterator the runtime makes: `hasNext()` and `next()`. -/
+def runtimeIter (call : Call) (recv : Value) (cls sig : String) : M Value := do
+  let get (f : String) : M Value := performH (.heapGet recv f)
+  let set (f : String) (v : Value) : M Unit := do let _ ← performH (.heapSet recv f v)
+  match cls, sig with
+  | "java2lean.MapIter", "hasNext()" => do pure (.bool (← hasNextV call (← get "it")))
+  | "java2lean.MapIter", "next()" => do
+    let x ← nextV call (← get "it")
+    match ← get "fo", ← get "fs" with
+    | .str fo, .str fs => virt call (← get "f") fo fs [x]
+    | _, _ => unsupported "map iterator"
+  | "java2lean.FilterIter", "hasNext()" => do
+    if truthy (← get "ready") then pure (.bool true) else do
+      let it ← get "it"
+      let p ← get "p"
+      let ps := match ← get "ps" with | .str s => s | _ => "test(java.lang.Object)"
+      let mut fuel := iterFuel
+      let mut found := false
+      while fuel > 0 do
+        fuel := fuel - 1
+        if !(← hasNextV call it) then break
+        let x ← nextV call it
+        if truthy (← virt call p "java.util.function.Predicate" ps [x]) then
+          set "ahead" x
+          set "ready" (.bool true)
+          found := true
+          break
+      pure (.bool found)
+  | "java2lean.FilterIter", "next()" => do
+    let ok ← virt call recv "java.util.Iterator" "hasNext()" []
+    if !truthy ok then throwNew "java.util.NoSuchElementException" .nil else do
+      set "ready" (.bool false)
+      get "ahead"
+  | "java2lean.FlatIter", "hasNext()" => do
+    let it ← get "it"
+    let mut fuel := iterFuel
+    let mut res := false
+    while fuel > 0 do
+      fuel := fuel - 1
+      let cur ← get "cur"
+      if !(isNil cur) && (← hasNextV call cur) then res := true; break
+      if !(← hasNextV call it) then break
+      let x ← nextV call it
+      let s ← virt call (← get "f") "java.util.function.Function" "apply(java.lang.Object)" [x]
+      set "cur" (streamIt s)
+    pure (.bool res)
+  | "java2lean.FlatIter", "next()" => do
+    let ok ← virt call recv "java.util.Iterator" "hasNext()" []
+    if !truthy ok then throwNew "java.util.NoSuchElementException" .nil else nextV call (← get "cur")
+  | "java2lean.RangeIter", "hasNext()" => do pure (.bool (asInt (← get "i") < asInt (← get "end")))
+  | "java2lean.RangeIter", "next()" => do
+    let i ← get "i"
+    if asInt i < asInt (← get "end") then do set "i" (.long (asInt i + 1)); pure i
+    else throwNew "java.util.NoSuchElementException" .nil
+  | "java2lean.RangeIter", "nextInt()" => virt call recv "java.util.Iterator" "next()" []
+  | "java2lean.ArrayIter", "hasNext()" => do
+    pure (.bool (asInt (← get "i") < asInt (← performH (.arrLen (← get "arr")))))
+  | "java2lean.ArrayIter", "next()" => do
+    let i ← get "i"
+    let arr ← get "arr"
+    if asInt i < asInt (← performH (.arrLen arr)) then do
+      set "i" (.long (asInt i + 1))
+      performH (.arrGet arr (asInt i))
+    else throwNew "java.util.NoSuchElementException" .nil
+  | _, "forEachRemaining(java.util.function.Consumer)" => unsupported s!"{cls}.forEachRemaining"
+  | _, _ => unsupported s!"{cls}.{sig}"
+
+def isRuntimeIter (cls : String) : Bool :=
+  cls == "java2lean.MapIter" || cls == "java2lean.FilterIter" || cls == "java2lean.FlatIter" ||
+  cls == "java2lean.RangeIter" || cls == "java2lean.ArrayIter"
+
+def optionalOf (cls : String) (v : Option Value) : Value :=
+  if cls == "java.util.Optional" then .jobj cls [("value", v.getD .nil)]
+  else match v with
+    | some x => .jobj cls [("present", .bool true), ("value", x)]
+    | none => .jobj cls [("present", .bool false), ("value", .long 0)]
+
+/-- A stream's own methods. -/
+def streamMethod (call : Call) (recv : Value) (sig : String) (args : List Value) : M Value := do
+  let it := streamIt recv
+  let mapped (fo fs : String) (f : Value) : M Value := do
+    pure (streamOf (← mkIter "java2lean.MapIter" [("it", it), ("f", f), ("fo", .str fo), ("fs", .str fs)]))
+  let filtered (ps : String) (p : Value) : M Value := do
+    pure (streamOf (← mkIter "java2lean.FilterIter"
+      [("it", it), ("p", p), ("ps", .str ps), ("ahead", .nil), ("ready", .bool false)]))
+  -- each element, until `f` says stop (returns false)
+  let each (f : Value → M Bool) : M Unit := do
+    let mut fuel := iterFuel
+    while fuel > 0 do
+      fuel := fuel - 1
+      if !(← hasNextV call it) then break
+      if !(← f (← nextV call it)) then break
+  let reduce1 (os : String) (opOwner opSig : String) (op : Value) : M Value := do
+    let mut acc : Option Value := none
+    let mut fuel := iterFuel
+    while fuel > 0 do
+      fuel := fuel - 1
+      if !(← hasNextV call it) then break
+      let x ← nextV call it
+      match acc with
+      | none => acc := some x
+      | some a => acc := some (← virt call op opOwner opSig [a, x])
+    pure (optionalOf os acc)
+  match sig, args with
+  | "map(java.util.function.Function)", [f] => mapped fnI fnSig f
+  | "mapToLong(java.util.function.ToLongFunction)", [f] =>
+    mapped "java.util.function.ToLongFunction" "applyAsLong(java.lang.Object)" f
+  | "mapToInt(java.util.function.ToIntFunction)", [f] =>
+    mapped "java.util.function.ToIntFunction" "applyAsInt(java.lang.Object)" f
+  | "filter(java.util.function.Predicate)", [p] => filtered "test(java.lang.Object)" p
+  | "filter(java.util.function.IntPredicate)", [p] => filtered "test(int)" p
+  | "flatMap(java.util.function.Function)", [f] => do
+    pure (streamOf (← mkIter "java2lean.FlatIter" [("it", it), ("f", f), ("cur", .nil)]))
+  | "iterator()", [] => pure it
+  | "allMatch(java.util.function.Predicate)", [p] => do
+    let mut r := true
+    let mut fuel := iterFuel
+    while fuel > 0 do
+      fuel := fuel - 1
+      if !(← hasNextV call it) then break
+      if !truthy (← virt call p "java.util.function.Predicate" "test(java.lang.Object)" [← nextV call it]) then
+        r := false; break
+    pure (.bool r)
+  | "anyMatch(java.util.function.Predicate)", [p] => do
+    let mut r := false
+    let mut fuel := iterFuel
+    while fuel > 0 do
+      fuel := fuel - 1
+      if !(← hasNextV call it) then break
+      if truthy (← virt call p "java.util.function.Predicate" "test(java.lang.Object)" [← nextV call it]) then
+        r := true; break
+    pure (.bool r)
+  | "forEach(java.util.function.Consumer)", [c] => do
+    each fun x => do let _ ← virt call c "java.util.function.Consumer" "accept(java.lang.Object)" [x]; pure true
+    pure .nil
+  | "forEach(java.util.function.IntConsumer)", [c] => do
+    each fun x => do let _ ← virt call c "java.util.function.IntConsumer" "accept(int)" [x]; pure true
+    pure .nil
+  | "findFirst()", [] => do
+    if ← hasNextV call it then pure (optionalOf "java.util.OptionalInt" (some (← nextV call it)))
+    else pure (optionalOf "java.util.OptionalInt" none)
+  | "reduce(java.util.function.BinaryOperator)", [op] =>
+    reduce1 "java.util.Optional" "java.util.function.BinaryOperator" "apply(java.lang.Object,java.lang.Object)" op
+  | "reduce(java.util.function.LongBinaryOperator)", [op] =>
+    reduce1 "java.util.OptionalLong" "java.util.function.LongBinaryOperator" "applyAsLong(long,long)" op
+  | "reduce(int,java.util.function.IntBinaryOperator)", [z, op] => do
+    let mut acc := z
+    let mut fuel := iterFuel
+    while fuel > 0 do
+      fuel := fuel - 1
+      if !(← hasNextV call it) then break
+      acc ← virt call op "java.util.function.IntBinaryOperator" "applyAsInt(int,int)" [acc, ← nextV call it]
+    pure acc
+  | "collect(java.util.stream.Collector)", [c] => do
+    -- ReferencePipeline.collect, sequential: supplier, accumulator per element, then the
+    -- finisher unless the collector says IDENTITY_FINISH
+    let co := "java.util.stream.Collector"
+    let sup ← virt call c co "supplier()" []
+    let acc ← virt call c co "accumulator()" []
+    let box ← virt call sup "java.util.function.Supplier" "get()" []
+    each fun x => do
+      let _ ← virt call acc "java.util.function.BiConsumer" "accept(java.lang.Object,java.lang.Object)" [box, x]
+      pure true
+    let chars ← virt call c co "characteristics()" []
+    let ident ← virt call chars "java.util.Set" "contains(java.lang.Object)" [characteristic "IDENTITY_FINISH"]
+    if truthy ident then pure box
+    else do
+      let fin ← virt call c co "finisher()" []
+      virt call fin fnI fnSig [box]
+  | "count()", [] => do
+    let mut n : Int := 0
+    let mut fuel := iterFuel
+    while fuel > 0 do
+      fuel := fuel - 1
+      if !(← hasNextV call it) then break
+      let _ ← nextV call it
+      n := n + 1
+    pure (.long n)
+  | _, _ => unsupported s!"Stream.{sig}"
+where
+  characteristic (n : String) : Value := .jobj "java.util.stream.Collector$Characteristics" [("name", .str n)]
+
+/-- `EnumSet.of(...)` of the JDK's enums (as values). -/
+def enumSet (xs : List Value) : Value := .jobj "java2lean.EnumSet" [("items", .vec xs)]
+
 /-- A static method of the JDK. -/
 def static (call : Call) (owner sig : String) (args : List Value) : M Value :=
   match owner, sig, args with
@@ -460,6 +668,21 @@ def static (call : Call) (owner sig : String) (args : List Value) : M Value :=
     pure (fn cmpOwner cmpSig "comparingLong" [k, .str "java.util.function.ToIntFunction",
       .str "applyAsInt(java.lang.Object)"])
   | "java.lang.Double", "compare(double,double)", [a, b] => pure (.long (doubleCompare (asFloat a) (asFloat b)))
+  | "java.util.Spliterators", "spliterator(java.util.Iterator,long,int)", [it, _, _] =>
+    pure (.jobj "java2lean.Spliterator" [("it", it)])
+  | "java.util.Spliterators", "spliterator(java.util.PrimitiveIterator$OfInt,long,int)", [it, _, _] =>
+    pure (.jobj "java2lean.Spliterator" [("it", it)])
+  | "java.util.stream.StreamSupport", "stream(java.util.Spliterator,boolean)", [.jobj "java2lean.Spliterator" [("it", it)], _] =>
+    pure (streamOf it)
+  | "java.util.stream.StreamSupport", "intStream(java.util.Spliterator$OfInt,boolean)", [.jobj "java2lean.Spliterator" [("it", it)], _] =>
+    pure (streamOf it)
+  | "java.util.stream.IntStream", "range(int,int)", [a, b] => do
+    pure (streamOf (← mkIter "java2lean.RangeIter" [("i", a), ("end", b)]))
+  | "java.util.Arrays", "stream(java.lang.Object[])", [arr] => do
+    pure (streamOf (← mkIter "java2lean.ArrayIter" [("arr", arr), ("i", .long 0)]))
+  | "java.util.EnumSet", "of(java.lang.Enum)", [a] => pure (enumSet [a])
+  | "java.util.EnumSet", "of(java.lang.Enum,java.lang.Enum)", [a, b] => pure (enumSet [a, b])
+  | "java.util.EnumSet", "noneOf(java.lang.Class)", [_] => pure (enumSet [])
   | "java.util.OptionalLong", "empty()", [] => pure (.jobj "java.util.OptionalLong" [("present", .bool false), ("value", .long 0)])
   | "java.util.OptionalLong", "of(long)", [v] => pure (.jobj "java.util.OptionalLong" [("present", .bool true), ("value", v)])
   | "java.util.Optional", "empty()", [] => pure (.jobj "java.util.Optional" [("value", .nil)])
@@ -553,7 +776,15 @@ def invoke (call : Call) (recv : Value) (owner sig : String) (args : List Value)
   | some v => pure v
   | none =>
   let cls := classOf recv
-  if cls == "java.lang.StringBuilder" then
+  if cls == "java2lean.Stream" then streamMethod call recv sig args
+  else if isRuntimeIter cls then runtimeIter call recv cls sig
+  else if cls == "java2lean.EnumSet" then
+    match recv, sig, args with
+    | .jobj _ [("items", .vec xs)], "contains(java.lang.Object)", [x] => pure (.bool (xs.any (SEq.beq x)))
+    | _, _, _ => unsupported s!"EnumSet.{sig}"
+  else if sig == "stream()" then do
+    pure (streamOf (← virt call recv "java.lang.Iterable" "iterator()" []))
+  else if cls == "java.lang.StringBuilder" then
     match stringBuilderMethod call recv sig args with
     | some r => r
     | none => unsupported s!"{owner}.{sig} on a StringBuilder"
@@ -571,12 +802,15 @@ def invoke (call : Call) (recv : Value) (owner sig : String) (args : List Value)
     | none => match recv with
       | .jobj _ fs => pure ((fs.lookup "cause").getD .nil)
       | _ => pure .nil
-  else if cls == "java.util.OptionalLong" then
+  else if cls == "java.util.OptionalLong" || cls == "java.util.OptionalInt" then
     match recv, sig, args with
     | .jobj _ [("present", .bool p), ("value", v)], "isPresent()", [] => pure (.bool p)
     | .jobj _ [("present", .bool p), ("value", v)], "isEmpty()", [] => pure (.bool !p)
     | .jobj _ [("present", .bool p), ("value", v)], "getAsLong()", [] =>
       if p then pure v else throwNew "java.util.NoSuchElementException" (.str "No value present")
+    | .jobj _ [("present", .bool p), ("value", v)], "getAsInt()", [] =>
+      if p then pure v else throwNew "java.util.NoSuchElementException" (.str "No value present")
+    | .jobj _ [("present", .bool p), ("value", v)], "orElse(int)", [d] => pure (if p then v else d)
     | .jobj _ [("present", .bool p), ("value", v)], "orElse(long)", [d] => pure (if p then v else d)
     | _, _, _ =>
       match objectMethod call recv sig args with
@@ -671,6 +905,8 @@ def staticField (owner name : String) : Run Value :=
   | "java.lang.Integer", "MIN_VALUE" => .ok (.long (-2147483648))
   | "java.lang.Long", "MAX_VALUE" => .ok (.long 9223372036854775807)
   | "java.lang.Long", "MIN_VALUE" => .ok (.long (-9223372036854775808))
+  | "java.util.stream.Collector$Characteristics", n =>
+    .ok (.jobj "java.util.stream.Collector$Characteristics" [("name", .str n)])
   | _, _ => .error (.unsupported s!"jdk: static field {owner}.{name}")
 
 end Clj.Jdk

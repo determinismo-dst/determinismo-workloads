@@ -1,27 +1,42 @@
 #!/bin/bash
-# The Java corpus (tests/src) run on the JVM and translated (gen.py) and run in Lean; the outputs
-# must agree line for line.
+# A Java suite run on the JVM, then translated (gen.py) and run in Lean; the outputs must agree
+# line for line. Each class with a `static String run()` is one case.
+#
+#   tests/run.sh             the core corpus (tests/src)
+#   BIFURCAN_SRC=... tests/run.sh bifurcan
+#                            tests/bifurcan with bifurcan's sources (lacuna/bifurcan at fd02488)
 set -euo pipefail
 export PATH="$HOME/.elan/bin:$PATH"
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/.." && pwd)
 lean=$(cd "$root/../clj2lean/lean" && pwd)
+suite=${1:-core}
 out=$(mktemp -d)
-srcs=$(ls "$here"/src/*.java)
-javac -d "$out/classes" $srcs "$here/Runner.java"
-"$root/tool/run.sh" "$out/ir.json" "" $srcs
-names=$(python3 -c "
-import json,sys
-d=json.load(open('$out/ir.json'))
-print(' '.join(sorted(c['name'] for c in d['classes'] if any(m['sig']=='run()' and m['static'] for m in c['methods']))))")
+trap 'rm -rf "$out"' EXIT
+case "$suite" in
+  core)
+    name=Tests; exe=jtests-model
+    tests=$(ls "$here"/src/*.java); lib="" ;;
+  bifurcan)
+    name=Bifurcan; exe=bifurcan-model
+    : "${BIFURCAN_SRC:?set BIFURCAN_SRC to a checkout of bifurcan at fd02488}"
+    tests=$(ls "$here"/bifurcan/*.java)
+    lib=$(cd "$BIFURCAN_SRC" && find src -name "*.java" | LC_ALL=C sort | sed "s|^|$BIFURCAN_SRC/|") ;;
+  *) echo "unknown suite $suite"; exit 2 ;;
+esac
+if ! javac -nowarn -d "$out/classes" $lib $tests "$here/Runner.java" > "$out/javac.log" 2>&1; then
+  cat "$out/javac.log"; exit 1
+fi
+"$root/tool/run.sh" "$out/ir.json" "" $lib $tests
+names=$(python3 "$here/names.py" "$out/ir.json" $tests)
 java -cp "$out/classes" Runner $names > "$out/jvm.txt"
-python3 "$root/gen.py" --ir "$out/ir.json" --out "$lean" --name Tests --main
-if ! (cd "$lean" && lake build jtests-model > "$out/build.log" 2>&1); then
+python3 "$root/gen.py" --ir "$out/ir.json" --out "$lean" --name "$name" --main --runs $names
+if ! (cd "$lean" && lake build "$exe" > "$out/build.log" 2>&1); then
   grep -A12 "error" "$out/build.log" | head -80; exit 1
 fi
-(cd "$lean" && .lake/build/bin/jtests-model) > "$out/lean.txt"
+(cd "$lean" && ".lake/build/bin/$exe") > "$out/lean.txt"
 if diff "$out/jvm.txt" "$out/lean.txt"; then
-  echo "java2lean: $(wc -l < "$out/jvm.txt") classes agree with the JVM"
+  echo "java2lean $suite: $(wc -l < "$out/jvm.txt") classes agree with the JVM"
 else
-  echo "java2lean: the model and the JVM disagree"; exit 1
+  echo "java2lean $suite: the model and the JVM disagree"; exit 1
 fi

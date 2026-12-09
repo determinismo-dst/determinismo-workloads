@@ -89,6 +89,12 @@ jobs:
           ../java2lean/tool/build.sh
           ../java2lean/tests/run.sh 2>&1 | tee /tmp/java2lean.txt
           grep -E "agree|disagree" /tmp/java2lean.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+      - name: bifurcan (lacuna/bifurcan at fd02488), translated by java2lean and compared with the JVM
+        run: |
+          git clone -q https://github.com/lacuna/bifurcan /tmp/bifurcan
+          git -C /tmp/bifurcan checkout -q fd024881ad9ba6019ad3c468a52d4a3c2ff22115
+          BIFURCAN_SRC=/tmp/bifurcan ../java2lean/tests/run.sh bifurcan 2>&1 | tee /tmp/bifurcan.txt
+          grep -E "agree|disagree" /tmp/bifurcan.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
       - name: The committed translations are the regenerated ones
         run: git diff --exit-code -- .
 

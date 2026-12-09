@@ -71,3 +71,10 @@ root = "MainLazy"
 [[lean_exe]]
 name = "jtests-model"
 root = "JMainTests"
+
+[[lean_lib]]
+name = "JGenBifurcan"
+
+[[lean_exe]]
+name = "bifurcan-model"
+root = "JMainBifurcan"

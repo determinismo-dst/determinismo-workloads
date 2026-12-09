@@ -6,3 +6,5 @@ import Clj.RuntimeProofs
 import Clj.Reader
 import Clj.Sched
 import Clj.ReaderIO
+import Clj.Java
+import Clj.Jdk

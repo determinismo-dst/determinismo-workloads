@@ -1,6 +1,6 @@
 name = "clj2lean"
 version = "0.1.0"
-defaultTargets = ["Clj", "total-model", "set-model", "conc-model", "ctl-model", "types-model", "lazy-model", "ConcTheorems", "TypesTheorems", "reader-model", "reader-io-model", "reader-state-model"]
+defaultTargets = ["Clj", "total-model", "set-model", "conc-model", "ctl-model", "types-model", "lazy-model", "ConcTheorems", "TypesTheorems", "reader-model", "reader-io-model", "reader-state-model", "jtests-model"]
 
 [[lean_lib]]
 name = "Clj"
@@ -22,6 +22,9 @@ name = "GenTypes"
 
 [[lean_lib]]
 name = "GenLazy"
+
+[[lean_lib]]
+name = "JGenTests"
 
 [[lean_lib]]
 name = "ConcTheorems"
@@ -64,3 +67,7 @@ root = "MainTypes"
 [[lean_exe]]
 name = "lazy-model"
 root = "MainLazy"
+
+[[lean_exe]]
+name = "jtests-model"
+root = "JMainTests"

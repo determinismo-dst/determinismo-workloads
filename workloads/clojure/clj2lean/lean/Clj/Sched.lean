@@ -445,15 +445,17 @@ structure W where
   fixAlts : Bool := false
   /-- the heap: objects with identity and mutable fields (`Clj.heapRef`) -/
   heap : List HObj := []
+  /-- each Java class used: its statics object, and the thread initializing it while it does -/
+  classes : List (String × Nat × Option Nat) := []
 
 instance : SEq W :=
   SEq.ofInj (fun w : W => (w.atoms, w.promises, w.threads, w.lastPoint, w.refs, w.infos,
-      w.maxAttempts, w.fixCommute, w.chans, w.hds, w.fixAlts, w.heap))
+      w.maxAttempts, w.fixCommute, w.chans, w.hds, w.fixAlts, w.heap, w.classes))
     (by
       intro a b h; cases a; cases b
       simp only [Prod.mk.injEq] at h
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
-      subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12; rfl)
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := h
+      subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13; rfl)
 
 def W.atomRef (n : Nat) : Value := .jobj "clojure.lang.Atom" [("id", .long n)]
 def W.futureRef (t : Nat) : Value := .jobj "clojure.core$future_call" [("thread", .long t)]
@@ -1144,7 +1146,7 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
   | .heapGet r f =>
     match heapAddr r >>= w.obj with
     | some o => [w.reply call t ((o.fields.lookup f).getD .nil)]
-    | none => [w.fail t npe]
+    | none => [w.reply call t (thrownMark npeV)]
   | .heapSet r f v =>
     match heapAddr r with
     | some a =>
@@ -1153,8 +1155,8 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
         let fs := if o.fields.any (·.1 == f) then o.fields.map (fun (n, x) => if n == f then (n, v) else (n, x))
                   else o.fields ++ [(f, v)]
         [(w.setObj a { o with fields := fs }).reply call t .nil]
-      | none => [w.fail t npe]
-    | none => [w.fail t npe]
+      | none => [w.reply call t (thrownMark npeV)]
+    | none => [w.reply call t (thrownMark npeV)]
   | .heapCas r f exp new =>
     match heapAddr r with
     | some a =>
@@ -1164,29 +1166,29 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
           let fs := o.fields.map (fun (n, x) => if n == f then (n, new) else (n, x))
           [(w.setObj a { o with fields := fs }).reply call t (.bool true)]
         else [w.reply call t (.bool false)]
-      | none => [w.fail t npe]
-    | none => [w.fail t npe]
+      | none => [w.reply call t (thrownMark npeV)]
+    | none => [w.reply call t (thrownMark npeV)]
   | .arrGet r i =>
     match heapAddr r >>= w.obj with
     | some o =>
       if i < 0 || i ≥ o.elems.length then
-        [w.fail t (.thrown (exceptionV "java.lang.ArrayIndexOutOfBoundsException" (.str s!"Index {i} out of bounds for length {o.elems.length}")))]
+        [w.reply call t (thrownMark (exceptionV "java.lang.ArrayIndexOutOfBoundsException" (.str s!"Index {i} out of bounds for length {o.elems.length}")))]
       else [w.reply call t (o.elems.getD i.toNat .nil)]
-    | none => [w.fail t npe]
+    | none => [w.reply call t (thrownMark npeV)]
   | .arrSet r i v =>
     match heapAddr r with
     | some a =>
       match w.obj a with
       | some o =>
         if i < 0 || i ≥ o.elems.length then
-          [w.fail t (.thrown (exceptionV "java.lang.ArrayIndexOutOfBoundsException" (.str s!"Index {i} out of bounds for length {o.elems.length}")))]
+          [w.reply call t (thrownMark (exceptionV "java.lang.ArrayIndexOutOfBoundsException" (.str s!"Index {i} out of bounds for length {o.elems.length}")))]
         else [(w.setObj a { o with elems := o.elems.set i.toNat v }).reply call t .nil]
-      | none => [w.fail t npe]
-    | none => [w.fail t npe]
+      | none => [w.reply call t (thrownMark npeV)]
+    | none => [w.reply call t (thrownMark npeV)]
   | .arrLen r =>
     match heapAddr r >>= w.obj with
     | some o => [w.reply call t (.long o.elems.length)]
-    | none => [w.fail t npe]
+    | none => [w.reply call t (thrownMark npeV)]
   | .monitorEnter r =>
     match heapAddr r with
     | some a =>
@@ -1197,8 +1199,8 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
         | some u =>
           if u == t then [(w.setObj a { o with holds := o.holds + 1 }).reply call t .nil]
           else []  -- another thread holds it: wait
-      | none => [w.fail t npe]
-    | none => [w.fail t npe]
+      | none => [w.reply call t (thrownMark npeV)]
+    | none => [w.reply call t (thrownMark npeV)]
   | .monitorExit r =>
     match heapAddr r with
     | some a =>
@@ -1207,9 +1209,23 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
         if o.owner == some t then
           let o' := if o.holds ≤ 1 then { o with owner := none, holds := 0 } else { o with holds := o.holds - 1 }
           [(w.setObj a o').reply call t .nil]
-        else [w.fail t (.thrown (exceptionV "java.lang.IllegalMonitorStateException" .nil))]
-      | none => [w.fail t npe]
-    | none => [w.fail t npe]
+        else [w.reply call t (thrownMark (exceptionV "java.lang.IllegalMonitorStateException" .nil))]
+      | none => [w.reply call t (thrownMark npeV)]
+    | none => [w.reply call t (thrownMark npeV)]
+  | .classStatics cls =>
+    match w.classes.lookup cls with
+    | none =>
+      let a := w.heap.length
+      let o : HObj := { cls := "static " ++ cls }
+      [({ w with heap := w.heap ++ [o], classes := w.classes ++ [(cls, a, some t)] } : W).reply call t
+        (.vec [heapRef ("static " ++ cls) a, .bool true])]
+    | some (a, none) => [w.reply call t (.vec [heapRef ("static " ++ cls) a, .bool false])]
+    | some (a, some u) =>
+      if u == t then [w.reply call t (.vec [heapRef ("static " ++ cls) a, .bool false])]
+      else []  -- another thread is initializing it: wait
+  | .classInitDone cls =>
+    let cs := w.classes.map (fun (c, a, u) => if c == cls then (c, a, none) else (c, a, u))
+    [({ w with classes := cs } : W).reply call t .nil]
   | .threadCall f =>
     -- a channel of one, and a new thread running `thread-call`'s body
     let n := w.chans.length
@@ -1373,7 +1389,8 @@ def W.key (w : W) : Nat :=
     49 * c.takes.length + (if c.closed then 343 else 0))) h
   let h := w.hds.foldl (fun h x => mixKey h ((if x.active then 1 else 2) + (if x.result.isSome then 4 else 0) +
     (if x.cont.isSome then 8 else 0))) h
-  w.heap.foldl (fun h o => mixKey h (o.fields.length + 3 * o.elems.length + (o.owner.getD 5) + 7 * o.holds)) h
+  let h := w.heap.foldl (fun h o => mixKey h (o.fields.length + 3 * o.elems.length + (o.owner.getD 5) + 7 * o.holds)) h
+  mixKey h w.classes.length
 
 inductive WSet where
   | leaf

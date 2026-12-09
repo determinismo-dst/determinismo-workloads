@@ -2,8 +2,9 @@
 # The Clojure workload (workloads/clojure) on GitHub's hosted Linux runners.
 # clojure: the Lean models and their theorems built with the pinned Lean (each theorem's axioms
 # printed and checked), then the translated slices and the reader models compared with real
-# Clojure at the pinned commit (built from source, with its spec dependencies), and the regenerated
-# translations checked against the committed ones. Fails on any build error, any disagreement, or a
+# Clojure at the pinned commit (built from source, with its spec dependencies), java2lean's Java
+# corpus translated and compared with the JVM, and the regenerated translations checked against
+# the committed ones. Fails on any build error, any disagreement, or a
 # stale translation.
 # core-async: the core.async replica and its kernel-checked counterexamples, the search against its
 # recorded results, and the counterexamples raced on the real core.async (counts in the summary;
@@ -83,6 +84,11 @@ jobs:
             echo
             grep -E "agree|differ|cases|forms" /tmp/compare.txt | sed 's/^/- /'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: java2lean's Java corpus, translated and compared with the JVM
+        run: |
+          ../java2lean/tool/build.sh
+          ../java2lean/tests/run.sh 2>&1 | tee /tmp/java2lean.txt
+          grep -E "agree|disagree" /tmp/java2lean.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
       - name: The committed translations are the regenerated ones
         run: git diff --exit-code -- .
 

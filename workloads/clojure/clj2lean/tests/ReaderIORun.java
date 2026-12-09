@@ -9,6 +9,9 @@ public final class ReaderIORun {
     }
 
     public static void main(String[] args) throws Exception {
+        // RT first: with a Clojure built without AOT, initializing LispReader first would load
+        // core.clj from source while LispReader's own statics are still unset.
+        try { Class.forName("clojure.lang.RT"); } catch (ClassNotFoundException e) { throw new RuntimeException(e); }
         LineNumberingPushbackReader r = new LineNumberingPushbackReader(new StringReader("a\nb"));
         r.captureString();
         row("initial", r.getLineNumber() + "/" + r.getColumnNumber() + "/" + r.atLineStart());

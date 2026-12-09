@@ -156,6 +156,12 @@ inductive Eff where
   released -/
   | monitorEnter (r : Value)
   | monitorExit (r : Value)
+  /-- a class's statics object, initialized on first use (JLS 12.4): the answer is
+  `[ref, fresh]`, `fresh` when this thread is to run the class's initializer; while another
+  thread initializes it, this one waits -/
+  | classStatics (cls : String)
+  /-- the class's initializer finished -/
+  | classInitDone (cls : String)
 
 inductive Prog (α : Type) where
   | ok (a : α)
@@ -210,6 +216,16 @@ abbrev M := Prog
 def liftRun {α : Type} (r : Run α) : M α := Prog.ofRun r
 
 def perform (e : Eff) : M Value := .eff e .ok
+
+/-- A heap effect's failure as the world answers it: the exception, handed to the program
+(`performH` throws it) so that a `try` around the access catches it, as on the JVM. -/
+def thrownMark (e : Value) : Value := .jobj "clj2lean.Thrown" [("e", e)]
+
+/-- A heap effect: its answer, or the exception it failed with, thrown. -/
+def performH (e : Eff) : M Value := do
+  match ← perform e with
+  | .jobj "clj2lean.Thrown" [("e", x)] => .error (.thrown x)
+  | v => pure v
 
 def truthy : Value → Bool
   | .nil => false
@@ -1523,7 +1539,7 @@ def derefV (x : Value) : M Value :=
   if (match x with | .jobj "clojure.lang.Ref" _ => true | _ => false) then perform (.refDeref x)
   -- a volatile (Volatile.deref): its field
   else if (match x with | .jobj "clojure.lang.Volatile" [("@", _)] => true | _ => false) then
-    perform (.heapGet x "val")
+    performH (.heapGet x "val")
   else if isAtom x then do
     let r ← perform (.atomRead x)
     match r with
@@ -1956,18 +1972,20 @@ the world (`Clj/Sched.lean`); every access is one step. Persistent Clojure value
 
 def heapRef (cls : String) (addr : Nat) : Value := .jobj cls [("@", .long addr)]
 
+def npeV : Value := exceptionV "java.lang.NullPointerException" .nil
+
 def heapAddr : Value → Option Nat
   | .jobj _ [("@", .long n)] => if n ≥ 0 then some n.toNat else none
   | _ => none
 
 def newObj (cls : String) (fields : List (String × Value)) : M Value := perform (.heapNew cls fields [])
-def getF (r : Value) (f : String) : M Value := perform (.heapGet r f)
-def setF (r : Value) (f : String) (v : Value) : M Value := perform (.heapSet r f v)
+def getF (r : Value) (f : String) : M Value := performH (.heapGet r f)
+def setF (r : Value) (f : String) (v : Value) : M Value := performH (.heapSet r f v)
 
 /-- `r`'s monitor held around `p`, released whether `p` finishes or throws. -/
 def locked (r : Value) (p : M Value) : M Value := do
-  let _ ← perform (.monitorEnter r)
-  Prog.andThen p (perform (.monitorExit r))
+  let _ ← performH (.monitorEnter r)
+  Prog.andThen p (performH (.monitorExit r))
 
 /-- `Volatile.reset` (Volatile.java): the new value written and returned. -/
 def volatileReset (r v : Value) : M Value := do

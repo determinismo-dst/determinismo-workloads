@@ -412,6 +412,17 @@ public class JavaFront {
     // ------------------------------------------------------------------ expressions
 
     Object expr(JCExpression e) {
+        // a compile-time constant (JLS 15.29), as javac folds it: a literal
+        Symbol cs = (e instanceof JCIdent || e instanceof JCFieldAccess) ? TreeInfo.symbol(e) : null;
+        if (cs instanceof VarSymbol cv && cv.getConstValue() != null && e.type != null) {
+            Map<String, Object> m = node("lit");
+            Object v = cv.getConstValue();
+            if (e.type.getTag() == TypeTag.CHAR && v instanceof Integer) v = (Integer) v;
+            else if (e.type.getTag() == TypeTag.BOOLEAN && v instanceof Integer i) v = i != 0;
+            m.put("v", v);
+            m.put("type", ty(e.type));
+            return m;
+        }
         Map<String, Object> m = expr0(e);
         if (m != null && e.type != null && !m.containsKey("type")) m.put("type", ty(e.type));
         return m;
@@ -433,6 +444,8 @@ public class JavaFront {
             case IDENT: {
                 JCIdent i = (JCIdent) e;
                 Symbol s = i.sym;
+                String in = i.name.toString();
+                if (in.equals("this") || in.equals("super")) return node(in);
                 if (s instanceof VarSymbol v) {
                     if (v.owner instanceof MethodSymbol || v.owner.kind == com.sun.tools.javac.code.Kinds.Kind.VAR
                             || localIds.containsKey(v)) {
@@ -666,7 +679,9 @@ public class JavaFront {
                     m.put("lhs", expr(b.lhs));
                     m.put("rhs", expr(b.rhs));
                     // the operands' promoted type (int, long, double, boolean, a reference, String)
-                    m.put("opType", ty(b.operator.type.getParameterTypes().head));
+                    // (string concatenation: its operator's first parameter may be a primitive)
+                    m.put("opType", b.getTag() == JCTree.Tag.PLUS && "java.lang.String".equals(ty(b.type))
+                            ? "java.lang.String" : ty(b.operator.type.getParameterTypes().head));
                     m.put("lhsType", ty(b.lhs.type));
                     m.put("rhsType", ty(b.rhs.type));
                     return m;

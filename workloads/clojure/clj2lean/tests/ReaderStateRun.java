@@ -27,6 +27,9 @@ public final class ReaderStateRun {
     }
 
     public static void main(String[] args) {
+        // RT first: with a Clojure built without AOT, initializing LispReader first would load
+        // core.clj from source while LispReader's own statics are still unset.
+        try { Class.forName("clojure.lang.RT"); } catch (ClassNotFoundException e) { throw new RuntimeException(e); }
         LispReader.StringReader sr = new LispReader.StringReader();
         rowTry("string", () -> sr.invoke(reader("hello\""), null, null, null));
         rowTry("string-escapes", () -> sr.invoke(reader("a\\nb\\tc\\\"d\\\\e\""), null, null, null));

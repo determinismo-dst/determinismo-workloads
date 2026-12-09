@@ -52,3 +52,6 @@
 
 (defn join-keymap-has [xrel yrel km x]
   (contains? (set/join xrel yrel km) x))
+
+(defn difference-three-count [a b c]
+  (count (set/difference a b c)))

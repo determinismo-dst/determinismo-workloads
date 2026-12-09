@@ -148,6 +148,9 @@ The tool is version-specific, like `cpp2lean`'s Clang front end: a Clojure chang
 | `+ - * inc dec < > <= >= = count first second rest next conj nth seq cons reduce map filter every? contains? disj set get assoc dissoc keys vals merge select-keys apply reduce-kv` | kernel calls; the higher-order ones receive the dispatcher; maps, sets and keywords are callable as functions |
 | vector/list/set/map literals, keywords, strings, longs, doubles, booleans, nil | `Clj.Value` |
 | `loop`/`recur` | a `let rec` over fuel, closed over the enclosing env; method-level `recur` (as in `intersection`) gets the same treatment |
+| `& rest` | the args past the required ones as a seq, `nil` when none (`difference` with 3+ sets) |
+| recursion through vars | a call to a fn defined later (itself, or a cycle such as `even?`/`odd?` through `declare`) goes through `call` with its fuel; other calls are direct |
+| a form that cannot be translated | that method fails with `unsupported: ...` when called, recorded in the coverage file; the namespace still translates |
 | transients (`transient`, `assoc!`, `persistent!`) | the same value: single-threaded, the observable map is what a transient builds |
 
 `applyCore`/`call` are the only recursion: every generated body takes the dispatcher and fuel,
@@ -206,10 +209,10 @@ implementation; the overflow cases use `checked_in_range`.
 
 The back end refuses these with a line-numbered error; they are not silently approximated:
 
-- rest parameters: a variadic method is skipped and its arities report `unsupported arity`
-  (this is why `clojure.set/union` with 3+ sets and `difference` with 3+ are external);
-- recursion between generated fns: a direct call cycle is rejected; `loop`/`recur` is the
-  translated form of iteration;
+- object identity: values have none, so `identical?` is not modeled (this is why
+  `clojure.set/union` and `intersection` with 3+ sets, which go through `bubble-max-key`, are
+  external); `max-key`, `remove`, `cons`, `into` and much of core are not in the runtime yet
+  (next: translate `core.clj` itself);
 - metadata (`with-meta`/`meta`), so `clojure.set/project` and `rename` are not selected;
 - `extend` at run time (only top-level `extend`, `extend-type` and `extend-protocol` are
   collected), defrecord's map methods beyond `get`/keyword lookup/`=` (`assoc`, `dissoc`,

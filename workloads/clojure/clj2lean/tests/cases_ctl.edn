@@ -4,4 +4,6 @@
  ["ctl/info-data" []]
  ["ctl/first-catch-wins" []]
  ["ctl/finally-runs" []]
- ["ctl/uncaught" []]]
+ ["ctl/uncaught" []]
+ ["ctl/recursion-and-rest" []]
+ ["ctl/arity-error" []]]

@@ -10,7 +10,16 @@
    "line": 20,
    "fn": 100,
    "translated": true,
-   "externals": []
+   "externals": [
+    {
+     "what": "call clojure.set/bubble-max-key",
+     "line": 30
+    },
+    {
+     "what": "var clojure.core/into",
+     "line": null
+    }
+   ]
   },
   {
    "def": "clojure.set/intersection",
@@ -18,13 +27,18 @@
    "line": 33,
    "fn": 101,
    "translated": true,
-   "externals": []
+   "externals": [
+    {
+     "what": "call clojure.set/bubble-max-key",
+     "line": 46
+    }
+   ]
   },
   {
    "def": "clojure.set/difference",
    "file": "examples/clojure_set.clj",
    "line": 49,
-   "fn": 103,
+   "fn": 104,
    "translated": true,
    "externals": []
   },
@@ -32,7 +46,7 @@
    "def": "clojure.set/select",
    "file": "examples/clojure_set.clj",
    "line": 65,
-   "fn": 105,
+   "fn": 106,
    "translated": true,
    "externals": []
   },
@@ -40,7 +54,7 @@
    "def": "clojure.set/rename-keys",
    "file": "examples/clojure_set.clj",
    "line": 78,
-   "fn": 107,
+   "fn": 108,
    "translated": true,
    "externals": []
   },
@@ -48,7 +62,7 @@
    "def": "clojure.set/index",
    "file": "examples/clojure_set.clj",
    "line": 95,
-   "fn": 109,
+   "fn": 110,
    "translated": true,
    "externals": []
   },
@@ -56,7 +70,7 @@
    "def": "clojure.set/map-invert",
    "file": "examples/clojure_set.clj",
    "line": 106,
-   "fn": 111,
+   "fn": 112,
    "translated": true,
    "externals": []
   },
@@ -64,7 +78,7 @@
    "def": "clojure.set/join",
    "file": "examples/clojure_set.clj",
    "line": 115,
-   "fn": 113,
+   "fn": 114,
    "translated": true,
    "externals": []
   },
@@ -72,7 +86,7 @@
    "def": "clojure.set/subset?",
    "file": "examples/clojure_set.clj",
    "line": 146,
-   "fn": 118,
+   "fn": 119,
    "translated": true,
    "externals": []
   },
@@ -80,7 +94,7 @@
    "def": "clojure.set/superset?",
    "file": "examples/clojure_set.clj",
    "line": 154,
-   "fn": 120,
+   "fn": 121,
    "translated": true,
    "externals": []
   },
@@ -88,7 +102,7 @@
    "def": "set-slice/union-count",
    "file": "examples/set_slice.clj",
    "line": 5,
-   "fn": 122,
+   "fn": 123,
    "translated": true,
    "externals": []
   },
@@ -96,7 +110,7 @@
    "def": "set-slice/union-has",
    "file": "examples/set_slice.clj",
    "line": 8,
-   "fn": 123,
+   "fn": 124,
    "translated": true,
    "externals": []
   },
@@ -104,7 +118,7 @@
    "def": "set-slice/union-empty-count",
    "file": "examples/set_slice.clj",
    "line": 11,
-   "fn": 124,
+   "fn": 125,
    "translated": true,
    "externals": []
   },
@@ -112,7 +126,7 @@
    "def": "set-slice/union-one-count",
    "file": "examples/set_slice.clj",
    "line": 14,
-   "fn": 125,
+   "fn": 126,
    "translated": true,
    "externals": []
   },
@@ -120,7 +134,7 @@
    "def": "set-slice/difference-count",
    "file": "examples/set_slice.clj",
    "line": 17,
-   "fn": 126,
+   "fn": 127,
    "translated": true,
    "externals": []
   },
@@ -128,7 +142,7 @@
    "def": "set-slice/subset?",
    "file": "examples/set_slice.clj",
    "line": 20,
-   "fn": 127,
+   "fn": 128,
    "translated": true,
    "externals": []
   },
@@ -136,7 +150,7 @@
    "def": "set-slice/superset?",
    "file": "examples/set_slice.clj",
    "line": 23,
-   "fn": 128,
+   "fn": 129,
    "translated": true,
    "externals": []
   },
@@ -144,7 +158,7 @@
    "def": "set-slice/select-positive-count",
    "file": "examples/set_slice.clj",
    "line": 26,
-   "fn": 129,
+   "fn": 130,
    "translated": true,
    "externals": []
   },
@@ -152,7 +166,7 @@
    "def": "set-slice/intersection-count",
    "file": "examples/set_slice.clj",
    "line": 29,
-   "fn": 131,
+   "fn": 132,
    "translated": true,
    "externals": []
   },
@@ -160,7 +174,7 @@
    "def": "set-slice/index-count",
    "file": "examples/set_slice.clj",
    "line": 32,
-   "fn": 132,
+   "fn": 133,
    "translated": true,
    "externals": []
   },
@@ -168,7 +182,7 @@
    "def": "set-slice/index-contains",
    "file": "examples/set_slice.clj",
    "line": 35,
-   "fn": 133,
+   "fn": 134,
    "translated": true,
    "externals": []
   },
@@ -176,7 +190,7 @@
    "def": "set-slice/join-count",
    "file": "examples/set_slice.clj",
    "line": 38,
-   "fn": 134,
+   "fn": 135,
    "translated": true,
    "externals": []
   },
@@ -184,7 +198,7 @@
    "def": "set-slice/join-has",
    "file": "examples/set_slice.clj",
    "line": 41,
-   "fn": 135,
+   "fn": 136,
    "translated": true,
    "externals": []
   },
@@ -192,7 +206,7 @@
    "def": "set-slice/rename-get",
    "file": "examples/set_slice.clj",
    "line": 44,
-   "fn": 136,
+   "fn": 137,
    "translated": true,
    "externals": []
   },
@@ -200,7 +214,7 @@
    "def": "set-slice/invert-get",
    "file": "examples/set_slice.clj",
    "line": 47,
-   "fn": 137,
+   "fn": 138,
    "translated": true,
    "externals": []
   },
@@ -208,7 +222,7 @@
    "def": "set-slice/join-keymap-count",
    "file": "examples/set_slice.clj",
    "line": 50,
-   "fn": 138,
+   "fn": 139,
    "translated": true,
    "externals": []
   },
@@ -216,7 +230,15 @@
    "def": "set-slice/join-keymap-has",
    "file": "examples/set_slice.clj",
    "line": 53,
-   "fn": 139,
+   "fn": 140,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "set-slice/difference-three-count",
+   "file": "examples/set_slice.clj",
+   "line": 56,
+   "fn": 141,
    "translated": true,
    "externals": []
   }

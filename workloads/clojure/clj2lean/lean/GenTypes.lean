@@ -17,7 +17,7 @@ def fn_100_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_100 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_100_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/->Rect {args.length}")
+  | _ => .error (.arity "types/->Rect" args.length)
 
 def fn_101_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x77 := args.getD 0 Value.nil
@@ -36,7 +36,7 @@ def fn_101_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_101 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_101_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/map->Rect {args.length}")
+  | _ => .error (.arity "types/map->Rect" args.length)
 
 def fn_102_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x4 := args.getD 0 Value.nil
@@ -47,7 +47,7 @@ def fn_102_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_102 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_102_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/->Sq {args.length}")
+  | _ => .error (.arity "types/->Sq" args.length)
 
 def fn_103_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -68,7 +68,7 @@ def fn_103_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_103 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_103_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/areas {args.length}")
+  | _ => .error (.arity "types/areas" args.length)
 
 def fn_104_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -100,7 +100,7 @@ def fn_104_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_104 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_104_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/scaled {args.length}")
+  | _ => .error (.arity "types/scaled" args.length)
 
 def fn_105_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -145,7 +145,7 @@ def fn_105_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_105 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_105_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/record-map {args.length}")
+  | _ => .error (.arity "types/record-map" args.length)
 
 def fn_106_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -172,7 +172,7 @@ def fn_106_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_106 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_106_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/record-extra {args.length}")
+  | _ => .error (.arity "types/record-extra" args.length)
 
 def fn_108_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x2 := args.getD 0 Value.nil
@@ -182,7 +182,7 @@ def fn_108_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_108 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_108_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types$anon$reify.scale {args.length}")
+  | _ => .error (.arity "types$anon$reify.scale" args.length)
 
 def fn_109_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x4 := args.getD 0 Value.nil
@@ -192,7 +192,7 @@ def fn_109_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_109 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_109_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types$anon$reify.area {args.length}")
+  | _ => .error (.arity "types$anon$reify.area" args.length)
 
 def fn_107_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -217,7 +217,7 @@ def fn_107_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_107 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_107_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/anon {args.length}")
+  | _ => .error (.arity "types/anon" args.length)
 
 def fn_110_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -227,7 +227,7 @@ def fn_110_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_110 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_110_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/no-impl {args.length}")
+  | _ => .error (.arity "types/no-impl" args.length)
 
 def fn_111_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -247,7 +247,7 @@ def fn_111_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_111 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_111_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/field-access {args.length}")
+  | _ => .error (.arity "types/field-access" args.length)
 
 def fn_112_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x69 := args.getD 0 Value.nil
@@ -258,7 +258,7 @@ def fn_112_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_112 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_112_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/->Leaf {args.length}")
+  | _ => .error (.arity "types/->Leaf" args.length)
 
 def fn_113_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x70 := args.getD 0 Value.nil
@@ -277,7 +277,7 @@ def fn_113_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_113 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_113_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/map->Leaf {args.length}")
+  | _ => .error (.arity "types/map->Leaf" args.length)
 
 def fn_114_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x73 := args.getD 0 Value.nil
@@ -290,7 +290,7 @@ def fn_114_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_114 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_114_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/->Node {args.length}")
+  | _ => .error (.arity "types/->Node" args.length)
 
 def fn_115_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x75 := args.getD 0 Value.nil
@@ -309,7 +309,7 @@ def fn_115_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_115 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_115_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/map->Node {args.length}")
+  | _ => .error (.arity "types/map->Node" args.length)
 
 def fn_116_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -331,7 +331,7 @@ def fn_116_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_116 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_116_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types/tree-size {args.length}")
+  | _ => .error (.arity "types/tree-size" args.length)
 
 def fn_117_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x5 := args.getD 0 Value.nil
@@ -352,7 +352,7 @@ def fn_117_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_117 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_117_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types.Leaf.node_count {args.length}")
+  | _ => .error (.arity "types.Leaf.node_count" args.length)
 
 def fn_118_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x6 := args.getD 0 Value.nil
@@ -383,7 +383,7 @@ def fn_118_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_118 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_118_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types.Node.node_count {args.length}")
+  | _ => .error (.arity "types.Node.node_count" args.length)
 
 def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x8 := args.getD 0 Value.nil
@@ -410,7 +410,7 @@ def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_119 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_119_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types.Rect.area {args.length}")
+  | _ => .error (.arity "types.Rect.area" args.length)
 
 def fn_120_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x6 := args.getD 0 Value.nil
@@ -444,7 +444,7 @@ def fn_120_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_120 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_120_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types.Rect.scale {args.length}")
+  | _ => .error (.arity "types.Rect.scale" args.length)
 
 def fn_121_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
@@ -460,7 +460,7 @@ def fn_121_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_121 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_121_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types.Sq.area {args.length}")
+  | _ => .error (.arity "types.Sq.area" args.length)
 
 def fn_122_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x1 := args.getD 0 Value.nil
@@ -479,7 +479,7 @@ def fn_122_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_122 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_122_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types.Sq.scale {args.length}")
+  | _ => .error (.arity "types.Sq.scale" args.length)
 
 def fn_123_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
@@ -488,7 +488,7 @@ def fn_123_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_123 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_123_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types$fn {args.length}")
+  | _ => .error (.arity "types$fn" args.length)
 
 def fn_124_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x1 := args.getD 0 Value.nil
@@ -501,7 +501,7 @@ def fn_124_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_124 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_124_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types$fn {args.length}")
+  | _ => .error (.arity "types$fn" args.length)
 
 def fn_125_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
@@ -510,7 +510,7 @@ def fn_125_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_125 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_125_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types$fn {args.length}")
+  | _ => .error (.arity "types$fn" args.length)
 
 def fn_126_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x4 := args.getD 0 Value.nil
@@ -520,7 +520,7 @@ def fn_126_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_126 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 2 => fn_126_m0 call env args
-  | _ => .error (.external s!"unsupported arity: types$fn {args.length}")
+  | _ => .error (.arity "types$fn" args.length)
 
 /-- `types/area`: protocol `types/Shape`'s method, dispatched on its first argument. -/
 def fn_127 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=

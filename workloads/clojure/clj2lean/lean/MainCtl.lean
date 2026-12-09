@@ -11,7 +11,9 @@ def cases : List (String × List Value) := [
   ("ctl/info-data", []),
   ("ctl/first-catch-wins", []),
   ("ctl/finally-runs", []),
-  ("ctl/uncaught", [])
+  ("ctl/uncaught", []),
+  ("ctl/recursion-and-rest", []),
+  ("ctl/arity-error", [])
 ]
 
 def showEnd (w : W) : String :=

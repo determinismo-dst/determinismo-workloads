@@ -31,7 +31,8 @@ def cases : List (String × List Value) := [
   ("set-slice/rename-get", [Value.mapv [(Value.kw "a", Value.long 1), (Value.kw "b", Value.long 2)], Value.kw "a"]),
   ("set-slice/invert-get", [Value.mapv [(Value.kw "a", Value.long 1), (Value.kw "b", Value.long 2)], Value.long 1]),
   ("set-slice/join-keymap-count", [Value.setv [Value.mapv [(Value.kw "a", Value.long 1), (Value.kw "b", Value.long 10)], Value.mapv [(Value.kw "a", Value.long 2), (Value.kw "b", Value.long 20)]], Value.setv [Value.mapv [(Value.kw "a", Value.long 1), (Value.kw "c", Value.long 100)], Value.mapv [(Value.kw "a", Value.long 2), (Value.kw "c", Value.long 200)]], Value.mapv [(Value.kw "a", Value.kw "a")]]),
-  ("set-slice/join-keymap-has", [Value.setv [Value.mapv [(Value.kw "a", Value.long 1), (Value.kw "b", Value.long 10)], Value.mapv [(Value.kw "a", Value.long 2), (Value.kw "b", Value.long 20)]], Value.setv [Value.mapv [(Value.kw "a", Value.long 1), (Value.kw "c", Value.long 100)], Value.mapv [(Value.kw "a", Value.long 2), (Value.kw "c", Value.long 200)]], Value.mapv [(Value.kw "a", Value.kw "a")], Value.mapv [(Value.kw "a", Value.long 1), (Value.kw "b", Value.long 10), (Value.kw "c", Value.long 100)]])
+  ("set-slice/join-keymap-has", [Value.setv [Value.mapv [(Value.kw "a", Value.long 1), (Value.kw "b", Value.long 10)], Value.mapv [(Value.kw "a", Value.long 2), (Value.kw "b", Value.long 20)]], Value.setv [Value.mapv [(Value.kw "a", Value.long 1), (Value.kw "c", Value.long 100)], Value.mapv [(Value.kw "a", Value.long 2), (Value.kw "c", Value.long 200)]], Value.mapv [(Value.kw "a", Value.kw "a")], Value.mapv [(Value.kw "a", Value.long 1), (Value.kw "b", Value.long 10), (Value.kw "c", Value.long 100)]]),
+  ("set-slice/difference-three-count", [Value.setv [Value.long 1, Value.long 2, Value.long 3, Value.long 4], Value.setv [Value.long 1], Value.setv [Value.long 2, Value.long 9]])
 ]
 
 def main : IO Unit := do

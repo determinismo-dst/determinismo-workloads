@@ -21,7 +21,7 @@ tool/run.sh examples/set_slice.clj "$tmp/set_slice.json"
 python3 gen.py \
   --ir "$tmp/set.json" "$tmp/set_slice.json" \
   --out lean --cases tests/cases_set.edn --name Set \
-  --defs clojure.set/union,clojure.set/intersection,clojure.set/difference,clojure.set/select,clojure.set/rename-keys,clojure.set/index,clojure.set/map-invert,clojure.set/join,clojure.set/subset?,clojure.set/superset?,set-slice/union-count,set-slice/union-has,set-slice/union-empty-count,set-slice/union-one-count,set-slice/difference-count,set-slice/intersection-count,set-slice/index-count,set-slice/index-contains,set-slice/rename-get,set-slice/invert-get,set-slice/join-count,set-slice/join-has,set-slice/join-keymap-count,set-slice/join-keymap-has,set-slice/subset?,set-slice/superset?,set-slice/select-positive-count
+  --defs clojure.set/union,clojure.set/intersection,clojure.set/difference,clojure.set/select,clojure.set/rename-keys,clojure.set/index,clojure.set/map-invert,clojure.set/join,clojure.set/subset?,clojure.set/superset?,set-slice/union-count,set-slice/union-has,set-slice/union-empty-count,set-slice/union-one-count,set-slice/difference-count,set-slice/intersection-count,set-slice/index-count,set-slice/index-contains,set-slice/rename-get,set-slice/invert-get,set-slice/join-count,set-slice/join-has,set-slice/join-keymap-count,set-slice/join-keymap-has,set-slice/subset?,set-slice/superset?,set-slice/select-positive-count,set-slice/difference-three-count
 
 # Slice 3: threads, atoms, futures, promises, refs, channels, go blocks; every interleaving
 # (Clj/Sched.lean).

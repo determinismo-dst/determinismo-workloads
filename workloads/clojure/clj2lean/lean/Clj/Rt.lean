@@ -1193,6 +1193,19 @@ def reduce2V (call : Value → List Value → M Value) (f coll : Value) : M Valu
   | [] => .error (.arity "reduce" 2)
   | x :: rest => reduceV call f x (.lst rest)
 
+/-- `zero?`, `pos?`, `neg?` of longs (Numbers.isZero, isPos, isNeg). -/
+def isZeroV : Value → Run Value
+  | .long n => .ok (.bool (n == 0))
+  | _ => .error (.unsupported "zero? of a number other than a long")
+
+def isPosV : Value → Run Value
+  | .long n => .ok (.bool (n > 0))
+  | _ => .error (.unsupported "pos? of a number other than a long")
+
+def isNegV : Value → Run Value
+  | .long n => .ok (.bool (n < 0))
+  | _ => .error (.unsupported "neg? of a number other than a long")
+
 /-- A long wrapped to 64 bits, as Java's `long` arithmetic does. -/
 def wrap64 (n : Int) : Int :=
   let m := n % 18446744073709551616

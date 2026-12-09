@@ -25,4 +25,5 @@
  ["set-slice/rename-get" [{:a 1 :b 2} :a]]
  ["set-slice/invert-get" [{:a 1 :b 2} 1]]
  ["set-slice/join-keymap-count" [#{{:a 1 :b 10} {:a 2 :b 20}} #{{:a 1 :c 100} {:a 2 :c 200}} {:a :a}]]
- ["set-slice/join-keymap-has" [#{{:a 1 :b 10} {:a 2 :b 20}} #{{:a 1 :c 100} {:a 2 :c 200}} {:a :a} {:a 1 :b 10 :c 100}]]]
+ ["set-slice/join-keymap-has" [#{{:a 1 :b 10} {:a 2 :b 20}} #{{:a 1 :c 100} {:a 2 :c 200}} {:a :a} {:a 1 :b 10 :c 100}]]
+ ["set-slice/difference-three-count" [#{1 2 3 4} #{1} #{2 9}]]]

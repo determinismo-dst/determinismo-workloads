@@ -16,7 +16,7 @@ def fn_101_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_101 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_101_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$atomic_incs$fn {args.length}")
+  | _ => .error (.arity "conc$atomic_incs$fn" args.length)
 
 def fn_100_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -41,7 +41,7 @@ def fn_100_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_100 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_100_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc/atomic-incs {args.length}")
+  | _ => .error (.arity "conc/atomic-incs" args.length)
 
 def fn_103_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -57,7 +57,7 @@ def fn_103_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_103 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_103_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$racy_incs$fn {args.length}")
+  | _ => .error (.arity "conc$racy_incs$fn" args.length)
 
 def fn_102_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -86,7 +86,7 @@ def fn_102_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_102 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_102_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc/racy-incs {args.length}")
+  | _ => .error (.arity "conc/racy-incs" args.length)
 
 def fn_105_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -98,7 +98,7 @@ def fn_105_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_105 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_105_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$handoff$fn {args.length}")
+  | _ => .error (.arity "conc$handoff$fn" args.length)
 
 def fn_104_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -114,7 +114,7 @@ def fn_104_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_104 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_104_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc/handoff {args.length}")
+  | _ => .error (.arity "conc/handoff" args.length)
 
 def fn_108_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -134,7 +134,7 @@ def fn_108_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_108 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_108_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$transfer_total$fn$fn {args.length}")
+  | _ => .error (.arity "conc$transfer_total$fn$fn" args.length)
 
 def fn_107_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -146,7 +146,7 @@ def fn_107_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_107 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_107_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$transfer_total$fn {args.length}")
+  | _ => .error (.arity "conc$transfer_total$fn" args.length)
 
 def fn_109_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -163,7 +163,7 @@ def fn_109_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_109 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_109_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$transfer_total$fn {args.length}")
+  | _ => .error (.arity "conc$transfer_total$fn" args.length)
 
 def fn_106_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -188,7 +188,7 @@ def fn_106_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_106 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_106_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc/transfer-total {args.length}")
+  | _ => .error (.arity "conc/transfer-total" args.length)
 
 def fn_112_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -206,7 +206,7 @@ def fn_112_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_112 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_112_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$commute_view$fn$fn {args.length}")
+  | _ => .error (.arity "conc$commute_view$fn$fn" args.length)
 
 def fn_111_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -218,7 +218,7 @@ def fn_111_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_111 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_111_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$commute_view$fn {args.length}")
+  | _ => .error (.arity "conc$commute_view$fn" args.length)
 
 def fn_113_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -241,7 +241,7 @@ def fn_113_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_113 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_113_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$commute_view$fn {args.length}")
+  | _ => .error (.arity "conc$commute_view$fn" args.length)
 
 def fn_110_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -266,7 +266,7 @@ def fn_110_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_110 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_110_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc/commute-view {args.length}")
+  | _ => .error (.arity "conc/commute-view" args.length)
 
 def fn_115_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -283,7 +283,7 @@ def fn_115_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_115 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_115_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$pingpong$fn {args.length}")
+  | _ => .error (.arity "conc$pingpong$fn" args.length)
 
 def fn_114_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -306,7 +306,7 @@ def fn_114_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_114 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_114_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc/pingpong {args.length}")
+  | _ => .error (.arity "conc/pingpong" args.length)
 
 def fn_116_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -340,7 +340,7 @@ def fn_116_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_116 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_116_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc/closed-drain {args.length}")
+  | _ => .error (.arity "conc/closed-drain" args.length)
 
 def fn_118_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -352,7 +352,7 @@ def fn_118_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_118 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_118_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$alts_closed_put$fn {args.length}")
+  | _ => .error (.arity "conc$alts_closed_put$fn" args.length)
 
 def fn_117_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -408,7 +408,7 @@ def fn_117_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_117 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_117_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc/alts-closed-put {args.length}")
+  | _ => .error (.arity "conc/alts-closed-put" args.length)
 
 def fn_120_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -425,7 +425,7 @@ def fn_120_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_120 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_120_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$go_pingpong$fn {args.length}")
+  | _ => .error (.arity "conc$go_pingpong$fn" args.length)
 
 def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -448,7 +448,7 @@ def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_119 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_119_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc/go-pingpong {args.length}")
+  | _ => .error (.arity "conc/go-pingpong" args.length)
 
 def fn_122_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -460,7 +460,7 @@ def fn_122_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_122 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_122_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$go_value$fn {args.length}")
+  | _ => .error (.arity "conc$go_value$fn" args.length)
 
 def fn_123_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -474,7 +474,7 @@ def fn_123_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_123 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_123_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$go_value$fn {args.length}")
+  | _ => .error (.arity "conc$go_value$fn" args.length)
 
 def fn_121_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -495,7 +495,7 @@ def fn_121_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_121 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_121_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc/go-value {args.length}")
+  | _ => .error (.arity "conc/go-value" args.length)
 
 def fn_125_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -507,7 +507,7 @@ def fn_125_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_125 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_125_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$go_alts_twice$fn {args.length}")
+  | _ => .error (.arity "conc$go_alts_twice$fn" args.length)
 
 def fn_126_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let c0 := env.getD 0 Value.nil
@@ -544,7 +544,7 @@ def fn_126_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_126 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_126_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc$go_alts_twice$fn {args.length}")
+  | _ => .error (.arity "conc$go_alts_twice$fn" args.length)
 
 def fn_124_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   do
@@ -582,7 +582,7 @@ def fn_124_m0 (call : Value → List Value → M Value) (env : List Value) (args
 def fn_124 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 0 => fn_124_m0 call env args
-  | _ => .error (.external s!"unsupported arity: conc/go-alts-twice {args.length}")
+  | _ => .error (.arity "conc/go-alts-twice" args.length)
 
 def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : List Value) (args : List Value) : Option (M Value) :=
   match id with

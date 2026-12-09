@@ -74,6 +74,62 @@
    "fn": 109,
    "translated": true,
    "externals": []
+  },
+  {
+   "def": "ctl/fact",
+   "file": "examples/ctl.clj",
+   "line": 46,
+   "fn": 110,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/ev?",
+   "file": "examples/ctl.clj",
+   "line": 49,
+   "fn": 111,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/od?",
+   "file": "examples/ctl.clj",
+   "line": 50,
+   "fn": 112,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/sum",
+   "file": "examples/ctl.clj",
+   "line": 52,
+   "fn": 113,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/head-and-rest",
+   "file": "examples/ctl.clj",
+   "line": 54,
+   "fn": 114,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/recursion-and-rest",
+   "file": "examples/ctl.clj",
+   "line": 56,
+   "fn": 115,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "ctl/arity-error",
+   "file": "examples/ctl.clj",
+   "line": 60,
+   "fn": 116,
+   "translated": true,
+   "externals": []
   }
  ]
 }

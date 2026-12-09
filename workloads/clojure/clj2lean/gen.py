@@ -194,6 +194,9 @@ STATIC_CALLS = {
     ("clojure.lang.Numbers", "multiply"): ("Clj.multiply", 2),
     ("clojure.lang.Numbers", "inc"): ("Clj.inc", 1),
     ("clojure.lang.Numbers", "quotient"): ("Clj.quotV", 2),
+    ("clojure.lang.Numbers", "isZero"): ("Clj.isZeroV", 1),
+    ("clojure.lang.Numbers", "isPos"): ("Clj.isPosV", 1),
+    ("clojure.lang.Numbers", "isNeg"): ("Clj.isNegV", 1),
     ("clojure.lang.Numbers", "remainder"): ("Clj.remV", 2),
     ("clojure.lang.Numbers", "dec"): ("Clj.dec", 1),
     ("clojure.lang.Numbers", "lt"): ("Clj.lt", 2),
@@ -398,6 +401,8 @@ class Gen:
                 if self.only is not None and name not in self.only:
                     return
                 init = unwrap_meta(e.get("init"))
+                if init is None:
+                    return  # (declare f): the def that follows gives it its fn
                 if not is_dict(init) or init.get("op") != "fn":
                     raise Unsupported(f"def {name} is not a fn")
                 if name in self.def_names:
@@ -443,8 +448,6 @@ class Gen:
         self.externals[fid] = []
         self.captures[fid] = self.free_vars(fn)
         for m in self.methods(fn):
-            if m.get("rest") is not None:
-                continue
             for nested in all_fns(m["body"]):
                 self.collect_fn(nested, None)
         return fid
@@ -465,9 +468,8 @@ class Gen:
         are not bound by the fn itself or by a nested binder. Sorted for deterministic envs."""
         out = set()
         for m in self.methods(fn):
-            if m.get("rest") is not None:
-                continue
-            out |= self.free(m["body"], set(m["req"]))
+            bound = set(m["req"]) | ({m["rest"]} if m.get("rest") is not None else set())
+            out |= self.free(m["body"], bound)
         return sorted(out)
 
     def free(self, e, bound):
@@ -547,8 +549,6 @@ class Gen:
                 go(v)
 
         for m in self.methods(fn):
-            if m.get("rest") is not None:
-                continue
             go(m["body"])
         out.discard(fid)
         return out
@@ -560,7 +560,7 @@ class Gen:
         def visit(fid):
             s = state.get(fid, 0)
             if s == 1:
-                raise Unsupported(f"recursive/cyclic direct call through fn {fid} is not translated yet")
+                return  # a cycle: the call that closes it goes through `call` (emit_def_call)
             if s == 2:
                 return
             state[fid] = 1
@@ -726,6 +726,14 @@ class Gen:
             lines.append("  ))")
         return "\n".join(lines)
 
+    def emit_def_call(self, target, names, fid):
+        """A call to a generated fn: direct if it is defined before the caller, else (itself, or
+        a fn later in a cycle) through `call`, which carries the fuel."""
+        pos = getattr(self, "emit_pos", {})
+        if target in pos and fid in pos and pos[target] < pos[fid]:
+            return f"fn_{target} call [] [{', '.join(names)}]"
+        return f"call (Value.closure {target} []) [{', '.join(names)}]"
+
     def emit_var(self, e, fid):
         name = e["name"]
         if name in self.dispatch:
@@ -791,6 +799,9 @@ class Gen:
         if key == ("clojure.lang.RT", "get") and len(args) == 3:
             binds, names = self.bind_args(args, env, fid)
             return do_block(binds + [f"liftRun (Clj.getOrV {names[0]} {names[1]} {names[2]})"])
+        if key == ("clojure.lang.Numbers", "minus") and len(args) == 1:
+            binds, names = self.bind_args(args, env, fid)
+            return do_block(binds + [f"liftRun (Clj.minus (Value.long 0) {names[0]})"])
         if key == ("clojure.lang.RT", "nth") and len(args) == 3:
             binds, names = self.bind_args(args, env, fid)
             return do_block(binds + [f"liftRun (Clj.nthOrV {names[0]} {names[1]} {names[2]})"])
@@ -823,6 +834,14 @@ class Gen:
             if name in self.dispatch:
                 binds, names = self.bind_args(args, env, fid)
                 return do_block(binds + [f"call (Value.closure {self.dispatch[name]} []) [{', '.join(names)}]"])
+            if name == "clojure.core/conj" and len(args) != 2:
+                # (conj) is [], (conj c) is c, (conj c x & xs) adds each in turn (core.clj 75-88)
+                binds, names = self.bind_args(args, env, fid)
+                if not names:
+                    return "pure (Value.vec [])"
+                if len(names) == 1:
+                    return do_block(binds + [f"pure {names[0]}"])
+                return do_block(binds + [f"liftRun ([{', '.join(names[1:])}].foldlM Clj.conjV {names[0]})"])
             if name == "clojure.core/get" and len(args) == 3:
                 binds, names = self.bind_args(args, env, fid)
                 return do_block(binds + [f"liftRun (Clj.getOrV {names[0]} {names[1]} {names[2]})"])
@@ -897,7 +916,7 @@ class Gen:
                 return do_block(binds + [f"{fn} {' '.join(names)}".rstrip()])
             if name in self.def_names:
                 binds, names = self.bind_args(args, env, fid)
-                return do_block(binds + [f"fn_{self.def_names[name]} call [] [{', '.join(names)}]"])
+                return do_block(binds + [self.emit_def_call(self.def_names[name], names, fid)])
             self.external(fid, f"call {name}", line)
             return f'liftRun (Clj.externalV "unmodeled call: {name}")'
         if is_dict(f) and f.get("op") == "fn":
@@ -1029,6 +1048,25 @@ class Gen:
         return any(self.has_direct_recur(v, in_loop) for k, v in e.items()
                    if k not in ("line", "column", "sym", "name", "tag", "file", "op"))
 
+    def emit_method_body(self, fid, k, m, params, env):
+        if self.has_direct_recur(m["body"]):
+            loop_name = f"fn_{fid}_m{k}_loop"
+            self.recur_stack.append({"name": loop_name, "fuel": "nfuel", "params": params})
+            try:
+                body = self.emit_expr(m["body"], env, fid)
+            finally:
+                self.recur_stack.pop()
+            pdecl = " ".join(f"(x{p} : Value)" for p in params)
+            pnames = " ".join(f"x{p}" for p in params)
+            rec = [f"let rec {loop_name} (fuel : Nat) {pdecl} : M Value :=",
+                   "  match fuel with",
+                   "  | 0 => .error .fuel",
+                   "  | nfuel + 1 =>"]
+            rec.extend(indent_block(body, 6))
+            rec.append(f"{loop_name} 1000000 {pnames}".rstrip())
+            return "\n".join(rec)
+        return self.emit_expr(m["body"], env, fid)
+
     def emit_dispatch(self, item):
         name = item["dispatch"]
         info = self.protocol_vars[name]
@@ -1044,43 +1082,45 @@ class Gen:
         fid, fn, def_name = item["id"], item["fn"], item["def"]
         label = def_name or self.fn_label(fn, fid)
         cap = self.captures.get(fid, [])
-        fixed = [(i, m) for i, m in enumerate(self.methods(fn)) if m.get("rest") is None]
+        fixed = list(enumerate(self.methods(fn)))
         lines = []
         for k, m in fixed:
-            params = m["req"]
+            rest = m.get("rest")
+            params = m["req"] + ([rest] if rest is not None else [])
             env = {p: f"x{p}" for p in params}
             for j, c in enumerate(cap):
                 env[c] = f"c{c}"
-            if self.has_direct_recur(m["body"]):
-                loop_name = f"fn_{fid}_m{k}_loop"
-                self.recur_stack.append({"name": loop_name, "fuel": "nfuel", "params": params})
-                try:
-                    body = self.emit_expr(m["body"], env, fid)
-                finally:
-                    self.recur_stack.pop()
-                pdecl = " ".join(f"(x{p} : Value)" for p in params)
-                pnames = " ".join(f"x{p}" for p in params)
-                rec = [f"let rec {loop_name} (fuel : Nat) {pdecl} : M Value :=",
-                       "  match fuel with",
-                       "  | 0 => .error .fuel",
-                       "  | nfuel + 1 =>"]
-                rec.extend(indent_block(body, 6))
-                rec.append(f"{loop_name} 1000000 {pnames}".rstrip())
-                body = "\n".join(rec)
-            else:
-                body = self.emit_expr(m["body"], env, fid)
+            try:
+                body = self.emit_method_body(fid, k, m, params, env)
+            except Unsupported as err:
+                # one method that cannot be translated fails when called, not the namespace
+                self.external(fid, f"unsupported: {err}", None)
+                body = f'liftRun (Clj.externalV {lq("unsupported: " + str(err))})'
             lines.append(f"def fn_{fid}_m{k} (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do")
-            for i, p in enumerate(params):
+            for i, p in enumerate(m["req"]):
                 lines.append(f"  let x{p} := args.getD {i} Value.nil")
+            if rest is not None:
+                # the rest args as a seq, nil when there are none
+                n = len(m["req"])
+                lines.append(f"  let x{rest} := if args.length > {n} then Value.lst (args.drop {n}) else Value.nil")
             for j, c in enumerate(cap):
                 lines.append(f"  let c{c} := env.getD {j} Value.nil")
             lines.extend(indent_block(body, 2))
             lines.append("")
         lines.append(f"def fn_{fid} (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=")
         lines.append("  match args.length with")
+        variadic = None
         for k, m in fixed:
-            lines.append(f"  | {len(m['req'])} => fn_{fid}_m{k} call env args")
-        lines.append(f'  | _ => .error (.external s!"unsupported arity: {label} {{args.length}}")')
+            if m.get("rest") is None:
+                lines.append(f"  | {len(m['req'])} => fn_{fid}_m{k} call env args")
+            else:
+                variadic = (k, len(m["req"]))
+        if variadic is not None:
+            k, n = variadic
+            lines.append(f"  | _ => if args.length ≥ {n} then fn_{fid}_m{k} call env args")
+            lines.append(f'    else .error (.arity {lq(label)} args.length)')
+        else:
+            lines.append(f'  | _ => .error (.arity {lq(label)} args.length)')
         return "\n".join(lines)
 
     def emit_apply_generated(self, ids):
@@ -1111,6 +1151,7 @@ class Gen:
 
     def emit_leigen(self, order):
         lines = ["import Clj", "", "set_option linter.unusedVariables false", "", f"namespace {self.ns}", "", "open Clj", ""]
+        self.emit_pos = {fid: i for i, fid in enumerate(order)}
         for fid in order:
             item = next(f for f in self.fns if f["id"] == fid)
             lines.append(self.emit_fn(item))

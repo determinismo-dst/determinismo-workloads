@@ -139,6 +139,23 @@ inductive Eff where
   | parkPut (c : Value) (v : Value)
   /-- `alts!` in a go block (`ioc-alts!`) -/
   | parkAlts (ports : Value) (opts : List Value)
+  /-- a new heap object of class `cls`: its fields, and its elements for an array; the answer
+  is its reference -/
+  | heapNew (cls : String) (fields : List (String × Value)) (elems : List Value)
+  /-- a field of a heap object -/
+  | heapGet (r : Value) (f : String)
+  /-- a field written; the answer is `nil` -/
+  | heapSet (r : Value) (f : String) (v : Value)
+  /-- compare-and-set of a field (`==`: a reference by identity); the answer whether it was set -/
+  | heapCas (r : Value) (f : String) (expected new : Value)
+  /-- an array's element, an element written, an array's length -/
+  | arrGet (r : Value) (i : Int)
+  | arrSet (r : Value) (i : Int) (v : Value)
+  | arrLen (r : Value)
+  /-- a heap object's monitor taken (waits while another thread holds it; re-entrant), and
+  released -/
+  | monitorEnter (r : Value)
+  | monitorExit (r : Value)
 
 inductive Prog (α : Type) where
   | ok (a : α)
@@ -1504,6 +1521,9 @@ def isAtom : Value → Bool
 /-- `deref`: an atom's value (Atom.deref); a future's or promise's, once done or delivered. -/
 def derefV (x : Value) : M Value :=
   if (match x with | .jobj "clojure.lang.Ref" _ => true | _ => false) then perform (.refDeref x)
+  -- a volatile (Volatile.deref): its field
+  else if (match x with | .jobj "clojure.lang.Volatile" [("@", _)] => true | _ => false) then
+    perform (.heapGet x "val")
   else if isAtom x then do
     let r ← perform (.atomRead x)
     match r with
@@ -1928,6 +1948,32 @@ def threadCallV (args : List Value) : M Value :=
   | [f] | [f, _] => perform (.threadCall f)
   | _ => liftRun (.error (.arity "clojure.core.async/thread-call" args.length))
 
+/-! ## The heap
+
+A heap object is referred to by `.jobj cls [("@", .long addr)]`: two references are equal
+exactly when they are the same object (`identical?`). Its fields, elements and monitor live in
+the world (`Clj/Sched.lean`); every access is one step. Persistent Clojure values stay values. -/
+
+def heapRef (cls : String) (addr : Nat) : Value := .jobj cls [("@", .long addr)]
+
+def heapAddr : Value → Option Nat
+  | .jobj _ [("@", .long n)] => if n ≥ 0 then some n.toNat else none
+  | _ => none
+
+def newObj (cls : String) (fields : List (String × Value)) : M Value := perform (.heapNew cls fields [])
+def getF (r : Value) (f : String) : M Value := perform (.heapGet r f)
+def setF (r : Value) (f : String) (v : Value) : M Value := perform (.heapSet r f v)
+
+/-- `r`'s monitor held around `p`, released whether `p` finishes or throws. -/
+def locked (r : Value) (p : M Value) : M Value := do
+  let _ ← perform (.monitorEnter r)
+  Prog.andThen p (perform (.monitorExit r))
+
+/-- `Volatile.reset` (Volatile.java): the new value written and returned. -/
+def volatileReset (r v : Value) : M Value := do
+  let _ ← setF r "val" v
+  pure v
+
 /-- `<!`, `>!`, `alts!` in a go block: the block parks; the op's callback resumes it. -/
 def parkTakeV (c : Value) : M Value := perform (.parkTake c)
 
@@ -2039,27 +2085,80 @@ def coreRefSet : Nat := 52
 
 /-! ## Lazy seqs (LazySeq.java, Cons.java, RT.seq/first/next/more/cons)
 
-A `LazySeq` is `.jobj "clojure.lang.LazySeq" [("fn", f)]`: `f` is called when the seq is asked
-for and its result seq'd (`sval`, `seq`, LazySeq.java 37-66). A value has no identity, so the
-result is not cached: a lazy seq realized twice calls `f` twice (the same value for a pure `f`).
-A `Cons` is `.jobj "clojure.lang.Cons" [("first", x), ("more", s)]`, `s` possibly lazy. Seqs of
-other collections are realized lists (`.lst`), never chunked: `chunked-seq?` is false. -/
+A `LazySeq` is a heap object (LazySeq.java at the pinned commit): its `fn`, `sv`, `s`, and
+`lock` while unrealized. It is realized once, under its lock (its private `ReentrantLock` is the
+object's own monitor here, which nothing else can take): `fn` called, its value unwrapped and
+seq'd into `s`, the lock dropped. A `Cons` is a value, `.jobj "clojure.lang.Cons" [("first", x),
+("more", s)]`, `s` possibly lazy. Seqs of other collections are realized lists (`.lst`), never
+chunked: `chunked-seq?` is false. -/
 
 def isLazy : Value → Bool
   | .jobj "clojure.lang.LazySeq" _ => true
   | .jobj "clojure.lang.Cons" _ => true
   | _ => false
 
-def lazySeq (f : Value) : Value := .jobj "clojure.lang.LazySeq" [("fn", f)]
+/-- `new LazySeq(f)` (30-33). -/
+def lazySeq (f : Value) : M Value :=
+  newObj "clojure.lang.LazySeq" [("fn", f), ("sv", .nil), ("s", .nil), ("lock", .bool true)]
+
 def consCell (x s : Value) : Value := .jobj "clojure.lang.Cons" [("first", x), ("more", s)]
 
-/-- `RT.seq`: `nil`, a non-empty realized list, or a `Cons`; a lazy seq's fn called until it
-gives one of those. -/
+def isLazySeqRef : Value → Bool
+  | .jobj "clojure.lang.LazySeq" _ => true
+  | _ => false
+
+/-- `force` (48-53), the lock held: `fn` called, its value kept in `sv`, `fn` dropped. If `fn`
+throws, the lock is released by the caller's `finally` and `fn` stays. -/
+def lazyForce (call : Value → List Value → M Value) (r : Value) : M Value := do
+  let f ← getF r "fn"
+  match f with
+  | .nil => pure .nil
+  | _ => do
+    let v ← call f []
+    let _ ← setF r "sv" v
+    setF r "fn" .nil
+
+/-- `sval` (55-71): unrealized, `force` under the lock and `sv`; realized, `s`. -/
+def lazySval (call : Value → List Value → M Value) (r : Value) : M Value := do
+  if truthy (← getF r "lock") then
+    locked r (do
+      if truthy (← getF r "lock") then do
+        let _ ← lazyForce call r
+        getF r "sv"
+      else getF r "s")
+  else getF r "s"
+
+/-- `unwrap` (73-78). -/
+def lazyUnwrap (call : Value → List Value → M Value) : Nat → Value → M Value
+  | 0, _ => .error .fuel
+  | n + 1, ls => if isLazySeqRef ls then do lazyUnwrap call n (← lazySval call ls) else pure ls
+
+/-- `RT.seq` of what is not a lazy seq: a `Cons` itself, else the collection's seq. -/
+def rtSeqNonLazy : Value → M Value
+  | v@(.jobj "clojure.lang.Cons" _) => pure v
+  | v => liftRun (seqV v)
+
+/-- `realize` (80-100) and `seq` (102-106): under the lock, re-examined, `force`, `sv` unwrapped
+and seq'd into `s`, `sv` and the lock dropped; then `s`. -/
+def lazyRealizeSeq (call : Value → List Value → M Value) (r : Value) : M Value := do
+  if truthy (← getF r "lock") then
+    let _ ← locked r (do
+      if truthy (← getF r "lock") then do
+        let _ ← lazyForce call r
+        let ls ← getF r "sv"
+        let _ ← setF r "sv" .nil
+        let ls ← lazyUnwrap call 100000 ls
+        let s ← rtSeqNonLazy ls
+        let _ ← setF r "s" s
+        setF r "lock" .nil
+      else pure .nil)
+    getF r "s"
+  else getF r "s"
+
+/-- `RT.seq`: `nil`, a non-empty realized list, or a `Cons`; a lazy seq realized. -/
 def seqStep (call : Value → List Value → M Value) : Nat → Value → M Value
   | 0, _ => .error .fuel
-  | n + 1, .jobj "clojure.lang.LazySeq" fs => do
-    let r ← call ((fs.lookup "fn").getD .nil) []
-    seqStep call n r
+  | _ + 1, r@(.jobj "clojure.lang.LazySeq" _) => lazyRealizeSeq call r
   | _, v@(.jobj "clojure.lang.Cons" _) => pure v
   | _, v => liftRun (seqV v)
 
@@ -2137,6 +2236,10 @@ def nthM (call : Value → List Value → M Value) (coll i : Value) : M Value :=
 booleans, keywords (interned), and the same small long (the JVM's `Long` cache, -128..127).
 Anything else needs identity, which values do not have. -/
 def identicalRun (a b : Value) : Run Value :=
+  match heapAddr a, heapAddr b with
+  | some x, some y => .ok (.bool (x == y))
+  | some _, none | none, some _ => .ok (.bool false)
+  | none, none =>
   match a, b with
   | .nil, x | x, .nil => .ok (.bool (x matches .nil))
   | .bool x, .bool y => .ok (.bool (x == y))
@@ -2167,13 +2270,16 @@ def equivM (call : Value → List Value → M Value) (a b : Value) : M Value := 
   pure (.bool (equiv a b))
 
 /-- `Iterate` (Iterate.java): `x`, then `(f x)` when asked, and so on. -/
-def iterateSeq (f x : Value) : Value := consCell x (lazySeq (.closure 53 [f, x]))
+def iterateSeq (f x : Value) : M Value := do
+  pure (consCell x (← lazySeq (.closure 53 [f, x])))
 
 /-- `Repeat` (Repeat.java) without a count: `x` forever. -/
-def repeatSeq (x : Value) : Value := consCell x (lazySeq (.closure 54 [x]))
+def repeatSeq (x : Value) : M Value := do
+  pure (consCell x (← lazySeq (.closure 54 [x])))
 
 /-- `(range)`: `iterate inc' 0` (core.clj `range`). -/
-def rangeFrom (n : Int) : Value := consCell (.long n) (lazySeq (.closure 55 [.long n]))
+def rangeFrom (n : Int) : M Value := do
+  pure (consCell (.long n) (← lazySeq (.closure 55 [.long n])))
 
 /-- `LongRange/create` and `Range/create` with an end (finite): the longs, realized. -/
 def rangeV (args : List Value) : Run Value :=
@@ -2257,9 +2363,9 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   -- the lazy seqs' own steps, their state in the closure's env (passed first)
   | 53, [f, x] => some (do
       let y ← call f [x]
-      pure (iterateSeq f y))
-  | 54, [x] => some (pure (repeatSeq x))
-  | 55, [.long n] => some (pure (rangeFrom (n + 1)))
+      iterateSeq f y)
+  | 54, [x] => some (repeatSeq x)
+  | 55, [.long n] => some (rangeFrom (n + 1))
   | 56, [a] => some (seqM call a)
   | 57, [a] => some (firstM call a)
   | 58, [a] => some (moreM call a)

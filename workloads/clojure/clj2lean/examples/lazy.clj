@@ -32,3 +32,23 @@
   [(= (map inc [1 2]) [2 3])
    (= [(map inc [1])] [[2]])
    (= (take 2 (range)) '(0 1))])
+;; A lazy seq is realized once: its value is kept (LazySeq.java), so walking it twice runs the
+;; mapped fn once per element.
+(defn realized-once []
+  (let [n (atom 0)
+        s (map (fn [x] (swap! n inc) x) '(1 2 3))]
+    (dorun s)
+    (dorun s)
+    @n))
+
+;; Identity: an object is identical to itself only; a lazy seq too.
+(defn identity-of-objects []
+  (let [o (Object.)
+        s (map inc '(1 2))]
+    [(identical? o o) (identical? o (Object.)) (identical? s s) (identical? nil nil)]))
+
+(defn volatiles []
+  (let [v (volatile! 1)]
+    (vswap! v inc)
+    (vreset! v (* 10 @v))
+    @v))

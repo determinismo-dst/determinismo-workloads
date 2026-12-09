@@ -377,10 +377,15 @@ def threadBody (call : Value → List Value → M Value) (f c : Value) : Prog Va
 def threadFrame (f c : Value) : Frame :=
   { fn := .jobj "clojure.core.async$thread_call" [("f", f), ("chan", c)], args := [] }
 
+/-- A call whose value is realized all the way down before it returns, in the world (its lazy
+seqs are on the heap): how a case's result is read. -/
+def realizedFn (f : Value) : Value := .jobj "clj2lean.Realized" [("f", f)]
+
 /-- What is left of a call's program. -/
 def Frame.prog (call : Value → List Value → M Value) (f : Frame) : Prog Value :=
   let p := match f.fn with
     | .jobj "clojure.core.async$thread_call" [("f", g), ("chan", c)] => threadBody call g c
+    | .jobj "clj2lean.Realized" [("f", g)] => Prog.bind (call g f.args) (realizeDeep call 100000)
     | _ => call f.fn f.args
   feed p f.answers.reverse
 
@@ -397,6 +402,23 @@ structure Th where
 
 instance : SEq Th :=
   SEq.ofInj (fun t : Th => (t.frames, t.result, t.tx, t.wait, t.alts))
+    (by
+      intro a b h; cases a; cases b
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨h1, h2, h3, h4, h5⟩ := h
+      subst h1 h2 h3 h4 h5; rfl)
+
+/-- A heap object: its class, fields, elements (an array's), and its monitor: the thread
+holding it and how many times (re-entrant). -/
+structure HObj where
+  cls : String
+  fields : List (String × Value) := []
+  elems : List Value := []
+  owner : Option Nat := none
+  holds : Nat := 0
+
+instance : SEq HObj :=
+  SEq.ofInj (fun o : HObj => (o.cls, o.fields, o.elems, o.owner, o.holds))
     (by
       intro a b h; cases a; cases b
       simp only [Prod.mk.injEq] at h
@@ -421,15 +443,17 @@ structure W where
   /-- `put!` on a closed channel with A1's fix (core.async/tests/fix.patch): `false` only if this
   put committed its handler -/
   fixAlts : Bool := false
+  /-- the heap: objects with identity and mutable fields (`Clj.heapRef`) -/
+  heap : List HObj := []
 
 instance : SEq W :=
   SEq.ofInj (fun w : W => (w.atoms, w.promises, w.threads, w.lastPoint, w.refs, w.infos,
-      w.maxAttempts, w.fixCommute, w.chans, w.hds, w.fixAlts))
+      w.maxAttempts, w.fixCommute, w.chans, w.hds, w.fixAlts, w.heap))
     (by
       intro a b h; cases a; cases b
       simp only [Prod.mk.injEq] at h
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := h
-      subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11; rfl)
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
+      subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12; rfl)
 
 def W.atomRef (n : Nat) : Value := .jobj "clojure.lang.Atom" [("id", .long n)]
 def W.futureRef (t : Nat) : Value := .jobj "clojure.core$future_call" [("thread", .long t)]
@@ -927,6 +951,21 @@ def optLookup (k : String) : List Value → Option Value
   | .kw k' :: v :: rest => if k == k' then some v else optLookup k rest
   | _ => none
 
+/-! ## The heap's steps -/
+
+def W.obj (w : W) (a : Nat) : Option HObj := w.heap[a]?
+def W.setObj (w : W) (a : Nat) (o : HObj) : W := { w with heap := w.heap.set a o }
+
+def npe : Err := .thrown (exceptionV "java.lang.NullPointerException" .nil)
+
+/-- Java's `==` on what a field holds: references by identity; other values by equality (a
+boxed number's identity is not modeled). -/
+def sameRef (a b : Value) : Bool :=
+  match heapAddr a, heapAddr b with
+  | some x, some y => x == y
+  | none, none => SEq.beq a b
+  | _, _ => false
+
 /-- Effects other than the STM's: atoms, futures, promises, a new ref. -/
 def isPlain : Eff → Bool
   | .refDeref _ | .txRun _ | .txSet _ _ | .txEnsure _ | .txCommuteInit _ | .txCommuteRecord _ _ _ _ => false
@@ -1098,6 +1137,79 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
         | none => (false, .nil)
       let orders := if priority then [ops] else perms ops
       orders.map fun o => w1.setAlts t (some { flag := h, ops := o, hasDefault, dflt, park := true })
+  | .heapNew cls fs es =>
+    let a := w.heap.length
+    let o : HObj := { cls, fields := fs, elems := es }
+    [({ w with heap := w.heap ++ [o] } : W).reply call t (heapRef cls a)]
+  | .heapGet r f =>
+    match heapAddr r >>= w.obj with
+    | some o => [w.reply call t ((o.fields.lookup f).getD .nil)]
+    | none => [w.fail t npe]
+  | .heapSet r f v =>
+    match heapAddr r with
+    | some a =>
+      match w.obj a with
+      | some o =>
+        let fs := if o.fields.any (·.1 == f) then o.fields.map (fun (n, x) => if n == f then (n, v) else (n, x))
+                  else o.fields ++ [(f, v)]
+        [(w.setObj a { o with fields := fs }).reply call t .nil]
+      | none => [w.fail t npe]
+    | none => [w.fail t npe]
+  | .heapCas r f exp new =>
+    match heapAddr r with
+    | some a =>
+      match w.obj a with
+      | some o =>
+        if sameRef ((o.fields.lookup f).getD .nil) exp then
+          let fs := o.fields.map (fun (n, x) => if n == f then (n, new) else (n, x))
+          [(w.setObj a { o with fields := fs }).reply call t (.bool true)]
+        else [w.reply call t (.bool false)]
+      | none => [w.fail t npe]
+    | none => [w.fail t npe]
+  | .arrGet r i =>
+    match heapAddr r >>= w.obj with
+    | some o =>
+      if i < 0 || i ≥ o.elems.length then
+        [w.fail t (.thrown (exceptionV "java.lang.ArrayIndexOutOfBoundsException" (.str s!"Index {i} out of bounds for length {o.elems.length}")))]
+      else [w.reply call t (o.elems.getD i.toNat .nil)]
+    | none => [w.fail t npe]
+  | .arrSet r i v =>
+    match heapAddr r with
+    | some a =>
+      match w.obj a with
+      | some o =>
+        if i < 0 || i ≥ o.elems.length then
+          [w.fail t (.thrown (exceptionV "java.lang.ArrayIndexOutOfBoundsException" (.str s!"Index {i} out of bounds for length {o.elems.length}")))]
+        else [(w.setObj a { o with elems := o.elems.set i.toNat v }).reply call t .nil]
+      | none => [w.fail t npe]
+    | none => [w.fail t npe]
+  | .arrLen r =>
+    match heapAddr r >>= w.obj with
+    | some o => [w.reply call t (.long o.elems.length)]
+    | none => [w.fail t npe]
+  | .monitorEnter r =>
+    match heapAddr r with
+    | some a =>
+      match w.obj a with
+      | some o =>
+        match o.owner with
+        | none => [(w.setObj a { o with owner := some t, holds := 1 }).reply call t .nil]
+        | some u =>
+          if u == t then [(w.setObj a { o with holds := o.holds + 1 }).reply call t .nil]
+          else []  -- another thread holds it: wait
+      | none => [w.fail t npe]
+    | none => [w.fail t npe]
+  | .monitorExit r =>
+    match heapAddr r with
+    | some a =>
+      match w.obj a with
+      | some o =>
+        if o.owner == some t then
+          let o' := if o.holds ≤ 1 then { o with owner := none, holds := 0 } else { o with holds := o.holds - 1 }
+          [(w.setObj a o').reply call t .nil]
+        else [w.fail t (.thrown (exceptionV "java.lang.IllegalMonitorStateException" .nil))]
+      | none => [w.fail t npe]
+    | none => [w.fail t npe]
   | .threadCall f =>
     -- a channel of one, and a new thread running `thread-call`'s body
     let n := w.chans.length
@@ -1259,8 +1371,9 @@ def W.key (w : W) : Nat :=
     | .running => 1 | .committing => 2 | .retry => 3 | .killed => 4 | .committed => 5)) h
   let h := w.chans.foldl (fun h c => mixKey h (c.items.length + 7 * c.puts.length +
     49 * c.takes.length + (if c.closed then 343 else 0))) h
-  w.hds.foldl (fun h x => mixKey h ((if x.active then 1 else 2) + (if x.result.isSome then 4 else 0) +
+  let h := w.hds.foldl (fun h x => mixKey h ((if x.active then 1 else 2) + (if x.result.isSome then 4 else 0) +
     (if x.cont.isSome then 8 else 0))) h
+  w.heap.foldl (fun h o => mixKey h (o.fields.length + 3 * o.elems.length + (o.owner.getD 5) + 7 * o.holds)) h
 
 inductive WSet where
   | leaf

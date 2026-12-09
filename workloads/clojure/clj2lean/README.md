@@ -62,8 +62,11 @@ retries, as `workloads/clojure/stm` models them; and core.async 1.9.865's `ManyT
 its buffer, pending puts and takes, each `put!`, `take!` and `close!` one step under the
 channel's mutex as `impl/channels.clj` does them, handlers (`fn-handler`, the alts flag) whose
 callbacks deliver the promise the blocked thread waits on, and `alts!!` one port a step in each
-order `random-array` can pick. Threads take turns at effects in any order; a thread waiting on an
-unfinished future, an undelivered promise, a ref's lock or a channel cannot step.
+order `random-array` can pick; and a heap: objects with identity, mutable fields, array elements
+and a re-entrant monitor, each access one step (a reference is `.jobj cls [("@", addr)]`, equal
+to another exactly when it is the same object). Threads take turns at effects in any order; a
+thread waiting on an unfinished future, an undelivered promise, a ref's lock, a channel or a
+monitor cannot step.
 
 The world is data: a thread is a stack of calls, each a function, its arguments and the answers
 its effects got so far, its program the call replayed with them. So `W.space` lists every world
@@ -97,7 +100,10 @@ found by `W.findEnd` into a theorem that some schedule ends that way.
 - `go_pingpong_one_two`, `go_value_21`: a go block's puts and takes park and resume;
 - `go_alts_runs_twice`: the same race with `alts!` in a go block runs the code after it twice,
   once with 42 and once with `false` (A1's third consequence); `go_alts_once_fixed`: once with
-  the fix.
+  the fix;
+- `shared_lazy_runs_once`: the caller and a future take the first of one lazy seq whose body
+  counts its runs: in every schedule it runs once (LazySeq realizes under its lock and keeps its
+  value, on the heap; 89 worlds).
 
 Schedules are untimed, so one can starve a transaction that Java's `blockAndBail` would wait
 100 ms for, time after time, until it reaches the retry limit (3 attempts here, 10,000 in Java;
@@ -214,11 +220,13 @@ lazy-aware (`RT.seq`, `RT.more`, ...). Kernels that take a whole collection see 
 spine realized; `=` and printing realize all the way down. `Iterate`, `Repeat` and an endless
 `range` are lazy seqs built from the runtime's own steps. `(first (map inc (range)))`,
 `(take 4 (filter even? (range)))`, `(nth (iterate #(* 2 %) 1) 10)` and `(take 3 (drop 5
-(range)))` agree with real Clojure. Differences, by design for now: a value has no identity, so a
-lazy seq realized twice calls its fn twice (the same value for a pure fn), and `identical?` is
-modeled only where identity is decidable without it (`nil`, booleans, keywords, cached longs);
-seqs are never chunked, so `(map f v)` over a vector realizes one element at a time where the
-JVM realizes up to 32 (`laziness` uses a list).
+(range)))` agree with real Clojure. A `LazySeq` is a heap object realized as `LazySeq.java`
+does it (`force`, `sval`, `unwrap`, `realize` under its lock, the value kept): walking a lazy seq
+twice runs its fn once per element (`realized-once`). `identical?` compares heap references by
+address, and is decidable without the heap for `nil`, booleans, keywords and cached longs;
+`(Object.)` and `volatile!` are heap objects. A difference, by design for now: seqs are never
+chunked, so `(map f v)` over a vector realizes one element at a time where the JVM realizes up to
+32 (`laziness` uses a list).
 
 `TypesTheorems.lean` holds for every input, not on cases: `(area n)` is `n` for every long,
 `(area nil)` is 0, `(scale nil k)` is nil for every `k`, `(area s)` throws

@@ -1,4 +1,7 @@
 [["lazy/infinite" []]
  ["lazy/finite" []]
  ["lazy/laziness" []]
- ["lazy/equality" []]]
+ ["lazy/equality" []]
+ ["lazy/realized-once" []]
+ ["lazy/identity-of-objects" []]
+ ["lazy/volatiles" []]]

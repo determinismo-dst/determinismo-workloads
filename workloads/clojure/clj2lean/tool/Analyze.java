@@ -219,7 +219,9 @@ public final class Analyze {
             Compiler.InstanceMethodExpr m = (Compiler.InstanceMethodExpr) o;
             List<String> xs = new ArrayList<>();
             for (Object a : items(m.args)) xs.add(expr(a));
+            String owner = m.method != null ? className(m.method.getDeclaringClass()) : null;
             return "{\"op\":\"method\",\"line\":" + m.line + ",\"method\":" + q(m.methodName)
+                    + ",\"class\":" + (owner == null ? "null" : q(owner))
                     + ",\"target\":" + expr(m.target) + ",\"args\":" + arr(xs) + "}";
         }
         if (o instanceof Compiler.StaticFieldExpr) {

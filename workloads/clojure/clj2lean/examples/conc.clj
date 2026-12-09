@@ -105,3 +105,13 @@
       @f
       (a/<!! g)
       @runs)))
+
+;; The heap: a lazy seq realized from two threads at once runs its fn once (LazySeq's lock):
+;; always 1.
+(defn shared-lazy []
+  (let [n (atom 0)
+        s (lazy-seq (swap! n inc) [1 2])
+        f (future (first s))]
+    (first s)
+    @f
+    @n))

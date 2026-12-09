@@ -42,7 +42,7 @@ tool/run.sh examples/clojure_core.clj "$tmp/core.json"
 tool/run.sh examples/lazy.clj "$tmp/lazy.json"
 python3 gen.py --ir "$tmp/core.json" "$tmp/lazy.json" --out lean --cases tests/cases_lazy.edn \
   --name Lazy --conc --closure \
-  --defs lazy/infinite,lazy/finite,lazy/laziness,lazy/equality,clojure.core/map,clojure.core/filter
+  --defs lazy/infinite,lazy/finite,lazy/laziness,lazy/equality,lazy/realized-once,lazy/identity-of-objects,lazy/volatiles,clojure.core/map,clojure.core/filter
 
 (cd lean && lake build)
 

@@ -153,6 +153,13 @@ theorem go_alts_once_fixed :
   W.checkAll_sound call _ (W.space call (startOf "conc/go-alts-twice" (fixAlts := true)) 10000)
     (fun w => mainIs (.vec [l 42]) w || mainIs (.vec [b false]) w) (by decide +kernel)
 
+/-- `(shared-lazy)`: the caller and a future both take the first of one lazy seq whose body
+counts its runs. In every schedule the body runs once: `LazySeq` realizes under its lock and
+keeps its value (the heap gives it identity). -/
+theorem shared_lazy_runs_once :
+    ∀ w, Reach call (startOf "conc/shared-lazy") w → w.final call → mainIs (l 1) w = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/shared-lazy") 10000) _ (by decide +kernel)
+
 end ConcTheorems
 
 #print axioms ConcTheorems.atomic_incs_two
@@ -170,3 +177,4 @@ end ConcTheorems
 #print axioms ConcTheorems.go_value_21
 #print axioms ConcTheorems.go_alts_runs_twice
 #print axioms ConcTheorems.go_alts_once_fixed
+#print axioms ConcTheorems.shared_lazy_runs_once

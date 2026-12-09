@@ -123,6 +123,19 @@ CORE_EFF = {
     "clojure.core/ref-set": ("Clj.refSetV", 2),
 }
 
+# Heap objects `new` builds: class -> its fields, from the constructor's arguments.
+HEAP_NEW = {
+    "java.lang.Object": [],
+    "clojure.lang.Volatile": ["val"],
+}
+
+# Java instance methods by (declaring class, name, arity) -> a Lean function of the target and
+# the args.
+JAVA_METHODS = {
+    ("clojure.lang.Volatile", "reset", 1): "Clj.volatileReset",
+    ("clojure.lang.Volatile", "deref", 0): "(fun r => Clj.getF r \"val\")",
+}
+
 # Exception classes `new` builds (Clj.exceptionParents).
 EXCEPTION_CLASSES = {
     "java.lang.Exception", "java.lang.RuntimeException", "java.lang.IllegalArgumentException",
@@ -153,8 +166,8 @@ STATIC_M = {
     ("clojure.lang.RT", "second"): ("Clj.secondM call", 1),
     ("clojure.lang.RT", "cons"): ("Clj.consM", 2),
     ("clojure.lang.Util", "equiv"): ("Clj.equivM call", 2),
-    ("clojure.lang.Iterate", "create"): ("(fun f x => pure (Clj.iterateSeq f x))", 2),
-    ("clojure.lang.Repeat", "create"): ("(fun x => pure (Clj.repeatSeq x))", 1),
+    ("clojure.lang.Iterate", "create"): ("Clj.iterateSeq", 2),
+    ("clojure.lang.Repeat", "create"): ("Clj.repeatSeq", 1),
 }
 
 # Run kernels called with all their arguments as one list.
@@ -719,6 +732,11 @@ class Gen:
             t = self.emit_expr(e["target"], env, fid)
             return do_block([f"let t ← ({t})", f"liftRun (Clj.fieldV t {lq(e['field'])})"])
         if op == "method":
+            key = (e.get("class"), e["method"], len(e.get("args", [])))
+            if key in JAVA_METHODS:
+                t = self.emit_expr(e["target"], env, fid)
+                binds, names = self.bind_args(e.get("args", []), env, fid)
+                return do_block([f"let t ← ({t})"] + binds + [f"{JAVA_METHODS[key]} t {' '.join(names)}".rstrip()])
             if e["method"] == "getMessage" and not e.get("args"):
                 t = self.emit_expr(e["target"], env, fid)
                 return do_block([f"let t ← ({t})", "liftRun (Clj.exMessageV t)"])
@@ -1049,8 +1067,11 @@ class Gen:
         """`(C. args)`: a deftype or defrecord of this file, or an exception class."""
         cls, args = e["class"], e.get("args", [])
         binds, names = self.bind_args(args, env, fid)
+        if cls in HEAP_NEW and len(names) == len(HEAP_NEW[cls]):
+            fs = ", ".join(f"({lq(f)}, {n})" for f, n in zip(HEAP_NEW[cls], names))
+            return do_block(binds + [f"Clj.newObj {lq(cls)} [{fs}]"])
         if cls == "clojure.lang.LazySeq" and len(names) == 1:
-            return do_block(binds + [f"pure (Clj.lazySeq {names[0]})"])
+            return do_block(binds + [f"Clj.lazySeq {names[0]}"])
         if cls in self.types:
             t = self.types[cls]
             fields = [f["sym"] for f in t.get("fields", [])]
@@ -1499,10 +1520,7 @@ def emit_main_conc(cases, name=""):
     lines.append("")
     lines.append("def showEnd (call : Value → List Value → M Value) (w : W) : String :=")
     lines.append("  match w.mainResult with")
-    lines.append("  | .ok v =>")
-    lines.append("    match (Clj.realizeDeep call 100000 v).toExcept with")
-    lines.append("    | .ok v => render v")
-    lines.append("    | .error e => e.shown")
+    lines.append("  | .ok v => render v")
     lines.append('  | .error (.unsupported "waiting") => "DEADLOCK"')
     lines.append("  | .error e => e.shown")
     lines.append("")
@@ -1514,7 +1532,7 @@ def emit_main_conc(cases, name=""):
     lines.append(f"    match {ns}.lookup name with")
     lines.append("    | some id =>")
     lines.append(f"        let call := {ns}.call 100000")
-    lines.append("        let w0 := W.start (Value.closure id []) args (fixCommute := fix) (maxAttempts := attempts) (fixAlts := fix)")
+    lines.append("        let w0 := W.start (realizedFn (Value.closure id [])) args (fixCommute := fix) (maxAttempts := attempts) (fixAlts := fix)")
     lines.append("        match W.explore call 1000000 (WSet.leaf.insert w0) [w0] with")
     lines.append("        | some s =>")
     lines.append("          let ends := s.toList.filter (fun w => (w.next call).isEmpty)")

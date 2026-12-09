@@ -8,4 +8,5 @@
  ["conc/alts-closed-put" []]
  ["conc/go-pingpong" []]
  ["conc/go-value" []]
- ["conc/go-alts-twice" []]]
+ ["conc/go-alts-twice" []]
+ ["conc/shared-lazy" []]]

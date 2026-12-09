@@ -8,15 +8,15 @@ def cases : List (String × List Value) := [
   ("lazy/infinite", []),
   ("lazy/finite", []),
   ("lazy/laziness", []),
-  ("lazy/equality", [])
+  ("lazy/equality", []),
+  ("lazy/realized-once", []),
+  ("lazy/identity-of-objects", []),
+  ("lazy/volatiles", [])
 ]
 
 def showEnd (call : Value → List Value → M Value) (w : W) : String :=
   match w.mainResult with
-  | .ok v =>
-    match (Clj.realizeDeep call 100000 v).toExcept with
-    | .ok v => render v
-    | .error e => e.shown
+  | .ok v => render v
   | .error (.unsupported "waiting") => "DEADLOCK"
   | .error e => e.shown
 
@@ -28,7 +28,7 @@ def main (argv : List String) : IO Unit := do
     match GenLazy.lookup name with
     | some id =>
         let call := GenLazy.call 100000
-        let w0 := W.start (Value.closure id []) args (fixCommute := fix) (maxAttempts := attempts) (fixAlts := fix)
+        let w0 := W.start (realizedFn (Value.closure id [])) args (fixCommute := fix) (maxAttempts := attempts) (fixAlts := fix)
         match W.explore call 1000000 (WSet.leaf.insert w0) [w0] with
         | some s =>
           let ends := s.toList.filter (fun w => (w.next call).isEmpty)

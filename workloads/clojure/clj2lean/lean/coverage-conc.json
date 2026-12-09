@@ -90,6 +90,14 @@
    "fn": 124,
    "translated": true,
    "externals": []
+  },
+  {
+   "def": "conc/shared-lazy",
+   "file": "examples/conc.clj",
+   "line": 111,
+   "fn": 127,
+   "translated": true,
+   "externals": []
   }
  ]
 }

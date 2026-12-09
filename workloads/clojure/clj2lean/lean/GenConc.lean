@@ -591,6 +591,61 @@ def fn_124 (call : Value → List Value → M Value) (env : List Value) (args : 
   | 0 => fn_124_m0 call env args
   | _ => .error (.arity "conc/go-alts-twice" args.length)
 
+def fn_128_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let c0 := env.getD 0 Value.nil
+  do
+    let _ ← (do
+      let a0 ← (pure c0)
+      let a1 ← (pure (Value.closure 3 []))
+      Clj.swapV call a0 a1 [] 1000)
+    do
+      let a0 ← (pure (Value.long 1))
+      let a1 ← (pure (Value.long 2))
+      pure (Value.vec [a0, a1])
+
+def fn_128 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 0 => fn_128_m0 call env args
+  | _ => .error (.arity "conc$shared_lazy$fn" args.length)
+
+def fn_129_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let c1 := env.getD 0 Value.nil
+  do
+    let a0 ← (pure c1)
+    Clj.firstM call a0
+
+def fn_129 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 0 => fn_129_m0 call env args
+  | _ => .error (.arity "conc$shared_lazy$fn" args.length)
+
+def fn_127_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  do
+    let x0 ← (do
+      let a0 ← (pure (Value.long 0))
+      Clj.atomV a0)
+    let x1 ← (do
+      let a0 ← (pure (Value.closure 128 [x0]))
+      Clj.lazySeq a0)
+    let x2 ← (do
+      let a0 ← (pure (Value.closure 129 [x1]))
+      Clj.futureCallV a0)
+    do
+      let _ ← (do
+        let a0 ← (pure x1)
+        Clj.firstM call a0)
+      let _ ← (do
+        let a0 ← (pure x2)
+        Clj.derefV a0)
+      do
+        let a0 ← (pure x0)
+        Clj.derefV a0
+
+def fn_127 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 0 => fn_127_m0 call env args
+  | _ => .error (.arity "conc/shared-lazy" args.length)
+
 def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : List Value) (args : List Value) : Option (M Value) :=
   match id with
   | 101 => some (fn_101 call env args)
@@ -620,6 +675,9 @@ def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : L
   | 125 => some (fn_125 call env args)
   | 126 => some (fn_126 call env args)
   | 124 => some (fn_124 call env args)
+  | 128 => some (fn_128 call env args)
+  | 129 => some (fn_129 call env args)
+  | 127 => some (fn_127 call env args)
   | _ => none
 
 def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
@@ -639,7 +697,7 @@ def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
         | some r => r
         | none => .error (.type "apply on a non-function")
 
-def defNames : List (String × Nat) := [("conc/alts-closed-put", 117), ("conc/atomic-incs", 100), ("conc/closed-drain", 116), ("conc/commute-view", 110), ("conc/go-alts-twice", 124), ("conc/go-pingpong", 119), ("conc/go-value", 121), ("conc/handoff", 104), ("conc/pingpong", 114), ("conc/racy-incs", 102), ("conc/transfer-total", 106)]
+def defNames : List (String × Nat) := [("conc/alts-closed-put", 117), ("conc/atomic-incs", 100), ("conc/closed-drain", 116), ("conc/commute-view", 110), ("conc/go-alts-twice", 124), ("conc/go-pingpong", 119), ("conc/go-value", 121), ("conc/handoff", 104), ("conc/pingpong", 114), ("conc/racy-incs", 102), ("conc/shared-lazy", 127), ("conc/transfer-total", 106)]
 
 def lookup (name : String) : Option Nat :=
   (defNames.find? (fun (n, _) => n == name)).map (fun (_, id) => id)

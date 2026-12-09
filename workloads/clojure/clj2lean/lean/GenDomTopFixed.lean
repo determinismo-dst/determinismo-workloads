@@ -1180,8 +1180,9 @@ def fn_130_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x0 := args.getD 0 Value.nil
   (do
     let t ← (do
-    let _ ← (pure x0)
-    liftRun (Clj.externalV "unmodeled static call: clojure.lang.RT/isReduced"))
+    let a0 ← (pure x0)
+    let a0r ← Clj.realize call a0
+    liftRun (Clj.isReducedV a0r))
     if truthy t then
       pure x0
     else

@@ -93,6 +93,11 @@ searched for counterexamples and proved.
   results in order and every thread finished, for every schedule (`DomTopTheorems.lean`); **D1**
   (`REPROS.md`): `real-pmap` deadlocks when a task fails before a later one's thread is started,
   found by the world, reproduced on the JVM, fixed and the fix proved for the case.
+- **tesser 1.0.10** (`t/tesser`'s worker futures, an iterator under a lock, a combine under
+  another; `fold`, `map`, `filter`, `count`) translated from its source: one result for every
+  schedule with a commuting combiner, both orders of the docstring's `str` example reachable
+  (`TesserTheorems.lean`). Along the way: `locking` on heap objects and on objects off the heap,
+  `letfn`, reduced values, iterators over collections, `future-cancel`, var aliases.
 
 ## Order
 
@@ -120,7 +125,8 @@ searched for counterexamples and proved.
    3. Elle (jepsen-io/elle, `e43aa2f`) over translated bifurcan and history, related to the Lean
       Elle replica in `workloads/elle/lean` by refinement: the replica is what the real checker
       does, or the difference is a finding.
-   4. tesser (aphyr/tesser, `8279f53`): fold fusion and combiner laws; jepsen.generator
+   4. tesser (aphyr/tesser, release 1.0.10; its executor and basic folds done, above): fold
+      fusion and the combiner laws for any input (`fuse`, `facet`, `group-by`); jepsen.generator
       (jepsen-io/generator, `10ffb7e`): what `limit`, `mix`, `phases` guarantee.
 4. **Concurrency libraries**: Manifold (deferreds and streams), Missionary, core.cache and
    core.memoize: their promises as Props in the world, searched, proved or refuted, the

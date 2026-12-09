@@ -60,6 +60,17 @@ CLOJURE_CP="$tmp/domtop-fix/src:$CLOJURE_CP" tool/run.sh "$tmp/domtop-fix/src/do
 python3 gen.py --ir "$tmp/core.json" "$tmp/domtop-fix.json" "$tmp/domtop-x.json" --out lean \
   --cases tests/cases_domtop.edn --name DomTopFixed --conc --closure --defs "$domtop_defs"
 
+# Slice 8: tesser (aphyr/tesser at release 1.0.10, TESSER_SRC the checkout; its core/src and
+# interval-metrics on CLOJURE_CP): a parallel fold's worker futures, an iterator under a lock, a
+# combine under another.
+: "${TESSER_SRC:?set TESSER_SRC to a checkout of aphyr/tesser at 1.0.10}"
+tool/run.sh "$TESSER_SRC/core/src/tesser/utils.clj" "$tmp/tesser-utils.json"
+tool/run.sh "$TESSER_SRC/core/src/tesser/core.clj" "$tmp/tesser-core.json"
+tool/run.sh examples/tesser.clj "$tmp/tesser-x.json"
+python3 gen.py --ir "$tmp/core.json" "$tmp/tesser-utils.json" "$tmp/tesser-core.json" "$tmp/tesser-x.json" \
+  --out lean --cases tests/cases_tesser.edn --name Tesser --conc --closure \
+  --defs tesser/sum,tesser/strs,tesser/mapped,tesser/counted
+
 (cd lean && lake build)
 
 python3 tests/diff.py --lean lean/.lake/build/bin/total-model \
@@ -78,6 +89,8 @@ python3 tests/conc_diff.py --lean lean/.lake/build/bin/domtop-model --client exa
 CLOJURE_CP="$tmp/domtop-fix/src:$CLOJURE_CP" python3 tests/conc_diff.py \
   --lean lean/.lake/build/bin/domtop-fixed-model --client examples/domtop.clj \
   --cases tests/cases_domtop.edn --trials 300
+python3 tests/conc_diff.py --lean lean/.lake/build/bin/tesser-model --client examples/tesser.clj \
+  --cases tests/cases_tesser.edn --trials 500
 python3 tests/reader_diff.py
 python3 tests/reader_io_diff.py
 python3 tests/reader_state_diff.py

@@ -408,14 +408,16 @@ structure Th where
   interrupted : Bool := false
   /-- the `ThreadGroup` of a started `java.lang.Thread` (a heap reference), else `nil` -/
   group : Value := .nil
+  /-- a future's: cancelled before it finished (`Future.cancel`) -/
+  cancelled : Bool := false
 
 instance : SEq Th :=
-  SEq.ofInj (fun t : Th => (t.frames, t.result, t.tx, t.wait, t.alts, t.interrupted, t.group))
+  SEq.ofInj (fun t : Th => (t.frames, t.result, t.tx, t.wait, t.alts, t.interrupted, t.group, t.cancelled))
     (by
       intro a b h; cases a; cases b
       simp only [Prod.mk.injEq] at h
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
-      subst h1 h2 h3 h4 h5 h6 h7; rfl)
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
+      subst h1 h2 h3 h4 h5 h6 h7 h8; rfl)
 
 /-- A heap object: its class, fields, elements (an array's), and its monitor: the thread
 holding it and how many times (re-entrant). -/
@@ -519,15 +521,18 @@ structure W where
   heap : Heap := {}
   /-- each Java class used: its statics object, and the thread initializing it while it does -/
   classes : List (String × Nat × Option Nat) := []
+  /-- monitors of objects that are not on the heap (an atom, a promise): the object, the thread
+  holding it, how many times -/
+  locks : List (Value × Nat × Nat) := []
 
 instance : SEq W :=
   SEq.ofInj (fun w : W => (w.atoms, w.promises, w.threads, w.lastPoint, w.refs, w.infos,
-      w.maxAttempts, w.fixCommute, w.chans, w.hds, w.fixAlts, w.heap, w.classes))
+      w.maxAttempts, w.fixCommute, w.chans, w.hds, w.fixAlts, w.heap, w.classes, w.locks))
     (by
       intro a b h; cases a; cases b
       simp only [Prod.mk.injEq] at h
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := h
-      subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13; rfl)
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩ := h
+      subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14; rfl)
 
 def W.atomRef (n : Nat) : Value := .jobj "clojure.lang.Atom" [("id", .long n)]
 def W.futureRef (t : Nat) : Value := .jobj "clojure.core$future_call" [("thread", .long t)]
@@ -1112,6 +1117,17 @@ def W.heapStep (w : W) (t : Nat) (e : Eff) : List (W × Value) :=
     | none => [(w, (thrownMark npeV))]
   | .monitorEnter r =>
     match heapAddr r with
+    | none =>
+      -- an object off the heap (an atom, a promise): its monitor in `w.locks`
+      match r with
+      | .nil => [(w, (thrownMark npeV))]
+      | _ =>
+        match w.locks.find? (fun (x, _, _) => SEq.beq x r) with
+        | none => [({ w with locks := w.locks ++ [(r, t, 1)] }, .nil)]
+        | some (_, u, n) =>
+          if u == t then
+            [({ w with locks := w.locks.map (fun (x, v, m) => if SEq.beq x r then (x, v, n + 1) else (x, v, m)) }, .nil)]
+          else []
     | some a =>
       match w.obj a with
       | some o =>
@@ -1121,9 +1137,17 @@ def W.heapStep (w : W) (t : Nat) (e : Eff) : List (W × Value) :=
           if u == t then [((w.setObj a { o with holds := o.holds + 1 }), .nil)]
           else []  -- another thread holds it: wait
       | none => [(w, (thrownMark npeV))]
-    | none => [(w, (thrownMark npeV))]
   | .monitorExit r =>
     match heapAddr r with
+    | none =>
+      match w.locks.find? (fun (x, _, _) => SEq.beq x r) with
+      | some (_, u, n) =>
+        if u == t then
+          let ls := if n ≤ 1 then w.locks.filter (fun (x, _, _) => !SEq.beq x r)
+                    else w.locks.map (fun (x, v, m) => if SEq.beq x r then (x, v, n - 1) else (x, v, m))
+          [({ w with locks := ls }, .nil)]
+        else [(w, (thrownMark (exceptionV "java.lang.IllegalMonitorStateException" .nil)))]
+      | none => [(w, (thrownMark (exceptionV "java.lang.IllegalMonitorStateException" .nil)))]
     | some a =>
       match w.obj a with
       | some o =>
@@ -1132,7 +1156,6 @@ def W.heapStep (w : W) (t : Nat) (e : Eff) : List (W × Value) :=
           [((w.setObj a o'), .nil)]
         else [(w, (thrownMark (exceptionV "java.lang.IllegalMonitorStateException" .nil)))]
       | none => [(w, (thrownMark npeV))]
-    | none => [(w, (thrownMark npeV))]
   | .classStatics cls =>
     match w.classes.lookup cls with
     | none =>
@@ -1201,7 +1224,9 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
       if u < w.threads.length then
         -- `FutureTask.get` (JDK 21): done, its outcome; else interrupted, InterruptedException;
         -- else it waits
-        if w.done u then
+        if (w.th u).cancelled then
+          [w.reply call t (thrownMark (exceptionV "java.util.concurrent.CancellationException" .nil))]
+        else if w.done u then
           match (w.th u).result with
           | .ok v => [w.reply call t v]
           | .error e =>
@@ -1396,6 +1421,15 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
         | some (.long c) => if c ≤ 0 then [w.reply call t .nil] else []
         | _ => [w.reply call t .nil]
       | none => [w.reply call t (thrownMark npeV)]
+  | .futureCancel f mayInterrupt =>
+    match refIndex "clojure.core$future_call" "thread" f with
+    | some u =>
+      if w.done u || (w.th u).cancelled then [w.reply call t (.bool false)]
+      else
+        let th := w.th u
+        let w1 := w.setTh u { th with cancelled := true, interrupted := th.interrupted || mayInterrupt }
+        [w1.reply call t (.bool true)]
+    | none => fail "future-cancel: not a future"
   | .pending x =>
     match refIndex "clojure.core$future_call" "thread" x with
     | some u => [w.reply call t (.bool (w.done u))]

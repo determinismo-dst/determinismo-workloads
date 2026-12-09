@@ -77,6 +77,7 @@ CORE_VALUES = {
     "clojure.core/commute": 50,
     "clojure.core/ensure": 51,
     "clojure.core/ref-set": 52,
+    "clojure.core/str": 62,
 }
 
 # Direct call -> (Lean function, arity) for plain kernel functions.
@@ -137,6 +138,15 @@ HEAP_NEW = {
     "clojure.lang.Volatile": ["val"],
 }
 
+# Static fields read as values: the empty collections.
+STATIC_FIELDS = {
+    ("clojure.lang.PersistentArrayMap", "EMPTY"): "Value.mapv []",
+    ("clojure.lang.PersistentHashMap", "EMPTY"): "Value.mapv []",
+    ("clojure.lang.PersistentVector", "EMPTY"): "Value.vec []",
+    ("clojure.lang.PersistentList", "EMPTY"): "Value.lst []",
+    ("clojure.lang.PersistentHashSet", "EMPTY"): "Value.setv []",
+}
+
 # Heap objects by (class, constructor parameter types) -> their fields, from the arguments: the
 # JDK's threads and latches, whose methods are world effects (Clj/Sched.lean).
 HEAP_NEW_CTOR = {
@@ -162,6 +172,11 @@ JAVA_METHODS = {
     ("java.util.concurrent.CountDownLatch", "countDown", 0): "Clj.latchCountDownV",
     ("java.util.concurrent.CountDownLatch", "getCount", 0): "(fun r => Clj.getF r \"count\")",
     ("clojure.lang.IPending", "isRealized", 0): "Clj.realizedV",
+    ("java.lang.Iterable", "iterator", 0): "(Clj.iterV call)",
+    ("java.util.Iterator", "hasNext", 0): "Clj.iterHasNextV",
+    ("java.util.Iterator", "next", 0): "Clj.iterNextV",
+    ("java.lang.Runtime", "availableProcessors", 0): "Clj.availableProcessorsV",
+    ("java.util.concurrent.Future", "cancel", 1): "Clj.futureCancelV",
 }
 
 # Exception classes `new` builds (Clj.exceptionParents).
@@ -201,6 +216,7 @@ STATIC_M = {
 
 # Run kernels called with all their arguments as one list.
 RUN_LIST = {
+    "clojure.core/list": "Clj.listOfV",
     "clojure.core/ex-info": "Clj.exInfoV",
     "clojure.core/str": "Clj.strV",
 }
@@ -242,6 +258,8 @@ STATIC_EFF = {
 # Higher-order kernel calls: the dispatcher (`call`) is the first Lean argument.
 CORE_HOF = {
     "clojure.core/reduce": {3: "Clj.reduceV", 2: "Clj.reduce2V"},
+    # on collections that are not folders, reducers' reduce is coll-reduce: reduce
+    "clojure.core.reducers/reduce": {3: "Clj.reduceV", 2: "Clj.reduce2V"},
     "clojure.core/map": {2: "Clj.mapV"},
     "clojure.core/mapv": {2: "Clj.mapvV"},
     "clojure.core/filter": {2: "Clj.filterV"},
@@ -257,6 +275,9 @@ STATIC_CALLS = {
     ("clojure.lang.Numbers", "inc"): ("Clj.inc", 1),
     ("clojure.lang.Numbers", "unchecked_inc"): ("Clj.uncheckedIncV", 1),
     ("clojure.lang.RT", "box"): ("Clj.boundFnV", 1),
+    ("clojure.lang.RT", "isReduced"): ("Clj.isReducedV", 1),
+    ("java.lang.System", "nanoTime"): ("Clj.nanoTimeV", 0),
+    ("java.lang.Runtime", "getRuntime"): ("Clj.runtimeV", 0),
     ("clojure.lang.Numbers", "quotient"): ("Clj.quotV", 2),
     ("clojure.lang.Numbers", "and"): ("Clj.bitAndV", 2),
     ("clojure.lang.Numbers", "or"): ("Clj.bitOrV", 2),
@@ -304,8 +325,74 @@ def is_dict(x):
     return isinstance(x, dict)
 
 
+def lower_letfn(ir):
+    """`letfn` as a `let` over a heap cell: the cell is made first, each fn reads its siblings
+    (and itself) from it, and once every fn is made the cell is filled. Rewrites the IR in place."""
+    counter = [20000000]
+
+    def rewrite_refs(x, group, cell):
+        if isinstance(x, list):
+            return [rewrite_refs(y, group, cell) for y in x]
+        if not is_dict(x):
+            return x
+        if x.get("op") == "local" and x.get("id") in group:
+            return {"op": "letfn-ref", "cell": cell, "key": str(x["id"]), "sym": x.get("sym")}
+        return {k: rewrite_refs(v, group, cell) for k, v in x.items()}
+
+    def walk(x):
+        if isinstance(x, list):
+            return [walk(y) for y in x]
+        if not is_dict(x):
+            return x
+        x = {k: walk(v) for k, v in x.items()}
+        if x.get("op") != "letfn":
+            return x
+        counter[0] += 2
+        cell, done = counter[0], counter[0] + 1
+        group = {i["id"] for i in x["inits"]}
+        inits = [{"id": cell, "sym": "letfn", "init": {"op": "letfn-cell"}}]
+        for i in x["inits"]:
+            inits.append({"id": i["id"], "sym": i["sym"], "init": rewrite_refs(i["init"], group, cell)})
+        inits.append({"id": done, "sym": "letfn-done",
+                      "init": {"op": "letfn-set", "cell": cell, "locals": sorted(group)}})
+        return {"op": "let", "inits": inits, "body": x["body"]}
+
+    ir["forms"] = walk(ir.get("forms", []))
+    return ir
+
+
+def resolve_aliases(irs):
+    """A def whose value is another var (`(def reduce1 reduce0)`): its uses name the other var.
+    Rewrites the IRs in place."""
+    aliases = {}
+    for ir in irs:
+        for form in ir.get("forms", []):
+            e = unwrap_meta(form.get("expr")) if is_dict(form) and form.get("op") == "form" else None
+            if is_dict(e) and e.get("op") == "def":
+                init = unwrap_meta(e.get("init"))
+                if is_dict(init) and init.get("op") == "var":
+                    aliases[f"{e['ns']}/{e['name']}"] = init["name"]
+
+    def target(n, depth=0):
+        return target(aliases[n], depth + 1) if n in aliases and depth < 20 else n
+
+    def walk(x):
+        if isinstance(x, list):
+            for y in x:
+                walk(y)
+        elif is_dict(x):
+            if x.get("op") == "var" and x.get("name") in aliases:
+                x["name"] = target(x["name"])
+            for v in x.values():
+                walk(v)
+    for ir in irs:
+        walk(ir.get("forms", []))
+    return irs
+
+
 class Gen:
     def __init__(self, irs, cases, only=None, name=""):
+        irs = resolve_aliases([lower_letfn(ir) for ir in irs])
         self.irs = irs
         self.cases = cases
         self.only = only      # None = all defs; otherwise a set of "ns/name"
@@ -609,6 +696,10 @@ class Gen:
         op = e.get("op")
         if op == "local":
             return {e["id"]} - bound
+        if op == "letfn-ref":
+            return {e["cell"]} - bound
+        if op == "letfn-set":
+            return ({e["cell"]} | set(e["locals"])) - bound
         if op in ("let", "loop"):
             out = set()
             inner = set(bound)
@@ -716,6 +807,19 @@ class Gen:
             return f"pure {env[e['id']]}"
         if op == "var":
             return self.emit_var(e, fid)
+        if op == "static-field" and (e.get("class"), e.get("field") or e.get("name")) in STATIC_FIELDS:
+            return f"pure ({STATIC_FIELDS[(e.get('class'), e.get('field') or e.get('name'))]})"
+        if op == "letfn-cell":
+            return 'Clj.newObj "clj2lean.LetFn" []'
+        if op == "letfn-ref":
+            return f"Clj.getF {env[e['cell']]} {lq(e['key'])}"
+        if op == "letfn-set":
+            stmts = [f"let _ ← Clj.setF {env[e['cell']]} {lq(str(l))} {env[l]}" for l in e["locals"]]
+            return do_block(stmts + ["pure Value.nil"])
+        if op == "monitor-enter":
+            return do_block([f"let x ← ({self.emit_expr(e['target'], env, fid)})", "Clj.monitorEnterV x"])
+        if op == "monitor-exit":
+            return do_block([f"let x ← ({self.emit_expr(e['target'], env, fid)})", "Clj.monitorExitV x"])
         if op == "body":
             xs = e.get("exprs", [])
             if not xs:

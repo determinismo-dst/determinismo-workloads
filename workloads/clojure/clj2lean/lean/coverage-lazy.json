@@ -299,12 +299,7 @@
    "line": 2871,
    "fn": 173,
    "translated": true,
-   "externals": [
-    {
-     "what": "static clojure.lang.RT/isReduced",
-     "line": 2875
-    }
-   ]
+   "externals": []
   },
   {
    "def": "clojure.core/inc'",

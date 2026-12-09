@@ -1,6 +1,6 @@
 name = "clj2lean"
 version = "0.1.0"
-defaultTargets = ["Clj", "total-model", "set-model", "conc-model", "ctl-model", "types-model", "lazy-model", "ConcTheorems", "TypesTheorems", "reader-model", "reader-io-model", "reader-state-model", "jtests-model", "domtop-model", "domtop-fixed-model", "DomTopTheorems"]
+defaultTargets = ["Clj", "total-model", "set-model", "conc-model", "ctl-model", "types-model", "lazy-model", "ConcTheorems", "TypesTheorems", "reader-model", "reader-io-model", "reader-state-model", "jtests-model", "domtop-model", "domtop-fixed-model", "DomTopTheorems", "tesser-model", "TesserTheorems"]
 
 [[lean_lib]]
 name = "Clj"
@@ -98,3 +98,13 @@ root = "MainDomTopFixed"
 
 [[lean_lib]]
 name = "DomTopTheorems"
+
+[[lean_lib]]
+name = "GenTesser"
+
+[[lean_exe]]
+name = "tesser-model"
+root = "MainTesser"
+
+[[lean_lib]]
+name = "TesserTheorems"

@@ -145,6 +145,23 @@ public final class Analyze {
             return "{\"op\":\"" + (l.isLoop ? "loop" : "let") + "\",\"inits\":" + arr(inits)
                     + ",\"body\":" + expr(l.body) + "}";
         }
+        if (o instanceof Compiler.LetFnExpr) {
+            // (letfn [f (fn ...) ...] body): fns that may call each other
+            Compiler.LetFnExpr l = (Compiler.LetFnExpr) o;
+            List<String> inits = new ArrayList<>();
+            for (Object x : items(l.bindingInits)) {
+                Compiler.BindingInit bi = (Compiler.BindingInit) x;
+                inits.add("{\"id\":" + localId(bi.binding()) + ",\"sym\":"
+                        + q(bi.binding().sym.name) + ",\"init\":" + expr(bi.init()) + "}");
+            }
+            return "{\"op\":\"letfn\",\"inits\":" + arr(inits) + ",\"body\":" + expr(l.body) + "}";
+        }
+        if (o instanceof Compiler.MonitorEnterExpr) {
+            return "{\"op\":\"monitor-enter\",\"target\":" + expr(((Compiler.MonitorEnterExpr) o).target) + "}";
+        }
+        if (o instanceof Compiler.MonitorExitExpr) {
+            return "{\"op\":\"monitor-exit\",\"target\":" + expr(((Compiler.MonitorExitExpr) o).target) + "}";
+        }
         if (o instanceof Compiler.RecurExpr) {
             Compiler.RecurExpr r = (Compiler.RecurExpr) o;
             List<String> xs = new ArrayList<>();

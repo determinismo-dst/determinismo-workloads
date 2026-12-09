@@ -187,6 +187,10 @@ inductive Eff where
   | latchCountDown (l : Value)
   /-- `IPending.isRealized` of a promise (delivered) or a future (done) -/
   | pending (x : Value)
+  /-- `Future.cancel(mayInterrupt)` of a future (FutureTask.cancel, JDK 21): `false` once it is
+  done; else it is cancelled (its deref throws `CancellationException`), its thread interrupted
+  if `mayInterrupt`, and `true` -/
+  | futureCancel (f : Value) (mayInterrupt : Bool)
 
 inductive Prog (α : Type) where
   | ok (a : α)
@@ -1241,9 +1245,18 @@ def nthOrV (coll i default : Value) : Run Value :=
 `call` is supplied by the generated dispatcher; it applies a function value to arguments.
 No kernel body is recursive except through it (the dispatcher recurses on fuel). -/
 
+/-- `reduce`'s loop: a step that returns a reduced value ends it, with that value unwrapped
+(PersistentVector.reduce, ArraySeq.reduce, ...). -/
+def reduceGo (call : Value → List Value → M Value) (f : Value) : List Value → Value → M Value
+  | [], acc => pure acc
+  | x :: xs, acc => do
+    match ← call f [acc, x] with
+    | .jobj "clojure.lang.Reduced" [("val", v)] => pure v
+    | r => reduceGo call f xs r
+
 def reduceV (call : Value → List Value → M Value) (f init coll : Value) : M Value := do
   let xs ← seqList coll
-  xs.foldlM (fun acc x => call f [acc, x]) init
+  reduceGo call f xs init
 
 def reduce2V (call : Value → List Value → M Value) (f coll : Value) : M Value := do
   let xs ← seqList coll
@@ -1427,7 +1440,8 @@ def getV (coll k : Value) : Run Value :=
         -- RT.getFrom: anything else that is not a map, set, vector, string or array
         let _ := c
         pure Value.nil
-  | _ => .error (.type "get")
+  -- RT.getFrom: a number, a keyword, a symbol, a fn: not a lookup, nil
+  | _ => pure Value.nil
 
 def getOrV (coll k default : Value) : Run Value :=
   match coll with
@@ -1562,6 +1576,11 @@ def isAtom : Value → Bool
 /-- `deref`: an atom's value (Atom.deref); a future's or promise's, once done or delivered. -/
 def derefV (x : Value) : M Value :=
   if (match x with | .jobj "clojure.lang.Ref" _ => true | _ => false) then perform (.refDeref x)
+  -- a reduced value (Reduced.deref)
+  else if (match x with | .jobj "clojure.lang.Reduced" _ => true | _ => false) then
+    match x with
+    | .jobj _ [("val", v)] => pure v
+    | _ => pure .nil
   -- a volatile (Volatile.deref): its field
   else if (match x with | .jobj "clojure.lang.Volatile" [("@", _)] => true | _ => false) then
     performH (.heapGet x "val")
@@ -1605,11 +1624,39 @@ def sleepV (_ms : Value) : M Value := performH .sleep
 def latchAwaitV (l : Value) : M Value := performH (.latchAwait l)
 def latchCountDownV (l : Value) : M Value := performH (.latchCountDown l)
 def realizedV (x : Value) : M Value := performH (.pending x)
+def futureCancelV (f mayInterrupt : Value) : M Value :=
+  performH (.futureCancel f (match mayInterrupt with | .bool b => b | .nil => false | _ => true))
+
+/-! ## Monitors, reduced values, iterators over collections -/
+
+/-- `monitor-enter`, `monitor-exit` (`locking`): a heap object's monitor, or the world's for an
+object off the heap -/
+def monitorEnterV (x : Value) : M Value := performH (.monitorEnter x)
+def monitorExitV (x : Value) : M Value := performH (.monitorExit x)
+
+/-- `(reduced x)` (Reduced.java) and `reduced?` (RT.isReduced). -/
+def reducedV (x : Value) : Run Value := .ok (.jobj "clojure.lang.Reduced" [("val", x)])
+def isReducedV : Value → Run Value
+  | .jobj "clojure.lang.Reduced" _ => .ok (.bool true)
+  | _ => .ok (.bool false)
+
+/-- `Runtime.availableProcessors()`: the world runs with two (a library sizing its pool by it gets
+two workers). -/
+def availableProcessorsV (_rt : Value) : M Value := pure (.long 2)
+
+/-- `Runtime.getRuntime()`. -/
+def runtimeV : Run Value := .ok (.jobj "java.lang.Runtime" [])
+
+/-- `System.nanoTime()`: time is not modeled; 0. -/
+def nanoTimeV : Run Value := .ok (.long 0)
 
 /-- `Numbers.unchecked_inc(long)`: `x + 1`, wrapping at 64 bits. -/
 def uncheckedIncV : Value → Run Value
   | .long n => .ok (.long (wrap64 (n + 1)))
   | v => inc v
+
+/-- `(list x ...)`. -/
+def listOfV (xs : List Value) : Run Value := .ok (.lst xs)
 
 /-- `with-meta`: metadata is not modeled; the value as it is. -/
 def withMetaV (x _m : Value) : Run Value := .ok x
@@ -2289,6 +2336,24 @@ def vecM (call : Value → List Value → M Value) (x : Value) : M Value := do
   | .mapv kvs => pure (.vec (kvs.map fun (k, v) => .vec [k, v]))
   | _ => .error (.unsupported "vec of this collection")
 
+/-- `Iterable.iterator()` of a collection: a heap object over its elements (realized). -/
+def iterV (call : Value → List Value → M Value) (coll : Value) : M Value := do
+  let xs := match ← realize call coll with
+    | .vec xs | .lst xs | .setv xs | .jarray xs => xs
+    | .mapv kvs => kvs.map fun (k, v) => .vec [k, v]
+    | _ => []
+  newObj "clj2lean.SeqIterator" [("items", .lst xs)]
+
+def iterHasNextV (it : Value) : M Value := do
+  match ← getF it "items" with
+  | .lst (_ :: _) => pure (.bool true)
+  | _ => pure (.bool false)
+
+def iterNextV (it : Value) : M Value := do
+  match ← getF it "items" with
+  | .lst (x :: xs) => do let _ ← setF it "items" (.lst xs); pure x
+  | _ => .error (.thrown (exceptionV "java.util.NoSuchElementException" .nil))
+
 /-- `nth` of a lazy seq walks `i` steps (RT.nthFrom over an ISeq); other collections as `nth`
 does. -/
 def nthWalk (call : Value → List Value → M Value) : Nat → Value → M Value
@@ -2376,6 +2441,11 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   | 0, [a, b] => some (liftRun (add a b))
   | 1, [a, b] => some (liftRun (minus a b))
   | 2, [a, b] => some (liftRun (multiply a b))
+  -- `+` and `*` of any arity (core.clj: `(+)` is 0, `(+ x)` is x), `(- x)` negates
+  | 0, args => some (liftRun (args.foldlM add (.long 0)))
+  | 2, args => some (liftRun (args.foldlM multiply (.long 1)))
+  | 1, [a] => some (liftRun (minus (.long 0) a))
+  | 1, a :: b :: rest => some (liftRun ((b :: rest).foldlM minus a))
   | 3, [a] => some (liftRun (inc a))
   | 4, [a] => some (liftRun (dec a))
   | 5, [a, b] => some (liftRun (lt a b))
@@ -2448,6 +2518,7 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   | 59, [a] => some (nextM call a)
   | 60, [x, c] => some (consM x c)
   | 61, [a, b] => some (equivM call a b)
+  | 62, args => some (liftRun (strV args))
   | _, _ => none
 
 end Clj

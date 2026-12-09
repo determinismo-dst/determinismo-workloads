@@ -54,7 +54,7 @@ jobs:
       - name: Axioms
         run: |
           cd lean
-          for f in Clj/Proofs.lean Clj/RuntimeProofs.lean ConcTheorems.lean TypesTheorems.lean DomTopTheorems.lean; do lake env lean "$f"; done > /tmp/axioms.txt
+          for f in Clj/Proofs.lean Clj/RuntimeProofs.lean ConcTheorems.lean TypesTheorems.lean DomTopTheorems.lean TesserTheorems.lean; do lake env lean "$f"; done > /tmp/axioms.txt
           grep -c "depends on axioms" /tmp/axioms.txt
           if grep -E "sorryAx|ofReduceBool|ofReduceNat" /tmp/axioms.txt; then exit 1; fi
       - uses: actions/setup-java@v5
@@ -85,6 +85,16 @@ jobs:
           javac -nowarn -cp "$CLOJURE_CP" -d /tmp/riddley-classes /tmp/riddley/src/riddley/Util.java
           echo "CLOJURE_CP=$CLOJURE_CP:/tmp/riddley/src:/tmp/riddley-classes:/tmp/dom-top/src" >> "$GITHUB_ENV"
           echo "DOMTOP_SRC=/tmp/dom-top" >> "$GITHUB_ENV"
+      - name: tesser 1.0.10 and interval-metrics, from source
+        run: |
+          git clone -q https://github.com/aphyr/tesser /tmp/tesser
+          git -C /tmp/tesser checkout -q ebd00e0b520ffd1ed56763fec11a576e9ca3628b
+          git clone -q https://github.com/aphyr/interval-metrics /tmp/interval-metrics
+          git -C /tmp/interval-metrics checkout -q 90cbbdea621e0a944662a965d92173ab45dcdc54
+          mkdir -p /tmp/interval-metrics-classes
+          javac -nowarn -d /tmp/interval-metrics-classes /tmp/interval-metrics/src/interval_metrics/ThreadLocalRandom.java
+          echo "CLOJURE_CP=$CLOJURE_CP:/tmp/tesser/core/src:/tmp/interval-metrics/src:/tmp/interval-metrics-classes" >> "$GITHUB_ENV"
+          echo "TESSER_SRC=/tmp/tesser" >> "$GITHUB_ENV"
       - name: Translate, build, compare with real Clojure
         run: |
           tool/build.sh

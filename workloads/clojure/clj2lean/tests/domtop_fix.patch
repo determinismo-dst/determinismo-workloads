@@ -1,0 +1,16 @@
+--- a/src/dom_top/core.clj
++++ b/src/dom_top/core.clj
+@@ -191,6 +191,13 @@
+     ; Launch threads
+     (doseq [^Thread t threads] (.start t))
+ 
++    ; A thread that crashed before the others were started interrupted only the
++    ; threads live then. Every thread is started now: if any has crashed,
++    ; interrupt them all. (A crash after this point interrupts every thread
++    ; itself.)
++    (when (seq @exceptions)
++      (.interrupt thread-group))
++
+     ; Wait for completion. Normally I'd await a barrier, but because of the way
+     ; we interrupt threads, I don't think there's any point where we *could*
+     ; update a barrier safely. What we *can* do reliably, though, is join the

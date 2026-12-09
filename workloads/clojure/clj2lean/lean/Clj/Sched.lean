@@ -404,14 +404,18 @@ structure Th where
   wait : Option Nat := none
   /-- its `alts!!` under way -/
   alts : Option AltSt := none
+  /-- its interrupt status (`Thread.interrupt`) -/
+  interrupted : Bool := false
+  /-- the `ThreadGroup` of a started `java.lang.Thread` (a heap reference), else `nil` -/
+  group : Value := .nil
 
 instance : SEq Th :=
-  SEq.ofInj (fun t : Th => (t.frames, t.result, t.tx, t.wait, t.alts))
+  SEq.ofInj (fun t : Th => (t.frames, t.result, t.tx, t.wait, t.alts, t.interrupted, t.group))
     (by
       intro a b h; cases a; cases b
       simp only [Prod.mk.injEq] at h
-      obtain ⟨h1, h2, h3, h4, h5⟩ := h
-      subst h1 h2 h3 h4 h5; rfl)
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
+      subst h1 h2 h3 h4 h5 h6 h7; rfl)
 
 /-- A heap object: its class, fields, elements (an array's), and its monitor: the thread
 holding it and how many times (re-entrant). -/
@@ -1041,6 +1045,16 @@ def isPlain : Eff → Bool
   | .refDeref _ | .txRun _ | .txSet _ _ | .txEnsure _ | .txCommuteInit _ | .txCommuteRecord _ _ _ _ => false
   | _ => true
 
+/-- A `java.lang.Thread` heap object's world thread: `some none` before it is started, `none`
+for a null or unknown reference. -/
+def W.javaThread (w : W) (thr : Value) : Option (Option Nat) :=
+  match heapAddr thr >>= w.obj with
+  | some o =>
+    match o.fields.lookup "tid" with
+    | some (.long u) => some (some u.toNat)
+    | _ => some none
+  | none => none
+
 /-- The heap's steps (objects, fields, arrays, monitors, class statics): the worlds after the
 effect, each with the answer (none when it must wait: a monitor or a class another thread holds).
 A failure (null, bounds, monitor) is answered with `thrownMark`, which `performH` throws. -/
@@ -1178,28 +1192,39 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
     let w' : W := { w with threads := w.threads ++ [{ frames := [{ fn := f, args := [] }] }] }
     [w'.reply call t (W.futureRef n)]
   | .await x =>
+    let interrupted := (w.th t).interrupted
+    let ie : W × Value :=
+      (w.setTh t { w.th t with interrupted := false },
+       thrownMark (exceptionV "java.lang.InterruptedException" .nil))
     match refIndex "clojure.core$future_call" "thread" x with
     | some u =>
       if u < w.threads.length then
+        -- `FutureTask.get` (JDK 21): done, its outcome; else interrupted, InterruptedException;
+        -- else it waits
         if w.done u then
           match (w.th u).result with
           | .ok v => [w.reply call t v]
           | .error e =>
-            -- `FutureTask.get`: the thread's exception as the cause of an ExecutionException
+            -- the thread's exception as the cause of an ExecutionException
             match e.exception with
             | some (_, x, _) =>
-              [w.fail t (.thrown (.jobj "java.util.concurrent.ExecutionException"
+              [w.reply call t (thrownMark (.jobj "java.util.concurrent.ExecutionException"
                 [("message", .str "exception in the future"), ("data", .nil), ("cause", x)]))]
             | none => [w.fail t e]
+        else if interrupted then [ie.1.reply call t ie.2]
         else []
       else fail "deref: no such future"
     | none =>
       match refIndex "clojure.core$promise" "id" x with
       | some i =>
-        match w.promises[i]? with
-        | some (some v) => [w.reply call t v]
-        | some none => []
-        | none => fail "deref: no such promise"
+        -- a promise's deref is `CountDownLatch.await` (core.clj `promise`): the interrupt
+        -- status first (AQS `acquireSharedInterruptibly`), then the latch
+        if interrupted then [ie.1.reply call t ie.2]
+        else
+          match w.promises[i]? with
+          | some (some v) => [w.reply call t v]
+          | some none => []
+          | none => fail "deref: no such promise"
       | none => fail "deref: not a reference"
   | .promiseNew =>
     let n := w.promises.length
@@ -1304,6 +1329,94 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
   | .heapNew _ _ _ | .heapGet _ _ | .heapSet _ _ _ | .heapCas _ _ _ _ | .arrGet _ _ | .arrSet _ _ _
   | .arrLen _ | .monitorEnter _ | .monitorExit _ | .classStatics _ | .classInitDone _ =>
     (w.heapStep t e).map fun (w', v) => w'.reply call t v
+  | .threadStart thr =>
+    match heapAddr thr with
+    | some a =>
+      match w.obj a with
+      | some o =>
+        match o.fields.lookup "tid" with
+        | some _ => [w.reply call t (thrownMark (exceptionV "java.lang.IllegalThreadStateException" .nil))]
+        | none =>
+          let n := w.threads.length
+          let target := (o.fields.lookup "target").getD .nil
+          let grp := (o.fields.lookup "group").getD .nil
+          let w1 : W := { w with threads := w.threads ++ [{ frames := [{ fn := target, args := [] }], group := grp }] }
+          [(w1.setObj a { o with fields := o.fields ++ [("tid", .long n)] }).reply call t .nil]
+      | none => [w.reply call t (thrownMark npeV)]
+    | none => [w.reply call t (thrownMark npeV)]
+  | .threadJoin thr =>
+    -- `Thread.join` (JDK 21): `while (isAlive()) wait(0)`; `wait` throws InterruptedException
+    -- if this thread is interrupted
+    match w.javaThread thr with
+    | some (some u) =>
+      if w.done u then [w.reply call t .nil]
+      else if (w.th t).interrupted then
+        [(w.setTh t { w.th t with interrupted := false }).reply call t
+          (thrownMark (exceptionV "java.lang.InterruptedException" .nil))]
+      else []
+    | some none => [w.reply call t .nil]
+    | none => [w.reply call t (thrownMark npeV)]
+  | .threadAlive thr =>
+    match w.javaThread thr with
+    | some (some u) => [w.reply call t (.bool !(w.done u))]
+    | some none => [w.reply call t (.bool false)]
+    | none => [w.reply call t (thrownMark npeV)]
+  | .threadInterrupt thr =>
+    match w.javaThread thr with
+    | some (some u) =>
+      let w1 := if w.done u then w else w.setTh u { w.th u with interrupted := true }
+      [w1.reply call t .nil]
+    | some none => [w.reply call t .nil]
+    | none => [w.reply call t (thrownMark npeV)]
+  | .groupInterrupt g =>
+    match heapAddr g with
+    | some _ =>
+      let w1 := (List.range w.threads.length).foldl (fun (w' : W) u =>
+        if !(w'.done u) && SEq.beq (w'.th u).group g then w'.setTh u { w'.th u with interrupted := true }
+        else w') w
+      [w1.reply call t .nil]
+    | none => [w.reply call t (thrownMark npeV)]
+  | .interruptStatus clear =>
+    let st := (w.th t).interrupted
+    let w1 := if clear then w.setTh t { w.th t with interrupted := false } else w
+    [w1.reply call t (.bool st)]
+  | .sleep =>
+    if (w.th t).interrupted then
+      [(w.setTh t { w.th t with interrupted := false }).reply call t
+        (thrownMark (exceptionV "java.lang.InterruptedException" (.str "sleep interrupted")))]
+    else [w.reply call t .nil]
+  | .latchAwait l =>
+    if (w.th t).interrupted then
+      [(w.setTh t { w.th t with interrupted := false }).reply call t
+        (thrownMark (exceptionV "java.lang.InterruptedException" .nil))]
+    else
+      match heapAddr l >>= w.obj with
+      | some o =>
+        match o.fields.lookup "count" with
+        | some (.long c) => if c ≤ 0 then [w.reply call t .nil] else []
+        | _ => [w.reply call t .nil]
+      | none => [w.reply call t (thrownMark npeV)]
+  | .pending x =>
+    match refIndex "clojure.core$future_call" "thread" x with
+    | some u => [w.reply call t (.bool (w.done u))]
+    | none =>
+      match refIndex "clojure.core$promise" "id" x with
+      | some i => [w.reply call t (.bool (match w.promises[i]? with | some (some _) => true | _ => false))]
+      | none => fail "realized?: not a future or a promise"
+  | .latchCountDown l =>
+    match heapAddr l with
+    | some a =>
+      match w.obj a with
+      | some o =>
+        match o.fields.lookup "count" with
+        | some (.long c) =>
+          if c > 0 then
+            let fs := o.fields.map (fun (n, x) => if n == "count" then (n, .long (c - 1)) else (n, x))
+            [(w.setObj a { o with fields := fs }).reply call t .nil]
+          else [w.reply call t .nil]
+        | _ => [w.reply call t .nil]
+      | none => [w.reply call t (thrownMark npeV)]
+    | none => [w.reply call t (thrownMark npeV)]
   | .threadCall f =>
     -- a channel of one, and a new thread running `thread-call`'s body
     let n := w.chans.length

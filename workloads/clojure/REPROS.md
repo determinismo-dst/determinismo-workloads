@@ -120,3 +120,38 @@ by T2, T1 sees T2's `r` (`[2 1]`) and not its `s` (`[]`).
   ref a transaction altered or ensured between its read point and its commit.
 - core.async transducer and promise channels: nothing beyond the completion above up to three
   operations.
+
+## Libraries: deadlocks
+
+Translated from the library's source by clj2lean (`clj2lean/`), run in the world
+(`clj2lean/lean/Clj/Sched.lean`) and on the JVM in the `clojure` job. The aphyr/dom-top issues
+and pull requests were searched on 2026-12-09.
+
+- [ ] **D1: `real-pmap` deadlocks when a task fails before a later task's thread is started**
+  (dom-top 1.0.11, core.clj 186 and 191). A failing task's thread calls `(.interrupt
+  thread-group)`, which interrupts the group's live threads only (JDK 21 `ThreadGroup.interrupt`
+  walks `Thread.getAllThreads()`; before JDK 19 a thread joined its group in `start`), and the
+  calling thread starts the tasks' threads one by one (191). A task that fails while later threads
+  are not started yet leaves them uninterrupted; one that then waits for what the failed task
+  would have provided waits forever, and `real-pmap`, joining every thread, with it. Its
+  docstring: "If any thread throws an exception, all mapping threads are interrupted ... This
+  prevents deadlock issues where mapping threads synchronize on some resource ... but one
+  crashes, causing other threads to block indefinitely". The world finds it
+  (`DomTopTheorems.pmap_waiter_deadlocks`); the control, where the failing task waits until the
+  other's thread has started, never deadlocks (`pmap_started_waiter`). Tracker: not found.
+  Related: 65b20b7 (2018, "real-pmap: reliable early abort") brought in the thread group to end
+  stalls of this kind. Proposed fix
+  ([clj2lean/tests/domtop_fix.patch](clj2lean/tests/domtop_fix.patch)): once every thread is
+  started, if a task has failed, interrupt the group again (a failure after that point reaches
+  every thread itself). Verified: in the world, every schedule rethrows the first exception with
+  every thread finished (`pmap_waiter_fixed`); on the JVM with the patched source, no deadlock
+  in CI's runs.
+
+```clojure
+;; dom-top 1.0.11 (tag v1.0.11) and riddley 0.2.2 on the classpath
+(require '[dom-top.core :as dt])
+(let [p (promise)]
+  (dt/real-pmap (fn [x] (if (= x 1) (throw (ex-info "first" {})) @p)) [1 2]))
+```
+Seen, in 100 runs with a 1 s timeout each: 23 never returned; 77 threw "first". Expected: every
+run throws "first".

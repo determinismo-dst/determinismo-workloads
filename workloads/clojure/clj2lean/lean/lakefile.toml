@@ -1,6 +1,6 @@
 name = "clj2lean"
 version = "0.1.0"
-defaultTargets = ["Clj", "total-model", "set-model", "conc-model", "ctl-model", "types-model", "lazy-model", "ConcTheorems", "TypesTheorems", "reader-model", "reader-io-model", "reader-state-model", "jtests-model"]
+defaultTargets = ["Clj", "total-model", "set-model", "conc-model", "ctl-model", "types-model", "lazy-model", "ConcTheorems", "TypesTheorems", "reader-model", "reader-io-model", "reader-state-model", "jtests-model", "domtop-model", "domtop-fixed-model", "DomTopTheorems"]
 
 [[lean_lib]]
 name = "Clj"
@@ -81,3 +81,20 @@ root = "JMainBifurcan"
 
 [[lean_lib]]
 name = "BifurcanTheorems"
+
+[[lean_lib]]
+name = "GenDomTop"
+
+[[lean_exe]]
+name = "domtop-model"
+root = "MainDomTop"
+
+[[lean_lib]]
+name = "GenDomTopFixed"
+
+[[lean_exe]]
+name = "domtop-fixed-model"
+root = "MainDomTopFixed"
+
+[[lean_lib]]
+name = "DomTopTheorems"

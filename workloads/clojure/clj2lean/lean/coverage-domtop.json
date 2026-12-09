@@ -1,0 +1,313 @@
+{
+ "files": [
+  "examples/clojure_core.clj",
+  "src/dom_top/core.clj",
+  "examples/domtop.clj"
+ ],
+ "defs": [
+  {
+   "def": "domtop/pmap-inc",
+   "file": "examples/domtop.clj",
+   "line": 8,
+   "fn": 100,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "domtop/pmap-throws",
+   "file": "examples/domtop.clj",
+   "line": 12,
+   "fn": 101,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "domtop/pmap-interrupts-waiter",
+   "file": "examples/domtop.clj",
+   "line": 18,
+   "fn": 103,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "domtop/retries",
+   "file": "examples/domtop.clj",
+   "line": 24,
+   "fn": 105,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "domtop/pmap-interrupts-started-waiter",
+   "file": "examples/domtop.clj",
+   "line": 33,
+   "fn": 107,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "dom-top.core/real-pmap",
+   "file": "src/dom_top/core.clj",
+   "line": 229,
+   "fn": 109,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "dom-top.core/real-pmap-helper",
+   "file": "src/dom_top/core.clj",
+   "line": 156,
+   "fn": 110,
+   "translated": true,
+   "externals": [
+    {
+     "what": "instance method .nth",
+     "line": 192
+    },
+    {
+     "what": "instance method .nth",
+     "line": 203
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/chunk-first",
+   "file": "examples/clojure_core.clj",
+   "line": 704,
+   "fn": 116,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunk-rest",
+   "file": "examples/clojure_core.clj",
+   "line": 707,
+   "fn": 117,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunked-seq?",
+   "file": "examples/clojure_core.clj",
+   "line": 718,
+   "fn": 118,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/mapv",
+   "file": "examples/clojure_core.clj",
+   "line": 7282,
+   "fn": 119,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/range",
+   "file": "examples/clojure_core.clj",
+   "line": 3048,
+   "fn": 121,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/realized?",
+   "file": "examples/clojure_core.clj",
+   "line": 8004,
+   "fn": 122,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/repeatedly",
+   "file": "examples/clojure_core.clj",
+   "line": 4458,
+   "fn": 123,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/take",
+   "file": "examples/clojure_core.clj",
+   "line": 2883,
+   "fn": 125,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/vec",
+   "file": "examples/clojure_core.clj",
+   "line": 370,
+   "fn": 129,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/ensure-reduced",
+   "file": "examples/clojure_core.clj",
+   "line": 2871,
+   "fn": 130,
+   "translated": true,
+   "externals": [
+    {
+     "what": "static clojure.lang.RT/isReduced",
+     "line": 2875
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/inc'",
+   "file": "examples/clojure_core.clj",
+   "line": 918,
+   "fn": 131,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/int?",
+   "file": "examples/clojure_core.clj",
+   "line": 1417,
+   "fn": 132,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/into",
+   "file": "examples/clojure_core.clj",
+   "line": 7254,
+   "fn": 133,
+   "translated": true,
+   "externals": [
+    {
+     "what": "instance method .kvreduce",
+     "line": 7267
+    },
+    {
+     "what": "instance method .kvreduce",
+     "line": 7268
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/iterate",
+   "file": "examples/clojure_core.clj",
+   "line": 3041,
+   "fn": 135,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/map",
+   "file": "examples/clojure_core.clj",
+   "line": 2749,
+   "fn": 136,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/not",
+   "file": "examples/clojure_core.clj",
+   "line": 527,
+   "fn": 145,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/vector?",
+   "file": "examples/clojure_core.clj",
+   "line": 176,
+   "fn": 146,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/volatile!",
+   "file": "examples/clojure_core.clj",
+   "line": 2547,
+   "fn": 147,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunk",
+   "file": "examples/clojure_core.clj",
+   "line": 701,
+   "fn": 148,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunk-append",
+   "file": "examples/clojure_core.clj",
+   "line": 698,
+   "fn": 149,
+   "translated": true,
+   "externals": [
+    {
+     "what": "instance method .add",
+     "line": 699
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/chunk-buffer",
+   "file": "examples/clojure_core.clj",
+   "line": 695,
+   "fn": 150,
+   "translated": true,
+   "externals": [
+    {
+     "what": "new clojure.lang.ChunkBuffer",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/chunk-cons",
+   "file": "examples/clojure_core.clj",
+   "line": 713,
+   "fn": 151,
+   "translated": true,
+   "externals": [
+    {
+     "what": "new clojure.lang.ChunkedCons",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/identity",
+   "file": "examples/clojure_core.clj",
+   "line": 1472,
+   "fn": 152,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/reduced",
+   "file": "examples/clojure_core.clj",
+   "line": 2858,
+   "fn": 153,
+   "translated": true,
+   "externals": [
+    {
+     "what": "new clojure.lang.Reduced",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/transduce",
+   "file": "examples/clojure_core.clj",
+   "line": 7237,
+   "fn": 154,
+   "translated": true,
+   "externals": [
+    {
+     "what": "instance method .reduce",
+     "line": 7250
+    }
+   ]
+  }
+ ]
+}

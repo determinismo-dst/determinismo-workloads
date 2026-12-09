@@ -237,7 +237,15 @@ public final class Analyze {
             Compiler.NewExpr n = (Compiler.NewExpr) o;
             List<String> xs = new ArrayList<>();
             for (Object a : items(n.args)) xs.add(expr(a));
-            return "{\"op\":\"new\",\"class\":" + q(className(n.c).replace("compile__stub.", "")) + ",\"args\":" + arr(xs) + "}";
+            // the constructor's parameter types, when the compiler resolved it
+            String params = "null";
+            if (n.ctor != null) {
+                List<String> ps = new ArrayList<>();
+                for (Class<?> pc : n.ctor.getParameterTypes()) ps.add(q(pc.getName()));
+                params = arr(ps);
+            }
+            return "{\"op\":\"new\",\"class\":" + q(className(n.c).replace("compile__stub.", "")) + ",\"args\":" + arr(xs)
+                + ",\"params\":" + params + "}";
         }
         if (o instanceof Compiler.ImportExpr) {
             return "{\"op\":\"import\",\"class\":" + q(((Compiler.ImportExpr) o).c) + "}";

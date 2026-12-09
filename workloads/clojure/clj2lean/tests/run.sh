@@ -44,6 +44,22 @@ python3 gen.py --ir "$tmp/core.json" "$tmp/lazy.json" --out lean --cases tests/c
   --name Lazy --conc --closure \
   --defs lazy/infinite,lazy/finite,lazy/laziness,lazy/equality,lazy/realized-once,lazy/identity-of-objects,lazy/volatiles,clojure.core/map,clojure.core/filter
 
+# Slice 7: dom-top (aphyr/dom-top at v1.0.11; its src and riddley's on CLOJURE_CP, DOMTOP_SRC the
+# checkout): real-pmap's threads, thread group and interrupts, as released and with
+# tests/domtop_fix.patch.
+: "${DOMTOP_SRC:?set DOMTOP_SRC to a checkout of aphyr/dom-top at v1.0.11}"
+domtop_defs=domtop/pmap-inc,domtop/pmap-throws,domtop/pmap-interrupts-waiter,domtop/pmap-interrupts-started-waiter,domtop/retries
+mkdir -p "$tmp/domtop-fix"
+cp -r "$DOMTOP_SRC/src" "$tmp/domtop-fix/"
+(cd "$tmp/domtop-fix" && patch -s -p1 < "$here/domtop_fix.patch")
+tool/run.sh "$DOMTOP_SRC/src/dom_top/core.clj" "$tmp/domtop.json"
+tool/run.sh examples/domtop.clj "$tmp/domtop-x.json"
+python3 gen.py --ir "$tmp/core.json" "$tmp/domtop.json" "$tmp/domtop-x.json" --out lean \
+  --cases tests/cases_domtop.edn --name DomTop --conc --closure --defs "$domtop_defs"
+CLOJURE_CP="$tmp/domtop-fix/src:$CLOJURE_CP" tool/run.sh "$tmp/domtop-fix/src/dom_top/core.clj" "$tmp/domtop-fix.json"
+python3 gen.py --ir "$tmp/core.json" "$tmp/domtop-fix.json" "$tmp/domtop-x.json" --out lean \
+  --cases tests/cases_domtop.edn --name DomTopFixed --conc --closure --defs "$domtop_defs"
+
 (cd lean && lake build)
 
 python3 tests/diff.py --lean lean/.lake/build/bin/total-model \
@@ -57,6 +73,11 @@ python3 tests/conc_diff.py --lean lean/.lake/build/bin/types-model --client exam
   --cases tests/cases_types.edn --trials 1
 python3 tests/conc_diff.py --lean lean/.lake/build/bin/lazy-model --client examples/lazy.clj \
   --cases tests/cases_lazy.edn --trials 1
+python3 tests/conc_diff.py --lean lean/.lake/build/bin/domtop-model --client examples/domtop.clj \
+  --cases tests/cases_domtop.edn --trials 300
+CLOJURE_CP="$tmp/domtop-fix/src:$CLOJURE_CP" python3 tests/conc_diff.py \
+  --lean lean/.lake/build/bin/domtop-fixed-model --client examples/domtop.clj \
+  --cases tests/cases_domtop.edn --trials 300
 python3 tests/reader_diff.py
 python3 tests/reader_io_diff.py
 python3 tests/reader_state_diff.py

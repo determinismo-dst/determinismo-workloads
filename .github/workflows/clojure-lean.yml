@@ -54,7 +54,7 @@ jobs:
       - name: Axioms
         run: |
           cd lean
-          for f in Clj/Proofs.lean Clj/RuntimeProofs.lean ConcTheorems.lean TypesTheorems.lean; do lake env lean "$f"; done > /tmp/axioms.txt
+          for f in Clj/Proofs.lean Clj/RuntimeProofs.lean ConcTheorems.lean TypesTheorems.lean DomTopTheorems.lean; do lake env lean "$f"; done > /tmp/axioms.txt
           grep -c "depends on axioms" /tmp/axioms.txt
           if grep -E "sorryAx|ofReduceBool|ofReduceNat" /tmp/axioms.txt; then exit 1; fi
       - uses: actions/setup-java@v5
@@ -75,6 +75,16 @@ jobs:
           mvn -q -B -f ../core.async/tests/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/async-cp.txt
           async=$(tr ':' '\n' < /tmp/async-cp.txt | grep -v '/org/clojure/clojure/' | paste -sd:)
           echo "CLOJURE_CP=/tmp/clojure/target/classes:$(cat /tmp/clojure-deps.txt):$async" >> "$GITHUB_ENV"
+      - name: dom-top 1.0.11 and riddley 0.2.2 (its macros' code walker), from source
+        run: |
+          git clone -q https://github.com/aphyr/dom-top /tmp/dom-top
+          git -C /tmp/dom-top checkout -q ab27f57cf089835ce79d732d54f4b091a312b1aa
+          git clone -q https://github.com/clj-commons/riddley /tmp/riddley
+          git -C /tmp/riddley checkout -q 17bae107a8d5fa2fc2cd7c382c1e2f50631372b3
+          mkdir -p /tmp/riddley-classes
+          javac -nowarn -cp "$CLOJURE_CP" -d /tmp/riddley-classes /tmp/riddley/src/riddley/Util.java
+          echo "CLOJURE_CP=$CLOJURE_CP:/tmp/riddley/src:/tmp/riddley-classes:/tmp/dom-top/src" >> "$GITHUB_ENV"
+          echo "DOMTOP_SRC=/tmp/dom-top" >> "$GITHUB_ENV"
       - name: Translate, build, compare with real Clojure
         run: |
           tool/build.sh

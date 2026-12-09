@@ -38,6 +38,8 @@ CORE_VALUES = {
     "clojure.core/next": 13,
     "clojure.core/second": 14,
     "clojure.core/conj": 15,
+    # transients are persistent values here: conj! is conj
+    "clojure.core/conj!": 15,
     "clojure.core/nth": 16,
     "clojure.core/reduce": 17,
     "clojure.core/map": 18,
@@ -107,6 +109,12 @@ CORE_CALLS = {
     "clojure.core/transient": ("Clj.transientV", 1),
     "clojure.core/persistent!": ("Clj.persistentV", 1),
     "clojure.core/assoc!": ("Clj.assocV", 3),
+    # the world has no dynamic bindings: conveying them (`bound-fn`) is the identity
+    "clojure.core/bound-fn*": ("Clj.boundFnV", 1),
+    # transients are persistent values here (`transient` and `persistent!` are the identity)
+    "clojure.core/conj!": ("Clj.conjV", 2),
+    # metadata is not modeled
+    "clojure.core/with-meta": ("Clj.withMetaV", 2),
 }
 
 # Calls that ask the world for an effect (Clj.Eff): the Lean function already returns a program.
@@ -129,11 +137,31 @@ HEAP_NEW = {
     "clojure.lang.Volatile": ["val"],
 }
 
+# Heap objects by (class, constructor parameter types) -> their fields, from the arguments: the
+# JDK's threads and latches, whose methods are world effects (Clj/Sched.lean).
+HEAP_NEW_CTOR = {
+    ("java.lang.Thread", ("java.lang.Runnable",)): ["target"],
+    ("java.lang.Thread", ("java.lang.Runnable", "java.lang.String")): ["target", "name"],
+    ("java.lang.Thread", ("java.lang.ThreadGroup", "java.lang.Runnable")): ["group", "target"],
+    ("java.lang.Thread", ("java.lang.ThreadGroup", "java.lang.Runnable", "java.lang.String")): ["group", "target", "name"],
+    ("java.lang.ThreadGroup", ("java.lang.String",)): ["name"],
+    ("java.util.concurrent.CountDownLatch", ("int",)): ["count"],
+}
+
 # Java instance methods by (declaring class, name, arity) -> a Lean function of the target and
 # the args.
 JAVA_METHODS = {
     ("clojure.lang.Volatile", "reset", 1): "Clj.volatileReset",
     ("clojure.lang.Volatile", "deref", 0): "(fun r => Clj.getF r \"val\")",
+    ("java.lang.Thread", "start", 0): "Clj.threadStartV",
+    ("java.lang.Thread", "join", 0): "Clj.threadJoinV",
+    ("java.lang.Thread", "isAlive", 0): "Clj.threadAliveV",
+    ("java.lang.Thread", "interrupt", 0): "Clj.threadInterruptV",
+    ("java.lang.ThreadGroup", "interrupt", 0): "Clj.groupInterruptV",
+    ("java.util.concurrent.CountDownLatch", "await", 0): "Clj.latchAwaitV",
+    ("java.util.concurrent.CountDownLatch", "countDown", 0): "Clj.latchCountDownV",
+    ("java.util.concurrent.CountDownLatch", "getCount", 0): "(fun r => Clj.getF r \"count\")",
+    ("clojure.lang.IPending", "isRealized", 0): "Clj.realizedV",
 }
 
 # Exception classes `new` builds (Clj.exceptionParents).
@@ -168,6 +196,7 @@ STATIC_M = {
     ("clojure.lang.Util", "equiv"): ("Clj.equivM call", 2),
     ("clojure.lang.Iterate", "create"): ("Clj.iterateSeq", 2),
     ("clojure.lang.Repeat", "create"): ("Clj.repeatSeq", 1),
+    ("clojure.lang.LazilyPersistentVector", "create"): ("Clj.vecM call", 1),
 }
 
 # Run kernels called with all their arguments as one list.
@@ -206,6 +235,8 @@ CORE_EFF_HOF = {
 # Static calls that ask for effects: `dosync` expands to LockingTransaction.runInTransaction.
 STATIC_EFF = {
     ("clojure.lang.LockingTransaction", "runInTransaction"): ("Clj.txRunV", 1),
+    ("java.lang.Thread", "sleep"): ("Clj.sleepV", 1),
+    ("java.lang.Thread", "interrupted"): ("Clj.threadInterruptedV", 0),
 }
 
 # Higher-order kernel calls: the dispatcher (`call`) is the first Lean argument.
@@ -224,6 +255,8 @@ STATIC_CALLS = {
     ("clojure.lang.Numbers", "minus"): ("Clj.minus", 2),
     ("clojure.lang.Numbers", "multiply"): ("Clj.multiply", 2),
     ("clojure.lang.Numbers", "inc"): ("Clj.inc", 1),
+    ("clojure.lang.Numbers", "unchecked_inc"): ("Clj.uncheckedIncV", 1),
+    ("clojure.lang.RT", "box"): ("Clj.boundFnV", 1),
     ("clojure.lang.Numbers", "quotient"): ("Clj.quotV", 2),
     ("clojure.lang.Numbers", "and"): ("Clj.bitAndV", 2),
     ("clojure.lang.Numbers", "or"): ("Clj.bitOrV", 2),
@@ -437,16 +470,22 @@ class Gen:
                 return
             if e.get("op") == "var":
                 out.add(e["name"])
+            # a hand-modeled kernel called with an arity it does not model: its source instead
+            fn = unwrap_meta(e.get("f")) if e.get("op") == "invoke" else None
+            if (is_dict(fn) and fn.get("op") == "var" and fn["name"] in CORE_HOF
+                    and len(e.get("args", [])) not in CORE_HOF[fn["name"]]):
+                fallback.add(fn["name"])
             for k, v in e.items():
                 if k not in ("line", "column", "sym", "tag", "file", "op", "meta"):
                     refs(v, out)
+        fallback = set()
         while True:
             want = set()
             for f in list(self.fns):
                 if f.get("fn") is not None:
                     refs(f["fn"], want)
             new = [n for n in sorted(want) if n in avail and n not in self.def_names
-                   and n not in self.protocol_vars and not self.hand_modeled(n)]
+                   and n not in self.protocol_vars and (not self.hand_modeled(n) or n in fallback)]
             if not new:
                 return
             for n in new:
@@ -971,7 +1010,7 @@ class Gen:
                 fixed = ", ".join(names[1:-1])
                 rb, last = realized(names[-1:])
                 return do_block(binds + rb + [f"Clj.applyV call {names[0]} [{fixed}] {last[0]}"])
-            if name in CORE_HOF:
+            if name in CORE_HOF and (len(args) in CORE_HOF[name] or name not in self.def_names):
                 shapes = CORE_HOF[name]
                 if len(args) not in shapes:
                     raise Unsupported(f"line {line}: {name} with {len(args)} args")
@@ -1067,6 +1106,10 @@ class Gen:
         """`(C. args)`: a deftype or defrecord of this file, or an exception class."""
         cls, args = e["class"], e.get("args", [])
         binds, names = self.bind_args(args, env, fid)
+        params = tuple(e["params"]) if e.get("params") is not None else None
+        if (cls, params) in HEAP_NEW_CTOR:
+            fs = ", ".join(f"({lq(f)}, {n})" for f, n in zip(HEAP_NEW_CTOR[(cls, params)], names))
+            return do_block(binds + [f"Clj.newObj {lq(cls)} [{fs}]"])
         if cls in HEAP_NEW and len(names) == len(HEAP_NEW[cls]):
             fs = ", ".join(f"({lq(f)}, {n})" for f, n in zip(HEAP_NEW[cls], names))
             return do_block(binds + [f"Clj.newObj {lq(cls)} [{fs}]"])
@@ -1308,8 +1351,17 @@ class Gen:
         entries = []
         for d in self.def_meta:
             ext = self.externals.get(d["fn"], [])
-            entries.append({**d, "translated": True, "externals": ext})
-        return {"files": [ir.get("file") for ir in self.irs], "defs": entries}
+            entries.append({**d, "file": source_path(d.get("file")), "translated": True,
+                            "externals": ext})
+        return {"files": [source_path(ir.get("file")) for ir in self.irs], "defs": entries}
+
+
+def source_path(f):
+    """A source file as the coverage names it: a library checked out anywhere (an absolute path)
+    from its `src/` on, so that the file regenerates the same on any machine."""
+    if isinstance(f, str) and os.path.isabs(f) and "/src/" in f:
+        return f[f.rindex("/src/") + 1:]
+    return f
 
 
 def indent_block(s, n):
@@ -1458,8 +1510,10 @@ def read_cases(path):
         data = Edn(f.read()).val()
     out = []
     for case in data:
-        if not (isinstance(case, list) and len(case) == 2 and isinstance(case[0], str)):
+        # [name args], or [name args opts]: the opts are the JVM side's (trials, timeout)
+        if not (isinstance(case, list) and len(case) in (2, 3) and isinstance(case[0], str)):
             raise ValueError(f"bad case {case!r}; expected [\"ns/fn\" [args...]]")
+        case = case[:2]
         out.append((case[0], case[1]))
     return out
 

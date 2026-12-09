@@ -1,0 +1,5 @@
+[["domtop/pmap-inc" []]
+ ["domtop/pmap-throws" []]
+ ["domtop/pmap-interrupts-waiter" [] {:trials 20 :timeout-ms 2000}]
+ ["domtop/pmap-interrupts-started-waiter" [] {:trials 200 :timeout-ms 5000}]
+ ["domtop/retries" []]]

@@ -162,6 +162,31 @@ inductive Eff where
   | classStatics (cls : String)
   /-- the class's initializer finished -/
   | classInitDone (cls : String)
+  /-- `Thread.start` (Thread.java, JDK 21) of a `java.lang.Thread` heap object (fields `group`,
+  `target`, `name`): a new thread runs `target`; `IllegalThreadStateException` if started
+  already -/
+  | threadStart (thr : Value)
+  /-- `Thread.join()`: returns at once if the thread is not alive; else throws
+  `InterruptedException` if this thread is interrupted (clearing it), else waits -/
+  | threadJoin (thr : Value)
+  /-- `Thread.isAlive()`: started and not finished -/
+  | threadAlive (thr : Value)
+  /-- `Thread.interrupt()`: the thread's interrupt status set (no effect once it finished) -/
+  | threadInterrupt (thr : Value)
+  /-- `ThreadGroup.interrupt()`: every live thread of the group interrupted -/
+  | groupInterrupt (grp : Value)
+  /-- `Thread.interrupted()` (clear: true, the status cleared) or `isInterrupted()` of the
+  current thread -/
+  | interruptStatus (clear : Bool)
+  /-- `Thread.sleep`: untimed here, a step; `InterruptedException` if interrupted -/
+  | sleep
+  /-- `CountDownLatch.await()` (AQS `acquireSharedInterruptibly`): the interrupt status first,
+  then waits while the count is above zero -/
+  | latchAwait (l : Value)
+  /-- `CountDownLatch.countDown()`: the count, if above zero, one less -/
+  | latchCountDown (l : Value)
+  /-- `IPending.isRealized` of a promise (delivered) or a future (done) -/
+  | pending (x : Value)
 
 inductive Prog (α : Type) where
   | ok (a : α)
@@ -1545,7 +1570,7 @@ def derefV (x : Value) : M Value :=
     match r with
     | .vec [v, _] => pure v
     | _ => .error (.type "atom read")
-  else perform (.await x)
+  else performH (.await x)
 
 /-- `swap!` (Atom.swap, Atom.java 33-46): read, apply `f`, compare-and-set against what was read,
 and again until it succeeds; `fuel` bounds the retries. -/
@@ -1567,6 +1592,30 @@ def casV (a old new : Value) : M Value := perform (.atomCasValue a old new)
 def futureCallV (f : Value) : M Value := perform (.spawn f)
 
 def promiseV : M Value := perform .promiseNew
+
+/-! ## Java threads, interrupts, latches (world effects) -/
+
+def threadStartV (thr : Value) : M Value := performH (.threadStart thr)
+def threadJoinV (thr : Value) : M Value := performH (.threadJoin thr)
+def threadAliveV (thr : Value) : M Value := performH (.threadAlive thr)
+def threadInterruptV (thr : Value) : M Value := performH (.threadInterrupt thr)
+def groupInterruptV (g : Value) : M Value := performH (.groupInterrupt g)
+def threadInterruptedV : M Value := performH (.interruptStatus true)
+def sleepV (_ms : Value) : M Value := performH .sleep
+def latchAwaitV (l : Value) : M Value := performH (.latchAwait l)
+def latchCountDownV (l : Value) : M Value := performH (.latchCountDown l)
+def realizedV (x : Value) : M Value := performH (.pending x)
+
+/-- `Numbers.unchecked_inc(long)`: `x + 1`, wrapping at 64 bits. -/
+def uncheckedIncV : Value → Run Value
+  | .long n => .ok (.long (wrap64 (n + 1)))
+  | v => inc v
+
+/-- `with-meta`: metadata is not modeled; the value as it is. -/
+def withMetaV (x _m : Value) : Run Value := .ok x
+
+/-- `bound-fn*`: the world has no dynamic bindings, so conveying them leaves `f` as it is. -/
+def boundFnV (f : Value) : Run Value := .ok f
 
 def deliverV (p v : Value) : M Value := perform (.deliver p v)
 
@@ -2230,6 +2279,15 @@ def realize (call : Value → List Value → M Value) (v : Value) : M Value :=
     let xs ← realizeGo call 1000000 v []
     pure (.lst xs)
   else pure v
+
+/-- `vec` (`LazilyPersistentVector.create`): a vector of the collection's elements (a map's
+as `[k v]` entries), a lazy seq realized first. -/
+def vecM (call : Value → List Value → M Value) (x : Value) : M Value := do
+  match ← realize call x with
+  | .vec xs | .lst xs | .setv xs | .jarray xs => pure (.vec xs)
+  | .nil => pure (.vec [])
+  | .mapv kvs => pure (.vec (kvs.map fun (k, v) => .vec [k, v]))
+  | _ => .error (.unsupported "vec of this collection")
 
 /-- `nth` of a lazy seq walks `i` steps (RT.nthFrom over an ISeq); other collections as `nth`
 does. -/

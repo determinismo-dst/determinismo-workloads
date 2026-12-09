@@ -85,6 +85,14 @@ searched for counterexamples and proved.
   inputs (`BifurcanTheorems.lean`): a put is found, a remove removes, a linear map forked equals
   the persistent one, colliding hashes stay apart, slices have their length. These are bounded:
   they pin the translation to the JVM's answers; the general theorems are below.
+- **Java threads in the world**: `java.lang.Thread` (`start`, `join`, `isAlive`, `interrupt`),
+  `ThreadGroup.interrupt` (live threads only), interrupt status, `Thread.sleep`,
+  `CountDownLatch`, and interruptible waits as JDK 21 has them (`join`: not alive returns at once;
+  a promise's deref, `CountDownLatch.await`: the status first; `FutureTask.get`: done first).
+- **dom-top 1.0.11** (`real-pmap`, `with-retry`) translated from its source with core's: its
+  results in order and every thread finished, for every schedule (`DomTopTheorems.lean`); **D1**
+  (`REPROS.md`): `real-pmap` deadlocks when a task fails before a later one's thread is started,
+  found by the world, reproduced on the JVM, fixed and the fix proved for the case.
 
 ## Order
 
@@ -106,8 +114,9 @@ searched for counterexamples and proved.
    1. `jepsen.history` (jepsen-io/history, `1a00dec`): the history type, its task executor
       (`history.task`, a DAG of futures and locks) and its parallel folds (`history.fold`), in
       the world.
-   2. dom-top (aphyr/dom-top, `781c867`): `real-pmap`, `bounded-pmap`, `with-retry`, `loopr`,
-      exception propagation across threads.
+   2. dom-top (aphyr/dom-top, release 1.0.11; `real-pmap` and `with-retry` done, above):
+      `bounded-pmap` (the agent pool's `ExecutorService`), `loopr`, `fcatch`, `ex-promise`,
+      `timeout`; `real-pmap`'s promises for any `f` and collection, not just the cases.
    3. Elle (jepsen-io/elle, `e43aa2f`) over translated bifurcan and history, related to the Lean
       Elle replica in `workloads/elle/lean` by refinement: the replica is what the real checker
       does, or the difference is a finding.

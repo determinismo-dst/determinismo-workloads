@@ -335,8 +335,9 @@ def fn_106_m0 (call : Value → List Value → M Value) (env : List Value) (args
                                     fn_127 call [] [a0, a1])
                                   do
                                     let a0 ← (do
-                                      let _ ← (pure x33)
-                                      liftRun (Clj.externalV "unmodeled static call: clojure.lang.Numbers/unchecked_inc"))
+                                      let a0 ← (pure x33)
+                                      let a0r ← Clj.realize call a0
+                                      liftRun (Clj.uncheckedIncV a0r))
                                     loop_106_0 nfuel a0
                               else
                                 pure Value.nil
@@ -567,8 +568,9 @@ def fn_110_m0 (call : Value → List Value → M Value) (env : List Value) (args
                                     ))
                                   do
                                     let a0 ← (do
-                                      let _ ← (pure x8)
-                                      liftRun (Clj.externalV "unmodeled static call: clojure.lang.Numbers/unchecked_inc"))
+                                      let a0 ← (pure x8)
+                                      let a0r ← Clj.realize call a0
+                                      liftRun (Clj.uncheckedIncV a0r))
                                     loop_110_1 nfuel a0
                               else
                                 pure Value.nil
@@ -1886,8 +1888,9 @@ def fn_154_m0 (call : Value → List Value → M Value) (env : List Value) (args
                                     ))
                                   do
                                     let a0 ← (do
-                                      let _ ← (pure x8)
-                                      liftRun (Clj.externalV "unmodeled static call: clojure.lang.Numbers/unchecked_inc"))
+                                      let a0 ← (pure x8)
+                                      let a0r ← Clj.realize call a0
+                                      liftRun (Clj.uncheckedIncV a0r))
                                     loop_154_2 nfuel a0
                               else
                                 pure Value.nil

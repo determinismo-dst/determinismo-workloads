@@ -1,0 +1,20 @@
+--- a/src/jepsen/history/core.clj
++++ b/src/jepsen/history/core.clj
+@@ -178,6 +178,17 @@
+   (count [this]
+     (alength refs))
+ 
++  clojure.lang.IReduceInit
++  (reduce [this f init]
++    (loop [acc init
++           i   0]
++      (if (< i (alength refs))
++        (let [acc (f acc (.nth this i))]
++          (if (reduced? acc)
++            @acc
++            (recur acc (inc i))))
++        acc)))
++
+   clojure.lang.Indexed
+   (nth [this i not-found]
+     (let [^SoftReference r (aget refs i)

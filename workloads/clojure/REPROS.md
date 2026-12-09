@@ -157,3 +157,38 @@ java -cp "$CLOJURE_CP" clojure.main tests/real_pmap_race.clj 50
 ```
 Seen, in 50 runs with a 2 s timeout each: 48 never returned, 2 threw "first" (with two tasks,
 `[1 2]`: 23 of 100 never returned). Expected: every run throws "first".
+
+## Libraries: errors
+
+Translated from the library's source by clj2lean (`clj2lean/`) and compared with the JVM in the
+`clojure` job. The jepsen-io/history issues and pull requests were searched on 2026-12-09 (no
+issues; one documentation pull request).
+
+- [ ] **H1: `soft-vector` throws `AbstractMethodError` from `reduce`, `into`, `vec`, `conj`, `=`
+  and `hash`** (jepsen.history 0.1.9, tag v0.1.9, and `1a00dec`; core.clj 170-237). `SoftVector`
+  takes its vector methods from potemkin's `def-abstract-type AbstractVector` (core.clj 21-108),
+  which implements `clojure.lang.IReduce` (`(reduce [this f] (.reduce this f (f)))`) but not the
+  `reduce(f, init)` of `IReduceInit`, which `IReduce` extends; `SoftVector` defines no such method
+  either, so the JVM finds none. `reduce` with or without an init, `into`, `vec` (and through it
+  `AbstractVector`'s `cons`, `pop`, `equiv` and `hasheq`) call it. Its docstring: "Returns a
+  counted, indexed, seqable, sequential, chunkable collection". The translation finds it: a
+  deftype's method a declared interface needs and the type does not define is the JVM's
+  `AbstractMethodError` in the model too (`clj2lean/examples/hcore.clj`, `sv-reduce`,
+  `sv-reduce-init`, `sv-into`, `sv-conj`, `sv-eq-left`). The control, `soft-chunked-vector`, defines
+  `IReduceInit` and answers. Tracker: not found. Proposed fix
+  ([clj2lean/tests/history_fix.patch](clj2lean/tests/history_fix.patch)): `IReduceInit`'s `reduce`
+  on `SoftVector`, over its indices, stopping at a reduced value. Verified: the translation of the
+  patched source agrees with the JVM on every case, the five above answering; on the JVM with the
+  patched source every line below answers (CI fails if one throws).
+
+```sh
+# jepsen.history at 1a00dec (or v0.1.9), potemkin 0.4.9, dom-top 1.0.11, tesser 1.0.10 on
+# CLOJURE_CP, from clj2lean/
+java -cp "$CLOJURE_CP" clojure.main tests/history_h1.clj
+```
+```clojure
+(def sv (jepsen.history.core/soft-vector 3 (fn [i] (* 10 i))))
+(reduce + 0 sv)    ; also (reduce + sv), (into [] sv), (conj sv 30), (= sv [0 10 20])
+```
+Seen: `AbstractMethodError` for each (`(nth sv 1)` is 10; `(= [0 10 20] sv)` is true, the
+vector's own `equiv`). Expected: 30, 30, `[0 10 20]`, `[0 10 20 30]`, true.

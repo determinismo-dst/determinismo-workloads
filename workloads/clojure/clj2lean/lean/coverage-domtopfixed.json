@@ -75,16 +75,7 @@
    "line": 7254,
    "fn": 118,
    "translated": true,
-   "externals": [
-    {
-     "what": "instance method .kvreduce",
-     "line": 7267
-    },
-    {
-     "what": "instance method .kvreduce",
-     "line": 7268
-    }
-   ]
+   "externals": []
   },
   {
    "def": "clojure.core/not",
@@ -112,10 +103,6 @@
     {
      "what": "new java.io.StringWriter",
      "line": null
-    },
-    {
-     "what": "unsupported: line None: no rule for the-var",
-     "line": null
     }
    ]
   },
@@ -133,12 +120,7 @@
    "line": 7237,
    "fn": 124,
    "translated": true,
-   "externals": [
-    {
-     "what": "instance method .reduce",
-     "line": 7250
-    }
-   ]
+   "externals": []
   },
   {
    "def": "dom-top.core/real-pmap",
@@ -227,8 +209,12 @@
    "translated": true,
    "externals": [
     {
-     "what": "instance method .append",
-     "line": 3742
+     "what": "var clojure.core/*out*",
+     "line": null
+    },
+    {
+     "what": "unsupported: line None: unsupported constant char",
+     "line": null
     },
     {
      "what": "var clojure.core/*out*",
@@ -255,16 +241,7 @@
    "line": 156,
    "fn": 135,
    "translated": true,
-   "externals": [
-    {
-     "what": "instance method .nth",
-     "line": 192
-    },
-    {
-     "what": "instance method .nth",
-     "line": 210
-    }
-   ]
+   "externals": []
   },
   {
    "def": "clojure.core/mapv",
@@ -405,12 +382,7 @@
    "line": 698,
    "fn": 169,
    "translated": true,
-   "externals": [
-    {
-     "what": "instance method .add",
-     "line": 699
-    }
-   ]
+   "externals": []
   },
   {
    "def": "clojure.core/chunk-buffer",

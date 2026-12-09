@@ -1,6 +1,6 @@
 name = "clj2lean"
 version = "0.1.0"
-defaultTargets = ["Clj", "total-model", "set-model", "conc-model", "ctl-model", "types-model", "lazy-model", "ConcTheorems", "TypesTheorems", "reader-model", "reader-io-model", "reader-state-model", "jtests-model", "domtop-model", "domtop-fixed-model", "DomTopTheorems", "tesser-model", "TesserTheorems"]
+defaultTargets = ["Clj", "total-model", "set-model", "conc-model", "ctl-model", "types-model", "lazy-model", "ConcTheorems", "TypesTheorems", "reader-model", "reader-io-model", "reader-state-model", "jtests-model", "domtop-model", "domtop-fixed-model", "DomTopTheorems", "tesser-model", "TesserTheorems", "hcore-model", "hcore-fixed-model"]
 
 [[lean_lib]]
 name = "Clj"
@@ -115,3 +115,17 @@ name = "GenBclj"
 [[lean_exe]]
 name = "bclj-model"
 root = "MainBclj"
+
+[[lean_lib]]
+name = "GenHCore"
+
+[[lean_exe]]
+name = "hcore-model"
+root = "MainHCore"
+
+[[lean_lib]]
+name = "GenHCoreFixed"
+
+[[lean_exe]]
+name = "hcore-fixed-model"
+root = "MainHCoreFixed"

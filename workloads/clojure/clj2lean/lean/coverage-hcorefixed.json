@@ -1,0 +1,881 @@
+{
+ "files": [
+  "examples/clojure_core.clj",
+  "src/tesser/utils.clj",
+  "src/jepsen/history/core.clj",
+  "examples/hcore.clj"
+ ],
+ "defs": [
+  {
+   "def": "hcore/sv-count",
+   "file": "examples/hcore.clj",
+   "line": 9,
+   "fn": 100,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-nth",
+   "file": "examples/hcore.clj",
+   "line": 10,
+   "fn": 101,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-nth-default",
+   "file": "examples/hcore.clj",
+   "line": 11,
+   "fn": 102,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-seq",
+   "file": "examples/hcore.clj",
+   "line": 12,
+   "fn": 103,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-get",
+   "file": "examples/hcore.clj",
+   "line": 13,
+   "fn": 104,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-invoke",
+   "file": "examples/hcore.clj",
+   "line": 14,
+   "fn": 105,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-vector?",
+   "file": "examples/hcore.clj",
+   "line": 15,
+   "fn": 106,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-eq",
+   "file": "examples/hcore.clj",
+   "line": 16,
+   "fn": 107,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-peek",
+   "file": "examples/hcore.clj",
+   "line": 17,
+   "fn": 108,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-chunks",
+   "file": "examples/hcore.clj",
+   "line": 18,
+   "fn": 109,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-loads-once",
+   "file": "examples/hcore.clj",
+   "line": 19,
+   "fn": 110,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-reduce",
+   "file": "examples/hcore.clj",
+   "line": 26,
+   "fn": 112,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-reduce-init",
+   "file": "examples/hcore.clj",
+   "line": 27,
+   "fn": 113,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-into",
+   "file": "examples/hcore.clj",
+   "line": 28,
+   "fn": 114,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-conj",
+   "file": "examples/hcore.clj",
+   "line": 29,
+   "fn": 115,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv-eq-left",
+   "file": "examples/hcore.clj",
+   "line": 30,
+   "fn": 116,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/chunked-reduce",
+   "file": "examples/hcore.clj",
+   "line": 32,
+   "fn": 117,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/chunks-vec",
+   "file": "examples/hcore.clj",
+   "line": 33,
+   "fn": 118,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/scv-nth",
+   "file": "examples/hcore.clj",
+   "line": 35,
+   "fn": 119,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/scv-count",
+   "file": "examples/hcore.clj",
+   "line": 36,
+   "fn": 121,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/scv-reduce",
+   "file": "examples/hcore.clj",
+   "line": 37,
+   "fn": 122,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/scv-seq",
+   "file": "examples/hcore.clj",
+   "line": 38,
+   "fn": 123,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/scv-into",
+   "file": "examples/hcore.clj",
+   "line": 39,
+   "fn": 124,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/scv-eq",
+   "file": "examples/hcore.clj",
+   "line": 40,
+   "fn": 125,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/chunk-id",
+   "file": "examples/hcore.clj",
+   "line": 41,
+   "fn": 126,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunk-first",
+   "file": "examples/clojure_core.clj",
+   "line": 704,
+   "fn": 128,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunk-rest",
+   "file": "examples/clojure_core.clj",
+   "line": 707,
+   "fn": 129,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunked-seq?",
+   "file": "examples/clojure_core.clj",
+   "line": 718,
+   "fn": 130,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/coll?",
+   "file": "examples/clojure_core.clj",
+   "line": 6501,
+   "fn": 131,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/completing",
+   "file": "examples/clojure_core.clj",
+   "line": 7225,
+   "fn": 132,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/counted?",
+   "file": "examples/clojure_core.clj",
+   "line": 4467,
+   "fn": 134,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/identity",
+   "file": "examples/clojure_core.clj",
+   "line": 1472,
+   "fn": 135,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/into",
+   "file": "examples/clojure_core.clj",
+   "line": 7254,
+   "fn": 136,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/mapcat",
+   "file": "examples/clojure_core.clj",
+   "line": 2805,
+   "fn": 138,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/pop",
+   "file": "examples/clojure_core.clj",
+   "line": 1488,
+   "fn": 139,
+   "translated": true,
+   "externals": [
+    {
+     "what": "static clojure.lang.RT/pop",
+     "line": 1495
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/pr-str",
+   "file": "examples/clojure_core.clj",
+   "line": 4998,
+   "fn": 140,
+   "translated": true,
+   "externals": [
+    {
+     "what": "new java.io.StringWriter",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/range",
+   "file": "examples/clojure_core.clj",
+   "line": 3048,
+   "fn": 141,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/reduced",
+   "file": "examples/clojure_core.clj",
+   "line": 2858,
+   "fn": 142,
+   "translated": true,
+   "externals": [
+    {
+     "what": "new clojure.lang.Reduced",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/rseq",
+   "file": "examples/clojure_core.clj",
+   "line": 1597,
+   "fn": 143,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/sequential?",
+   "file": "examples/clojure_core.clj",
+   "line": 6538,
+   "fn": 144,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/transduce",
+   "file": "examples/clojure_core.clj",
+   "line": 7237,
+   "fn": 145,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/unreduced",
+   "file": "examples/clojure_core.clj",
+   "line": 2877,
+   "fn": 146,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/vec",
+   "file": "examples/clojure_core.clj",
+   "line": 370,
+   "fn": 147,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/vector?",
+   "file": "examples/clojure_core.clj",
+   "line": 176,
+   "fn": 148,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/scv",
+   "file": "examples/hcore.clj",
+   "line": 34,
+   "fn": 149,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hcore/sv",
+   "file": "examples/hcore.clj",
+   "line": 8,
+   "fn": 151,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "jepsen.history.core/chunked",
+   "file": "src/jepsen/history/core.clj",
+   "line": 160,
+   "fn": 153,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "jepsen.history.core/chunked-vector-chunk-id",
+   "file": "src/jepsen/history/core.clj",
+   "line": 250,
+   "fn": 154,
+   "translated": true,
+   "externals": [
+    {
+     "what": "new java.io.StringWriter",
+     "line": null
+    },
+    {
+     "what": "new java.lang.ArrayIndexOutOfBoundsException",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "jepsen.history.core/default-chunk-size",
+   "file": "src/jepsen/history/core.clj",
+   "line": 128,
+   "fn": 156,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "jepsen.history.core/soft-vector",
+   "file": "src/jepsen/history/core.clj",
+   "line": 230,
+   "fn": 157,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/chunk-vec",
+   "file": "src/tesser/utils.clj",
+   "line": 284,
+   "fn": 158,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/reducible-chunk",
+   "file": "src/tesser/utils.clj",
+   "line": 297,
+   "fn": 160,
+   "translated": true,
+   "externals": [
+    {
+     "what": "static clojure.lang.Util/classOf",
+     "line": 309
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/cat",
+   "file": "examples/clojure_core.clj",
+   "line": 8090,
+   "fn": 161,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/comp",
+   "file": "examples/clojure_core.clj",
+   "line": 2579,
+   "fn": 163,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/concat",
+   "file": "examples/clojure_core.clj",
+   "line": 721,
+   "fn": 165,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/hash-map",
+   "file": "examples/clojure_core.clj",
+   "line": 382,
+   "fn": 171,
+   "translated": true,
+   "externals": [
+    {
+     "what": "static clojure.lang.PersistentHashMap/create",
+     "line": 390
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/inc'",
+   "file": "examples/clojure_core.clj",
+   "line": 918,
+   "fn": 172,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/int?",
+   "file": "examples/clojure_core.clj",
+   "line": 1417,
+   "fn": 173,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/iterate",
+   "file": "examples/clojure_core.clj",
+   "line": 3041,
+   "fn": 174,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/map",
+   "file": "examples/clojure_core.clj",
+   "line": 2749,
+   "fn": 175,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/map?",
+   "file": "examples/clojure_core.clj",
+   "line": 169,
+   "fn": 184,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/partition-all",
+   "file": "examples/clojure_core.clj",
+   "line": 7666,
+   "fn": 185,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/pop-thread-bindings",
+   "file": "examples/clojure_core.clj",
+   "line": 1949,
+   "fn": 189,
+   "translated": true,
+   "externals": [
+    {
+     "what": "static clojure.lang.Var/popThreadBindings",
+     "line": 1955
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/pr",
+   "file": "examples/clojure_core.clj",
+   "line": 3730,
+   "fn": 190,
+   "translated": true,
+   "externals": [
+    {
+     "what": "var clojure.core/*out*",
+     "line": null
+    },
+    {
+     "what": "unsupported: line None: unsupported constant char",
+     "line": null
+    },
+    {
+     "what": "var clojure.core/*out*",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/push-thread-bindings",
+   "file": "examples/clojure_core.clj",
+   "line": 1931,
+   "fn": 191,
+   "translated": true,
+   "externals": [
+    {
+     "what": "static clojure.lang.Var/pushThreadBindings",
+     "line": 1947
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/subvec",
+   "file": "examples/clojure_core.clj",
+   "line": 3871,
+   "fn": 192,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "jepsen.history.core/soft-chunked-vector",
+   "file": "src/jepsen/history/core.clj",
+   "line": 329,
+   "fn": 193,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/chunk-array",
+   "file": "src/tesser/utils.clj",
+   "line": 269,
+   "fn": 194,
+   "translated": true,
+   "externals": [
+    {
+     "what": "call tesser.utils/shorts?",
+     "line": 275
+    },
+    {
+     "what": "call tesser.utils/ints?",
+     "line": 276
+    },
+    {
+     "what": "call tesser.utils/longs?",
+     "line": 277
+    },
+    {
+     "what": "call tesser.utils/floats?",
+     "line": 278
+    },
+    {
+     "what": "call tesser.utils/doubles?",
+     "line": 279
+    },
+    {
+     "what": "call tesser.utils/objects?",
+     "line": 280
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/bytes?",
+   "file": "examples/clojure_core.clj",
+   "line": 5656,
+   "fn": 195,
+   "translated": true,
+   "externals": [
+    {
+     "what": "static clojure.lang.Util/classOf",
+     "line": 5661
+    },
+    {
+     "what": "unsupported: line None: no rule for static-field",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/chunk",
+   "file": "examples/clojure_core.clj",
+   "line": 701,
+   "fn": 196,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunk-append",
+   "file": "examples/clojure_core.clj",
+   "line": 698,
+   "fn": 197,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunk-buffer",
+   "file": "examples/clojure_core.clj",
+   "line": 695,
+   "fn": 198,
+   "translated": true,
+   "externals": [
+    {
+     "what": "new clojure.lang.ChunkBuffer",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/chunk-cons",
+   "file": "examples/clojure_core.clj",
+   "line": 713,
+   "fn": 199,
+   "translated": true,
+   "externals": [
+    {
+     "what": "new clojure.lang.ChunkedCons",
+     "line": null
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/doall",
+   "file": "examples/clojure_core.clj",
+   "line": 3135,
+   "fn": 200,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/list*",
+   "file": "examples/clojure_core.clj",
+   "line": 651,
+   "fn": 201,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/nthrest",
+   "file": "examples/clojure_core.clj",
+   "line": 3165,
+   "fn": 202,
+   "translated": true,
+   "externals": [
+    {
+     "what": "static java.lang.Math/ceil",
+     "line": 3173
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/partial",
+   "file": "examples/clojure_core.clj",
+   "line": 2636,
+   "fn": 204,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/pr-on",
+   "file": "examples/clojure_core.clj",
+   "line": 3721,
+   "fn": 209,
+   "translated": true,
+   "externals": [
+    {
+     "what": "var clojure.core/*print-dup*",
+     "line": null
+    },
+    {
+     "what": "call clojure.core/print-dup",
+     "line": 3726
+    },
+    {
+     "what": "call clojure.core/print-method",
+     "line": 3727
+    }
+   ]
+  },
+  {
+   "def": "clojure.core/preserving-reduced",
+   "file": "examples/clojure_core.clj",
+   "line": 8083,
+   "fn": 210,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/reduce0",
+   "file": "examples/clojure_core.clj",
+   "line": 933,
+   "fn": 212,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/take",
+   "file": "examples/clojure_core.clj",
+   "line": 2883,
+   "fn": 213,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/reducible-slice-bytes",
+   "file": "src/tesser/utils.clj",
+   "line": 241,
+   "fn": 217,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/reducible-slice-doubles",
+   "file": "src/tesser/utils.clj",
+   "line": 261,
+   "fn": 219,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/reducible-slice-floats",
+   "file": "src/tesser/utils.clj",
+   "line": 257,
+   "fn": 221,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/reducible-slice-ints",
+   "file": "src/tesser/utils.clj",
+   "line": 249,
+   "fn": 223,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/reducible-slice-longs",
+   "file": "src/tesser/utils.clj",
+   "line": 253,
+   "fn": 225,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/reducible-slice-objects",
+   "file": "src/tesser/utils.clj",
+   "line": 265,
+   "fn": 227,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "tesser.utils/reducible-slice-shorts",
+   "file": "src/tesser/utils.clj",
+   "line": 245,
+   "fn": 229,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/chunk-next",
+   "file": "examples/clojure_core.clj",
+   "line": 710,
+   "fn": 231,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/dorun",
+   "file": "examples/clojure_core.clj",
+   "line": 3120,
+   "fn": 232,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/ensure-reduced",
+   "file": "examples/clojure_core.clj",
+   "line": 2871,
+   "fn": 233,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/not",
+   "file": "examples/clojure_core.clj",
+   "line": 527,
+   "fn": 234,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/spread",
+   "file": "examples/clojure_core.clj",
+   "line": 642,
+   "fn": 235,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "clojure.core/volatile!",
+   "file": "examples/clojure_core.clj",
+   "line": 2547,
+   "fn": 236,
+   "translated": true,
+   "externals": []
+  }
+ ]
+}

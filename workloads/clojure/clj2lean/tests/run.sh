@@ -88,6 +88,22 @@ python3 gen.py --ir "$tmp/core.json" "$tmp/clj-protocols.json" "$tmp/clj-datafy.
   --java lean/link-bifurcan.json \
   --defs bclj/map-put-get,bclj/map-from-size,bclj/map-remove,bclj/map-update,bclj/map-datafy,bclj/list-ops,bclj/list-seq,bclj/set-ops
 
+# Slice 10: jepsen.history.core (jepsen-io/history at 1a00dec, HISTORY_SRC the checkout; its src,
+# potemkin's, dom-top's and tesser's on CLOJURE_CP): deftypes the runtime calls through their
+# interfaces, as released and with tests/history_fix.patch (H1).
+: "${HISTORY_SRC:?set HISTORY_SRC to a checkout of jepsen-io/history at 1a00dec}"
+hcore_defs=hcore/sv-count,hcore/sv-nth,hcore/sv-nth-default,hcore/sv-seq,hcore/sv-get,hcore/sv-invoke,hcore/sv-vector?,hcore/sv-eq,hcore/sv-peek,hcore/sv-chunks,hcore/sv-loads-once,hcore/sv-reduce,hcore/sv-reduce-init,hcore/sv-into,hcore/sv-conj,hcore/sv-eq-left,hcore/chunked-reduce,hcore/chunks-vec,hcore/scv-nth,hcore/scv-count,hcore/scv-reduce,hcore/scv-seq,hcore/scv-into,hcore/scv-eq,hcore/chunk-id
+mkdir -p "$tmp/history-fix"
+cp -r "$HISTORY_SRC/src" "$tmp/history-fix/"
+(cd "$tmp/history-fix" && patch -s -p1 < "$here/history_fix.patch")
+tool/run.sh "$HISTORY_SRC/src/jepsen/history/core.clj" "$tmp/hcore.json"
+tool/run.sh examples/hcore.clj "$tmp/hcore-x.json"
+python3 gen.py --ir "$tmp/core.json" "$tmp/tesser-utils.json" "$tmp/hcore.json" "$tmp/hcore-x.json" \
+  --out lean --cases tests/cases_hcore.edn --name HCore --conc --closure --defs "$hcore_defs"
+CLOJURE_CP="$tmp/history-fix/src:$CLOJURE_CP" tool/run.sh "$tmp/history-fix/src/jepsen/history/core.clj" "$tmp/hcore-fix.json"
+python3 gen.py --ir "$tmp/core.json" "$tmp/tesser-utils.json" "$tmp/hcore-fix.json" "$tmp/hcore-x.json" \
+  --out lean --cases tests/cases_hcore.edn --name HCoreFixed --conc --closure --defs "$hcore_defs"
+
 (cd lean && lake build && lake build bclj-model)
 
 python3 tests/diff.py --lean lean/.lake/build/bin/total-model \
@@ -110,6 +126,11 @@ python3 tests/conc_diff.py --lean lean/.lake/build/bin/tesser-model --client exa
   --cases tests/cases_tesser.edn --trials 500
 python3 tests/diff.py --lean lean/.lake/build/bin/bclj-model \
   --client examples/bclj.clj --cases tests/cases_bclj.edn
+python3 tests/conc_diff.py --lean lean/.lake/build/bin/hcore-model --client examples/hcore.clj \
+  --cases tests/cases_hcore.edn --trials 1
+CLOJURE_CP="$tmp/history-fix/src:$CLOJURE_CP" python3 tests/conc_diff.py \
+  --lean lean/.lake/build/bin/hcore-fixed-model --client examples/hcore.clj \
+  --cases tests/cases_hcore.edn --trials 1
 python3 tests/reader_diff.py
 python3 tests/reader_io_diff.py
 python3 tests/reader_state_diff.py

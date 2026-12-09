@@ -547,6 +547,15 @@ def intUshr (a b : Value) : Run Value := do
   let x ← asLong a
   let y ← asLong b
   pure (.long (u32I (UInt32.shiftRight (i32U x) (UInt32.ofNat (y.toNat % 32)))))
+/-- `(< x y z ...)` (core.clj's variadic comparisons): each adjacent pair, false at the first
+that fails; one argument is true. -/
+def cmpChain (f : Value → Value → Run Value) : List Value → Run Value
+  | x :: y :: rest => do
+    match ← f x y with
+    | .bool true => cmpChain f (y :: rest)
+    | r => pure r
+  | _ => pure (.bool true)
+
 def minV (a b : Value) : Run Value := do
   let x ← asLongAt "minV" a
   let y ← asLongAt "minV" b
@@ -1655,6 +1664,18 @@ def uncheckedIncV : Value → Run Value
   | .long n => .ok (.long (wrap64 (n + 1)))
   | v => inc v
 
+/-- `Numbers.unchecked_int_add(int, int)`: the sum wrapped at 32 bits. -/
+def uncheckedIntAddV : Value → Value → Run Value
+  | .long a, .long b =>
+    let m := (a + b) % 4294967296
+    .ok (.long (if m ≥ 2147483648 then m - 4294967296 else m))
+  | _, _ => .error (.unsupported "unchecked-add-int of numbers other than longs")
+
+/-- `Numbers.unchecked_minus(long)` (`unchecked-negate`): `-x`, wrapping at 64 bits. -/
+def uncheckedNegV : Value → Run Value
+  | .long n => .ok (.long (wrap64 (-n)))
+  | _ => .error (.unsupported "unchecked-negate of a number other than a long")
+
 /-- `(list x ...)`. -/
 def listOfV (xs : List Value) : Run Value := .ok (.lst xs)
 
@@ -2076,11 +2097,25 @@ def npeV : Value := exceptionV "java.lang.NullPointerException" .nil
 
 def heapAddr : Value → Option Nat
   | .jobj _ [("@", .long n)] => if n ≥ 0 then some n.toNat else none
+  | .jobj _ [("@", .long n), ("type", _)] => if n ≥ 0 then some n.toNat else none
   | _ => none
 
 def newObj (cls : String) (fields : List (String × Value)) : M Value := perform (.heapNew cls fields [])
+
+/-- A deftype's instance: a heap object whose reference says it is a deftype's (`("type", nil)`
+after the address), so that the runtime tells one from its own heap objects by shape. -/
+def newTypeObj (cls : String) (fields : List (String × Value)) : M Value := do
+  match ← perform (.heapNew cls fields []) with
+  | .jobj c [("@", a)] => pure (.jobj c [("@", a), ("type", .nil)])
+  | r => pure r
 def getF (r : Value) (f : String) : M Value := performH (.heapGet r f)
 def setF (r : Value) (f : String) (v : Value) : M Value := performH (.heapSet r f v)
+
+/-- `(.f x)` on a deftype's instance (a heap object: its field) or a record (a value). -/
+def fieldM (x : Value) (f : String) : M Value :=
+  match heapAddr x with
+  | some _ => getF x f
+  | none => liftRun (fieldV x f)
 
 /-- `r`'s monitor held around `p`, released whether `p` finishes or throws. -/
 def locked (r : Value) (p : M Value) : M Value := do
@@ -2276,6 +2311,59 @@ def javaIterSeq (call : Value → List Value → M Value) (x : Value) : M Value 
   let xs ← javaIterGo call it 1000000 []
   pure (if xs.isEmpty then .nil else .lst xs)
 
+/-! ## Deftype instances
+
+A deftype's instance is a heap object of its class: it has identity, mutable fields and a monitor,
+as on the JVM. What the runtime asks of one goes through the generated code's tables, by two
+reserved fn ids: 95 answers its class's supertypes (a vector of names, `nil` for a class that is
+not a deftype's), 96 its method by name and arity after `this` (a fn, `nil` if it has none). -/
+
+/-- A deftype's instance, by its reference's shape (`newTypeObj`): no class name compared, so the
+runtime's own heap objects (lazy seqs, threads) cost the kernel nothing here. -/
+def maybeType : Value → Bool
+  | .jobj _ [("@", _), ("type", _)] => true
+  | _ => false
+
+/-- A deftype instance's supertypes (its class's interfaces, transitively, and `Object`), or none:
+not a deftype's instance. -/
+def typeSupersM (call : Value → List Value → M Value) (x : Value) : M (Option (List String)) :=
+  if maybeType x then do
+    match ← call (.closure 95 []) [x] with
+    | .vec ss => pure (some (ss.filterMap fun | .str s => some s | _ => none))
+    | _ => pure none
+  else pure none
+
+/-- A deftype instance's method `name` of `arity` (after `this`), as a fn of `this` and the
+arguments. -/
+def typeMethodM (call : Value → List Value → M Value) (x : Value) (name : String) (arity : Nat) :
+    M (Option Value) := do
+  match ← call (.closure 96 [.str name, .long arity]) [x] with
+  | .nil => pure none
+  | f => pure (some f)
+
+/-- `x.name(args)`, the method `iface` declares, on a deftype's instance: its own method; when it
+has none but its class implements `iface`, the JVM's `AbstractMethodError` (a deftype compiles no
+body for a method it does not define); none when `x` is not a deftype's instance or its class
+does not implement `iface` (the caller's other cases). -/
+def typeCallM (call : Value → List Value → M Value) (x : Value) (iface name : String)
+    (args : List Value) : M (Option Value) := do
+  match ← typeSupersM call x with
+  | none => pure none
+  | some ss =>
+    match ← typeMethodM call x name args.length with
+    | some f => pure (some (← call f (x :: args)))
+    | none =>
+      if ss.contains iface then
+        .error (.thrown (exceptionV "java.lang.AbstractMethodError"
+          (.str s!"{className x}.{name} is abstract")))
+      else pure none
+
+/-- `x` is a deftype's instance whose class implements `iface`. -/
+def typeIsM (call : Value → List Value → M Value) (x : Value) (iface : String) : M Bool := do
+  match ← typeSupersM call x with
+  | some ss => pure (ss.contains iface)
+  | none => pure false
+
 /-- `RT.seq` of what is not a lazy seq: a `Cons` itself, else the collection's seq. -/
 def rtSeqNonLazy : Value → M Value
   | v@(.jobj "clojure.lang.Cons" _) => pure v
@@ -2303,7 +2391,18 @@ def seqStep (call : Value → List Value → M Value) : Nat → Value → M Valu
   | 0, _ => .error .fuel
   | _ + 1, r@(.jobj "clojure.lang.LazySeq" _) => lazyRealizeSeq call r
   | _, v@(.jobj "clojure.lang.Cons" _) => pure v
-  | _, v => if isJavaObject v then javaIterSeq call v else liftRun (seqV v)
+  | n + 1, v => do
+    if maybeType v then
+      -- RT.seqFrom: a Seqable's seq(), else an Iterable's iterator; a lazy result realized
+      match ← typeCallM call v "clojure.lang.Seqable" "seq" [] with
+      | some s => seqStep call n s
+      | none =>
+        match ← typeCallM call v "java.lang.Iterable" "iterator" [] with
+        | some it => do
+          let xs ← javaIterGo call it 1000000 []
+          pure (if xs.isEmpty then .nil else .lst xs)
+        | none => if isJavaObject v then javaIterSeq call v else liftRun (seqV v)
+    else if isJavaObject v then javaIterSeq call v else liftRun (seqV v)
 
 def seqM (call : Value → List Value → M Value) (v : Value) : M Value := seqStep call 100000 v
 
@@ -2358,8 +2457,17 @@ def realize (call : Value → List Value → M Value) (v : Value) : M Value :=
 
 /-- A collection an eager kernel (`reduce`, `mapv`, `sort`) walks: a lazy seq realized, a
 translated Java `Iterable` as the list of its elements (`RT.seq` of it). -/
-def realizeColl (call : Value → List Value → M Value) (v : Value) : M Value :=
-  if isJavaObject v then do
+def realizeColl (call : Value → List Value → M Value) (v : Value) : M Value := do
+  if maybeType v then
+    -- what `vec`, `into` and `reduce` see: an IReduceInit's reduce with `conj` from `[]`,
+    -- else its seq
+    match ← typeCallM call v "clojure.lang.IReduceInit" "reduce" [.closure 15 [], .vec []] with
+    | some r => pure r
+    | none => do
+      match ← seqM call v with
+      | .nil => pure (.lst [])
+      | s => realize call s
+  else if isJavaObject v then do
     match ← javaIterSeq call v with
     | .nil => pure (.lst [])
     | s => pure s
@@ -2407,12 +2515,137 @@ def nthWalk (call : Value → List Value → M Value) : Nat → Value → M Valu
     | .nil => liftRun (.error (.bounds "nth"))
     | s' => nthWalk call n (← moreM call s')
 
-def nthM (call : Value → List Value → M Value) (coll i : Value) : M Value :=
+def nthM (call : Value → List Value → M Value) (coll i : Value) : M Value := do
+  match ← typeCallM call coll "clojure.lang.Indexed" "nth" [i] with
+  | some r => pure r
+  | none =>
   if isLazy coll then
     match i with
     | .long n => if n < 0 then liftRun (.error (.bounds "nth")) else nthWalk call n.toNat coll
     | _ => liftRun (.error (.type "nth index"))
   else liftRun (nthV coll i)
+
+/-- `(nth coll i not-found)` (RT.nth): an Indexed's `nth(i, notFound)`, else the default past the
+end. -/
+def nthOrM (call : Value → List Value → M Value) (coll i d : Value) : M Value := do
+  match ← typeCallM call coll "clojure.lang.Indexed" "nth" [i, d] with
+  | some r => pure r
+  | none => liftRun (nthOrV (← realize call coll) i d)
+
+/-- `count` (RT.count): a Counted's `count()`, else the collection's. -/
+def countM (call : Value → List Value → M Value) (x : Value) : M Value := do
+  match ← typeCallM call x "clojure.lang.Counted" "count" [] with
+  | some r => pure r
+  | none => liftRun (countV (← realize call x))
+
+/-- `get` (RT.get): an ILookup's `valAt`, else the lookup on the runtime's values. -/
+def getM (call : Value → List Value → M Value) (coll k : Value) : M Value := do
+  match ← typeCallM call coll "clojure.lang.ILookup" "valAt" [k] with
+  | some r => pure r
+  | none => liftRun (getV (← realize call coll) k)
+
+def getOrM (call : Value → List Value → M Value) (coll k d : Value) : M Value := do
+  match ← typeCallM call coll "clojure.lang.ILookup" "valAt" [k, d] with
+  | some r => pure r
+  | none => liftRun (getOrV (← realize call coll) k d)
+
+/-- `conj` (RT.conj): `cons(x)` of an IPersistentCollection deftype, else the runtime's. -/
+def conjM (call : Value → List Value → M Value) (coll x : Value) : M Value := do
+  match ← typeCallM call coll "clojure.lang.IPersistentCollection" "cons" [x] with
+  | some r => pure r
+  | none => liftRun (conjV (← realize call coll) x)
+
+/-- `peek` (RT.peek): an IPersistentStack's `peek()`; a vector's last, a list's first. -/
+def peekM (call : Value → List Value → M Value) (x : Value) : M Value := do
+  match ← typeCallM call x "clojure.lang.IPersistentStack" "peek" [] with
+  | some r => pure r
+  | none =>
+    match ← realize call x with
+    | .nil => pure .nil
+    | .vec xs => pure (xs.getLastD .nil)
+    | .lst xs => pure (xs.headD .nil)
+    | _ => .error (.thrown (exceptionV "java.lang.ClassCastException" (.str "peek")))
+
+/-- `(instance? c x)` (and the predicates core.clj builds on it): a deftype's instance by its
+class's supertypes, else by the runtime's class chain. -/
+def instanceOfM (call : Value → List Value → M Value) (cls : String) (x : Value) : M Value := do
+  match ← typeSupersM call x with
+  | some ss => pure (.bool (ss.contains cls || cls == className x))
+  | none => pure (.bool (instanceOf cls x))
+
+/-- clojure.core/reduce with an init: an IReduceInit's `reduce(f, init)`, else the elements in
+turn (stopping at a reduced value). -/
+def reduceM (call : Value → List Value → M Value) (f init coll : Value) : M Value := do
+  match ← typeCallM call coll "clojure.lang.IReduceInit" "reduce" [f, init] with
+  | some r => pure r
+  | none => reduceV call f init (← realizeColl call coll)
+
+/-- clojure.core/reduce without one: an IReduce's `reduce(f)`, else the first element as the
+init (`(f)` for none). -/
+def reduce2M (call : Value → List Value → M Value) (f coll : Value) : M Value := do
+  match ← typeCallM call coll "clojure.lang.IReduce" "reduce" [f] with
+  | some r => pure r
+  | none => do
+    let c ← realizeColl call coll
+    match ← liftRun (seqList c) with
+    | [] => call f []
+    | x :: rest => reduceV call f x (.lst rest)
+
+/-! ### Arrays from Clojure (`object-array`, `int-array`, `aget`, `aset`, `alength`)
+
+Heap arrays, as `java2lean`'s: one object of class `T[]` holding its elements. -/
+
+def newArrayM (cls : String) (xs : List Value) : M Value := perform (.heapNew cls [] xs)
+
+/-- `(object-array size-or-seq)`, `(int-array size-or-seq)`, `(long-array ...)`: `nil`s or zeros,
+or the elements (numbers as the element type). -/
+def arrayOfM (call : Value → List Value → M Value) (elem : String) (zero : Value) (x : Value) :
+    M Value := do
+  match x with
+  | .long n =>
+    if n < 0 then .error (.thrown (exceptionV "java.lang.NegativeArraySizeException" (.str (toString n))))
+    else newArrayM (elem ++ "[]") (List.replicate n.toNat zero)
+  | _ => do
+    let xs ← liftRun (seqList (← realizeColl call x))
+    newArrayM (elem ++ "[]") xs
+
+def agetM (a i : Value) : M Value :=
+  match a, i with
+  | .jarray xs, .long n =>
+    if n < 0 || n ≥ (xs.length : Int) then
+      .error (.thrown (exceptionV "java.lang.ArrayIndexOutOfBoundsException"
+        (.str s!"Index {n} out of bounds for length {xs.length}")))
+    else pure (xs.getD n.toNat .nil)
+  | _, .long n => performH (.arrGet a n)
+  | _, _ => .error (.type "aget index")
+
+def asetM (a i v : Value) : M Value := do
+  match i with
+  | .long n => do let _ ← performH (.arrSet a n v); pure v
+  | _ => .error (.type "aset index")
+
+def alengthM (a : Value) : M Value :=
+  match a with
+  | .jarray xs => pure (.long xs.length)
+  | _ => performH (.arrLen a)
+
+/-- `java.util.Arrays.binarySearch(int[] a, int key)` (its Javadoc): the key's index, else
+`-(insertion point) - 1`; the array sorted ascending. -/
+def binarySearchM (a key : Value) : M Value := do
+  let n ← match ← performH (.arrLen a) with | .long n => pure n | _ => pure 0
+  let k := match key with | .long k => k | _ => 0
+  go a k 0 (n - 1) 64
+where
+  go (a : Value) (k lo hi : Int) : Nat → M Value
+    | 0 => .error .fuel
+    | fuel + 1 =>
+      if lo > hi then pure (.long (-(lo + 1)))
+      else do
+        let mid := (lo + hi) / 2
+        let v ← match ← performH (.arrGet a mid) with | .long v => pure v | _ => pure 0
+        if v < k then go a k (mid + 1) hi fuel
+        else if v > k then go a k lo (mid - 1) fuel
+        else pure (.long mid)
 
 /-- `identical?` (Util.identical) where it is decidable without object identity: `nil`,
 booleans, keywords (interned), and the same small long (the JVM's `Long` cache, -128..127).
@@ -2445,11 +2678,65 @@ def realizeDeep (call : Value → List Value → M Value) : Nat → Value → M 
         pure (← realizeDeep call n k, ← realizeDeep call n x))))
     | w => pure w
 
-/-- `=` (Util.equiv) over lazy seqs: both realized, then compared. -/
-def equivM (call : Value → List Value → M Value) (a b : Value) : M Value := do
-  let a ← realizeDeep call 100000 a
-  let b ← realizeDeep call 100000 b
-  pure (.bool (equiv a b))
+/-- APersistentVector.doEquiv's loop against an IPersistentVector deftype: `xs` and `b`'s
+`nth`s pairwise by `eq`. -/
+def vecEquivGo (call : Value → List Value → M Value) (eq : Value → Value → M Value) (b : Value) :
+    List Value → Nat → M Value
+  | [], _ => pure (.bool true)
+  | x :: rest, i => do
+    let y ← nthM call b (.long i)
+    if truthy (← eq x y) then vecEquivGo call eq b rest (i + 1) else pure (.bool false)
+
+/-- Util.equiv, `fuel` bounding the nesting of deftype collections compared element by element
+(structural on it, so that the kernel evaluates it). -/
+def equivGo (call : Value → List Value → M Value) : Nat → Value → Value → M Value
+  | 0, _, _ => .error .fuel
+  | fuel + 1, a, b => do
+    let same := match heapAddr a, heapAddr b with
+      | some x, some y => x == y
+      | _, _ => false
+    if same then pure (.bool true) else
+    match ← typeSupersM call a, ← typeSupersM call b with
+    | some sa, _ =>
+      -- Util.equiv: an IPersistentCollection's equiv(b), else equals(b) (Object's: identity)
+      if sa.contains "clojure.lang.IPersistentCollection" then do
+        match ← typeCallM call a "clojure.lang.IPersistentCollection" "equiv" [b] with
+        | some r => pure (.bool (truthy r))
+        | none => pure (.bool false)
+      else do
+        match ← typeMethodM call a "equals" 1 with
+        | some f => pure (.bool (truthy (← call f [a, b])))
+        | none => pure (.bool false)
+    | none, some sb =>
+      if sb.contains "clojure.lang.IPersistentCollection" then do
+        -- the other side's equiv: APersistentVector.doEquiv (another IPersistentVector by count
+        -- and nth, else a Sequential's seq), ASeq.equiv (a Sequential's seq)
+        let seqSide : Value → M Value := fun a' => do
+          if !(sb.contains "clojure.lang.Sequential" || sb.contains "java.util.List") then
+            pure (.bool false)
+          else do
+            let ys ← liftRun (seqList (← realizeColl call b))
+            equivGo call fuel a' (.lst ys)
+        match ← realizeDeep call 100000 a with
+        | .vec xs =>
+          if sb.contains "clojure.lang.IPersistentVector" then do
+            let n ← countM call b
+            if !(equiv n (.long xs.length)) then pure (.bool false)
+            else vecEquivGo call (equivGo call fuel) b xs 0
+          else seqSide (.vec xs)
+        | .lst xs => seqSide (.lst xs)
+        | _ => do
+          match ← typeCallM call b "clojure.lang.IPersistentCollection" "equiv" [a] with
+          | some r => pure (.bool (truthy r))
+          | none => pure (.bool false)
+      else pure (.bool false)
+    | none, none => do
+      let a ← realizeDeep call 100000 a
+      let b ← realizeDeep call 100000 b
+      pure (.bool (equiv a b))
+
+/-- `=` (Util.equiv): lazy seqs realized; a deftype collection compared through its methods. -/
+def equivM (call : Value → List Value → M Value) (a b : Value) : M Value := equivGo call 64 a b
 
 /-- Java's call of a method Clojure's own values implement (a map entry's `getKey`, a fn's
 `invoke`, a collection's `count`, `nth`, `valAt`, `iterator`, `equals`): what that method does
@@ -2474,7 +2761,11 @@ def cljInterop (call : Value → List Value → M Value) (recv : Value) (name : 
     | .closure _ _ | .kw _ | .mapv _ | .vec _ | .setv _ => some (call recv args)
     | _ => none
   | "applyTo", [xs] => some (do call recv (← seqList' xs))
-  | "count", [] | "size", [] => some (liftRun (countV recv))
+  | "count", [] | "size", [] | "length", [] => some (liftRun (countV recv))
+  | "cons", [x] => some (liftRun (conjV recv x))
+  | "assocN", [i, x] => some (liftRun (assocV recv i x))
+  | "containsKey", [k] => some (liftRun (containsV recv k))
+  | "seq", [] => some (seqM call recv)
   | "nth", [i] => some (nthM call recv i)
   | "valAt", [k] => some (liftRun (getV recv k))
   | "iterator", [] => some (iterV call recv)
@@ -2624,21 +2915,22 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   | 7, [a, b] => some (liftRun (lte a b))
   | 8, [a, b] => some (liftRun (gte a b))
   | 9, [a, b] => some (equivM call a b)
-  | 10, [a] => some (do liftRun (countV (← realize call a)))
+  | 10, [a] => some (countM call a)
   | 11, [a] => some (firstM call a)
   | 12, [a] => some (moreM call a)
   | 13, [a] => some (nextM call a)
   | 14, [a] => some (secondM call a)
-  | 15, [a, b] => some (liftRun (conjV a b))
+  | 15, [a, b] => some (conjM call a b)
   | 16, [a, b] => some (nthM call a b)
-  | 17, [f, init, coll] => some (do reduceV call f init (← realize call coll))
-  | 17, [f, coll] => some (do reduce2V call f (← realize call coll))
+  | 16, [a, b, d] => some (nthOrM call a b d)
+  | 17, [f, init, coll] => some (reduceM call f init coll)
+  | 17, [f, coll] => some (reduce2M call f coll)
   | 18, [f, coll] => some (do mapV call f (← realize call coll))
   | 19, [f, coll] => some (do filterV call f (← realize call coll))
   | 20, [a] => some (seqM call a)
   | 21, [a, b] => some (consM a b)
   | 22, [a] => some (do
-      let xs ← liftRun (seqList (← realize call a))
+      let xs ← liftRun (seqList (← realizeColl call a))
       pure (.vec xs))
   | 23, [a] => some (do
       let xs ← liftRun (seqList (← realize call a))
@@ -2647,8 +2939,8 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   | 25, [coll, k] => some (liftRun (containsV coll k))
   | 26, [coll, k] => some (liftRun (disjV coll k))
   | 27, [coll] => some (liftRun (setV coll))
-  | 28, [coll, k] => some (liftRun (getV coll k))
-  | 28, [coll, k, default] => some (liftRun (getOrV coll k default))
+  | 28, [coll, k] => some (getM call coll k)
+  | 28, [coll, k, default] => some (getOrM call coll k default)
   | 29, [coll, k, v] => some (liftRun (assocV coll k v))
   | 30, [coll] => some (liftRun (pure coll))
   | 30, [coll, k] => some (liftRun (dissocV coll k))

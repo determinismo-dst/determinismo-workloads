@@ -60,12 +60,7 @@
    "line": 7237,
    "fn": 107,
    "translated": true,
-   "externals": [
-    {
-     "what": "instance method .reduce",
-     "line": 7250
-    }
-   ]
+   "externals": []
   },
   {
    "def": "tesser.core/count",
@@ -164,10 +159,6 @@
    "externals": [
     {
      "what": "new java.io.StringWriter",
-     "line": null
-    },
-    {
-     "what": "unsupported: line None: no rule for the-var",
      "line": null
     }
    ]
@@ -296,8 +287,12 @@
    "translated": true,
    "externals": [
     {
-     "what": "instance method .append",
-     "line": 3742
+     "what": "var clojure.core/*out*",
+     "line": null
+    },
+    {
+     "what": "unsupported: line None: unsupported constant char",
+     "line": null
     },
     {
      "what": "var clojure.core/*out*",
@@ -422,12 +417,7 @@
    "line": 933,
    "fn": 165,
    "translated": true,
-   "externals": [
-    {
-     "what": "instance method .reduce",
-     "line": 945
-    }
-   ]
+   "externals": []
   },
   {
    "def": "clojure.core/chunk-next",

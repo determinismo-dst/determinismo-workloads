@@ -368,10 +368,16 @@ public final class Analyze {
                 if (Keyword.intern(null, "implements").equals(s.first())) ifaceSyms = RT.second(s);
             }
         }
+        Set<String> supers = new LinkedHashSet<>();
+        if (!reify) supers.add("clojure.lang.IType");
         for (Object x : items(ifaceSyms)) {
             Object c = Compiler.resolve((Symbol) x);
             ifaces.add(q(c instanceof Class ? ((Class<?>) c).getName() : x.toString()));
+            if (c instanceof Class) superInterfaces((Class<?>) c, supers);
         }
+        supers.add("java.lang.Object");
+        List<String> sups = new ArrayList<>();
+        for (String x : supers) sups.add(q(x));
         List<String> methods = new ArrayList<>();
         for (Object x : items(ni.methods)) {
             Compiler.NewInstanceMethod m = (Compiler.NewInstanceMethod) x;
@@ -393,7 +399,18 @@ public final class Analyze {
         }
         return "{\"op\":\"" + (reify ? "reify" : "deftype") + "\",\"class\":" + q(ni.name)
                 + ",\"fields\":" + arr(fields) + ",\"interfaces\":" + arr(ifaces)
-                + ",\"methods\":" + arr(methods) + "}";
+                + ",\"supers\":" + arr(sups) + ",\"methods\":" + arr(methods) + "}";
+    }
+
+    /** `c` and the interfaces above it, breadth first (`Class.getInterfaces`, recursively). */
+    private static void superInterfaces(Class<?> c, Set<String> out) {
+        java.util.ArrayDeque<Class<?>> todo = new java.util.ArrayDeque<>();
+        todo.add(c);
+        while (!todo.isEmpty()) {
+            Class<?> k = todo.poll();
+            if (k == Object.class || !out.add(k.getName())) continue;
+            for (Class<?> i : k.getInterfaces()) todo.add(i);
+        }
     }
 
     private String unsupported(Object o, String what) {
@@ -409,12 +426,14 @@ public final class Analyze {
             List<String> req = new ArrayList<>();
             for (Object p : items(m.reqParms)) req.add(String.valueOf(localId((Compiler.LocalBinding) p)));
             String rest = m.restParm == null ? "null" : String.valueOf(localId(m.restParm));
-            // a named fn's own name, local 0 of each method: (fn cat [..] .. (cat ..))
+            // a named fn's own name, local 0 of each method: (fn cat [..] .. (cat ..)); a
+            // ^:static fn has none (its local 0 is its first parameter)
             String self = "null";
             if (f.thisName != null)
                 for (Object k : items(RT.keys(m.locals))) {
                     Compiler.LocalBinding lb = (Compiler.LocalBinding) k;
-                    if (lb.idx == 0) self = String.valueOf(localId(lb));
+                    if (lb.idx == 0 && !items(m.reqParms).contains(lb) && lb != m.restParm)
+                        self = String.valueOf(localId(lb));
                 }
             methods.add("{\"req\":[" + String.join(",", req) + "],\"rest\":" + rest
                     + ",\"self\":" + self + ",\"body\":" + expr(m.body) + "}");

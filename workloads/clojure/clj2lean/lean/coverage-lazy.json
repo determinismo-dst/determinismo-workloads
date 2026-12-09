@@ -90,12 +90,7 @@
    "line": 698,
    "fn": 127,
    "translated": true,
-   "externals": [
-    {
-     "what": "instance method .add",
-     "line": 699
-    }
-   ]
+   "externals": []
   },
   {
    "def": "clojure.core/chunk-buffer",
@@ -179,7 +174,7 @@
    "translated": true,
    "externals": [
     {
-     "what": "instance method .drop",
+     "what": "static java.lang.Math/ceil",
      "line": 2952
     }
    ]
@@ -283,12 +278,7 @@
    "line": 7237,
    "fn": 171,
    "translated": true,
-   "externals": [
-    {
-     "what": "instance method .reduce",
-     "line": 7250
-    }
-   ]
+   "externals": []
   },
   {
    "def": "clojure.core/volatile!",

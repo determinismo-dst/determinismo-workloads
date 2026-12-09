@@ -899,10 +899,6 @@
     {
      "what": "new java.io.StringWriter",
      "line": null
-    },
-    {
-     "what": "unsupported: line None: no rule for the-var",
-     "line": null
     }
    ]
   },
@@ -1065,12 +1061,7 @@
    "line": 3777,
    "fn": 265,
    "translated": true,
-   "externals": [
-    {
-     "what": "unsupported: line None: no rule for the-var",
-     "line": null
-    }
-   ]
+   "externals": []
   },
   {
    "def": "clojure.core/reduce0",

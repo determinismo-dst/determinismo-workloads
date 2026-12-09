@@ -107,6 +107,15 @@ searched for counterexamples and proved.
   interface, a `reify`, a deftype's methods); `seq`, `reduce`, `vec`, `sort` walk a translated
   `Iterable`. bifurcan-clj (aphyr/bifurcan-clj, `fd9185f`: its map, list and set wrappers and
   `datafy`) runs on the translated bifurcan and agrees with the JVM (`clj2lean/examples/bclj.clj`).
+- **Deftypes the runtime calls**: a deftype's instance is a heap object (identity, a monitor);
+  `count`, `nth`, `get`, `seq`, `reduce`, `conj`, `peek`, `=`, `instance?`, invoking it and
+  protocol dispatch go through its interfaces (the analyzer's transitive supertypes) and
+  methods, and a method an interface needs that the type does not define is the JVM's
+  `AbstractMethodError`; Clojure's Java arrays (`object-array`, `int-array`, `aget`, `aset`,
+  `alength`), `SoftReference` as a strong reference. jepsen.history.core's soft and chunked
+  vectors agree with the JVM (`clj2lean/examples/hcore.clj`); **H1** (`REPROS.md`):
+  `soft-vector` throws `AbstractMethodError` from `reduce`, `into`, `conj` and `=`, reproduced on
+  v0.1.9, fixed and the fix checked.
 
 ## Order
 
@@ -130,9 +139,10 @@ searched for counterexamples and proved.
       riddley, slingshot, dom-top, tesser, interval-metrics, bifurcan-clj, bifurcan compiled with
       `javac`), and its four namespaces analyze with few unsupported forms. What it needs, in
       order: (a) one world for both translators (done for bifurcan-clj, above); (b) deftypes
-      implementing Java and Clojure interfaces whose methods the runtime and the JDK call
-      (`IFn`, `ILookup`, `Counted`, `Indexed`, `IDeref`; the task executor's `StateQueue` is a
-      `BlockingQueue` a `ThreadPoolExecutor` takes from); (c) `ThreadPoolExecutor` as world threads over such a
+      implementing Java and Clojure interfaces whose methods the runtime and the JDK call (done
+      for history.core's collections, above; next: mutable fields and `set!` (`Task`,
+      `Catch`), `IDeref`/`IPending`/`IBlockingDeref`, the task executor's `StateQueue` as the
+      `BlockingQueue` a `ThreadPoolExecutor` takes from, defrecords with interfaces (`Op`)); (c) `ThreadPoolExecutor` as world threads over such a
       queue, `ReentrantLock`, `SoftReference` (as a strong one: no collection is modeled);
       (d) multimethods (`defmethod print-method` is evaluated at load); (e) the task executor's
       promises (a task runs once its dependencies have; an exception propagates to dependents;

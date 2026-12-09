@@ -244,6 +244,16 @@ go to their ids, protocols extended to Java interfaces dispatch over the object'
 and the Java side calls Clojure fns, `reify`s and deftypes back through its foreign calls. All 8
 agree with real Clojure on the same bifurcan commit.
 
+jepsen.history.core's collections, `examples/hcore.clj` (`tests/cases_hcore.edn`, 25 cases):
+deftypes the runtime calls through their interfaces. A deftype's instance is a heap object (its
+reference marked as a deftype's, `Clj.newTypeObj`); `count`, `nth`, `get`, `seq`, `reduce`,
+`conj`, `peek`, `=`, `instance?`, invoking it and protocol dispatch ask the generated tables for
+its supertypes (the analyzer's, transitively: potemkin's `def-abstract-type` included) and its
+methods (fn ids 95 and 96), and a method that an interface it declares needs and it does not
+define is the JVM's `AbstractMethodError`. That is H1 in `../REPROS.md`: `SoftVector` declares
+`IReduce` but no `IReduceInit` reduce. The slice is translated twice, as released and with
+`tests/history_fix.patch`; all 25 agree with real Clojure on each.
+
 ## What is not translated yet
 
 The back end refuses these with a line-numbered error; they are not silently approximated:
@@ -251,7 +261,7 @@ The back end refuses these with a line-numbered error; they are not silently app
 - metadata (`with-meta`/`meta`), so `clojure.set/project` and `rename` are not selected;
 - `extend` at run time (only top-level `extend`, `extend-type` and `extend-protocol` are
   collected), defrecord's map methods beyond `get`/keyword lookup/`=` (`assoc`, `dissoc`,
-  `count`, `seq` on records), a deftype implementing `IFn` or Java interfaces, multimethods;
+  `count`, `seq` on records), a deftype's mutable fields (`set!`), multimethods;
 - vars/namespaces as mutable state, dynamic binding, `set!`, `def` redefinition;
 - agents (atoms, futures, promises, refs and channels are effects, above);
 - atoms' validators and watches, `future-cancel`, `deref` with a timeout, the executor's limit;

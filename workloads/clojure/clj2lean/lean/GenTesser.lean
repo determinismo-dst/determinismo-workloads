@@ -6,6 +6,32 @@ namespace GenTesser
 
 open Clj
 
+/-- Each deftype's class: its interfaces, transitively, and `Object` (the analyzer's). -/
+def typeSupers (cls : String) : Option (List String) :=
+  match cls with
+  | "clojure.core.Eduction" => some ["clojure.lang.IType", "java.lang.Iterable", "clojure.lang.IReduceInit", "clojure.lang.Sequential", "java.lang.Object"]
+  | "tesser.utils.UnsafePair" => some ["clojure.lang.IType", "tesser.utils.Pair", "java.lang.Object"]
+  | _ => none
+
+/-- A value's classes, most specific first, for protocol dispatch (`find-protocol-impl`):
+a deftype's instance's class, then its interfaces, then `Object`; else the runtime's. -/
+def chainT (x : Value) : List String :=
+  match x with
+  | .jobj c [("@", _), ("type", _)] =>
+    match typeSupers c with
+    | some ss => c :: (ss.filter (· != "java.lang.Object")) ++ ["java.lang.Object"]
+    | none => Clj.classChain x
+  | _ => Clj.classChain x
+
+/-- Id 95: a deftype's instance's supertypes, `nil` for another value. -/
+def typeSupersV (args : List Value) : Value :=
+  match args with
+  | [.jobj c [("@", _), ("type", _)]] =>
+    match typeSupers c with
+    | some ss => .vec (ss.map .str)
+    | none => .nil
+  | _ => .nil
+
 def fn_148_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := if args.length > 0 then Value.lst (args.drop 0) else Value.nil
   do
@@ -43,7 +69,34 @@ def fn_154 (call : Value → List Value → M Value) (env : List Value) (args : 
 
 def fn_131_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := if args.length > 0 then Value.lst (args.drop 0) else Value.nil
-  liftRun (Clj.externalV "unsupported: line None: no rule for the-var")
+  do
+    let x1 ← (liftRun (Clj.externalV "unmodeled new java.io.StringWriter"))
+    do
+      do
+        let _ ← (do
+          let a0 ← (do
+            let a0 ← (pure (Value.jobj "clojure.lang.Var" [("name", Value.str "clojure.core/*out*")]))
+            let a1 ← (pure x1)
+            fn_148 call [] [a0, a1])
+          fn_154 call [] [a0])
+        Clj.tryV
+          (
+            do
+              let _ ← (do
+                let a0 ← (pure (Value.closure 153 []))
+                let a1 ← (pure x0)
+                let a1r ← Clj.realizeColl call a1
+                Clj.applyV call a0 [] a1r)
+              do
+                let a0 ← (pure x1)
+                let a0r ← Clj.realize call a0
+                liftRun (Clj.strV [a0r])
+          )
+          []
+          (some (
+            do
+              fn_152 call [] []
+          ))
 
 def fn_131 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -159,8 +212,8 @@ def fn_115_m0 (call : Value → List Value → M Value) (env : List Value) (args
                     let a1 ← (pure (Value.sym "downstream"))
                     pure (Value.lst [a0, a1]))
                   fn_131 call [] [a0])
-                let a0r ← Clj.realizeColl call a0
-                let a1r ← Clj.realizeColl call a1
+                let a0r ← Clj.realize call a0
+                let a1r ← Clj.realize call a1
                 liftRun (Clj.strV [a0r, a1r]))
               pure (Clj.exceptionV "java.lang.AssertionError" a0))
             Clj.throwV x
@@ -283,9 +336,8 @@ def fn_159_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let t ← (do
     let a0 ← (do
       let a0 ← (pure x0)
-      let a0r ← Clj.realizeColl call a0
-      liftRun (Clj.countV a0r))
-    let a0r ← Clj.realizeColl call a0
+      Clj.countM call a0)
+    let a0r ← Clj.realize call a0
     liftRun (Clj.isZeroV a0r))
     if truthy t then
       pure x1
@@ -302,7 +354,7 @@ def fn_160_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x0 := args.getD 0 Value.nil
   do
     let t ← (pure x0)
-    liftRun (Clj.fieldV t "chunkedFirst")
+    Clj.jvirt call t "clojure.lang.IChunkedSeq" "chunkedFirst()" []
 
 def fn_160 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -313,7 +365,7 @@ def fn_161_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x0 := args.getD 0 Value.nil
   do
     let t ← (pure x0)
-    liftRun (Clj.fieldV t "chunkedMore")
+    Clj.jvirt call t "clojure.lang.IChunkedSeq" "chunkedMore()" []
 
 def fn_161 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -324,7 +376,7 @@ def fn_162_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x0 := args.getD 0 Value.nil
   do
     let x ← (pure x0)
-    pure (Value.bool (Clj.instanceOf "clojure.lang.IChunkedSeq" x))
+    Clj.instanceOfM call "clojure.lang.IChunkedSeq" x
 
 def fn_162 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -517,10 +569,10 @@ def fn_142 (call : Value → List Value → M Value) (env : List Value) (args : 
 
 def fn_157_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
-  let x0 := Value.closure 157 env
+  let x1 := Value.closure 157 env
   do
     let x ← (pure x0)
-    pure (Value.bool (Clj.instanceOf "clojure.lang.IPersistentVector" x))
+    Clj.instanceOfM call "clojure.lang.IPersistentVector" x
 
 def fn_157 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -538,15 +590,13 @@ def fn_139_m0 (call : Value → List Value → M Value) (env : List Value) (args
       do
         let a0 ← (pure x0)
         let a1 ← (pure x1)
-        let a0r ← Clj.realizeColl call a0
-        let a1r ← Clj.realizeColl call a1
-        liftRun (Clj.conjV a0r a1r)
+        Clj.conjM call a0 a1
     else
       do
         let a0 ← (pure x0)
         let a1 ← (do
           let a0 ← (pure x1)
-          let a0r ← Clj.realizeColl call a0
+          let a0r ← Clj.realize call a0
           liftRun (Clj.listOfV [a0r]))
         fn_142 call [] [a0, a1]
   )
@@ -728,7 +778,7 @@ def fn_121_m0 (call : Value → List Value → M Value) (env : List Value) (args
                   do
                     let a0 ← (do
                       let a0 ← (pure x17)
-                      let a0r ← Clj.realizeColl call a0
+                      let a0r ← Clj.realize call a0
                       liftRun (Clj.isReducedV a0r))
                     fn_129 call [] [a0]
               else
@@ -768,7 +818,7 @@ def fn_150_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let x1 ← (do
       let x ← (pure x0)
-      pure (Value.bool (Clj.instanceOf "java.lang.Long" x)))
+      Clj.instanceOfM call "java.lang.Long" x)
     (do
       let t ← (pure x1)
       if truthy t then
@@ -777,7 +827,7 @@ def fn_150_m0 (call : Value → List Value → M Value) (env : List Value) (args
         do
           let x2 ← (do
             let x ← (pure x0)
-            pure (Value.bool (Clj.instanceOf "java.lang.Integer" x)))
+            Clj.instanceOfM call "java.lang.Integer" x)
           (do
             let t ← (pure x2)
             if truthy t then
@@ -786,7 +836,7 @@ def fn_150_m0 (call : Value → List Value → M Value) (env : List Value) (args
               do
                 let x3 ← (do
                   let x ← (pure x0)
-                  pure (Value.bool (Clj.instanceOf "java.lang.Short" x)))
+                  Clj.instanceOfM call "java.lang.Short" x)
                 (do
                   let t ← (pure x3)
                   if truthy t then
@@ -794,7 +844,7 @@ def fn_150_m0 (call : Value → List Value → M Value) (env : List Value) (args
                   else
                     do
                       let x ← (pure x0)
-                      pure (Value.bool (Clj.instanceOf "java.lang.Byte" x))
+                      Clj.instanceOfM call "java.lang.Byte" x
                 )
           )
     )
@@ -926,7 +976,7 @@ def fn_134_m0 (call : Value → List Value → M Value) (env : List Value) (args
   (do
     let t ← (do
     let a0 ← (pure x4)
-    let a0r ← Clj.realizeColl call a0
+    let a0r ← Clj.realize call a0
     liftRun (Clj.isReducedV a0r))
     if truthy t then
       pure x4
@@ -961,7 +1011,7 @@ def fn_133_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x2 ← ((do
       let t ← (do
       let x ← (pure x1)
-      pure (Value.bool (Clj.instanceOf "clojure.lang.ISeq" x)))
+      Clj.instanceOfM call "clojure.lang.ISeq" x)
       if truthy t then
         (do
           let t ← (do
@@ -992,9 +1042,7 @@ def fn_133_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x3 ← (do
       let a0 ← (pure x2)
       let a1 ← (pure (Value.kw "combiner"))
-      let a0r ← Clj.realizeColl call a0
-      let a1r ← Clj.realizeColl call a1
-      liftRun (Clj.getV a0r a1r))
+      Clj.getM call a0 a1)
     pure (Value.closure 134 [x3])
 
 def fn_133 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -1032,7 +1080,7 @@ def fn_135_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x2 ← ((do
       let t ← (do
       let x ← (pure x1)
-      pure (Value.bool (Clj.instanceOf "clojure.lang.ISeq" x)))
+      Clj.instanceOfM call "clojure.lang.ISeq" x)
       if truthy t then
         (do
           let t ← (do
@@ -1063,21 +1111,15 @@ def fn_135_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x3 ← (do
       let a0 ← (pure x2)
       let a1 ← (pure (Value.kw "reducer"))
-      let a0r ← Clj.realizeColl call a0
-      let a1r ← Clj.realizeColl call a1
-      liftRun (Clj.getV a0r a1r))
+      Clj.getM call a0 a1)
     let x4 ← (do
       let a0 ← (pure x2)
       let a1 ← (pure (Value.kw "reducer-identity"))
-      let a0r ← Clj.realizeColl call a0
-      let a1r ← Clj.realizeColl call a1
-      liftRun (Clj.getV a0r a1r))
+      Clj.getM call a0 a1)
     let x5 ← (do
       let a0 ← (pure x2)
       let a1 ← (pure (Value.kw "post-reducer"))
-      let a0r ← Clj.realizeColl call a0
-      let a1r ← Clj.realizeColl call a1
-      liftRun (Clj.getV a0r a1r))
+      Clj.getM call a0 a1)
     pure (Value.closure 136 [x3, x4, x5])
 
 def fn_135 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -1102,7 +1144,7 @@ def fn_166_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x0 := args.getD 0 Value.nil
   do
     let t ← (pure x0)
-    liftRun (Clj.fieldV t "chunkedNext")
+    Clj.jvirt call t "clojure.lang.IChunkedSeq" "chunkedNext()" []
 
 def fn_166 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -1131,7 +1173,13 @@ def fn_165_m0 (call : Value → List Value → M Value) (env : List Value) (args
                 if truthy t then
                   do
                     let a0 ← (pure x0)
-                    let a1 ← (liftRun (Clj.externalV "unmodeled instance method .reduce"))
+                    let a1 ← (do
+                      let t ← (do
+                        let a0 ← (pure x3)
+                        fn_160 call [] [a0])
+                      let a0 ← (pure x0)
+                      let a1 ← (pure x1)
+                      Clj.jvirt call t "clojure.lang.IChunk" "reduce(clojure.lang.IFn,java.lang.Object)" [a0, a1])
                     let a2 ← (do
                       let a0 ← (pure x3)
                       fn_166 call [] [a0])
@@ -1204,7 +1252,7 @@ def fn_163_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x0 := args.getD 0 Value.nil
   do
     let x ← (pure x0)
-    pure (Value.bool (Clj.instanceOf "clojure.lang.Fn" x))
+    Clj.instanceOfM call "clojure.lang.Fn" x
 
 def fn_163 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
@@ -1232,8 +1280,8 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                   let a0 ← (pure x0)
                   fn_131 call [] [a0])
                 let a1 ← (pure (Value.str " is missing a :reducer-identity fn"))
-                let a0r ← Clj.realizeColl call a0
-                let a1r ← Clj.realizeColl call a1
+                let a0r ← Clj.realize call a0
+                let a1r ← Clj.realize call a1
                 liftRun (Clj.strV [a0r, a1r]))
               let a2 ← (pure (Value.str "\n"))
               let a3 ← (do
@@ -1245,10 +1293,10 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                     pure (Value.lst [a0, a1]))
                   pure (Value.lst [a0, a1]))
                 fn_131 call [] [a0])
-              let a0r ← Clj.realizeColl call a0
-              let a1r ← Clj.realizeColl call a1
-              let a2r ← Clj.realizeColl call a2
-              let a3r ← Clj.realizeColl call a3
+              let a0r ← Clj.realize call a0
+              let a1r ← Clj.realize call a1
+              let a2r ← Clj.realize call a2
+              let a3r ← Clj.realize call a3
               liftRun (Clj.strV [a0r, a1r, a2r, a3r]))
             pure (Clj.exceptionV "java.lang.AssertionError" a0))
           Clj.throwV x
@@ -1271,8 +1319,8 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                   let a0 ← (pure x0)
                   fn_131 call [] [a0])
                 let a1 ← (pure (Value.str " is missing a :reducer fn"))
-                let a0r ← Clj.realizeColl call a0
-                let a1r ← Clj.realizeColl call a1
+                let a0r ← Clj.realize call a0
+                let a1r ← Clj.realize call a1
                 liftRun (Clj.strV [a0r, a1r]))
               let a2 ← (pure (Value.str "\n"))
               let a3 ← (do
@@ -1284,10 +1332,10 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                     pure (Value.lst [a0, a1]))
                   pure (Value.lst [a0, a1]))
                 fn_131 call [] [a0])
-              let a0r ← Clj.realizeColl call a0
-              let a1r ← Clj.realizeColl call a1
-              let a2r ← Clj.realizeColl call a2
-              let a3r ← Clj.realizeColl call a3
+              let a0r ← Clj.realize call a0
+              let a1r ← Clj.realize call a1
+              let a2r ← Clj.realize call a2
+              let a3r ← Clj.realize call a3
               liftRun (Clj.strV [a0r, a1r, a2r, a3r]))
             pure (Clj.exceptionV "java.lang.AssertionError" a0))
           Clj.throwV x
@@ -1310,8 +1358,8 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                   let a0 ← (pure x0)
                   fn_131 call [] [a0])
                 let a1 ← (pure (Value.str " is missing a :post-reducer fn"))
-                let a0r ← Clj.realizeColl call a0
-                let a1r ← Clj.realizeColl call a1
+                let a0r ← Clj.realize call a0
+                let a1r ← Clj.realize call a1
                 liftRun (Clj.strV [a0r, a1r]))
               let a2 ← (pure (Value.str "\n"))
               let a3 ← (do
@@ -1323,10 +1371,10 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                     pure (Value.lst [a0, a1]))
                   pure (Value.lst [a0, a1]))
                 fn_131 call [] [a0])
-              let a0r ← Clj.realizeColl call a0
-              let a1r ← Clj.realizeColl call a1
-              let a2r ← Clj.realizeColl call a2
-              let a3r ← Clj.realizeColl call a3
+              let a0r ← Clj.realize call a0
+              let a1r ← Clj.realize call a1
+              let a2r ← Clj.realize call a2
+              let a3r ← Clj.realize call a3
               liftRun (Clj.strV [a0r, a1r, a2r, a3r]))
             pure (Clj.exceptionV "java.lang.AssertionError" a0))
           Clj.throwV x
@@ -1349,8 +1397,8 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                   let a0 ← (pure x0)
                   fn_131 call [] [a0])
                 let a1 ← (pure (Value.str " is missing a :combiner-identity fn"))
-                let a0r ← Clj.realizeColl call a0
-                let a1r ← Clj.realizeColl call a1
+                let a0r ← Clj.realize call a0
+                let a1r ← Clj.realize call a1
                 liftRun (Clj.strV [a0r, a1r]))
               let a2 ← (pure (Value.str "\n"))
               let a3 ← (do
@@ -1362,10 +1410,10 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                     pure (Value.lst [a0, a1]))
                   pure (Value.lst [a0, a1]))
                 fn_131 call [] [a0])
-              let a0r ← Clj.realizeColl call a0
-              let a1r ← Clj.realizeColl call a1
-              let a2r ← Clj.realizeColl call a2
-              let a3r ← Clj.realizeColl call a3
+              let a0r ← Clj.realize call a0
+              let a1r ← Clj.realize call a1
+              let a2r ← Clj.realize call a2
+              let a3r ← Clj.realize call a3
               liftRun (Clj.strV [a0r, a1r, a2r, a3r]))
             pure (Clj.exceptionV "java.lang.AssertionError" a0))
           Clj.throwV x
@@ -1388,8 +1436,8 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                   let a0 ← (pure x0)
                   fn_131 call [] [a0])
                 let a1 ← (pure (Value.str " is missing a :combiner fn"))
-                let a0r ← Clj.realizeColl call a0
-                let a1r ← Clj.realizeColl call a1
+                let a0r ← Clj.realize call a0
+                let a1r ← Clj.realize call a1
                 liftRun (Clj.strV [a0r, a1r]))
               let a2 ← (pure (Value.str "\n"))
               let a3 ← (do
@@ -1401,10 +1449,10 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                     pure (Value.lst [a0, a1]))
                   pure (Value.lst [a0, a1]))
                 fn_131 call [] [a0])
-              let a0r ← Clj.realizeColl call a0
-              let a1r ← Clj.realizeColl call a1
-              let a2r ← Clj.realizeColl call a2
-              let a3r ← Clj.realizeColl call a3
+              let a0r ← Clj.realize call a0
+              let a1r ← Clj.realize call a1
+              let a2r ← Clj.realize call a2
+              let a3r ← Clj.realize call a3
               liftRun (Clj.strV [a0r, a1r, a2r, a3r]))
             pure (Clj.exceptionV "java.lang.AssertionError" a0))
           Clj.throwV x
@@ -1427,8 +1475,8 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                   let a0 ← (pure x0)
                   fn_131 call [] [a0])
                 let a1 ← (pure (Value.str " is missing a :post-combiner fn"))
-                let a0r ← Clj.realizeColl call a0
-                let a1r ← Clj.realizeColl call a1
+                let a0r ← Clj.realize call a0
+                let a1r ← Clj.realize call a1
                 liftRun (Clj.strV [a0r, a1r]))
               let a2 ← (pure (Value.str "\n"))
               let a3 ← (do
@@ -1440,10 +1488,10 @@ def fn_158_m0 (call : Value → List Value → M Value) (env : List Value) (args
                     pure (Value.lst [a0, a1]))
                   pure (Value.lst [a0, a1]))
                 fn_131 call [] [a0])
-              let a0r ← Clj.realizeColl call a0
-              let a1r ← Clj.realizeColl call a1
-              let a2r ← Clj.realizeColl call a2
-              let a3r ← Clj.realizeColl call a3
+              let a0r ← Clj.realize call a0
+              let a1r ← Clj.realize call a1
+              let a2r ← Clj.realize call a2
+              let a3r ← Clj.realize call a3
               liftRun (Clj.strV [a0r, a1r, a2r, a3r]))
             pure (Clj.exceptionV "java.lang.AssertionError" a0))
           Clj.throwV x
@@ -1464,8 +1512,7 @@ def fn_137_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a2 ← (do
         let a0 ← (pure x0)
         fn_155 call [] [a0])
-      let a2r ← Clj.realizeColl call a2
-      Clj.reduceV call a0 a1 a2r)
+      Clj.reduceM call a0 a1 a2)
     fn_158 call [] [a0]
 
 def fn_137 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -1527,7 +1574,7 @@ def fn_119_m0 (call : Value → List Value → M Value) (env : List Value) (args
                   let x21 ← ((do
                     let t ← (do
                     let a0 ← (pure x20)
-                    let a0r ← Clj.realizeColl call a0
+                    let a0r ← Clj.realize call a0
                     liftRun (Clj.isReducedV a0r))
                     if truthy t then
                       do
@@ -1660,9 +1707,9 @@ def fn_112_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x2)
       let a1 ← (pure (Value.kw "reducer"))
       let a2 ← (pure (Value.closure 113 [c0, x5]))
-      let a0r ← Clj.realizeColl call a0
-      let a1r ← Clj.realizeColl call a1
-      let a2r ← Clj.realizeColl call a2
+      let a0r ← Clj.realize call a0
+      let a1r ← Clj.realize call a1
+      let a2r ← Clj.realize call a2
       liftRun (Clj.assocV a0r a1r a2r)
 
 def fn_112 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -1738,9 +1785,9 @@ def fn_117_m0 (call : Value → List Value → M Value) (env : List Value) (args
       let a0 ← (pure x2)
       let a1 ← (pure (Value.kw "reducer"))
       let a2 ← (pure (Value.closure 118 [c0, x5]))
-      let a0r ← Clj.realizeColl call a0
-      let a1r ← Clj.realizeColl call a1
-      let a2r ← Clj.realizeColl call a2
+      let a0r ← Clj.realize call a0
+      let a1r ← Clj.realize call a1
+      let a2r ← Clj.realize call a2
       liftRun (Clj.assocV a0r a1r a2r)
 
 def fn_117 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -1804,7 +1851,7 @@ def fn_110_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x11 := Value.closure 110 env
   do
     let a0 ← (pure x9)
-    let a0r ← Clj.realizeColl call a0
+    let a0r ← Clj.realize call a0
     liftRun (Clj.inc a0r)
 
 def fn_110 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -1892,8 +1939,8 @@ def fn_109_m0 (call : Value → List Value → M Value) (env : List Value) (args
                     let a1 ← (pure (Value.sym "downstream"))
                     pure (Value.lst [a0, a1]))
                   fn_131 call [] [a0])
-                let a0r ← Clj.realizeColl call a0
-                let a1r ← Clj.realizeColl call a1
+                let a0r ← Clj.realize call a0
+                let a1r ← Clj.realize call a1
                 liftRun (Clj.strV [a0r, a1r]))
               pure (Clj.exceptionV "java.lang.AssertionError" a0))
             Clj.throwV x
@@ -2018,7 +2065,7 @@ def fn_128_m0 (call : Value → List Value → M Value) (env : List Value) (args
   do
     let x1 ← (do
       let x ← (pure x0)
-      pure (Value.bool (Clj.instanceOf "java.lang.Integer" x)))
+      Clj.instanceOfM call "java.lang.Integer" x)
     (do
       let t ← (pure x1)
       if truthy t then
@@ -2027,7 +2074,7 @@ def fn_128_m0 (call : Value → List Value → M Value) (env : List Value) (args
         do
           let x2 ← (do
             let x ← (pure x0)
-            pure (Value.bool (Clj.instanceOf "java.lang.Long" x)))
+            Clj.instanceOfM call "java.lang.Long" x)
           (do
             let t ← (pure x2)
             if truthy t then
@@ -2036,7 +2083,7 @@ def fn_128_m0 (call : Value → List Value → M Value) (env : List Value) (args
               do
                 let x3 ← (do
                   let x ← (pure x0)
-                  pure (Value.bool (Clj.instanceOf "clojure.lang.BigInt" x)))
+                  Clj.instanceOfM call "clojure.lang.BigInt" x)
                 (do
                   let t ← (pure x3)
                   if truthy t then
@@ -2045,7 +2092,7 @@ def fn_128_m0 (call : Value → List Value → M Value) (env : List Value) (args
                     do
                       let x4 ← (do
                         let x ← (pure x0)
-                        pure (Value.bool (Clj.instanceOf "java.math.BigInteger" x)))
+                        Clj.instanceOfM call "java.math.BigInteger" x)
                       (do
                         let t ← (pure x4)
                         if truthy t then
@@ -2054,7 +2101,7 @@ def fn_128_m0 (call : Value → List Value → M Value) (env : List Value) (args
                           do
                             let x5 ← (do
                               let x ← (pure x0)
-                              pure (Value.bool (Clj.instanceOf "java.lang.Short" x)))
+                              Clj.instanceOfM call "java.lang.Short" x)
                             (do
                               let t ← (pure x5)
                               if truthy t then
@@ -2062,7 +2109,7 @@ def fn_128_m0 (call : Value → List Value → M Value) (env : List Value) (args
                               else
                                 do
                                   let x ← (pure x0)
-                                  pure (Value.bool (Clj.instanceOf "java.lang.Byte" x))
+                                  Clj.instanceOfM call "java.lang.Byte" x
                             )
                       )
                 )
@@ -2085,13 +2132,13 @@ def fn_106_m0 (call : Value → List Value → M Value) (env : List Value) (args
         let a0 ← (do
           let a0 ← (do
             let a0 ← (pure x0)
-            let a0r ← Clj.realizeColl call a0
+            let a0r ← Clj.realize call a0
             liftRun (Clj.longCastV a0r))
           let a1 ← (pure (Value.long 1))
-          let a0r ← Clj.realizeColl call a0
-          let a1r ← Clj.realizeColl call a1
+          let a0r ← Clj.realize call a0
+          let a1r ← Clj.realize call a1
           liftRun (Clj.bitAndV a0r a1r))
-        let a0r ← Clj.realizeColl call a0
+        let a0r ← Clj.realize call a0
         liftRun (Clj.isZeroV a0r)
     else
       do
@@ -2099,8 +2146,8 @@ def fn_106_m0 (call : Value → List Value → M Value) (env : List Value) (args
           let a0 ← (do
             let a0 ← (pure (Value.str "Argument must be an integer: "))
             let a1 ← (pure x0)
-            let a0r ← Clj.realizeColl call a0
-            let a1r ← Clj.realizeColl call a1
+            let a0r ← Clj.realize call a0
+            let a1r ← Clj.realize call a1
             liftRun (Clj.strV [a0r, a1r]))
           pure (Clj.exceptionV "java.lang.IllegalArgumentException" a0))
         Clj.throwV x
@@ -2124,15 +2171,19 @@ def fn_107_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let x5 ← ((do
       let t ← (do
       let x ← (pure x3)
-      pure (Value.bool (Clj.instanceOf "clojure.lang.IReduceInit" x)))
+      Clj.instanceOfM call "clojure.lang.IReduceInit" x)
       if truthy t then
-        liftRun (Clj.externalV "unmodeled instance method .reduce")
+        do
+          let t ← (pure x3)
+          let a0 ← (pure x4)
+          let a1 ← (pure x2)
+          Clj.jvirt call t "clojure.lang.IReduceInit" "reduce(clojure.lang.IFn,java.lang.Object)" [a0, a1]
       else
         do
           let a0 ← (pure x3)
           let a1 ← (pure x4)
           let a2 ← (pure x2)
-          call (Value.closure 173 []) [a0, a1, a2]
+          call (Value.closure 180 []) [a0, a1, a2]
     ))
     do
       let f ← (pure x4)
@@ -2183,7 +2234,7 @@ def fn_149_m0 (call : Value → List Value → M Value) (env : List Value) (args
   let x0 := args.getD 0 Value.nil
   do
     let a0 ← (pure x0)
-    let a0r ← Clj.realizeColl call a0
+    let a0r ← Clj.realize call a0
     liftRun (Clj.inc a0r)
 
 def fn_149 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
@@ -2212,38 +2263,7 @@ def fn_164 (call : Value → List Value → M Value) (env : List Value) (args : 
 def fn_153_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := if args.length > 1 then Value.lst (args.drop 1) else Value.nil
-  let rec fn_153_m0_loop (fuel : Nat) (x0 : Value) (x1 : Value) : M Value :=
-    match fuel with
-    | 0 => .error .fuel
-    | nfuel + 1 =>
-        do
-          let _ ← (do
-            let a0 ← (pure x0)
-            call (Value.closure 153 []) [a0])
-          let _ ← (liftRun (Clj.externalV "unmodeled instance method .append"))
-          do
-            let x2 ← (do
-              let a0 ← (pure x1)
-              Clj.nextM call a0)
-            (do
-              let t ← (pure x2)
-              if truthy t then
-                do
-                  let x3 ← (pure x2)
-                  do
-                    let a0 ← (do
-                      let a0 ← (pure x1)
-                      Clj.firstM call a0)
-                    let a1 ← (pure x3)
-                    fn_153_m0_loop nfuel a0 a1
-              else
-                do
-                  let a0 ← (pure (Value.closure 153 []))
-                  let a1 ← (pure x1)
-                  let a1r ← Clj.realizeColl call a1
-                  Clj.applyV call a0 [] a1r
-            )
-  fn_153_m0_loop 1000000 x0 x1
+  liftRun (Clj.externalV "unsupported: line None: unsupported constant char")
 
 def fn_153_m1 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x4 := args.getD 0 Value.nil
@@ -2263,39 +2283,148 @@ def fn_153 (call : Value → List Value → M Value) (env : List Value) (args : 
     else .error (.arity "clojure.core/pr" args.length)
 
 def fn_167_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x0 := args.getD 0 Value.nil
+  let x2 := args.getD 0 Value.nil
+  let x3 := args.getD 1 Value.nil
+  let x4 := args.getD 2 Value.nil
   do
-    let t ← (pure x0)
-    liftRun (Clj.fieldV t "getTime")
+    let x0 ← (do
+      let t ← (pure x2)
+      Clj.fieldM t "xform")
+    let x1 ← (do
+      let t ← (pure x2)
+      Clj.fieldM t "coll")
+    do
+      let a0 ← (pure x0)
+      let a1 ← (do
+        let a0 ← (pure x3)
+        fn_104 call [] [a0])
+      let a2 ← (pure x4)
+      let a3 ← (pure x1)
+      fn_107 call [] [a0, a1, a2, a3]
 
 def fn_167 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 1 => fn_167_m0 call env args
-  | _ => .error (.arity "clojure.core$fn" args.length)
+  | 3 => fn_167_m0 call env args
+  | _ => .error (.arity "clojure.core.Eduction.reduce" args.length)
 
 def fn_168_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
-  let x0 := args.getD 0 Value.nil
+  let x5 := args.getD 0 Value.nil
   do
-    let t ← (pure x0)
-    liftRun (Clj.fieldV t "toEpochMilli")
+    let x0 ← (do
+      let t ← (pure x5)
+      Clj.fieldM t "xform")
+    let x1 ← (do
+      let t ← (pure x5)
+      Clj.fieldM t "coll")
+    do
+      let _ ← (pure x0)
+      let _ ← (do
+        let _ ← (pure x1)
+        liftRun (Clj.externalV "unmodeled static call: clojure.lang.RT/iter"))
+      liftRun (Clj.externalV "unmodeled static call: clojure.lang.TransformerIterator/create")
 
 def fn_168 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
   | 1 => fn_168_m0 call env args
-  | _ => .error (.arity "clojure.core$fn" args.length)
+  | _ => .error (.arity "clojure.core.Eduction.iterator" args.length)
 
 def fn_169_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x10 := args.getD 0 Value.nil
+  do
+    let x0 ← (do
+      let t ← (pure x10)
+      Clj.fieldM t "a")
+    let x1 ← (do
+      let t ← (pure x10)
+      Clj.fieldM t "b")
+    pure x0
+
+def fn_169 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 1 => fn_169_m0 call env args
+  | _ => .error (.arity "tesser.utils.UnsafePair.a" args.length)
+
+def fn_170_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x9 := args.getD 0 Value.nil
+  do
+    let x0 ← (do
+      let t ← (pure x9)
+      Clj.fieldM t "a")
+    let x1 ← (do
+      let t ← (pure x9)
+      Clj.fieldM t "b")
+    pure x1
+
+def fn_170 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 1 => fn_170_m0 call env args
+  | _ => .error (.arity "tesser.utils.UnsafePair.b" args.length)
+
+def fn_171_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x7 := args.getD 0 Value.nil
+  let x8 := args.getD 1 Value.nil
+  liftRun (Clj.externalV "unsupported: line None: unsupported form AssignExpr (clojure.lang.Compiler$AssignExpr)")
+
+def fn_171 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 2 => fn_171_m0 call env args
+  | _ => .error (.arity "tesser.utils.UnsafePair.set_a_BANG_" args.length)
+
+def fn_172_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x5 := args.getD 0 Value.nil
+  let x6 := args.getD 1 Value.nil
+  liftRun (Clj.externalV "unsupported: line None: unsupported form AssignExpr (clojure.lang.Compiler$AssignExpr)")
+
+def fn_172 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 2 => fn_172_m0 call env args
+  | _ => .error (.arity "tesser.utils.UnsafePair.set_b_BANG_" args.length)
+
+def fn_173_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x2 := args.getD 0 Value.nil
+  let x3 := args.getD 1 Value.nil
+  let x4 := args.getD 2 Value.nil
+  liftRun (Clj.externalV "unsupported: line None: unsupported form AssignExpr (clojure.lang.Compiler$AssignExpr)")
+
+def fn_173 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 3 => fn_173_m0 call env args
+  | _ => .error (.arity "tesser.utils.UnsafePair.set_both_BANG_" args.length)
+
+def fn_174_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x0 := args.getD 0 Value.nil
+  do
+    let t ← (pure x0)
+    Clj.jvirt call t "java.util.Date" "getTime()" []
+
+def fn_174 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 1 => fn_174_m0 call env args
+  | _ => .error (.arity "clojure.core$fn" args.length)
+
+def fn_175_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+  let x0 := args.getD 0 Value.nil
+  do
+    let t ← (pure x0)
+    Clj.jvirt call t "java.time.Instant" "toEpochMilli()" []
+
+def fn_175 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  match args.length with
+  | 1 => fn_175_m0 call env args
+  | _ => .error (.arity "clojure.core$fn" args.length)
+
+def fn_176_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x0 := args.getD 0 Value.nil
   let x1 := args.getD 1 Value.nil
   let x2 := args.getD 2 Value.nil
   pure x2
 
-def fn_169 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_176 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_169_m0 call env args
+  | 3 => fn_176_m0 call env args
   | _ => .error (.arity "clojure.core$fn" args.length)
 
-def fn_171_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_178_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x6 := args.getD 0 Value.nil
   let x7 := args.getD 1 Value.nil
   let c4 := env.getD 0 Value.nil
@@ -2304,55 +2433,58 @@ def fn_171_m0 (call : Value → List Value → M Value) (env : List Value) (args
     let a0 ← (pure x6)
     let a1 ← (do
       let t ← (pure x7)
-      liftRun (Clj.fieldV t "getKey"))
+      Clj.jvirt call t "java.util.Map$Entry" "getKey()" [])
     let a2 ← (do
       let t ← (pure x7)
-      liftRun (Clj.fieldV t "getValue"))
+      Clj.jvirt call t "java.util.Map$Entry" "getValue()" [])
     call f [a0, a1, a2]
 
-def fn_171 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_178 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 2 => fn_171_m0 call env args
+  | 2 => fn_178_m0 call env args
   | _ => .error (.arity "clojure.core$fn$fn" args.length)
 
-def fn_170_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_177_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x3 := args.getD 0 Value.nil
   let x4 := args.getD 1 Value.nil
   let x5 := args.getD 2 Value.nil
   do
-    let a0 ← (pure (Value.closure 171 [x4]))
+    let a0 ← (pure (Value.closure 178 [x4]))
     let a1 ← (pure x5)
     let a2 ← (pure x3)
-    let a2r ← Clj.realizeColl call a2
-    Clj.reduceV call a0 a1 a2r
+    Clj.reduceM call a0 a1 a2
 
-def fn_170 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_177 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_170_m0 call env args
+  | 3 => fn_177_m0 call env args
   | _ => .error (.arity "clojure.core$fn" args.length)
 
-def fn_172_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
+def fn_179_m0 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value := do
   let x8 := args.getD 0 Value.nil
   let x9 := args.getD 1 Value.nil
   let x10 := args.getD 2 Value.nil
-  liftRun (Clj.externalV "unmodeled instance method .kvreduce")
+  do
+    let t ← (pure x8)
+    let a0 ← (pure x9)
+    let a1 ← (pure x10)
+    Clj.jvirt call t "clojure.lang.IKVReduce" "kvreduce(clojure.lang.IFn,java.lang.Object)" [a0, a1]
 
-def fn_172 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+def fn_179 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
   match args.length with
-  | 3 => fn_172_m0 call env args
+  | 3 => fn_179_m0 call env args
   | _ => .error (.arity "clojure.core$fn" args.length)
 
 /-- `clojure.core.protocols/coll-reduce`: protocol `clojure.core.protocols/CollReduce`'s method, dispatched on its first argument. -/
-def fn_173 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  Clj.protoDispatch call "clojure.core.protocols/CollReduce" "clojure.core.protocols.CollReduce" "coll_reduce" [] args
+def fn_180 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  Clj.protoDispatchWith chainT call "clojure.core.protocols/CollReduce" "clojure.core.protocols.CollReduce" "coll_reduce" [] args
 
 /-- `clojure.core.protocols/kv-reduce`: protocol `clojure.core.protocols/IKVReduce`'s method, dispatched on its first argument. -/
-def fn_174 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  Clj.protoDispatch call "clojure.core.protocols/IKVReduce" "clojure.core.protocols.IKVReduce" "kv_reduce" [("nil", Value.closure 169 []), ("java.lang.Object", Value.closure 170 []), ("clojure.lang.IKVReduce", Value.closure 172 [])] args
+def fn_181 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  Clj.protoDispatchWith chainT call "clojure.core.protocols/IKVReduce" "clojure.core.protocols.IKVReduce" "kv_reduce" [("nil", Value.closure 176 []), ("java.lang.Object", Value.closure 177 []), ("clojure.lang.IKVReduce", Value.closure 179 [])] args
 
 /-- `clojure.core/inst-ms*`: protocol `clojure.core/Inst`'s method, dispatched on its first argument. -/
-def fn_175 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
-  Clj.protoDispatch call "clojure.core/Inst" "clojure.core.Inst" "inst_ms_STAR_" [("java.util.Date", Value.closure 167 []), ("java.time.Instant", Value.closure 168 [])] args
+def fn_182 (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=
+  Clj.protoDispatchWith chainT call "clojure.core/Inst" "clojure.core.Inst" "inst_ms_STAR_" [("java.util.Date", Value.closure 174 []), ("java.time.Instant", Value.closure 175 [])] args
 
 def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : List Value) (args : List Value) : Option (M Value) :=
   match id with
@@ -2426,13 +2558,89 @@ def applyGenerated (call : Value → List Value → M Value) (id : Nat) (env : L
   | 167 => some (fn_167 call env args)
   | 168 => some (fn_168 call env args)
   | 169 => some (fn_169 call env args)
-  | 171 => some (fn_171 call env args)
   | 170 => some (fn_170 call env args)
+  | 171 => some (fn_171 call env args)
   | 172 => some (fn_172 call env args)
   | 173 => some (fn_173 call env args)
   | 174 => some (fn_174 call env args)
   | 175 => some (fn_175 call env args)
+  | 176 => some (fn_176 call env args)
+  | 178 => some (fn_178 call env args)
+  | 177 => some (fn_177 call env args)
+  | 179 => some (fn_179 call env args)
+  | 180 => some (fn_180 call env args)
+  | 181 => some (fn_181 call env args)
+  | 182 => some (fn_182 call env args)
   | _ => none
+
+/-- A deftype's method by class, name and arity (after `this`). -/
+def cljMethod (cls name : String) (arity : Nat) : Option Nat :=
+  match cls, name, arity with
+  | "clojure.core.Eduction", "iterator", 0 => some 168
+  | "clojure.core.Eduction", "reduce", 2 => some 167
+  | "tesser.utils.UnsafePair", "a", 0 => some 169
+  | "tesser.utils.UnsafePair", "b", 0 => some 170
+  | "tesser.utils.UnsafePair", "set_a_BANG_", 1 => some 171
+  | "tesser.utils.UnsafePair", "set_b_BANG_", 1 => some 172
+  | "tesser.utils.UnsafePair", "set_both_BANG_", 2 => some 173
+  | _, _, _ => none
+
+/-- Id 96: a deftype's instance's method by name and arity, `nil` if it has none. -/
+def typeMethodV (env args : List Value) : Value :=
+  match env, args with
+  | [.str name, .long n], [.jobj c [("@", _), ("type", _)]] =>
+    match cljMethod c name n.toNat with
+    | some i => .closure i []
+    | none => .nil
+  | _, _ => .nil
+
+/-- Java's call of `owner.sig` on a value the Java translation did not make. -/
+def foreign (call : Value → List Value → M Value) (args : List Value) : M Value :=
+  match args with
+  | recv :: .str owner :: .str sig :: rest =>
+    let name := (Java.sigShape sig).1
+    match recv with
+    | .closure _ _ =>
+      if name == "compare" then do
+        -- AFunction.compare: a boolean answer is "less than"; else a number's int value
+        match ← call recv rest with
+        | .bool true => pure (.long (-1))
+        | .bool false =>
+          match rest with
+          | [a, b] => do
+            match ← call recv [b, a] with
+            | .bool true => pure (.long 1)
+            | _ => pure (.long 0)
+          | _ => pure (.long 0)
+        | v => pure (Java.convert "int" v)
+      else match Clj.cljInterop call recv name rest with
+        | some r => r
+        | none => Jdk.invoke call recv owner sig rest
+    | .jobj c fs =>
+      match fs.lookup "__reify" with
+      | some (.mapv ms) =>
+        match ms.find? (fun (k, _) => match k with
+            | .str k' => k' == owner ++ "/" ++ name || k'.endsWith ("/" ++ name)
+            | _ => false) with
+        | some (_, f) => call f (recv :: rest)
+        | none => Jdk.invoke call recv owner sig rest
+      | _ =>
+        match cljMethod c name rest.length with
+        | some i => call (Value.closure i []) (recv :: rest)
+        | none =>
+          if owner != "java.lang.Object" && ((typeSupers c).getD []).contains owner then
+            -- a deftype compiles no body for an interface method it does not define
+            .error (.thrown (Clj.exceptionV "java.lang.AbstractMethodError"
+              (.str s!"{c}.{name} is abstract")))
+          else
+          match Clj.cljInterop call recv name rest with
+          | some r => r
+          | none => Jdk.invoke call recv owner sig rest
+    | _ =>
+      match Clj.cljInterop call recv name rest with
+      | some r => r
+      | none => Jdk.invoke call recv owner sig rest
+  | _ => .error (.unsupported "foreign call")
 
 def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
   match fuel with
@@ -2440,18 +2648,29 @@ def call (fuel : Nat) (f : Value) (args : List Value) : M Value :=
   | n + 1 =>
     match f with
     | .closure id env =>
+        -- a deftype's supertypes and methods for the runtime (95, 96), Java-style calls on
+        -- Clojure's objects (97, 99), the runtime's, this one's
+        if id == 95 then pure (typeSupersV args)
+        else if id == 96 then pure (typeMethodV env args)
+        else if id == 97 || id == 99 then foreign (call n) args
+        else
         match Clj.applyCore (call n) id (env ++ args) with
         | some r => r
         | none =>
             match applyGenerated (call n) id env args with
             | some r => r
             | none => .error (.external s!"no generated function with id {id}")
+    | f@(.jobj c [("@", _), ("type", _)]) =>
+        -- a deftype's instance as a fn: its IFn invoke
+        match cljMethod c "invoke" args.length with
+        | some i => call n (.closure i []) (f :: args)
+        | none => .error (.type "apply on a non-function")
     | f =>
         match Clj.applyValue f args with
         | some r => r
         | none => .error (.type "apply on a non-function")
 
-def defNames : List (String × Nat) := [("clojure.core.protocols/coll-reduce", 173), ("clojure.core.protocols/kv-reduce", 174), ("clojure.core/chunk-cons", 159), ("clojure.core/chunk-first", 160), ("clojure.core/chunk-next", 166), ("clojure.core/chunk-rest", 161), ("clojure.core/chunked-seq?", 162), ("clojure.core/completing", 104), ("clojure.core/concat", 142), ("clojure.core/constantly", 124), ("clojure.core/even?", 106), ("clojure.core/fn?", 163), ("clojure.core/future-cancel", 126), ("clojure.core/hash-map", 148), ("clojure.core/identity", 127), ("clojure.core/inc'", 149), ("clojure.core/inst-ms*", 175), ("clojure.core/int?", 150), ("clojure.core/integer?", 128), ("clojure.core/iterate", 151), ("clojure.core/not", 129), ("clojure.core/not=", 130), ("clojure.core/pop-thread-bindings", 152), ("clojure.core/pr", 153), ("clojure.core/pr-on", 164), ("clojure.core/pr-str", 131), ("clojure.core/push-thread-bindings", 154), ("clojure.core/range", 132), ("clojure.core/reduce0", 165), ("clojure.core/reverse", 155), ("clojure.core/to-array", 156), ("clojure.core/transduce", 107), ("clojure.core/vector?", 157), ("tesser.core/assert-compiled-fold", 158), ("tesser.core/chunk-combiner", 133), ("tesser.core/chunk-reducer", 135), ("tesser.core/compile-fold", 137), ("tesser.core/count", 108), ("tesser.core/filter", 111), ("tesser.core/fold", 114), ("tesser.core/map", 116), ("tesser.core/tesser", 119), ("tesser.utils/append", 139), ("tesser.utils/maybe-unary", 140), ("tesser/counted", 103), ("tesser/mapped", 102), ("tesser/strs", 101), ("tesser/sum", 100)]
+def defNames : List (String × Nat) := [("clojure.core.protocols/coll-reduce", 180), ("clojure.core.protocols/kv-reduce", 181), ("clojure.core/chunk-cons", 159), ("clojure.core/chunk-first", 160), ("clojure.core/chunk-next", 166), ("clojure.core/chunk-rest", 161), ("clojure.core/chunked-seq?", 162), ("clojure.core/completing", 104), ("clojure.core/concat", 142), ("clojure.core/constantly", 124), ("clojure.core/even?", 106), ("clojure.core/fn?", 163), ("clojure.core/future-cancel", 126), ("clojure.core/hash-map", 148), ("clojure.core/identity", 127), ("clojure.core/inc'", 149), ("clojure.core/inst-ms*", 182), ("clojure.core/int?", 150), ("clojure.core/integer?", 128), ("clojure.core/iterate", 151), ("clojure.core/not", 129), ("clojure.core/not=", 130), ("clojure.core/pop-thread-bindings", 152), ("clojure.core/pr", 153), ("clojure.core/pr-on", 164), ("clojure.core/pr-str", 131), ("clojure.core/push-thread-bindings", 154), ("clojure.core/range", 132), ("clojure.core/reduce0", 165), ("clojure.core/reverse", 155), ("clojure.core/to-array", 156), ("clojure.core/transduce", 107), ("clojure.core/vector?", 157), ("tesser.core/assert-compiled-fold", 158), ("tesser.core/chunk-combiner", 133), ("tesser.core/chunk-reducer", 135), ("tesser.core/compile-fold", 137), ("tesser.core/count", 108), ("tesser.core/filter", 111), ("tesser.core/fold", 114), ("tesser.core/map", 116), ("tesser.core/tesser", 119), ("tesser.utils/append", 139), ("tesser.utils/maybe-unary", 140), ("tesser/counted", 103), ("tesser/mapped", 102), ("tesser/strs", 101), ("tesser/sum", 100)]
 
 def lookup (name : String) : Option Nat :=
   (defNames.find? (fun (n, _) => n == name)).map (fun (_, id) => id)

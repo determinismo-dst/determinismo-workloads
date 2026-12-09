@@ -5,8 +5,9 @@
 # Clojure at the pinned commit (built from source, with its spec dependencies), java2lean's Java
 # corpus and bifurcan (at a pinned commit) translated and compared with the JVM, bifurcan's
 # kernel-checked theorems, bifurcan-clj (at a pinned commit) translated by clj2lean and calling the
-# translated bifurcan in one world, and the regenerated translations checked against the committed
-# ones. Fails on any build error, any disagreement, or a stale translation.
+# translated bifurcan in one world, jepsen.history's collections (H1 reproduced on the JVM, released
+# and patched), and the regenerated translations checked against the committed ones. Fails on any
+# build error, any disagreement, or a stale translation.
 # core-async: the core.async replica and its kernel-checked counterexamples, the search against its
 # recorded results, and the counterexamples raced on the real core.async (counts in the summary;
 # a race not hit is reported, not failed), the transducer paths' theorems on the JVM, then the races
@@ -107,6 +108,14 @@ jobs:
           echo "CLOJURE_CP=$CLOJURE_CP:/tmp/bifurcan-classes:/tmp/bifurcan-clj/src" >> "$GITHUB_ENV"
           echo "BIFURCAN_SRC=/tmp/bifurcan" >> "$GITHUB_ENV"
           echo "BCLJ_SRC=/tmp/bifurcan-clj" >> "$GITHUB_ENV"
+      - name: jepsen.history (jepsen-io/history at 1a00dec) and potemkin 0.4.9, from source
+        run: |
+          git clone -q https://github.com/clj-commons/potemkin /tmp/potemkin
+          git -C /tmp/potemkin checkout -q 2982e73cec57921468f770413a287a39d33d925f
+          git clone -q https://github.com/jepsen-io/history /tmp/history
+          git -C /tmp/history checkout -q 1a00decd141e7c3490146ee2d8950e5101fb8c60
+          echo "CLOJURE_CP=$CLOJURE_CP:/tmp/potemkin/src:/tmp/history/src" >> "$GITHUB_ENV"
+          echo "HISTORY_SRC=/tmp/history" >> "$GITHUB_ENV"
       - name: Translate, build, compare with real Clojure
         run: |
           tool/build.sh
@@ -124,6 +133,14 @@ jobs:
           (cd /tmp/dom-top-fix && patch -s -p1 < "$GITHUB_WORKSPACE/workloads/clojure/clj2lean/tests/domtop_fix.patch")
           java -cp "/tmp/dom-top-fix/src:$CLOJURE_CP" clojure.main tests/real_pmap_race.clj 50 fixed | tee -a /tmp/d1.txt
           { echo "### D1: dom-top 1.0.11's real-pmap, released and patched"; echo; sed 's/^/- /' /tmp/d1.txt; } >> "$GITHUB_STEP_SUMMARY"
+      - name: H1 on the JVM (jepsen.history's soft-vector, released and patched)
+        run: |
+          java -cp "$CLOJURE_CP" clojure.main tests/history_h1.clj | tee /tmp/h1.txt
+          mkdir -p /tmp/history-fix
+          cp -r /tmp/history/src /tmp/history-fix/
+          (cd /tmp/history-fix && patch -s -p1 < "$GITHUB_WORKSPACE/workloads/clojure/clj2lean/tests/history_fix.patch")
+          java -cp "/tmp/history-fix/src:$CLOJURE_CP" clojure.main tests/history_h1.clj fixed | tee -a /tmp/h1.txt
+          { echo "### H1: jepsen.history's soft-vector, released and patched"; echo; sed 's/^/- /' /tmp/h1.txt; } >> "$GITHUB_STEP_SUMMARY"
       - name: java2lean's Java corpus, translated and compared with the JVM
         run: |
           ../java2lean/tool/build.sh

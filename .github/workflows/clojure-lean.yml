@@ -94,6 +94,14 @@ jobs:
             echo
             grep -E "agree|differ|cases|forms" /tmp/compare.txt | sed 's/^/- /'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: D1 on the JVM (dom-top's real-pmap, released and patched)
+        run: |
+          java -cp "$CLOJURE_CP" clojure.main tests/real_pmap_race.clj 50 | tee /tmp/d1.txt
+          mkdir -p /tmp/dom-top-fix
+          cp -r /tmp/dom-top/src /tmp/dom-top-fix/
+          (cd /tmp/dom-top-fix && patch -s -p1 < "$GITHUB_WORKSPACE/workloads/clojure/clj2lean/tests/domtop_fix.patch")
+          java -cp "/tmp/dom-top-fix/src:$CLOJURE_CP" clojure.main tests/real_pmap_race.clj 50 fixed | tee -a /tmp/d1.txt
+          { echo "### D1: dom-top 1.0.11's real-pmap, released and patched"; echo; sed 's/^/- /' /tmp/d1.txt; } >> "$GITHUB_STEP_SUMMARY"
       - name: java2lean's Java corpus, translated and compared with the JVM
         run: |
           ../java2lean/tool/build.sh

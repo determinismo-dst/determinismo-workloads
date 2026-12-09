@@ -144,14 +144,16 @@ and pull requests were searched on 2026-12-09.
   ([clj2lean/tests/domtop_fix.patch](clj2lean/tests/domtop_fix.patch)): once every thread is
   started, if a task has failed, interrupt the group again (a failure after that point reaches
   every thread itself). Verified: in the world, every schedule rethrows the first exception with
-  every thread finished (`pmap_waiter_fixed`); on the JVM with the patched source, no deadlock
-  in CI's runs.
+  every thread finished (`pmap_waiter_fixed`); on the JVM with the patched source, every run
+  throws (CI fails if one does not return).
 
-```clojure
-;; dom-top 1.0.11 (tag v1.0.11) and riddley 0.2.2 on the classpath
-(require '[dom-top.core :as dt])
-(let [p (promise)]
-  (dt/real-pmap (fn [x] (if (= x 1) (throw (ex-info "first" {})) @p)) [1 2]))
+```sh
+# dom-top 1.0.11 (tag v1.0.11) and riddley 0.2.2 on CLOJURE_CP, from clj2lean/
+java -cp "$CLOJURE_CP" clojure.main tests/real_pmap_race.clj 50
 ```
-Seen, in 100 runs with a 1 s timeout each: 23 never returned; 77 threw "first". Expected: every
-run throws "first".
+```clojure
+(let [p (promise)]
+  (dt/real-pmap (fn [x] (if (= x 0) (throw (ex-info "first" {})) @p)) (range 16)))
+```
+Seen, in 50 runs with a 2 s timeout each: 48 never returned, 2 threw "first" (with two tasks,
+`[1 2]`: 23 of 100 never returned). Expected: every run throws "first".

@@ -1,2 +1,3 @@
 [["hexec/one" []]
- ["hexec/one-throws" []]]
+ ["hexec/one-throws" []]
+ ["hexec/dep-txn" []]]

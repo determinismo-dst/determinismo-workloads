@@ -23,10 +23,18 @@
    "externals": []
   },
   {
+   "def": "hexec/dep-txn",
+   "file": "examples/hexec.clj",
+   "line": 21,
+   "fn": 104,
+   "translated": true,
+   "externals": []
+  },
+  {
    "def": "clojure.core/completing",
    "file": "examples/clojure_core.clj",
    "line": 7225,
-   "fn": 104,
+   "fn": 108,
    "translated": true,
    "externals": []
   },
@@ -34,7 +42,7 @@
    "def": "clojure.core/concat",
    "file": "examples/clojure_core.clj",
    "line": 721,
-   "fn": 106,
+   "fn": 110,
    "translated": true,
    "externals": []
   },
@@ -42,7 +50,7 @@
    "def": "clojure.core/hash",
    "file": "examples/clojure_core.clj",
    "line": 5433,
-   "fn": 112,
+   "fn": 116,
    "translated": true,
    "externals": []
   },
@@ -50,7 +58,7 @@
    "def": "clojure.core/identical?",
    "file": "examples/clojure_core.clj",
    "line": 778,
-   "fn": 113,
+   "fn": 117,
    "translated": true,
    "externals": []
   },
@@ -58,7 +66,7 @@
    "def": "clojure.core/into",
    "file": "examples/clojure_core.clj",
    "line": 7254,
-   "fn": 114,
+   "fn": 118,
    "translated": true,
    "externals": []
   },
@@ -66,7 +74,7 @@
    "def": "clojure.core/not",
    "file": "examples/clojure_core.clj",
    "line": 527,
-   "fn": 116,
+   "fn": 120,
    "translated": true,
    "externals": []
   },
@@ -74,7 +82,7 @@
    "def": "clojure.core/not-empty",
    "file": "examples/clojure_core.clj",
    "line": 5805,
-   "fn": 117,
+   "fn": 121,
    "translated": true,
    "externals": []
   },
@@ -82,7 +90,7 @@
    "def": "clojure.core/pr-str",
    "file": "examples/clojure_core.clj",
    "line": 4998,
-   "fn": 118,
+   "fn": 122,
    "translated": true,
    "externals": [
     {
@@ -95,7 +103,7 @@
    "def": "clojure.core/print-str",
    "file": "examples/clojure_core.clj",
    "line": 5016,
-   "fn": 119,
+   "fn": 123,
    "translated": true,
    "externals": [
     {
@@ -108,7 +116,7 @@
    "def": "clojure.core/realized?",
    "file": "examples/clojure_core.clj",
    "line": 8004,
-   "fn": 120,
+   "fn": 124,
    "translated": true,
    "externals": []
   },
@@ -116,7 +124,7 @@
    "def": "clojure.core/some",
    "file": "examples/clojure_core.clj",
    "line": 2714,
-   "fn": 121,
+   "fn": 125,
    "translated": true,
    "externals": []
   },
@@ -124,7 +132,7 @@
    "def": "clojure.core/transduce",
    "file": "examples/clojure_core.clj",
    "line": 7237,
-   "fn": 122,
+   "fn": 126,
    "translated": true,
    "externals": []
   },
@@ -132,7 +140,7 @@
    "def": "clojure.core/vec",
    "file": "examples/clojure_core.clj",
    "line": 370,
-   "fn": 123,
+   "fn": 127,
    "translated": true,
    "externals": []
   },
@@ -140,7 +148,15 @@
    "def": "clojure.core/volatile!",
    "file": "examples/clojure_core.clj",
    "line": 2547,
-   "fn": 124,
+   "fn": 128,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "hexec/submit-all",
+   "file": "examples/hexec.clj",
+   "line": 14,
+   "fn": 129,
    "translated": true,
    "externals": []
   },
@@ -148,7 +164,7 @@
    "def": "jepsen.history.task/executor",
    "file": "src/jepsen/history/task.clj",
    "line": 776,
-   "fn": 125,
+   "fn": 131,
    "translated": true,
    "externals": []
   },
@@ -156,7 +172,7 @@
    "def": "jepsen.history.task/finish-task!",
    "file": "src/jepsen/history/task.clj",
    "line": 853,
-   "fn": 126,
+   "fn": 132,
    "translated": true,
    "externals": []
   },
@@ -164,7 +180,7 @@
    "def": "jepsen.history.task/state-queue-claim-task*!",
    "file": "src/jepsen/history/task.clj",
    "line": 666,
-   "fn": 128,
+   "fn": 134,
    "translated": true,
    "externals": [
     {
@@ -178,10 +194,18 @@
    ]
   },
   {
+   "def": "jepsen.history.task/submit",
+   "file": "src/jepsen/history/task.clj",
+   "line": 529,
+   "fn": 137,
+   "translated": true,
+   "externals": []
+  },
+  {
    "def": "jepsen.history.task/submit!",
    "file": "src/jepsen/history/task.clj",
    "line": 859,
-   "fn": 131,
+   "fn": 138,
    "translated": true,
    "externals": []
   },
@@ -189,7 +213,7 @@
    "def": "clojure.core/chunk-cons",
    "file": "examples/clojure_core.clj",
    "line": 713,
-   "fn": 133,
+   "fn": 140,
    "translated": true,
    "externals": [
     {
@@ -202,7 +226,7 @@
    "def": "clojure.core/chunk-first",
    "file": "examples/clojure_core.clj",
    "line": 704,
-   "fn": 134,
+   "fn": 141,
    "translated": true,
    "externals": []
   },
@@ -210,7 +234,7 @@
    "def": "clojure.core/chunk-rest",
    "file": "examples/clojure_core.clj",
    "line": 707,
-   "fn": 135,
+   "fn": 142,
    "translated": true,
    "externals": []
   },
@@ -218,7 +242,7 @@
    "def": "clojure.core/chunked-seq?",
    "file": "examples/clojure_core.clj",
    "line": 718,
-   "fn": 136,
+   "fn": 143,
    "translated": true,
    "externals": []
   },
@@ -226,7 +250,7 @@
    "def": "clojure.core/hash-map",
    "file": "examples/clojure_core.clj",
    "line": 382,
-   "fn": 137,
+   "fn": 144,
    "translated": true,
    "externals": [
     {
@@ -239,7 +263,7 @@
    "def": "clojure.core/identity",
    "file": "examples/clojure_core.clj",
    "line": 1472,
-   "fn": 138,
+   "fn": 145,
    "translated": true,
    "externals": []
   },
@@ -247,7 +271,7 @@
    "def": "clojure.core/pop-thread-bindings",
    "file": "examples/clojure_core.clj",
    "line": 1949,
-   "fn": 139,
+   "fn": 146,
    "translated": true,
    "externals": [
     {
@@ -260,7 +284,7 @@
    "def": "clojure.core/pr",
    "file": "examples/clojure_core.clj",
    "line": 3730,
-   "fn": 140,
+   "fn": 147,
    "translated": true,
    "externals": [
     {
@@ -281,7 +305,7 @@
    "def": "clojure.core/print",
    "file": "examples/clojure_core.clj",
    "line": 3777,
-   "fn": 141,
+   "fn": 148,
    "translated": true,
    "externals": []
   },
@@ -289,7 +313,7 @@
    "def": "clojure.core/push-thread-bindings",
    "file": "examples/clojure_core.clj",
    "line": 1931,
-   "fn": 142,
+   "fn": 149,
    "translated": true,
    "externals": [
     {
@@ -302,7 +326,7 @@
    "def": "clojure.core/vector?",
    "file": "examples/clojure_core.clj",
    "line": 176,
-   "fn": 143,
+   "fn": 150,
    "translated": true,
    "externals": []
   },
@@ -310,7 +334,7 @@
    "def": "clojure.core/vreset!",
    "file": "examples/clojure_core.clj",
    "line": 2554,
-   "fn": 144,
+   "fn": 151,
    "translated": true,
    "externals": []
   },
@@ -318,7 +342,7 @@
    "def": "jepsen.history.task/finish",
    "file": "src/jepsen/history/task.clj",
    "line": 581,
-   "fn": 145,
+   "fn": 152,
    "translated": true,
    "externals": []
   },
@@ -326,7 +350,7 @@
    "def": "jepsen.history.task/state",
    "file": "src/jepsen/history/task.clj",
    "line": 381,
-   "fn": 147,
+   "fn": 154,
    "translated": true,
    "externals": []
   },
@@ -334,7 +358,7 @@
    "def": "jepsen.history.task/state-queue",
    "file": "src/jepsen/history/task.clj",
    "line": 749,
-   "fn": 148,
+   "fn": 155,
    "translated": true,
    "externals": []
   },
@@ -342,7 +366,7 @@
    "def": "jepsen.history.task/submit*",
    "file": "src/jepsen/history/task.clj",
    "line": 490,
-   "fn": 149,
+   "fn": 156,
    "translated": true,
    "externals": [
     {
@@ -355,7 +379,7 @@
    "def": "jepsen.history.task/txn!",
    "file": "src/jepsen/history/task.clj",
    "line": 834,
-   "fn": 153,
+   "fn": 160,
    "translated": true,
    "externals": []
   },
@@ -363,7 +387,7 @@
    "def": "clojure.core/map?",
    "file": "examples/clojure_core.clj",
    "line": 169,
-   "fn": 155,
+   "fn": 162,
    "translated": true,
    "externals": []
   },
@@ -371,7 +395,7 @@
    "def": "clojure.core/pr-on",
    "file": "examples/clojure_core.clj",
    "line": 3721,
-   "fn": 156,
+   "fn": 163,
    "translated": true,
    "externals": [
     {
@@ -392,7 +416,7 @@
    "def": "jepsen.history.task/add-dep-edge",
    "file": "src/jepsen/history/task.clj",
    "line": 447,
-   "fn": 157,
+   "fn": 164,
    "translated": true,
    "externals": [
     {
@@ -409,7 +433,7 @@
    "def": "jepsen.history.task/add-task-helper",
    "file": "src/jepsen/history/task.clj",
    "line": 466,
-   "fn": 160,
+   "fn": 167,
    "translated": true,
    "externals": []
   },
@@ -417,7 +441,7 @@
    "def": "jepsen.history.task/apply-effects!",
    "file": "src/jepsen/history/task.clj",
    "line": 806,
-   "fn": 161,
+   "fn": 168,
    "translated": true,
    "externals": []
   },
@@ -425,7 +449,7 @@
    "def": "jepsen.history.task/deps",
    "file": "src/jepsen/history/task.clj",
    "line": 424,
-   "fn": 163,
+   "fn": 170,
    "translated": true,
    "externals": []
   },
@@ -433,7 +457,7 @@
    "def": "jepsen.history.task/void-runnable",
    "file": "src/jepsen/history/task.clj",
    "line": 799,
-   "fn": 164,
+   "fn": 171,
    "translated": true,
    "externals": []
   },
@@ -441,7 +465,7 @@
    "def": "clojure.core/partial",
    "file": "examples/clojure_core.clj",
    "line": 2636,
-   "fn": 166,
+   "fn": 173,
    "translated": true,
    "externals": []
   },
@@ -449,7 +473,7 @@
    "def": "jepsen.history.task/get-task",
    "file": "src/jepsen/history/task.clj",
    "line": 409,
-   "fn": 171,
+   "fn": 178,
    "translated": true,
    "externals": []
   },
@@ -457,7 +481,7 @@
    "def": "jepsen.history.task/pseudotask",
    "file": "src/jepsen/history/task.clj",
    "line": 349,
-   "fn": 172,
+   "fn": 179,
    "translated": true,
    "externals": []
   }

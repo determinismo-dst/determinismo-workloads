@@ -118,7 +118,7 @@ python3 gen.py --ir "$tmp/core.json" "$tmp/domtop.json" "$tmp/htask.json" "$tmp/
 tool/run.sh examples/hexec.clj "$tmp/hexec-x.json"
 python3 gen.py --ir "$tmp/core.json" "$tmp/domtop.json" "$tmp/htask.json" "$tmp/hexec-x.json" \
   --out lean --cases tests/cases_hexec.edn --name HExec --conc --atomic-heap --timeouts 1 --closure \
-  --java lean/link-bifurcan.json --defs hexec/one,hexec/one-throws
+  --java lean/link-bifurcan.json --defs hexec/one,hexec/one-throws,hexec/dep-txn
 
 (cd lean && lake build && lake build bclj-model htask-model hexec-model)
 

@@ -122,9 +122,10 @@ searched for counterexamples and proved.
 - **The executor's threads**: `ThreadPoolExecutor` (JDK 21's `execute`, `addWorker`,
   `runWorker`, `getTask`, `processWorkerExit`), `ReentrantLock`, `Condition` and `TimeUnit` by
   hand; the world at synchronization actions (`W.atomicHeap`: plain heap accesses run with their
-  thread, per-thread addresses) with a budget of timeouts (`W.timeouts`). A task submitted to
-  history.task's executor gives its result, or its exception, in every run
-  (`clj2lean/examples/hexec.clj`).
+  thread, per-thread addresses) with a budget of timeouts (`W.timeouts`); the compiled
+  explorer extends each frame's program instead of replaying it. A task submitted to
+  history.task's executor gives its result, or its exception, in every run, and a dependent
+  task submitted with it in one transaction its dependency's (`clj2lean/examples/hexec.clj`).
 
 ## Order
 
@@ -152,9 +153,8 @@ searched for counterexamples and proved.
       for history.core's collections, history.task's tasks and state, and the `StateQueue`,
       above; next: `IBlockingDeref`, defrecords with interfaces (`Op`)); (c)
       `ThreadPoolExecutor`, `ReentrantLock`, `SoftReference` (done, above; next: exploring
-      several tasks, whose worlds number in the tens of thousands at synchronization actions,
-      each replaying its threads' histories: the explorer keeping continuations instead of
-      replaying, and partial-order reduction of independent steps); (d) multimethods (`defmethod print-method` is evaluated at load); (e) the task executor's
+      independently submitted tasks, whose worlds number in the tens of thousands at
+      synchronization actions: partial-order reduction of independent steps); (d) multimethods (`defmethod print-method` is evaluated at load); (e) the task executor's
       promises (a task runs once its dependencies have; an exception propagates to dependents;
       cancel) as theorems for every schedule.
    2. dom-top (aphyr/dom-top, release 1.0.11; `real-pmap` and `with-retry` done, above):

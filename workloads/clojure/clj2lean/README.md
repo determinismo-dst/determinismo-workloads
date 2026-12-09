@@ -264,7 +264,7 @@ compiler names the JVM's way (`next_task_id`) are the record's own; fns a macro'
 inside a top-level form (potemkin's `definterface+`) are found by `--closure`. Tasks are run by
 hand here; all 10 agree with real Clojure.
 
-jepsen.history.task's executor, `examples/hexec.clj` (`tests/cases_hexec.edn`, 2 cases): a task
+jepsen.history.task's executor, `examples/hexec.clj` (`tests/cases_hexec.edn`, 3 cases): a task
 submitted to `t/executor` runs on a `ThreadPoolExecutor`'s worker thread, which takes it from the
 `StateQueue` (a deftype `BlockingQueue` over the executor's state atom) under a `ReentrantLock`
 and its `Condition`. These JDK classes are modeled by hand from JDK 21's source (`Clj/Rt.lean`):
@@ -276,8 +276,13 @@ promises, threads, compare-and-set, volatiles, a class's first use), each thread
 accesses running on with it, and each thread allocating from addresses of its own, so that the
 interleaving does not decide where an object lives. Every execution of a data-race-free program
 is one of these; data races are not explored. `--timeouts 1` lets one timed wait time out in a
-run. A single task, returning or throwing, gives its result in every such run (82 and 106
-worlds); two tasks reach tens of thousands of worlds, which the next step's exploration is for.
+run. A single task, returning or throwing, gives its result in every such run (106 worlds each);
+a task and one depending on it, submitted in one transaction, give the dependent's result in
+every run (14,126 worlds; 2,029 without the timeout). Independently submitted tasks reach tens
+of thousands of worlds, which partial-order reduction is next for. The compiled explorer does
+not replay a thread's history at each step: `Frame.prog`'s implementation keeps each frame's
+program by its answers list and extends it by the newest answer (the kernel reduces the
+definition).
 
 ## What is not translated yet
 

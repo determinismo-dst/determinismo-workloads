@@ -1,4 +1,5 @@
 import Clj.Rt
+import Std.Data.HashMap
 
 /-!
 # The world translated programs run in: threads, atoms, futures, promises, refs
@@ -386,13 +387,65 @@ def threadFrame (f c : Value) : Frame :=
 seqs are on the heap): how a case's result is read. -/
 def realizedFn (f : Value) : Value := .jobj "clj2lean.Realized" [("f", f)]
 
+/-- A call's program before any answer. -/
+def Frame.start (call : Value → List Value → M Value) (f : Frame) : Prog Value :=
+  match f.fn with
+  | .jobj "clojure.core.async$thread_call" [("f", g), ("chan", c)] => threadBody call g c
+  | .jobj "clj2lean.Realized" [("f", g)] => Prog.bind (call g f.args) (realizeDeep call 100000)
+  | _ => call f.fn f.args
+
+/-! The compiled explorer does not replay a frame from its start at each step: `Frame.prog`'s
+implementation keeps each frame's program, keyed by its answers list (the very object), and
+extends the one before by the newest answer, which `feed` gives the same. The kernel reduces the
+definition. -/
+
+structure ProgEntry where
+  answers : List Value
+  call : Value → List Value → M Value
+  prog : Prog Value
+
+initialize progCache : IO.Ref (Std.HashMap USize ProgEntry) ← IO.mkRef {}
+
+@[noinline] unsafe def progCacheGet (key : USize) : Option ProgEntry :=
+  unsafeBaseIO do return (← progCache.get).get? key
+
+/-- Stores `e` and answers its program (used, so that the store is not dropped as dead code). -/
+@[noinline] unsafe def progCachePut (key : USize) (e : ProgEntry) : Prog Value :=
+  unsafeBaseIO do
+    progCache.modify (·.insert key e)
+    return e.prog
+
+/-- The program after answers `as`: the stored one; else the longest stored prefix (or the
+start) fed the answers after it, and stored for `as` alone. -/
+unsafe def progAfter (call : Value → List Value → M Value) (f : Frame) (as : List Value) : Prog Value :=
+  let cached (l : List Value) : Option (Prog Value) :=
+    match l with
+    | [] => none
+    | _ :: _ =>
+      match progCacheGet (ptrAddrUnsafe l) with
+      | some e => if ptrEq e.answers l && ptrEq e.call call then some e.prog else none
+      | none => none
+  match cached as with
+  | some p => p
+  | none =>
+    -- the answers since the newest stored prefix, oldest first
+    let rec back (l : List Value) (acc : List Value) : Prog Value × List Value :=
+      match l with
+      | [] => (Frame.start call f, acc)
+      | v :: rest =>
+        match cached l with
+        | some p => (p, acc)
+        | none => back rest (v :: acc)
+    let (base, todo) := back as []
+    progCachePut (ptrAddrUnsafe as) { answers := as, call, prog := feed base todo }
+
+unsafe def Frame.progImpl (call : Value → List Value → M Value) (f : Frame) : Prog Value :=
+  progAfter call f f.answers
+
 /-- What is left of a call's program. -/
+@[implemented_by Frame.progImpl]
 def Frame.prog (call : Value → List Value → M Value) (f : Frame) : Prog Value :=
-  let p := match f.fn with
-    | .jobj "clojure.core.async$thread_call" [("f", g), ("chan", c)] => threadBody call g c
-    | .jobj "clj2lean.Realized" [("f", g)] => Prog.bind (call g f.args) (realizeDeep call 100000)
-    | _ => call f.fn f.args
-  feed p f.answers.reverse
+  feed (Frame.start call f) f.answers.reverse
 
 /-- A thread: its calls, innermost first (none once it finished), how it finished, and its
 running transaction. -/

@@ -6,7 +6,8 @@ open Clj
 
 def cases : List (String × List Value) := [
   ("hexec/one", []),
-  ("hexec/one-throws", [])
+  ("hexec/one-throws", []),
+  ("hexec/dep-txn", [])
 ]
 
 def showEnd (call : Value → List Value → M Value) (w : W) : String :=

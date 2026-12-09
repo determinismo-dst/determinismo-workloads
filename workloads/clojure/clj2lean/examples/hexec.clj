@@ -11,5 +11,21 @@
         a (t/submit! e :a (fn [_] (throw (ex-info "boom" {:x 1}))))]
     (try @a (catch clojure.lang.ExceptionInfo ex (ex-data ex)))))
 
-;; Two tasks or more: the worlds number in the tens of thousands at synchronization actions;
-;; they wait for a coarser exploration (PLAN).
+(defn submit-all
+  "Tasks submitted in one transaction: (f state) gives [state tasks]."
+  [e f]
+  (let [res (volatile! nil)]
+    (t/txn! e (fn [s] (let [[s ts] (f s)] (vreset! res ts) s)))
+    @res))
+
+(defn dep-txn []
+  (let [e (t/executor)
+        [a b] (submit-all e (fn [s]
+                              (let [[s a] (t/submit s :a (fn [_] 1))
+                                    [s b] (t/submit s :b [a] (fn [[x]] (+ x 10)))]
+                                [s [a b]])))]
+    @b))
+
+;; Independently submitted tasks (two `submit!`s) reach tens of thousands of worlds at
+;; synchronization actions, and three tasks in one transaction too: they wait for partial-order
+;; reduction (PLAN).

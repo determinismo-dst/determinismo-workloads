@@ -303,9 +303,87 @@ def feed : Prog Value → List Value → Prog Value
   | .eff _ k, v :: vs => feed (k v) vs
   | p, _ :: _ => p
 
+/-! ## core.async's channels (1.9.865: impl/channels.clj, impl/buffers.clj, async.clj) -/
+
+/-- A `ManyToManyChannel`: its buffer (kind 0 none, 1 fixed, 2 dropping, 3 sliding, 4 promise;
+`cap` its size), the buffered values oldest first (a promise buffer holds its value once
+delivered), the pending puts (handler, port, value) and takes (handler, port), in order, and
+`closed`. -/
+structure ChanS where
+  kind : Nat
+  cap : Nat := 0
+  items : List Value := []
+  puts : List (Nat × Value × Value) := []
+  takes : List (Nat × Value) := []
+  closed : Bool := false
+
+instance : SEq ChanS :=
+  SEq.ofInj (fun c : ChanS => (c.kind, c.cap, c.items, c.puts, c.takes, c.closed))
+    (by
+      intro a b h; cases a; cases b
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
+      subst h1 h2 h3 h4 h5 h6; rfl)
+
+/-- A handler: a blocking op's `fn-handler` (always active, async.clj 73-86) or an alts flag
+(`alt-flag`, 275-290: committing it makes it inactive). `result` stands for the promise the
+waiting thread derefs: the callback's value (`[v port]` for alts). -/
+structure Hd where
+  alt : Bool
+  blockable : Bool := true
+  active : Bool := true
+  result : Option Value := none
+
+instance : SEq Hd :=
+  SEq.ofInj (fun h : Hd => (h.alt, h.blockable, h.active, h.result))
+    (by
+      intro a b h; cases a; cases b
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨h1, h2, h3, h4⟩ := h
+      subst h1 h2 h3 h4; rfl)
+
+/-- An `alts!!` under way (`do-alts`, async.clj 306-343): its flag, the ops still to try in the
+order picked, and the `:default` option. -/
+structure AltSt where
+  flag : Nat
+  ops : List Value
+  hasDefault : Bool := false
+  dflt : Value := .nil
+
+instance : SEq AltSt :=
+  SEq.ofInj (fun a : AltSt => (a.flag, a.ops, a.hasDefault, a.dflt))
+    (by
+      intro a b h; cases a; cases b
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨h1, h2, h3, h4⟩ := h
+      subst h1 h2 h3 h4; rfl)
+
+/-- `p`, then `fin` whether `p` finished or failed; then `p`'s value or error (`try`/`finally`). -/
+def Prog.andThen : Prog Value → Prog Value → Prog Value
+  | .ok a, fin => Prog.bind fin (fun _ => .ok a)
+  | .error e, fin => Prog.bind fin (fun _ => .error e)
+  | .eff e k, fin => .eff e (fun v => Prog.andThen (k v) fin)
+
+/-- `thread-call`'s body (async.clj 523-527): `(try (when-some [ret (f)] (>!! c ret)) (finally
+(close! c)))`. -/
+def threadBody (call : Value → List Value → M Value) (f c : Value) : Prog Value :=
+  Prog.andThen
+    (Prog.bind (call f []) fun v =>
+      match v with
+      | .nil => .ok .nil
+      | _ => Prog.bind (perform (.chanPut c v true)) fun _ => .ok .nil)
+    (perform (.chanClose c))
+
+/-- The frame a `thread-call` thread starts with. -/
+def threadFrame (f c : Value) : Frame :=
+  { fn := .jobj "clojure.core.async$thread_call" [("f", f), ("chan", c)], args := [] }
+
 /-- What is left of a call's program. -/
 def Frame.prog (call : Value → List Value → M Value) (f : Frame) : Prog Value :=
-  feed (call f.fn f.args) f.answers.reverse
+  let p := match f.fn with
+    | .jobj "clojure.core.async$thread_call" [("f", g), ("chan", c)] => threadBody call g c
+    | _ => call f.fn f.args
+  feed p f.answers.reverse
 
 /-- A thread: its calls, innermost first (none once it finished), how it finished, and its
 running transaction. -/
@@ -313,10 +391,18 @@ structure Th where
   frames : List Frame
   result : Except Err Value := .ok .nil
   tx : Option Tx := none
+  /-- the handler whose promise it waits on -/
+  wait : Option Nat := none
+  /-- its `alts!!` under way -/
+  alts : Option AltSt := none
 
 instance : SEq Th :=
-  SEq.ofInj (fun t : Th => (t.frames, t.result, t.tx))
-    (by intro a b h; cases a; cases b; simp only [Prod.mk.injEq] at h; obtain ⟨h1, h2, h3⟩ := h; subst h1 h2 h3; rfl)
+  SEq.ofInj (fun t : Th => (t.frames, t.result, t.tx, t.wait, t.alts))
+    (by
+      intro a b h; cases a; cases b
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨h1, h2, h3, h4, h5⟩ := h
+      subst h1 h2 h3 h4 h5; rfl)
 
 structure W where
   /-- each atom's value and version -/
@@ -331,15 +417,20 @@ structure W where
   maxAttempts : Nat := 3
   /-- `doCommute` with S1's fix: the in-transaction value from the read point -/
   fixCommute : Bool := false
+  chans : List ChanS := []
+  hds : List Hd := []
+  /-- `put!` on a closed channel with A1's fix (core.async/tests/fix.patch): `false` only if this
+  put committed its handler -/
+  fixAlts : Bool := false
 
 instance : SEq W :=
   SEq.ofInj (fun w : W => (w.atoms, w.promises, w.threads, w.lastPoint, w.refs, w.infos,
-      w.maxAttempts, w.fixCommute))
+      w.maxAttempts, w.fixCommute, w.chans, w.hds, w.fixAlts))
     (by
       intro a b h; cases a; cases b
       simp only [Prod.mk.injEq] at h
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
-      subst h1 h2 h3 h4 h5 h6 h7 h8; rfl)
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := h
+      subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11; rfl)
 
 def W.atomRef (n : Nat) : Value := .jobj "clojure.lang.Atom" [("id", .long n)]
 def W.futureRef (t : Nat) : Value := .jobj "clojure.core$future_call" [("thread", .long t)]
@@ -631,6 +722,202 @@ def W.txStep (call : Value → List Value → M Value) (w : W) (t : Nat) (x : Tx
       [go w { x with vals := setv x.vals ri v', commutes := cs } v']
   | _ => []
 
+/-! ## Channel operations, each one step under the channel's mutex -/
+
+def W.chan (w : W) (i : Nat) : ChanS := w.chans.getD i { kind := 0 }
+def W.setChan (w : W) (i : Nat) (c : ChanS) : W := { w with chans := w.chans.set i c }
+def W.hd (w : W) (h : Nat) : Hd := w.hds.getD h { alt := false, active := false }
+def W.setHd (w : W) (h : Nat) (x : Hd) : W := { w with hds := w.hds.set h x }
+def W.setWait (w : W) (t : Nat) (h : Option Nat) : W := w.setTh t { w.th t with wait := h }
+def W.setAlts (w : W) (t : Nat) (a : Option AltSt) : W := w.setTh t { w.th t with alts := a }
+
+def W.active (w : W) (h : Nat) : Bool := (w.hd h).active
+
+/-- `commit`: an alts flag goes inactive (`(reset! flag nil)`); a `fn-handler` stays active. -/
+def W.commitH (w : W) (h : Nat) : W :=
+  if (w.hd h).alt then w.setHd h { w.hd h with active := false } else w
+
+/-- The callback run with `v` (`dispatch/run`): the promise delivered, `[v port]` for alts. -/
+def W.deliverH (w : W) (h : Nat) (port v : Value) : W :=
+  let x := w.hd h
+  w.setHd h { x with result := some (if x.alt then .vec [v, port] else v) }
+
+def ChanS.hasBuf (c : ChanS) : Bool := c.kind != 0
+
+/-- `full?`: only a fixed buffer fills (buffers.clj 20-21, 41-42, 63-64, 90-91). -/
+def ChanS.full (c : ChanS) : Bool := c.kind == 1 && c.items.length ≥ c.cap
+
+/-- `add!*` (fixed: always; dropping: unless full; sliding: drops the oldest when full; promise:
+the first value only). -/
+def ChanS.add (c : ChanS) (v : Value) : ChanS :=
+  match c.kind with
+  | 2 => if c.items.length ≥ c.cap then c else { c with items := c.items ++ [v] }
+  | 3 => { c with items := (if c.items.length == c.cap then c.items.drop 1 else c.items) ++ [v] }
+  | 4 => if c.items.isEmpty then { c with items := [v] } else c
+  | _ => { c with items := c.items ++ [v] }
+
+/-- `remove!`: the oldest value (a promise buffer keeps its value). -/
+def ChanS.remove (c : ChanS) : ChanS × Value :=
+  match c.items with
+  | [] => (c, .nil)
+  | v :: vs => if c.kind == 4 then (c, v) else ({ c with items := vs }, v)
+
+/-- `close-buf!`: a promise buffer never delivered holds `nil` (buffers.clj 108-110). -/
+def ChanS.closeBuf (c : ChanS) : ChanS :=
+  if c.kind == 4 && c.items.isEmpty then { c with items := [.nil] } else c
+
+/-- `cleanup` (channels.clj 40-56): inactive handlers leave the queues. -/
+def W.cleanup (w : W) (ci : Nat) : W :=
+  let c := w.chan ci
+  w.setChan ci { c with takes := c.takes.filter (fun (h, _) => w.active h),
+                        puts := c.puts.filter (fun (h, _, _) => w.active h) }
+
+/-- 95-108: buffered values to the waiting takers, in order, while any are left; inactive takers
+stay. -/
+def W.feedTakers (w : W) (ci : Nat) : List (Nat × Value) → List (Nat × Value) → W
+  | kept, [] => w.setChan ci { w.chan ci with takes := kept.reverse }
+  | kept, (h, port) :: rest =>
+    if (w.chan ci).items.isEmpty then w.setChan ci { w.chan ci with takes := kept.reverse ++ (h, port) :: rest }
+    else if w.active h then
+      let (c, v) := (w.chan ci).remove
+      W.feedTakers ((w.setChan ci c).commitH h |>.deliverH h port v) ci kept rest
+    else W.feedTakers w ci ((h, port) :: kept) rest
+
+/-- 127-142: the first waiting taker that, with the putter's handler `h`, is active. -/
+def firstBoth (w : W) (h : Nat) : List (Nat × Value) → Option ((Nat × Value) × List (Nat × Value))
+  | [] => none
+  | (t, port) :: rest =>
+    if w.active h && w.active t then some ((t, port), rest)
+    else (firstBoth w h rest).map fun (x, r) => (x, (t, port) :: r)
+
+/-- `put!` (channels.clj 74-170) of `v` on channel `ci` with handler `h` for port value `port`:
+the world after, and the box (`some` answer) if it completed at once. -/
+def W.putOp (w : W) (ci h : Nat) (port v : Value) : W × Option Value :=
+  let w := w.cleanup ci
+  let c := w.chan ci
+  if c.closed then
+    -- 80-86: the handler committed if active, and `false` either way (A1); with the fix, `false`
+    -- only if this put committed it
+    if w.active h then (w.commitH h, some (.bool false))
+    else (w, if w.fixAlts then none else some (.bool false))
+  else if c.hasBuf && !c.full && !c.takes.isEmpty then
+    -- 88-126
+    if w.active h then
+      let w := (w.commitH h).setChan ci (c.add v)
+      (w.feedTakers ci [] (w.chan ci).takes, some (.bool true))
+    else (w, none)
+  else
+    match firstBoth w h c.takes with
+    | some ((t, tport), rest) =>
+      -- 143-147: handed to the taker
+      let w := ((w.commitH h).commitH t).setChan ci { c with takes := rest }
+      (w.deliverH t tport v, some (.bool true))
+    | none =>
+      if c.hasBuf && !c.full then
+        -- 148-160
+        if w.active h then ((w.commitH h).setChan ci (c.add v), some (.bool true)) else (w, none)
+      else
+        -- 161-170
+        if w.active h && (w.hd h).blockable then
+          (w.setChan ci { c with puts := c.puts ++ [(h, port, v)] }, none)
+        else (w, none)
+
+/-- 186-199: after a take from the buffer, waiting puts into it while it is not full; each
+putter, active or not, leaves the queue. -/
+def W.refill (w : W) (ci : Nat) : List (Nat × Value × Value) → W
+  | [] => w.setChan ci { w.chan ci with puts := [] }
+  | (h, port, v) :: rest =>
+    if (w.chan ci).full then w.setChan ci { w.chan ci with puts := (h, port, v) :: rest }
+    else if w.active h then
+      let w := (w.commitH h).setChan ci ((w.chan ci).add v)
+      W.refill (w.deliverH h port (.bool true)) ci rest
+    else W.refill w ci rest
+
+/-- 208-226: the first waiting put that, with the taker's handler `h`, is active; inactive
+putters before it leave the queue; it stops at an active putter if `h` is inactive. -/
+def firstPut (w : W) (h : Nat) :
+    List (Nat × Value × Value) → Option (Nat × Value × Value) × List (Nat × Value × Value)
+  | [] => (none, [])
+  | (p, port, v) :: rest =>
+    if w.active h && w.active p then (some (p, port, v), rest)
+    else if !w.active p then firstPut w h rest
+    else (none, (p, port, v) :: rest)
+
+/-- `take!` (channels.clj 173-251) from channel `ci` with handler `h` for port value `port`. -/
+def W.takeOp (w : W) (ci h : Nat) (port : Value) : W × Option Value :=
+  let w := w.cleanup ci
+  let c := w.chan ci
+  if c.hasBuf && !c.items.isEmpty then
+    -- 183-207
+    if w.active h then
+      let (c', v) := c.remove
+      let w := (w.commitH h).setChan ci c'
+      let w := if !c'.full && !c'.puts.isEmpty then w.refill ci c'.puts else w
+      (w, some v)
+    else (w, none)
+  else
+    match firstPut w h c.puts with
+    | (some (p, pport, v), rest) =>
+      -- 227-231
+      let w := ((w.commitH h).commitH p).setChan ci { c with puts := rest }
+      (w.deliverH p pport (.bool true), some v)
+    | (none, rest) =>
+      let c := { c with puts := rest }
+      let w := w.setChan ci c
+      if c.closed then
+        -- 232-242
+        if w.active h then
+          let (c', v) := if c.hasBuf && !c.items.isEmpty then c.remove else (c, .nil)
+          ((w.commitH h).setChan ci c', some v)
+        else (w, none)
+      else
+        -- 243-251
+        if (w.hd h).blockable then (w.setChan ci { c with takes := c.takes ++ [(h, port)] }, none)
+        else (w, none)
+
+/-- `close!` (channels.clj 255-281): closed; each waiting taker gets a buffered value or `nil`;
+the waiting puts stay. -/
+def W.closeOp (w : W) (ci : Nat) : W :=
+  let w := w.cleanup ci
+  let c := w.chan ci
+  if c.closed then w else
+  let w := w.setChan ci { c with closed := true, takes := [] }
+  let w := c.takes.foldl (fun w (h, port) =>
+    if w.active h then
+      let (c', v) := if (w.chan ci).hasBuf && !(w.chan ci).items.isEmpty then (w.chan ci).remove
+        else (w.chan ci, .nil)
+      ((w.setChan ci c').commitH h).deliverH h port v
+    else w) w
+  w.setChan ci (w.chan ci).closeBuf
+
+def chanIndex (v : Value) : Option Nat :=
+  refIndex "clojure.core.async.impl.channels.ManyToManyChannel" "id" v
+
+/-- A buffer argument of `chan`. -/
+def bufSpec : Value → Option (Nat × Nat)
+  | .nil => some (0, 0)
+  | .long n => if n > 0 then some (1, n.toNat) else none
+  | .jobj "clojure.core.async.impl.buffers.FixedBuffer" [("n", .long n)] =>
+    if n > 0 then some (1, n.toNat) else none
+  | .jobj "clojure.core.async.impl.buffers.DroppingBuffer" [("n", .long n)] => some (2, n.toNat)
+  | .jobj "clojure.core.async.impl.buffers.SlidingBuffer" [("n", .long n)] => some (3, n.toNat)
+  | .jobj "clojure.core.async.impl.buffers.PromiseBuffer" [] => some (4, 1)
+  | _ => none
+
+/-- Every order of a list (`random-array` gives each). -/
+def inserts {α : Type} (x : α) : List α → List (List α)
+  | [] => [[x]]
+  | y :: ys => (x :: y :: ys) :: (inserts x ys).map (y :: ·)
+
+def perms {α : Type} : List α → List (List α)
+  | [] => [[]]
+  | x :: xs => (perms xs).flatMap (inserts x)
+
+/-- The options' key-value list as a lookup. -/
+def optLookup (k : String) : List Value → Option Value
+  | .kw k' :: v :: rest => if k == k' then some v else optLookup k rest
+  | _ => none
+
 /-- Effects other than the STM's: atoms, futures, promises, a new ref. -/
 def isPlain : Eff → Bool
   | .refDeref _ | .txRun _ | .txSet _ _ | .txEnsure _ | .txCommuteInit _ | .txCommuteRecord _ _ _ _ => false
@@ -711,6 +998,64 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
     let n := w.refs.length
     let r0 : RefS := { hist := [(v, 0)] }
     [({ w with refs := w.refs ++ [r0] } : W).reply call t (W.refRef n)]
+  | .chanNew b =>
+    match bufSpec b with
+    | some (kind, cap) =>
+      let n := w.chans.length
+      let c0 : ChanS := { kind, cap }
+      [({ w with chans := w.chans ++ [c0] } : W).reply call t (chanRef n)]
+    | none => [w.fail t (.thrown (.str "Assert failed: fixed buffers must have size > 0"))]
+  | .chanPut c v blockable =>
+    match chanIndex c with
+    | some ci =>
+      -- a new `fn-handler`; dropped again unless it waits in the queue
+      let h := w.hds.length
+      let w1 : W := { w with hds := w.hds ++ [{ alt := false, blockable }] }
+      match w1.putOp ci h c v with
+      | (w2, some r) => [({ w2 with hds := w2.hds.take h } : W).reply call t r]
+      | (w2, none) =>
+        if blockable then [w2.setWait t (some h)]
+        else [({ w2 with hds := w2.hds.take h } : W).reply call t .nil]
+    | none => fail ">!!: not a channel"
+  | .chanTake c blockable =>
+    match chanIndex c with
+    | some ci =>
+      let h := w.hds.length
+      let w1 : W := { w with hds := w.hds ++ [{ alt := false, blockable }] }
+      match w1.takeOp ci h c with
+      | (w2, some r) => [({ w2 with hds := w2.hds.take h } : W).reply call t r]
+      | (w2, none) =>
+        if blockable then [w2.setWait t (some h)]
+        else [({ w2 with hds := w2.hds.take h } : W).reply call t .nil]
+    | none => fail "<!!: not a channel"
+  | .chanClose c =>
+    match chanIndex c with
+    | some ci => [(w.closeOp ci).reply call t .nil]
+    | none => fail "close!: not a channel"
+  | .alts ports opts =>
+    -- `do-alts` 306-322: a flag, the put ops checked, an order (`:priority` keeps the given one)
+    let ops := match ports with | .vec xs | .lst xs => xs | _ => []
+    if ops.isEmpty then [w.fail t (.thrown (.str "Assert failed: alts must have at least one channel operation"))]
+    else if ops.any (fun o => match o with | .vec [_, .nil] => true | _ => false) then
+      [w.fail t (.thrown (.str "Assert failed: can't put nil on channel"))]
+    else
+      let h := w.hds.length
+      let w1 : W := { w with hds := w.hds ++ [{ alt := true }] }
+      let priority := match optLookup "priority" opts with
+        | some .nil | some (.bool false) | none => false
+        | _ => true
+      let (hasDefault, dflt) := match optLookup "default" opts with
+        | some v => (true, v)
+        | none => (false, .nil)
+      let orders := if priority then [ops] else perms ops
+      orders.map fun o => w1.setAlts t (some { flag := h, ops := o, hasDefault, dflt })
+  | .threadCall f =>
+    -- a channel of one, and a new thread running `thread-call`'s body
+    let n := w.chans.length
+    let c0 : ChanS := { kind := 1, cap := 1 }
+    let w' : W := { w with chans := w.chans ++ [c0],
+                           threads := w.threads ++ [{ frames := [threadFrame f (chanRef n)] }] }
+    [w'.reply call t (chanRef n)]
   | _ => []
 
 /-- The steps thread `t` can take (none if it has finished or waits): an effect answered, a call
@@ -719,6 +1064,30 @@ a frame's call, and `commute`'s functions at the commit. -/
 def W.step (call : Value → List Value → M Value) (w : W) (t : Nat) : List W :=
   if t ≥ w.threads.length then [] else
   let th := w.th t
+  match th.wait, th.alts with
+  | some h, _ =>
+    -- waiting on a promise: the callback's value, once delivered
+    match (w.hd h).result with
+    | some v => [(w.setWait t none).reply call t v]
+    | none => []
+  | none, some st =>
+    -- `do-alts` 324-343: one port op a step, under that channel's mutex
+    match st.ops with
+    | op :: rest =>
+      let (port, put, v) := match op with
+        | .vec [p, v] => (p, true, v)
+        | p => (p, false, Value.nil)
+      match chanIndex port with
+      | none => [w.fail t (.type "alts!!: not a channel")]
+      | some ci =>
+        match (if put then w.putOp ci st.flag port v else w.takeOp ci st.flag port) with
+        | (w', some r) => [(w'.setAlts t none).reply call t (.vec [r, port])]
+        | (w', none) => [w'.setAlts t (some { st with ops := rest })]
+    | [] =>
+      if st.hasDefault && w.active st.flag then
+        [((w.commitH st.flag).setAlts t none).reply call t (.vec [st.dflt, .kw "default"])]
+      else [(w.setAlts t none).setWait t (some st.flag)]
+  | none, none =>
   match th.tx with
   | some x =>
     match x.phase with
@@ -785,8 +1154,9 @@ theorem Reach.trans {call : Value → List Value → M Value} {a b c : W}
 def W.final (call : Value → List Value → M Value) (w : W) : Prop := w.next call = []
 
 /-- A world whose only thread runs `(f args)`. -/
-def W.start (f : Value) (args : List Value) (fixCommute : Bool := false) (maxAttempts : Nat := 3) : W :=
-  { threads := [{ frames := [{ fn := f, args }] }], fixCommute, maxAttempts }
+def W.start (f : Value) (args : List Value) (fixCommute : Bool := false) (maxAttempts : Nat := 3)
+    (fixAlts : Bool := false) : W :=
+  { threads := [{ frames := [{ fn := f, args }] }], fixCommute, maxAttempts, fixAlts }
 
 /-- How the main thread ended: its value, its error, or `waiting` (it never finished: a
 deadlock). -/
@@ -821,6 +1191,7 @@ def Phase.code : Phase → Nat
 def Th.key (t : Th) : Nat :=
   let h := t.frames.foldl (fun h f => mixKey h f.key) t.frames.length
   let h := mixKey h (match t.result with | .ok _ => 1 | .error _ => 2)
+  let h := mixKey h ((t.wait.getD 997) + 31 * (t.alts.map (·.ops.length + 1)).getD 0)
   match t.tx with
   | none => h
   | some x => mixKey (mixKey (mixKey (mixKey h x.phase.code) x.attempt) x.readPoint)
@@ -834,8 +1205,11 @@ def W.key (w : W) : Nat :=
   let h := w.promises.foldl (fun h p => mixKey h (if p.isSome then 1 else 2)) h
   let h := w.threads.foldl (fun h t => mixKey h t.key) h
   let h := w.refs.foldl (fun h r => mixKey h r.key) h
-  w.infos.foldl (fun h i => mixKey h (match i.status with
+  let h := w.infos.foldl (fun h i => mixKey h (match i.status with
     | .running => 1 | .committing => 2 | .retry => 3 | .killed => 4 | .committed => 5)) h
+  let h := w.chans.foldl (fun h c => mixKey h (c.items.length + 7 * c.puts.length +
+    49 * c.takes.length + (if c.closed then 343 else 0))) h
+  w.hds.foldl (fun h x => mixKey h ((if x.active then 1 else 2) + (if x.result.isSome then 4 else 0))) h
 
 inductive WSet where
   | leaf

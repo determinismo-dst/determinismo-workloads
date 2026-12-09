@@ -40,15 +40,22 @@ A translated function is a program (`Clj.Prog`, the monad `M`): it finishes with
 with an error, or asks for an effect (`Clj.Eff`) and continues with the answer. Pure kernel
 functions are unchanged (`Run`, lifted), so their theorems stand. The effects so far: `atom`,
 `deref`, `swap!` (Atom.swap's read, apply, compare-and-set loop), `reset!`, `compare-and-set!`,
-`future-call` (so `future`), `promise`, `deliver`, and the STM's `ref`, `dosync`
-(`LockingTransaction.runInTransaction`), `alter`, `commute`, `ensure`, `ref-set`.
+`future-call` (so `future`), `promise`, `deliver`, the STM's `ref`, `dosync`
+(`LockingTransaction.runInTransaction`), `alter`, `commute`, `ensure`, `ref-set`, and core.async's
+`chan` (with fixed, dropping, sliding and promise buffers), `promise-chan`, `>!!`, `<!!`,
+`offer!`, `poll!`, `close!`, `alts!!` and `thread-call` (so `thread`). Not yet: transducers on
+channels, `go` blocks, `put!`/`take!` with callbacks, `timeout`.
 
 `Clj/Sched.lean` is the world that answers them: threads, atoms (a value and a version, the
 version standing for the object `AtomicReference` compares), futures (a thread each), promises,
 and refs with the STM of `LockingTransaction.java` (1.12.3): read points, each attempt's `Info`,
 history rings, read and write locks, `tinfo`, barging, the commit's lock and write steps, and
-retries, as `workloads/clojure/stm` models them. Threads take turns at effects in any order; a
-thread waiting on an unfinished future, an undelivered promise or a ref's lock cannot step.
+retries, as `workloads/clojure/stm` models them; and core.async 1.9.865's `ManyToManyChannel`:
+its buffer, pending puts and takes, each `put!`, `take!` and `close!` one step under the
+channel's mutex as `impl/channels.clj` does them, handlers (`fn-handler`, the alts flag) whose
+callbacks deliver the promise the blocked thread waits on, and `alts!!` one port a step in each
+order `random-array` can pick. Threads take turns at effects in any order; a thread waiting on an
+unfinished future, an undelivered promise, a ref's lock or a channel cannot step.
 
 The world is data: a thread is a stack of calls, each a function, its arguments and the answers
 its effects got so far, its program the call replayed with them. So `W.space` lists every world
@@ -71,16 +78,24 @@ found by `W.findEnd` into a theorem that some schedule ends that way.
   then `(commute b inc)`: some schedule gives `[0 1]`, `b` newer than `a` (S1 in
   [../REPROS.md](../REPROS.md), here through translated code);
 - `commute_view_fixed`: with S1's fix every schedule gives `[0 0]` or `[1 1]`, unless a
-  transaction gave up after its attempts ran out.
+  transaction gave up after its attempts ran out;
+- `pingpong_one_two`, `closed_drain`: a `thread` putting 1 and 2 on an unbuffered channel the
+  caller takes from gives `[1 2]`; a closed channel gives its values, then `nil`;
+- `alts_closed_put_loses`: `b` closed, a future puts 42 on `a` while the caller runs
+  `(alts!! [a [b :x]] :priority true)`: some schedule gives the put `true`, the `alts!!`
+  `[false b]`, and 42 in no channel (A1 in [../REPROS.md](../REPROS.md), here through translated
+  code); `alts_closed_put_fixed`: with A1's fix, every schedule has 42 taken by the `alts!!` or
+  left in `a`.
 
 Schedules are untimed, so one can starve a transaction that Java's `blockAndBail` would wait
 100 ms for, time after time, until it reaches the retry limit (3 attempts here, 10,000 in Java;
 `conc-model attempts N` changes it). Those ends are in the model at any bound and not seen on the
-JVM.
+JVM. `conc-model fix` runs with S1's and A1's fixes.
 
 On the JVM (`tests/conc_diff.py`, 2,000 runs per case) every result is one of the model's. The
 races show up only in some runs: `[0 1]` from `commute-view` came up in a run of 20,000, and the
-lost update in CI runs.
+lost update in CI runs. A1's window is a few instructions wide and plain runs do not hit it;
+`core.async/tests/alts_race.clj` widens it with empty channels between the two ports.
 
 ### The front end is Clojure's compiler
 

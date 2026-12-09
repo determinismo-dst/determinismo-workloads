@@ -70,7 +70,10 @@ jobs:
           git -C /tmp/clojure checkout -q "$CLOJURE_REV"
           (cd /tmp/clojure && mvn -q -B -Dmaven.test.skip=true package \
             dependency:build-classpath -Dmdep.outputFile=/tmp/clojure-deps.txt)
-          echo "CLOJURE_CP=/tmp/clojure/target/classes:$(cat /tmp/clojure-deps.txt)" >> "$GITHUB_ENV"
+          # core.async 1.9.865 and its dependencies, for examples/conc.clj (not its Clojure jar)
+          mvn -q -B -f ../core.async/tests/pom.xml dependency:build-classpath -Dmdep.outputFile=/tmp/async-cp.txt
+          async=$(tr ':' '\n' < /tmp/async-cp.txt | grep -v '/org/clojure/clojure/' | paste -sd:)
+          echo "CLOJURE_CP=/tmp/clojure/target/classes:$(cat /tmp/clojure-deps.txt):$async" >> "$GITHUB_ENV"
       - name: Translate, build, compare with real Clojure
         run: |
           tool/build.sh

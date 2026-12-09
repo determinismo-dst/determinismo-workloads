@@ -127,6 +127,26 @@ CORE_EFF = {
     "clojure.core/ref-set": ("Clj.refSetV", 2),
 }
 
+# core.async (1.9.865) calls that ask for effects, or build buffers.
+ASYNC_FIXED = {
+    "clojure.core.async/>!!": ("Clj.putBlockingV", 2),
+    "clojure.core.async/<!!": ("Clj.takeBlockingV", 1),
+    "clojure.core.async/offer!": ("Clj.offerV", 2),
+    "clojure.core.async/poll!": ("Clj.pollV", 1),
+    "clojure.core.async/close!": ("Clj.closeChanV", 1),
+}
+# Called with all their arguments as one list.
+ASYNC_LIST = {
+    "clojure.core.async/chan": "Clj.chanV",
+    "clojure.core.async/promise-chan": "Clj.promiseChanV",
+    "clojure.core.async/thread-call": "Clj.threadCallV",
+}
+ASYNC_BUFFERS = {
+    "clojure.core.async/buffer": "clojure.core.async.impl.buffers.FixedBuffer",
+    "clojure.core.async/dropping-buffer": "clojure.core.async.impl.buffers.DroppingBuffer",
+    "clojure.core.async/sliding-buffer": "clojure.core.async.impl.buffers.SlidingBuffer",
+}
+
 # Calls with a function and rest arguments that ask for effects: (f ref fn & args).
 CORE_EFF_HOF = {
     "clojure.core/swap!": "Clj.swapV",
@@ -539,6 +559,27 @@ class Gen:
                     raise Unsupported(f"line {line}: {name} with {len(args)} args, expected {arity}")
                 binds, names = self.bind_args(args, env, fid)
                 return do_block(binds + [f"liftRun ({fn} {' '.join(names)})"])
+            if name in ASYNC_FIXED:
+                fn, arity = ASYNC_FIXED[name]
+                if len(args) != arity:
+                    raise Unsupported(f"line {line}: {name} with {len(args)} args, expected {arity}")
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"{fn} {' '.join(names)}"])
+            if name in ASYNC_LIST:
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"{ASYNC_LIST[name]} [{', '.join(names)}]"])
+            if name in ASYNC_BUFFERS:
+                if len(args) != 1:
+                    raise Unsupported(f"line {line}: {name} with {len(args)} args")
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"liftRun (Clj.bufferV {lq(ASYNC_BUFFERS[name])} {names[0]})"])
+            if name == "clojure.core.async/promise-buffer":
+                return 'pure (Value.jobj "clojure.core.async.impl.buffers.PromiseBuffer" [])'
+            if name == "clojure.core.async/alts!!":
+                if len(args) < 1:
+                    raise Unsupported(f"line {line}: alts!! with no args")
+                binds, names = self.bind_args(args, env, fid)
+                return do_block(binds + [f"Clj.altsV {names[0]} [{', '.join(names[1:])}]"])
             if name in CORE_EFF_HOF:
                 if len(args) < 2:
                     raise Unsupported(f"line {line}: {name} with {len(args)} args")
@@ -933,7 +974,7 @@ def emit_main_conc(cases, name=""):
     lines.append('  | .error (.unsupported "waiting") => "DEADLOCK"')
     lines.append('  | .error e => s!"ERROR {e.brief}"')
     lines.append("")
-    lines.append("/-- `conc-model [fix] [attempts N]`: every world each case can reach; `fix` runs the STM with S1's fix, `attempts` bounds a transaction's attempts (3). -/")
+    lines.append("/-- `conc-model [fix] [attempts N]`: every world each case can reach; `fix` runs the STM with S1's fix and core.async with A1's, `attempts` bounds a transaction's attempts (3). -/")
     lines.append("def main (argv : List String) : IO Unit := do")
     lines.append('  let fix := argv.contains "fix"')
     lines.append('  let attempts := ((argv.dropWhile (· != "attempts")).drop 1).head?.bind String.toNat? |>.getD 3')
@@ -941,7 +982,7 @@ def emit_main_conc(cases, name=""):
     lines.append(f"    match {ns}.lookup name with")
     lines.append("    | some id =>")
     lines.append(f"        let call := {ns}.call 100000")
-    lines.append("        let w0 := W.start (Value.closure id []) args (fixCommute := fix) (maxAttempts := attempts)")
+    lines.append("        let w0 := W.start (Value.closure id []) args (fixCommute := fix) (maxAttempts := attempts) (fixAlts := fix)")
     lines.append("        match W.explore call 1000000 (WSet.leaf.insert w0) [w0] with")
     lines.append("        | some s =>")
     lines.append("          let ends := s.toList.filter (fun w => (w.next call).isEmpty)")

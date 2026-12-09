@@ -118,6 +118,21 @@ inductive Eff where
   | txCommuteInit (r : Value)
   /-- the end of `doCommute` (484-491): `(f v args)` was `v'`; recorded for the commit -/
   | txCommuteRecord (r : Value) (f : Value) (args : List Value) (v' : Value)
+  /-- core.async 1.9.865 `chan` (channels.clj 289-306): a new `ManyToManyChannel` with the buffer
+  `buf` (`nil`, a fixed buffer's size, or a buffer value) -/
+  | chanNew (buf : Value)
+  /-- `impl/put!` (channels.clj 74-170) with a `fn-handler` (async.clj 73-86): `>!!` (blockable,
+  waits for the answer) or `offer!` (not blockable) -/
+  | chanPut (c : Value) (v : Value) (blockable : Bool)
+  /-- `impl/take!` (channels.clj 173-251) with a `fn-handler`: `<!!` or `poll!` -/
+  | chanTake (c : Value) (blockable : Bool)
+  /-- `close!` (channels.clj 255-281) -/
+  | chanClose (c : Value)
+  /-- `alts!!` (async.clj 345-356, `do-alts` 306-343): the ports and the options' key-value list -/
+  | alts (ports : Value) (opts : List Value)
+  /-- `thread-call` (async.clj 509-529): a new thread runs `(f)`; the answer is a channel of one
+  that gets its value and closes -/
+  | threadCall (f : Value)
 
 inductive Prog (α : Type) where
   | ok (a : α)
@@ -1439,6 +1454,62 @@ def commuteV (call : Value → List Value → M Value) (r f : Value) (args : Lis
 def ensureV (r : Value) : M Value := do
   let _ ← perform (.txEnsure r)
   perform (.refDeref r)
+
+/-! ## core.async (1.9.865): channels as effects -/
+
+def chanRef (n : Nat) : Value := .jobj "clojure.core.async.impl.channels.ManyToManyChannel" [("id", .long n)]
+
+def bufferV (kind : String) (n : Value) : Run Value :=
+  match n with
+  | .long k =>
+    if kind == "clojure.core.async.impl.buffers.FixedBuffer" && k ≤ 0 then
+      .error (.thrown (.str "Assert failed: fixed buffers must have size > 0"))
+    else .ok (.jobj kind [("n", .long k)])
+  | _ => .error (.type s!"{kind}: size is not a long")
+
+/-- `(chan)`, `(chan buf-or-n)`, `(chan buf-or-n xform)`, `(chan buf-or-n xform ex-handler)`
+(async.clj 116-131). Transducers on channels are not here yet. -/
+def chanV (args : List Value) : M Value :=
+  match args with
+  | [] => perform (.chanNew .nil)
+  | [b] => perform (.chanNew b)
+  | [b, .nil] | [b, .nil, .nil] => perform (.chanNew b)
+  | _ => liftRun (.error (.unsupported "chan with a transducer"))
+
+/-- `(promise-chan)` (async.clj 133-144): a channel on a promise buffer. -/
+def promiseChanV (args : List Value) : M Value :=
+  match args with
+  | [] | [.nil] | [.nil, .nil] =>
+    perform (.chanNew (.jobj "clojure.core.async.impl.buffers.PromiseBuffer" []))
+  | _ => liftRun (.error (.unsupported "promise-chan with a transducer"))
+
+/-- `>!!` (async.clj 185-196); `nil` is refused (channels.clj 76-77). -/
+def putBlockingV (c v : Value) : M Value :=
+  match v with
+  | .nil => liftRun (.error (.thrown (.str "Can't put nil on channel")))
+  | _ => perform (.chanPut c v true)
+
+def takeBlockingV (c : Value) : M Value := perform (.chanTake c true)
+
+/-- `offer!` (async.clj 471-476): a put that never waits; `true` or `nil`. -/
+def offerV (c v : Value) : M Value :=
+  match v with
+  | .nil => liftRun (.error (.thrown (.str "Can't put nil on channel")))
+  | _ => perform (.chanPut c v false)
+
+/-- `poll!` (async.clj 478-483). -/
+def pollV (c : Value) : M Value := perform (.chanTake c false)
+
+def closeChanV (c : Value) : M Value := perform (.chanClose c)
+
+/-- `(alts!! ports & opts)`. -/
+def altsV (ports : Value) (opts : List Value) : M Value := perform (.alts ports opts)
+
+/-- `(thread-call f)`, `(thread-call f workload)`: the workload picks a thread pool, not modeled. -/
+def threadCallV (args : List Value) : M Value :=
+  match args with
+  | [f] | [f, _] => perform (.threadCall f)
+  | _ => liftRun (.error (.arity "clojure.core.async/thread-call" args.length))
 
 /-! ## The kernel's function ids
 

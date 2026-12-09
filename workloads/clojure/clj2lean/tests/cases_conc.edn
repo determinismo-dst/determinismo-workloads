@@ -2,4 +2,7 @@
  ["conc/racy-incs" []]
  ["conc/handoff" []]
  ["conc/transfer-total" []]
- ["conc/commute-view" []]]
+ ["conc/commute-view" []]
+ ["conc/pingpong" []]
+ ["conc/closed-drain" []]
+ ["conc/alts-closed-put" []]]

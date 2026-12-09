@@ -4,7 +4,8 @@ import Clj.Sched
 /-!
 # Theorems over translated code, for every schedule
 
-`examples/conc.clj`, translated by clj2lean (`GenConc`), runs in the world of `Clj/Sched.lean`.
+`examples/conc.clj`, translated by clj2lean (`GenConc`), runs in the world of `Clj/Sched.lean`:
+atoms, futures, promises, refs and the STM (Clojure 1.12.3), core.async's channels (1.9.865).
 For a theorem over every schedule, Lean's kernel (`decide +kernel`) lists every world the
 program can reach and checks the list closed under steps (`W.checkAll`), and `W.checkAll_sound`
 carries the check to every run. For a theorem that some schedule does something, the kernel
@@ -18,8 +19,9 @@ open Clj
 def call : Value → List Value → M Value := GenConc.call 100000
 
 /-- A world whose main thread runs the translated function `name` with no arguments. -/
-def startOf (name : String) (fixCommute : Bool := false) : W :=
+def startOf (name : String) (fixCommute : Bool := false) (fixAlts : Bool := false) : W :=
   W.start (.closure ((GenConc.lookup name).getD 0) []) [] (fixCommute := fixCommute)
+    (fixAlts := fixAlts)
 
 def mainIs (v : Value) (w : W) : Bool :=
   match w.mainResult with
@@ -85,6 +87,43 @@ theorem commute_view_fixed :
     (fun w => mainIs (.vec [.long 0, .long 0]) w || mainIs (.vec [.long 1, .long 1]) w || gaveUp w)
     (by decide +kernel)
 
+def b (x : Bool) : Value := .bool x
+def l (n : Int) : Value := .long n
+
+/-- `(pingpong)`: a `thread` puts 1 then 2 on an unbuffered channel; the caller takes twice. In
+every schedule, `[1 2]`. -/
+theorem pingpong_one_two :
+    ∀ w, Reach call (startOf "conc/pingpong") w → w.final call →
+      mainIs (.vec [l 1, l 2]) w = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/pingpong") 1000) _ (by decide +kernel)
+
+/-- `(closed-drain)`: two values in a closed channel of 2, then three takes: `[1 2 nil]`. -/
+theorem closed_drain :
+    ∀ w, Reach call (startOf "conc/closed-drain") w → w.final call →
+      mainIs (.vec [l 1, l 2, .nil]) w = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/closed-drain") 1000) _ (by decide +kernel)
+
+/-- `(alts-closed-put)` on core.async 1.9.865 (A1): some schedule gives `[false false true nil]`:
+the future's put of 42 answered `true`, the `alts!!` answered `[false b]`, and 42 is in no
+channel. -/
+theorem alts_closed_put_loses :
+    ∃ w, Reach call (startOf "conc/alts-closed-put") w ∧ w.final call ∧
+      mainIs (.vec [b false, b false, b true, .nil]) w = true :=
+  W.endsWith_sound call _
+    (W.findEnd call (startOf "conc/alts-closed-put") (mainIs (.vec [b false, b false, b true, .nil])) 1000) _
+    (by decide +kernel)
+
+/-- ... and with A1's fix, every schedule gives `[42 true true nil]` (the `alts!!` took 42) or
+`[false false true 42]` (it put on `b` first; 42 waits in `a`). -/
+theorem alts_closed_put_fixed :
+    ∀ w, Reach call (startOf "conc/alts-closed-put" (fixAlts := true)) w → w.final call →
+      (mainIs (.vec [l 42, b true, b true, .nil]) w ||
+        mainIs (.vec [b false, b false, b true, l 42]) w) = true :=
+  W.checkAll_sound call _ (W.space call (startOf "conc/alts-closed-put" (fixAlts := true)) 1000)
+    (fun w => mainIs (.vec [l 42, b true, b true, .nil]) w ||
+      mainIs (.vec [b false, b false, b true, l 42]) w)
+    (by decide +kernel)
+
 end ConcTheorems
 
 #print axioms ConcTheorems.atomic_incs_two
@@ -94,3 +133,7 @@ end ConcTheorems
 #print axioms ConcTheorems.transfer_total_ten
 #print axioms ConcTheorems.commute_view_not_snapshot
 #print axioms ConcTheorems.commute_view_fixed
+#print axioms ConcTheorems.pingpong_one_two
+#print axioms ConcTheorems.closed_drain
+#print axioms ConcTheorems.alts_closed_put_loses
+#print axioms ConcTheorems.alts_closed_put_fixed

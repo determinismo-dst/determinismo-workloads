@@ -1,6 +1,7 @@
-(ns conc)
+(ns conc
+  (:require [clojure.core.async :as a]))
 
-;; Shared state between threads: atoms, futures and promises. Each function's result depends on
+;; Shared state between threads: atoms, futures, promises, refs and core.async channels. Each function's result depends on
 ;; the interleaving of its threads; the model gives every outcome (clj2lean/lean/Clj/Sched.lean).
 
 ;; Two threads each (swap! a inc): always 2.
@@ -47,3 +48,31 @@
                        [av (dec bv)]))]
     @f
     seen))
+;; core.async (1.9.865) channels.
+
+;; A thread puts 1 then 2 on an unbuffered channel; the caller takes twice: always [1 2].
+(defn pingpong []
+  (let [c (a/chan)]
+    (a/thread (a/>!! c 1) (a/>!! c 2))
+    [(a/<!! c) (a/<!! c)]))
+
+;; Two puts on a channel of 2, closed, then three takes: the values, then nil.
+(defn closed-drain []
+  (let [c (a/chan 2)]
+    (a/>!! c 1)
+    (a/>!! c 2)
+    (a/close! c)
+    [(a/<!! c) (a/<!! c) (a/<!! c)]))
+
+;; A1 (REPROS.md): b is closed; a future puts 42 on a, a channel of one, while the caller runs
+;; (alts!! [a [b :x]] :priority true). Gives [value, port is a, the put's answer, what is left
+;; in a]. Either alts took 42, [42 true true nil], or it put on b first, [false false true 42];
+;; [false false true nil] is the put done and 42 nowhere.
+(defn alts-closed-put []
+  (let [a (a/chan 1)
+        b (a/chan)]
+    (a/close! b)
+    (let [f (future (a/>!! a 42))
+          [v port] (a/alts!! [a [b :x]] :priority true)
+          put-ok @f]
+      [v (= port a) put-ok (a/poll! a)])))

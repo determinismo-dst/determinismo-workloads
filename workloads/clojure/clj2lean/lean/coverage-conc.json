@@ -6,7 +6,7 @@
   {
    "def": "conc/atomic-incs",
    "file": "examples/conc.clj",
-   "line": 7,
+   "line": 8,
    "fn": 100,
    "translated": true,
    "externals": []
@@ -14,7 +14,7 @@
   {
    "def": "conc/racy-incs",
    "file": "examples/conc.clj",
-   "line": 15,
+   "line": 16,
    "fn": 102,
    "translated": true,
    "externals": []
@@ -22,7 +22,7 @@
   {
    "def": "conc/handoff",
    "file": "examples/conc.clj",
-   "line": 23,
+   "line": 24,
    "fn": 104,
    "translated": true,
    "externals": []
@@ -30,7 +30,7 @@
   {
    "def": "conc/transfer-total",
    "file": "examples/conc.clj",
-   "line": 31,
+   "line": 32,
    "fn": 106,
    "translated": true,
    "externals": []
@@ -38,8 +38,32 @@
   {
    "def": "conc/commute-view",
    "file": "examples/conc.clj",
-   "line": 41,
+   "line": 42,
    "fn": 110,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "conc/pingpong",
+   "file": "examples/conc.clj",
+   "line": 54,
+   "fn": 114,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "conc/closed-drain",
+   "file": "examples/conc.clj",
+   "line": 60,
+   "fn": 116,
+   "translated": true,
+   "externals": []
+  },
+  {
+   "def": "conc/alts-closed-put",
+   "file": "examples/conc.clj",
+   "line": 71,
+   "fn": 117,
    "translated": true,
    "externals": []
   }

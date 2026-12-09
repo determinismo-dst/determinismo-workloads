@@ -369,8 +369,15 @@ public final class Analyze {
             List<String> req = new ArrayList<>();
             for (Object p : items(m.reqParms)) req.add(String.valueOf(localId((Compiler.LocalBinding) p)));
             String rest = m.restParm == null ? "null" : String.valueOf(localId(m.restParm));
+            // a named fn's own name, local 0 of each method: (fn cat [..] .. (cat ..))
+            String self = "null";
+            if (f.thisName != null)
+                for (Object k : items(RT.keys(m.locals))) {
+                    Compiler.LocalBinding lb = (Compiler.LocalBinding) k;
+                    if (lb.idx == 0) self = String.valueOf(localId(lb));
+                }
             methods.add("{\"req\":[" + String.join(",", req) + "],\"rest\":" + rest
-                    + ",\"body\":" + expr(m.body) + "}");
+                    + ",\"self\":" + self + ",\"body\":" + expr(m.body) + "}");
         }
         Integer l = line(f);
         return "{\"op\":\"fn\",\"line\":" + (l == null ? "null" : l) + ",\"name\":"

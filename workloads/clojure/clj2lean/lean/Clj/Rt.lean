@@ -1206,6 +1206,41 @@ def isNegV : Value → Run Value
   | .long n => .ok (.bool (n < 0))
   | _ => .error (.unsupported "neg? of a number other than a long")
 
+/-- `bit-and`, `bit-or` of longs (Numbers.and, or). -/
+def ofU64 (u : UInt64) : Int :=
+  let n : Int := u.toNat
+  if n ≥ 9223372036854775808 then n - 18446744073709551616 else n
+
+def bitAndV : Value → Value → Run Value
+  | .long a, .long b => .ok (.long (ofU64 (i64U a &&& i64U b)))
+  | _, _ => .error (.unsupported "bit-and of numbers other than longs")
+
+def bitOrV : Value → Value → Run Value
+  | .long a, .long b => .ok (.long (ofU64 (i64U a ||| i64U b)))
+  | _, _ => .error (.unsupported "bit-or of numbers other than longs")
+
+/-- `RT.longCast`, `uncheckedLongCast`: a long as it is (other numbers are not modeled). -/
+def longCastV : Value → Run Value
+  | .long a => .ok (.long a)
+  | _ => .error (.unsupported "long cast of a number other than a long")
+
+/-- `RT.intCast`: a long in int range (else `IllegalArgumentException`, "Value out of range"). -/
+def intCastV : Value → Run Value
+  | .long a => if a < -2147483648 || a > 2147483647 then
+      .error (.thrown (.jobj "java.lang.IllegalArgumentException"
+        [("message", .str s!"Value out of range for int: {a}"), ("data", .nil), ("cause", .nil)]))
+    else .ok (.long a)
+  | _ => .error (.unsupported "int cast of a number other than a long")
+
+/-- `RT.booleanCast`: false for `nil` and `false`. -/
+def booleanCastV (v : Value) : Run Value := .ok (.bool (truthy v))
+
+/-- `(repeat n x)` (`Repeat/create n x`): `n` copies. -/
+def repeatN (n x : Value) : Run Value :=
+  match n with
+  | .long k => .ok (.lst (List.replicate k.toNat x))
+  | _ => .error (.unsupported "repeat with a count other than a long")
+
 /-- A long wrapped to 64 bits, as Java's `long` arithmetic does. -/
 def wrap64 (n : Int) : Int :=
   let m := n % 18446744073709551616
@@ -2079,6 +2114,40 @@ def realize (call : Value → List Value → M Value) (v : Value) : M Value :=
     pure (.lst xs)
   else pure v
 
+/-- `nth` of a lazy seq walks `i` steps (RT.nthFrom over an ISeq); other collections as `nth`
+does. -/
+def nthWalk (call : Value → List Value → M Value) : Nat → Value → M Value
+  | 0, s => do
+    match ← seqM call s with
+    | .nil => liftRun (.error (.bounds "nth"))
+    | s' => firstM call s'
+  | n + 1, s => do
+    match ← seqM call s with
+    | .nil => liftRun (.error (.bounds "nth"))
+    | s' => nthWalk call n (← moreM call s')
+
+def nthM (call : Value → List Value → M Value) (coll i : Value) : M Value :=
+  if isLazy coll then
+    match i with
+    | .long n => if n < 0 then liftRun (.error (.bounds "nth")) else nthWalk call n.toNat coll
+    | _ => liftRun (.error (.type "nth index"))
+  else liftRun (nthV coll i)
+
+/-- `identical?` (Util.identical) where it is decidable without object identity: `nil`,
+booleans, keywords (interned), and the same small long (the JVM's `Long` cache, -128..127).
+Anything else needs identity, which values do not have. -/
+def identicalRun (a b : Value) : Run Value :=
+  match a, b with
+  | .nil, x | x, .nil => .ok (.bool (x matches .nil))
+  | .bool x, .bool y => .ok (.bool (x == y))
+  | .kw x, .kw y => .ok (.bool (x == y))
+  | .kw _, _ | _, .kw _ | .bool _, _ | _, .bool _ => .ok (.bool false)
+  | .long x, .long y =>
+    if x == y && -128 ≤ x && x ≤ 127 then .ok (.bool true)
+    else if x != y then .ok (.bool false)
+    else .error (.unsupported "identical? of a long outside the cache")
+  | _, _ => .error (.unsupported "identical?: object identity is not modeled")
+
 /-- Realized all the way down, for `=` and printing. -/
 def realizeDeep (call : Value → List Value → M Value) : Nat → Value → M Value
   | 0, _ => .error .fuel
@@ -2138,7 +2207,7 @@ def applyCore (call : Value → List Value → M Value) (id : Nat) (args : List 
   | 13, [a] => some (nextM call a)
   | 14, [a] => some (secondM call a)
   | 15, [a, b] => some (liftRun (conjV a b))
-  | 16, [a, b] => some (liftRun (nthV a b))
+  | 16, [a, b] => some (nthM call a b)
   | 17, [f, init, coll] => some (do reduceV call f init (← realize call coll))
   | 17, [f, coll] => some (do reduce2V call f (← realize call coll))
   | 18, [f, coll] => some (do mapV call f (← realize call coll))

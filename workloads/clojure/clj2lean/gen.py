@@ -134,6 +134,7 @@ EXCEPTION_CLASSES = {
 
 # Lazy-aware: M functions over the dispatcher (`Clj.seqM call x`); lazy seqs are not realized.
 CORE_M = {
+    "clojure.core/nth": ("Clj.nthM call", 2),
     "clojure.core/seq": ("Clj.seqM call", 1),
     "clojure.core/first": ("Clj.firstM call", 1),
     "clojure.core/rest": ("Clj.moreM call", 1),
@@ -143,6 +144,8 @@ CORE_M = {
     "clojure.core/=": ("Clj.equivM call", 2),
 }
 STATIC_M = {
+    ("clojure.lang.RT", "nth"): ("Clj.nthM call", 2),
+    ("clojure.lang.Util", "identical"): ("(fun a b => liftRun (Clj.identicalRun a b))", 2),
     ("clojure.lang.RT", "seq"): ("Clj.seqM call", 1),
     ("clojure.lang.RT", "first"): ("Clj.firstM call", 1),
     ("clojure.lang.RT", "more"): ("Clj.moreM call", 1),
@@ -209,6 +212,14 @@ STATIC_CALLS = {
     ("clojure.lang.Numbers", "multiply"): ("Clj.multiply", 2),
     ("clojure.lang.Numbers", "inc"): ("Clj.inc", 1),
     ("clojure.lang.Numbers", "quotient"): ("Clj.quotV", 2),
+    ("clojure.lang.Numbers", "and"): ("Clj.bitAndV", 2),
+    ("clojure.lang.Numbers", "or"): ("Clj.bitOrV", 2),
+    ("clojure.lang.Numbers", "incP"): ("Clj.inc", 1),
+    ("clojure.lang.Numbers", "decP"): ("Clj.dec", 1),
+    ("clojure.lang.RT", "uncheckedLongCast"): ("Clj.longCastV", 1),
+    ("clojure.lang.RT", "longCast"): ("Clj.longCastV", 1),
+    ("clojure.lang.RT", "intCast"): ("Clj.intCastV", 1),
+    ("clojure.lang.RT", "booleanCast"): ("Clj.booleanCastV", 1),
     ("clojure.lang.Numbers", "isZero"): ("Clj.isZeroV", 1),
     ("clojure.lang.Numbers", "isPos"): ("Clj.isPosV", 1),
     ("clojure.lang.Numbers", "isNeg"): ("Clj.isNegV", 1),
@@ -383,7 +394,51 @@ class Gen:
                         self.collect_def(ir, d)
                     continue
                 self.collect_def(ir, e)
+        if getattr(self, "closure", False):
+            self.close_over()
         self.collect_dispatch()
+
+    def hand_modeled(self, name):
+        return (name in CORE_CALLS or name in CORE_M or name in CORE_HOF or name in CORE_EFF
+                or name in CORE_EFF_HOF or name in RUN_LIST or name in ASYNC_FIXED
+                or name in ASYNC_LIST or name in ASYNC_BUFFERS
+                or name in ("clojure.core/get", "clojure.core/apply", "clojure.core/conj"))
+
+    def close_over(self):
+        """--closure: the defs the selected ones use (calls and fn values), not hand-modeled,
+        found in the IR, transitively."""
+        avail = {}
+        for ir in self.irs:
+            for form in ir.get("forms", []):
+                e = unwrap_meta(form.get("expr")) if form.get("op") == "form" else None
+                if is_dict(e) and e.get("op") == "def":
+                    init = unwrap_meta(e.get("init"))
+                    if is_dict(init) and init.get("op") == "fn":
+                        avail[f"{e['ns']}/{e['name']}"] = (ir, e)
+        def refs(e, out):
+            if isinstance(e, list):
+                for x in e:
+                    refs(x, out)
+                return
+            if not is_dict(e):
+                return
+            if e.get("op") == "var":
+                out.add(e["name"])
+            for k, v in e.items():
+                if k not in ("line", "column", "sym", "tag", "file", "op", "meta"):
+                    refs(v, out)
+        while True:
+            want = set()
+            for f in list(self.fns):
+                if f.get("fn") is not None:
+                    refs(f["fn"], want)
+            new = [n for n in sorted(want) if n in avail and n not in self.def_names
+                   and n not in self.protocol_vars and not self.hand_modeled(n)]
+            if not new:
+                return
+            for n in new:
+                ir, e = avail[n]
+                self.collect_def(ir, e, force=True)
 
     def nested_defs(self, e):
         """Defs of fns inside a top-level form that is not itself a def (outside fns of defs)."""
@@ -408,14 +463,17 @@ class Gen:
         walk(e)
         return out
 
-    def collect_def(self, ir, e):
+    def collect_def(self, ir, e, force=False):
         if True:
             if True:
                 name = f"{e['ns']}/{e['name']}"
-                if self.only is not None and name not in self.only:
+                if self.only is not None and name not in self.only and not force:
+                    return
+                if name in self.def_names and force:
                     return
                 init = unwrap_meta(e.get("init"))
-                if init is None:
+                if init is None or (is_dict(init) and init.get("op") == "const"
+                                    and init.get("type") == "nil"):
                     return  # (declare f): the def that follows gives it its fn
                 if not is_dict(init) or init.get("op") != "fn":
                     raise Unsupported(f"def {name} is not a fn")
@@ -483,6 +541,8 @@ class Gen:
         out = set()
         for m in self.methods(fn):
             bound = set(m["req"]) | ({m["rest"]} if m.get("rest") is not None else set())
+            if m.get("self") is not None:
+                bound.add(m["self"])
             out |= self.free(m["body"], bound)
         return sorted(out)
 
@@ -510,6 +570,8 @@ class Gen:
                 params = set(m["req"])
                 if m.get("rest") is not None:
                     params.add(m["rest"])
+                if m.get("self") is not None:
+                    params.add(m["self"])
                 out |= self.free(m["body"], bound | params)
             return out
         if op == "meta":
@@ -664,7 +726,9 @@ class Gen:
                 # (.f x) on a deftype or record field
                 t = self.emit_expr(e["target"], env, fid)
                 return do_block([f"let t ← ({t})", f"liftRun (Clj.fieldV t {lq(e['method'])})"])
-            raise Unsupported(f"line {e.get('line')}: instance method .{e['method']}")
+            # an unmodeled Java method fails where it runs, not the whole method around it
+            self.external(fid, f"instance method .{e['method']}", e.get("line"))
+            return f'liftRun (Clj.externalV {lq("unmodeled instance method ." + e["method"])})'
         if op == "import":
             return "pure Value.nil"
         if op == "instance?":
@@ -835,6 +899,9 @@ class Gen:
                 raise Unsupported(f"line {e.get('line')}: {cls}/{meth} arity {len(args)} != {arity}")
             binds, names = self.bind_args(args, env, fid)
             return do_block(binds + [f"{fn} {' '.join(names)}"])
+        if key == ("clojure.lang.Repeat", "create") and len(args) == 2:
+            binds, names = self.bind_args(args, env, fid)
+            return do_block(binds + [f"liftRun (Clj.repeatN {names[0]} {names[1]})"])
         if key in (("clojure.lang.LongRange", "create"), ("clojure.lang.Range", "create")):
             binds, names = self.bind_args(args, env, fid)
             return do_block(binds + [f"liftRun (Clj.rangeV [{', '.join(names)}])"])
@@ -1008,7 +1075,8 @@ class Gen:
                 return do_block(binds + [f"pure (Clj.exceptionV {lq(cls)} {names[0]})"])
             if len(names) == 2:
                 return do_block(binds + [f"pure (Value.jobj {lq(cls)} [(\"message\", {names[0]}), (\"data\", Value.nil), (\"cause\", {names[1]})])"])
-        raise Unsupported(f"new {cls} ({len(names)} args)")
+        self.external(fid, f"new {cls}", None)
+        return f'liftRun (Clj.externalV {lq("unmodeled new " + cls)})'
 
     def emit_reify(self, e, env, fid):
         """A reify: an object holding its methods' closures (each closes over what it uses)."""
@@ -1131,6 +1199,8 @@ class Gen:
             env = {p: f"x{p}" for p in params}
             for j, c in enumerate(cap):
                 env[c] = f"c{c}"
+            if m.get("self") is not None:
+                env[m["self"]] = f"x{m['self']}"
             try:
                 body = self.emit_method_body(fid, k, m, params, env)
             except Unsupported as err:
@@ -1146,6 +1216,9 @@ class Gen:
                 lines.append(f"  let x{rest} := if args.length > {n} then Value.lst (args.drop {n}) else Value.nil")
             for j, c in enumerate(cap):
                 lines.append(f"  let c{c} := env.getD {j} Value.nil")
+            if m.get("self") is not None:
+                # the fn's own name: this closure, with its env
+                lines.append(f"  let x{m['self']} := Value.closure {fid} env")
             lines.extend(indent_block(body, 2))
             lines.append("")
         lines.append(f"def fn_{fid} (call : Value → List Value → M Value) (env : List Value) (args : List Value) : M Value :=")
@@ -1461,6 +1534,9 @@ def main():
     ap.add_argument("--defs", default=None,
                     help="comma-separated ns/name list; only these top-level defs are translated")
     ap.add_argument("--name", default="", help="module suffix, e.g. Total -> GenTotal/MainTotal")
+    ap.add_argument("--closure", action="store_true",
+                    help="also translate the defs (in the given IR) the selected defs use and "
+                         "the runtime does not model by hand, transitively")
     ap.add_argument("--conc", action="store_true",
                     help="cases run in the world, every interleaving (Clj/Sched.lean)")
     args = ap.parse_args()
@@ -1472,6 +1548,7 @@ def main():
     cases = read_cases(args.cases)
     only = set(args.defs.split(",")) if args.defs else None
     g = Gen(irs, cases, only, args.name)
+    g.closure = args.closure
     try:
         g.collect()
         order = g.order()

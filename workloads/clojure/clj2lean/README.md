@@ -199,6 +199,27 @@ recursion through a protocol needs no ordering. A record is its fields, `__meta`
 `get`, keyword lookup and `=` treat it as defrecord's methods do, and it prints as `#ns.R{...}`;
 defrecord's generated map methods are not translated. All 8 agree with real Clojure.
 
+Lazy seqs and clojure.core from its source, `examples/lazy.clj` (`tests/cases_lazy.edn`, 4
+cases): `map`, `filter`, `remove`, `take`, `drop`, `take-while`, `drop-while`, `concat`, `keep`,
+`iterate`, `repeat`, `range`, `even?`, `odd?` and the rest they use are translated from
+`examples/clojure_core.clj` (the pinned commit's `src/clj/clojure/core.clj`, EPL 1.0, verbatim),
+selected by `gen.py --closure`: the defs the selected ones use that the runtime does not model by
+hand, transitively (`clojure.core/map` and `filter` are selected explicitly, over the hand-written
+eager kernels). Of core.clj's 561 fn defs, 556 analyze with no unsupported node (`set!`,
+`letfn`, `locking` remain); what is left to model is the Java underneath them.
+
+The runtime's lazy layer: a `LazySeq` is its fn, called when the seq is asked for; a `Cons` is a
+first and a rest that may be lazy; `seq`, `first`, `rest`, `next`, `cons`, `nth` and `=` are
+lazy-aware (`RT.seq`, `RT.more`, ...). Kernels that take a whole collection see a lazy seq's
+spine realized; `=` and printing realize all the way down. `Iterate`, `Repeat` and an endless
+`range` are lazy seqs built from the runtime's own steps. `(first (map inc (range)))`,
+`(take 4 (filter even? (range)))`, `(nth (iterate #(* 2 %) 1) 10)` and `(take 3 (drop 5
+(range)))` agree with real Clojure. Differences, by design for now: a value has no identity, so a
+lazy seq realized twice calls its fn twice (the same value for a pure fn), and `identical?` is
+modeled only where identity is decidable without it (`nil`, booleans, keywords, cached longs);
+seqs are never chunked, so `(map f v)` over a vector realizes one element at a time where the
+JVM realizes up to 32 (`laziness` uses a list).
+
 `TypesTheorems.lean` holds for every input, not on cases: `(area n)` is `n` for every long,
 `(area nil)` is 0, `(scale nil k)` is nil for every `k`, `(area s)` throws
 `IllegalArgumentException` for every string; `(scale n k)` on longs is the product when it fits

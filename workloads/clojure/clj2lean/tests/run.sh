@@ -36,6 +36,14 @@ python3 gen.py --ir "$tmp/ctl.json" --out lean --cases tests/cases_ctl.edn --nam
 tool/run.sh examples/types.clj "$tmp/types.json"
 python3 gen.py --ir "$tmp/types.json" --out lean --cases tests/cases_types.edn --name Types --conc
 
+# Slice 6: lazy seqs, over clojure.core's own map, filter, take, drop, iterate, concat, ...
+# translated from core.clj (examples/clojure_core.clj, the pinned source) with --closure.
+tool/run.sh examples/clojure_core.clj "$tmp/core.json"
+tool/run.sh examples/lazy.clj "$tmp/lazy.json"
+python3 gen.py --ir "$tmp/core.json" "$tmp/lazy.json" --out lean --cases tests/cases_lazy.edn \
+  --name Lazy --conc --closure \
+  --defs lazy/infinite,lazy/finite,lazy/laziness,lazy/equality,clojure.core/map,clojure.core/filter
+
 (cd lean && lake build)
 
 python3 tests/diff.py --lean lean/.lake/build/bin/total-model \
@@ -47,6 +55,8 @@ python3 tests/conc_diff.py --lean lean/.lake/build/bin/ctl-model --client exampl
   --cases tests/cases_ctl.edn --trials 1
 python3 tests/conc_diff.py --lean lean/.lake/build/bin/types-model --client examples/types.clj \
   --cases tests/cases_types.edn --trials 1
+python3 tests/conc_diff.py --lean lean/.lake/build/bin/lazy-model --client examples/lazy.clj \
+  --cases tests/cases_lazy.edn --trials 1
 python3 tests/reader_diff.py
 python3 tests/reader_io_diff.py
 python3 tests/reader_state_diff.py

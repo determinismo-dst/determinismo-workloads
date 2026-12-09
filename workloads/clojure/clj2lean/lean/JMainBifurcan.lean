@@ -2,7 +2,7 @@ import JGenBifurcan
 
 open Clj
 
-def classes : List String := ["BList", "BMap", "BSets"]
+def classes : List String := ["BList", "BMap", "BRandList", "BRandMap", "BRandSet", "BRandSorted", "BSets"]
 
 /-- A result as Java's `String.valueOf` shows it. -/
 def shown : Value → String

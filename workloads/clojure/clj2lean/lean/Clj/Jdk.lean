@@ -583,6 +583,21 @@ def static (call : Call) (owner sig : String) (args : List Value) : M Value :=
   | "java.lang.Integer", "compare(int,int)", [.long a, .long b] =>
     pure (.long (if a < b then -1 else if a == b then 0 else 1))
   | "java.lang.Long", "sum(long,long)", [.long a, .long b] => pure (lng (a + b))
+  | "java.lang.Long", "remainderUnsigned(long,long)", [.long a, .long b] =>
+    if b == 0 then throwNew "java.lang.ArithmeticException" (.str "/ by zero")
+    else pure (lng ((bitsOf 64 a % bitsOf 64 b : Nat) : Int))
+  | "java.lang.Long", "divideUnsigned(long,long)", [.long a, .long b] =>
+    if b == 0 then throwNew "java.lang.ArithmeticException" (.str "/ by zero")
+    else pure (lng ((bitsOf 64 a / bitsOf 64 b : Nat) : Int))
+  | "java.lang.Long", "compareUnsigned(long,long)", [.long a, .long b] =>
+    let x := bitsOf 64 a; let y := bitsOf 64 b
+    pure (.long (if x < y then -1 else if x == y then 0 else 1))
+  | "java.lang.Integer", "remainderUnsigned(int,int)", [.long a, .long b] =>
+    if b == 0 then throwNew "java.lang.ArithmeticException" (.str "/ by zero")
+    else pure (int ((bitsOf 32 a % bitsOf 32 b : Nat) : Int))
+  | "java.lang.Integer", "compareUnsigned(int,int)", [.long a, .long b] =>
+    let x := bitsOf 32 a; let y := bitsOf 32 b
+    pure (.long (if x < y then -1 else if x == y then 0 else 1))
   | "java.lang.Long", "hashCode(long)", [.long a] => pure (.long (longHash a))
   | "java.lang.Integer", "valueOf(int)", [v] => pure v
   | "java.lang.Long", "valueOf(long)", [v] => pure v

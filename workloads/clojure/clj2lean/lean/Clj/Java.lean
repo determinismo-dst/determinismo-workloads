@@ -638,17 +638,19 @@ rather than replayed (a world's frames replay their answers, which a long run ca
 
 /-- An effect answered by the world: the world after it, and the answer or the error. -/
 def soloStep (call : Call) (w : W) (e : Eff) : Option (W × Except Err Value) :=
+  -- (the world is not kept alive past the probe, so its heap is updated in place)
+  let ths := w.threads
   let probe : W := { w with threads := [{ frames := [{ fn := .jobj "java2lean.Solo" [], args := [] }] }] }
   match probe.plainStep call 0 e with
   | [w'] =>
     match (w'.th 0).frames with
     | f :: _ =>
       match f.answers with
-      | v :: _ => some ({ w' with threads := w.threads }, .ok v)
+      | v :: _ => some ({ w' with threads := ths }, .ok v)
       | [] => none
     | [] =>
       match (w'.th 0).result with
-      | .error err => some ({ w' with threads := w.threads }, .error err)
+      | .error err => some ({ w' with threads := ths }, .error err)
       | .ok _ => none
   | _ => none
 

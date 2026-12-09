@@ -68,6 +68,11 @@ theorem SEq.list_sound {α : Type} [SEq α] : ∀ {as bs : List α}, SEq.list as
 
 instance {α : Type} [SEq α] : SEq (List α) := ⟨SEq.list, SEq.list_sound⟩
 
+instance {α : Type} [SEq α] : SEq (Array α) :=
+  ⟨fun a b => SEq.list a.toList b.toList, by
+    intro ⟨a⟩ ⟨b⟩ h
+    exact congrArg Array.mk (SEq.list_sound h)⟩
+
 instance {α β : Type} [SEq α] [SEq β] : SEq (α × β) :=
   ⟨fun a b => SEq.beq a.1 b.1 && SEq.beq a.2 b.2, by
     intro ⟨a1, a2⟩ ⟨b1, b2⟩ h
@@ -444,7 +449,7 @@ structure W where
   put committed its handler -/
   fixAlts : Bool := false
   /-- the heap: objects with identity and mutable fields (`Clj.heapRef`) -/
-  heap : List HObj := []
+  heap : Array HObj := #[]
   /-- each Java class used: its statics object, and the thread initializing it while it does -/
   classes : List (String × Nat × Option Nat) := []
 
@@ -956,7 +961,7 @@ def optLookup (k : String) : List Value → Option Value
 /-! ## The heap's steps -/
 
 def W.obj (w : W) (a : Nat) : Option HObj := w.heap[a]?
-def W.setObj (w : W) (a : Nat) (o : HObj) : W := { w with heap := w.heap.set a o }
+def W.setObj (w : W) (a : Nat) (o : HObj) : W := { w with heap := w.heap.setIfInBounds a o }
 
 def npe : Err := .thrown (exceptionV "java.lang.NullPointerException" .nil)
 
@@ -1140,9 +1145,9 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
       let orders := if priority then [ops] else perms ops
       orders.map fun o => w1.setAlts t (some { flag := h, ops := o, hasDefault, dflt, park := true })
   | .heapNew cls fs es =>
-    let a := w.heap.length
+    let a := w.heap.size
     let o : HObj := { cls, fields := fs, elems := es }
-    [({ w with heap := w.heap ++ [o] } : W).reply call t (heapRef cls a)]
+    [({ w with heap := w.heap.push o } : W).reply call t (heapRef cls a)]
   | .heapGet r f =>
     match heapAddr r >>= w.obj with
     | some o => [w.reply call t ((o.fields.lookup f).getD .nil)]
@@ -1215,9 +1220,9 @@ def W.plainStep (call : Value → List Value → M Value) (w : W) (t : Nat) (e :
   | .classStatics cls =>
     match w.classes.lookup cls with
     | none =>
-      let a := w.heap.length
+      let a := w.heap.size
       let o : HObj := { cls := "static " ++ cls }
-      [({ w with heap := w.heap ++ [o], classes := w.classes ++ [(cls, a, some t)] } : W).reply call t
+      [({ w with heap := w.heap.push o, classes := w.classes ++ [(cls, a, some t)] } : W).reply call t
         (.vec [heapRef ("static " ++ cls) a, .bool true])]
     | some (a, none) => [w.reply call t (.vec [heapRef ("static " ++ cls) a, .bool false])]
     | some (a, some u) =>

@@ -236,13 +236,14 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
                                         lease.wait_lost(),
                                     )
                                     .await;
-                                    if matches!(&lost, Ok(status) if *status != LeaseStatus::Held) {
-                                        determinismo::sometimes!(
-                                            true,
-                                            "a rejected fenced write ends the session",
-                                            &determinismo::json!({ "status": format!("{lost:?}") })
-                                        );
-                                    } else {
+                                    let ended =
+                                        matches!(&lost, Ok(status) if *status != LeaseStatus::Held);
+                                    determinismo::always!(
+                                        ended,
+                                        "a rejected fenced write ends the session",
+                                        &determinismo::json!({ "status": format!("{lost:?}") })
+                                    );
+                                    if !ended {
                                         determinismo::event(
                                             "lease_rejection_not_ended",
                                             &determinismo::json!({ "status": format!("{lost:?}") }),

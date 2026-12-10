@@ -1,0 +1,30 @@
+[package]
+name = "lease-node"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+# The workload's node is its own workspace: the crate under test is a path dependency of the
+# lease-client checkout the Dockerfile makes, and the platform's Rust SDK one of the build
+# context it copies.
+[workspace]
+
+[[bin]]
+name = "lease-node"
+path = "src/main.rs"
+
+[profile.release]
+# Source lines for coverage and stacks: the crate strips debug information otherwise.
+debug = true
+strip = false
+
+[dependencies]
+distributed-lock-client = { path = "../lease-client/crates/lock-client" }
+determinismo = { path = "../determinismo-sdk", features = ["coverage"] }
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# The workload's records are on CLOCK_MONOTONIC, as the platform's moments are: one clock for
+# every node of a timeline. The crate itself reads CLOCK_MONOTONIC_RAW.
+rustix = { version = "1", features = ["time"] }

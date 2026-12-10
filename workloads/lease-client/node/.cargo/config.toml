@@ -1,0 +1,5 @@
+# The crate's test hooks (validity observer and clock rate error) are behind a cfg, as the crate's
+# own repository builds them: this workload is a test, and the Dockerfile's RUSTFLAGS pass the
+# same cfg (an environment RUSTFLAGS replaces this file).
+[build]
+rustflags = ["--cfg", "distributed_lock_test_hooks"]

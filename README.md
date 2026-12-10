@@ -10,6 +10,7 @@ properties), with what it found in its README.
 | [duckdb](workloads/duckdb/README.md) | DuckDB 2.0.0, embedded (Jepsen's local node) and over Quack, its client-server protocol | `append`, `fkey_register`, `trigger`, `variant` |
 | [flecs](workloads/flecs/README.md) | Flecs v4.2.0, an in-memory entity component system, under a stress harness checked against a model | `stress` |
 | [jank-interop](workloads/jank-interop/README.md) | jank's compiler and C++ interop (jank with coverage), Hegel generating the cases; the test program in jank | `interop`, `language`, `programs`, `collections`, `semantics`, `mixed` |
+| [lease-client](workloads/lease-client/README.md) | lease-client 0.1.0, a lease-based distributed lock client (Rust) for DynamoDB and DSQL, against a linearizable lock store | `lock` |
 
 ## Lean replicas
 
@@ -130,6 +131,14 @@ Then, in Actions, aws-hunt, Run workflow (or `gh workflow run aws-hunt.yml -f wo
 -f machine=c5.metal -f minutes=60`): the machine's setup (8 to 10 minutes in three runs on m5zn.metal, skipped by later runs
 at the same platform commit), the hunt, its counts in the job's log, and its report on this
 repository's Pages. A machine is one workload's; it powers itself off after the run.
+
+A workload's first run builds its node image on the machine: lease-client's Rust image takes a
+few minutes, once. Three hours of its hunt:
+
+```
+gh workflow run aws-hunt.yml -f workload=lease-client -f scenario=lock -f minutes=180 \
+  -f memory_mib=2048 -f timeline=180s
+```
 
 ## License
 

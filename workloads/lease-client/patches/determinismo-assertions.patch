@@ -22,8 +22,8 @@ diff -ruN pristine/crates/lock-client/Cargo.toml work/crates/lock-client/Cargo.t
  aws-sdk-dynamodb = { version = "1.140", optional = true }
 diff -ruN pristine/crates/lock-client/src/assertions.rs work/crates/lock-client/src/assertions.rs
 --- pristine/crates/lock-client/src/assertions.rs	1969-12-31 19:00:00
-+++ work/crates/lock-client/src/assertions.rs	2026-12-10 16:16:48
-@@ -0,0 +1,277 @@
++++ work/crates/lock-client/src/assertions.rs	2026-12-10 16:45:08
+@@ -0,0 +1,279 @@
 +//! determinismo SDK assertions and events for the lease client itself.
 +//!
 +//! Compiled only with the `determinismo` feature, which the workload enables;
@@ -241,9 +241,11 @@ diff -ruN pristine/crates/lock-client/src/assertions.rs work/crates/lock-client/
 +    sometimes!(true, "a client made a fence guard");
 +}
 +
-+/// `Lease::wait_lost` returned.
++/// `Lease::wait_lost` returned. The workload does not call it; the check
++/// applies when a client does, without making a run fail for an API this
++/// workload never uses.
 +pub(crate) fn wait_lost(status: &LeaseStatus) {
-+    determinismo::always!(
++    determinismo::always_or_unreachable!(
 +        *status != LeaseStatus::Held,
 +        "wait_lost returns a non-held status"
 +    );

@@ -238,6 +238,7 @@ fn verify(context: *System.Context) !void {
         sdk.always(false, "the validity records are readable", .{ .@"error" = @errorName(err) });
         break :blk "";
     };
+    sdk.always(true, "the validity records are readable", .{});
     verify_validity(arena, validity) catch |err| {
         sdk.always(false, "the validity records are readable", .{ .@"error" = @errorName(err) });
     };
@@ -245,6 +246,7 @@ fn verify(context: *System.Context) !void {
         sdk.always(false, "the store's log is readable", .{ .@"error" = @errorName(err) });
         break :blk "";
     };
+    sdk.always(true, "the store's log is readable", .{});
     verify_store_log(arena, store_log) catch |err| {
         sdk.always(false, "the store's log is readable", .{ .@"error" = @errorName(err) });
     };
@@ -292,11 +294,12 @@ fn parse_validity(line: []const u8) ?ValidityReport {
 /// the report's moment.
 fn verify_validity(arena: std.mem.Allocator, text: []const u8) !void {
     var reports: std.ArrayList(ValidityReport) = .empty;
+    var malformed: ?[]const u8 = null;
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
         if (line.len == 0) continue;
         const report = parse_validity(line) orelse {
-            sdk.always(false, "each validity record is well formed", .{ .line = clip(line) });
+            if (malformed == null) malformed = line;
             continue;
         };
         try reports.append(arena, report);
@@ -387,6 +390,7 @@ fn verify_validity(arena: std.mem.Allocator, text: []const u8) !void {
             .intervals = intervals.items.len,
         });
     }
+    sdk.always(malformed == null, "each validity record is well formed", .{ .line = clip(malformed orelse "") });
     sdk.event("lease_validity_summary", .{ .reports = reports.items.len, .intervals = intervals.items.len });
 }
 
@@ -402,6 +406,8 @@ fn verify_store_log(arena: std.mem.Allocator, text: []const u8) !void {
     var writes: u64 = 0;
     var fenced: u64 = 0;
     var acts: u64 = 0;
+    var malformed: ?[]const u8 = null;
+    var known_kind = true;
 
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
@@ -410,18 +416,30 @@ fn verify_store_log(arena: std.mem.Allocator, text: []const u8) !void {
         const tag = fields.next() orelse continue;
         if (std.mem.eql(u8, tag, "W")) {
             const key = fields.next() orelse {
-                sdk.always(false, "each store write record is well formed", .{ .line = clip(line) });
+                if (malformed == null) malformed = line;
                 continue;
             };
             const version = std.fmt.parseInt(u64, fields.next() orelse "", 10) catch {
-                sdk.always(false, "each store write record is well formed", .{ .line = clip(line) });
+                if (malformed == null) malformed = line;
                 continue;
             };
-            const fence = std.fmt.parseInt(u64, fields.next() orelse "", 10) catch continue;
+            const fence = std.fmt.parseInt(u64, fields.next() orelse "", 10) catch {
+                if (malformed == null) malformed = line;
+                continue;
+            };
             _ = fields.next(); // owner
-            const released = (std.fmt.parseInt(u8, fields.next() orelse "", 10) catch continue) != 0;
-            _ = std.fmt.parseInt(u64, fields.next() orelse "", 10) catch continue; // writer
-            const lease_ms = std.fmt.parseInt(u64, fields.next() orelse "", 10) catch continue;
+            const released = (std.fmt.parseInt(u8, fields.next() orelse "", 10) catch {
+                if (malformed == null) malformed = line;
+                continue;
+            }) != 0;
+            _ = std.fmt.parseInt(u64, fields.next() orelse "", 10) catch {
+                if (malformed == null) malformed = line;
+                continue;
+            }; // writer
+            const lease_ms = std.fmt.parseInt(u64, fields.next() orelse "", 10) catch {
+                if (malformed == null) malformed = line;
+                continue;
+            };
             writes += 1;
             sdk.always(fence <= version, "a record's fence is never above its version", .{
                 .key = key,
@@ -453,8 +471,14 @@ fn verify_store_log(arena: std.mem.Allocator, text: []const u8) !void {
                 try leases.put(key, lease_ms);
             }
         } else if (std.mem.eql(u8, tag, "F")) {
-            const key = fields.next() orelse continue;
-            const fence = std.fmt.parseInt(u64, fields.next() orelse "", 10) catch continue;
+            const key = fields.next() orelse {
+                if (malformed == null) malformed = line;
+                continue;
+            };
+            const fence = std.fmt.parseInt(u64, fields.next() orelse "", 10) catch {
+                if (malformed == null) malformed = line;
+                continue;
+            };
             _ = fields.next(); // owner
             _ = fields.next(); // value
             fenced += 1;
@@ -471,10 +495,12 @@ fn verify_store_log(arena: std.mem.Allocator, text: []const u8) !void {
         } else if (std.mem.eql(u8, tag, "A")) {
             acts += 1;
         } else {
-            sdk.always(false, "each store record has a known kind", .{ .line = clip(line) });
+            known_kind = false;
         }
     }
 
+    sdk.always(malformed == null, "each store write record is well formed", .{ .line = clip(malformed orelse "") });
+    sdk.always(known_kind, "each store record has a known kind", .{ .line = clip(malformed orelse "") });
     sdk.event("lease_store_log_summary", .{
         .writes = writes,
         .fenced = fenced,

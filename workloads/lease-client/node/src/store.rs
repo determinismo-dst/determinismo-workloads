@@ -51,7 +51,14 @@ type Shared = Arc<Mutex<State>>;
 pub async fn run() {
     let state: Shared = Arc::default();
     let listener = match TcpListener::bind(("0.0.0.0", STORE_PORT)).await {
-        Ok(listener) => listener,
+        Ok(listener) => {
+            determinismo::always!(
+                true,
+                "the store binds its port",
+                &determinismo::json!({ "port": STORE_PORT })
+            );
+            listener
+        }
         Err(why) => {
             determinismo::always!(
                 false,

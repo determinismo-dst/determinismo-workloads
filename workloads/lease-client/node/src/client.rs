@@ -70,7 +70,14 @@ pub async fn run() {
         _ => CONFIG.max_clock_rate_error_ppm as i64,
     };
     let client = match LockClient::new(store.clone(), CONFIG) {
-        Ok(client) => client,
+        Ok(client) => {
+            determinismo::always!(
+                true,
+                "the client accepts its configuration",
+                &determinismo::json!({})
+            );
+            client
+        }
         Err(why) => {
             determinismo::always!(
                 false,
@@ -103,7 +110,14 @@ pub async fn run() {
 
 async fn control_server(control_port: u16) {
     let listener = match TcpListener::bind(("0.0.0.0", control_port)).await {
-        Ok(listener) => listener,
+        Ok(listener) => {
+            determinismo::always!(
+                true,
+                "the client binds its control port",
+                &determinismo::json!({ "port": control_port })
+            );
+            listener
+        }
         Err(why) => {
             determinismo::always!(
                 false,
@@ -166,9 +180,17 @@ async fn handle_control(stream: TcpStream) {
 
 async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
     let wait_ms = 300 + determinismo::random_below_named("lease.wait_ms", 2_700);
-    match client.acquire(KEY, Duration::from_millis(wait_ms)).await {
+    let acquired = client.acquire(KEY, Duration::from_millis(wait_ms)).await;
+    determinismo::always!(
+        acquired.is_ok(),
+        "an acquire never fails",
+        &determinismo::json!({ "error": acquired.as_ref().err().map(|why| format!("{why:?}")) })
+    );
+    match acquired {
         Ok(Some(mut lease)) => {
             ACQUIRED.fetch_add(1, Ordering::Relaxed);
+            let mut fenced_fatal = false;
+            let mut rejection_ok = true;
             determinismo::sometimes!(
                 true,
                 "a client acquired the lock",
@@ -238,11 +260,7 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
                                     .await;
                                     let ended =
                                         matches!(&lost, Ok(status) if *status != LeaseStatus::Held);
-                                    determinismo::always!(
-                                        ended,
-                                        "a rejected fenced write ends the session",
-                                        &determinismo::json!({ "status": format!("{lost:?}") })
-                                    );
+                                    rejection_ok = ended;
                                     if !ended {
                                         determinismo::event(
                                             "lease_rejection_not_ended",
@@ -274,10 +292,10 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
                                 }
                                 FencedOutcome::Fatal(why) => {
                                     history_note(history_process, "fail", &append);
-                                    determinismo::always!(
-                                        false,
-                                        "a client's fenced write never fails fatally",
-                                        &determinismo::json!({ "why": why })
+                                    fenced_fatal = true;
+                                    determinismo::event(
+                                        "lease_fenced_fatal",
+                                        &determinismo::json!({ "why": why }),
                                     );
                                     break;
                                 }
@@ -318,6 +336,17 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
                 }
                 tokio::time::sleep(Duration::from_millis(20)).await;
             }
+
+            determinismo::always!(
+                !fenced_fatal,
+                "a client's fenced write never fails fatally",
+                &determinismo::json!({ "fatal": fenced_fatal })
+            );
+            determinismo::always!(
+                rejection_ok,
+                "a rejected fenced write ends the session",
+                &determinismo::json!({ "ok": rejection_ok })
+            );
 
             if matches!(lease.status(), LeaseStatus::Lost) {
                 // P5: a client that concluded it lost must not still be the store's session.
@@ -378,10 +407,9 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
         }
         Err(why) => {
             ERRORS.fetch_add(1, Ordering::Relaxed);
-            determinismo::always!(
-                false,
-                "an acquire never fails",
-                &determinismo::json!({ "error": format!("{why:?}") })
+            determinismo::event(
+                "lease_acquire_failed",
+                &determinismo::json!({ "error": format!("{why:?}") }),
             );
             tokio::time::sleep(Duration::from_millis(100)).await;
         }

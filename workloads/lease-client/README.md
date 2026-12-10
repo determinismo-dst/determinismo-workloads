@@ -4,7 +4,9 @@
 `91b4325` (Apache-2.0): a lease-based distributed lock client for Amazon DynamoDB and
 Aurora DSQL, whose decisions live in a sans-IO core translated to Lean and proved to refine a
 Veil protocol model. This workload runs the crate's real async driver and core against a
-linearizable lock store over TCP, with determinismo's faults.
+linearizable lock store over TCP, with determinismo's faults, and adds determinismo assertions
+and events inside the crate under test itself (a small opt-in patch, `patches/`), beside the
+workload's own checks.
 
 ## What runs
 
@@ -60,6 +62,16 @@ the write lands after its client has moved on.
   as the crate's simulation does; a rejected one is a `fail`.
 - **P5, no spurious loss.** When a client's lease reports `Lost`, it reads the store's record: if
   the record still names its owner and fence and is not released, the loss was spurious.
+- **The crate's own assertions, inside the driver.** The patch below enables
+  `distributed-lock-client`'s `determinismo` feature, so every write the verified core orders and
+  every session it ends is checked where it happens: a write names this client's owner, moves the
+  version by one, and has a fence at most its version; an acquisition's fence is its version; a
+  session write keeps its fence; a lost, released, expired or unreleased session ends in the idle
+  state; a lease start belongs to a holding state; a session's fence never decreases. The store
+  outcomes and the paths into them are events and `sometimes` (`the client acquired the lock`,
+  `the client released the lock`, `the client's lease was lost`, and the store's read/write
+  outcomes), so the explorer can return to those states and branch from them. The sans-IO core is
+  `no_std` and stays free of the SDK; the driver checks its decisions as it executes them.
 - **Exercised paths, across the run (`sometimes`).** A client acquired the lock; a fenced write
   applied, was rejected, and had an unknown outcome; a client read the protected list; an
   acquisition took over an unreleased record; a conditional or fenced write applied after its
@@ -77,8 +89,11 @@ zig build lease-client-test
 
 The node image is built from `Dockerfile` by the platform when a run prepares the system (the
 first run on a machine pays the Rust build). It fetches the crate at the pinned commit
-(checksummed), builds it with rustc's trace-pc-guard coverage and the crate's test hooks, and
-keeps the unstripped binary in `/symbols` for source-line coverage.
+(checksummed), applies `patches/determinismo-assertions.patch` (a new opt-in `determinismo`
+feature with the assertions and events in `crates/lock-client/src/assertions.rs`), and builds the
+crate, the driver and `lock-core` with rustc's trace-pc-guard coverage and the crate's test hooks.
+The unstripped binary is kept in `/symbols`, so the report's coverage has the crate's and the
+core's source lines, not only the workload's.
 
 ## Run
 
@@ -113,10 +128,17 @@ no failing property. The run itself found two workload gaps, fixed here: the no-
 the P1 assertion was unreached (so a passing run did not evaluate P1), and the driver's command
 completion was unreached because the driver was killed at the timeline length. The driver now
 returns before the length, P1 is evaluated on every timeline, and Elle checks the protected
-list's history; the next run validates those.
+list's history; the 10-minute smoke `24-aws` passed with 67 properties, 0 failing, 0 unreached.
+
+`25-aws` (a 180-minute hunt) was stopped shortly after it started: its report showed coverage of
+the crate but no SDK assertions inside the crate under test, only in the workload's nodes. The
+crate now carries its own assertions and events through `patches/determinismo-assertions.patch`
+(`--features determinismo`), and a fresh smoke and hunt validate them.
 
 ## License
 
 The workload's own files are MIT (this repository's). `lease-client` keeps Apache-2.0, as its
-`LICENSE` says; the Dockerfile builds it unmodified except for determinismo's test hooks, which
-are a build cfg the crate provides for its own tests.
+`LICENSE` says. The Dockerfile builds it with determinismo's test-hook cfg, which the crate
+provides for its own tests, and applies `patches/determinismo-assertions.patch`: an opt-in
+`determinismo` feature that adds the SDK assertions and events, compiled out unless the feature
+is enabled. The protocol and the verified core are unchanged; only observations are added.

@@ -1,0 +1,492 @@
+diff -ruN pristine/crates/lock-client/Cargo.toml work/crates/lock-client/Cargo.toml
+--- pristine/crates/lock-client/Cargo.toml	2026-12-07 17:35:40
++++ work/crates/lock-client/Cargo.toml	2026-12-10 16:13:52
+@@ -16,6 +16,10 @@
+ 
+ [features]
+ default = []
++# The determinismo workload's instrumentation (assertions and events). A
++# published build never enables it; the dependency it adds is the platform's
++# SDK, not a store backend.
++determinismo = ["dep:determinismo"]
+ dynamodb = ["dep:aws-config", "dep:aws-sdk-dynamodb"]
+ dsql = [
+   "dep:aws-config",
+@@ -37,6 +41,7 @@
+ lock-core = { package = "distributed-lock-core", version = "=0.1.0", path = "../lock-core" }
+ tokio = { version = "1.54", features = ["sync", "time", "rt", "macros"] }
+ rand = { version = "0.9", features = ["std_rng"] }
++determinismo = { path = "../../../determinismo-sdk", optional = true }
+ 
+ aws-config = { version = "1.13", optional = true, features = ["behavior-version-latest"] }
+ aws-sdk-dynamodb = { version = "1.140", optional = true }
+diff -ruN pristine/crates/lock-client/src/assertions.rs work/crates/lock-client/src/assertions.rs
+--- pristine/crates/lock-client/src/assertions.rs	1969-12-31 19:00:00
++++ work/crates/lock-client/src/assertions.rs	2026-12-10 16:16:48
+@@ -0,0 +1,277 @@
++//! determinismo SDK assertions and events for the lease client itself.
++//!
++//! Compiled only with the `determinismo` feature, which the workload enables;
++//! a published build never has it. The sans-IO core is `no_std` and stays
++//! free of the SDK, so the driver checks every write the core orders and every
++//! session it ends. Nothing here decides anything: a failed check is a bug in
++//! the crate, or in an assumption its documentation states.
++
++use crate::client::LeaseStatus;
++use crate::Error;
++use lock_core::{Command, Config, Event, Millis, State};
++
++fn state_name(s: State) -> &'static str {
++    match s {
++        State::Idle => "idle",
++        State::Reading { .. } => "reading",
++        State::Waiting { .. } => "waiting",
++        State::Writing { .. } => "writing",
++        State::Resolving { .. } => "resolving",
++        State::Holding { .. } => "holding",
++        State::Renewing { .. } => "renewing",
++        State::RenewResolving { .. } => "renew_resolving",
++        State::Releasing => "releasing",
++    }
++}
++
++fn event_name(e: Event) -> &'static str {
++    match e {
++        Event::Acquire { .. } => "acquire",
++        Event::ReadDone(_) => "read_done",
++        Event::ReadFailed => "read_failed",
++        Event::CasOk => "cas_ok",
++        Event::CasConflict(_) => "cas_conflict",
++        Event::CasUnknown => "cas_unknown",
++        Event::Wake => "wake",
++        Event::Renew => "renew",
++        Event::Release => "release",
++    }
++}
++
++/// `LockClient::new`: the configuration passed the crate's own checks.
++pub(crate) fn config(core: &Config) {
++    determinismo::always!(
++        core.lease > 0 && core.hold > 0 && core.hold < core.lease && core.poll > 0,
++        "the client accepted its configuration"
++    );
++}
++
++/// One decision of the core, as the driver is about to execute it.
++pub(crate) fn step(
++    me: u64,
++    core: Config,
++    s: State,
++    ev: Event,
++    now: Millis,
++    s2: State,
++    cmd: Command,
++) {
++    use determinismo::{always, json, sometimes};
++
++    if matches!(cmd, Command::Nothing) {
++        return;
++    }
++
++    match cmd {
++        Command::Cas { expect, new } => {
++            always!(new.owner == me, "a write names this client's owner");
++            always!(
++                new.version == expect.map_or(1, |v| v.saturating_add(1)),
++                "a write moves the version by one"
++            );
++            always!(
++                new.fence <= new.version,
++                "a write's fence is never above its version"
++            );
++            always!(new.fence > 0, "a write's fence is positive");
++            match s {
++                State::Holding { fence, .. }
++                | State::Renewing { fence, .. }
++                | State::RenewResolving { fence, .. } => {
++                    always!(new.fence == fence, "a session write keeps its fence");
++                    always!(
++                        matches!(
++                            s2,
++                            State::Holding { .. }
++                                | State::Renewing { .. }
++                                | State::RenewResolving { .. }
++                                | State::Releasing
++                        ),
++                        "a session write stays in the session"
++                    );
++                }
++                _ => {
++                    always!(
++                        new.fence == new.version,
++                        "an acquisition's fence is its version"
++                    );
++                    always!(!new.released, "an acquisition does not release");
++                }
++            }
++            if new.released {
++                determinismo::event(
++                    "lock_client_release_write",
++                    &json!({ "fence": new.fence, "version": new.version, "from": state_name(s) })
++                );
++            }
++        }
++        Command::Acquired { fence } => {
++            always!(fence > 0, "an acquired fence is positive");
++            always!(
++                matches!(s2, State::Holding { fence: held, .. } if held == fence),
++                "an acquisition enters its holding state"
++            );
++            if !lock_core::is_valid(core, s2, now) {
++                determinismo::event(
++                    "lock_client_acquired_stale",
++                    &json!({ "fence": fence, "now": now })
++                );
++            }
++            sometimes!(true, "the client acquired the lock", &json!({ "fence": fence }));
++        }
++        Command::Lost => {
++            always!(
++                matches!(s2, State::Idle),
++                "a lost lease ends in the idle state"
++            );
++            sometimes!(true, "the client's lease was lost");
++        }
++        Command::Released => {
++            always!(
++                matches!(s2, State::Idle),
++                "a released lease ends in the idle state"
++            );
++            sometimes!(true, "the client released the lock");
++        }
++        Command::Expired => {
++            always!(
++                matches!(s2, State::Idle),
++                "an expired lease ends in the idle state"
++            );
++            determinismo::event("lock_client_expired", &json!({}));
++        }
++        Command::NotReleased => {
++            always!(
++                matches!(s2, State::Idle),
++                "an unreleased session ends in the idle state"
++            );
++            determinismo::event("lock_client_not_released", &json!({}));
++        }
++        Command::NotAcquired => {
++            always!(
++                matches!(s2, State::Idle),
++                "a failed acquire ends in the idle state"
++            );
++            sometimes!(
++                true,
++                "an acquire was not acquired before its wait ran out"
++            );
++        }
++        Command::SleepUntil(until) => {
++            always!(until >= now, "a wake-up is not in the past");
++        }
++        Command::Read => {
++            if matches!(s2, State::Resolving { .. } | State::RenewResolving { .. }) {
++                determinismo::event(
++                    "lock_client_resolving_unknown_write",
++                    &json!({ "from": state_name(s), "to": state_name(s2), "event": event_name(ev) })
++                );
++            }
++        }
++        Command::Nothing => {}
++    }
++
++    let start = lock_core::lease_start(s2);
++    always!(
++        start.is_some()
++            == matches!(
++                s2,
++                State::Holding { .. } | State::Renewing { .. } | State::RenewResolving { .. }
++            ),
++        "a lease start belongs to a holding state"
++    );
++    if let Some(start) = start {
++        always!(start <= now, "a lease starts no later than now");
++    }
++    if let (Some(before), Some(after)) = (lock_core::fence(s), lock_core::fence(s2)) {
++        always!(after >= before, "a session's fence never decreases");
++    }
++}
++
++/// `LockClient::acquire` handed out a lease.
++pub(crate) fn lease_started(owner: u64, fence: u64, s: State, core: Config, now: Millis) {
++    use determinismo::{always, json, sometimes};
++    always!(fence > 0, "a lease's fence is positive");
++    always!(owner > 0, "a lease's owner is positive");
++    always!(
++        lock_core::fence(s) == Some(fence),
++        "a lease's fence is its state's fence"
++    );
++    if !lock_core::is_valid(core, s, now) {
++        determinismo::event(
++            "lock_client_lease_stale",
++            &json!({ "fence": fence, "now": now })
++        );
++    }
++    sometimes!(true, "a client's lease was handed out", &json!({ "fence": fence }));
++}
++
++/// `Lease::guard`.
++pub(crate) fn guard(owner: u64, fence: u64, guard: &crate::FenceGuard) {
++    use determinismo::{always, sometimes};
++    always!(guard.owner == owner, "a fence guard names the lease's owner");
++    always!(guard.fence == fence, "a fence guard names the lease's fence");
++    always!(guard.fence > 0, "a fence guard's fence is positive");
++    sometimes!(true, "a client made a fence guard");
++}
++
++/// `Lease::wait_lost` returned.
++pub(crate) fn wait_lost(status: &LeaseStatus) {
++    determinismo::always!(
++        *status != LeaseStatus::Held,
++        "wait_lost returns a non-held status"
++    );
++}
++
++/// `Lease::release` returned.
++pub(crate) fn release_result(result: Result<(), Error>) -> Result<(), Error> {
++    use determinismo::{json};
++    match &result {
++        Ok(()) => determinismo::event("lock_client_release_ok", &json!({})),
++        Err(Error::NotReleased(_)) => determinismo::event("lock_client_release_not_sent", &json!({})),
++        Err(e) => determinismo::event(
++            "lock_client_release_failed",
++            &json!({ "error": format!("{e:?}") })
++        ),
++    }
++    result
++}
++
++/// The store answered a read.
++pub(crate) fn read_done(found: bool) {
++    use determinismo::sometimes;
++    if found {
++        sometimes!(true, "a store read found a record");
++    } else {
++        sometimes!(true, "a store read found no record");
++    }
++}
++
++/// The store failed or timed out a read. A read failure is the environment's,
++/// not the client's: an event, not a `sometimes` the run must reach.
++pub(crate) fn read_failed() {
++    determinismo::event("lock_client_read_failed", &determinismo::json!({}));
++}
++
++/// The store applied a conditional write.
++pub(crate) fn cas_applied() {
++    determinismo::sometimes!(true, "a store write applied");
++}
++
++/// The store refused a conditional write's condition.
++pub(crate) fn cas_conflict(found: bool) {
++    determinismo::sometimes!(true, "a store write was rejected", &determinismo::json!({ "found": found }));
++}
++
++/// A conditional write timed out or the store left its outcome unknown.
++pub(crate) fn cas_unknown() {
++    determinismo::sometimes!(true, "a store write's outcome was unknown");
++}
++
++/// The store reported a fatal error.
++pub(crate) fn store_fatal(why: &str) {
++    determinismo::event(
++        "lock_client_store_fatal",
++        &determinismo::json!({ "error": why }),
++    );
++}
+diff -ruN pristine/crates/lock-client/src/client.rs work/crates/lock-client/src/client.rs
+--- pristine/crates/lock-client/src/client.rs	2026-12-07 17:35:40
++++ work/crates/lock-client/src/client.rs	2026-12-10 16:19:10
+@@ -18,6 +18,20 @@
+ 
+ use crate::store::{CasOutcome, Store, StoreError, StoredRecord};
+ 
++// The workload's instrumentation: a call when the `determinismo` feature is
++// on, nothing otherwise. Keeping the call sites unconditional keeps the
++// driver's code readable and the published build free of the SDK.
++#[cfg(feature = "determinismo")]
++macro_rules! check {
++    ($($call:tt)*) => {
++        crate::assertions::$($call)*
++    };
++}
++#[cfg(not(feature = "determinismo"))]
++macro_rules! check {
++    ($($call:tt)*) => {};
++}
++
+ /// Timing configuration. All clients of a lock must use the same `lease`
+ /// (assumption A2), and the same clock and pause bounds, since each holder
+ /// derives its hold window from its own bounds on the assumption that every
+@@ -518,6 +532,7 @@
+         };
+         let now = self.now();
+         let (s2, cmd) = lock_core::step(self.core, self.me, s, ev, now, nonce);
++        check!(step(self.me, self.core, s, ev, now, s2, cmd));
+         if let Some(observe) = &self.steps {
+             observe(s, ev, now, s2, cmd);
+         }
+@@ -609,11 +624,19 @@
+             Command::Read => match rt::timeout(self.cfg.rpc_timeout, self.store.read(key)).await {
+                 Ok(Ok(r)) => {
+                     self.note(true);
+-                    Ok(Some(Event::ReadDone(self.check_lease(&r)?)))
++                    #[cfg(feature = "determinismo")]
++                    let found = r.is_some();
++                    let event = Event::ReadDone(self.check_lease(&r)?);
++                    check!(read_done(found));
++                    Ok(Some(event))
+                 }
+-                Ok(Err(StoreError::Fatal(e))) => Err(Error::Store(e)),
++                Ok(Err(StoreError::Fatal(e))) => {
++                    check!(store_fatal(&e));
++                    Err(Error::Store(e))
++                }
+                 Ok(Err(StoreError::Transient(_))) | Err(_) => {
+                     self.note(false);
++                    check!(read_failed());
+                     self.backoff(deadline).await;
+                     Ok(Some(Event::ReadFailed))
+                 }
+@@ -627,18 +650,27 @@
+                 match rt::timeout(self.cfg.rpc_timeout, fut).await {
+                     Ok(CasOutcome::Ok) => {
+                         self.note(true);
++                        check!(cas_applied());
+                         Ok(Some(Event::CasOk))
+                     }
+                     Ok(CasOutcome::Conflict(r)) => {
+                         self.note(true);
+-                        Ok(Some(Event::CasConflict(self.check_lease(&r)?)))
++                        #[cfg(feature = "determinismo")]
++                        let found = r.is_some();
++                        let event = Event::CasConflict(self.check_lease(&r)?);
++                        check!(cas_conflict(found));
++                        Ok(Some(event))
+                     }
+                     // A timed-out write may still be applied later.
+                     Ok(CasOutcome::Unknown(_)) | Err(_) => {
+                         self.note(false);
++                        check!(cas_unknown());
+                         Ok(Some(Event::CasUnknown))
+                     }
+-                    Ok(CasOutcome::Fatal(e)) => Err(Error::Store(e)),
++                    Ok(CasOutcome::Fatal(e)) => {
++                        check!(store_fatal(&e));
++                        Err(Error::Store(e))
++                    }
+                 }
+             }
+             Command::SleepUntil(t) => {
+@@ -715,10 +747,12 @@
+         if owner == 0 || owner > i64::MAX as u64 {
+             return Err(Error::Config("owner id must be in 1..=i64::MAX".into()));
+         }
++        let core = cfg.core()?;
++        check!(config(&core));
+         Ok(LockClient {
+             driver: Driver {
+                 store: Arc::new(store),
+-                core: cfg.core()?,
++                core,
+                 cfg,
+                 me: owner,
+                 clock: Clock::raw(),
+@@ -954,6 +988,13 @@
+ 
+ impl Lease {
+     fn start<S: Store>(driver: Driver<S>, key: &str, fence: u64, s: State, claim: Claim) -> Lease {
++        check!(lease_started(
++            driver.me,
++            fence,
++            s,
++            driver.core,
++            driver.now()
++        ));
+         let shared = Arc::new(Shared {
+             state: Mutex::new(s),
+             core: driver.core,
+@@ -1012,10 +1053,14 @@
+     /// valid: the store decides (spec 3.5, P3).
+     pub fn guard(&self) -> Option<FenceGuard> {
+         let s = *self.shared.state.lock().unwrap();
+-        lock_core::fence(s).map(|fence| FenceGuard {
+-            key: self.key.clone(),
+-            owner: self.owner,
+-            fence,
++        lock_core::fence(s).map(|fence| {
++            let guard = FenceGuard {
++                key: self.key.clone(),
++                owner: self.owner,
++                fence,
++            };
++            check!(guard(self.owner, self.fence, &guard));
++            guard
+         })
+     }
+ 
+@@ -1053,7 +1098,9 @@
+                 break;
+             }
+         }
+-        self.status()
++        let status = self.status();
++        check!(wait_lost(&status));
++        status
+     }
+ 
+     /// Releases the lock. If a heartbeat is outstanding, waits for it to
+@@ -1091,12 +1138,12 @@
+                 _ = &mut self.task => None,
+             };
+             if let Some(result) = reply {
+-                return result;
++                return release_result(result);
+             }
+         }
+         // The holder task had already stopped, or is stopping: report why.
+         self.task_ended().await;
+-        match self.status() {
++        release_result(match self.status() {
+             LeaseStatus::Lost | LeaseStatus::Released => Ok(()),
+             LeaseStatus::Expired => Err(Error::NotReleased(
+                 "the lease had run out with a heartbeat unresolved".into(),
+@@ -1111,8 +1158,18 @@
+             LeaseStatus::Held => Err(Error::Internal(
+                 "the lease's holder task stopped unexpectedly".into(),
+             )),
+-        }
++        })
+     }
++}
++
++#[cfg(feature = "determinismo")]
++fn release_result(result: Result<(), Error>) -> Result<(), Error> {
++    crate::assertions::release_result(result)
++}
++
++#[cfg(not(feature = "determinismo"))]
++fn release_result(result: Result<(), Error>) -> Result<(), Error> {
++    result
+ }
+ 
+ impl std::fmt::Debug for Lease {
+diff -ruN pristine/crates/lock-client/src/lib.rs work/crates/lock-client/src/lib.rs
+--- pristine/crates/lock-client/src/lib.rs	2026-12-07 17:35:40
++++ work/crates/lock-client/src/lib.rs	2026-12-10 16:13:47
+@@ -31,6 +31,8 @@
+ 
+ #![forbid(unsafe_code)]
+ 
++#[cfg(feature = "determinismo")]
++mod assertions;
+ mod client;
+ pub mod codec;
+ #[cfg(shuttle)]

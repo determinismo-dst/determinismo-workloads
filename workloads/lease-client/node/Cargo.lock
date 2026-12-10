@@ -85,6 +85,7 @@ dependencies = [
 name = "distributed-lock-client"
 version = "0.1.0"
 dependencies = [
+ "determinismo",
  "distributed-lock-core",
  "futures",
  "rand 0.9.5",

@@ -19,6 +19,10 @@ path = "src/main.rs"
 debug = true
 strip = false
 
+[features]
+# The crate under test's own determinismo assertions and events: the workload builds with them.
+determinismo = ["distributed-lock-client/determinismo"]
+
 [dependencies]
 distributed-lock-client = { path = "../lease-client/crates/lock-client" }
 determinismo = { path = "../determinismo-sdk", features = ["coverage"] }

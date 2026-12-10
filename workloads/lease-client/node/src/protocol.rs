@@ -120,10 +120,10 @@ impl TcpStore {
         TcpStore { addr, timeout }
     }
 
-    pub async fn fenced(&self, guard: &FenceGuard, value: &str) -> FencedOutcome {
+    pub async fn fenced(&self, guard: &FenceGuard, value: &str, data: u64) -> FencedOutcome {
         let line = format!(
-            "F {} {} {} {}\n",
-            guard.key, guard.owner, guard.fence, value
+            "F {} {} {} {} {}\n",
+            guard.key, guard.owner, guard.fence, value, data
         );
         match request(&self.addr, &line, self.timeout).await {
             Ok(reply) if reply == "APPLIED" => FencedOutcome::Applied,
@@ -133,6 +133,28 @@ impl TcpStore {
             Ok(reply) if reply.starts_with("FATAL") => FencedOutcome::Fatal(reply),
             Ok(reply) => FencedOutcome::Unknown(format!("unexpected reply: {reply}")),
             Err(why) => FencedOutcome::Unknown(why),
+        }
+    }
+
+    /// The protected resource: the values the store has applied from fenced writes, in order.
+    /// A read has no effect; a failed one is just no answer.
+    pub async fn read_data(&self, key: &str) -> Result<Vec<u64>, String> {
+        let line = format!("D {key}\n");
+        match request(&self.addr, &line, self.timeout).await {
+            Ok(reply) if reply == "L" => Ok(Vec::new()),
+            Ok(reply) if reply.starts_with("L ") => {
+                let mut values = Vec::new();
+                for token in reply[2..].split_whitespace() {
+                    values.push(
+                        token
+                            .parse()
+                            .map_err(|_| format!("malformed data value: {token}"))?,
+                    );
+                }
+                Ok(values)
+            }
+            Ok(reply) => Err(format!("unexpected data reply: {reply}")),
+            Err(why) => Err(why),
         }
     }
 

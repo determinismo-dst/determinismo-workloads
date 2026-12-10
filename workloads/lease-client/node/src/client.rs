@@ -178,6 +178,7 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
             let hold_ms = 200 + determinismo::random_below_named("lease.hold_ms", 2_800);
             let hold_end = Instant::now() + Duration::from_millis(hold_ms);
             let mut sequence: u64 = 0;
+            let mut history_process = lease.owner();
             loop {
                 if QUIESCE.load(Ordering::Relaxed) || Instant::now() >= hold_end {
                     break;
@@ -197,9 +198,16 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
                     if let Some(guard) = guard {
                         let value = format!("{}:{}:{}", lease.owner(), lease.fence(), sequence);
                         sequence += 1;
-                        if determinismo::random_below_named("lease.act_fenced", 100) < 30 {
-                            match store.fenced(&guard, &value).await {
+                        let act = determinismo::random_below_named("lease.act_kind", 100);
+                        if act < 30 {
+                            // The fenced write is an append to the protected list; its data
+                            // value is what Elle checks the reads against.
+                            let data = determinismo::random_u64() | 1;
+                            let append = format!("[[\"append\",1,{data}]]");
+                            history_note(history_process, "invoke", &append);
+                            match store.fenced(&guard, &value, data).await {
                                 FencedOutcome::Applied => {
+                                    history_note(history_process, "ok", &append);
                                     FENCED_APPLIED.fetch_add(1, Ordering::Relaxed);
                                     determinismo::sometimes!(
                                         true,
@@ -208,6 +216,7 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
                                     );
                                 }
                                 FencedOutcome::Rejected => {
+                                    history_note(history_process, "fail", &append);
                                     FENCED_REJECTED.fetch_add(1, Ordering::Relaxed);
                                     determinismo::event(
                                         "lease_client_fenced_rejected",
@@ -242,6 +251,12 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
                                     break;
                                 }
                                 FencedOutcome::Unknown(why) => {
+                                    // The store may have appended it: Elle keeps it as an
+                                    // indeterminate transaction, and the client's next
+                                    // operation is a new process (as the crate's simulation
+                                    // does after an unknown outcome).
+                                    history_note(history_process, "info", &append);
+                                    history_process = history_process_new();
                                     FENCED_UNKNOWN.fetch_add(1, Ordering::Relaxed);
                                     determinismo::sometimes!(
                                         true,
@@ -250,18 +265,40 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
                                     );
                                 }
                                 FencedOutcome::Retry(why) => {
+                                    history_note(history_process, "fail", &append);
                                     determinismo::event(
                                         "lease_fenced_retry",
                                         &determinismo::json!({ "why": why }),
                                     );
                                 }
                                 FencedOutcome::Fatal(why) => {
+                                    history_note(history_process, "fail", &append);
                                     determinismo::always!(
                                         false,
                                         "a client's fenced write never fails fatally",
                                         &determinismo::json!({ "why": why })
                                     );
                                     break;
+                                }
+                            }
+                        } else if act < 50 {
+                            // A read of the protected list: Elle's other half of list-append.
+                            history_note(history_process, "invoke", "[[\"r\",1,null]]");
+                            match store.read_data(KEY).await {
+                                Ok(list) => {
+                                    history_note(history_process, "ok", &history_read(&list));
+                                    determinismo::sometimes!(
+                                        true,
+                                        "a client read the protected list",
+                                        &determinismo::json!({ "values": list.len() })
+                                    );
+                                }
+                                Err(why) => {
+                                    history_note(history_process, "fail", "[[\"r\",1,null]]");
+                                    determinismo::event(
+                                        "lease_data_read_failed",
+                                        &determinismo::json!({ "why": why }),
+                                    );
                                 }
                             }
                         } else if store
@@ -279,6 +316,28 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
                     }
                 }
                 tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+
+            if matches!(lease.status(), LeaseStatus::Lost) {
+                // P5: a client that concluded it lost must not still be the store's session.
+                // The read is linearizable; if it still names this owner and fence, the loss
+                // was spurious.
+                if let Ok(Some(record)) = client.read(KEY).await {
+                    let still = record.record.owner == lease.owner()
+                        && record.record.fence == lease.fence()
+                        && !record.record.released;
+                    determinismo::always!(
+                        !still,
+                        "a lost lease is not still the store's",
+                        &determinismo::json!({
+                            "owner": lease.owner(),
+                            "fence": lease.fence(),
+                            "record_owner": record.record.owner,
+                            "record_fence": record.record.fence,
+                            "record_released": record.record.released,
+                        })
+                    );
+                }
             }
 
             if determinismo::random_below_named("lease.release", 100) < 70 {
@@ -326,6 +385,36 @@ async fn session(client: &LockClient<TcpStore>, store: &TcpStore) {
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
     }
+}
+
+/// One Elle history line for the protected list: the invoke or its outcome, at this moment.
+fn history_note(process: u64, kind: &str, value: &str) {
+    let line = format!(
+        "{{\"process\":{process},\"type\":\"{kind}\",\"f\":\"txn\",\"time\":{},\"value\":{value}}}\n",
+        monotonic_ns()
+    );
+    append("elle", &line);
+}
+
+fn history_process_new() -> u64 {
+    let process = determinismo::random_u64();
+    if process == 0 {
+        1
+    } else {
+        process
+    }
+}
+
+fn history_read(list: &[u64]) -> String {
+    let mut out = String::from("[[\"r\",1,[");
+    for (index, value) in list.iter().enumerate() {
+        if index > 0 {
+            out.push(',');
+        }
+        out.push_str(&value.to_string());
+    }
+    out.push_str("]]]");
+    out
 }
 
 /// Writes one validity report: from `at` (CLOCK_MONOTONIC ns) until `until` (None: not valid
@@ -376,10 +465,13 @@ fn monotonic_ns() -> u64 {
 
 #[cfg(not(target_os = "linux"))]
 fn monotonic_ns() -> u64 {
-    static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
-    START
-        .get_or_init(Instant::now)
-        .elapsed()
+    // Local runs (macOS): the wall clock is the one epoch every process shares, so the
+    // validity intervals and Elle history times are comparable across clients. The guest uses
+    // CLOCK_MONOTONIC, which is system-wide there.
+    use std::time::{SystemTime, UNIX_EPOCH};
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
         .as_nanos()
         .min(u64::MAX as u128) as u64
 }

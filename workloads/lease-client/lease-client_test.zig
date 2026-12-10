@@ -109,6 +109,15 @@ pub fn main(init: std.process.Init) !void {
     return System.main(init, .{
         .describe = describe,
         .scenarios = .{ .lock = lock_scenario },
+        .checks = .{
+            // The protected list: the fenced appends and the clients' reads, as an Elle
+            // list-append history. The lock's own properties (P1-P4) are checked directly;
+            // this checks the data behind the lock for a linearizable history.
+            .elle = sdk.elle.check(.{
+                .consistency = "strict-serializable",
+                .message = "Elle finds no anomaly in the protected list's history",
+            }),
+        },
     });
 }
 
@@ -146,10 +155,10 @@ fn lock_scenario(s: *System.Scenario) void {
     // At least two clients up: the third is the one a fault takes.
     s.nodes_down_max = 1;
     s.ending_ms_max = 120_000;
-    // The one driver (it never returns: the length kills it), alone.
-    s.parallel_max = 1;
+    // The one driver returns before the timeline's length (the clients keep working until the
+    // final command quiesces them): its command completes, and the final check runs.
     s.setup("ready", ready);
-    s.parallel_driver("drive", drive);
+    s.singleton_driver("drive", drive);
     s.workload("drive");
     s.finally("verify", verify);
 }
@@ -169,10 +178,31 @@ fn ready_try(context: *System.Context) !void {
     }
 }
 
-/// The one driver: start the clients (again, for one restarted meanwhile) and wait for the
-/// timeline's end. The composer kills it when the drive's length has passed.
+/// The timeline's driving length, from the platform's command line (`det.timeline_ms=`, explore's
+/// --timeline); a default when it is absent.
+fn timeline_ms(arena: std.mem.Allocator) u64 {
+    const text = sdk.file_read(arena, sdk.cmdline_path()) catch "";
+    var words = std.mem.tokenizeAny(u8, text, " \n");
+    while (words.next()) |word| {
+        if (std.mem.startsWith(u8, word, "det.timeline_ms=")) {
+            const ms = std.fmt.parseInt(u64, word["det.timeline_ms=".len..], 10) catch 0;
+            if (ms > 0) return ms;
+        }
+    }
+    return 180_000;
+}
+
+/// The one driver: start the clients (again, for one restarted meanwhile) and keep the driver
+/// phase going until just before the timeline's length, then return. The clients keep running;
+/// the final command quiesces them. Returning lets the composer see its command completed, where
+/// a driver killed at the length leaves that reachable property unreached.
 fn drive(context: *System.Context) !void {
-    while (true) {
+    const arena = context.init.arena.allocator();
+    const total_ms = timeline_ms(arena);
+    const window_ms = if (total_ms > 40_000) total_ms - 20_000 else total_ms / 2;
+    const seconds = @max(@as(u64, 1), window_ms / 1_000);
+    var elapsed: u64 = 0;
+    while (elapsed < seconds) : (elapsed += 1) {
         inline for (.{ &context.nodes.c1, &context.nodes.c2, &context.nodes.c3 }) |node| {
             var buffer: [64]u8 = undefined;
             _ = sdk.tcp.request_line_with(node.address_now(), control_port, "start\n", &buffer, .{ .timeout_ms = 500 }) catch {};
@@ -324,24 +354,38 @@ fn verify_validity(arena: std.mem.Allocator, text: []const u8) !void {
         start = end;
     }
 
-    for (0..intervals.items.len) |i| {
+    var overlap_a: ?Interval = null;
+    var overlap_b: ?Interval = null;
+    outer: for (0..intervals.items.len) |i| {
         for (intervals.items[i + 1 ..]) |b| {
             const a = intervals.items[i];
             if (a.owner == b.owner and a.fence == b.fence) continue;
             if (a.from < b.until and b.from < a.until) {
-                sdk.always(false, "two sessions' leases are never both valid at once", .{
-                    .a_owner = a.owner,
-                    .a_fence = a.fence,
-                    .a_from = a.from,
-                    .a_until = a.until,
-                    .b_owner = b.owner,
-                    .b_fence = b.fence,
-                    .b_from = b.from,
-                    .b_until = b.until,
-                });
-                return;
+                overlap_a = a;
+                overlap_b = b;
+                break :outer;
             }
         }
+    }
+    if (overlap_a) |a| {
+        const b = overlap_b.?;
+        sdk.always(false, "two sessions' leases are never both valid at once", .{
+            .a_owner = a.owner,
+            .a_fence = a.fence,
+            .a_from = a.from,
+            .a_until = a.until,
+            .b_owner = b.owner,
+            .b_fence = b.fence,
+            .b_from = b.from,
+            .b_until = b.until,
+        });
+    } else {
+        // The no-overlap case is evaluated, not just left to a failure branch: a passing hunt
+        // must show this property reached, not merely unreached.
+        sdk.always(true, "two sessions' leases are never both valid at once", .{
+            .reports = reports.items.len,
+            .intervals = intervals.items.len,
+        });
     }
     sdk.event("lease_validity_summary", .{ .reports = reports.items.len, .intervals = intervals.items.len });
 }

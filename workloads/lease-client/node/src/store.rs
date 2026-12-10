@@ -27,6 +27,8 @@ struct KeyState {
     lease_ms: Option<u64>,
     /// The largest fence any fenced write applied to the key's resource.
     resource_fence: u64,
+    /// The protected resource: the values applied fenced writes appended, in order.
+    data: Vec<u64>,
 }
 
 #[derive(Default)]
@@ -107,18 +109,22 @@ async fn handle(stream: TcpStream, state: Shared) {
             None => fatal("C needs a key, an expected version and a record"),
         },
         Some("F") => match parse_fenced(&tokens) {
-            Some((key, owner, fence, value)) => {
+            Some((key, owner, fence, value, data)) => {
                 if late_write() {
-                    spawn_late_fenced(state, write_half, key, owner, fence, value).await;
+                    spawn_late_fenced(state, write_half, key, owner, fence, value, data).await;
                     return;
                 }
-                apply_fenced(&state, &key, owner, fence, &value, false)
+                apply_fenced(&state, &key, owner, fence, &value, data, false)
             }
-            None => fatal("F needs a key, an owner, a fence and a value"),
+            None => fatal("F needs a key, an owner, a fence, a value and data"),
         },
-        Some("A") => match parse_fenced(&tokens) {
+        Some("A") => match parse_timing(&tokens) {
             Some((key, owner, fence, value)) => timing_act(&state, &key, owner, fence, &value),
             None => fatal("A needs a key, an owner, a fence and a value"),
+        },
+        Some("D") => match tokens.get(1) {
+            Some(key) => reply_data(&state, key),
+            None => fatal("D needs a key"),
         },
         Some("VERIFY") => verify(&state),
         _ => fatal("unknown command"),
@@ -147,6 +153,21 @@ fn reply_record(state: &Shared, key: &str) -> String {
     }
 }
 
+fn reply_data(state: &Shared, key: &str) -> String {
+    let state = state
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut out = String::from("L");
+    if let Some(key_state) = state.keys.get(key) {
+        for value in &key_state.data {
+            out.push(' ');
+            out.push_str(&value.to_string());
+        }
+    }
+    out.push('\n');
+    out
+}
+
 fn parse_cas(tokens: &[&str]) -> Option<(String, Option<u64>, WireRecord)> {
     if tokens.len() != 9 {
         return None;
@@ -161,7 +182,20 @@ fn parse_cas(tokens: &[&str]) -> Option<(String, Option<u64>, WireRecord)> {
     Some((key, expect, record))
 }
 
-fn parse_fenced(tokens: &[&str]) -> Option<(String, u64, u64, String)> {
+fn parse_fenced(tokens: &[&str]) -> Option<(String, u64, u64, String, u64)> {
+    if tokens.len() != 6 {
+        return None;
+    }
+    Some((
+        tokens[1].to_string(),
+        tokens[2].parse().ok()?,
+        tokens[3].parse().ok()?,
+        tokens[4].to_string(),
+        tokens[5].parse().ok()?,
+    ))
+}
+
+fn parse_timing(tokens: &[&str]) -> Option<(String, u64, u64, String)> {
     if tokens.len() != 5 {
         return None;
     }
@@ -216,11 +250,12 @@ async fn spawn_late_fenced(
     owner: u64,
     fence: u64,
     value: String,
+    data: u64,
 ) {
     let delay = late_delay_ms();
     tokio::spawn(async move {
         tokio::time::sleep(Duration::from_millis(delay)).await;
-        let reply = apply_fenced(&state, &key, owner, fence, &value, true);
+        let reply = apply_fenced(&state, &key, owner, fence, &value, data, true);
         let _ = write.write_all(reply.as_bytes()).await;
         let _ = write.shutdown().await;
     });
@@ -394,6 +429,7 @@ fn apply_fenced(
     owner: u64,
     fence: u64,
     value: &str,
+    data: u64,
     late: bool,
 ) -> String {
     let mut state = state
@@ -458,6 +494,7 @@ fn apply_fenced(
         })
     );
     key_state.resource_fence = key_state.resource_fence.max(fence);
+    key_state.data.push(data);
     state.fenced_applied += 1;
     if late {
         state.late_fenced_applied += 1;
@@ -467,7 +504,7 @@ fn apply_fenced(
             &determinismo::json!({ "key": key, "fence": fence })
         );
     }
-    log_line(&format!("F {key} {fence} {owner} {value}"));
+    log_line(&format!("F {key} {fence} {owner} {value} {data}"));
     "APPLIED\n".to_string()
 }
 

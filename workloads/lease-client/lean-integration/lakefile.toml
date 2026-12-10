@@ -1,0 +1,23 @@
+name = "lease-client-integration"
+version = "0.1.0"
+defaultTargets = ["LeaseClientIntegration"]
+
+[[require]]
+name = "lock-core-verification"
+path = "../aeneas"
+
+# Vendored by setup.sh from determinismo b8f9cc9, sdk/lean, with a 4.35.0
+# lean-toolchain (the lease-client Aeneas/Veil proofs' version).
+[[require]]
+name = "determinismo"
+path = "./determinismo"
+
+# Vendored by setup.sh from this repository's workloads/elle/lean, with a
+# 4.35.0 lean-toolchain and its determinismo dependency pointing at the copy
+# above.
+[[require]]
+name = "elle"
+path = "./elle"
+
+[[lean_lib]]
+name = "LeaseClientIntegration"

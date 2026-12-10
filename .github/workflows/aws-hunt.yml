@@ -348,7 +348,14 @@ jobs:
           # serve's page live and read only, for anyone, to the second: its --public-listen on the
           # machine's 127.0.0.1:7880, a tunnel there in front (host/live-tunnel.sh).
           ssh $SSH_OPTS "admin@$IP" 'sudo determinismo/infra/host/serve.sh admin start --public-listen 127.0.0.1:7880 > /dev/null'
-          url=$(ssh $SSH_OPTS "admin@$IP" 'bash -s -- 7880' < host/live-tunnel.sh)
+          # The live link is a convenience: a Cloudflare quick tunnel rate limit (HTTP 429) must
+          # not keep the hunt from running. Its report is published at the end either way.
+          url=$(ssh $SSH_OPTS "admin@$IP" 'bash -s -- 7880' < host/live-tunnel.sh || true)
+          if [ -n "$url" ]; then
+            echo "live tunnel: $url"
+          else
+            echo "no live tunnel (Cloudflare quick tunnel failed); the hunt runs and its report is published at the end"
+          fi
           ssh $SSH_OPTS "admin@$IP" "bash determinismo-workloads/host/metal-hunt.sh $MINUTES ${{ github.run_number }} $WORKLOAD $SCENARIO $MEMORY_MIB $TIMELINE" > hunt.log 2>&1 &
           hunt=$!
           # serve on the machine, here at 7878 (Pages' copies).
@@ -367,7 +374,7 @@ jobs:
               troubles_seen=$(echo "$troubles" | tail -1 | cut -d: -f1)
             fi
             # The live link checked from here each minute; when it does not answer, the tunnel's log.
-            if [ "$(( $(date +%s) / 60 ))" != "${checked:-}" ]; then
+            if [ -n "$url" ] && [ "$(( $(date +%s) / 60 ))" != "${checked:-}" ]; then
               checked=$(( $(date +%s) / 60 ))
               code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "$url/" || true)
               [ "$code" = 200 ] || { echo "$(date -u +%H:%M) the live link answers $code; the tunnel says:"; ssh $SSH_OPTS "admin@$IP" 'tail -5 ~/live-tunnel.log'; }
@@ -375,8 +382,12 @@ jobs:
             if [ -z "$run" ]; then
               run=$(ssh $SSH_OPTS "admin@$IP" 'cat determinismo-workloads/run-id 2>/dev/null' || true)
               [ -n "$run" ] || continue
-              export LIVE_URL="$url/#$run"
-              echo "live: $LIVE_URL"
+              if [ -n "$url" ]; then
+                export LIVE_URL="$url/#$run"
+                echo "live: $LIVE_URL"
+              else
+                echo "live: none (no tunnel); the report is published at the end"
+              fi
             fi
             # Pages' copy (and the index's live link) every 10 minutes, the first at once.
             [ "$(date +%s)" -ge "$next" ] || continue

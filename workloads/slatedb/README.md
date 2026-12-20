@@ -11,7 +11,7 @@ Five deterministic nodes per timeline:
 
 | Node | Role |
 |---|---|
-| `s3` | Durable multi-bucket S3-compatible HTTP object store (`If-None-Match: *`, `If-Match`, durable `x-amz-meta-*` sidecars, `Range`, `ListObjectsV2`, `CopyObject`, multipart upload, batch delete) on ext4 with valid cloud S3 fault injection (`503 SlowDown` after durable conditional PUT commit, transient `503/500/429`, truncated `Range` GET, asymmetric latency spikes) |
+| `s3` | Determinismo's reusable `determinismo-s3` service (`services/s3`): durable multi-bucket S3-compatible HTTP object store (`If-None-Match: *`, `If-Match`, durable `x-amz-meta-*` sidecars, `Range`, `ListObjectsV2`, `CopyObject`, multipart upload, batch delete, `/_kv` config store) on ext4 with valid cloud S3 fault injection (`503 SlowDown` after durable conditional PUT commit, transient `503/500/429`, truncated `Range` GET, asymmetric latency spikes) |
 | `writer-1` | Primary SlateDB `Db` writer exercising per-timeline `wal_mode` (`enabled` / `separate` / `disabled`), `block_transformer` (`none` / `xor_tag`), `segment_mode` (`none` / `prefix2` with RFC-0024 `PrefixExtractor`), `compactor_mode` (`embedded` / `standalone`), Moka/Foyer/disabled block caches, Snappy/Zlib/LZ4/Zstd/none compression, `CompactionFilter`, TTL, `WriteBatch`, `DbStatus`, SSI & SI txns, `DbSnapshot`, checkpoints, projected clones, and `Admin` |
 | `writer-2` | Competing SlateDB `Db` writer exercising S3 conditional-PUT fencing, WAL fence objects, and failover |
 | `reader-1` | Independent SlateDB `DbReader` (`ManagedCheckpoint` + pinned `Checkpoint(uuid)` + `CsvAppendMergeOperator`) plus `WalReader` and `SstReader` on-disk file inspection |
@@ -61,7 +61,8 @@ determinismo explore --program zig-out/bin/slatedb-test --scenario append \
 # 1. Clone SlateDB 0.18.1 (5c3c3031d2d61df5fb08569608aa4a8b7b9cf215) and apply the SDK patch:
 patch -p1 -d /path/to/slatedb < workloads/slatedb/patches/determinismo-assertions.patch
 
-# 2. Cross-compile slatedb-node with Rust SanCov + DWARF symbols:
+# 2. Cross-compile determinismo-s3 and slatedb-node with Rust SanCov + DWARF symbols:
+COVERAGE=1 /path/to/determinismo/services/s3/build-arm64.sh
 SLATEDB_SRC=/path/to/slatedb DETERMINISMO_SDK=/path/to/determinismo/sdk/rust \
   workloads/slatedb/node/build-arm64.sh
 

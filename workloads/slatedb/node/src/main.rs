@@ -15,8 +15,6 @@
 //!   - Database Clones (AdminBuilder + CloneSourceSpec::with_checkpoint) isolation from parent
 //!   - Writer fencing & crash recovery across competing writers
 
-mod s3;
-
 use async_trait::async_trait;
 use bytes::Bytes;
 use http_body_util::{BodyExt, Full};
@@ -57,7 +55,13 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Mutex, RwLock};
 use uuid::Uuid;
 
-use s3::ClusterConfig;
+#[derive(Clone, Serialize, Deserialize)]
+struct ClusterConfig {
+    wal_mode: String,          // "enabled" | "separate" | "disabled"
+    block_transformer: String, // "none" | "xor_tag"
+    segment_mode: String,      // "none" | "prefix2"
+    compactor_mode: String,    // "embedded" | "standalone"
+}
 
 /// Associative merge operator for comma-separated u64 lists.
 /// merge(merge(a, b), c) == "a,b,c" == merge(a, merge(b, c)).
@@ -242,23 +246,13 @@ impl CompactionFilterSupplier for TestCompactionFilterSupplier {
     }
 }
 
-async fn fetch_cluster_config(endpoint: &str) -> Result<ClusterConfig, String> {
-    let host_port = endpoint
-        .strip_prefix("http://")
-        .unwrap_or(endpoint)
-        .split('/')
-        .next()
-        .unwrap_or("s3:9000");
+async fn http_raw(host_port: &str, req: &[u8]) -> Result<(u16, Vec<u8>), String> {
     let mut stream = tokio::time::timeout(Duration::from_secs(3), TcpStream::connect(host_port))
         .await
         .map_err(|_| "connect timeout".to_string())?
         .map_err(|e| format!("connect err: {}", e))?;
-    let req = format!(
-        "GET /_config HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n",
-        host_port
-    );
     stream
-        .write_all(req.as_bytes())
+        .write_all(req)
         .await
         .map_err(|e| format!("write err: {}", e))?;
     let mut buf = Vec::new();
@@ -270,8 +264,82 @@ async fn fetch_cluster_config(endpoint: &str) -> Result<ClusterConfig, String> {
         .windows(4)
         .position(|w| w == b"\r\n\r\n")
         .ok_or_else(|| "malformed http response".to_string())?;
-    let body = &buf[pos + 4..];
-    serde_json::from_slice::<ClusterConfig>(body).map_err(|e| format!("config json err: {}", e))
+    let header_str = String::from_utf8_lossy(&buf[..pos]);
+    let status: u16 = header_str
+        .lines()
+        .next()
+        .and_then(|l| l.split_whitespace().nth(1))
+        .and_then(|s| s.parse().ok())
+        .ok_or_else(|| "missing http status".to_string())?;
+    Ok((status, buf[pos + 4..].to_vec()))
+}
+
+fn draw_cluster_config() -> ClusterConfig {
+    let wal_mode = ["enabled", "enabled", "separate", "disabled"][determinismo::decide(
+        "slatedb.wal_mode",
+        &["enabled_a", "enabled_b", "separate", "disabled"],
+    )]
+    .to_string();
+    let block_transformer = ["none", "xor_tag"][determinismo::decide(
+        "slatedb.block_transformer",
+        &["none", "xor_tag"],
+    )]
+    .to_string();
+    let segment_mode = ["none", "prefix2"][determinismo::decide(
+        "slatedb.segment_mode",
+        &["none", "prefix2"],
+    )]
+    .to_string();
+    let compactor_mode = ["embedded", "standalone"][determinismo::decide(
+        "slatedb.compactor_mode",
+        &["embedded", "standalone"],
+    )]
+    .to_string();
+    ClusterConfig {
+        wal_mode,
+        block_transformer,
+        segment_mode,
+        compactor_mode,
+    }
+}
+
+/// Fetch or atomically initialize the per-timeline ClusterConfig persisted in `determinismo-s3`'s
+/// crash-durable `/_kv/cluster_config` endpoint (using `?if_absent=1` so concurrent nodes agree).
+async fn fetch_cluster_config(endpoint: &str) -> Result<ClusterConfig, String> {
+    let host_port = endpoint
+        .strip_prefix("http://")
+        .unwrap_or(endpoint)
+        .split('/')
+        .next()
+        .unwrap_or("s3:9000");
+    let get_req = format!(
+        "GET /_kv/cluster_config HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n",
+        host_port
+    );
+    let (status, body) = http_raw(host_port, get_req.as_bytes()).await?;
+    if status == 200 {
+        return serde_json::from_slice::<ClusterConfig>(&body)
+            .map_err(|e| format!("config json err: {}", e));
+    }
+    if status != 404 {
+        return Err(format!("kv get status {}", status));
+    }
+    let drawn = draw_cluster_config();
+    let payload = serde_json::to_vec(&drawn).map_err(|e| format!("config ser err: {}", e))?;
+    let mut put_req = format!(
+        "PUT /_kv/cluster_config?if_absent=1 HTTP/1.1\r\nHost: {}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        host_port,
+        payload.len()
+    )
+    .into_bytes();
+    put_req.extend_from_slice(&payload);
+    let (pstatus, pbody) = http_raw(host_port, &put_req).await?;
+    match pstatus {
+        200 => Ok(drawn),
+        409 => serde_json::from_slice::<ClusterConfig>(&pbody)
+            .map_err(|e| format!("conflict config json err: {}", e)),
+        other => Err(format!("kv put status {}", other)),
+    }
 }
 
 fn build_s3_store_bucket(endpoint: &str, bucket: &str) -> Arc<dyn ObjectStore> {
@@ -1838,7 +1906,7 @@ async fn handle_writer(
         // 2. Detached checkpoint lifecycle: create -> list -> refresh -> projected clone + detach_gc -> delete
         let cp = match admin
             .create_detached_checkpoint(&CheckpointOptions {
-                lifetime: Some(Duration::from_secs(30)),
+                lifetime: None,
                 source: None,
                 name: Some("admin_cp".to_string()),
             })
@@ -3148,8 +3216,8 @@ async fn main() {
         prev_hook(info);
     }));
 
+    let _ = data_dir;
     match mode {
-        "s3" => s3::serve(listen, data_dir).await,
         "writer" => {
             let st = Arc::new(WriterState {
                 endpoint: s3_endpoint,

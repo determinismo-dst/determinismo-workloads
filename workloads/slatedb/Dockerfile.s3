@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+# Builds Determinismo's reusable `determinismo-s3` service (`services/s3`) with Rust SanCov
+# trace-pc-guard coverage for the SlateDB workload's `s3` node (Linux KVM `default` profile).
+FROM docker.io/library/rust:1.95-slim-bookworm AS build
+RUN apt-get update -q \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
+      ca-certificates gcc libc6-dev \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=determinismo-sdk rust /src/sdk/rust
+COPY --from=determinismo-services s3 /src/services/s3
+WORKDIR /src/services/s3
+RUN TARGET="$(rustc -vV | awk '/^host:/{print $2}')" \
+ && RUSTFLAGS="-C passes=sancov-module -C llvm-args=-sanitizer-coverage-level=3 \
+      -C llvm-args=-sanitizer-coverage-trace-pc-guard -C dwarf-version=5 -C link-arg=-Wl,--build-id \
+      --remap-path-prefix=/src/services/s3=/src/determinismo-s3" \
+    cargo build --release --target "${TARGET}" --features coverage \
+ && cp "target/${TARGET}/release/determinismo-s3" /usr/local/bin/determinismo-s3
+
+FROM docker.io/library/debian:bookworm-slim
+RUN apt-get update -q \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends ca-certificates libgcc-s1 \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=build /usr/local/bin/determinismo-s3 /usr/local/bin/determinismo-s3
+COPY --from=build /usr/local/bin/determinismo-s3 /symbols/determinismo-s3
+EXPOSE 9000
+ENTRYPOINT ["/usr/local/bin/determinismo-s3"]

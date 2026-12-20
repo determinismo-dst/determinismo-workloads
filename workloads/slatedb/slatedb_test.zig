@@ -41,7 +41,8 @@ const elle_mops_max: usize = 16;
 const txns_per_driver: usize = 10;
 const rollback_sentinel_base: u64 = @as(u64, 1) << 58;
 const binary_path = "workloads/slatedb/node/target/aarch64-unknown-linux-musl/release/slatedb-node";
-const coverage: sdk.schema.Coverage = .{ .include = &.{ "/slatedb/", "/src/app/" } };
+const s3_binary_path = "services/s3/target/aarch64-unknown-linux-musl/release/determinismo-s3";
+const coverage: sdk.schema.Coverage = .{ .include = &.{ "/slatedb/", "/src/app/", "/src/determinismo-s3/" } };
 
 pub fn main(init: std.process.Init) !void {
     sdk.assertion_events = .first;
@@ -80,12 +81,14 @@ fn describe(d: *System.Describe) !void {
         .signals = true,
     };
 
-    // Default profile: builds the SlateDB + SDK assertions image from Dockerfile (Linux KVM).
+    // Default profile: builds SlateDB + SDK assertions image from Dockerfile and the reusable
+    // `determinismo-s3` service from Dockerfile.s3 (Linux KVM).
     const profile = try d.profile("default");
     const build: sdk.schema.Build = .{ .context = "workloads/slatedb", .dockerfile = "Dockerfile" };
+    const s3_build: sdk.schema.Build = .{ .context = "workloads/slatedb", .dockerfile = "Dockerfile.s3" };
     profile.node(.s3, .{
-        .build = build,
-        .command = &.{ "s3", "--listen", "0.0.0.0:9000", "--data", "/data" },
+        .build = s3_build,
+        .command = &.{ "--listen", "0.0.0.0:9000", "--data", "/data", "--bucket", "slate", "--bucket", "slate-wal" },
         .ready = .{ .tcp = s3_port },
         .faults = s3_faults,
         .coverage = coverage,
@@ -123,11 +126,12 @@ fn describe(d: *System.Describe) !void {
         .coverage = coverage,
     });
 
-    // Binary profile: uses a locally cross-compiled ARM64 musl binary (macOS Apple Silicon HVF).
+    // Binary profile: uses locally cross-compiled ARM64 musl binaries (macOS Apple Silicon HVF):
+    // `determinismo-s3` (`services/s3`) for the S3 node and `slatedb-node` for SlateDB nodes.
     const bin_profile = try d.profile("binary");
     bin_profile.node(.s3, .{
-        .binary = binary_path,
-        .command = &.{ "s3", "--listen", "0.0.0.0:9000", "--data", "/data" },
+        .binary = s3_binary_path,
+        .command = &.{ "--listen", "0.0.0.0:9000", "--data", "/data", "--bucket", "slate", "--bucket", "slate-wal" },
         .ready = .{ .tcp = s3_port },
         .faults = s3_faults,
         .coverage = coverage,

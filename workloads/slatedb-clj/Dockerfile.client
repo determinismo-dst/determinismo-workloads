@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Warm Clojure driver + live nREPL/CIDER client node for SlateDB Hardcore v3.
+# Commands run inside this long-lived JVM via sdk/clojure/warm-run (127.0.0.1:7889)
+# with zero per-command JVM startup cost, while port 7888 exposes live nREPL.
+FROM docker.io/library/clojure:temurin-25-tools-deps-1.12.6.1673-trixie-slim
+COPY deps.edn /opt/workload/deps.edn
+RUN cd /opt/workload && clojure -P && clojure -Spath > /opt/workload/classpath
+COPY --from=determinismo-sdk clojure /opt/workload/src
+COPY workload/slatedb_clj_workload.clj /opt/workload/src/
+COPY client-run /opt/workload/run
+RUN chmod +x /opt/workload/run /opt/workload/src/warm-run

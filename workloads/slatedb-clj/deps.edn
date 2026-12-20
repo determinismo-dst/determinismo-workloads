@@ -1,0 +1,6 @@
+;; SPDX-License-Identifier: MIT
+;; No :paths: client-run puts compiled classes and /opt/workload/src first.
+{:paths []
+ :deps {org.clojure/clojure {:mvn/version "1.12.3"}
+        nrepl/nrepl {:mvn/version "1.8.0"}
+        cider/cider-nrepl {:mvn/version "0.64.0"}}}

@@ -12,13 +12,13 @@ WORKLOAD_DIR="$(cd "$DIR/.." && pwd)"
 SLATEDB_SRC="${SLATEDB_SRC:?set SLATEDB_SRC to a SlateDB checkout with patches/determinismo-assertions.patch applied}"
 DETERMINISMO_SDK="${DETERMINISMO_SDK:?set DETERMINISMO_SDK to determinismo/sdk/rust}"
 
-STAGE="${DIR}/target/.stage"
-mkdir -p "$STAGE"
+# Stage outside DIR so node/Cargo.toml's [workspace] doesn't shadow slatedb's workspace root.
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/slatedb-stage.XXXXXX")"
+trap 'rm -rf "$STAGE"' EXIT
 ln -sfn "$SLATEDB_SRC" "$STAGE/slatedb"
 ln -sfn "$DETERMINISMO_SDK" "$STAGE/determinismo-sdk"
-rm -rf "$STAGE/app"
 mkdir -p "$STAGE/app"
-ln -sfn "$DIR/Cargo.toml" "$STAGE/app/Cargo.toml"
+cp "$DIR/Cargo.toml" "$STAGE/app/Cargo.toml"
 ln -sfn "$DIR/src" "$STAGE/app/src"
 
 WRAP="${DIR}/target/.zig-wrap"

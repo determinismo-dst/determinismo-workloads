@@ -7,13 +7,14 @@
 #   SLATEDB_SRC=/path/to/slatedb DETERMINISMO_SDK=/path/to/determinismo/sdk/rust ./build-arm64.sh
 set -euo pipefail
 
-DIR="$(cd "$(dirname "$0")" && pwd)"
-WORKLOAD_DIR="$(cd "$DIR/.." && pwd)"
-SLATEDB_SRC="${SLATEDB_SRC:?set SLATEDB_SRC to a SlateDB checkout with patches/determinismo-assertions.patch applied}"
-DETERMINISMO_SDK="${DETERMINISMO_SDK:?set DETERMINISMO_SDK to determinismo/sdk/rust}"
+DIR="$(cd "$(dirname "$0")" && pwd -P)"
+WORKLOAD_DIR="$(cd "$DIR/.." && pwd -P)"
+SLATEDB_SRC="$(cd "${SLATEDB_SRC:?set SLATEDB_SRC to a SlateDB checkout with patches/determinismo-assertions.patch applied}" && pwd -P)"
+DETERMINISMO_SDK="$(cd "${DETERMINISMO_SDK:?set DETERMINISMO_SDK to determinismo/sdk/rust}" && pwd -P)"
 
 # Stage outside DIR so node/Cargo.toml's [workspace] doesn't shadow slatedb's workspace root.
-STAGE="$(mktemp -d "${TMPDIR:-/tmp}/slatedb-stage.XXXXXX")"
+# Canonicalize with `pwd -P` so macOS `/var -> /private/var` matches Cargo's DWARF paths.
+STAGE="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/slatedb-stage.XXXXXX")" && pwd -P)"
 trap 'rm -rf "$STAGE"' EXIT
 ln -sfn "$SLATEDB_SRC" "$STAGE/slatedb"
 ln -sfn "$DETERMINISMO_SDK" "$STAGE/determinismo-sdk"
@@ -59,7 +60,7 @@ export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="$WRAP/cc"
 export CARGO_TARGET_DIR="${DIR}/target"
 export AWS_LC_SYS_NO_ASM=1
 export AWS_LC_SYS_NO_JITTER_ENTROPY=1
-export RUSTFLAGS="-C passes=sancov-module -C llvm-args=-sanitizer-coverage-level=3 -C llvm-args=-sanitizer-coverage-trace-pc-guard -C link-self-contained=no -C link-arg=-Wl,--build-id --remap-path-prefix=${SLATEDB_SRC}=/slatedb --remap-path-prefix=${STAGE}/slatedb=/slatedb"
+export RUSTFLAGS="-C passes=sancov-module -C llvm-args=-sanitizer-coverage-level=3 -C llvm-args=-sanitizer-coverage-trace-pc-guard -C link-self-contained=no -C link-arg=-Wl,--build-id --remap-path-prefix=${SLATEDB_SRC}=/slatedb --remap-path-prefix=${STAGE}/slatedb=/slatedb --remap-path-prefix=${STAGE}/app=/src/app --remap-path-prefix=${DIR}=/src/app"
 
 cd "$STAGE/app"
 cargo build --release --target aarch64-unknown-linux-musl

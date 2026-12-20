@@ -846,27 +846,41 @@ async fn handle_writer(
                 })
                 .await;
         }
-        // Sleep past TTL + slack so the key must be expired on next read.
+        // Sleep past TTL + slack so compaction RetentionIterator can purge expired SST entries.
+        // Note: SlateDB intentionally removed read-time TTL filtering (PR #1387); reads return
+        // expired rows until compaction purges them, while `get_key_value` exposes `expire_ts`.
         tokio::time::sleep(Duration::from_millis(ttl_ms + 150)).await;
-        match db.get(&key).await {
-            Ok(val) => {
-                // Only assert expiry if no concurrent ttl_test overwrote the same slot with a newer nonce.
-                let still_old_value = val.as_deref() == Some(payload.as_slice());
-                determinismo::always!(
-                    !still_old_value,
-                    "slatedb: expired TTL key is no longer readable",
-                    &determinismo::json!({ "slot": slot, "ttl_ms": ttl_ms, "flush_l0": flush_memtable })
-                );
-                if val.is_none() {
-                    determinismo::sometimes!(
-                        true,
-                        "slatedb: TTL key expired and returned None",
-                        &determinismo::json!({ "slot": slot, "ttl_ms": ttl_ms, "flush_l0": flush_memtable })
+        match db.get_key_value(&key).await {
+            Ok(Some(kv)) => {
+                if kv.value.as_ref() == payload.as_slice() {
+                    let expected_expire = kv.create_ts.saturating_add(ttl_ms as i64);
+                    determinismo::always!(
+                        kv.expire_ts == Some(expected_expire),
+                        "slatedb: TTL key preserves exact expire_ts = create_ts + ttl_ms",
+                        &determinismo::json!({
+                            "slot": slot,
+                            "ttl_ms": ttl_ms,
+                            "create_ts": kv.create_ts,
+                            "expire_ts": kv.expire_ts,
+                            "expected_expire": expected_expire,
+                            "flush_l0": flush_memtable
+                        })
                     );
                 }
                 return Ok(json_resp(
                     StatusCode::OK,
-                    &serde_json::json!({ "ok": true, "expired": val.is_none() }),
+                    &serde_json::json!({ "ok": true, "expired": false }),
+                ));
+            }
+            Ok(None) => {
+                determinismo::sometimes!(
+                    true,
+                    "slatedb: compaction RetentionIterator purged expired TTL key",
+                    &determinismo::json!({ "slot": slot, "ttl_ms": ttl_ms, "flush_l0": flush_memtable })
+                );
+                return Ok(json_resp(
+                    StatusCode::OK,
+                    &serde_json::json!({ "ok": true, "expired": true }),
                 ));
             }
             Err(e) => {

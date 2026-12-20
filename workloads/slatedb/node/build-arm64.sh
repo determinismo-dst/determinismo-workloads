@@ -51,16 +51,24 @@ cat > "$WRAP/ar" << 'EOF'
 #!/bin/sh
 exec zig ar "$@"
 EOF
-chmod +x "$WRAP/cc" "$WRAP/cxx" "$WRAP/ar"
+cat > "$WRAP/ld" << 'EOF'
+#!/bin/sh
+if [ "${1:-}" = "-flavor" ]; then shift 2; fi
+exec zig ld.lld "$@"
+EOF
+chmod +x "$WRAP/cc" "$WRAP/cxx" "$WRAP/ar" "$WRAP/ld"
 
 export CC_aarch64_unknown_linux_musl="$WRAP/cc"
 export CXX_aarch64_unknown_linux_musl="$WRAP/cxx"
 export AR_aarch64_unknown_linux_musl="$WRAP/ar"
-export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="$WRAP/cc"
+# Link with zig ld.lld + rustc's self-contained musl libc (futex-based mallocng) instead of
+# zig cc's libc (Zig 0.17's SmpAllocator uses a pure spinlock that can trip HVF's 15s
+# un-preemptable spin watchdog on 1 vCPU under process_pause).
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="$WRAP/ld"
 export CARGO_TARGET_DIR="${DIR}/target"
 export AWS_LC_SYS_NO_ASM=1
 export AWS_LC_SYS_NO_JITTER_ENTROPY=1
-export RUSTFLAGS="-C passes=sancov-module -C llvm-args=-sanitizer-coverage-level=3 -C llvm-args=-sanitizer-coverage-trace-pc-guard -C link-self-contained=no -C link-arg=-Wl,--build-id --remap-path-prefix=${SLATEDB_SRC}=/slatedb --remap-path-prefix=${STAGE}/slatedb=/slatedb --remap-path-prefix=${STAGE}/app=/src/app --remap-path-prefix=${DIR}=/src/app"
+export RUSTFLAGS="-C linker-flavor=ld.lld -C passes=sancov-module -C llvm-args=-sanitizer-coverage-level=3 -C llvm-args=-sanitizer-coverage-trace-pc-guard -C dwarf-version=5 -C link-arg=--build-id --remap-path-prefix=${SLATEDB_SRC}=/slatedb --remap-path-prefix=${STAGE}/slatedb=/slatedb --remap-path-prefix=${STAGE}/app=/src/app --remap-path-prefix=${DIR}=/src/app"
 
 cd "$STAGE/app"
 cargo build --release --target aarch64-unknown-linux-musl

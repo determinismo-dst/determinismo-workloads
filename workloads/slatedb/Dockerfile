@@ -29,7 +29,7 @@ COPY --from=determinismo-sdk rust /src/determinismo-sdk
 WORKDIR /src/app
 RUN TARGET="$(rustc -vV | awk '/^host:/{print $2}')" \
  && RUSTFLAGS="-C passes=sancov-module -C llvm-args=-sanitizer-coverage-level=3 \
-      -C llvm-args=-sanitizer-coverage-trace-pc-guard -C link-arg=-Wl,--build-id \
+      -C llvm-args=-sanitizer-coverage-trace-pc-guard -C dwarf-version=5 -C link-arg=-Wl,--build-id \
       --remap-path-prefix=/src/slatedb=/slatedb" \
     cargo build --release --target "${TARGET}" \
  && cp "target/${TARGET}/release/slatedb-node" /usr/local/bin/slatedb-node

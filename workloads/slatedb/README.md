@@ -7,14 +7,15 @@ Rust SanCov coverage, internal SDK assertions, and host-side [Elle](https://gith
 
 ## Topology
 
-Four deterministic nodes per timeline:
+Five deterministic nodes per timeline:
 
 | Node | Role |
 |---|---|
-| `s3` | Durable S3-compatible HTTP object store (`If-None-Match: *`, `If-Match`, `Range`, `ListObjectsV2`, `CopyObject`, multipart upload, batch delete) backed by an ext4 disk with power-loss faults |
-| `writer-1` | Primary SlateDB `Db` writer (SSI & SI transactions, WAL flush `50ms`, L0 `4 KiB` / `l0_max_ssts = 4`, Snappy, embedded compactor `100ms`, all 4 GC tasks `200ms` interval / `1s` `min_age`, associative `CsvAppendMergeOperator`) |
+| `s3` | Durable multi-bucket S3-compatible HTTP object store (`If-None-Match: *`, `If-Match`, durable `x-amz-meta-*` sidecars, `Range`, `ListObjectsV2`, `CopyObject`, multipart upload, batch delete) on ext4 with valid cloud S3 fault injection (`503 SlowDown` after durable conditional PUT commit, transient `503/500/429`, truncated `Range` GET, asymmetric latency spikes) |
+| `writer-1` | Primary SlateDB `Db` writer exercising per-timeline `wal_mode` (`enabled` / `separate` / `disabled`), `block_transformer` (`none` / `xor_tag`), `segment_mode` (`none` / `prefix2` with RFC-0024 `PrefixExtractor`), `compactor_mode` (`embedded` / `standalone`), Moka/Foyer/disabled block caches, Snappy/Zlib/LZ4/Zstd/none compression, `CompactionFilter`, TTL, `WriteBatch`, `DbStatus`, SSI & SI txns, `DbSnapshot`, checkpoints, projected clones, and `Admin` |
 | `writer-2` | Competing SlateDB `Db` writer exercising S3 conditional-PUT fencing, WAL fence objects, and failover |
-| `reader-1` | Independent SlateDB `DbReader` (`ManagedCheckpoint` polling every `100ms` + pinned `DbReaderMode::Checkpoint(uuid)` + `CsvAppendMergeOperator`) |
+| `reader-1` | Independent SlateDB `DbReader` (`ManagedCheckpoint` + pinned `Checkpoint(uuid)` + `CsvAppendMergeOperator`) plus `WalReader` and `SstReader` on-disk file inspection |
+| `compactor` | Optional standalone SlateDB `Compactor` node (`compactor_mode=standalone`) running `CompactionFilter` and `MergeOperator` independently of writers |
 
 ## Consistency Models & Promises Checked
 
@@ -32,9 +33,11 @@ Four deterministic nodes per timeline:
    * Clones from a verified checkpoint, asserts clone state matches the checkpoint, writes & flushes an isolated marker key to the clone, and asserts the parent DB never observes it.
 6. **Snapshot Isolation (`IsolationLevel::Snapshot`), `mark_read`, `unmark_write`, and `delete` Tombstones:**
    * Exercised on dedicated auxiliary keys (`d01..d06`), asserting intra-transaction delete masks prior writes and read-your-own-writes holds.
-7. **Independent `DbReader` Convergence & Integrity:**
-   * Continuously checks `ManagedCheckpoint` reads for zero duplicates/corruptions and verifies full convergence to recovered writer state once faults stop.
-8. **Internal SlateDB Rust SDK Assertions ([patches/determinismo-assertions.patch](patches/determinismo-assertions.patch)):**
+7. **Independent `DbReader` Convergence & File-Level Inspection:**
+   * Continuously checks `ManagedCheckpoint` reads for zero duplicates/corruptions and verifies full convergence to recovered writer state once faults stop, plus `WalReader` sequence monotonicity and `SstReader` block key ordering.
+8. **`WriteBatch` Atomicity, `DbStatus`, `CompactionFilter`, TTL, Segments & Projected Clones:**
+   * Exercises atomic multi-op `WriteBatch` (`put` + `delete` + `merge` + TTL) + `DbStatus::durable_seq` monotonicity + `FlushType::MemTable`, `CompactionFilter` drop/modify semantics under real compaction, `Ttl::ExpireAfterMillis` expiration under NTP clock skew/skip, `scan_prefix` & `scan_prefix_by_recency`, and `Admin` detached checkpoints + projected clones (`with_projection_range`) + manual compaction + `detach_gc`.
+9. **Internal SlateDB Rust SDK Assertions ([patches/determinismo-assertions.patch](patches/determinismo-assertions.patch)):**
    * 35+ `always!` / `sometimes!` invariants directly inside `slatedb` and `slatedb-txn-obj` covering transaction conflict checks, sequence oracle monotonicity, WAL flush ordering and fencing, WAL replay, L0 `last_l0_seq` monotonicity, manifest/compactor epochs, compaction retention (`retention_min_seq`), `point get seq <= max_seq`, monotonic GC boundary files, and GC safety across manifests, compactions, SSTs, WALs, and clone detach.
 
 ## Build & Run
@@ -80,3 +83,10 @@ determinismo explore --profile binary --program zig-out/bin/slatedb-test \
 * **Impact:** When a background WAL flush finishes between two reads inside a single `SerializableSnapshot` (or `Snapshot`) transaction (or `DbSnapshot`), the effective snapshot sequence number jumps forward mid-transaction, producing:
   * **Non-repeatable reads (`:internal`)**: reading the same key twice in one transaction returns different values.
   * **Fractured atomic reads (`:G-single-item`)**: reading key A before a concurrent multi-key transaction T and key B after T within the same read-only transaction.
+  * **4-transaction serialization cycles (`:G2-item` / `:G-nonadjacent-item`)**: read-only transactions observing post-flush writes while missing earlier writes committed before the flush.
+
+### 2. Unhandled panic in `SstReader` / `SsTableFormat` on truncated S3 `Range` GET (`format/sst.rs:774`)
+
+* **Where:** `slatedb/src/sst_reader.rs` (`SstReader::new`), `slatedb/src/wal_reader.rs` (`WalReader::new`), and `slatedb/src/format/sst.rs:774` (`SsTableFormat::read_length_and_metadata_offset_and_version`).
+* **What happens:** `Db` and `DbReader` wrap their `ObjectStore` in `RetryingObjectStore`, which explicitly validates range read byte counts (`retrying_object_store.rs:350`) and retries truncated responses. However, the public `SstReader::new` and `WalReader::new` constructors pass the raw `ObjectStore` straight to `TableStore` without `RetryingObjectStore`, and `SsTableFormat::read_length_and_metadata_offset_and_version` performs a hard `assert_eq!(header.len(), NUM_FOOTER_BYTES)` instead of returning `Err(SlateDBError::TruncatedSSTable)`.
+* **Impact:** A single short/truncated HTTP `206 Partial Content` range response from an S3-compatible store or proxy panics the worker thread (`assertion left == right failed: left: 5, right: 10`) instead of retrying or returning a `Result::Err`.

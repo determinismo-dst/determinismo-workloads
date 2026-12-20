@@ -12,10 +12,13 @@ name = "slatedb-node"
 path = "src/main.rs"
 
 [dependencies]
-slatedb = { path = "../slatedb/slatedb", default-features = false, features = ["aws", "moka", "snappy"] }
+slatedb = { path = "../slatedb/slatedb", default-features = false, features = ["aws", "moka", "foyer", "snappy", "zlib", "lz4", "zstd", "wal_disable", "compaction_filters"] }
 object_store = { version = "=0.14.2", features = ["aws"] }
 determinismo = { path = "../determinismo-sdk", features = ["coverage"] }
+async-trait = "0.1"
+crc32fast = "1"
 tokio = { version = "1.47", features = ["full"] }
+tokio-util = "0.7"
 hyper = { version = "1", features = ["http1", "server"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 http-body-util = "0.1"

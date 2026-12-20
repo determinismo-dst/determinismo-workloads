@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: MIT
 # SlateDB 0.18.1 (Apache-2.0, github.com/slatedb/slatedb at 5c3c3031d2) under a determinismo
 # workload:
-#   - s3:       durable S3-compatible HTTP object store (If-None-Match: *, If-Match, Range,
-#               ListObjectsV2, CopyObject, multipart upload, batch delete) on ext4
-#   - writer-1: primary SlateDB Db writer (SSI & SI transactions, put/get/merge/delete/scan,
-#               mark_read/unmark_write/rollback, DbSnapshot, Checkpoints, Clones, WAL, L0,
-#               compactor, aggressive GC)
-#   - writer-2: competing SlateDB Db writer (exercises manifest & WAL fencing + failover)
-#   - reader-1: independent SlateDB DbReader (ManagedCheckpoint + pinned Checkpoint(uuid))
+#   - s3:        durable multi-bucket S3-compatible HTTP object store (If-None-Match: *, If-Match,
+#                x-amz-meta-* sidecars, Range, ListObjectsV2, CopyObject, multipart upload, batch
+#                delete + valid cloud S3 fault injection) on ext4
+#   - writer-1:  primary SlateDB Db writer (SSI & SI transactions, WriteBatch, put/get/merge/delete/
+#                scan/scan_prefix/scan_prefix_by_recency, mark_read/unmark_write/rollback, TTL,
+#                CompactionFilter, BlockTransformer, PrefixExtractor/segments, Foyer+Moka caches,
+#                DbSnapshot, Checkpoints, Projected Clones, Admin, WAL separate/disabled, GC)
+#   - writer-2:  competing SlateDB Db writer (exercises manifest & WAL fencing + failover)
+#   - reader-1:  independent SlateDB DbReader (ManagedCheckpoint + pinned Checkpoint(uuid),
+#                WalReader & SstReader file inspection)
+#   - compactor: optional standalone SlateDB Compactor process (compactor_mode=standalone)
 #
 # Built with determinismo's Rust trace-pc-guard coverage (`coverage` feature) + internal SlateDB
 # SDK assertions (`patches/determinismo-assertions.patch`) and unstripped symbols in /symbols.

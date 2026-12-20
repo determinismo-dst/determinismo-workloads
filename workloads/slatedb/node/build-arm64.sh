@@ -12,10 +12,10 @@ WORKLOAD_DIR="$(cd "$DIR/.." && pwd -P)"
 SLATEDB_SRC="$(cd "${SLATEDB_SRC:?set SLATEDB_SRC to a SlateDB checkout with patches/determinismo-assertions.patch applied}" && pwd -P)"
 DETERMINISMO_SDK="$(cd "${DETERMINISMO_SDK:?set DETERMINISMO_SDK to determinismo/sdk/rust}" && pwd -P)"
 
-# Stage outside DIR so node/Cargo.toml's [workspace] doesn't shadow slatedb's workspace root.
-# Canonicalize with `pwd -P` so macOS `/var -> /private/var` matches Cargo's DWARF paths.
-STAGE="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/slatedb-stage.XXXXXX")" && pwd -P)"
-trap 'rm -rf "$STAGE"' EXIT
+# Stage in a fixed path outside DIR so node/Cargo.toml's [workspace] doesn't shadow slatedb's
+# workspace root, while keeping RUSTFLAGS remap prefixes stable across incremental builds.
+mkdir -p "${TMPDIR:-/tmp}/slatedb-stage-cache"
+STAGE="$(cd "${TMPDIR:-/tmp}/slatedb-stage-cache" && pwd -P)"
 ln -sfn "$SLATEDB_SRC" "$STAGE/slatedb"
 ln -sfn "$DETERMINISMO_SDK" "$STAGE/determinismo-sdk"
 mkdir -p "$STAGE/app"

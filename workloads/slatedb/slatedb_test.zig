@@ -29,6 +29,7 @@ const Nodes = struct {
     @"writer-1": sdk.Node,
     @"writer-2": sdk.Node,
     @"reader-1": sdk.Node,
+    compactor: sdk.Node,
 };
 const System = sdk.System(Nodes);
 
@@ -54,9 +55,29 @@ pub fn main(init: std.process.Init) !void {
 }
 
 fn describe(d: *System.Describe) !void {
-    const full_faults: sdk.schema.Faults = .{
+    // S3 is durable object storage: crash/restart/power-loss/sync-stall/file-errors/DNS-liveness,
+    // NEVER wipe or disk_lost_writes (which violate S3's acknowledged-durability contract).
+    const s3_faults: sdk.schema.Faults = .{
         .crash = true,
         .restart = true,
+        .signals = true,
+        .file_errors = true,
+        .names_follow_liveness = true,
+    };
+    // Stateless compute nodes (writers, readers, standalone compactor): full production chaos
+    // including ephemeral disk wipes, graceful SIGTERM stops, NTP clock skew, local cache disk
+    // failures/corruptions, file errors, and signals.
+    const compute_faults: sdk.schema.Faults = .{
+        .crash = true,
+        .restart = true,
+        .stop = true,
+        .wipe = true,
+        .clock_skew = true,
+        .clock_skew_ms_max = 1500,
+        .disk = true,
+        .disk_lost_writes = true,
+        .file_errors = true,
+        .signals = true,
     };
 
     // Default profile: builds the SlateDB + SDK assertions image from Dockerfile (Linux KVM).
@@ -66,15 +87,15 @@ fn describe(d: *System.Describe) !void {
         .build = build,
         .command = &.{ "s3", "--listen", "0.0.0.0:9000", "--data", "/data" },
         .ready = .{ .tcp = s3_port },
-        .faults = full_faults,
+        .faults = s3_faults,
         .coverage = coverage,
     });
     profile.node(.@"writer-1", .{
         .build = build,
-        .command = &.{ "writer", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000", "--cache", "/data/cache", "--open" },
+        .command = &.{ "writer", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000", "--cache", "/data/cache" },
         .after = &.{.s3},
         .ready = .{ .tcp = http_port },
-        .faults = full_faults,
+        .faults = compute_faults,
         .coverage = coverage,
     });
     profile.node(.@"writer-2", .{
@@ -82,7 +103,7 @@ fn describe(d: *System.Describe) !void {
         .command = &.{ "writer", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000", "--cache", "/data/cache" },
         .after = &.{.s3},
         .ready = .{ .tcp = http_port },
-        .faults = full_faults,
+        .faults = compute_faults,
         .coverage = coverage,
     });
     profile.node(.@"reader-1", .{
@@ -90,7 +111,15 @@ fn describe(d: *System.Describe) !void {
         .command = &.{ "reader", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000" },
         .after = &.{.s3},
         .ready = .{ .tcp = http_port },
-        .faults = full_faults,
+        .faults = compute_faults,
+        .coverage = coverage,
+    });
+    profile.node(.compactor, .{
+        .build = build,
+        .command = &.{ "compactor", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000" },
+        .after = &.{.s3},
+        .ready = .{ .tcp = http_port },
+        .faults = compute_faults,
         .coverage = coverage,
     });
 
@@ -100,15 +129,15 @@ fn describe(d: *System.Describe) !void {
         .binary = binary_path,
         .command = &.{ "s3", "--listen", "0.0.0.0:9000", "--data", "/data" },
         .ready = .{ .tcp = s3_port },
-        .faults = full_faults,
+        .faults = s3_faults,
         .coverage = coverage,
     });
     bin_profile.node(.@"writer-1", .{
         .binary = binary_path,
-        .command = &.{ "writer", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000", "--cache", "/data/cache", "--open" },
+        .command = &.{ "writer", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000", "--cache", "/data/cache" },
         .after = &.{.s3},
         .ready = .{ .tcp = http_port },
-        .faults = full_faults,
+        .faults = compute_faults,
         .coverage = coverage,
     });
     bin_profile.node(.@"writer-2", .{
@@ -116,7 +145,7 @@ fn describe(d: *System.Describe) !void {
         .command = &.{ "writer", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000", "--cache", "/data/cache" },
         .after = &.{.s3},
         .ready = .{ .tcp = http_port },
-        .faults = full_faults,
+        .faults = compute_faults,
         .coverage = coverage,
     });
     bin_profile.node(.@"reader-1", .{
@@ -124,12 +153,21 @@ fn describe(d: *System.Describe) !void {
         .command = &.{ "reader", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000" },
         .after = &.{.s3},
         .ready = .{ .tcp = http_port },
-        .faults = full_faults,
+        .faults = compute_faults,
+        .coverage = coverage,
+    });
+    bin_profile.node(.compactor, .{
+        .binary = binary_path,
+        .command = &.{ "compactor", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000" },
+        .after = &.{.s3},
+        .ready = .{ .tcp = http_port },
+        .faults = compute_faults,
         .coverage = coverage,
     });
 }
 
 fn append_scenario(s: *System.Scenario) void {
+    s.clock_skip = true;
     s.setup("ready", setup_ready);
     s.parallel_driver("txn", drive_txns);
     s.anytime("failover", drive_failover);
@@ -140,6 +178,11 @@ fn append_scenario(s: *System.Scenario) void {
     s.anytime("reader_latest", check_reader_latest);
     s.anytime("bulk_scan", drive_bulk_scan);
     s.anytime("ttl_check", drive_ttl_check);
+    s.anytime("batch_status", drive_batch_status);
+    s.anytime("cf_merge_ttl", drive_cf_merge_ttl);
+    s.anytime("admin_clone_gc", drive_admin_clone_gc);
+    s.anytime("segments_scan", drive_segments_scan);
+    s.anytime("inspect_files", drive_inspect_files);
     s.eventually("converge", final_converge);
 }
 
@@ -218,6 +261,12 @@ fn writer_reopen(addr: [4]u8) bool {
     return resp.status == 200;
 }
 
+fn writer_ensure_open(addr: [4]u8) bool {
+    var buf: [2048]u8 = undefined;
+    const resp = sdk.tcp.http_with(addr, http_port, "POST", "/ensure_open", "{}", &buf, .{ .timeout_ms = 5000 }) catch return false;
+    return resp.status == 200;
+}
+
 fn writer_flush(addr: [4]u8) bool {
     var buf: [2048]u8 = undefined;
     const resp = sdk.tcp.http_with(addr, http_port, "POST", "/flush", "{}", &buf, .{ .timeout_ms = 5000 }) catch return false;
@@ -242,14 +291,57 @@ fn pick_active_writer(context: *System.Context) ?[4]u8 {
     return null;
 }
 
+fn s3_set_faults(addr: [4]u8, enabled: bool) bool {
+    var buf: [512]u8 = undefined;
+    const body = if (enabled) "{\"enabled\":true}" else "{\"enabled\":false}";
+    const resp = sdk.tcp.http_with(addr, s3_port, "POST", "/_faults", body, &buf, .{ .timeout_ms = 2000 }) catch return false;
+    return resp.status == 200;
+}
+
+fn compactor_ensure(addr: [4]u8) bool {
+    var buf: [512]u8 = undefined;
+    const resp = sdk.tcp.http_with(addr, http_port, "POST", "/ensure", "{}", &buf, .{ .timeout_ms = 2000 }) catch return false;
+    return resp.status == 200;
+}
+
+fn node_http_up(addr: [4]u8, port: u16) bool {
+    var buf: [512]u8 = undefined;
+    const resp = sdk.tcp.http_with(addr, port, "GET", "/health", "", &buf, .{ .timeout_ms = 1000 }) catch return false;
+    return resp.status == 200;
+}
+
 fn setup_ready(context: *System.Context) !void {
+    // Wait for all 5 HTTP listeners WITHOUT opening SlateDB yet so the setup_complete
+    // snapshot happens before ClusterConfig (wal_mode, block_transformer, segment_mode,
+    // compactor_mode) is drawn — giving every timeline its own fresh mode combination!
+    const s3 = context.nodes.s3.address;
     const w1 = context.nodes.@"writer-1".address;
+    const w2 = context.nodes.@"writer-2".address;
+    const r1 = context.nodes.@"reader-1".address;
+    const cmp = context.nodes.compactor.address;
     for (0..120) |_| {
-        if (writer_is_open(w1)) return;
-        _ = writer_reopen(w1);
+        if (node_http_up(s3, s3_port) and
+            node_http_up(w1, http_port) and
+            node_http_up(w2, http_port) and
+            node_http_up(r1, http_port) and
+            node_http_up(cmp, http_port))
+        {
+            return;
+        }
         sdk.sleep_ms(100);
     }
     return error.WriterNotReady;
+}
+
+fn ensure_cluster_active(context: *System.Context) void {
+    const s3 = context.nodes.s3.address;
+    const w1 = context.nodes.@"writer-1".address;
+    const cmp = context.nodes.compactor.address;
+    if (pick_active_writer(context) == null) {
+        _ = writer_ensure_open(w1);
+        _ = compactor_ensure(cmp);
+        _ = s3_set_faults(s3, true);
+    }
 }
 
 fn check_list_integrity(key: u64, vals: []const u64, who: []const u8) void {
@@ -290,6 +382,7 @@ fn drive_txns(context: *System.Context) !void {
     var value_seq: u64 = 1;
     var rollback_seq: u64 = 1;
     const ws = writers(context);
+    ensure_cluster_active(context);
     const key_count = 3 + sdk.swarm_index("slatedb.key_count", @intCast(keys_max - 2));
 
     for (0..txns_per_driver) |_| {
@@ -679,7 +772,7 @@ fn check_checkpoint_and_clone(context: *System.Context) !void {
     // Now verify Database Clone from this checkpoint (read fidelity + write isolation from parent).
     const clone_writer = pick_active_writer(context) orelse writer_addr;
     var clone_buf: [8192]u8 = undefined;
-    const clone_resp = sdk.tcp.http_with(clone_writer, http_port, "POST", "/clone/verify", read_req.items, &clone_buf, .{ .timeout_ms = 8000 }) catch return;
+    const clone_resp = sdk.tcp.http_with(clone_writer, http_port, "POST", "/clone/verify", read_req.items, &clone_buf, .{ .timeout_ms = 12000 }) catch return;
     if (clone_resp.status != 200) return;
     const clone = std.json.parseFromSliceLeaky(CloneVerifyResp, arena, clone_resp.body, .{
         .ignore_unknown_fields = true,
@@ -786,12 +879,70 @@ fn drive_bulk_scan(context: *System.Context) !void {
 /// Anytime driver: exercises Ttl::ExpireAfterMillis writes, memtable/L0 flushes, and
 /// RetentionIterator expiration semantics on an isolated ttl: keyspace.
 fn drive_ttl_check(context: *System.Context) !void {
-    const ws = writers(context);
-    const target = ws[sdk.random_below(2)];
+    const target = pick_active_writer(context) orelse return;
     var http_buf: [4096]u8 = undefined;
     const resp = sdk.tcp.http_with(target, http_port, "POST", "/ttl_test", "{}", &http_buf, .{ .timeout_ms = 8000 }) catch return;
     if (resp.status == 200) {
         sdk.sometimes(true, "TTL expiration check completed", .{});
+    }
+}
+
+/// Anytime driver: exercises atomic WriteBatch (put+merge+delete+TTL), dirty reads,
+/// FlushType::MemTable, and DbStatus::durable_seq monotonicity via db.subscribe().
+fn drive_batch_status(context: *System.Context) !void {
+    const target = pick_active_writer(context) orelse return;
+    var http_buf: [4096]u8 = undefined;
+    const resp = sdk.tcp.http_with(target, http_port, "POST", "/batch_verify", "{}", &http_buf, .{ .timeout_ms = 8000 }) catch return;
+    if (resp.status == 200) {
+        sdk.sometimes(true, "atomic WriteBatch and DbStatus check completed", .{});
+    }
+}
+
+/// Anytime driver: exercises MergeOperator + delete tombstone non-resurrection across L0 flushes
+/// and CompactionFilter (Drop/Modify/Keep) on isolated mt:/cf: keyspaces.
+fn drive_cf_merge_ttl(context: *System.Context) !void {
+    const target = pick_active_writer(context) orelse return;
+    _ = compactor_ensure(context.nodes.compactor.address);
+    var http_buf: [4096]u8 = undefined;
+    const resp = sdk.tcp.http_with(target, http_port, "POST", "/cf_merge_verify", "{}", &http_buf, .{ .timeout_ms = 12000 }) catch return;
+    if (resp.status == 200) {
+        sdk.sometimes(true, "merge-over-tombstone and CompactionFilter check completed", .{});
+    }
+}
+
+/// Anytime driver: exercises AdminBuilder (manifests/checkpoints/compactions/seq<->ts),
+/// projected clones (projection_range isolation), manual submit_compaction, and detach GC.
+fn drive_admin_clone_gc(context: *System.Context) !void {
+    const target = pick_active_writer(context) orelse return;
+    var http_buf: [4096]u8 = undefined;
+    const resp = sdk.tcp.http_with(target, http_port, "POST", "/admin_verify", "{}", &http_buf, .{ .timeout_ms = 12000 }) catch return;
+    if (resp.status == 200) {
+        sdk.sometimes(true, "Admin, projected clone, and detach GC check completed", .{});
+    }
+}
+
+/// Anytime driver: exercises RFC-0024 prefix scans, scan_prefix_by_recency, and DbReader scans.
+fn drive_segments_scan(context: *System.Context) !void {
+    const target = pick_active_writer(context) orelse return;
+    var http_buf: [4096]u8 = undefined;
+    const resp = sdk.tcp.http_with(target, http_port, "POST", "/prefix_scan_verify", "{}", &http_buf, .{ .timeout_ms = 8000 }) catch return;
+    if (resp.status == 200) {
+        sdk.sometimes(true, "prefix scan and recency scan completed", .{});
+    }
+    const r1 = context.nodes.@"reader-1".address;
+    const rresp = sdk.tcp.http_with(r1, http_port, "POST", "/reader_scan", "{}", &http_buf, .{ .timeout_ms = 8000 }) catch return;
+    if (rresp.status == 200) {
+        sdk.sometimes(true, "DbReader scan and scan_prefix completed", .{});
+    }
+}
+
+/// Anytime driver: exercises offline WalReader & SstReader directly against live S3 objects.
+fn drive_inspect_files(context: *System.Context) !void {
+    const r1 = context.nodes.@"reader-1".address;
+    var http_buf: [4096]u8 = undefined;
+    const resp = sdk.tcp.http_with(r1, http_port, "POST", "/inspect_files", "{}", &http_buf, .{ .timeout_ms = 8000 }) catch return;
+    if (resp.status == 200) {
+        sdk.sometimes(true, "WalReader and SstReader inspection completed", .{});
     }
 }
 
@@ -837,9 +988,16 @@ const FinalWriterReader = struct {
 /// flush, verify every committed append & merge is present (`sdk.elle.final_reads`), and verify
 /// reader-1 converges to the exact recovered writer state.
 fn final_converge(context: *System.Context) !void {
+    const s3 = context.nodes.s3.address;
     const w1 = context.nodes.@"writer-1".address;
     const w2 = context.nodes.@"writer-2".address;
     const reader_addr = context.nodes.@"reader-1".address;
+
+    // Disable S3-level HTTP fault injection cleanly now that faults have stopped.
+    for (0..20) |_| {
+        if (s3_set_faults(s3, false)) break;
+        sdk.sleep_ms(50);
+    }
 
     // Quiesce both writers before reopening/snapshotting ground truth so any
     // orphaned TCP_FIN_WAIT1 POST /txn retransmits from killed clients cannot

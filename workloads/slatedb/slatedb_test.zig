@@ -111,7 +111,7 @@ fn describe(d: *System.Describe) !void {
     });
     profile.node(.@"reader-1", .{
         .build = build,
-        .command = &.{ "reader", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000" },
+        .command = &.{ "reader", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000", "--cache", "/data/cache" },
         .after = &.{.s3},
         .ready = .{ .tcp = http_port },
         .faults = compute_faults,
@@ -154,7 +154,7 @@ fn describe(d: *System.Describe) !void {
     });
     bin_profile.node(.@"reader-1", .{
         .binary = binary_path,
-        .command = &.{ "reader", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000" },
+        .command = &.{ "reader", "--listen", "0.0.0.0:8080", "--s3", "http://s3:9000", "--cache", "/data/cache" },
         .after = &.{.s3},
         .ready = .{ .tcp = http_port },
         .faults = compute_faults,
@@ -187,6 +187,7 @@ fn append_scenario(s: *System.Scenario) void {
     s.anytime("admin_clone_gc", drive_admin_clone_gc);
     s.anytime("segments_scan", drive_segments_scan);
     s.anytime("inspect_files", drive_inspect_files);
+    s.anytime("conflict_verify", drive_conflict_verify);
     s.eventually("converge", final_converge);
 }
 
@@ -262,6 +263,12 @@ fn writer_quiesce(addr: [4]u8) bool {
 fn writer_reopen(addr: [4]u8) bool {
     var buf: [2048]u8 = undefined;
     const resp = sdk.tcp.http_with(addr, http_port, "POST", "/reopen", "{}", &buf, .{ .timeout_ms = 5000 }) catch return false;
+    return resp.status == 200;
+}
+
+fn writer_reopen_long(addr: [4]u8) bool {
+    var buf: [2048]u8 = undefined;
+    const resp = sdk.tcp.http_with(addr, http_port, "POST", "/reopen", "{}", &buf, .{ .timeout_ms = 20000 }) catch return false;
     return resp.status == 200;
 }
 
@@ -389,7 +396,8 @@ fn drive_txns(context: *System.Context) !void {
     ensure_cluster_active(context);
     const key_count = 3 + sdk.swarm_index("slatedb.key_count", @intCast(keys_max - 2));
 
-    for (0..txns_per_driver) |_| {
+    for (0..txns_per_driver) |txn_idx| {
+        if (txn_idx > 0) sdk.sleep_ms(12);
         var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
         defer arena_state.deinit();
         const arena = arena_state.allocator();
@@ -446,10 +454,10 @@ fn drive_txns(context: *System.Context) !void {
             if (i > 0) try req_body.append(arena, ',');
             const roll = sdk.random_below(20);
             if (roll < 8) {
-                // 40%: put-based list append
+                // 40%: put-based list append (46-bit process ID -> zero birthday collisions over 12h!)
                 const key: u64 = 1 + sdk.random_below(key_count);
                 has_write = true;
-                const val = ((process & 0x7fff_ffff) << 20) | value_seq;
+                const val = ((process & 0x0000_3fff_ffff_ffff) << 12) | (value_seq & 0xfff);
                 value_seq += 1;
                 asked[asked_len] = .{ .append = .{ .key = key, .value = val } };
                 asked_len += 1;
@@ -459,7 +467,7 @@ fn drive_txns(context: *System.Context) !void {
                 const key: u64 = 1 + sdk.random_below(key_count);
                 has_write = true;
                 used_merge = true;
-                const val = ((process & 0x7fff_ffff) << 20) | value_seq;
+                const val = ((process & 0x0000_3fff_ffff_ffff) << 12) | (value_seq & 0xfff);
                 value_seq += 1;
                 asked[asked_len] = .{ .append = .{ .key = key, .value = val } };
                 asked_len += 1;
@@ -950,6 +958,17 @@ fn drive_inspect_files(context: *System.Context) !void {
     }
 }
 
+/// Anytime driver: positive SI write-write conflict, SSI mark_read conflict, and SSI empty-range
+/// phantom detection tests on isolated cx: keys.
+fn drive_conflict_verify(context: *System.Context) !void {
+    const target = pick_active_writer(context) orelse return;
+    var http_buf: [4096]u8 = undefined;
+    const resp = sdk.tcp.http_with(target, http_port, "POST", "/conflict_verify", "{}", &http_buf, .{ .timeout_ms = 8000 }) catch return;
+    if (resp.status == 200) {
+        sdk.sometimes(true, "positive SI/SSI/phantom conflict verification completed", .{});
+    }
+}
+
 const FinalWriterReader = struct {
     addr: [4]u8,
 
@@ -1010,13 +1029,15 @@ fn final_converge(context: *System.Context) !void {
     _ = writer_quiesce(w2);
 
     var recovered = false;
-    for (0..150) |_| {
+    // Use 20s timeout on /reopen (max 6 attempts) so a deep WAL replay never times out at 5s
+    // and piles up 30 redundant /reopen calls behind open_lock!
+    for (0..6) |_| {
         _ = writer_quiesce(w1);
-        if (writer_reopen(w1)) {
+        if (writer_reopen_long(w1)) {
             recovered = true;
             break;
         }
-        sdk.sleep_ms(100);
+        sdk.sleep_ms(300);
     }
     sdk.always(recovered, "writer recovers after faults stop", .{});
     if (!recovered) return;

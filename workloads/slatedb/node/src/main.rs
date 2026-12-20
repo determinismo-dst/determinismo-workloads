@@ -17,6 +17,9 @@
 
 use async_trait::async_trait;
 use bytes::Bytes;
+use foyer::{
+    BlockEngineConfig, DeviceBuilder, FsDeviceBuilder, HybridCacheBuilder, PsyncIoEngineConfig,
+};
 use http_body_util::{BodyExt, Full};
 use hyper::body::Incoming;
 use hyper::server::conn::http1;
@@ -35,15 +38,19 @@ use slatedb::config::{
     WriteOptions,
 };
 use slatedb::db_cache::foyer::{FoyerCache, FoyerCacheOptions};
+use slatedb::db_cache::foyer_hybrid::FoyerHybridCache;
 use slatedb::db_cache::moka::{MokaCache, MokaCacheOptions};
+use slatedb::db_cache::{CacheTarget, CachedEntry};
 use slatedb::filter_policy::{BloomFilterPolicy, FilterPolicy};
 use slatedb::prefix_extractor::{PrefixExtractor, PrefixTarget};
 use slatedb::{
-    BlockTransformer, CloneSourceSpec, CloseReason, CompactionFilter, CompactionFilterDecision,
-    CompactionFilterError, CompactionFilterSupplier, CompactionJobContext, Db, DbReader,
-    DbReaderMode, DbSnapshot, ErrorKind, IsolationLevel, IterationOrder, MergeOperator,
-    MergeOperatorError, RowEntry, SstReader, ValueDeletable, WalReader, WriteBatch,
+    BlockCachePolicy, BlockTransformer, CloneSourceSpec, CloseReason, CompactionFilter,
+    CompactionFilterDecision, CompactionFilterError, CompactionFilterSupplier,
+    CompactionJobContext, Db, DbCacheManagerOps, DbReader, DbReaderMode, DbSnapshot, ErrorKind,
+    IsolationLevel, IterationOrder, MergeOperator, MergeOperatorError, RowEntry,
+    SlateDbMirrorPolicy, SstReader, ValueDeletable, WalReader, WriteBatch,
 };
+use slatedb_mirror::ObjectStoreMirror;
 use std::collections::{BTreeMap, HashMap};
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -376,6 +383,72 @@ fn build_s3_store(endpoint: &str) -> Arc<dyn ObjectStore> {
     build_s3_store_bucket(endpoint, "slate")
 }
 
+/// Optionally wrap the S3 store in SlateDB's RFC-0034 local disk `ObjectStoreMirror`
+/// (`SlateDbMirrorPolicy`), exercising local SST mirroring & corruption refetch under real
+/// kernel `disk`, `disk_lost_writes`, `crash`, `file_errors`, and `wipe` faults!
+async fn build_maybe_mirrored_store(
+    endpoint: &str,
+    cache_dir: Option<&PathBuf>,
+    tag: &str,
+) -> Arc<dyn ObjectStore> {
+    let remote = build_s3_store(endpoint);
+    let use_mirror = determinismo::decide("slatedb.storage_mirror", &["off", "mirror"]) == 1;
+    if !use_mirror {
+        return remote;
+    }
+    let Some(base) = cache_dir else {
+        return remote;
+    };
+    let mirror_dir = base.join(format!("mirror_{}", tag));
+    if std::fs::create_dir_all(&mirror_dir).is_err() {
+        return remote;
+    }
+    let policy = SlateDbMirrorPolicy::builder()
+        .with_compactions_poll_interval(Some(Duration::from_millis(250)))
+        .build();
+    match ObjectStoreMirror::builder(mirror_dir, remote.clone(), policy)
+        .build()
+        .await
+    {
+        Ok(m) => {
+            determinismo::sometimes!(
+                true,
+                "slatedb: ObjectStoreMirror with SlateDbMirrorPolicy enabled",
+                &determinismo::json!({ "tag": tag })
+            );
+            Arc::new(m)
+        }
+        Err(_) => remote,
+    }
+}
+
+async fn build_foyer_hybrid_cache(cache_dir: &PathBuf, epoch: u64) -> Option<Arc<FoyerHybridCache>> {
+    let dir = cache_dir.join(format!("fh_{}", epoch % 4));
+    if std::fs::create_dir_all(&dir).is_err() {
+        return None;
+    }
+    let dev = FsDeviceBuilder::new(&dir)
+        .with_capacity(4 * 1024 * 1024)
+        .build()
+        .ok()?;
+    let cache = HybridCacheBuilder::new()
+        .with_name("slatedb_hybrid")
+        .memory(512 * 1024)
+        .with_weighter(|_, v: &CachedEntry| v.size())
+        .storage()
+        .with_io_engine_config(PsyncIoEngineConfig::new())
+        .with_engine_config(BlockEngineConfig::new(dev).with_block_size(64 * 1024))
+        .build()
+        .await
+        .ok()?;
+    determinismo::sometimes!(
+        true,
+        "slatedb: FoyerHybridCache disk-backed hybrid cache initialized",
+        &determinismo::json!({ "epoch": epoch })
+    );
+    Some(Arc::new(FoyerHybridCache::new_with_cache(cache)))
+}
+
 fn build_wal_store_if_separate(endpoint: &str, cfg: &ClusterConfig) -> Option<Arc<dyn ObjectStore>> {
     if cfg.wal_mode == "separate" {
         Some(build_s3_store_bucket(endpoint, "slate-wal"))
@@ -477,6 +550,8 @@ struct WriterState {
     next_snap_id: AtomicU64,
     next_clone_id: AtomicU64,
     next_batch_id: AtomicU64,
+    ttl_written: AtomicU64,
+    cf_written: AtomicU64,
     snapshots: Mutex<HashMap<u64, StoredSnapshot>>,
 }
 
@@ -492,19 +567,48 @@ impl WriterState {
 
     async fn open_db_inner(&self) -> Result<u64, String> {
         let cfg = self.get_cluster_config().await?;
-        let store = build_s3_store(&self.endpoint);
+        // Close any previously open Db BEFORE building a new ObjectStoreMirror on the
+        // same mirror directory so the old mirror releases its lock file and the new
+        // mirror runs clean startup::recover() + warm() on the persisted local mirror!
+        self.snapshots.lock().await.clear();
+        {
+            let mut guard = self.db.write().await;
+            if let Some(old) = guard.take() {
+                let _ = old.close().await;
+            }
+        }
+        let open_epoch = self.opens.load(Ordering::SeqCst) + 1;
+        let store =
+            build_maybe_mirrored_store(&self.endpoint, self.cache_dir.as_ref(), "writer").await;
         let settings = writer_settings(self.cache_dir.clone(), &cfg);
         let cache_mode = determinismo::decide(
             "slatedb.block_cache",
-            &["moka_small", "moka_medium", "foyer", "disabled"],
+            &["moka_small", "moka_medium", "foyer", "foyer_hybrid", "disabled"],
         );
         let block_size = match determinismo::decide("slatedb.sst_block_size", &["1k", "4k"]) {
             0 => SstBlockSize::Block1Kib,
             _ => SstBlockSize::Block4Kib,
         };
+        // SlateDB requires compression_codec == None when sst_block_alignment is enabled.
+        let aligned = settings.compression_codec.is_none()
+            && determinismo::decide("slatedb.sst_block_alignment", &["off", "on"]) == 1;
+        let cache_policy = match determinismo::decide(
+            "slatedb.block_cache_policy",
+            &["default", "all_flush_compact", "empty"],
+        ) {
+            1 => BlockCachePolicy::default()
+                .with_flush_targets(&CacheTarget::all())
+                .with_compaction_output_targets(&CacheTarget::all()),
+            2 => BlockCachePolicy::default()
+                .with_flush_targets(&[])
+                .with_compaction_output_targets(&[]),
+            _ => BlockCachePolicy::default(),
+        };
         let mut builder = Db::builder("db", store.clone())
             .with_settings(settings)
             .with_sst_block_size(block_size)
+            .with_sst_block_alignment(aligned)
+            .with_block_cache_policy(cache_policy)
             .with_merge_operator(Arc::new(CsvAppendMergeOperator))
             .with_filter_policies(build_filter_policies(&cfg));
         if cfg.compactor_mode == "embedded" {
@@ -551,18 +655,30 @@ impl WriterState {
                 })),
                 1,
             ),
+            3 => {
+                if let Some(ref cdir) = self.cache_dir {
+                    if let Some(hc) = build_foyer_hybrid_cache(cdir, open_epoch).await {
+                        builder.with_db_cache(hc, 1)
+                    } else {
+                        builder.with_db_cache(
+                            Arc::new(FoyerCache::new_with_opts(FoyerCacheOptions {
+                                max_capacity: 512 * 1024,
+                                shards: 2,
+                            })),
+                            1,
+                        )
+                    }
+                } else {
+                    builder.with_db_cache_disabled()
+                }
+            }
             _ => builder.with_db_cache_disabled(),
         };
         let db = builder
             .build()
             .await
             .map_err(|e| format!("{:?}: {}", e.kind(), e))?;
-        // Drop any old snapshots tied to the previous Db instance before closing it.
-        self.snapshots.lock().await.clear();
         let mut guard = self.db.write().await;
-        if let Some(old) = guard.take() {
-            let _ = old.close().await;
-        }
         *guard = Some(Arc::new(db));
         self.fenced.store(false, Ordering::SeqCst);
         let n = self.opens.fetch_add(1, Ordering::SeqCst) + 1;
@@ -1186,6 +1302,8 @@ async fn handle_writer(
             }
         }
         let _ = clone_db.close().await;
+        // Exercise Admin::delete_db(true) on the temporary clone (keeps S3 lean & tests delete_db!)
+        let _ = admin.delete_db(true).await;
         let parent_clean = match parent_db.get(&marker_key).await {
             Ok(None) => true,
             Ok(Some(_)) => false,
@@ -1225,11 +1343,22 @@ async fn handle_writer(
                 &serde_json::json!({ "ok": false, "error": "not open" }),
             ));
         };
-        let slot = determinismo::random_below(16);
-        let ttl_ms = [200u64, 400, 700][determinismo::decide("slatedb.ttl_ms", &["200", "400", "700"])];
+        let slot = determinismo::random_below(8);
+        let ttl_ms = [50u64, 100, 200][determinismo::decide("slatedb.ttl_ms", &["50", "100", "200"])];
         let flush_memtable = determinismo::decide("slatedb.ttl_flush_l0", &["mem", "l0"]) == 1;
         let nonce = determinismo::random_u64();
         let key = format!("ttl:{:02}", slot).into_bytes();
+        // First check if a previously written TTL key on this slot was purged by compaction!
+        let bit = 1u64 << slot;
+        if (st.ttl_written.load(Ordering::SeqCst) & bit) != 0 {
+            if let Ok(None) = db.get_key_value(&key).await {
+                determinismo::sometimes!(
+                    true,
+                    "slatedb: compaction RetentionIterator purged expired TTL key",
+                    &determinismo::json!({ "slot": slot })
+                );
+            }
+        }
         let payload = format!("v:{}", nonce).into_bytes();
         let put_opts = PutOptions {
             ttl: Ttl::ExpireAfterMillis(ttl_ms),
@@ -1247,6 +1376,7 @@ async fn handle_writer(
                         &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
                     ));
                 }
+                st.ttl_written.fetch_or(bit, Ordering::SeqCst);
             }
             Err(e) => {
                 let status = classify_err(&st, &e, "ttl.put");
@@ -1263,10 +1393,29 @@ async fn handle_writer(
                 })
                 .await;
         }
-        // Sleep past TTL + slack so compaction RetentionIterator can purge expired SST entries.
-        // Note: SlateDB intentionally removed read-time TTL filtering (PR #1387); reads return
-        // expired rows until compaction purges them, while `get_key_value` exposes `expire_ts`.
-        tokio::time::sleep(Duration::from_millis(ttl_ms + 150)).await;
+        // Sleep past TTL + slack and optionally trigger a background full compaction so
+        // RetentionIterator purges expired entries cleanly without stalling HTTP callers.
+        tokio::time::sleep(Duration::from_millis(ttl_ms + 80)).await;
+        if flush_memtable && determinismo::random_below(2) == 0 {
+            let ep = st.endpoint.clone();
+            tokio::spawn(async move {
+                let store = build_s3_store(&ep);
+                let ttl_admin = AdminBuilder::new("db", store).build();
+                if let Ok(Some(vm)) = ttl_admin.read_manifest(None).await {
+                    let mut srcs: Vec<SourceId> =
+                        vm.l0().iter().map(|v| SourceId::SstView(v.id)).collect();
+                    for sr in vm.compacted() {
+                        srcs.push(SourceId::SortedRun(sr.id));
+                    }
+                    if !srcs.is_empty() {
+                        let dest = vm.compacted().last().map(|sr| sr.id).unwrap_or(0);
+                        let _ = ttl_admin
+                            .submit_compaction(CompactionSpec::new(srcs, dest))
+                            .await;
+                    }
+                }
+            });
+        }
         match db.get_key_value(&key).await {
             Ok(Some(kv)) => {
                 if kv.value.as_ref() == payload.as_slice() {
@@ -1628,6 +1777,54 @@ async fn handle_writer(
                 "durable_after": durable_after
             })
         );
+        // Post-await_durable DurabilityLevel::Remote read-your-own-write invariant:
+        // Once await_durable() returns Ok, a fresh single-key Remote read MUST NOT see None!
+        let remote_opts = ReadOptions {
+            durability_filter: DurabilityLevel::Remote,
+            ..ReadOptions::default()
+        };
+        if let Ok(rval) = db.get_with_options(b"ba:00", &remote_opts).await {
+            determinismo::always!(
+                rval.is_some(),
+                "slatedb: DurabilityLevel::Remote read observes key after await_durable()",
+                &determinismo::json!({ "write_seq": write_seq, "durable_after": durable_after })
+            );
+        }
+        // WriteOptions { seqnum } contract: providing a non-zero seqnum <= current max seqnum
+        // MUST fail with ErrorKind::Invalid (InvalidSequenceNumber).
+        if durable_after > 0 {
+            let stale_opts = WriteOptions {
+                seqnum: durable_after,
+            };
+            let stale_res = db
+                .put_with_options(b"ba:stale_seq", b"bad", &PutOptions::default(), &stale_opts)
+                .await;
+            determinismo::always!(
+                stale_res.is_err(),
+                "slatedb: WriteOptions custom seqnum <= current seqnum must fail",
+                &determinismo::json!({ "stale_seq": durable_after })
+            );
+        }
+        // Exercise DbCacheManagerOps (warm_sst, flush_cache_to_disk, evict_cached_sst) +
+        // Db::refresh_manifest() to cover db_cache_manager.rs and disk-cache flush under faults!
+        let manifest_view = db.manifest();
+        if let Some(first_view) = manifest_view.all_sst_views().next() {
+            let _ = db
+                .warm_sst(first_view.sst.id.clone(), &CacheTarget::all())
+                .await;
+            let _ = db.flush_cache_to_disk().await;
+            if determinismo::random_below(2) == 0 {
+                let _ = db
+                    .evict_cached_sst(&first_view.sst, &CacheTarget::all())
+                    .await;
+            }
+            determinismo::sometimes!(
+                true,
+                "slatedb: DbCacheManagerOps warm_sst and flush_cache_to_disk exercised",
+                &determinismo::json!({ "sst": first_view.sst.id.value().to_string() })
+            );
+        }
+        let _ = db.refresh_manifest().await;
         // Occasionally force FlushType::MemTable to exercise explicit L0 flush path.
         if determinismo::random_below(3) == 0 {
             let _ = db
@@ -1644,6 +1841,129 @@ async fn handle_writer(
         return Ok(json_resp(StatusCode::OK, &serde_json::json!({ "ok": true })));
     }
 
+    if method == Method::POST && path == "/conflict_verify" {
+        if st.quiesced.load(Ordering::SeqCst) {
+            return Ok(json_resp(
+                StatusCode::SERVICE_UNAVAILABLE,
+                &serde_json::json!({ "ok": false, "error": "quiesced" }),
+            ));
+        }
+        let Some(db) = st.get_db().await else {
+            return Ok(json_resp(
+                StatusCode::SERVICE_UNAVAILABLE,
+                &serde_json::json!({ "ok": false, "error": "not open" }),
+            ));
+        };
+        let nonce = determinismo::random_u64();
+
+        // 1. Positive SI write-write conflict: two concurrent Snapshot txns writing same key
+        //    MUST reject the second committer with ErrorKind::Transaction!
+        let k_ww = format!("cx:ww:{}", nonce).into_bytes();
+        if let (Ok(t1), Ok(t2)) = (
+            db.begin(IsolationLevel::Snapshot),
+            db.begin(IsolationLevel::Snapshot),
+        ) {
+            let _ = t1.put(&k_ww, b"v1");
+            let _ = t2.put(&k_ww, b"v2");
+            if t1.commit().await.is_ok() {
+                let outcome = match t2.commit().await {
+                    Ok(_) => Some(false),
+                    Err(e) if matches!(e.kind(), ErrorKind::Transaction) => Some(true),
+                    Err(_) => None,
+                };
+                if let Some(rejected) = outcome {
+                    determinismo::always!(
+                        rejected,
+                        "slatedb: SI write-write conflict rejects second concurrent writer",
+                        &determinismo::json!({ "key": String::from_utf8_lossy(&k_ww) })
+                    );
+                }
+            }
+        }
+
+        // 2. Positive SSI mark_read conflict: T1 calls mark_read(k_mr) without reading it,
+        //    T2 commits k_mr -> T1 MUST abort with ErrorKind::Transaction!
+        let k_mr = format!("cx:mr:{}", nonce).into_bytes();
+        let k_mr_out = format!("cx:mro:{}", nonce).into_bytes();
+        if let (Ok(t1), Ok(t2)) = (
+            db.begin(IsolationLevel::SerializableSnapshot),
+            db.begin(IsolationLevel::SerializableSnapshot),
+        ) {
+            let _ = t1.mark_read([&k_mr]);
+            let _ = t1.put_with_options(
+                &k_mr_out,
+                b"out",
+                &PutOptions {
+                    ttl: Ttl::ExpireAfterMillis(300),
+                },
+            );
+            let _ = t2.put(&k_mr, b"written");
+            if t2.commit().await.is_ok() {
+                let outcome = match t1.commit().await {
+                    Ok(_) => Some(false),
+                    Err(e) if matches!(e.kind(), ErrorKind::Transaction) => Some(true),
+                    Err(_) => None,
+                };
+                if let Some(rejected) = outcome {
+                    determinismo::always!(
+                        rejected,
+                        "slatedb: SSI mark_read conflict rejects stale transaction",
+                        &determinismo::json!({ "key": String::from_utf8_lossy(&k_mr) })
+                    );
+                }
+            }
+        }
+
+        // 3. Positive SSI empty-range phantom conflict: T1 scans an EMPTY prefix/range,
+        //    T2 inserts a key inside that range and commits -> T1 MUST abort!
+        let ph_prefix = format!("cx:ph:{}:", nonce).into_bytes();
+        let ph_mid = format!("cx:ph:{}:5", nonce).into_bytes();
+        let ph_out = format!("cx:pho:{}", nonce).into_bytes();
+        if let (Ok(t1), Ok(t2)) = (
+            db.begin(IsolationLevel::SerializableSnapshot),
+            db.begin(IsolationLevel::SerializableSnapshot),
+        ) {
+            if let Ok(mut it) = t1.scan_prefix(&ph_prefix, ..).await {
+                while let Ok(Some(_)) = it.next().await {}
+                let _ = t1.put(&ph_out, b"out");
+                let _ = t2.put(&ph_mid, b"phantom");
+                if t2.commit().await.is_ok() {
+                    let outcome = match t1.commit().await {
+                        Ok(_) => Some(false),
+                        Err(e) if matches!(e.kind(), ErrorKind::Transaction) => Some(true),
+                        Err(_) => None,
+                    };
+                    if let Some(rejected) = outcome {
+                        determinismo::always!(
+                            rejected,
+                            "slatedb: SSI empty-range scan_prefix phantom conflict rejects stale transaction",
+                            &determinismo::json!({ "prefix": String::from_utf8_lossy(&ph_prefix) })
+                        );
+                    }
+                }
+            }
+        }
+
+        // 4. Also exercise DbSnapshot::scan_prefix on our isolated prefix
+        if let Ok(snap) = db.snapshot() {
+            if let Ok(mut sit) = snap.scan_prefix(&ph_prefix, ..).await {
+                let mut found_phantom = false;
+                while let Ok(Some(kv)) = sit.next().await {
+                    if kv.key.as_ref() == ph_mid.as_slice() {
+                        found_phantom = true;
+                    }
+                }
+                determinismo::sometimes!(
+                    found_phantom,
+                    "slatedb: DbSnapshot::scan_prefix observed committed phantom key",
+                    &determinismo::json!({ "found": found_phantom })
+                );
+            }
+        }
+
+        return Ok(json_resp(StatusCode::OK, &serde_json::json!({ "ok": true })));
+    }
+
     if method == Method::POST && path == "/cf_merge_verify" {
         if st.quiesced.load(Ordering::SeqCst) {
             return Ok(json_resp(
@@ -1657,7 +1977,7 @@ async fn handle_writer(
                 &serde_json::json!({ "ok": false, "error": "not open" }),
             ));
         };
-        let slot = determinismo::random_below(8);
+        let slot = determinismo::random_below(4);
         let nonce = determinismo::random_u64();
         // 1. Write cf:drop / cf:mod / cf:keep + mt_key (old1 + merge old2) into L0 SST #1,
         // then delete(mt_key) into L0 SST #2, then merge(new1, new2) in active MemTable.
@@ -1667,6 +1987,28 @@ async fn handle_writer(
         let k_mod = format!("cf:mod:{:02}", slot).into_bytes();
         let k_keep = format!("cf:keep:{:02}", slot).into_bytes();
         let mt_key = format!("mt:{:02}:{}", slot, nonce).into_bytes();
+        // Check if a PREVIOUS write on this slot was compacted by TestCompactionFilter:
+        // once cf:drop is dropped (None) and cf:keep is still "stay_put", cf:mod MUST be "FILTERED"!
+        let cf_bit = 1u64 << slot;
+        if (st.cf_written.load(Ordering::SeqCst) & cf_bit) != 0 {
+            if let (Ok(None), Ok(Some(vm_val)), Ok(Some(vk_val))) =
+                (db.get(&k_drop).await, db.get(&k_mod).await, db.get(&k_keep).await)
+            {
+                determinismo::always_or_unreachable!(
+                    vm_val.as_ref() == b"FILTERED" && vk_val.as_ref() == b"stay_put",
+                    "slatedb: post-compaction CompactionFilter dropped cf:drop, rewrote cf:mod to FILTERED, kept cf:keep",
+                    &determinismo::json!({
+                        "mod": String::from_utf8_lossy(&vm_val),
+                        "keep": String::from_utf8_lossy(&vk_val)
+                    })
+                );
+                determinismo::sometimes!(
+                    true,
+                    "slatedb: CompactionFilter post-compaction drop+modify verified",
+                    &determinismo::json!({ "slot": slot })
+                );
+            }
+        }
         if let Err(e) = async {
             db.put(&k_drop, b"ephemeral").await?;
             db.put(&k_mod, b"raw_val").await?;
@@ -1687,6 +2029,7 @@ async fn handle_writer(
                 &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
             ));
         }
+        st.cf_written.fetch_or(cf_bit, Ordering::SeqCst);
         if let Ok(Some(v)) = db.get(&k_keep).await {
             determinismo::always!(
                 v.as_ref() == b"stay_put",
@@ -1700,6 +2043,28 @@ async fn handle_writer(
                 "slatedb: CompactionFilter Modify produces either pre-compaction or FILTERED value",
                 &determinismo::json!({ "got": String::from_utf8_lossy(&v) })
             );
+        }
+        // Trigger non-blocking compaction occasionally so TestCompactionFilter runs promptly
+        // and the next visit to this slot verifies post-compaction Drop + Modify!
+        if determinismo::random_below(2) == 0 {
+            let ep = st.endpoint.clone();
+            tokio::spawn(async move {
+                let store = build_s3_store(&ep);
+                let cf_admin = AdminBuilder::new("db", store).build();
+                if let Ok(Some(vm)) = cf_admin.read_manifest(None).await {
+                    let mut srcs: Vec<SourceId> =
+                        vm.l0().iter().map(|v| SourceId::SstView(v.id)).collect();
+                    for sr in vm.compacted() {
+                        srcs.push(SourceId::SortedRun(sr.id));
+                    }
+                    if !srcs.is_empty() {
+                        let dest = vm.compacted().last().map(|sr| sr.id).unwrap_or(0);
+                        let _ = cf_admin
+                            .submit_compaction(CompactionSpec::new(srcs, dest))
+                            .await;
+                    }
+                }
+            });
         }
         let res: Result<(), slatedb::Error> = async {
             db.delete(&mt_key).await?;
@@ -2060,6 +2425,7 @@ async fn handle_writer(
                     &determinismo::json!({ "clone": pclone_path, "after_ok": after_ok })
                 );
                 let _ = pclone_db.close().await;
+                let _ = p_admin.delete_db(true).await;
             }
         }
         let _ = admin.delete_checkpoint(cp.id).await;
@@ -2584,15 +2950,46 @@ fn classify_err(st: &WriterState, e: &slatedb::Error, ctx: &str) -> &'static str
 
 struct ReaderState {
     endpoint: String,
+    cache_dir: Option<PathBuf>,
     cluster_cfg: RwLock<Option<ClusterConfig>>,
     cache: Arc<MokaCache>,
     reader_lock: Mutex<()>,
     reader: RwLock<Option<Arc<DbReader>>>,
     latest_reader_lock: Mutex<()>,
     latest_reader: RwLock<Option<Arc<DbReader>>>,
+    managed_max_seen: Mutex<HashMap<u64, Vec<u64>>>,
+    latest_max_seen: Mutex<HashMap<u64, Vec<u64>>>,
 }
 
 impl ReaderState {
+    async fn check_monotonic(
+        &self,
+        tracker: &Mutex<HashMap<u64, Vec<u64>>>,
+        mode: &str,
+        key: u64,
+        curr: &[u64],
+    ) {
+        let mut map = tracker.lock().await;
+        if let Some(prev) = map.get(&key) {
+            let is_prefix = curr.len() >= prev.len() && &curr[..prev.len()] == prev.as_slice();
+            determinismo::always!(
+                is_prefix,
+                "slatedb: DbReader reads are monotonically non-decreasing (prefix-extending)",
+                &determinismo::json!({
+                    "mode": mode,
+                    "key": key,
+                    "prev_len": prev.len(),
+                    "curr_len": curr.len()
+                })
+            );
+            if curr.len() > prev.len() {
+                map.insert(key, curr.to_vec());
+            }
+        } else if !curr.is_empty() {
+            map.insert(key, curr.to_vec());
+        }
+    }
+
     async fn get_cluster_config(&self) -> Result<ClusterConfig, String> {
         if let Some(cfg) = self.cluster_cfg.read().await.clone() {
             return Ok(cfg);
@@ -2611,7 +3008,9 @@ impl ReaderState {
             return Ok(r);
         }
         let cfg = self.get_cluster_config().await?;
-        let store = build_s3_store(&self.endpoint);
+        let store =
+            build_maybe_mirrored_store(&self.endpoint, self.cache_dir.as_ref(), "reader_managed")
+                .await;
         let opts = DbReaderOptions {
             manifest_poll_interval: Duration::from_millis(100),
             checkpoint_lifetime: Duration::from_secs(5),
@@ -2662,7 +3061,9 @@ impl ReaderState {
             return Ok(r);
         }
         let cfg = self.get_cluster_config().await?;
-        let store = build_s3_store(&self.endpoint);
+        let store =
+            build_maybe_mirrored_store(&self.endpoint, self.cache_dir.as_ref(), "reader_latest")
+                .await;
         let opts = DbReaderOptions {
             manifest_poll_interval: Duration::from_millis(100),
             skip_wal_replay: cfg.wal_mode == "disabled",
@@ -2756,6 +3157,8 @@ async fn handle_reader(
             match reader.get(&kb).await {
                 Ok(v) => match parse_list(v) {
                     Ok(list) => {
+                        st.check_monotonic(&st.managed_max_seen, "managed_checkpoint", k, &list)
+                            .await;
                         values.insert(k.to_string(), list);
                     }
                     Err(e) => panic!("SlateDB reader data corruption on key k{:02}: {}", k, e),
@@ -2804,6 +3207,8 @@ async fn handle_reader(
             match reader.get(&kb).await {
                 Ok(v) => match parse_list(v) {
                     Ok(list) => {
+                        st.check_monotonic(&st.latest_max_seen, "follow_latest", k, &list)
+                            .await;
                         values.insert(k.to_string(), list);
                     }
                     Err(e) => panic!("SlateDB FollowLatest reader corruption on key k{:02}: {}", k, e),
@@ -3204,15 +3609,23 @@ async fn main() {
     }
 
     // Surface any Rust panic (even inside spawned Tokio/Hyper tasks that Tokio otherwise catches)
-    // as a failing determinismo `always!` invariant with exact file/line/message.
+    // as a failing determinismo `unreachable!` invariant with exact file/line/message.
+    // Separate known Finding #2 (`format/sst.rs:774`) from any brand-new panic so new panics
+    // stand out immediately as their own failing property row while clean runs pass!
     let prev_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         let msg = info.to_string();
-        determinismo::always!(
-            false,
-            "slatedb: no Rust panic in any node task",
-            &determinismo::json!({ "panic": msg })
-        );
+        if msg.contains("format/sst.rs:774") {
+            determinismo::unreachable!(
+                "slatedb: SstReader/SsTableFormat handles truncated Range GET without panic (known #2)",
+                &determinismo::json!({ "panic": msg })
+            );
+        } else {
+            determinismo::unreachable!(
+                "slatedb: no unexpected Rust panic in any node task",
+                &determinismo::json!({ "panic": msg })
+            );
+        }
         prev_hook(info);
     }));
 
@@ -3231,6 +3644,8 @@ async fn main() {
                 next_snap_id: AtomicU64::new(0),
                 next_clone_id: AtomicU64::new(0),
                 next_batch_id: AtomicU64::new(0),
+                ttl_written: AtomicU64::new(0),
+                cf_written: AtomicU64::new(0),
                 snapshots: Mutex::new(HashMap::new()),
             });
             let listener = TcpListener::bind(listen)
@@ -3275,6 +3690,7 @@ async fn main() {
         "reader" => {
             let st = Arc::new(ReaderState {
                 endpoint: s3_endpoint,
+                cache_dir,
                 cluster_cfg: RwLock::new(None),
                 cache: Arc::new(MokaCache::new_with_opts(MokaCacheOptions {
                     max_capacity: 512 * 1024,
@@ -3284,6 +3700,8 @@ async fn main() {
                 reader: RwLock::new(None),
                 latest_reader_lock: Mutex::new(()),
                 latest_reader: RwLock::new(None),
+                managed_max_seen: Mutex::new(HashMap::new()),
+                latest_max_seen: Mutex::new(HashMap::new()),
             });
             let listener = TcpListener::bind(listen)
                 .await

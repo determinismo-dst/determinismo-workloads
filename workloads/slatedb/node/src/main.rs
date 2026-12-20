@@ -31,12 +31,13 @@ use serde::{Deserialize, Serialize};
 use slatedb::admin::AdminBuilder;
 use slatedb::config::{
     CheckpointOptions, CheckpointScope, CompactorOptions, CompressionCodec, DbReaderOptions,
-    DurabilityLevel, GarbageCollectorDirectoryOptions, GarbageCollectorOptions, ReadOptions,
-    ScanOptions, Settings,
+    DurabilityLevel, FlushOptions, FlushType, GarbageCollectorDirectoryOptions,
+    GarbageCollectorOptions, PutOptions, ReadOptions, ScanOptions, Settings, Ttl, WriteOptions,
 };
+use slatedb::db_cache::moka::{MokaCache, MokaCacheOptions};
 use slatedb::{
     CloneSourceSpec, CloseReason, Db, DbReader, DbReaderMode, DbSnapshot, ErrorKind,
-    IsolationLevel, MergeOperator, MergeOperatorError,
+    IsolationLevel, IterationOrder, MergeOperator, MergeOperatorError,
 };
 use std::collections::{BTreeMap, HashMap};
 use std::net::SocketAddr;
@@ -112,17 +113,27 @@ fn build_s3_store(endpoint: &str) -> Arc<dyn ObjectStore> {
 
 fn writer_settings(_cache_dir: Option<PathBuf>) -> Settings {
     let mut s = Settings::default();
-    s.flush_interval = Some(Duration::from_millis(50));
+    let flush_ms = [20u64, 50, 150][determinismo::decide("slatedb.flush_interval_ms", &["20", "50", "150"])];
+    let l0_size = [1024usize, 4096, 16384][determinismo::decide("slatedb.l0_sst_size", &["1024", "4096", "16384"])];
+    let l0_max = [2usize, 4, 8][determinismo::decide("slatedb.l0_max_ssts", &["2", "4", "8"])];
+    let min_filter = [0u32, 1, 10][determinismo::decide("slatedb.min_filter_keys", &["0", "1", "10"])];
+    let codec = match determinismo::decide("slatedb.compression", &["snappy", "none"]) {
+        0 => Some(CompressionCodec::Snappy),
+        _ => None,
+    };
+    let max_compactions = [1usize, 2, 4][determinismo::decide("slatedb.max_compactions", &["1", "2", "4"])];
+    s.flush_interval = Some(Duration::from_millis(flush_ms));
     s.manifest_poll_interval = Duration::from_millis(100);
     s.manifest_update_timeout = Duration::from_secs(5);
-    s.l0_sst_size_bytes = 4096;
-    s.l0_max_ssts = 4;
-    s.compression_codec = Some(CompressionCodec::Snappy);
+    s.l0_sst_size_bytes = l0_size;
+    s.l0_max_ssts = l0_max;
+    s.min_filter_keys = min_filter;
+    s.compression_codec = codec;
     s.object_store_max_retries = Some(3);
     s.compactor_options = Some(CompactorOptions {
         poll_interval: Duration::from_millis(100),
         manifest_update_timeout: Duration::from_secs(5),
-        max_concurrent_compactions: 2,
+        max_concurrent_compactions: max_compactions,
         ..CompactorOptions::default()
     });
     s.garbage_collector_options = Some(GarbageCollectorOptions {
@@ -175,9 +186,28 @@ impl WriterState {
         let _open_guard = self.open_lock.lock().await;
         let store = build_s3_store(&self.endpoint);
         let settings = writer_settings(self.cache_dir.clone());
-        let db = Db::builder("db", store)
+        let cache_mode = determinismo::decide("slatedb.block_cache", &["moka_small", "moka_medium", "disabled"]);
+        let mut builder = Db::builder("db", store)
             .with_settings(settings)
-            .with_merge_operator(Arc::new(CsvAppendMergeOperator))
+            .with_merge_operator(Arc::new(CsvAppendMergeOperator));
+        builder = match cache_mode {
+            0 => builder.with_db_cache(
+                Arc::new(MokaCache::new_with_opts(MokaCacheOptions {
+                    max_capacity: 64 * 1024,
+                    ..MokaCacheOptions::default()
+                })),
+                1,
+            ),
+            1 => builder.with_db_cache(
+                Arc::new(MokaCache::new_with_opts(MokaCacheOptions {
+                    max_capacity: 512 * 1024,
+                    ..MokaCacheOptions::default()
+                })),
+                1,
+            ),
+            _ => builder.with_db_cache_disabled(),
+        };
+        let db = builder
             .build()
             .await
             .map_err(|e| format!("{:?}: {}", e.kind(), e))?;
@@ -638,9 +668,46 @@ async fn handle_writer(
         }
         let mut clone_settings = Settings::default();
         clone_settings.flush_interval = Some(Duration::from_millis(50));
+        clone_settings.l0_sst_size_bytes = 1024;
+        clone_settings.l0_max_ssts = 2;
+        clone_settings.min_filter_keys = 1;
         clone_settings.object_store_max_retries = Some(2);
-        clone_settings.compactor_options = None;
-        clone_settings.garbage_collector_options = None;
+        let run_clone_gc = determinismo::decide("slatedb.clone_compaction_gc", &["off", "on"]) == 1;
+        if run_clone_gc {
+            clone_settings.compactor_options = Some(CompactorOptions {
+                poll_interval: Duration::from_millis(50),
+                manifest_update_timeout: Duration::from_secs(3),
+                max_concurrent_compactions: 1,
+                ..CompactorOptions::default()
+            });
+            clone_settings.garbage_collector_options = Some(GarbageCollectorOptions {
+                manifest_options: Some(GarbageCollectorDirectoryOptions {
+                    interval: Some(Duration::from_millis(100)),
+                    min_age: Duration::from_secs(0),
+                    dry_run: false,
+                }),
+                wal_options: Some(GarbageCollectorDirectoryOptions {
+                    interval: Some(Duration::from_millis(100)),
+                    min_age: Duration::from_secs(0),
+                    dry_run: false,
+                }),
+                compacted_options: Some(GarbageCollectorDirectoryOptions {
+                    interval: Some(Duration::from_millis(100)),
+                    min_age: Duration::from_secs(0),
+                    dry_run: false,
+                }),
+                compactions_options: Some(GarbageCollectorDirectoryOptions {
+                    interval: Some(Duration::from_millis(100)),
+                    min_age: Duration::from_secs(0),
+                    dry_run: false,
+                }),
+                object_store_max_retries: Some(2),
+                ..GarbageCollectorOptions::default()
+            });
+        } else {
+            clone_settings.compactor_options = None;
+            clone_settings.garbage_collector_options = None;
+        }
         let clone_db = match Db::builder(clone_path.clone(), store)
             .with_settings(clone_settings)
             .with_merge_operator(Arc::new(CsvAppendMergeOperator))
@@ -680,9 +747,23 @@ async fn handle_writer(
         // and verify the parent database NEVER sees it!
         let marker_key = format!("clone_marker_{}", clone_seq).into_bytes();
         let mut clone_write_ok = false;
-        if clone_db.put(&marker_key, b"isolated").await.is_ok()
-            && clone_db.flush().await.is_ok()
-        {
+        if clone_db.put(&marker_key, b"isolated").await.is_ok() {
+            if run_clone_gc {
+                // Force L0 SST flushes on the clone so compaction + detach GC can run.
+                for i in 0..4u32 {
+                    let k = format!("clone_pad_{}_{}", clone_seq, i).into_bytes();
+                    let v = vec![b'c'; 512];
+                    let _ = clone_db.put(&k, &v).await;
+                    let _ = clone_db
+                        .flush_with_options(FlushOptions {
+                            flush_type: FlushType::MemTable,
+                        })
+                        .await;
+                }
+                tokio::time::sleep(Duration::from_millis(350)).await;
+            } else {
+                let _ = clone_db.flush().await;
+            }
             if let Ok(Some(v)) = clone_db.get(&marker_key).await {
                 clone_write_ok = v.as_ref() == b"isolated";
             }
@@ -717,6 +798,306 @@ async fn handle_writer(
                 "clone_write_ok": clone_write_ok,
                 "parent_clean": parent_clean
             }),
+        ));
+    }
+
+    if method == Method::POST && path == "/ttl_test" {
+        let Some(db) = st.get_db().await else {
+            return Ok(json_resp(
+                StatusCode::SERVICE_UNAVAILABLE,
+                &serde_json::json!({ "ok": false, "error": "not open" }),
+            ));
+        };
+        let slot = determinismo::random_below(16);
+        let ttl_ms = [200u64, 400, 700][determinismo::decide("slatedb.ttl_ms", &["200", "400", "700"])];
+        let flush_memtable = determinismo::decide("slatedb.ttl_flush_l0", &["mem", "l0"]) == 1;
+        let nonce = determinismo::random_u64();
+        let key = format!("ttl:{:02}", slot).into_bytes();
+        let payload = format!("v:{}", nonce).into_bytes();
+        let put_opts = PutOptions {
+            ttl: Ttl::ExpireAfterMillis(ttl_ms),
+        };
+        let write_opts = WriteOptions::default();
+        match db
+            .put_with_options(&key, &payload, &put_opts, &write_opts)
+            .await
+        {
+            Ok(handle) => {
+                if let Err(e) = handle.await_durable().await {
+                    let status = classify_err(&st, &e, "ttl.await_durable");
+                    return Ok(json_resp(
+                        StatusCode::SERVICE_UNAVAILABLE,
+                        &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                    ));
+                }
+            }
+            Err(e) => {
+                let status = classify_err(&st, &e, "ttl.put");
+                return Ok(json_resp(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                ));
+            }
+        }
+        if flush_memtable {
+            let _ = db
+                .flush_with_options(FlushOptions {
+                    flush_type: FlushType::MemTable,
+                })
+                .await;
+        }
+        // Sleep past TTL + slack so the key must be expired on next read.
+        tokio::time::sleep(Duration::from_millis(ttl_ms + 150)).await;
+        match db.get(&key).await {
+            Ok(val) => {
+                // Only assert expiry if no concurrent ttl_test overwrote the same slot with a newer nonce.
+                let still_old_value = val.as_deref() == Some(payload.as_slice());
+                determinismo::always!(
+                    !still_old_value,
+                    "slatedb: expired TTL key is no longer readable",
+                    &determinismo::json!({ "slot": slot, "ttl_ms": ttl_ms, "flush_l0": flush_memtable })
+                );
+                if val.is_none() {
+                    determinismo::sometimes!(
+                        true,
+                        "slatedb: TTL key expired and returned None",
+                        &determinismo::json!({ "slot": slot, "ttl_ms": ttl_ms, "flush_l0": flush_memtable })
+                    );
+                }
+                return Ok(json_resp(
+                    StatusCode::OK,
+                    &serde_json::json!({ "ok": true, "expired": val.is_none() }),
+                ));
+            }
+            Err(e) => {
+                let status = classify_err(&st, &e, "ttl.get_after");
+                return Ok(json_resp(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                ));
+            }
+        }
+    }
+
+    if method == Method::POST && path == "/bulk_scan" {
+        let Some(db) = st.get_db().await else {
+            return Ok(json_resp(
+                StatusCode::SERVICE_UNAVAILABLE,
+                &serde_json::json!({ "ok": false, "error": "not open" }),
+            ));
+        };
+        let batch_n = [12u64, 24, 40][determinismo::decide("slatedb.bulk_batch_n", &["12", "24", "40"])];
+        let val_len = [256usize, 512, 1024][determinismo::decide("slatedb.bulk_val_bytes", &["256", "512", "1024"])];
+        let do_flush = determinismo::decide("slatedb.bulk_flush_l0", &["no", "yes"]) == 1;
+        let base_nonce = determinismo::random_u64();
+        let mut written = 0u64;
+        for i in 0..batch_n {
+            let kidx = determinismo::random_below(200);
+            let kb = format!("blk:{:03}", kidx).into_bytes();
+            let op = determinismo::random_below(10);
+            let res = if op == 0 {
+                db.delete(&kb).await.map(|_| ())
+            } else {
+                let mut v = Vec::with_capacity(val_len);
+                let hdr = format!("{:016x}:", base_nonce.wrapping_add(i));
+                v.extend_from_slice(hdr.as_bytes());
+                while v.len() < val_len {
+                    v.push(b'a' + ((kidx as u8 + (v.len() as u8)) % 26));
+                }
+                db.put(&kb, &v).await.map(|_| ())
+            };
+            if let Err(e) = res {
+                let status = classify_err(&st, &e, "bulk.write");
+                return Ok(json_resp(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                ));
+            }
+            written += 1;
+        }
+        if do_flush {
+            let _ = db
+                .flush_with_options(FlushOptions {
+                    flush_type: FlushType::MemTable,
+                })
+                .await;
+        }
+        let snap = match db.snapshot() {
+            Ok(s) => s,
+            Err(e) => {
+                let status = classify_err(&st, &e, "bulk.snapshot");
+                return Ok(json_resp(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                ));
+            }
+        };
+        let lo = b"blk:000".to_vec();
+        let hi = b"blk:199".to_vec();
+        let asc_opts = ScanOptions {
+            durability_filter: DurabilityLevel::Memory,
+            order: IterationOrder::Ascending,
+            ..ScanOptions::default()
+        };
+        let mut asc: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        match snap.scan_with_options(lo.clone()..=hi.clone(), &asc_opts).await {
+            Ok(mut iter) => loop {
+                match iter.next().await {
+                    Ok(Some(kv)) => asc.push((kv.key.to_vec(), kv.value.to_vec())),
+                    Ok(None) => break,
+                    Err(e) => {
+                        let status = classify_err(&st, &e, "bulk.asc_next");
+                        return Ok(json_resp(
+                            StatusCode::SERVICE_UNAVAILABLE,
+                            &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                        ));
+                    }
+                }
+            },
+            Err(e) => {
+                let status = classify_err(&st, &e, "bulk.asc_scan");
+                return Ok(json_resp(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                ));
+            }
+        }
+        let desc_opts = ScanOptions {
+            durability_filter: DurabilityLevel::Memory,
+            order: IterationOrder::Descending,
+            ..ScanOptions::default()
+        };
+        let mut desc: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        match snap.scan_with_options(lo.clone()..=hi.clone(), &desc_opts).await {
+            Ok(mut iter) => loop {
+                match iter.next().await {
+                    Ok(Some(kv)) => desc.push((kv.key.to_vec(), kv.value.to_vec())),
+                    Ok(None) => break,
+                    Err(e) => {
+                        let status = classify_err(&st, &e, "bulk.desc_next");
+                        return Ok(json_resp(
+                            StatusCode::SERVICE_UNAVAILABLE,
+                            &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                        ));
+                    }
+                }
+            },
+            Err(e) => {
+                let status = classify_err(&st, &e, "bulk.desc_scan");
+                return Ok(json_resp(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                ));
+            }
+        }
+        let mut desc_rev = desc.clone();
+        desc_rev.reverse();
+        let desc_matches = asc == desc_rev;
+        determinismo::always!(
+            desc_matches,
+            "slatedb: descending scan is exact reverse of ascending scan on same snapshot",
+            &determinismo::json!({ "asc_len": asc.len(), "desc_len": desc.len() })
+        );
+        // Verify forward seek() on the same snapshot matches the ascending suffix!
+        let seek_idx = determinismo::random_below(200);
+        let seek_key = format!("blk:{:03}", seek_idx).into_bytes();
+        let expected_suffix: Vec<(Vec<u8>, Vec<u8>)> = asc
+            .iter()
+            .filter(|(k, _)| k.as_slice() >= seek_key.as_slice())
+            .cloned()
+            .collect();
+        let mut seek_actual: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        match snap.scan_with_options(lo..=hi, &asc_opts).await {
+            Ok(mut iter) => {
+                if let Err(e) = iter.seek(&seek_key).await {
+                    let status = classify_err(&st, &e, "bulk.seek");
+                    return Ok(json_resp(
+                        StatusCode::SERVICE_UNAVAILABLE,
+                        &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                    ));
+                }
+                loop {
+                    match iter.next().await {
+                        Ok(Some(kv)) => seek_actual.push((kv.key.to_vec(), kv.value.to_vec())),
+                        Ok(None) => break,
+                        Err(e) => {
+                            let status = classify_err(&st, &e, "bulk.seek_next");
+                            return Ok(json_resp(
+                                StatusCode::SERVICE_UNAVAILABLE,
+                                &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                            ));
+                        }
+                    }
+                }
+            }
+            Err(e) => {
+                let status = classify_err(&st, &e, "bulk.seek_scan");
+                return Ok(json_resp(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                ));
+            }
+        }
+        let seek_matches = seek_actual == expected_suffix;
+        determinismo::always!(
+            seek_matches,
+            "slatedb: iterator seek matches ascending scan suffix on same snapshot",
+            &determinismo::json!({
+                "seek_idx": seek_idx,
+                "expected_len": expected_suffix.len(),
+                "actual_len": seek_actual.len()
+            })
+        );
+        // Cross-check point get against snapshot scan for both a present key and an absent key (exercises bloom filters).
+        let read_opts = ReadOptions {
+            durability_filter: DurabilityLevel::Memory,
+            ..ReadOptions::default()
+        };
+        let absent_key = b"blk:999".to_vec();
+        let mut point_ok = true;
+        match snap.get_with_options(&absent_key, &read_opts).await {
+            Ok(None) => {}
+            Ok(Some(_)) => point_ok = false,
+            Err(e) => {
+                let status = classify_err(&st, &e, "bulk.point_absent");
+                return Ok(json_resp(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                ));
+            }
+        }
+        if let Some((pk, pv)) = asc.first() {
+            match snap.get_with_options(pk, &read_opts).await {
+                Ok(Some(got)) => {
+                    if got.as_ref() != pv.as_slice() {
+                        point_ok = false;
+                    }
+                }
+                Ok(None) => point_ok = false,
+                Err(e) => {
+                    let status = classify_err(&st, &e, "bulk.point_present");
+                    return Ok(json_resp(
+                        StatusCode::SERVICE_UNAVAILABLE,
+                        &serde_json::json!({ "ok": false, "status": status, "error": format!("{}", e) }),
+                    ));
+                }
+            }
+        }
+        determinismo::always!(
+            point_ok,
+            "slatedb: point get matches snapshot scan for present and absent bulk keys",
+            &determinismo::json!({ "asc_len": asc.len(), "written": written })
+        );
+        if asc.len() >= 10 {
+            determinismo::sometimes!(
+                true,
+                "slatedb: bulk multi-block ascending/descending/seek scan verified",
+                &determinismo::json!({ "asc_len": asc.len(), "seek_len": seek_actual.len() })
+            );
+        }
+        return Ok(json_resp(
+            StatusCode::OK,
+            &serde_json::json!({ "ok": true, "written": written, "scanned": asc.len() }),
         ));
     }
 
@@ -1224,6 +1605,7 @@ fn classify_err(st: &WriterState, e: &slatedb::Error, ctx: &str) -> &'static str
 struct ReaderState {
     endpoint: String,
     reader: RwLock<Option<Arc<DbReader>>>,
+    latest_reader: RwLock<Option<Arc<DbReader>>>,
 }
 
 impl ReaderState {
@@ -1246,6 +1628,27 @@ impl ReaderState {
             .map_err(|e| format!("{}", e))?;
         let arc = Arc::new(r);
         *self.reader.write().await = Some(arc.clone());
+        Ok(arc)
+    }
+
+    async fn ensure_latest_reader(&self) -> Result<Arc<DbReader>, String> {
+        if let Some(r) = self.latest_reader.read().await.clone() {
+            return Ok(r);
+        }
+        let store = build_s3_store(&self.endpoint);
+        let opts = DbReaderOptions {
+            manifest_poll_interval: Duration::from_millis(100),
+            ..DbReaderOptions::default()
+        };
+        let r = DbReader::builder("db", store)
+            .with_reader_mode(DbReaderMode::FollowLatest)
+            .with_merge_operator(Arc::new(CsvAppendMergeOperator))
+            .with_options(opts)
+            .build()
+            .await
+            .map_err(|e| format!("{}", e))?;
+        let arc = Arc::new(r);
+        *self.latest_reader.write().await = Some(arc.clone());
         Ok(arc)
     }
 }
@@ -1311,6 +1714,54 @@ async fn handle_reader(
                         panic!("SlateDB reader background panic: {}", e);
                     }
                     *st.reader.write().await = None;
+                    return Ok(json_resp(
+                        StatusCode::SERVICE_UNAVAILABLE,
+                        &serde_json::json!({ "error": format!("{}", e) }),
+                    ));
+                }
+            }
+        }
+        return Ok(json_resp(
+            StatusCode::OK,
+            &serde_json::json!({ "ok": true, "values": values }),
+        ));
+    }
+
+    if method == Method::POST && path == "/read_latest" {
+        let body = req.into_body().collect().await?.to_bytes();
+        let parsed: ReadReq = match serde_json::from_slice(&body) {
+            Ok(v) => v,
+            Err(e) => {
+                return Ok(json_resp(
+                    StatusCode::BAD_REQUEST,
+                    &serde_json::json!({ "error": format!("{}", e) }),
+                ));
+            }
+        };
+        let reader = match st.ensure_latest_reader().await {
+            Ok(r) => r,
+            Err(e) => {
+                return Ok(json_resp(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    &serde_json::json!({ "error": e }),
+                ));
+            }
+        };
+        let mut values: BTreeMap<String, Vec<u64>> = BTreeMap::new();
+        for k in parsed.keys {
+            let kb = fmt_key(k);
+            match reader.get(&kb).await {
+                Ok(v) => match parse_list(v) {
+                    Ok(list) => {
+                        values.insert(k.to_string(), list);
+                    }
+                    Err(e) => panic!("SlateDB FollowLatest reader corruption on key k{:02}: {}", k, e),
+                },
+                Err(e) => {
+                    if matches!(e.kind(), ErrorKind::Closed(CloseReason::Panic)) {
+                        panic!("SlateDB FollowLatest reader background panic: {}", e);
+                    }
+                    *st.latest_reader.write().await = None;
                     return Ok(json_resp(
                         StatusCode::SERVICE_UNAVAILABLE,
                         &serde_json::json!({ "error": format!("{}", e) }),
@@ -1497,6 +1948,7 @@ async fn main() {
             let st = Arc::new(ReaderState {
                 endpoint: s3_endpoint,
                 reader: RwLock::new(None),
+                latest_reader: RwLock::new(None),
             });
             let listener = TcpListener::bind(listen)
                 .await

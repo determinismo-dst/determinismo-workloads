@@ -137,6 +137,9 @@ fn append_scenario(s: *System.Scenario) void {
     s.anytime("checkpoint_clone", check_checkpoint_and_clone);
     s.anytime("aux_txn", drive_aux_txns);
     s.anytime("reader", check_reader);
+    s.anytime("reader_latest", check_reader_latest);
+    s.anytime("bulk_scan", drive_bulk_scan);
+    s.anytime("ttl_check", drive_ttl_check);
     s.eventually("converge", final_converge);
 }
 
@@ -732,6 +735,57 @@ fn check_reader(context: *System.Context) !void {
     }
     if (saw_any) {
         sdk.sometimes(true, "reader observed committed data", .{});
+    }
+}
+
+/// Anytime invariant: independent DbReader in FollowLatest mode reads keys from S3
+/// and never observes corrupted, rolled-back, or duplicate entries.
+fn check_reader_latest(context: *System.Context) !void {
+    const reader_addr = context.nodes.@"reader-1".address;
+    var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+
+    const http_buf = try arena.alloc(u8, 512 * 1024);
+    const resp = sdk.tcp.http_with(reader_addr, http_port, "POST", "/read_latest", "{\"keys\":[1,2,3,4,5,6,7,8,9,10]}", http_buf, .{ .timeout_ms = 5000 }) catch return;
+    if (resp.status != 200) return;
+    const parsed = std.json.parseFromSliceLeaky(ReadRespJson, arena, resp.body, .{
+        .ignore_unknown_fields = true,
+    }) catch return;
+    if (!parsed.ok) return;
+    const map = parsed.values orelse return;
+    var saw_any = false;
+    for (map.map.keys(), map.map.values()) |k_str, vals| {
+        const key = std.fmt.parseInt(u64, k_str, 10) catch continue;
+        check_list_integrity(key, vals, "reader-latest");
+        if (vals.len > 0) saw_any = true;
+    }
+    if (saw_any) {
+        sdk.sometimes(true, "FollowLatest reader observed committed data", .{});
+    }
+}
+
+/// Anytime driver: exercises multi-block SSTs, bloom filters, L0/SR compaction,
+/// IterationOrder::Descending vs Ascending snapshot scans, and DbIterator::seek.
+fn drive_bulk_scan(context: *System.Context) !void {
+    const ws = writers(context);
+    const target = ws[sdk.random_below(2)];
+    var http_buf: [4096]u8 = undefined;
+    const resp = sdk.tcp.http_with(target, http_port, "POST", "/bulk_scan", "{}", &http_buf, .{ .timeout_ms = 8000 }) catch return;
+    if (resp.status == 200) {
+        sdk.sometimes(true, "bulk multi-block scan & seek completed", .{});
+    }
+}
+
+/// Anytime driver: exercises Ttl::ExpireAfterMillis writes, memtable/L0 flushes, and
+/// RetentionIterator expiration semantics on an isolated ttl: keyspace.
+fn drive_ttl_check(context: *System.Context) !void {
+    const ws = writers(context);
+    const target = ws[sdk.random_below(2)];
+    var http_buf: [4096]u8 = undefined;
+    const resp = sdk.tcp.http_with(target, http_port, "POST", "/ttl_test", "{}", &http_buf, .{ .timeout_ms = 8000 }) catch return;
+    if (resp.status == 200) {
+        sdk.sometimes(true, "TTL expiration check completed", .{});
     }
 }
 

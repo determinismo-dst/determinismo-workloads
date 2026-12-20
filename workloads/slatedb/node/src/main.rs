@@ -771,16 +771,12 @@ async fn handle_writer(
                 "append" | "merge" | "aux_put" | "aux_del" | "unmark_write"
             )
         });
-        // Write (and read-write) transactions read at Memory durability so SSI conflict
-        // detection matches `started_seq`, then wait for `handle.await_durable()` before
-        // returning ok (guaranteeing both this txn and every prior txn it read are durable in S3).
-        // Read-only transactions read at Remote durability so they never expose unflushed writes
-        // that could later be discarded if this writer is fenced.
-        let durability = if has_write || parsed.rollback {
-            DurabilityLevel::Memory
-        } else {
-            DurabilityLevel::Remote
-        };
+        // All transactions read at Memory durability so every op uses the transaction's pinned
+        // `started_seq` (avoiding known SlateDB #1147 where DurabilityLevel::Remote re-reads live
+        // `oracle.last_remote_persisted_seq()` mid-transaction). Durability against fencing is
+        // enforced before returning ok: read-write txns call `handle.await_durable()`, and
+        // read-only txns call `db.flush()` so every observed write is durable in S3.
+        let durability = DurabilityLevel::Memory;
         let read_opts = ReadOptions {
             durability_filter: durability,
             ..ReadOptions::default()
@@ -1152,14 +1148,27 @@ async fn handle_writer(
                     ))
                 }
             },
-            Ok(None) => Ok(json_resp(
-                StatusCode::OK,
-                &TxnResp {
-                    status: "ok".into(),
-                    ops: Some(results),
-                    error: None,
-                },
-            )),
+            Ok(None) => match db.flush().await {
+                Ok(()) => Ok(json_resp(
+                    StatusCode::OK,
+                    &TxnResp {
+                        status: "ok".into(),
+                        ops: Some(results),
+                        error: None,
+                    },
+                )),
+                Err(e) => {
+                    let status = classify_err(&st, &e, "read_only.flush");
+                    Ok(json_resp(
+                        StatusCode::OK,
+                        &TxnResp {
+                            status: status.into(),
+                            ops: None,
+                            error: Some(format!("{}", e)),
+                        },
+                    ))
+                }
+            },
             Err(e) => {
                 let status = match e.kind() {
                     ErrorKind::Transaction => "conflict",

@@ -32,13 +32,14 @@ RUN apt-get update -q \
 ARG JANK_COVERAGE_URL=https://github.com/determinismo-dst/determinismo-workloads/releases/download/jank-coverage-774d02f6-86114b5/jank-install.tar
 ARG JANK_COVERAGE_SHA256=c98c03f8553719b777f5b71314e9df6758f1e7f36e4cccd0b065603179d09c18
 RUN curl -fsSL -o /tmp/jank-install.tar "$JANK_COVERAGE_URL" \
- && echo "${JANK_COVERAGE_SHA256}  /tmp/jank-install.tar" | sha256sum -c -
+ && ( [ -z "$JANK_COVERAGE_SHA256" ] || echo "${JANK_COVERAGE_SHA256}  /tmp/jank-install.tar" | sha256sum -c - )
 # A program run, not --help (which exits 1): the libraries load, and jank compiles and runs.
 RUN tar -xf /tmp/jank-install.tar -C / && rm /tmp/jank-install.tar \
  && echo '(println :jank-runs)' > /tmp/check.jank && jank run /tmp/check.jank | grep -q jank-runs && rm /tmp/check.jank
 FROM jank-${JANK} AS jank
 
 FROM jank AS build
+ARG TARGETARCH=amd64
 RUN apt-get update -q \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
       ca-certificates curl git openjdk-21-jdk-headless build-essential \
@@ -46,7 +47,8 @@ RUN apt-get update -q \
 ENV HOME=/root LEIN_ROOT=1
 RUN curl -fsSL -o /usr/local/bin/lein https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein \
  && chmod +x /usr/local/bin/lein && lein version
-RUN curl -fsSL https://github.com/babashka/babashka/releases/download/v1.13.225/babashka-1.13.225-linux-amd64-static.tar.gz \
+RUN BB_ARCH="$( [ "$TARGETARCH" = "arm64" ] && echo aarch64 || echo amd64 )" \
+ && curl -fsSL "https://github.com/babashka/babashka/releases/download/v1.13.225/babashka-1.13.225-linux-${BB_ARCH}-static.tar.gz" \
       | tar -xz -C /usr/local/bin bb && bb --version
 # Hegel for jank: the raw package (libhegel fetched and checked by its fetch.sh) and the binding.
 COPY workloads/jank-interop/hegel-jank /work/libs/hegel-jank

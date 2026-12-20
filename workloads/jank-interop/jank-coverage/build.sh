@@ -17,7 +17,11 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 platform=$(cd "${1:?usage: build.sh <platform tree> [work directory]}" && pwd)
 work=${2:-$HOME/build}
-voidstar=$platform/zig-out/bin/libvoidstar.so
+if [ "$(uname -m)" = "aarch64" ] && [ -f "$platform/zig-out/guest-arm64/libvoidstar.so" ]; then
+  voidstar=$platform/zig-out/guest-arm64/libvoidstar.so
+else
+  voidstar=$platform/zig-out/bin/libvoidstar.so
+fi
 header=$platform/sdk/c/determinismo.h
 test -f "$header" || { echo "error: $header missing" >&2; exit 1; }
 jank_commit=774d02f6    # jank main, 2026-11-19

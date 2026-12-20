@@ -812,9 +812,11 @@ fn final_converge(context: *System.Context) !void {
     }
 
     // Verify independent DbReader converges to the exact recovered writer state.
+    // Poll up to 12s (80 * 150ms) so any in-flight S3 request stalled during faults
+    // can exceed the 5s HTTP client timeout and complete a fresh manifest poll.
     if (have_expected) {
         var converged = false;
-        for (0..25) |_| {
+        for (0..80) |_| {
             const http_buf = try arena.alloc(u8, 512 * 1024);
             const resp = sdk.tcp.http_with(reader_addr, http_port, "POST", "/read", "{\"keys\":[1,2,3,4,5,6,7,8,9,10]}", http_buf, .{ .timeout_ms = 5000 }) catch {
                 sdk.sleep_ms(150);

@@ -98,9 +98,13 @@ const coverage: sdk.schema.Coverage = .{
 const quack_port = 9494;
 
 fn describe(d: *System.Describe) !void {
+    const is_macos = @import("builtin").os.tag == .macos;
+    const duckdb_image: ?[]const u8 = if (is_macos) null else image;
+    const duckdb_build: ?sdk.schema.Build = if (is_macos) .{ .context = ".", .dockerfile = "workloads/duckdb/Dockerfile" } else null;
     const profile = try d.profile("default");
     profile.node(.duck, .{
-        .image = image,
+        .image = duckdb_image,
+        .build = duckdb_build,
         .coverage = coverage,
         .ready = .{ .tcp = port },
         .faults = .{ .restart = true, .crash = true, .stop = true },
@@ -109,7 +113,8 @@ fn describe(d: *System.Describe) !void {
         const quack = try d.profile(entry[0]);
         const env: []const []const u8 = if (entry[1]) &.{"QUACK_RECONNECTS=1"} else &.{};
         quack.node(.db, .{
-            .image = image,
+            .image = duckdb_image,
+            .build = duckdb_build,
             .coverage = coverage,
             .entrypoint = &.{ "python3", "-u", "/opt/duckdb/quack_server.py" },
             .env = env,
@@ -118,7 +123,8 @@ fn describe(d: *System.Describe) !void {
         });
         inline for (.{ .c1, .c2 }) |name| {
             quack.node(name, .{
-                .image = image,
+                .image = duckdb_image,
+                .build = duckdb_build,
                 .coverage = coverage,
                 // After the image's entrypoint (local_node.py 7000).
                 .command = &.{ "--quack", "db" },

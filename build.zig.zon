@@ -7,8 +7,8 @@
         // The platform (github.com/determinismo-dst/determinismo): its SDK and tools, pinned to
         // a pushed commit (its main), as a user's own test programs would have it.
         .determinismo = .{
-            .url = "https://github.com/determinismo-dst/determinismo/archive/3d0f3168560d257eaaa346a0c91920786cfb4469.tar.gz",
-            .hash = "determinismo-0.0.0-Xj-iR9mrcwBHMHr8zqtbIHcHXfF4XWriGJOtvxWo9ff8",
+            .url = "https://github.com/determinismo-dst/determinismo/archive/548bcbc08a65cbc63800bdf757d77d3dc3738491.tar.gz",
+            .hash = "determinismo-0.0.0-Xj-iRzO6gADAcD9JoW3f-Hw8Q2HnfyhpIJgJAyr_lG21",
         },
     },
     .paths = .{""},

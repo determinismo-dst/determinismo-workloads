@@ -37,11 +37,12 @@ COPY --from=determinismo-sdk rust /src/determinismo-sdk
 WORKDIR /src/app
 # The test hooks are a cfg (not a feature), as the crate requires; coverage is rustc's
 # trace-pc-guard on the program's own code (--target keeps the flags out of build scripts).
-RUN RUSTFLAGS="--cfg distributed_lock_test_hooks \
+RUN TARGET="$(rustc -vV | awk '/^host:/{print $2}')" \
+ && RUSTFLAGS="--cfg distributed_lock_test_hooks \
       -C passes=sancov-module -C llvm-args=-sanitizer-coverage-level=3 \
       -C llvm-args=-sanitizer-coverage-trace-pc-guard -C link-arg=-Wl,--build-id" \
-    cargo build --release --target x86_64-unknown-linux-gnu --locked --features determinismo \
- && cp target/x86_64-unknown-linux-gnu/release/lease-node /usr/local/bin/lease-node
+    cargo build --release --target "${TARGET}" --locked --features determinismo \
+ && cp "target/${TARGET}/release/lease-node" /usr/local/bin/lease-node
 
 FROM docker.io/library/debian:bookworm-slim
 RUN apt-get update -q \

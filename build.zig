@@ -6,12 +6,22 @@
 const std = @import("std");
 
 pub fn build(b: *std.Build) void {
-    // Test programs run inside the guest: x86-64 Linux, as the platform's.
+    // Test programs run inside the guest: ARM64 Linux on macOS HVF, x86-64 Linux on Linux KVM.
+    const host_is_macos = b.graph.host.result.os.tag == .macos;
+    const explicit_target = b.user_input_options.contains("target");
     const target = b.standardTargetOptions(.{
-        .default_target = .{ .cpu_arch = .x86_64, .os_tag = .linux, .abi = .musl },
+        .default_target = if (host_is_macos)
+            .{ .cpu_arch = .aarch64, .os_tag = .linux, .abi = .musl }
+        else
+            .{ .cpu_arch = .x86_64, .os_tag = .linux, .abi = .musl },
     });
     const optimize = b.standardOptimizeOption(.{ .preferred_optimize_mode = .ReleaseSafe });
     const determinismo = b.dependency("determinismo", .{ .target = target, .release = optimize != .debug });
+    const macos_dual = host_is_macos and !explicit_target;
+    const determinismo_macos = if (macos_dual)
+        b.dependency("determinismo", .{ .target = b.graph.host, .release = optimize != .debug })
+    else
+        null;
     const program_pack = b.addExecutable(.{
         .name = "det-program-pack",
         .root_module = b.createModule(.{
@@ -62,6 +72,26 @@ pub fn build(b: *std.Build) void {
             const installed = b.addInstallArtifact(exe, .{});
             const step = b.step(exe.name, b.fmt("The {s} workload: its test program (Zig)", .{exe.name}));
             step.dependOn(&installed.step);
+            if (determinismo_macos) |det_mac| {
+                const mac_exe = b.addExecutable(.{
+                    .name = b.fmt("{s}-test.macos", .{name}),
+                    .root_module = b.createModule(.{
+                        .root_source_file = b.path(zig_path),
+                        .target = b.graph.host,
+                        .optimize = optimize,
+                        .imports = &.{
+                            .{ .name = "determinismo", .module = det_mac.module("determinismo") },
+                            .{ .name = "tcp", .module = det_mac.module("tcp") },
+                            .{ .name = "resp", .module = det_mac.module("resp") },
+                            .{ .name = "nrepl", .module = det_mac.module("nrepl") },
+                            .{ .name = "pg", .module = det_mac.module("pg") },
+                        },
+                    }),
+                });
+                const mac_installed = b.addInstallBinFile(mac_exe.getEmittedBin(), b.fmt("{s}-test.macos", .{name}));
+                step.dependOn(&mac_installed.step);
+                b.getInstallStep().dependOn(&mac_installed.step);
+            }
             all.dependOn(step);
             b.getInstallStep().dependOn(&installed.step);
             continue;

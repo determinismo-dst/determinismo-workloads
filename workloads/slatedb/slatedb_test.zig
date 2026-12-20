@@ -206,6 +206,12 @@ fn writers(context: *System.Context) [2][4]u8 {
     };
 }
 
+fn writer_quiesce(addr: [4]u8) bool {
+    var buf: [512]u8 = undefined;
+    const resp = sdk.tcp.http_with(addr, http_port, "POST", "/quiesce", "{}", &buf, .{ .timeout_ms = 2000 }) catch return false;
+    return resp.status == 200;
+}
+
 fn writer_reopen(addr: [4]u8) bool {
     var buf: [2048]u8 = undefined;
     const resp = sdk.tcp.http_with(addr, http_port, "POST", "/reopen", "{}", &buf, .{ .timeout_ms = 5000 }) catch return false;
@@ -832,9 +838,18 @@ const FinalWriterReader = struct {
 /// reader-1 converges to the exact recovered writer state.
 fn final_converge(context: *System.Context) !void {
     const w1 = context.nodes.@"writer-1".address;
+    const w2 = context.nodes.@"writer-2".address;
     const reader_addr = context.nodes.@"reader-1".address;
+
+    // Quiesce both writers before reopening/snapshotting ground truth so any
+    // orphaned TCP_FIN_WAIT1 POST /txn retransmits from killed clients cannot
+    // mutate DB state after expected[] is captured.
+    _ = writer_quiesce(w1);
+    _ = writer_quiesce(w2);
+
     var recovered = false;
-    for (0..60) |_| {
+    for (0..150) |_| {
+        _ = writer_quiesce(w1);
         if (writer_reopen(w1)) {
             recovered = true;
             break;

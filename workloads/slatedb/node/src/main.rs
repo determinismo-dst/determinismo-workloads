@@ -25,8 +25,7 @@ use hyper::service::service_fn;
 use hyper::{Method, Request, Response, StatusCode};
 use hyper_util::rt::TokioIo;
 use object_store::aws::{AmazonS3Builder, S3ConditionalPut};
-use object_store::ClientOptions;
-use object_store::ObjectStore;
+use object_store::{ClientOptions, ObjectStore, RetryConfig};
 use serde::{Deserialize, Serialize};
 use slatedb::admin::AdminBuilder;
 use slatedb::config::{
@@ -96,6 +95,14 @@ fn build_s3_store(endpoint: &str) -> Arc<dyn ObjectStore> {
         .with_allow_invalid_certificates(true)
         .with_timeout(Duration::from_secs(5))
         .with_connect_timeout(Duration::from_secs(2));
+    // Bound object_store's inner retries so stalled half-open sockets after an
+    // S3 crash fail fast and let SlateDB's RetryingObjectStore / reopen recover
+    // promptly instead of stacking up 10x exponential backoffs.
+    let retry_cfg = RetryConfig {
+        max_retries: 2,
+        retry_timeout: Duration::from_secs(6),
+        ..RetryConfig::default()
+    };
     let store = AmazonS3Builder::new()
         .with_endpoint(endpoint)
         .with_bucket_name("slate")
@@ -106,6 +113,7 @@ fn build_s3_store(endpoint: &str) -> Arc<dyn ObjectStore> {
         .with_virtual_hosted_style_request(false)
         .with_conditional_put(S3ConditionalPut::ETagMatch)
         .with_client_options(client_opts)
+        .with_retry(retry_cfg)
         .build()
         .expect("failed to construct AmazonS3 object store");
     Arc::new(store)
@@ -175,6 +183,7 @@ struct WriterState {
     open_lock: Mutex<()>,
     db: RwLock<Option<Arc<Db>>>,
     fenced: AtomicBool,
+    quiesced: AtomicBool,
     opens: AtomicU64,
     next_snap_id: AtomicU64,
     next_clone_id: AtomicU64,
@@ -338,6 +347,14 @@ async fn handle_writer(
         return Ok(json_resp(
             StatusCode::OK,
             &serde_json::json!({ "ok": true, "open": open, "fenced": fenced, "opens": opens }),
+        ));
+    }
+
+    if method == Method::POST && path == "/quiesce" {
+        st.quiesced.store(true, Ordering::SeqCst);
+        return Ok(json_resp(
+            StatusCode::OK,
+            &serde_json::json!({ "ok": true, "quiesced": true }),
         ));
     }
 
@@ -1166,6 +1183,16 @@ async fn handle_writer(
                 "append" | "merge" | "aux_put" | "aux_del" | "unmark_write"
             )
         });
+        if has_write && st.quiesced.load(Ordering::SeqCst) {
+            return Ok(json_resp(
+                StatusCode::OK,
+                &TxnResp {
+                    status: "unavailable".into(),
+                    ops: None,
+                    error: Some("writer quiesced for final convergence".into()),
+                },
+            ));
+        }
         // All transactions read at Memory durability so every op uses the transaction's pinned
         // `started_seq` (avoiding known SlateDB #1147 where DurabilityLevel::Remote re-reads live
         // `oracle.last_remote_persisted_seq()` mid-transaction). Durability against fencing is
@@ -1618,12 +1645,19 @@ fn classify_err(st: &WriterState, e: &slatedb::Error, ctx: &str) -> &'static str
 
 struct ReaderState {
     endpoint: String,
+    cache: Arc<MokaCache>,
+    reader_lock: Mutex<()>,
     reader: RwLock<Option<Arc<DbReader>>>,
+    latest_reader_lock: Mutex<()>,
     latest_reader: RwLock<Option<Arc<DbReader>>>,
 }
 
 impl ReaderState {
     async fn ensure_reader(&self) -> Result<Arc<DbReader>, String> {
+        if let Some(r) = self.reader.read().await.clone() {
+            return Ok(r);
+        }
+        let _guard = self.reader_lock.lock().await;
         if let Some(r) = self.reader.read().await.clone() {
             return Ok(r);
         }
@@ -1636,6 +1670,7 @@ impl ReaderState {
         let r = DbReader::builder("db", store)
             .with_reader_mode(DbReaderMode::ManagedCheckpoint)
             .with_merge_operator(Arc::new(CsvAppendMergeOperator))
+            .with_db_cache(self.cache.clone(), 1)
             .with_options(opts)
             .build()
             .await
@@ -1645,7 +1680,25 @@ impl ReaderState {
         Ok(arc)
     }
 
+    async fn reset_reader(&self, failed: &Arc<DbReader>) {
+        let old = {
+            let mut guard = self.reader.write().await;
+            if guard.as_ref().is_some_and(|cur| Arc::ptr_eq(cur, failed)) {
+                guard.take()
+            } else {
+                None
+            }
+        };
+        if let Some(old) = old {
+            let _ = old.close().await;
+        }
+    }
+
     async fn ensure_latest_reader(&self) -> Result<Arc<DbReader>, String> {
+        if let Some(r) = self.latest_reader.read().await.clone() {
+            return Ok(r);
+        }
+        let _guard = self.latest_reader_lock.lock().await;
         if let Some(r) = self.latest_reader.read().await.clone() {
             return Ok(r);
         }
@@ -1657,6 +1710,7 @@ impl ReaderState {
         let r = DbReader::builder("db", store)
             .with_reader_mode(DbReaderMode::FollowLatest)
             .with_merge_operator(Arc::new(CsvAppendMergeOperator))
+            .with_db_cache(self.cache.clone(), 2)
             .with_options(opts)
             .build()
             .await
@@ -1664,6 +1718,20 @@ impl ReaderState {
         let arc = Arc::new(r);
         *self.latest_reader.write().await = Some(arc.clone());
         Ok(arc)
+    }
+
+    async fn reset_latest_reader(&self, failed: &Arc<DbReader>) {
+        let old = {
+            let mut guard = self.latest_reader.write().await;
+            if guard.as_ref().is_some_and(|cur| Arc::ptr_eq(cur, failed)) {
+                guard.take()
+            } else {
+                None
+            }
+        };
+        if let Some(old) = old {
+            let _ = old.close().await;
+        }
     }
 }
 
@@ -1727,7 +1795,7 @@ async fn handle_reader(
                     if matches!(e.kind(), ErrorKind::Closed(CloseReason::Panic)) {
                         panic!("SlateDB reader background panic: {}", e);
                     }
-                    *st.reader.write().await = None;
+                    st.reset_reader(&reader).await;
                     return Ok(json_resp(
                         StatusCode::SERVICE_UNAVAILABLE,
                         &serde_json::json!({ "error": format!("{}", e) }),
@@ -1775,7 +1843,7 @@ async fn handle_reader(
                     if matches!(e.kind(), ErrorKind::Closed(CloseReason::Panic)) {
                         panic!("SlateDB FollowLatest reader background panic: {}", e);
                     }
-                    *st.latest_reader.write().await = None;
+                    st.reset_latest_reader(&reader).await;
                     return Ok(json_resp(
                         StatusCode::SERVICE_UNAVAILABLE,
                         &serde_json::json!({ "error": format!("{}", e) }),
@@ -1811,6 +1879,7 @@ async fn handle_reader(
         let reader = match DbReader::builder("db", store)
             .with_reader_mode(DbReaderMode::Checkpoint(cp_uuid))
             .with_merge_operator(Arc::new(CsvAppendMergeOperator))
+            .with_db_cache(st.cache.clone(), 3)
             .with_options(opts)
             .build()
             .await
@@ -1917,29 +1986,33 @@ async fn main() {
                 open_lock: Mutex::new(()),
                 db: RwLock::new(None),
                 fenced: AtomicBool::new(false),
+                quiesced: AtomicBool::new(false),
                 opens: AtomicU64::new(0),
                 next_snap_id: AtomicU64::new(0),
                 next_clone_id: AtomicU64::new(0),
                 snapshots: Mutex::new(HashMap::new()),
             });
-            if open_on_start {
-                for _ in 0..30 {
-                    match st.open_db().await {
-                        Ok(n) => {
-                            eprintln!("[slatedb-writer] opened db (epoch {})", n);
-                            break;
-                        }
-                        Err(e) => {
-                            eprintln!("[slatedb-writer] open_db failed: {}", e);
-                            tokio::time::sleep(Duration::from_millis(100)).await;
-                        }
-                    }
-                }
-            }
             let listener = TcpListener::bind(listen)
                 .await
                 .expect("failed to bind writer listener");
             eprintln!("[slatedb-writer] listening on {}", listen);
+            if open_on_start {
+                let st_bg = st.clone();
+                tokio::spawn(async move {
+                    for _ in 0..30 {
+                        match st_bg.open_db().await {
+                            Ok(n) => {
+                                eprintln!("[slatedb-writer] opened db (epoch {})", n);
+                                break;
+                            }
+                            Err(e) => {
+                                eprintln!("[slatedb-writer] open_db failed: {}", e);
+                                tokio::time::sleep(Duration::from_millis(100)).await;
+                            }
+                        }
+                    }
+                });
+            }
             loop {
                 let (stream, _) = match listener.accept().await {
                     Ok(v) => v,
@@ -1961,7 +2034,13 @@ async fn main() {
         "reader" => {
             let st = Arc::new(ReaderState {
                 endpoint: s3_endpoint,
+                cache: Arc::new(MokaCache::new_with_opts(MokaCacheOptions {
+                    max_capacity: 512 * 1024,
+                    ..MokaCacheOptions::default()
+                })),
+                reader_lock: Mutex::new(()),
                 reader: RwLock::new(None),
+                latest_reader_lock: Mutex::new(()),
                 latest_reader: RwLock::new(None),
             });
             let listener = TcpListener::bind(listen)

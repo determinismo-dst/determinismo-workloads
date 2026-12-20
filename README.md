@@ -11,6 +11,7 @@ properties), with what it found in its README.
 | [flecs](workloads/flecs/README.md) | Flecs v4.2.0, an in-memory entity component system, under a stress harness checked against a model | `stress` |
 | [jank-interop](workloads/jank-interop/README.md) | jank's compiler and C++ interop (jank with coverage), Hegel generating the cases; the test program in jank | `interop`, `language`, `programs`, `collections`, `semantics`, `mixed` |
 | [lease-client](workloads/lease-client/README.md) | lease-client 0.1.0, a lease-based distributed lock client (Rust) for DynamoDB and DSQL, against a linearizable lock store | `lock` |
+| [slatedb](workloads/slatedb/README.md) | SlateDB 0.18.1, embedded cloud-native LSM database over S3 (competing writers, SSI/SI transactions, MergeOperator, snapshots, checkpoints, clones, GC, DbReader) | `append` |
 
 ## Lean replicas
 

@@ -172,7 +172,10 @@ fn describe(d: *System.Describe) !void {
 }
 
 fn append_scenario(s: *System.Scenario) void {
-    s.clock_skip = true;
+    // SlateDB's MonotonicClock enforces a hard 10s max backward clock lag (InvalidClockTick).
+    // Node-level clock_skew (up to 1.5s) stays enabled on compute nodes to test NTP skew;
+    // machine-wide 60s clock_skip snapbacks violate SlateDB's documented monotonic clock bound.
+    s.clock_skip = false;
     s.setup("ready", setup_ready);
     s.parallel_driver("txn", drive_txns);
     s.anytime("failover", drive_failover);

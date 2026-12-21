@@ -10,7 +10,8 @@ if [ "${1:-}" = run ]; then
 fi
 classpath="/opt/workload/classes:/opt/workload/src:$(cat /opt/workload/classpath)"
 heap=256m
-[ "${1:-}" = nrepl ] && heap=512m
+[ "${1:-}" = nrepl ] && heap=384m
+[ "${1:-}" = check ] && heap=2g
 java="java --enable-native-access=ALL-UNNAMED -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx$heap"
 if [ "${1:-}" = prepare ]; then
   mkdir -p /opt/workload/classes

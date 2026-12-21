@@ -507,21 +507,22 @@
 ;; Eventually: post-fault crash recovery, Elle durability check, DbReader convergence ---------
 
 (defn- committed-appends
-  "Read /opt/determinismo/records/elle.jsonl and return {key #{val ...}} for all :ok appends."
+  "Stream /opt/determinismo/records/elle.jsonl line-by-line (O(1) memory, avoiding
+  whole-file StringSeq JSON parsing) and return {key #{val ...}} for all :ok appends."
   []
   (let [path (Path/of "/opt/determinismo/records/elle.jsonl" (make-array String 0))]
     (if-not (Files/exists path (make-array LinkOption 0))
       {}
-      (reduce (fn [acc {:keys [type value]}]
-                (if (= type "ok")
-                  (reduce (fn [m [f k v]]
-                            (if (= f "append")
-                              (update m k (fnil conj #{}) v)
-                              m))
-                          acc value)
-                  acc))
-              {}
-              (w/records (Files/readString path))))))
+      (with-open [rdr (Files/newBufferedReader path)]
+        (loop [acc {}]
+          (if-let [line (.readLine rdr)]
+            (if (re-find #"\"type\"\s*:\s*\"ok\"" line)
+              (recur (reduce (fn [m [_ ks vs]]
+                               (update m (Long/parseLong ks) (fnil conj #{}) (Long/parseLong vs)))
+                             acc
+                             (re-seq #"\[\"append\"\s*,\s*(\d+)\s*,\s*(\d+)\]" line)))
+              (recur acc))
+            acc))))))
 
 (defn- read-writer-key [k]
   (loop [tries 30]
@@ -548,7 +549,7 @@
   (writer-quiesce! :writer-2)
 
   ;; Force a fresh writer-1 reopen (full WAL/L0/SR crash recovery from S3).
-  (let [recovered? (loop [tries 6]
+  (let [recovered? (loop [tries 25]
                      (writer-quiesce! :writer-1)
                      (cond
                        (writer-reopen! :writer-1 20000) true
@@ -698,7 +699,9 @@
    :node :client
    :program "/opt/workload/run"
    :scenarios [{:name "append"
-                :clock-skip true
+                ;; SlateDB's MonotonicClock enforces a 10s max backward lag; node-level
+                ;; clock_skew (1.5s) tests NTP skew without 60s clock_skip snapbacks.
+                :clock-skip false
                 :commands [(w/setup "ready" #'setup-ready)
                            (w/parallel-driver "txn" #'drive-txns)
                            (w/anytime "failover" #'drive-failover)

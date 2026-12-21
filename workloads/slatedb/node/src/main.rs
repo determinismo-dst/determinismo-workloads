@@ -98,7 +98,9 @@ impl MergeOperator for CsvAppendMergeOperator {
 }
 
 fn fmt_key(k: u64) -> Vec<u8> {
-    format!("k{:02}", k).into_bytes()
+    // 6-digit zero-padded so lexicographic key order matches numeric order across
+    // rotating time-window keys (e.g. k000001..k999999).
+    format!("k{:06}", k).into_bytes()
 }
 
 fn parse_key(bytes: &[u8]) -> Option<u64> {
@@ -498,6 +500,8 @@ fn writer_settings(_cache_dir: Option<PathBuf>, cfg: &ClusterConfig) -> Settings
     s.manifest_update_timeout = Duration::from_secs(5);
     s.l0_sst_size_bytes = l0_size;
     s.l0_max_ssts = l0_max;
+    // Cap memtable/unflushed memory well below SlateDB's 1 GiB default for 2 GiB multi-node VMs.
+    s.max_unflushed_bytes = 8 * 1024 * 1024;
     s.min_filter_keys = min_filter;
     s.compression_codec = codec;
     s.object_store_max_retries = Some(3);
@@ -2243,7 +2247,7 @@ async fn handle_writer(
         let admin = admin_b.build();
 
         // 1. Exercise Admin manifest / compaction / seq<->ts inspection APIs
-        let manifests = match admin.list_manifests(..).await {
+        let mut manifests = match admin.list_manifests(..).await {
             Ok(m) => m,
             Err(e) => {
                 return Ok(json_resp(
@@ -2252,6 +2256,13 @@ async fn handle_writer(
                 ));
             }
         };
+        if manifests.is_empty() {
+            // Admin::list_manifests intentionally skips manifests deleted by concurrent GC
+            // between LIST and GET (slatedb#1215). Retry once before checking.
+            if let Ok(retried) = admin.list_manifests(..).await {
+                manifests = retried;
+            }
+        }
         let latest_m = admin.read_manifest(None).await.ok().flatten();
         let _ = admin.list_compactions(..).await;
         if let Some(ref vm) = latest_m {
@@ -2263,9 +2274,12 @@ async fn handle_writer(
             }
         }
         determinismo::always!(
-            !manifests.is_empty(),
+            !manifests.is_empty() || latest_m.is_some(),
             "slatedb: Admin::list_manifests returns non-empty history for open DB",
-            &determinismo::json!({ "manifests": manifests.len() })
+            &determinismo::json!({
+                "manifests": manifests.len(),
+                "has_latest": latest_m.is_some()
+            })
         );
 
         // 2. Detached checkpoint lifecycle: create -> list -> refresh -> projected clone + detach_gc -> delete
@@ -2307,8 +2321,8 @@ async fn handle_writer(
         let p_admin = p_admin_b.build();
         let proj_spec = CloneSourceSpec::with_checkpoint("db", cp.id)
             .with_projection_range((
-                std::ops::Bound::Included(Bytes::from_static(b"k01")),
-                std::ops::Bound::Included(Bytes::from_static(b"k05")),
+                std::ops::Bound::Included(Bytes::from(fmt_key(1))),
+                std::ops::Bound::Included(Bytes::from(fmt_key(5))),
             ));
         if p_admin
             .create_clone_builder_from_source(proj_spec)
@@ -2962,14 +2976,12 @@ struct ReaderState {
 }
 
 impl ReaderState {
-    async fn check_monotonic(
-        &self,
-        tracker: &Mutex<HashMap<u64, Vec<u64>>>,
+    fn check_monotonic_locked(
+        map: &mut HashMap<u64, Vec<u64>>,
         mode: &str,
         key: u64,
         curr: &[u64],
     ) {
-        let mut map = tracker.lock().await;
         if let Some(prev) = map.get(&key) {
             let is_prefix = curr.len() >= prev.len() && &curr[..prev.len()] == prev.as_slice();
             determinismo::always!(
@@ -3154,15 +3166,30 @@ async fn handle_reader(
         let mut values: BTreeMap<String, Vec<u64>> = BTreeMap::new();
         for k in parsed.keys {
             let kb = fmt_key(k);
-            match reader.get(&kb).await {
-                Ok(v) => match parse_list(v) {
-                    Ok(list) => {
-                        st.check_monotonic(&st.managed_max_seen, "managed_checkpoint", k, &list)
-                            .await;
-                        values.insert(k.to_string(), list);
-                    }
-                    Err(e) => panic!("SlateDB reader data corruption on key k{:02}: {}", k, e),
-                },
+            // Serialize reader.get() with the monotonicity watermark so concurrent /read
+            // requests cannot observe manifest snapshots out of order and false-fail.
+            let res = {
+                let mut map = st.managed_max_seen.lock().await;
+                match reader.get(&kb).await {
+                    Ok(v) => match parse_list(v) {
+                        Ok(list) => {
+                            ReaderState::check_monotonic_locked(
+                                &mut map,
+                                "managed_checkpoint",
+                                k,
+                                &list,
+                            );
+                            Ok(list)
+                        }
+                        Err(e) => panic!("SlateDB reader data corruption on key k{:06}: {}", k, e),
+                    },
+                    Err(e) => Err(e),
+                }
+            };
+            match res {
+                Ok(list) => {
+                    values.insert(k.to_string(), list);
+                }
                 Err(e) => {
                     if matches!(e.kind(), ErrorKind::Closed(CloseReason::Panic)) {
                         panic!("SlateDB reader background panic: {}", e);
@@ -3204,15 +3231,32 @@ async fn handle_reader(
         let mut values: BTreeMap<String, Vec<u64>> = BTreeMap::new();
         for k in parsed.keys {
             let kb = fmt_key(k);
-            match reader.get(&kb).await {
-                Ok(v) => match parse_list(v) {
-                    Ok(list) => {
-                        st.check_monotonic(&st.latest_max_seen, "follow_latest", k, &list)
-                            .await;
-                        values.insert(k.to_string(), list);
-                    }
-                    Err(e) => panic!("SlateDB FollowLatest reader corruption on key k{:02}: {}", k, e),
-                },
+            // Serialize reader.get() with the monotonicity watermark so concurrent /read_latest
+            // requests cannot observe manifest snapshots out of order and false-fail.
+            let res = {
+                let mut map = st.latest_max_seen.lock().await;
+                match reader.get(&kb).await {
+                    Ok(v) => match parse_list(v) {
+                        Ok(list) => {
+                            ReaderState::check_monotonic_locked(
+                                &mut map,
+                                "follow_latest",
+                                k,
+                                &list,
+                            );
+                            Ok(list)
+                        }
+                        Err(e) => {
+                            panic!("SlateDB FollowLatest reader corruption on key k{:06}: {}", k, e)
+                        }
+                    },
+                    Err(e) => Err(e),
+                }
+            };
+            match res {
+                Ok(list) => {
+                    values.insert(k.to_string(), list);
+                }
                 Err(e) => {
                     if matches!(e.kind(), ErrorKind::Closed(CloseReason::Panic)) {
                         panic!("SlateDB FollowLatest reader background panic: {}", e);
@@ -3328,9 +3372,11 @@ async fn handle_reader(
                 ));
             }
         };
-        // Ascending scan over k01..=k10 + seek + descending scan + scan_prefix("sg:a:")
+        // Ascending scan over k-keys + descending scan + scan_prefix("sg:a:")
+        let lo_k = fmt_key(1);
+        let hi_k = fmt_key(999_999);
         let mut asc_keys: Vec<Vec<u8>> = Vec::new();
-        let mut iter = match reader.scan(b"k01".as_slice()..=b"k10".as_slice()).await {
+        let mut iter = match reader.scan(lo_k.as_slice()..=hi_k.as_slice()).await {
             Ok(it) => it,
             Err(e) => {
                 st.reset_reader(&reader).await;
@@ -3342,6 +3388,9 @@ async fn handle_reader(
         };
         while let Ok(Some(kv)) = iter.next().await {
             asc_keys.push(kv.key.to_vec());
+            if asc_keys.len() >= 32 {
+                break;
+            }
         }
         let mut desc_keys: Vec<Vec<u8>> = Vec::new();
         let desc_opts = ScanOptions {
@@ -3349,11 +3398,14 @@ async fn handle_reader(
             ..ScanOptions::default()
         };
         if let Ok(mut diter) = reader
-            .scan_with_options(b"k01".as_slice()..=b"k10".as_slice(), &desc_opts)
+            .scan_with_options(lo_k.as_slice()..=hi_k.as_slice(), &desc_opts)
             .await
         {
             while let Ok(Some(kv)) = diter.next().await {
                 desc_keys.push(kv.key.to_vec());
+                if desc_keys.len() >= 32 {
+                    break;
+                }
             }
         }
         // Check sorted ascending & descending orders individually (reader may refresh between calls)

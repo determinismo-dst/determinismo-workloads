@@ -30,11 +30,36 @@
 (def http-port 8080)
 (def nrepl-port 7888)
 (def keys-max 10)
+(def keys-window-min 3)
+(def keys-window-max 8)
+(def window-ns 1000000000) ;; 1s virtual-time key rotation window (keeps append lists bounded)
+(def pause-ms-min 15)
+(def pause-ms-span 75)
 (def all-keys (vec (range 1 (inc keys-max))))
 (def mops-max 4)
 (def elle-mops-max 16)
 (def txns-per-driver 10)
 (def rollback-sentinel-base (bit-shift-left 1 58))
+
+(def ^:private timeline-start-ns (atom nil))
+
+(defn window-base
+  "1-based starting key of the current 1-second virtual-time rotation window.
+  Keeps per-key list lengths bounded (~25-80 elements) so Elle histories and guest tmpfs
+  stay O(N) instead of O(N^2) under 32-way warm-JVM parallelism."
+  ^long []
+  (let [t0 (long (or @timeline-start-ns
+                     (let [now (System/nanoTime)]
+                       (compare-and-set! timeline-start-ns nil now)
+                       (or @timeline-start-ns now))))
+        elapsed-ns (max 0 (- (System/nanoTime) t0))]
+    (inc (quot elapsed-ns window-ns))))
+
+(defn active-keys
+  "Keys in the current rotation window (plus a small overlap)."
+  []
+  (let [b (window-base)]
+    (vec (range b (+ b keys-max)))))
 
 (def binary-path "workloads/slatedb/node/target/aarch64-unknown-linux-musl/release/slatedb-node")
 (def s3-binary-path "services/s3/target/aarch64-unknown-linux-musl/release/determinismo-s3")
@@ -180,7 +205,10 @@
                    (zero? tries) false
                    :else (do (w/sleep-ms 100) (recur (dec tries)))))]
     (when-not ready?
-      (throw (ex-info "SlateDB cluster nodes did not become ready" (status!))))))
+      (throw (ex-info "SlateDB cluster nodes did not become ready" (status!))))
+    ;; Anchor the 1s key-rotation window right before the setup snapshot so every
+    ;; timeline starts at key 1 (populating k000001..k000005 for projected clones).
+    (reset! timeline-start-ns (System/nanoTime))))
 
 (defn- ensure-cluster-active! []
   (when-not (active-writer)
@@ -201,8 +229,11 @@
   (bit-or (bit-shift-left (bit-and process 0x00003fffffffffff) 12)
           (bit-and seq-num 0xfff)))
 
-(defn- build-txn-ops [key-count process value-seq]
-  (let [n-mops (inc (w/random-below mops-max))]
+(defn- build-txn-ops [base key-count process value-seq]
+  (let [base (long base)
+        key-count (long key-count)
+        max-key (+ base key-count -1)
+        n-mops (inc (w/random-below mops-max))]
     (loop [i 0
            req-ops []
            asked []
@@ -216,7 +247,7 @@
         (let [roll (w/random-below 20)]
           (cond
             (< roll 8)
-            (let [k (inc (w/random-below key-count))
+            (let [k (+ base (w/random-below key-count))
                   v (unique-val process vseq)]
               (recur (inc i)
                      (conj req-ops {:op "append" :key k :val v})
@@ -224,7 +255,7 @@
                      (inc vseq) true used-merge? used-scan?))
 
             (< roll 13)
-            (let [k (inc (w/random-below key-count))
+            (let [k (+ base (w/random-below key-count))
                   v (unique-val process vseq)]
               (recur (inc i)
                      (conj req-ops {:op "merge" :key k :val v})
@@ -232,7 +263,7 @@
                      (inc vseq) true true used-scan?))
 
             (or (< roll 17) (> (+ (count asked) 3) elle-mops-max))
-            (let [k (inc (w/random-below key-count))]
+            (let [k (+ base (w/random-below key-count))]
               (recur (inc i)
                      (conj req-ops {:op "r" :key k})
                      (conj asked [:r k nil])
@@ -240,9 +271,9 @@
 
             :else
             (let [span (inc (w/random-below 2))
-                  max-lo (if (> key-count span) (- key-count span) 1)
-                  lo (inc (w/random-below max-lo))
-                  hi (min key-count (+ lo span))
+                  max-offset (if (> key-count span) (- key-count span) 1)
+                  lo (+ base (w/random-below max-offset))
+                  hi (min max-key (+ lo span))
                   scan-asked (into asked (for [k (range lo (inc hi))] [:r k nil]))]
               (recur (inc i)
                      (conj req-ops {:op "scan" :key lo :end_key hi})
@@ -279,17 +310,18 @@
 
 (defn drive-txns [_]
   (ensure-cluster-active!)
-  (let [key-count (+ 3 (w/swarm-index "slatedb.key_count" (- keys-max 2)))]
+  (let [key-count (+ keys-window-min (w/swarm-index "slatedb.key_count" (- keys-window-max keys-window-min -1)))]
     (loop [txn-idx 0
            process (long (w/elle-process))
            value-seq 1
            rollback-seq 1]
       (when (< txn-idx txns-per-driver)
-        (when (pos? txn-idx) (w/sleep-ms 12))
-        (let [target (pick-txn-target)]
+        (when (pos? txn-idx) (w/sleep-ms (+ pause-ms-min (w/random-below pause-ms-span))))
+        (let [base (window-base)
+              target (pick-txn-target)]
           (if (zero? (w/random-below 10))
             ;; Explicit rollback transaction with sentinel value.
-            (let [k (inc (w/random-below key-count))
+            (let [k (+ base (w/random-below key-count))
                   sentinel (bit-or rollback-sentinel-base
                                    (bit-shift-left (bit-and process 0x00ffffff) 16)
                                    rollback-seq)
@@ -303,7 +335,7 @@
               (recur (inc txn-idx) process value-seq (inc rollback-seq)))
             ;; Normal Elle list-append transaction.
             (let [{:keys [req-ops asked has-write? used-merge? used-scan?]
-                   next-vseq :value-seq} (build-txn-ops key-count process value-seq)
+                   next-vseq :value-seq} (build-txn-ops base key-count process value-seq)
                   next-vseq (long next-vseq)
                   _ (w/elle-note :elle process :invoke asked)
                   resp (http-json target http-port :post "/txn" {:ops req-ops} 5000)
@@ -369,7 +401,7 @@
                              {:op "aux_del" :key k1}
                              {:op "aux_get" :key k1}]}
                     1 {:isolation "si"
-                       :ops [{:op "mark_read" :key (inc (w/random-below keys-max))}
+                       :ops [{:op "mark_read" :key (+ (window-base) (w/random-below keys-window-max))}
                              {:op "unmark_write" :key k2 :val val}]}
                     {:isolation "ssi"
                      :ops [{:op "aux_put" :key k1 :val val}
@@ -391,7 +423,7 @@
 
 (defn check-snapshot [_]
   (when-let [target (active-writer)]
-    (let [{:keys [status data]} (http-json target http-port :post "/snapshot/take" {:keys all-keys} 5000)]
+    (let [{:keys [status data]} (http-json target http-port :post "/snapshot/take" {:keys (active-keys)} 5000)]
       (when (and (= 200 status) (:ok data) (pos? (long (or (:id data) 0))))
         (let [snap-id (:id data)]
           (w/sleep-ms 300)
@@ -408,7 +440,7 @@
     (let [{:keys [status data]} (http-json writer http-port :post "/checkpoint/create" {} 6000)]
       (when (and (= 200 status) (:ok data) (seq (:id data)))
         (let [cp-id (:id data)
-              read-req {:checkpoint_id cp-id :keys all-keys}
+              read-req {:checkpoint_id cp-id :keys (active-keys)}
               {bstatus :status bdata :data} (http-json :reader-1 http-port :post "/read_checkpoint" read-req 6000)]
           (when (and (= 200 bstatus) (:ok bdata) (:values bdata))
             (let [before-map (parse-key-map (:values bdata))]
@@ -443,7 +475,7 @@
           (w/sometimes true "a writer took over via fencing" {}))))))
 
 (defn check-reader [_]
-  (let [{:keys [status data]} (http-json :reader-1 http-port :post "/read" {:keys all-keys} 5000)]
+  (let [{:keys [status data]} (http-json :reader-1 http-port :post "/read" {:keys (active-keys)} 5000)]
     (when (and (= 200 status) (:ok data) (:values data))
       (let [m (parse-key-map (:values data))
             saw-any? (some (comp seq val) m)]
@@ -453,7 +485,7 @@
           (w/sometimes true "reader observed committed data" {}))))))
 
 (defn check-reader-latest [_]
-  (let [{:keys [status data]} (http-json :reader-1 http-port :post "/read_latest" {:keys all-keys} 5000)]
+  (let [{:keys [status data]} (http-json :reader-1 http-port :post "/read_latest" {:keys (active-keys)} 5000)]
     (when (and (= 200 status) (:ok data) (:values data))
       (let [m (parse-key-map (:values data))
             saw-any? (some (comp seq val) m)]
@@ -549,18 +581,19 @@
   (writer-quiesce! :writer-2)
 
   ;; Force a fresh writer-1 reopen (full WAL/L0/SR crash recovery from S3).
-  (let [recovered? (loop [tries 25]
+  (let [recovered? (loop [tries 20]
                      (writer-quiesce! :writer-1)
                      (cond
-                       (writer-reopen! :writer-1 20000) true
+                       (writer-reopen! :writer-1 10000) true
                        (<= tries 1) false
-                       :else (do (w/sleep-ms 300) (recur (dec tries)))))]
+                       :else (do (w/sleep-ms 250) (recur (dec tries)))))]
     (w/always recovered? "writer recovers after faults stop" {})
     (when recovered?
       (writer-flush! :writer-1)
-      ;; Read recovered ground truth for keys 1..10 and verify every committed append survived.
-      (let [expected (into {} (keep (fn [k] (when-let [vs (read-writer-key k)] [k vs])) all-keys))
-            appends (committed-appends)
+      ;; Read recovered ground truth for all committed keys and verify every committed append survived.
+      (let [appends (committed-appends)
+            target-keys (if (seq appends) (vec (sort (keys appends))) all-keys)
+            expected (into {} (keep (fn [k] (when-let [vs (read-writer-key k)] [k vs])) target-keys))
             judged (reduce (fn [n [k committed-vals]]
                              (if-let [actual (get expected k)]
                                (let [actual-set (set actual)
@@ -574,10 +607,10 @@
           (w/sometimes (pos? judged) "the final reads reach a node once faults stop" {:keys (count appends)}))
 
         ;; Verify independent DbReader converges to the exact recovered writer state.
-        (when (= (count expected) keys-max)
+        (when (= (count expected) (count target-keys))
           (let [converged?
-                (loop [tries 80]
-                  (let [{:keys [status data]} (http-json :reader-1 http-port :post "/read" {:keys all-keys} 5000)
+                (loop [tries 60]
+                  (let [{:keys [status data]} (http-json :reader-1 http-port :post "/read" {:keys target-keys} 5000)
                         rmap (when (and (= 200 status) (:ok data) (:values data))
                                (parse-key-map (:values data)))]
                     (if (and rmap
@@ -585,7 +618,7 @@
                                        (when-let [rv (get rmap k)]
                                          (check-list-integrity k rv "final-reader")
                                          (= rv (get expected k))))
-                                     all-keys))
+                                     target-keys))
                       true
                       (if (<= tries 1)
                         false

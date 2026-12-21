@@ -41,7 +41,7 @@
 (def txns-per-driver 10)
 (def rollback-sentinel-base (bit-shift-left 1 58))
 
-(def ^:private timeline-start-ns (atom nil))
+(defonce ^:private timeline-start-ns (atom nil))
 
 (defn window-base
   "1-based starting key of the current 1-second virtual-time rotation window.
@@ -67,7 +67,7 @@
 
 ;; Node addressing & HTTP client --------------------------------------------------------------
 
-(def ^:private node-addresses
+(defonce ^:private node-addresses
   (delay
     (into {}
           (map (fn [{:keys [name address]}] [(keyword name) address]))
@@ -78,7 +78,7 @@
   ^String [node-kw]
   (or (get @node-addresses node-kw) (name node-kw)))
 
-(def ^:private ^HttpClient http-client
+(defonce ^:private ^HttpClient http-client
   (delay
     (-> (HttpClient/newBuilder)
         (.version HttpClient$Version/HTTP_1_1)

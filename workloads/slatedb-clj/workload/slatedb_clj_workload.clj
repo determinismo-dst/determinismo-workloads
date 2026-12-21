@@ -596,6 +596,7 @@
 (def ^:private s3-faults
   {:crash true
    :restart true
+   :disk-lost-writes false
    :signals true
    :file-errors true
    :names-follow-liveness true})

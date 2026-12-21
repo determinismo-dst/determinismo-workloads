@@ -61,6 +61,7 @@ fn describe(d: *System.Describe) !void {
     const s3_faults: sdk.schema.Faults = .{
         .crash = true,
         .restart = true,
+        .disk_lost_writes = false,
         .signals = true,
         .file_errors = true,
         .names_follow_liveness = true,

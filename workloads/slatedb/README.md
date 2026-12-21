@@ -86,11 +86,13 @@ determinismo explore --profile binary --program zig-out/bin/slatedb-test \
   * **Fractured atomic reads (`:G-single-item`)**: reading key A before a concurrent multi-key transaction T and key B after T within the same read-only transaction.
   * **4-transaction serialization cycles (`:G2-item` / `:G-nonadjacent-item`)**: read-only transactions observing post-flush writes while missing earlier writes committed before the flush.
 
-### 2. Unhandled panic in `SstReader` / `SsTableFormat` on truncated S3 `Range` GET (`format/sst.rs:774`)
+### 2. Unhandled panics in `SstReader` / `WalReader` / `SsTableFormat` on truncated S3 `Range` GET (`format/sst.rs:774` & `bytes.rs:374`)
 
-* **Where:** `slatedb/src/sst_reader.rs` (`SstReader::new`), `slatedb/src/wal_reader.rs` (`WalReader::new`), and `slatedb/src/format/sst.rs:774` (`SsTableFormat::read_length_and_metadata_offset_and_version`).
-* **What happens:** `Db` and `DbReader` wrap their `ObjectStore` in `RetryingObjectStore`, which explicitly validates range read byte counts (`retrying_object_store.rs:350`) and retries truncated responses. However, the public `SstReader::new` and `WalReader::new` constructors pass the raw `ObjectStore` straight to `TableStore` without `RetryingObjectStore`, and `SsTableFormat::read_length_and_metadata_offset_and_version` performs a hard `assert_eq!(header.len(), NUM_FOOTER_BYTES)` instead of returning `Err(SlateDBError::TruncatedSSTable)`.
-* **Impact:** A single short/truncated HTTP `206 Partial Content` range response from an S3-compatible store or proxy panics the worker thread (`assertion left == right failed: left: 5, right: 10`) instead of retrying or returning a `Result::Err`.
+* **Where:** `slatedb/src/sst_reader.rs` (`SstReader::new`), `slatedb/src/wal_reader.rs` (`WalReader::new`), `slatedb/src/format/sst.rs:774` (`SsTableFormat::read_length_and_metadata_offset_and_version`), and `slatedb/src/format/sst.rs:1092` / metadata decoding (`Bytes::slice` at `bytes-1.12.2/src/bytes.rs:374`).
+* **What happens:** `Db` and `DbReader` wrap their `ObjectStore` in `RetryingObjectStore`, which explicitly validates range read byte counts (`retrying_object_store.rs:350`) and retries truncated responses. However, the public `SstReader::new` and `WalReader::new` constructors pass the raw `ObjectStore` straight to `TableStore` without `RetryingObjectStore`. When an HTTP `206 Partial Content` range response is truncated:
+  * If `< 10` bytes, `SsTableFormat::read_length_and_metadata_offset_and_version` trips a hard `assert_eq!(header.len(), NUM_FOOTER_BYTES)` (`format/sst.rs:774`, e.g. `left: 5, right: 10`).
+  * If `>= 10` bytes, footer parsing reads offsets/lengths against the truncated buffer and trips an unchecked `Bytes::slice` panic (`bytes-1.12.2/src/bytes.rs:374:28`, e.g. `range end out of bounds: 87126 <= 77866` or `range start must not be greater than end: 11529215046068469645 <= 105`) instead of returning `Err(SlateDBError::TruncatedSSTable)`.
+* **Impact:** A single short/truncated HTTP `206 Partial Content` range response from an S3-compatible store or proxy panics the worker thread (at either `format/sst.rs:774` or `bytes.rs:374`) instead of retrying or returning a `Result::Err`.
 
 ### 3. `FoyerHybridCache` (`foyer-storage 0.22.6`) double-finish panic & permanent `BlockManager` `RwLock` poisoning after local disk `EIO` (`engine/block/manager.rs:326` + `:444`)
 

@@ -581,12 +581,16 @@
   (writer-quiesce! :writer-2)
 
   ;; Force a fresh writer-1 reopen (full WAL/L0/SR crash recovery from S3).
-  (let [recovered? (loop [tries 20]
+  ;; Use a 60s HTTP timeout because replaying 180s of WALs + Foyer recovery can exceed 10s;
+  ;; if a call times out while writer-1 finishes opening in the background, accept it via
+  ;; writer-open? instead of piling up redundant /reopen calls behind open_lock.
+  (let [recovered? (loop [tries 6]
                      (writer-quiesce! :writer-1)
                      (cond
-                       (writer-reopen! :writer-1 10000) true
+                       (writer-reopen! :writer-1 60000) true
+                       (writer-open? :writer-1) true
                        (<= tries 1) false
-                       :else (do (w/sleep-ms 250) (recur (dec tries)))))]
+                       :else (do (w/sleep-ms 500) (recur (dec tries)))))]
     (w/always recovered? "writer recovers after faults stop" {})
     (when recovered?
       (writer-flush! :writer-1)
